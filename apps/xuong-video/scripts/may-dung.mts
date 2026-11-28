@@ -203,7 +203,12 @@ async function khoGocHook(ma: string, mayId: number, sp: Awaited<ReturnType<type
   // KHO CẠN THẬT (militarycalc 18/11/2026: Ngọc giữ 0/87 QC nhóm + 0/12 YouTube, sinh kho chết mã 1) → luật "dùng lại hook bài ĐÃ ĐĂNG" (anh duyệt 10/11) phải có
   // nguồn: trước đây hooksCho chỉ lấy lại từ hookNhom/hookCuaQc — chính cái kho đã cạn — nên không bao giờ chạy. Nạp hook từ dang.hook của bài đã đăng (không bài đang chờ
   // nào giữ), xét lại qua Ngọc (đọc sổ xet-hook.json, không tốn) rồi đưa vào kho; sinhDe vẫn nhận daDung nên tiêu đề phải mới.
-  if (!hookNhom.some((h) => !hookDaDung.has(h.id)) && !hookCuaQc.size) {
+  // ĐIỀU KIỆN ĐẾM PHẢI BỎ hook "kenh:" (29/11/2026, ratesbyroom-scam-or-real #40792): hook kênh KHÔNG nằm trong hookDaDung (dùng lại nhiều lần được) nên
+  // `!hookNhom.some(h => !hookDaDung.has(h.id))` LUÔN sai khi kho còn dù chỉ một hook kênh → nhánh nạp lại hook bài đã đăng KHÔNG BAO GIỜ chạy, máy chỉ còn
+  // đúng 1 hook kênh "Scam or real? …". Dạng bài khác scam-or-real thì hook đó bị cấm khung (camKhung, may-de.ts) → "hết hook QC dùng được cho đề này"
+  // dù sổ còn 17 hook chỉ nằm ở bài đã đăng. Đếm hook QC THẬT chưa dùng, ngưỡng < 3 như nhánh YouTube ở trên.
+  const qcChuaDung = () => hookNhom.filter((h) => !h.id.startsWith('kenh:') && !hookDaDung.has(h.id)).length;
+  if (qcChuaDung() + hookCuaQc.size < 3) {
     const daDang = (await db.execute(sql`SELECT DISTINCT ON (v.dang->'hook'->>'qc') v.dang->'hook'->>'qc' AS qc, v.dang->'hook'->>'goc' AS goc, coalesce((v.dang->'hook'->>'ngay')::int, 0) AS ngay, v.dang->'hook'->>'page' AS page
       FROM xv_may_video v WHERE v.may_id = ${m.id} AND NOT coalesce(v.luu_tru, false) AND coalesce(v.da_dang, '{}'::jsonb) <> '{}'::jsonb AND v.dang->'hook'->>'qc' IS NOT NULL
       AND v.dang->'hook'->>'qc' NOT LIKE 'kenh:%' AND v.dang->'hook'->>'goc' IS NOT NULL`)) as unknown as { qc: string; goc: string; ngay: number; page: string | null }[];

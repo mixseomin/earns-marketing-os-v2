@@ -417,12 +417,17 @@ export async function sinhDe(o: { sp: SanPhamDe; goc: GocDe; dang_bai: string; d
     // TIÊU ĐỀ TRÙNG với chính câu hook (hook "kenh:" = tiêu đề video thắng của kênh, LUÔN trùng) cũng phải KHOÁ vào hook đó như "sửa quá xa":
     // trước đây trượt trùng chỉ dặn lại câu cũ 4 lượt, mô hình chép y nguyên câu hook → lấp kho 0/2 (astrolas 27/11/2026). Khoá rồi thì lượt sau
     // vào nhánh "hook ĐÃ là tiêu đề" bên dưới: giữ khung + nhịp, ĐỔI chủ thể, không được chép.
+    // hook đang khoá mang khung lừa mà bài KHÔNG phải tin lừa → thôi khoá vào nó (lượt này chọn hook đúng dạng), nhưng KHÔNG bỏ khỏi kho:
+    // kho chỉ có nó thì vẫn phải dùng (luật 393-394), bỏ đi là chết "hết hook" (ratesbyroom-scam-or-real #40792, 29/11/2026).
+    if (hookCu && camKhung.has(hookCu.id)) { hookCu = null; khoaTruoc = false; epNguyen = false; }
     const xa: boolean = !!hookCu && (epNguyen || loiCu.some((l) => /sửa quá xa|chưa chọn hook/.test(l))
       || (loiCu.some((l) => /tiêu đề trùng/.test(l)) && daCo.has(tdChuan(hookCu.chu)))), khoConLai = (o.hooks ?? []).filter((h) => !tuMayDe(h.chu).length && !boHook.has(h.id)),
       // Khi mọi hook còn lại đã từng là tiêu đề, không được bỏ kho rồi kết luận 0 đề: dùng lại một hook đó làm khuôn đổi vài từ.
       // Lượt khóa + ghepHook ở dưới sẽ giữ đủ chữ hook và tạo tiêu đề mới, thay vì để mô hình sửa xa rồi bị mắc lại.
-      // hook đang khoá mà mang khung lừa (dạng bài không phải tin lừa) → không khoá vào nó nữa; kho cạn thì bỏ hook, để lần sau nhận hook đúng dạng
-      hooksLuot: HookQc[] = xa ? (hookCu && !camKhung.has(hookCu.id) ? [hookCu as HookQc] : [])
+      // hook đang khoá mà mang khung lừa (dạng bài không phải tin lừa) → không khoá vào nó nữa; kho cạn thì bỏ hook, để lần sau nhận hook đúng dạng.
+      // Lượt ÉP mà hook khoá mang khung lừa thì QUAY VỀ kho còn lại, không để [] → "hết hook QC dùng được" oan (ratesbyroom-scam-or-real
+      // #40792 dung-sai / #40759 lam-tuong, 29/11/2026: kho chỉ còn 1 hook kênh mang khung scam-or-real, lượt ép chết vì danh sách rỗng dù còn hook khác).
+      hooksLuot: HookQc[] = xa ? (hookCu && !camKhung.has(hookCu.id) ? [hookCu as HookQc] : khoConLai.filter((h) => !camKhung.has(h.id)))
         : (khoConLai.length ? khoConLai : hookTrung.filter((h) => !tuMayDe(h.chu).length && !camKhung.has(h.id)));
     khoaTruoc = xa; epNguyen = false;
     // kho lọc hết trong lượt (hook trùng tiêu đề / mang từ máy / đã bị chặn) → kiemDe bỏ qua luật hook, rapDe không gắn hook, bài ra "thiếu dang.hook"

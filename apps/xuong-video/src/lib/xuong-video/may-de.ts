@@ -402,8 +402,15 @@ export async function sinhDe(o: { sp: SanPhamDe; goc: GocDe; dang_bai: string; d
     // KHÔNG bỏ khóa sau MỘT lượt "sửa quá xa / chưa chọn hook": mã đã có bản dựng riêng (tachTieuDe) thì giữ hook đó, lượt sau ép dùng bản dựng.
     // Bản cũ bỏ hook ngay → mô hình chọn hook khác, lại sửa xa, 4 lượt cạn mà không đưa nổi một tiêu đề bám hook (militarycalc so-sanh-43006, 28/11/2026).
     // cuuKhoa = bản dựng bằng mã (tachTieuDe) hoặc nguyên câu hook đã cắt về câu móc hợp trần (cauHook) — luôn nằm trong 25–110 ký tự.
+    // epLan = lượt TRƯỚC bị chấm "hook nhạt" → lượt này đang ÉP dùng gần NGUYÊN câu hook gốc (hook đã qua Ngọc lúc lọc kho).
+    // Lượt ÉP không được để bản dựng bằng mã (tachTieuDe: "Most people get this wrong: …" + cột chữ cắt dần) đè lên câu hook:
+    // bản cắt lửng giữa câu bị chấm "hook nhạt (câu bị cắt lửng…)" lần 2 → máy tưởng hook hỏng, bỏ hook → "hết hook QC dùng được"
+    // dù kho còn hook hợp lệ (ratesbyroom-scam-or-real #40792, 29/11/2026: 1 đề chết vì vòng nhạt → cắt lửng → nhạt → bỏ hook).
+    const epLan = epNguyen;
     const tachKhoa = hookCu ? tachTieuDe(hookCu.chu, o.daDung ?? []) : null;
-    const cuuKhoa = tachKhoa ?? (hookCu ? cauHook(hookCu.chu) || null : null);
+    // Lượt ÉP chép NGUYÊN câu hook; chỉ hook dài quá trần 110 ký tự mới dùng bản cắt (nếu không tiêu đề vượt trần, kiemDe đòi viết lại).
+    const cuuKhoa = epLan ? (hookCu && hookCu.chu.length > 110 ? tachKhoa ?? (cauHook(hookCu.chu) || null) : null)
+      : (tachKhoa ?? (hookCu ? cauHook(hookCu.chu) || null : null));
     if (khoaTruoc && hookCu && loiCu.some((l) => /sửa quá xa|chưa chọn hook/.test(l)) && !cuuKhoa) { boHook.add(hookCu.id); hookCu = null; loiCu = loiCu.filter((l) => !/sửa quá xa|chưa chọn hook/.test(l)); }
     // trượt "sửa quá xa": mô hình rẻ cầm cả kho thì không bám (esimfares 10/11/2026: hook kênh "Landing in Italy? Do this before your plane touches down"
     // → viết "Set this up before takeoff", giữ 17%, 2/3 bài kẹt cả 2 lượt) → lượt sau khoá vào ĐÚNG hook đã chọn + đưa nguyên câu làm khuôn, thêm một lượt.
@@ -441,6 +448,10 @@ export async function sinhDe(o: { sp: SanPhamDe; goc: GocDe; dang_bai: string; d
     if (xa && hookCu) {
       const hc = hookCu;
       if (loiHook([r.data.chu.title], hc.chu).length && !daCo.has(tdChuan(hc.chu))) {
+        // epLan = lượt ÉP vì lần trước bị chấm "hook nhạt": phải dùng NGUYÊN câu hook (đã qua Ngọc lọc kho).
+        // Trước đây lượt ÉP vẫn bị bản cắt bằng mã (tachTieuDe) đè lên: câu ghép "Most people get this wrong: …" cắt ở cột chữ
+        // bị chấm lại "hook nhạt (câu bị cắt lửng giữa chừng)" → máy bỏ hook → "hết hook QC dùng được" dù kho còn hook hợp lệ
+        // (ratesbyroom-scam-or-real #40792, 29/11/2026). Lượt ÉP giờ chép nguyên câu hook, chỉ hook quá trần 110 mới dùng bản cắt.
         // Trước khi chép nguyên câu hook: bản dựng bằng mã (đổi câu mở, giữ nguyên phần lời hứa) vừa giữ ≥35% chữ hook vừa KHÔNG cùng khung với tên cũ —
         // chép nguyên câu thì rơi vào "tiêu đề cùng khung" của chính khuôn hook đó (militarycalc so-sanh-43006: hook "How Should You Factor In a Pension…" trùng khuôn 5 từ liền với tên cũ).
         r.data.chu.title = (cuuKhoa && !daCo.has(tdChuan(cuuKhoa))) ? cuuKhoa : hc.chu;
@@ -469,7 +480,7 @@ export async function sinhDe(o: { sp: SanPhamDe; goc: GocDe; dang_bai: string; d
     // thì bản dựng cũ vô hiệu, tiêu đề lệch hook mới rồi kẹt cả chuỗi (militarycalc so-sanh-43006, 28/11/2026: 4 lượt, "Every month you reuse an old pay result…"
     // giữ 22% chữ so với hook "More is more. 💰 Every month a claim goes unfiled…").
     if (hookCu) {
-      const khoaCuoi = tachTieuDe(hookCu.chu, o.daDung ?? []) ?? (cauHook(hookCu.chu) || null);
+      const khoaCuoi = epLan ? null : tachTieuDe(hookCu.chu, o.daDung ?? []) ?? (cauHook(hookCu.chu) || null);
       const lechCuoi = r.data.chu.title.length > 110 || r.data.chu.title.length < 25 || loiHook([r.data.chu.title], hookCu.chu).length > 0 || !!khuonTrung(r.data.chu.title, (o.daDung ?? []).slice(0, 80));
       if (khoaCuoi && lechCuoi && !daCo.has(tdChuan(khoaCuoi))) {
         r.data.chu.title = khoaCuoi; r.data.hook_qc = hookCu.id;

@@ -58,11 +58,35 @@ export function phongDo(su_that) {
   return { nhan, cam };
 }
 
+/** Câu móc phải còn NGUYÊN CỤM: đoạn từ liền nhau dài nhất chung giữa tên và câu móc (tính cả từ rỗng) phải chứa đủ số từ nội dung cần giữ.
+ *  29/11/2026: giữ từ RỜI cho đủ 35% làm AI băm thành ngữ ("Man City Will Blow the Title Race Mind?!", "This Marble Will Blow Minds!") mà vẫn qua chấm. */
+/** Số từ nội dung phải nằm LIỀN trong cụm: nửa câu móc (Blow Your Mind: 3/5 · Beat The Keeper: 2/3). */
+export const CUM_CAN = (goc) => Math.max(2, Math.ceil(new Set(tuNoiDung(goc)).size / 2));
+export function cumHook(title, goc) {
+  const tach = (v) => String(v ?? '').toLowerCase().normalize('NFC').replace(/[’']/g, '').replace(/[^\p{L}\p{N}\s]/gu, ' ').split(/\s+/).filter(Boolean);
+  const a = tach(title), b = tach(goc), dung = new Array(a.length).fill(false), cum = [];
+  // Tối đa HAI cụm liền (mỗi cụm ≥ 2 chữ) — cho phép đảo câu hỏi "Will This Marble Match Blow Your Mind?", cấm rải từ rời "Will Blow the Title Race Mind".
+  for (let lan = 0; lan < 2; lan++) {
+    let tot = [0, 0];
+    for (let i = 0; i < a.length; i++) for (let j = 0; j < b.length; j++) { let n = 0; while (a[i + n] && !dung[i + n] && a[i + n] === b[j + n]) n++; if (n > tot[1]) tot = [i, n]; }
+    if (tot[1] < 2) break;
+    for (let k = 0; k < tot[1]; k++) dung[tot[0] + k] = true; cum.push(a.slice(tot[0], tot[0] + tot[1]).join(' '));
+  }
+  return { cum, du: [...new Set(tuNoiDung(cum.join(' ')))].length >= CUM_CAN(goc) };
+}
+
 /** Lỗi của một tên (thuần). khac = tên khác của kênh (kể cả tên bản anh em vừa sinh). cam = phongDo().cam. [] = đạt. */
 export function loiTen(title, hook, khac, cam = []) {
   const t = String(title ?? '').trim(), loi = [...loiHook([t], hook.goc)];
   for (const [re, ly] of cam) { const m = t.match(re); if (m) loi.push(`"${m[0]}" is false: ${ly}`); }
+  // 29/11/2026: "…at St. James' Park Tonight?" — bài lên trước ngày đá vài hôm, chữ chỉ thời gian tương đối sai ngay lúc người xem đọc.
+  { const m = t.match(/\b(tonight|today|tomorrow|this (?:evening|afternoon|morning|weekend)|right now)\b/i);
+    if (m) loi.push(`"${m[0]}" is relative time: the video is posted days before kick-off, so it is wrong when viewers read it — name the day or drop it`); }
+  // 29/11/2026: "Barcelona Chase a Sixth Straight Win" khi sự thật chỉ có 5 trận gần nhất — đếm chuỗi bằng chữ là số bịa (luật cấm chữ số không bắt được).
+  { const m = t.match(/\b(second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth)\s+(straight|consecutive|successive)\b|\b(two|three|four|five|six|seven|eight|nine|ten)\s+(straight|in a row|consecutive)\b/i);
+    if (m) loi.push(`"${m[0]}" counts a streak the facts do not prove (only the last 5 results are known): drop the count`); }
   if (/\bbottom\b/i.test(t)) loi.push('"bottom" is not allowed: describe the table position instead');
+  if (!cumHook(t, hook.goc).du) loi.push(`the hook "${hook.goc}" must appear as ONE intact phrase (at least ${CUM_CAN(hook.goc)} of its key words inside at most two unbroken runs of its own words, e.g. "${hook.goc.replace(/[!?.]+$/, '')}") — do not split or bend it into broken English`);
   if (t.length < 25 || t.length > 100) loi.push(`length ${t.length} chars, must be 25-100`);
   if (!/[?!]/.test(t)) loi.push('needs a "?" or "!"');
   if (CHU_VIET.test(t)) loi.push('must be English only');
@@ -93,9 +117,10 @@ export async function sinhTieuDe({ su_that, ban = ['ngang', 'reel'], kho, khac =
     return `${i}. "${h.goc}" — keep at least ${can} of these exact words: ${w.join(', ')}${dung ? ` — ALREADY USED on this channel: keep ONLY ${can} of its words, never the whole phrase` : ''}`;
   }).join('\n');
   const system = `You write YouTube titles for "Orbiball", a channel that simulates real upcoming football matches with marble physics (22 marbles, real squad names, nothing scripted).
-Every title must be built on ONE proven hook from the hook list (real high-view YouTube titles in this niche): keep the listed minimum of that hook's exact words (same spelling; you may reorder and add words around them, the hook's feel must stay recognisable).
+Every title must be built on ONE proven hook from the hook list (real high-view YouTube titles in this niche): quote the hook's core phrase INTACT as one unbroken run of words (same spelling, same order, no words inserted inside it, e.g. "Will Blow Your Mind", "Beat The Keeper", "Most Dangerous Marble Run") and build the rest of the title around it.
+The title must read as a natural, grammatical English sentence a native YouTuber would write. Never bend an idiom ("blow the title race mind" is broken).
 Make it timely and specific to THIS fixture using only the facts given: the rivalry or derby, table situation (title race, top-four, relegation fight), recent form streaks, venue, weekday, competition stage.
-Hard rules: English only. 35-90 characters. Include "?" or "!". NO digits at all (no scores, dates, positions as numbers) unless the digits appear in the chosen hook. No placeholders, no hashtags, no emoji. Never invent facts.
+Hard rules: English only. 35-90 characters. Include "?" or "!". NO digits at all (no scores, dates, positions as numbers) unless the digits appear in the chosen hook. No placeholders, no hashtags, no emoji. Never invent facts, and never use relative time words (tonight, today, tomorrow) because the video is posted days before kick-off, never count a streak in words ("sixth straight win") — only the last 5 results are known.
 Every claim must be literally true from the facts: "flying / in form / on fire" only if the team won at least 3 of its last 5 with at most 1 loss; "winless / crisis / struggling" only if the last 5 show it; "bottom" only if last in the table (19th of 20 is "relegation zone", not bottom); "streak" only if the results show consecutive same outcomes; "derby" only for a real local derby. If unsure, describe the table or venue instead.
 Prefer a hook that is NOT marked "ALREADY USED". Each match should open differently from the other recent titles.
 Never copy 5 or more words in a row from any channel recent title, and never reuse a recent title's sentence pattern with only the team names swapped.
@@ -130,7 +155,9 @@ if (process.argv.includes('--tu-kiem')) {
   const h0 = kho.find((h) => /Blow Your Mind/.test(h.goc));
   const cu = ['This Marble Match Will Blow Your Mind! Man Utd vs Brentford Prediction'];
   t.ok(loiTen('This Marble Match Will Blow Your Mind! Everton vs Liverpool Prediction', h0, cu).some((x) => /skeleton/.test(x)), 'khuôn cũ thay đội bị chặn');
-  t.deepEqual(loiTen('Merseyside Derby Marble Match: Can Everton Blow Liverpool\'s Mind?', h0, cu), [], 'tên mới khác khung, giữ hook → đạt');
+  t.deepEqual(loiTen('Merseyside Derby Special: Will This Marble Match Blow Your Mind?', h0, cu), [], 'tên mới khác khung, giữ nguyên cụm hook → đạt');
+  t.ok(loiTen('Man City Will Blow the Title Race Mind?! Marble Battle at the Emirates', h0, cu).some((x) => /intact/.test(x)), 'băm thành ngữ (#1478) bị chặn');
+  t.ok(!loiTen('Can Everton Beat The Keeper in a Merseyside Derby Marble Race?', kho.find((h) => h.goc === 'Can They Beat The Keeper?'), cu).some((x) => /intact/.test(x)), '"Beat The Keeper" nguyên cụm → không chặn');
   t.ok(loiTen('Everton vs Liverpool 3-1 marble match blow mind!', h0, cu).some((x) => /con số/.test(x)), 'số bịa bị chặn');
   t.ok(loiTen('Marble match blow mind derby Everton Liverpool', h0, cu).some((x) => /\?/.test(x)), 'thiếu ? ! bị chặn');
   const pd = phongDo('- Man Utd last 5: L 0-4 at Liverpool, D 4-4 vs Aston Villa, L 0-2 at Chelsea, L 0-3 vs Bournemouth, D 1-1 at Leeds\n- Brentford last 5: W 4-0 vs Everton, L 0-2 at Brighton, W 2-0 vs Nottingham Forest, D 1-1 at Hull, L 1-2 vs Liverpool');
@@ -138,7 +165,9 @@ if (process.argv.includes('--tu-kiem')) {
   t.ok(loiTen('Relegation Zone Man Utd Host Flying Brentford! Marble Match Blow Mind', h0, cu, pd.cam).some((x) => /in form/.test(x)), '"Flying" khi không đội nào đang phong độ bị chặn');
   t.deepEqual(loiTen('Winless Man Utd At Old Trafford: Will This Marble Match Blow Your Mind?', h0, cu, pd.cam), [], '"Winless" đúng sự thật → đạt');
   t.equal(phongDo('- Everton recent form: L W W W L\n- Liverpool recent form: W W W L L').cam.some(([re]) => re.test('win streak')), false, 'WWW → được nói win streak');
-  console.log('tieu-de-ai: 11 ca đạt');
+  t.ok(loiTen('Dangerous Marble Run as Barcelona Chase a Sixth Straight Win!', kho.find((h) => /Dangerous/.test(h.goc)), cu).some((x) => /streak the facts/.test(x)), 'đếm chuỗi bằng chữ bị chặn');
+  t.ok(loiTen('Can They Beat The Keeper at St. James\' Park Tonight?', kho.find((h) => h.goc === 'Can They Beat The Keeper?'), cu).some((x) => /relative time/.test(x)), '"Tonight" bị chặn');
+  console.log('tieu-de-ai: 15 ca đạt');
 }
 
 const pg = (s) => `'${String(s).replace(/'/g, "''")}'`;
@@ -154,14 +183,16 @@ if (process.argv.includes('--doi-ten')) {
   const kho = khoHook(JSON.parse(readFileSync(join(DIR, 'kenh-orbiball', 'hook.json'), 'utf8')));
   const hang = JSON.parse(await sqlBox(`select coalesce(json_agg(json_build_object('id', v.id, 'slug', v.slug, 'title', v.dang->>'title', 'mota', v.dang->>'description') order by v.id), '[]')
     from xv_may_video v join xv_may m on m.id = v.may_id where m.ma = 'orbiball' and not coalesce(v.luu_tru, false)`));
-  let tong = 0; const khac = hang.map((h) => h.title).filter(Boolean);
+  // khac giữ theo id: tên cũ của chính trận đang đổi KHÔNG được tính là "tên khác của kênh" (nó sắp bị thay — 29/11/2026 che-liv bị chặn vì giống tên cũ của chính nó).
+  let tong = 0; const tenTheoId = new Map(hang.filter((h) => h.title).map((h) => [h.id, h.title]));
   for (const g of goc) {
     const nhom = hang.filter((h) => h.slug === g || h.slug.startsWith(`${g}-`)); if (!nhom.length) { console.log(`✗ ${g}: không có video`); continue; }
     const ban = nhom.map((h) => (h.slug === g ? 'ngang' : h.slug.slice(g.length + 1)));
+    const cuaNhom = new Set(nhom.map((h) => h.id)), khac = [...tenTheoId].filter(([id]) => !cuaNhom.has(id)).map(([, t]) => t);
     const r = await sinhTieuDe({ su_that: (nhom.find((h) => h.slug === g) ?? nhom[0]).mota, ban, kho, khac });
     tong += r.chi_usd;
     for (const [i, h] of nhom.entries()) {
-      const x = r.ten[ban[i]]; khac.push(x.title);
+      const x = r.ten[ban[i]]; tenTheoId.set(h.id, x.title);
       console.log(`${xem ? '·' : '✓'} ${h.id} ${h.slug}\n    cũ: ${h.title}\n    mới: ${x.title}   (hook ${x.hook.qc})`);
       if (!xem) await sqlBox(`update xv_may_video set dang = jsonb_set(jsonb_set(dang, '{title}', to_jsonb(${pg(x.title)}::text)), '{hook}', ${pg(JSON.stringify(x.hook))}::jsonb), updated_at = now() where id = ${Number(h.id)}`);
     }

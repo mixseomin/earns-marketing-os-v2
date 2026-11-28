@@ -129,7 +129,7 @@ Each version needs a structurally different title (different opening, different 
   const messages = [{ role: 'user', content: tin }];
   let chi = 0, model = MODEL;
   for (let luot = 1; luot <= 3; luot++) {
-    const j = await goiAi({ viec, model, max_tokens: 600, system, messages, schema: schema(ban) });
+    const j = await goiAi({ viec, model, max_tokens: 1200, system, messages, schema: schema(ban) });
     chi += Number(j.chi_usd) || 0; model = j.model || model;
     const kq = typeof j.kq === 'string' ? JSON.parse(j.kq) : j.kq, ra = {}, loi = [];
     for (const b of ban) {
@@ -185,8 +185,9 @@ if (process.argv.includes('--doi-ten')) {
     from xv_may_video v join xv_may m on m.id = v.may_id where m.ma = 'orbiball' and not coalesce(v.luu_tru, false)`));
   // khac giữ theo id: tên cũ của chính trận đang đổi KHÔNG được tính là "tên khác của kênh" (nó sắp bị thay — 29/11/2026 che-liv bị chặn vì giống tên cũ của chính nó).
   let tong = 0; const tenTheoId = new Map(hang.filter((h) => h.title).map((h) => [h.id, h.title]));
-  for (const g of goc) {
-    const nhom = hang.filter((h) => h.slug === g || h.slug.startsWith(`${g}-`)); if (!nhom.length) { console.log(`✗ ${g}: không có video`); continue; }
+  for (const arg of goc) {   // <trận>  = mọi bản · <trận>:reel = chỉ bản đó (bản anh em đã DUYỆT giữ nguyên tên)
+    const [g, chi] = arg.split(':');
+    const nhom = hang.filter((h) => (h.slug === g || h.slug.startsWith(`${g}-`)) && (!chi || (chi === 'ngang' ? h.slug === g : h.slug === `${g}-${chi}`))); if (!nhom.length) { console.log(`✗ ${arg}: không có video`); continue; }
     const ban = nhom.map((h) => (h.slug === g ? 'ngang' : h.slug.slice(g.length + 1)));
     const cuaNhom = new Set(nhom.map((h) => h.id)), khac = [...tenTheoId].filter(([id]) => !cuaNhom.has(id)).map(([, t]) => t);
     const r = await sinhTieuDe({ su_that: (nhom.find((h) => h.slug === g) ?? nhom[0]).mota, ban, kho, khac });

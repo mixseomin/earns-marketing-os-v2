@@ -383,7 +383,7 @@ if (a.includes('--nap')) {
     if (lan >= 3) { ra.push(`✗ ${v.slug}: đã làm lại 3 lần vẫn SỬA LẠI — cần người xem (${(v.chan ?? []).join(' · ').slice(0, 160)})`); continue; }
     const gocId = Number((v.dang as { goc?: { id?: number } } | null)?.goc?.id ?? 0);
     const g = gocs.find((x) => x.id === gocId) ?? gocs[0]; if (!g) { ra.push(`✗ ${v.slug}: nhóm spy không còn góc`); continue; }
-    const hk = hooksCho(g, n); if (!hk.length) { ra.push(`· hết hook QC chưa dùng — dừng lượt (${ds.length - n} bài còn chờ)`); break; }
+    const hk = hooksCho(g, n); if (!hk.length) { ra.push(`· hết hook QC chưa dùng — dừng lượt (${ds.length - n} bài còn chờ; kho ${hookDaDung.size} hook đều đã có bài chờ — gắn thêm nhóm hook_sp để mở nguồn)`); break; }
     // dang_bai = DẠNG (lam-tuong, vat-lac-loai…), KHÔNG phải MẪU (lat-dap-an, lac-loai…): v.mau là mẫu dựng nên sinhDe báo "chưa có mẫu sinh đề" (10/11/2026, 10/11 bài esimfares kẹt).
     const { MAU_CUA_DANG } = await import('../src/lib/xuong-video/may-de');
     const dangCu = dangCua(v) || 'so-sanh';

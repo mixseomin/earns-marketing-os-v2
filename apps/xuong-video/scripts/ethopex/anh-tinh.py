@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """KIỂU CREATIVE "ẢNH TĨNH" (anh 05/11/2026, mẫu video của đội: một khung đẹp nét trong phim + tên phim + giọng ~9s).
-Giọng: bốc ngẫu nhiên một trong các mẫu CAU (EN 4 mẫu anh đưa 05–06/11/2026, ES 1 mẫu "¡Mira {title} gratis ahora! ¡Mira más ahora!").
+Giọng: bốc ngẫu nhiên một trong các mẫu CAU (EN 4 mẫu anh đưa 05–06/11/2026, ES 1 mẫu; anh 29/11/2026 bỏ "now / ahora" khỏi mọi mẫu — "Mira {title} gratis. Todos los episodios ya disponibles.").
 Áp trước cho PHIM MỚI BẮT ĐẦU LÃI của nhà: camp đầu ≤ NGAY_MOI ngày, 3 ngày gần nhất thu > chi (chi ≥ $3) HOẶC có camp cơ hội (etp.camp_co_hoi — anh 06/11/2026
 "thấy camp cơ hội thì tập trung scale từ nó": một camp ROI ≥ 50% giữa các camp thử lỗ vẫn là phim cần creative), còn camp ACTIVE, chưa có bản ảnh tĩnh,
 cổng không chặn (apps/etp/cong.phim_chan_len). Mới nhất lên trước.
@@ -554,7 +554,7 @@ assert giong_ban("gao", "anh ghim", 1) == [("gao", "anh ghim")]
 def cau_doc(lang, so_mau, kieu, ten, hook=None):
     """câu đọc của một mẫu — MỘT chỗ cho giọng đọc lẫn dấu sổ. Gộp mạo từ lặp khi tên phim đã mở bằng nó ("Watch the The Great…" — Genie 21/11/2026).
     hook = CÂU HOOK CỐT TRUYỆN (anh 27/11/2026 "Nội dung câu đọc phải là hook giữ chân"; hook_phim): đọc ĐẦU TIÊN, rồi mới tới mời xem —
-    "<hook> Watch X for Free Now. Watch More Now!" (anh 27/11/2026 "cái nào cũng Watch now ngay từ đầu": 3 giây đầu là câu chuyện, không phải lời mời;
+    "<hook> Watch X for free. All episodes are available." (anh 27/11/2026 "cái nào cũng Watch now ngay từ đầu": 3 giây đầu là câu chuyện, không phải lời mời;
     luật 21/11 chỉ cấm mở bằng Free/gratis — hook không bao giờ chứa Free, hook_dat chặn)."""
     a_, b_, c_ = CAU[lang][so_mau]
     # mạo từ đứng NGAY trước tên phim ("Watch the {t}") ra câu sai ngữ pháp với mọi tên phim: "Watch the When Wife Won't Forgive" (soát lô 28/11/2026,

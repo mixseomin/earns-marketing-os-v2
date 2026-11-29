@@ -30,7 +30,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import so_dang a
 import cong as CG   # khoá trần camp / ngày + câu đếm camp hôm nay dùng chung với cổng
 LOAI = DG.DONG   # mã loại dòng phim → dạng creative (etp.creative.dang)
 # CC2 — CẢNH CUỐI LOGO (anh 26/11/2026: "CC thì ko làm, phải dùng dạng CC kết hợp với cách lên của Kiên. Cc phải luôn dùng logo cắt đẹp như AD. Đặt tên loại CC2"; "Cc2 ko cần caption trên màn hình"):
-# cắt như CC (cat-canh dung_tap) nhưng 5 giây cuối = logo cắt từ poster + nút WATCH NOW / VER AHORA (lop-logo-cc2.py, cùng hàm logo của AD), không chữ nào khác;
+# cắt như CC (cat-canh dung_tap) nhưng 5 giây cuối = logo cắt từ poster + nút WATCH MORE / VER MÁS (lop-logo-cc2.py, cùng hàm logo của AD), không chữ nào khác;
 # lên camp bằng chữ KIỂU KIÊN của chính phim (apps/etp/chu-kieu.json "kien", ap-form-chu.py --kieu kien) → phim chưa có chữ Kiên thì không cắt.
 CC2 = "CC2"
 import so_kieu as SK   # sổ chữ kiểu: chu-kieu.json ∪ etp.chu_kieu (máy sinh lúc vào Chờ lên, apps/etp/sinh-chu-kien.py)

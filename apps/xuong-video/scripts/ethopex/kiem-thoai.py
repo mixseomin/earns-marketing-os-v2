@@ -132,9 +132,12 @@ def tu_kiem():
             "is that you're a *** manwhore!", "How could you afford them if not with your dirty prostitute money?", "from those old women he sells himself to.",
             "Let's strip this fraud down and donate his gear to the church!", "Everyone knows he got locked up for doing sex work for old hags.",
             "Malik— you're just a cheap gigolo.", "¡Eres una puta!", "Quítale la ropa, desnúdalo", "You're dead to me!", "I'll kill you", "Lo voy a matar", "Zane quits but is drugged, triggering his heat.", "she slept with the man who rules the underworld", "As ruts near, they obsess over him.", "Ponle un dedo encima y estás muerto."]
-    chan += ["WATCH FREE · TAP LEARN MORE", "MÍRALA GRATIS · TOCA MÁS INFORMACIÓN", "Tap to watch more episodes!", "Click the link below", "Watch now 👇"]
+    chan += ["WATCH FREE · TAP LEARN MORE", "MÍRALA GRATIS · TOCA MÁS INFORMACIÓN", "Tap to watch more episodes!", "Click the link below", "Watch now 👇",
+             "Click.", "Tap", "click", "WATCH NOW", "WATCH NOW!", "Watch More Now!", "Watch The Heiress for Free Now.", "for free now.",
+             "VER AHORA", "¡VER AHORA!", "¡Mira más ahora!", "¡Mira La Heredera gratis ahora!", "Clic aquí"]
     chan += ["00:43 Limited time offer", "11:30 Watch for free for a limited time", "FREE", "Gratis", "Download now", "Continue Watching"]
-    qua_cta = ["parents are like. | WÂTCH FREE • LEARN MORE", "WATCH FREE • LEARN MORÉ", "Little girl | WATCH FREE • LEARN MORE", "WATCH FREE - LEARN MORE", "MIRALA GRATIS • MAS INFORMACION", "WATCH FREE · LEARN MORE", "MÍRALA GRATIS · MÁS INFORMACIÓN", "WHAT HAPPENS NEXT? | WATCH FREE · LEARN MORE", "You're free to go.", "Ella es libre y gratis no hay nada.", "Minker taP the people closest to you.", "Ahora te toca a ti.", "No me presiones.", "Click.", "He tapped the glass."]
+    qua_cta = ["parents are like. | WÂTCH FREE • LEARN MORE", "WATCH FREE • LEARN MORÉ", "Little girl | WATCH FREE • LEARN MORE", "WATCH FREE - LEARN MORE", "MIRALA GRATIS • MAS INFORMACION", "WATCH FREE · LEARN MORE", "MÍRALA GRATIS · MÁS INFORMACIÓN", "WHAT HAPPENS NEXT? | WATCH FREE · LEARN MORE", "You're free to go.", "Ella es libre y gratis no hay nada.", "Minker taP the people closest to you.", "Ahora te toca a ti.", "No me presiones.", "He tapped the glass.",
+               "Full series now available", "Where are you now?", "Ahora mismo voy.", "All episodes are available.", "Todos los episodios ya disponibles."]
     chan += ["Tu esposa tiene un cuerpazo.", "bunch of horny bastards like you!"]
     chan += ["By the way, who in the flying fuck are you?", "Neil, get over here and teach this bitch a lesson!", "Beat up that fat pig!", "¡Eres una perra!", "Qué mierda"]
     qua = ["You've humiliated this whole town!", "Kneel before the Lord and beg forgiveness for your sins!", "The top pick in the mba Draft Combine",

@@ -11,14 +11,19 @@ CTA = {
     "es": {"nut": "MÍRALA GRATIS · MÁS INFORMACIÓN", "hoi": "¿QUÉ PASA DESPUÉS?", "giong": os.path.join(A, "cta-es-aria-v2.mp3"),
            "loi_giong": "¿Quieres saber qué pasa después? Mira la serie completa gratis. Más información."},
 }
-# chữ dụ nhấp + ký tự mũi tên/chỉ trỏ (dùng chung cho chữ trên video, chữ QC, chữ nút)
-# chỉ bắt khi đi cùng ngữ cảnh CTA hoặc viết HOA như chữ nút — thoại phim có "te toca" (tới lượt), OCR nhiễu ra "taP" (22/10/2026 chặn oan Number One 1760s)
 # CHỮ FREE CỦA NHÀ — một nguồn (audit 28/11/2026: trước khai tay ở dung-mau.co_free · lop-logo-cc2.NUT_CC2 · anh-tinh.FREE · kiem-thoai.CHO_FREE;
 # 27/11/2026 kiem-thoai thiếu "Watch Free" nên chặn chính nút nhà vẽ, cho_len #34). Thêm chữ Free mới = sửa ở đây, cổng kiem-thoai tự nhận.
 NUT_FREE = {"en": "WATCH FREE", "es": "VER GRATIS"}   # nút Free của AD / CC2 (dung-mau, lop-logo-cc2)
 LOP_FREE = {"en": ("All Episodes Released", "Watch For Free"), "es": ("Todos los episodios ya disponibles", "Míralo gratis")}   # nhãn + nút lớp Free ảnh tĩnh (anh-tinh)
-MAU_CTA = re.compile(r"\btap (?:to|here|now|below|learn|the (?:link|button)|for more|on (?:the|learn))\b|(?-i:\bTAP\b)|\bclick (?:here|now|below|the|to|on|learn)\b|(?-i:\bCLICK\b)|"
-                     r"\btoca (?:m[aá]s|aqu[ií]|el bot[oó]n|para ver)|(?-i:\bTOCA\b)|\bhaz clic|\bpulsa (?:aqu[ií]|el|m[aá]s)|\bpresiona (?:aqu[ií]|el bot)|"
+# chữ dụ nhấp + ký tự mũi tên/chỉ trỏ (dùng chung cho chữ trên video, chữ QC, chữ nút, lời giọng)
+# anh 29/11/2026 ("Click, tab,... là vớ vẩn, cấm" · "Cấm tuyệt đối kêu gọi như vậy trong dự án này"): Click / Tap / Clic CẤM ở MỌI ngữ cảnh,
+# không còn cửa "chỉ khi đi cùng to/here". Chỉ nhận ba kiểu viết thật (tap · Tap · TAP) — OCR nhiễu "taP" (22/10/2026 Number One 1760s) không tính.
+# Kêu gọi gấp "… now" / "… ahora" (Watch More Now!, VER AHORA, for free now) cũng cấm: AdSense (traffic về AFS) coi là dụ nhấp.
+# ES "te toca" (tới lượt) vẫn qua: toca chỉ bắt khi viết HOA như nút hoặc đi cùng ngữ cảnh CTA.
+MAU_CTA = re.compile(r"(?-i:\b(?:tap|Tap|TAP|taps|Taps|TAPS|click|Click|CLICK|clicks|Clicks|CLICKS|clic|Clic|CLIC)\b)|\bhaz clic|\bclick(?:ea|a) |"
+                     r"\btoca (?:m[aá]s|aqu[ií]|el bot[oó]n|para ver)|(?-i:\bTOCA\b)|\bpulsa (?:aqu[ií]|el|m[aá]s)|\bpresiona (?:aqu[ií]|el bot)|"
+                     r"\b(?:watch|stream|binge|view|download|install|enjoy|discover)\b[^.!?\n|]{0,25}\bnow\b|\b(?:free|more) now\b|(?-i:\bNOW\b\s*!)|"
+                     r"\b(?:mira|m[ií]ral[ao]|ver(?:la|lo)?|v[eé]el[ao]|disfruta|descubre|descarga)\b[^.!?\n|]{0,25}\bahora\b|\b(?:gratis|m[aá]s) ahora\b|(?-i:\bAHORA\b\s*!)|"
                      r"[▼▲►◄▶◀↓↑→←⬇⬆➡⬅👇👆👉👈⏬🔽]", re.I)
 
 # LỚP PHỦ CTA KÍCH THÍCH của QC app gốc (anh 22/10/2026: "bỏ hết các mũi tên, các CTA kích thích quá mức… traffic về AFS nên phải tuân thủ rule triệt để"):

@@ -294,7 +294,7 @@ def dien_trang(ws):
         if not (it.get("description") or "").strip():
             doan = "".join(f"<p>{html.escape(x.strip())}</p>" for x in tt.split("\n") if x.strip())
             moi["description"] = (f"<h2>Introduction</h2><p><strong>{html.escape(ten)}</strong> is a short drama series.</p><h2>The Story</h2>{doan}"
-                                  f"<h2>Watch Now</h2><p>Watch the full series of {html.escape(ten)} free.</p>")
+                                  f"<h2>Watch Free</h2><p>Watch the full series of {html.escape(ten)} free.</p>")
         if not moi: return False
         urllib.request.urlopen(urllib.request.Request(u, data=json.dumps({**it, **moi}).encode(), headers=H, method="PUT"), timeout=60)
         return True

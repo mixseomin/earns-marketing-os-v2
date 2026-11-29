@@ -460,9 +460,9 @@ def _ten_hai_tang(c, y_min, them=130):
         bong(lop, m2, (6, 10), 10, 210); vien(lop, m2, 5, (40, 0, 0)); to(lop, m2, doc_trong((255, 120, 110), (230, 30, 30), (150, 10, 10), h2)); day = h2[3]
     return lop, day
 def dt_ten_nut_vang(c):
-    """tên hai tầng (từ khoá đỏ) giữa khung + nút bo tròn WATCH NOW viền vàng ngay dưới (kiểu Undercover Prison King, 45 ngày)"""
+    """tên hai tầng (từ khoá đỏ) giữa khung + nút bo tròn WATCH MORE viền vàng ngay dưới (kiểu Undercover Prison King, 45 ngày)"""
     lop, day = _ten_hai_tang(c, c["mat_day"] + 40)
-    nut(lop, cta(c, "WATCH NOW"), day + 34, ph("impact", 64), (25, 20, 15), (255, 222, 140), (214, 160, 50), (60, 18)); return None, lop
+    nut(lop, cta(c, "WATCH MORE"), day + 34, ph("impact", 64), (25, 20, 15), (255, 222, 140), (214, 160, 50), (60, 18)); return None, lop
 def dt_key_art_neon(c):
     """BỐ CỤC: nền chuyển đỏ–tím rực có tia sáng + lưới rào, 2 nhân vật tách nền chồng lớp (to sau, nhỏ trước), câu nhử trên đỉnh tô đỏ một từ, tên + nút dưới"""
     BC = _nap("bo_cuc_po", "bo-cuc-po.py")
@@ -490,7 +490,7 @@ def dt_key_art_neon(c):
     ra = os.path.join(c["tm"], f"nen-{c['ma']}.png"); nen.convert("RGB").save(ra)
     lop = Image.new("RGBA", (W, H)); _cau_dinh(lop, c, "arial_b", 50, H * TREN_AN, (255, 255, 255))
     l2, day = _ten_hai_tang({**c, "mat_day": H * 0.66}, H * 0.66); lop.alpha_composite(l2)
-    nut(lop, cta(c, "WATCH NOW"), day + 30, ph("din", 76), (60, 8, 16), (255, 255, 255), (230, 40, 60), (70, 16), bo_tron=18); return ra, lop
+    nut(lop, cta(c, "WATCH MORE"), day + 30, ph("din", 76), (60, 8, 16), (255, 255, 255), (230, 40, 60), (70, 16), bo_tron=18); return ra, lop
 def _cau_dinh(lop, c, ten_ph, co, y, mau, mau_nhan=(235, 40, 40)):
     """câu nhử trên đỉnh, MỘT từ tô đỏ"""
     f, dong = vua(c["cau"], ten_ph, W - 140, co, 2, 36); d = ImageDraw.Draw(lop); cao = int(f.size * 1.18); nhan = c["nhan"].lower().strip(".,!?¡¿")
@@ -550,13 +550,13 @@ def dt_khung_player(c):
     f2, dong = vua(c["ten"].upper(), "impact", W - 140, 110, 3); m, hop = mat_chu(dong, f2, yy + 110, 1.0); bong(lop, m); to(lop, m, (255, 255, 255))
     _cau_dinh(lop, c, "arial_b", 54, y0 - 170, (255, 255, 255)); return ra, lop
 def dt_dai_free(c):
-    """dải trắng mảnh trên đỉnh chữ đen 'WATCH MOVIES NOW! FREE' — báo miễn phí ngay giây đầu, cảnh phim giữ nguyên (kiểu My Billionaire Boss, 32 ngày)"""
-    lop = Image.new("RGBA", (W, H)); d = ImageDraw.Draw(lop); t = "WATCH MOVIES NOW! FREE" if c["lang"] != "es" else "¡MIRA PELÍCULAS AHORA! GRATIS"
+    """dải trắng mảnh trên đỉnh chữ đen 'WATCH MOVIES FREE' — báo miễn phí ngay giây đầu, cảnh phim giữ nguyên (kiểu My Billionaire Boss, 32 ngày)"""
+    lop = Image.new("RGBA", (W, H)); d = ImageDraw.Draw(lop); t = "WATCH MOVIES FREE" if c["lang"] != "es" else "MIRA PELÍCULAS GRATIS"   # anh 29/11/2026 cấm NOW / AHORA
     f = ph("arial_black", 46); y0 = int(H * TREN_AN); d.rectangle((0, y0, W, y0 + 92), fill=(255, 255, 255, 255)); d.text(((W - f.getlength(t)) / 2, y0 + 18), t, font=f, fill=(10, 10, 10, 255))
     f2, dong = vua(c["ten"], "georgia_bi", W - 160, 96, 3); cao = int(f2.size * 1.08) * len(dong); y = int(H * 0.80 - cao)
     m, _ = mat_chu(dong, f2, y); bong(lop, m); vien(lop, m, 4, (0, 0, 0)); to(lop, m, (255, 255, 255)); return None, lop
 def dt_theo_mua(c):
-    """BỐ CỤC theo mùa (Giáng sinh): khung phim + tuyết rơi + viền ánh đèn ấm, tên phim nhiều tầng + nút WATCH NOW viền vàng (kiểu Found A Homeless Billionaire for Christmas)"""
+    """BỐ CỤC theo mùa (Giáng sinh): khung phim + tuyết rơi + viền ánh đèn ấm, tên phim nhiều tầng + nút WATCH MORE viền vàng (kiểu Found A Homeless Billionaire for Christmas)"""
     nen = Image.open(c["nen"]).convert("RGBA"); rng = random.Random(c["cid"]); tuyet = Image.new("RGBA", (W, H)); dt = ImageDraw.Draw(tuyet)
     for _ in range(420): x, y, r = rng.randint(0, W), rng.randint(0, H), rng.choice([2, 3, 3, 4, 6]); dt.ellipse((x - r, y - r, x + r, y + r), fill=(255, 255, 255, rng.randint(120, 230)))
     nen.alpha_composite(tuyet.filter(ImageFilter.GaussianBlur(0.8)))
@@ -567,7 +567,7 @@ def dt_theo_mua(c):
     lop = Image.new("RGBA", (W, H)); f, dong = vua(c["ten"].upper(), "impact", W - 140, 112, 3); cao = int(f.size * 1.0) * len(dong)
     y = dat_y(c, cao + 130); m, hop = mat_chu(dong, f, y, 1.0)
     bong(lop, m); vien(lop, m, 6, (120, 10, 20)); to(lop, m, doc_trong((255, 255, 255), (255, 240, 220), (240, 210, 180), hop))
-    nut(lop, cta(c, "WATCH NOW"), hop[3] + 40, ph("impact", 62), (25, 20, 15), (255, 222, 140), (214, 160, 50), (60, 18)); return ra, lop
+    nut(lop, cta(c, "WATCH MORE"), hop[3] + 40, ph("impact", 62), (25, 20, 15), (255, 222, 140), (214, 160, 50), (60, 18)); return ra, lop
 def dt_logo_goc(c):
     """logo tên phim chữ nghiêng nhỏ ở góc trên trái + một dòng 'phụ đề' (câu nhử) trơn giữa dưới — trông như cảnh trích từ phim thật (kiểu Extraordinary Mother of a Billionaire)"""
     lop = Image.new("RGBA", (W, H)); f, dong = vua(c["ten"], "georgia_i", int(W * 0.55), 44, 2, 30); m, _ = mat_chu(dong, f, int(H * TREN_AN), 1.1, "trai", 50)
@@ -696,12 +696,12 @@ def dt_full_series_free(c):
     lop, day = _ten_hai_tang(c, c["mat_day"] + 40); f = ph("arial_black", 58); t = "FULL SERIES - FREE" if c["lang"] != "es" else "SERIE COMPLETA - GRATIS"
     m, _ = mat_chu([t], f, day + 22, 1.0); bong(lop, m); vien(lop, m, 3, (0, 0, 0)); to(lop, m, (255, 255, 255)); return None, lop
 def dt_ten_tren_nut_duoi(c):
-    """vương miện nhỏ + tên phim chữ có chân VÀNG nổi khối ở TRÊN (dưới vùng che), nhân vật giữa khung, nút tối viền vàng 'WATCH NOW!' ở DƯỚI (kiểu Undercover Prison King, 10 ngày)"""
+    """vương miện nhỏ + tên phim chữ có chân VÀNG nổi khối ở TRÊN (dưới vùng che), nhân vật giữa khung, nút tối viền vàng 'WATCH MORE' ở DƯỚI (kiểu Undercover Prison King, 10 ngày)"""
     lop = Image.new("RGBA", (W, H)); d = ImageDraw.Draw(lop); y = int(H * TREN_AN); cx = W // 2
     d.polygon([(cx - 46, y + 40), (cx - 46, y + 6), (cx - 23, y + 24), (cx, y), (cx + 23, y + 24), (cx + 46, y + 6), (cx + 46, y + 40)], fill=(236, 186, 70, 255))
     f, dong = vua(c["ten"].upper(), "copper", W - 120, 120, 3); m, hop = mat_chu(dong, f, y + 60, 1.0)
     bong(lop, m, (5, 8), 10, 220); vien(lop, m, 5, (70, 40, 6)); to(lop, m, doc_trong((255, 244, 196), (232, 176, 60), (160, 96, 18), hop)); sang_khoi(lop, m)
-    nut(lop, cta(c, "WATCH NOW!"), int(H * 0.74), ph("georgia_bi", 64), (40, 24, 10), (255, 236, 190), (214, 160, 50), (70, 18))
+    nut(lop, cta(c, "WATCH MORE"), int(H * 0.74), ph("georgia_bi", 64), (40, 24, 10), (255, 236, 190), (214, 160, 50), (70, 18))
     nen = nen_dat_mat(c, hop[3] + 40, int(H * 0.74) - 40); return (None if nen == c["nen"] else nen), lop   # mặt nằm GIỮA đáy tên và nút
 
 # ---------- ẢNH ĐỘNG: khung sạch → VideoExpress chuyển động (scripts/vx-mot.mts, 0₫ — anh 27/11/2026 cấm cổng video trả tiền cho AD) → lớp phủ hiện ở giây 1,5 ----------
@@ -794,7 +794,7 @@ def ghep_hai(ra, cid, ma, b):
 GIONG_TRE = 0.4   # giọng vào sau 0,4s (adelay của dung_dong)
 NHIP_GIAY, NHIP_NAY = 1.8, 0.5   # độ dài hiệu ứng nút · giây mỗi nhịp nảy
 def moc_cta(mp3, cau_cta):
-    """GIÂY GIỌNG BẮT ĐẦU ĐỌC CÂU CTA trong mp3 (câu CTA luôn là vế cuối {c} của mẫu câu giọng — "Watch More Now!", "“See more” to continue watching!"):
+    """GIÂY GIỌNG BẮT ĐẦU ĐỌC CÂU CTA trong mp3 (câu CTA luôn là vế cuối {c} của mẫu câu giọng — "“See more” to continue watching!"):
     khoảng lặng gần nhất với (độ dài giọng − giây ước đọc câu CTA). Cổng giọng không trả mốc từng từ → đo bằng silencedetect, 0₫."""
     dai = float(AT.sh("ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", mp3).stdout)
     r = AT.sh("ffmpeg", "-hide_banner", "-i", mp3, "-af", "silencedetect=noise=-35dB:d=0.12", "-f", "null", "-")

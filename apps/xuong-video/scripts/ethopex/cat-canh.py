@@ -47,9 +47,9 @@ def the_cuoi_anh(poster, hoi, ra):
 
 # CTA MẪU KIÊN LÀ MẶC ĐỊNH CHO MỌI CREATIVE (anh 02/11/2026: "CTA hãy học cách của phim của Kiên" → "Tại sao vẫn là CTA cũ": KT / camp thay thế máy tự sinh
 # vẫn ra nút suốt video + thẻ poster + giọng). Mọi đường dựng (cat-cuoi-lo, dung-lo-dai, vx-ke-chuyen KT, kieu-moi, sua-cta…) đều qua dung() → ở đây rẽ sang
-# dung_tap: video sạch, ô tên phim + WATCH NOW 5 giây cuối, không thẻ cuối, không giọng. ETP_CTA=cu chỉ khi anh bảo dựng lại kiểu cũ.
+# dung_tap: video sạch, ô tên phim + WATCH MORE 5 giây cuối, không thẻ cuối, không giọng. ETP_CTA=cu chỉ khi anh bảo dựng lại kiểu cũ.
 MAU_CTA = os.environ.get("ETP_CTA", "kien")
-NUT_KIEN = {"en": "WATCH NOW", "es": "VER AHORA"}
+NUT_KIEN = {"en": "WATCH MORE", "es": "VER MÁS"}   # anh 29/11/2026 cấm "… now / ahora" (AdSense dụ nhấp) — cta_qc.MAU_CTA chặn
 def dung(nguon, tu, den, poster, cfg, cta, out, giong=None, hoi="WHAT HAPPENS NEXT?"):
     if MAU_CTA == "kien":
         ten = os.environ.get("ETP_TEN", "").strip()
@@ -77,12 +77,12 @@ def dung(nguon, tu, den, poster, cfg, cta, out, giong=None, hoi="WHAT HAPPENS NE
         os.remove(doan)
 
 # KIỂU "TẬP NGUYÊN" (anh 28/10/2026 "thử thêm cách của Kiên"): một tập trọn, KHÔNG nút CTA giữa video, KHÔNG giọng CTA; 3 giây cuối hiện ô tên phim (vàng)
-# + nút đỏ "WATCH NOW" góc dưới phải — đúng mẫu creative thắng của Kim Kiên (#54757 / #53591 / #54460 / #53830, xem tờ khung 28/10/2026). Chữ qua luật CTA.
-O_CUOI = 5.0   # đo lại 02/11/2026 trên 6 creative thắng của Kiên (#54757 #54755 #53591 #60982…): ô tên phim + WATCH NOW hiện ~5 giây cuối, giữa đáy khung
+# + nút đỏ "WATCH MORE" góc dưới phải — đúng mẫu creative thắng của Kim Kiên (#54757 / #53591 / #54460 / #53830, xem tờ khung 28/10/2026). Chữ qua luật CTA.
+O_CUOI = 5.0   # đo lại 02/11/2026 trên 6 creative thắng của Kiên (#54757 #54755 #53591 #60982…): ô tên phim + WATCH MORE hiện ~5 giây cuối, giữa đáy khung
 def the_ten(ten, nut, ra):
     from PIL import ImageFont
     im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(im, "RGBA")
-    # MẪU KIÊN đo 02/11/2026 (anh "CTA hãy học cách của phim của Kiên"): ô tối rộng ~86% khung sát đáy, tên phim vàng 1 dòng to, nút đỏ WATCH NOW giữa
+    # MẪU KIÊN đo 02/11/2026 (anh "CTA hãy học cách của phim của Kiên"): ô tối rộng ~86% khung sát đáy, tên phim vàng 1 dòng to, nút đỏ WATCH MORE giữa
     ft, fn = ImageFont.truetype(gx.FA, 60), ImageFont.truetype(gx.FA, 44)
     rong = round(W * 0.86); dong = gx.ngat_can(ten, 26)[:2]
     while max(d.textlength(x, font=ft) for x in dong) > rong - 60 and ft.size > 36: ft = ImageFont.truetype(gx.FA, ft.size - 4)
@@ -98,7 +98,7 @@ def the_ten(ten, nut, ra):
 # bỏ đi) mỗi khung; -ss trước -i tua theo khung khoá rồi giải chính xác từ đó, mốc thời gian đoạn bắt đầu từ 0 → trim / atrim dùng 0:{độ dài}
 def TUA(nguon, tu, den): return ["-ss", f"{tu}", "-t", f"{den - tu + 0.5}", "-i", nguon]
 
-def dung_tap(nguon, tu, den, ten, out, nut="WATCH NOW", cam=()):
+def dung_tap(nguon, tu, den, ten, out, nut="WATCH MORE", cam=()):
     """cam = các giây (trên nguồn) dính thoại / khung cấm → bỏ cửa sổ ±1,5s quanh mỗi giây, phần còn lại nối liền (anh 28/10/2026: "đoạn nào vi phạm
     chủ động cắt bỏ luôn. Ko cần phải liền mạch") — không bỏ cả tập như trước"""
     if CQ.sai_luat(nut): raise SystemExit(f"CTA CHAN: chữ '{nut}' dính '{CQ.sai_luat(nut)}'")

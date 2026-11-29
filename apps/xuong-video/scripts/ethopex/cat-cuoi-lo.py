@@ -17,7 +17,7 @@ _s = importlib.util.spec_from_file_location("dl", os.path.join(D, "dung-lo-dai.p
 DAI_MIN, DAI_MAX, QUET = 65, 85, 420
 DAI_SAN = 30   # đoạn ra (sau khi cắt bỏ giây cấm) ngắn nhất còn dùng — xem cat1
 # KIỂU "TẬP NGUYÊN" (anh 28/10/2026 "thử thêm cách của Kiên"): ETP_KIEU=tap → mỗi khung là MỘT TẬP TRỌN (đầu tập → hết tập, 45–160s), không nút CTA giữa
-# video, thẻ tên phim + WATCH NOW chỉ ở 3 giây cuối (cat-canh.py dung_tap). Mẫu đo từ creative thắng của Kim Kiên 22–27/10 (#54757, #53591, #54460: 53–150s)
+# video, thẻ tên phim + WATCH MORE chỉ ở 3 giây cuối (cat-canh.py dung_tap). Mẫu đo từ creative thắng của Kim Kiên 22–27/10 (#54757, #53591, #54460: 53–150s)
 KIEU = os.environ.get("ETP_KIEU", "")
 TAP_MIN, TAP_MAX = 45, 160
 CAM_PHIM = {}   # phim → giây cấm đã đọc (chon) — kiểu tập nguyên truyền sang cat-canh để bỏ

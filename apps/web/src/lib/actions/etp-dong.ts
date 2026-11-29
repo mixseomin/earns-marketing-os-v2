@@ -29,10 +29,10 @@ export type DongPhim = { id: number; content_id: number; ten: string | null; the
 // FORM LOẠI NỘI DUNG của dòng phim — dạng / mã phải có trong SỔ DẠNG lib/etp-dang.json (mã dòng = trường dong); apps/etp/kiem-so-dang.mjs báo đỏ khi sổ có mã dòng mà form thiếu mục; chay = máy dòng phim làm được
 const LOAI: Omit<LoaiNoiDung, 'vi_du'>[] = [
   { ma: 'CC', ten: 'CC — Cảnh cuối tập', dang: 'cảnh cuối', chay: true, gia: '$0 (không gọi AI dựng video)', thoi_gian: '~15–30 phút',
-    mo_ta: 'Cắt 65–85 giây liền từ tập phim gốc, kết đúng ở cú treo cuối tập (cliffhanger). 5 giây cuối là ô tên phim + nút WATCH NOW kiểu Kiên.',
+    mo_ta: 'Cắt 65–85 giây liền từ tập phim gốc, kết đúng ở cú treo cuối tập (cliffhanger). 5 giây cuối là ô tên phim + nút WATCH MORE kiểu Kiên.',
     cach: 'tải 8 tập miễn phí → cắt 2 góc cuối tập (cat-cuoi-lo) → bỏ giây có thoại / hình nhạy cảm → máy soát đoạn (Claude) → giữ đoạn sạch đầu tiên' },
   { ma: 'CC2', ten: 'CC2 — Cảnh cuối logo (chữ kiểu Kiên)', dang: 'cảnh cuối logo', chay: true, gia: '~111₫/phim (logo AI cắt từ poster)', thoi_gian: '~15–30 phút',
-    mo_ta: 'Cắt như CC, 5 giây cuối là logo tên phim cắt từ poster (cùng cách ảnh động) + nút WATCH NOW / VER AHORA theo màu logo, không chữ nào khác trên màn. Lên camp bằng chữ kiểu Kiên của phim (chu-kieu.json); phim chưa có chữ Kiên thì máy dừng trước khi cắt (anh 26/11/2026).',
+    mo_ta: 'Cắt như CC, 5 giây cuối là logo tên phim cắt từ poster (cùng cách ảnh động) + nút WATCH MORE / VER MÁS theo màu logo, không chữ nào khác trên màn. Lên camp bằng chữ kiểu Kiên của phim (chu-kieu.json); phim chưa có chữ Kiên thì máy dừng trước khi cắt (anh 26/11/2026).',
     cach: 'tải tập → cắt góc cuối tập (cat-cuoi-lo) → lop-logo-cc2 dựng logo + nút → cat-canh ghép 5 giây cuối → soát → creative → ap-form-chu --kieu kien → camp' },
   { ma: 'KT', ten: 'KT — Kể chuyện', dang: 'kể chuyện', chay: true, gia: '~25₫ kịch bản (ckey) + credit VideoExpress', thoi_gian: '~1–4 giờ (máy sinh làm tuần tự, có hàng đợi)',
     mo_ta: 'Video kể lại cốt phim bằng giọng đọc + ảnh / clip AI dựng từ tóm tắt thật của phim, rồi CTA. Không dùng cảnh phim gốc nên ít dính cảnh nhạy cảm.',
@@ -50,7 +50,7 @@ const LOAI: Omit<LoaiNoiDung, 'vi_du'>[] = [
     mo_ta: 'Khung mặt nét + một câu thoại gây sốc lấy NGUYÊN VĂN từ phụ đề (AI chọn, máy kiểm khớp) + giọng. 3 bản / phim → 3 camp $1.',
     cach: 'tinh-ba-kieu.py --kieu cau_soc: tải tập → AI xếp khung → AI chọn 3 câu sốc (kiểm nguyên văn) → giọng → thư viện → creative → chấm' },
   { ma: 'LT', ten: 'LT — Lộ trình test rộng (mỗi tập một creative)', dang: 'tập nguyên', chay: true, gia: '$0 dựng · camp ~$1 × số tập/ngày', thoi_gian: '~1–2 giờ tới bước lên camp',
-    mo_ta: 'Cách Kiên: mỗi tập trọn một creative (tên phim + WATCH NOW cuối), lên cùng lúc mỗi creative một camp $1 (~$8–10/phim/ngày), T2 cắt camp lỗ sớm, creative thắng thì nhân lô.',
+    mo_ta: 'Cách Kiên: mỗi tập trọn một creative (tên phim + WATCH MORE cuối), lên cùng lúc mỗi creative một camp $1 (~$8–10/phim/ngày), T2 cắt camp lỗ sớm, creative thắng thì nhân lô.',
     cach: 'tải 8 tập → cắt mỗi tập một đoạn (ETP_KIEU=tap) → máy soát → tải + chấm hết → DỪNG chờ anh bắt đầu → lên mỗi creative một camp $1 (miễn luật một camp)' },
   { ma: 'CT', ten: 'CT — Cảnh thật (giữa tập)', dang: 'cảnh thật', chay: false, gia: '$0', thoi_gian: '—',
     mo_ta: 'Một cảnh kịch tính GIỮA tập (thường lấy theo QC chạy lâu của app gốc trên spy), giữ bố cục của họ + thẻ cuối poster sạch. Số 14 ngày tốt hơn cảnh cuối.',

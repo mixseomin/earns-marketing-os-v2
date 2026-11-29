@@ -184,7 +184,7 @@ def main(cid, kieu, ban=1, xem=False, mau_ep=None):
                 else:
                     ds = kq["chu"].get("cau_soc") or []
                     if not ds: raise RuntimeError("AI không chọn được câu thoại sốc có trong phụ đề")
-                    c = ds[b % len(ds)]; moi = (f"¡Mira {ten} gratis ahora!" if lang == "es" else f"Watch {ten} for free now!")
+                    c = ds[b % len(ds)]; moi = (f"Mira {ten} gratis." if lang == "es" else f"Watch {ten} for free.")
                     k, nen, chu = AT.khung_sach_mat(con, lambda k_: (k_.__setitem__("lang", lang), AT.anh(cid, ten, k_, tm, b)[0], lop_cau(c, tm, os.path.join(tm, f"chu-cau-{b}.png"), (k_["mat"][1] + k_["mat"][3]) * H, lang))[1:], uvk)   # cổng chữ che mặt: câu thoại to là dạng dễ che nhất
                     mp3, v = giong_cau(cid, lang, f"{c} ... {moi}", kg, tm)
                 vnd += v; out = os.path.join(tm, f"{BAN_PO[mau].lower().replace('.', '')}-{cid}-{b + 1}.mp4" if kk == "poster" else f"{ma.lower()}-{cid}-{b + 1}.mp4"); giay = AT.dung(nen, chu, mp3, out)

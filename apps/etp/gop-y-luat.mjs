@@ -1436,9 +1436,9 @@ export const LUAT = [
   { card: 'chuan-gop-y-1711', tep: 'apps/etp2/src/lib/actions/gop-y-mos2.ts', co: 'const huy = huyDangLam();', vi: 'nút etp2 rung khi Huy đang làm (hàng etp-sua.json), không theo Đạt' },
   { card: 'chuan-gop-y-1711', tep: 'apps/etp2/src/lib/actions/gop-y-mos2.ts', co: '.filter((b) => NGUON_ETP.test(b.trang))', vi: 'tab Của tôi etp2 chỉ card gửi từ etp / etp2 (anh 14/11/2026)' },
   { card: 'chuan-gop-y-1711', tep: 'apps/etp2/src/components/gop-y-mos2.tsx', cam: 'huyChay', vi: 'bỏ hiệu ứng rung riêng của etp2 — rung gy-rung ở gói' },
-  { card: 'chuan-gop-y-1711', tep: 'apps/etp2/src/components/gop-y-mos2.tsx', co: "import * as hdAction from '@/lib/actions/gop-y-mos2';", vi: 'giao diện nối đủ bộ hành động (cả demGopY) vào HomGopY' },
-  { card: 'chuan-gop-y-1711', tep: 'apps/etp2/src/components/gop-y-mos2.tsx', co: '  ...hdAction,', vi: 'bộ hành động đưa vào HomGopY giữ đủ mọi hàm (đọc đi GET, còn lại là server action)' },
-  { card: 'chuan-gop-y-1711', tep: 'apps/etp2/src/components/gop-y-mos2.tsx', co: "demGopY: () => doc('f=dem'),", vi: 'demGopY vẫn nối vào HomGopY' },
+  { card: 'chuan-gop-y-1711', tep: 'apps/etp2/src/components/gop-y-mos2.tsx', co: "import * as hd from '@/lib/actions/gop-y-mos2';", vi: 'giao diện nối đủ bộ hành động (cả demGopY) vào HomGopY' },
+  { card: 'chuan-gop-y-1711', tep: 'apps/etp2/src/components/gop-y-mos2.tsx', co: "import * as hdNhanh from '@/lib/nhanh/gop-y-mos2';", vi: 'hòm gọi máy chủ qua đường nhanh POST /api/hd (song song, không xếp hàng sau action đang chạy — anh 30/11/2026)' },
+  { card: 'chuan-gop-y-1711', tep: 'apps/etp2/src/components/gop-y-mos2.tsx', co: 'hd={hdNhanh satisfies typeof hd}', vi: 'bộ hành động đưa vào HomGopY đủ mọi hàm (cả demGopY), kiểu khớp bản action' },
   // box3 nghẽn 01:46–01:53 18/11/2026: Mạnh muc5 đếm creative qua view cham_cong bằng subquery tương quan cho từng dòng dừng (709 dòng = 47 giây CPU mỗi lượt)
   { card: 'qua-tai-manh-muc5-1811', tep: 'apps/etp/manh.py', co: 'cr as materialized (select r.content_id, count(*) n from etp.creative r join etp.cham_cong g using (creative_id)', vi: 'dấu cổng muc5 đếm creative MỘT lần gom theo content_id, không subquery tương quan qua view cham_cong mỗi dòng' },
   { card: 'qua-tai-manh-muc5-1811', tep: 'apps/etp/manh.py', cam: 'where r.content_id = d.content_id and r.cta_dat', vi: 'không quay lại đếm creative tương quan từng dòng dừng' },

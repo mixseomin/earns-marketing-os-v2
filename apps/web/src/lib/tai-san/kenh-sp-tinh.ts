@@ -449,10 +449,11 @@ export type SeedKenh = { kenhId: string; ten: string; handle: string | null; ngu
   dat: number; hien: number; doHien: number; like24: number | null; like72: number | null; traLoi: number | null; nhap: number; tt?: TuongTac[] };
 /** một tương tác seeding: bình luận gốc / trả lời người xem của kênh nhà dưới video kênh mục tiêu, mới nhất trước */
 export type TuongTac = { link: string | null; chu: string; ngay: string | null; trangThai: string; traLoi: boolean; like: number | null };
-export const COT_SEED = ['BL đã đặt', '% còn hiện', 'Like 24h', 'Like 72h', 'Trả lời'];
+export const COT_SEED = ['BL đã đặt', 'Còn hiện', 'Bị ẩn', 'Like 24h', 'Like 72h', 'Trả lời'];
 const tong = (xs: (number | null)[]) => (xs.some((x) => x != null) ? xs.reduce<number>((a, x) => a + (x ?? 0), 0) : null);
 const oSeed = (ds: SeedKenh[]): (number | null)[] => { const dat = ds.reduce((a, k) => a + k.dat, 0), doH = ds.reduce((a, k) => a + k.doHien, 0);
-  return [dat, doH ? Math.round((100 * ds.reduce((a, k) => a + k.hien, 0)) / doH) : null, tong(ds.map((k) => k.like24)), tong(ds.map((k) => k.like72)), tong(ds.map((k) => k.traLoi))]; };
+  const hien = ds.reduce((a, k) => a + k.hien, 0);
+  return [dat, doH ? hien : null, doH ? doH - hien : null, tong(ds.map((k) => k.like24)), tong(ds.map((k) => k.like72)), tong(ds.map((k) => k.traLoi))]; };
 /** điểm kênh mục tiêu = (like 72h + 3 × trả lời) / bình luận còn hiện — dùng chọn "kênh mục tiêu tốt nhất". Thuần. */
 export const diemSeed = (k: SeedKenh) => (k.hien ? ((k.like72 ?? k.like24 ?? 0) + 3 * (k.traLoi ?? 0)) / k.hien : -1);
 export function caySeeding(s: KenhSp['seeding']): DongKe[] {

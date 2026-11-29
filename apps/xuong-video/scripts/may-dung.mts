@@ -144,7 +144,7 @@ async function khoGocHook(ma: string, mayId: number, sp: Awaited<ReturnType<type
     AND (v.cham::text ~ '(mượn từ QC khác ngách|hứa điều thương hiệu không có)'
       -- lần xét lúc dựng (xetHookNhuCham) chấm TIÊU ĐỀ ĐÃ SỬA chứ không phải câu gốc: kết luận đó nằm ở cham.canh_bao, không có chữ 'hook'
       -- → trước đây câu "khác ngách" chỉ bị nhớ trong MỘT đề, đề sau chọn lại đúng hook (ratesbyroom-scam-or-real 29/11/2026 #40800/#40801)
-      OR v.cham->'canh_bao'::text ~ 'khác ngách')`)) as unknown as { qc: string; goc: string | null }[];
+      OR (v.cham->'canh_bao')::text ~ 'khác ngách')`)) as unknown as { qc: string; goc: string | null }[];
   const chuChan = new Set(biChan.map((x) => sachHook(x.goc ?? '').toLowerCase().replace(/[^a-z0-9à-ỹ ]/gi, '').trim()).filter(Boolean));
   const hookBiChan = (h: HookDong) => biChan.some((x) => x.qc === h.id) || chuChan.has(h.chu.toLowerCase().replace(/[^a-z0-9à-ỹ ]/gi, '').trim());
   hookNhom.splice(0, hookNhom.length, ...hookNhom.filter((h) => h.id.startsWith('kenh:') || !hookBiChan(h)));

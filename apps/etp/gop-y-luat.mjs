@@ -211,6 +211,7 @@ export const LUAT = [
   { card: 0, tep: V, co: "['luat', hopLuat]", vi: 'bộ lọc Luật áp lên danh sách camp' },
   { card: 0, tep: V, co: "['lai', laiSel], ['tuoi', tuoiSel], ['luat', luatSel]", vi: 'ô lọc Tuổi trên thanh lọc' },
   { card: 0, tep: V, co: 'const bangCay = hep ? null : <DataTable', vi: 'Cây máy tính dùng DataTable (lọc từng cột)' },
+  { card: 1979, tep: 'packages/bang/src/anchored-popover.tsx', co: "{ maxHeight: pos.maxHeight, overflowY: 'auto' as const, display: 'flex', flexDirection: 'column' as const }", vi: 'lớp nổi bị kẹp cao là cột flex: con có danh sách tự cuộn co lại, không còn hai lớp cuộn lồng nhau cắt mất đáy (etp2 điện thoại)' },
   { card: 0, tep: 'packages/bang/src/col-filter.ts', co: "case 'KHOẢNG':", vi: 'DataTable lọc khoảng số từ–đến (29/10/2026)' },
   { card: 0, tep: 'packages/bang/src/data-table.tsx', co: "op: laSo ? 'KHOẢNG' : 'LIKE %%'", vi: 'cột số mở lọc mặc định là khoảng' },
   { card: 0, tep: 'packages/bang/src/data-table.tsx', co: "(col?.align ?? 'right') !== 'left'", vi: 'cột chữ / mã (canh trái) mặc định LIKE %%, không KHOẢNG (anh 29/10/2026)' },

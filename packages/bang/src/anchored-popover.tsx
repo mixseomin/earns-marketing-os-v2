@@ -125,7 +125,10 @@ export function AnchoredPopover({ anchorRef, open, onClose, children, align = 'l
     // (vd mở drawer ngoài ý muốn). Chặn tại đây để overlay không rò click ra ngoài.
     <>
       {backdrop && <div onClick={(e) => { e.stopPropagation(); onClose(); }} style={{ position: 'fixed', inset: 0, zIndex }} />}
-      <div ref={panelRef} onClick={(e) => e.stopPropagation()} style={{ position: 'fixed', top: pos.top, left: pos.left, right: pos.right, maxWidth: pos.maxWidth, zIndex: zIndex + 1, ...(pos.maxHeight ? { maxHeight: pos.maxHeight, overflowY: 'auto' as const } : {}) }}>
+      {/* CAO BỊ KẸP (etp2 #1979 "Ko thể chọn bên dưới trên mobile"): panel có maxHeight mà con có danh sách TỰ CUỘN bên trong (Chon2: maxHeight 340 + overscroll contain)
+          → hai lớp cuộn lồng nhau, ngón tay chỉ cuộn được lớp trong, đáy danh sách nằm dưới mép cắt của lớp ngoài, không bao giờ tới được. Gốc sửa: panel là CỘT FLEX
+          → con có overflow ≠ visible (min-height tự về 0) CO lại cho vừa, danh sách bên trong cuộn tới mục cuối; con không co được thì panel vẫn tự cuộn như cũ. */}
+      <div ref={panelRef} data-k="noi-panel" onClick={(e) => e.stopPropagation()} style={{ position: 'fixed', top: pos.top, left: pos.left, right: pos.right, maxWidth: pos.maxWidth, zIndex: zIndex + 1, ...(pos.maxHeight ? { maxHeight: pos.maxHeight, overflowY: 'auto' as const, display: 'flex', flexDirection: 'column' as const } : {}) }}>
         {children}
       </div>
     </>,

@@ -39,6 +39,7 @@ import { CHU_VIET, tachTieuDe } from '../src/lib/xuong-video/may-de';
 import { sachHook, cauHook, TRAN_HOOK } from '../src/lib/xuong-video/hook-qc.mjs';
 import { ctyTep, nhapCty } from '../src/lib/xuong-video/cty.mjs';
 
+const TRAN_XET = 900;   // trần số QC được đưa qua Ngọc một lượt sinh (xét từng lô 100, đã xét đọc sổ không tốn)
 const a = process.argv.slice(2), lay = (k: string) => { const i = a.indexOf(k); return i >= 0 ? a[i + 1] ?? '' : null; };
 const db = getDb(); if (!db) { console.error('thiếu DATABASE_URL'); process.exit(1); }
 const ma = lay('--may') ?? 'front-porch-only-one';
@@ -120,7 +121,10 @@ async function khoGocHook(ma: string, mayId: number, sp: Awaited<ReturnType<type
   // Ngọc loại 84/86 vì khác ngách → kho còn 2 câu, máy quay lại cùng câu, bài kẹt "khác ngách / nhạt / tiêu đề trùng" lặp 3 lần trong 24 giờ.
   const qcKhop = (ids: number[]) => ids.length ? spy`select library_id, split_part(noi_dung, E'\n', 1) as dong, (coalesce(lan_cuoi, now())::date - bat_dau::date) as ngay, page_ten from qc_meta
     where bat_dau is not null and left(noi_dung, 280) ~* any(select replace(lien_quan, '\\b', '\\y') from goc_sp where id = any(${ids}) and lien_quan is not null)
-    order by (coalesce(lan_cuoi, now()) - bat_dau) desc, bien_the desc nulls last limit 400` : [];
+    order by (coalesce(lan_cuoi, now()) - bat_dau) desc, bien_the desc nulls last limit 2000` : [];
+  // TRẦN 400 CŨNG LÀ TRẦN SAI (29/11/2026, ratesbyroom-scam-or-real #40792/#40759): nhóm lân cận khớp 709 QC nhưng trần 400 cắt mất 309,
+  // và vòng xét dưới cũng chỉ đi tới 400 → các QC "cảnh báo lừa đảo" mới chạy 6–18 ngày (xếp cuối vì sắp theo số ngày) không bao giờ được xét;
+  // kho giữ 0/206, máy chết "hết hook QC dùng được cho đề này". Giờ kho ứng viên rộng, ngân sách AI nằm ở vòng xét (TRAN_XET lô 100).
   // KHÔNG cắt 100 ở đây (18/11/2026, ratesbyroom-scam-or-real): nhóm máy 179 "đặt phòng" có 149 QC chiếm hết 100 chỗ, Ngọc loại 85/86 vì lệch ngách lừa đảo,
   // 316 QC nhóm lân cận 2449 (lừa đảo đặt phòng — đúng ngách) không bao giờ được xét → kho 1 câu. Ngọc xét từng lô 100 tới khi giữ đủ (xem khối Ngọc lọc dưới).
   const hookNhom = hookTu([...(await qcKhop(nhom)), ...(await qcKhop(nhomHook.filter((id) => !nhom.includes(id))))] as never);
@@ -183,9 +187,9 @@ async function khoGocHook(ma: string, mayId: number, sp: Awaited<ReturnType<type
     thangKenh.splice(0, thangKenh.length, ...hongYt(thangKenh));
     const muc = ((await db.execute(sql`SELECT muc_dich FROM xv_may WHERE ma = ${ma}`)) as unknown as { muc_dich: string | null }[])[0]?.muc_dich ?? null;
     const xet = async (ds: HookDong[]) => { const loi = await xetHookAi(ds.map((h) => ({ qc: h.id, ma, nhan: sp.nhan, muc_dich: muc, su_that: suThat, goc: h.chu, dong: [h.chu], luot_xem: h.ngay }))); return ds.filter((_, k) => !loi[k]); };
-    // lô 100 một: giữ < 12 câu thì xét tiếp lô sau (tối đa 4 lô) — câu đã xét đọc sổ, không tốn lại
-    const truoc = Math.min(hookNhom.length, 400) + hookCuaQc.size, nhomDat: HookDong[] = [];
-    for (let o = 0; o < Math.min(hookNhom.length, 400) && (o === 0 || nhomDat.length < 12); o += 100) nhomDat.push(...await xet(hookNhom.slice(o, o + 100)));
+    // lô 100 một: giữ < 12 câu thì xét tiếp lô sau (tới TRAN_XET câu) — câu đã xét đọc sổ, không tốn lại
+    const truoc = Math.min(hookNhom.length, TRAN_XET) + hookCuaQc.size, nhomDat: HookDong[] = [];
+    for (let o = 0; o < Math.min(hookNhom.length, TRAN_XET) && (o === 0 || nhomDat.length < 12); o += 100) nhomDat.push(...await xet(hookNhom.slice(o, o + 100)));
     const qcDat = new Set((await xet([...hookCuaQc.values()])).map((h) => h.id));
     hookNhom.splice(0, hookNhom.length, ...nhomDat); for (const k of [...hookCuaQc.keys()]) if (!qcDat.has(k)) hookCuaQc.delete(k);
     console.log(`· Ngọc lọc kho hook: giữ ${hookNhom.length + hookCuaQc.size}/${truoc}`);

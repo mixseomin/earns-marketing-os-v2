@@ -256,6 +256,34 @@
       "ho": "yt_binh_luan",
       "ten": "YouTube bình luận seeding",
       "co": true
+    },
+    "fb_binh_luan": {
+      "loai": "bai",
+      "tran": [
+        1,
+        2,
+        3
+      ],
+      "duong": "br",
+      "dieu_phoi": "dang-may",
+      "ham": "dangFBBinhLuan",
+      "ho": "fb_binh_luan",
+      "ten": "Facebook bình luận seeding",
+      "co": true
+    },
+    "x_binh_luan": {
+      "loai": "bai",
+      "tran": [
+        1,
+        2,
+        3
+      ],
+      "duong": "br",
+      "dieu_phoi": "dang-may",
+      "ham": "dangXBinhLuan",
+      "ho": "x_binh_luan",
+      "ten": "X trả lời seeding",
+      "co": true
     }
   }
 }

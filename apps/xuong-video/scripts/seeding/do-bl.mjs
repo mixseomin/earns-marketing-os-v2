@@ -13,11 +13,16 @@ cauHinh(MAY);
 const dongBo = sql(`WITH x AS (SELECT (v.dang->>'seeding_id')::int id, substring(v.da_dang->'yt_binh_luan'->>'url' from '[?&]lc=([A-Za-z0-9_.-]+)') lc,
     coalesce((v.da_dang->'yt_binh_luan'->>'luc')::timestamptz, now()) luc FROM xv_may_video v JOIN xv_may m ON m.id=v.may_id
     WHERE m.ma='${MAY}' AND v.dang->>'dang_bai'='binh-luan' AND v.da_dang ? 'yt_binh_luan')
-  UPDATE xv_seeding_bl b SET trang_thai='da_dang', bl_id=x.lc, dang_luc=x.luc FROM x WHERE b.id=x.id AND x.lc IS NOT NULL AND b.bl_id IS DISTINCT FROM x.lc RETURNING b.id`);
-const soDb = dongBo.split("\n").filter((x) => /^\d+$/.test(x));
+  UPDATE xv_seeding_bl b SET trang_thai='da_dang', bl_id=x.lc, dang_luc=x.luc FROM x WHERE b.id=x.id AND b.nen='youtube' AND x.lc IS NOT NULL AND b.bl_id IS DISTINCT FROM x.lc RETURNING b.id`);
+// X / Facebook: máy đăng ghi da_dang.<nền>.url = link chính bình luận → bl_id = link (đo like/trả lời của hai nền này chưa có — chỉ đồng bộ đã đăng)
+const dongBo2 = sql(`WITH x AS (SELECT (v.dang->>'seeding_id')::int id, coalesce(v.da_dang->'x_binh_luan'->>'url', v.da_dang->'fb_binh_luan'->>'url') u,
+    coalesce((coalesce(v.da_dang->'x_binh_luan', v.da_dang->'fb_binh_luan')->>'luc')::timestamptz, now()) luc FROM xv_may_video v JOIN xv_may m ON m.id=v.may_id
+    WHERE m.ma='${MAY}' AND v.dang->>'dang_bai'='binh-luan' AND (v.da_dang ? 'x_binh_luan' OR v.da_dang ? 'fb_binh_luan'))
+  UPDATE xv_seeding_bl b SET trang_thai='da_dang', bl_id=x.u, dang_luc=x.luc FROM x WHERE b.id=x.id AND b.nen<>'youtube' AND x.u IS NOT NULL AND b.bl_id IS DISTINCT FROM x.u RETURNING b.id`);
+const soDb = (dongBo + '\n' + dongBo2).split("\n").filter((x) => /^\d+$/.test(x));
 if (soDb.length) console.log(`✓ đồng bộ bình luận đã đăng → sổ seeding: #${soDb.join(', #')}`);
 const ds = JSON.parse(sql(`SELECT coalesce(json_agg(x),'[]') FROM (SELECT id, kenh_id, video_id, video_ten, bl_id, tra_loi_cho, extract(epoch FROM now()-dang_luc)/3600 gio, like_24h, like_72h
-  FROM xv_seeding_bl WHERE may='${MAY}' AND trang_thai='da_dang' AND bl_id IS NOT NULL AND dang_luc > now()-interval '30 days') x`));
+  FROM xv_seeding_bl WHERE may='${MAY}' AND nen='youtube' AND trang_thai='da_dang' AND bl_id IS NOT NULL AND dang_luc > now()-interval '30 days') x`));
 if (!ds.length) { console.log('· chưa có bình luận đã đăng để đo'); process.exit(0); }
 // Đọc tới 300 bình luận mới nhất + toàn bộ trả lời của chúng: bình luận mình còn hiện thì nằm trong đó (yt-dlp trả id gốc và parent).
 const yt = (v) => new Promise((ok, loi) => execFile('yt-dlp', ['-J', '--no-warnings', '--skip-download', '--write-comments',

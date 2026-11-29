@@ -6,13 +6,14 @@
 //   node sinh-bl.mjs --may <máy> [--so 1] [--kenh <channel id>] [--xem]
 //   node sinh-bl.mjs --may <máy> --tl-kenh 3 [--xem]   <- trả lời bình luận top của người xem trên video kênh target
 //   node sinh-bl.mjs --may <máy> --tra-loi [--xem]   <- viết trả lời cho các dòng can_viet do do-bl.mjs xếp (người xem trả lời bình luận của máy)
+//   node sinh-bl.mjs --may <máy> --nen x|facebook [--bu 3] [--so N] [--xem]   <- bình luận dưới bài MỚI của người khác trên X / Facebook (tìm theo từ khoá seeding.json)
 import { execFile } from 'node:child_process';
-import { cauHinh, sql, kenhNha } from './cau-hinh.mjs';
+import { cauHinh, sql, kenhNha, brNen } from './cau-hinh.mjs';
 import { readFileSync, existsSync } from 'node:fs';
 import { homedir } from 'node:os';
 
 const a = process.argv.slice(2), co = (k) => a.includes(k), gt = (k, m) => { const i = a.indexOf(k); return i >= 0 ? a[i + 1] : m; };
-const MAY = gt('--may'), KENH = gt('--kenh'), XEM = co('--xem');
+const MAY = gt('--may'), KENH = gt('--kenh'), XEM = co('--xem'), NEN = gt('--nen', 'youtube');
 if (!MAY) { console.error('✗ thiếu --may'); process.exit(1); }
 let SO = Number(gt('--so', 1));
 const MODEL = 'claude-haiku-5-5';
@@ -28,8 +29,8 @@ const URL_CONG = process.env.CONG_AI_URL || (existsSync('/root/.secrets/spy.env'
 // 0. TRẢ LỜI người xem (anh 28/11/2026 "tương tác thật"): đọc bình luận gốc của máy + câu họ trả lời → một câu đáp như người thật, rồi về nhap.
 if (co('--tra-loi')) {
   const ds = JSON.parse(sql(`SELECT coalesce(json_agg(x),'[]') FROM (SELECT r.id, r.video_ten, r.goc_chu, r.goc_tac_gia, g.chu goc_cua_may
-    FROM xv_seeding_bl r JOIN xv_seeding_bl g ON g.may=r.may AND g.video_id=r.video_id AND g.tra_loi_cho IS NULL
-    WHERE r.may='${MAY.replace(/'/g, '')}' AND r.trang_thai='can_viet' ORDER BY r.id LIMIT 10) x`));
+    FROM xv_seeding_bl r JOIN xv_seeding_bl g ON g.may=r.may AND g.nen=r.nen AND g.video_id=r.video_id AND g.tra_loi_cho IS NULL
+    WHERE r.may='${MAY.replace(/'/g, '')}' AND r.nen='youtube' AND r.trang_thai='can_viet' ORDER BY r.id LIMIT 10) x`));
   if (!ds.length) { console.log('· không có trả lời nào cần viết'); process.exit(0); }
   let tong = 0; const ghi = [];
   for (const r of ds) {
@@ -58,7 +59,7 @@ Return JSON {"chu": "<reply or empty>", "ly": "<why, Vietnamese, short>"}`;
 }
 
 // --bu N: bù hàng chờ — chỉ viết thêm cho đủ N bình luận gốc chưa đăng (nhap). dang-lien-tuc gọi mỗi 6 giờ; trần đăng 3/ngày nên N=3 là đủ một ngày.
-if (gt('--bu')) { SO = Math.max(0, Number(gt('--bu')) - Number(sql(`SELECT count(*) FROM xv_seeding_bl WHERE may='${MAY.replace(/'/g, '')}' AND trang_thai='nhap' AND tra_loi_cho IS NULL`)));
+if (gt('--bu')) { SO = Math.max(0, Number(gt('--bu')) - Number(sql(`SELECT count(*) FROM xv_seeding_bl WHERE may='${MAY.replace(/'/g, '')}' AND nen='${NEN.replace(/'/g, '')}' AND trang_thai='nhap' AND tra_loi_cho IS NULL`)));
   if (!SO) { console.log('· hàng chờ bình luận đủ'); process.exit(0); } }
 
 // TRẢ LỜI NGƯỜI XEM TRÊN KÊNH TARGET (anh 28/11/2026: "tương tác với người trả lời trên kênh target", không phải chờ người vào trả lời mình):
@@ -84,10 +85,57 @@ async function videoMoi(kenhId, boQua = new Set()) {
   }
   return ra.sort((x, y) => x.bl - y.bl);
 }
-const daCo = (sqlDk) => new Set(sql(`SELECT video_id FROM xv_seeding_bl WHERE may='${MAY.replace(/'/g, '')}' ${sqlDk}`).split('\n').filter(Boolean));
+const daCo = (sqlDk) => new Set(sql(`SELECT video_id FROM xv_seeding_bl WHERE may='${MAY.replace(/'/g, '')}' AND nen='${NEN.replace(/'/g, '')}' ${sqlDk}`).split('\n').filter(Boolean));
+
+// BÌNH LUẬN DƯỚI BÀI X / FACEBOOK (anh 29/11/2026 "chuẩn hoá việc seeding này rồi áp dụng cho các nền đăng khác"): không có sổ kênh mục tiêu như YouTube —
+// tìm thẳng bài MỚI theo từ khoá (seeding.json `tim_<nền>`, thiếu thì `tim`) bằng chính tài khoản đăng của máy (timBai trong lõi đăng, chỉ đọc), giữ bài đúng chủ đề,
+// ≤ TUOI_MAX ngày, ít trả lời, không phải của nhà → AI viết một câu như người đọc thật → dòng nhap (nen, url, goc_chu = chữ bài để kiểm số).
+if (NEN !== 'youtube') {
+  if (!['x', 'facebook'].includes(NEN)) { console.error(`✗ --nen ${NEN}: chỉ youtube | x | facebook`); process.exit(1); }
+  if (!SO) process.exit(0);
+  const k = brNen(MAY, NEN);
+  if (!k?.profile) { console.error(`✗ ${MAY} chưa có tài khoản ${NEN} có br.profile trong xv_may.dang`); process.exit(1); }
+  const { timBai } = await import('/Users/htuan/puzzle-books/scripts/dang-br.mjs');
+  const tu = [...(CH[`tim_${NEN}`] ?? CH.tim)].sort(() => Math.random() - 0.5).slice(0, 3);
+  const nha = kenhNha(), bo = daCo(''), han = Date.now() - TUOI_MAX * 864e5;
+  const laNha = (a) => { const s = String(a ?? '').toLowerCase().replace(/^@/, ''); return nha.handle.has(s) || nha.handle.has('@' + s) || nha.ten.has(s); };
+  const bai = (await timBai(NEN, k, tu, { toiDa: 40 }))
+    .filter((b) => !bo.has(b.id) && !laNha(b.tac_gia) && CH.khop(b.chu) && !moiKenh(b.tac_gia)
+      && (!b.luc || Date.parse(b.luc) >= han) && (b.tl == null || b.tl <= BL_MAX))
+    .sort((x, y) => (x.tl ?? 0) - (y.tl ?? 0) || (Date.parse(y.luc ?? 0) || 0) - (Date.parse(x.luc ?? 0) || 0));
+  console.log(`· ${bai.length} bài ${NEN} hợp (đúng chủ đề, ≤${TUOI_MAX} ngày, ≤${BL_MAX} trả lời, chưa bình luận) · từ khoá: ${tu.join(' | ')}`);
+  const NOI = { x: 'X (Twitter) reply', facebook: 'Facebook comment' }[NEN], TRAN = NEN === 'x' ? 200 : 220;
+  let tong = 0; const ghi = [];
+  for (const b of bai) {
+    if (ghi.length >= SO) break;
+    const system = `You write ONE ${NOI} as a genuine ${FAN} responding to the post below. You run a related page (${CHU_DE}) but must NOT mention it, link anything, or ask anyone to follow/visit — your profile name next to the reply does that work.
+Rules: English, 1–2 short sentences, max ${TRAN} characters. React to something SPECIFIC in the post (a claim, a tip, a story detail): add a useful point from experience, a friendly question, or a light debate point that invites replies. No generic praise, max 1 emoji, no hashtags, no @mentions.
+Facts: use ONLY facts stated in the post. Never invent numbers, prices, dates or results. If the post is spam, an ad, a giveaway, hostile, or off-topic for a ${FAN}, return chu "" (skip).
+Return JSON {"chu": "<reply or empty>", "ly": "<what it hooks onto, Vietnamese, short>"}`;
+    const user = `Post by ${b.tac_gia}:\n${String(b.chu).slice(0, 1500)}`;
+    try {
+      const res = await fetch(URL_CONG, { method: 'POST', headers: { authorization: `Bearer ${KHOA}`, 'content-type': 'application/json' },
+        body: JSON.stringify({ viec: `${MAY}-seeding-${NEN}`, model: MODEL, max_tokens: 250, system, messages: [{ role: 'user', content: user }],
+          schema: { type: 'object', additionalProperties: false, required: ['chu', 'ly'], properties: { chu: { type: 'string' }, ly: { type: 'string' } } } }) });
+      const j = await res.json().catch(() => ({})); if (!res.ok) throw new Error(`cổng AI ${res.status}: ${JSON.stringify(j).slice(0, 200)}`);
+      tong += Number(j.chi_usd) || 0;
+      const kq = typeof j.kq === 'string' ? JSON.parse(j.kq) : j.kq, chu = String(kq?.chu ?? '').trim();
+      const hong = chu && (chu.length < 15 || chu.length > TRAN + 20 || moiKenh(chu) || /[@#]\w/.test(chu) || (chu.match(/\d+(?:[.,:]\d+)?/g) ?? []).some((n) => !user.includes(n)));
+      console.log(`\n▶ ${b.tac_gia} · ${b.url} · ${b.tl ?? '?'} trả lời · ${b.luc ?? ''}\n  📝 ${String(b.chu).replace(/\s+/g, ' ').slice(0, 140)}\n  💬 ${chu || '(bỏ qua)'}${hong ? ' ✗ hỏng, bỏ' : ''} · ${kq?.ly ?? ''}`);
+      if (chu && !hong) ghi.push({ may: MAY, nen: NEN, url: b.url, kenh_id: String(b.tac_gia ?? ''), video_id: b.id, video_ten: String(b.chu).replace(/\s+/g, ' ').slice(0, 140), chu, goc_chu: String(b.chu).slice(0, 1500), goc_tac_gia: String(b.tac_gia ?? '') });
+    } catch (e) { console.log(`⚠ ${b.url}: ${e.message.slice(0, 200)}`); }
+  }
+  console.log(`\nchi AI: $${tong.toFixed(5)} ≈ ${Math.round(tong * 3250)}₫`);
+  if (XEM || !ghi.length) process.exit(0);
+  console.log(sql(`INSERT INTO xv_seeding_bl (may,nen,url,kenh_id,video_id,video_ten,chu,trang_thai,goc_chu,goc_tac_gia)
+    SELECT may,nen,url,kenh_id,video_id,video_ten,chu,'nhap',goc_chu,goc_tac_gia FROM jsonb_to_recordset(:'j'::jsonb)
+      AS x(may text,nen text,url text,kenh_id text,video_id text,video_ten text,chu text,goc_chu text,goc_tac_gia text)
+    ON CONFLICT DO NOTHING RETURNING '+ bình luận ${NEN} nháp #' || id`, JSON.stringify(ghi)));
+  process.exit(0);
+}
 
 if (gt('--tl-kenh')) {
-  const M = MAY.replace(/'/g, ''), can = Math.max(0, Number(gt('--tl-kenh')) - Number(sql(`SELECT count(*) FROM xv_seeding_bl WHERE may='${M}' AND trang_thai='nhap' AND tra_loi_cho IS NOT NULL`)));
+  const M = MAY.replace(/'/g, ''), can = Math.max(0, Number(gt('--tl-kenh')) - Number(sql(`SELECT count(*) FROM xv_seeding_bl WHERE may='${M}' AND nen='youtube' AND trang_thai='nhap' AND tra_loi_cho IS NOT NULL`)));
   if (!can) { console.log('· hàng chờ trả lời kênh target đủ'); process.exit(0); }
   const NHA = kenhNha().handle;
   const vs = [], bo = daCo('AND tra_loi_cho IS NOT NULL');
@@ -130,7 +178,7 @@ Facts: never invent scores, minutes or results not stated in the title or commen
 // 1. chọn video: mỗi kênh chưa có bình luận nào của máy (hoặc --kenh), lấy video MỚI ít bình luận nhất chưa bình luận; kênh to trước.
 const ds = [], boBl = daCo('');
 for (const k of JSON.parse(sql(`SELECT coalesce(json_agg(x),'[]') FROM (SELECT k.kenh_id, k.ten, k.nguoi_dk FROM xv_seeding_kenh k
-  WHERE k.may='${MAY.replace(/'/g, '')}' AND k.bat ${KENH ? `AND k.kenh_id='${KENH.replace(/'/g, '')}'` : `AND NOT EXISTS (SELECT 1 FROM xv_seeding_bl b WHERE b.may=k.may AND b.kenh_id=k.kenh_id)`}
+  WHERE k.may='${MAY.replace(/'/g, '')}' AND k.bat ${KENH ? `AND k.kenh_id='${KENH.replace(/'/g, '')}'` : `AND NOT EXISTS (SELECT 1 FROM xv_seeding_bl b WHERE b.may=k.may AND b.nen='youtube' AND b.kenh_id=k.kenh_id)`}
   ORDER BY k.nguoi_dk DESC NULLS LAST) x`))) {
   if (ds.length >= SO) break;
   const v = (await videoMoi(k.kenh_id, boBl))[0];

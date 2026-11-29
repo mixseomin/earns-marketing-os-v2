@@ -24,12 +24,20 @@ export const sql = (q, j = '[]') => execFileSync('ssh', ['-o', 'BatchMode=yes', 
   `cd /opt/earns-marketing-os-v2 && set -a; . ./.env.production; set +a; J=$(cat); echo ${Buffer.from(q).toString('base64')} | base64 -d | psql "$DATABASE_URL" -tA -v ON_ERROR_STOP=1 -v j="$J" -f -`],
   { input: j, encoding: 'utf8' }).trim();
 
-/** Mọi kênh YouTube của nhà (mọi máy) — không bao giờ chọn làm kênh mục tiêu, không trả lời bình luận của chính nhà. */
+/** Mọi tài khoản của nhà trên mọi nền (YouTube / Facebook / X) — không bao giờ chọn làm mục tiêu, không bình luận / trả lời bài của chính nhà. */
 export const kenhNha = () => {
-  const r = JSON.parse(sql(`SELECT coalesce(json_agg(DISTINCT jsonb_build_object('id', e->'br'->>'kenh_id', 'handle', lower(e->'br'->>'handle'))), '[]')
-    FROM xv_may m, jsonb_array_elements(m.dang) e WHERE e->>'nen' IN ('youtube','yt_binh_luan')`) || '[]');
-  return { id: new Set(r.map((x) => x.id).filter(Boolean)), handle: new Set(r.map((x) => x.handle).filter(Boolean)) };
+  const r = JSON.parse(sql(`SELECT coalesce(json_agg(DISTINCT jsonb_build_object('id', e->'br'->>'kenh_id', 'handle', lower(e->'br'->>'handle'), 'ten', lower(e->'br'->>'ten'))), '[]')
+    FROM xv_may m, jsonb_array_elements(m.dang) e WHERE e->>'nen' IN ('youtube','yt_binh_luan','facebook','fb_binh_luan','x','x_binh_luan')`) || '[]');
+  const s = (k) => new Set(r.map((x) => x[k]).filter(Boolean));
+  return { id: s('id'), handle: s('handle'), ten: s('ten') };
 };
 
-/** handle kênh đăng bình luận của máy (dòng yt_binh_luan trong xv_may.dang). */
-export const handleMay = (may) => sql(`SELECT lower(e->'br'->>'handle') FROM xv_may m, jsonb_array_elements(m.dang) e WHERE m.ma='${may.replace(/'/g, '')}' AND e->>'nen'='yt_binh_luan' LIMIT 1`);
+/** Nền seeding → nền đăng bình luận trong nen-dang.json / xv_may.dang. */
+export const NEN_BL = { youtube: 'yt_binh_luan', facebook: 'fb_binh_luan', x: 'x_binh_luan' };
+
+/** handle tài khoản đăng bình luận của máy trên một nền (dòng <nen>_binh_luan trong xv_may.dang). */
+export const handleMay = (may, nen = 'youtube') => sql(`SELECT lower(e->'br'->>'handle') FROM xv_may m, jsonb_array_elements(m.dang) e WHERE m.ma='${may.replace(/'/g, '')}' AND e->>'nen'='${NEN_BL[nen]}' LIMIT 1`);
+
+/** br của tài khoản bình luận (dòng <nen>_binh_luan, thiếu thì dòng đăng bài cùng nền) — timBai đọc bằng chính tài khoản này. */
+export const brNen = (may, nen) => JSON.parse(sql(`SELECT e->'br' FROM xv_may m, jsonb_array_elements(m.dang) e WHERE m.ma='${may.replace(/'/g, '')}' AND e->>'nen' IN ('${NEN_BL[nen]}','${nen}') AND e->'br'->>'profile' IS NOT NULL
+  ORDER BY (e->>'nen'='${NEN_BL[nen]}') DESC LIMIT 1`) || 'null');

@@ -376,10 +376,13 @@ if (a.includes('--nap')) {
   // "tiêu đề cùng khung" (cham-dang 6b, 28/11/2026) là lỗi ĐỀ như "tiêu đề trùng" nhưng câu chặn không có chữ "trùng" → 15 bài 5 máy (militarycalc 8, front-porch 3,
   // ratesbyroom 3, astrolas 1, examweight 1) nằm kẹt quá 1 giờ vì vòng tự làm lại KHÔNG nhận bài (examweight lam-tuong-60913). Thêm vào đây.
   const SUA_DUOC = /hook|câu móc|tiêu đề trùng|tiêu đề cùng khung|chưa gắn góc|sửa quá xa|đuôi nhãn|^hình:|^hình lệch chủ đề tiêu đề|đã \d+\/\d+ lượt chấm chưa DUYỆT|^Phòng Nội dung \(kiem-bai\) chưa DUYỆT bản này: SUA_LAI$/;
-  const LOI_BAO_NGOAI = /^Phòng Nội dung \(kiem-bai\) chưa DUYỆT bản này: (?:KHONG_DUYET|SUA_LAI)$/;
+  // Kết quả kiem-bai SUA_LAI là lỗi có thể sửa: bài bình luận cũng phải được vòng này nhận.
+  // Trước đây lọc cả SUA_LAI ở đây rồi lại cho nó vào SUA_DUOC ở dòng trên, khiến bài dài
+  // và bình luận chỉ có lỗi kiem-bai bị loại trước khi xét định dạng. KHONG_DUYET vẫn đi ngoài.
+  const LOI_KHONG_DUYET = /^Phòng Nội dung \(kiem-bai\) chưa DUYỆT bản này: KHONG_DUYET$/;
   const ds0 = ((await db.execute(sql`SELECT v.id, v.slug, v.mau, v.dang, v.cham->'chan_cung' AS chan, v.cham->'canh_bao' AS canh FROM xv_may_video v WHERE v.may_id = ${m.id} AND NOT coalesce(v.luu_tru, false)
     AND v.cham->>'ket' = 'SUA_LAI' AND coalesce(v.da_dang, '{}'::jsonb) = '{}'::jsonb ORDER BY v.id`)) as unknown as { id: number; slug: string; mau: string | null; dang: Record<string, unknown> | null; chan: string[] | null; canh: string[] | null }[])
-    .filter((v) => [...(v.chan ?? []), ...(v.canh ?? [])].filter((c) => !LOI_BAO_NGOAI.test(c)).length > 0 && [...(v.chan ?? []), ...(v.canh ?? [])].filter((c) => !LOI_BAO_NGOAI.test(c)).every((c) => SUA_DUOC.test(c)));
+    .filter((v) => [...(v.chan ?? []), ...(v.canh ?? [])].filter((c) => !LOI_KHONG_DUYET.test(c)).length > 0 && [...(v.chan ?? []), ...(v.canh ?? [])].filter((c) => !LOI_KHONG_DUYET.test(c)).every((c) => SUA_DUOC.test(c)));
   // Bài dài / câu trả lời đi đường puzzle-books, không có mẫu social để sinh lại ở đây.
   const { MAU_CUA_DANG, LAP_LINK } = await import('../src/lib/xuong-video/may-de');
   // DẠNG suy từ slug khi bài cũ THIẾU dang.dang_bai (bài nạp từ lô cũ / đề rút gọn): lọc chỉ đọc dang_bai thì bài đó bị bỏ IM LẶNG —

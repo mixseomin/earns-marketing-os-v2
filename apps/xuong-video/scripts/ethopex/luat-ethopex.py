@@ -1181,17 +1181,20 @@ try:
                 tang_roas.append((c, f"#{(_rn_cm[c].get('name') or '')[:80]} · từ {moc} VN: chi ${chi_:.2f} · thu ${thu_:.2f} · ROI {r_:+.0f}% · ${ns_:g} → ${_rn_ke}"))
 except Exception as e:
     loi_may.append((0, f"luật RN (★ ROAS nuôi dần) lỗi: {str(e)[:80]}"))
-# RĐ — ★ ROAS LÃI KHUNG ĐÊM + SÁNG TỰ TĂNG BẬC (anh 30/11/2026: "tăng bậc tự động cho cam ROAS có lãi ở khung 22h đến 7h sáng. Nếu ROI > 10% + chi > 80% ngân sách
-# thì tăng lên bậc tiếp theo tự động. Tối đa 30$. Bậc tối đa 1.5x, làm tròn xuống" + "mở rộng thêm cả khung từ 8h sáng đến 12h trưa hôm đó"): camp ★ ROAS đang bật, giờ VN
-# trong 22–07h hoặc 08–12h, số HÔM NAY (ngày Ethopex) chi > RD_SP% ngân sách và ROI > RD_ROI% → bậc kế trên thang (thêm $30), mỗi bước ≤ ⌊ngân sách × 1,5⌋, trần $30.
-# Đi chung đường tang_roas của worker (08–12h nằm khung sáng → cờ qua_cong để worker nạp). Một camp một quyết định: RL / R0 / RS / sắp tắt / RN thắng RĐ.
+# RĐ — ★ ROAS LÃI KHUNG ĐÊM + SÁNG TỰ TĂNG ×1,5 (anh 30/11/2026: "tăng bậc tự động cho cam ROAS có lãi ở khung 22h đến 7h sáng. Nếu ROI > 10% + chi > 80% ngân sách
+# thì tăng lên bậc tiếp theo tự động. Tối đa 30$" + "mở rộng thêm cả khung từ 8h sáng đến 12h trưa" + "cái nào trùng thì chủ động gộp lại, ko chạy trùng. Bậc thì tăng theo 1.5x
+# … Ko dùng bậc của nơi khác !! Ngân sách hiện tại bao nhiêu thì cứ 1.5x"): camp ★ ROAS đang bật, giờ VN trong 22–07h hoặc 08–12h, số HÔM NAY (ngày Ethopex)
+# chi > RD_SP% ngân sách và ROI > RD_ROI% → ⌊ngân sách × 1,5⌋, trần $30 (KHÔNG dùng thang BANG_LUAT). GỘP: trong khung RĐ, RĐ là luật tăng DUY NHẤT của camp ★ ROAS —
+# bỏ RN (★ ROAS nuôi dần) và T30 ★ ROAS thắng của camp ★ ROAS ra khỏi danh sách, không hai luật cùng tăng một camp. Ngoài khung, RN / T30 ★ chạy như cũ.
+# Đi chung đường tang_roas của worker (08–12h nằm khung sáng → cờ qua_cong để worker nạp). RL / R0 / RS / sắp tắt thắng RĐ.
 RD_ROI, RD_SP, RD_TRAN, RD_HS = 10, 80, 30, 1.5
 RD_KHUNG = ((22, 24), (0, 7), (8, 12))
 try:
     _rd_gio = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=7)).hour
     if any(a <= _rd_gio < b for a, b in RD_KHUNG):
-        _rd_thang = sorted({float(x) for x in BANG_LUAT["thang"]} | {float(RD_TRAN)})
-        _rd_co = {int(x[0] or 0) for x in tang_roas} | {int(x[0] or 0) for x in tang30} | _rl | {int(x) for x in _SE_TAT}
+        tang_roas = [x for x in tang_roas if int(x[0] or 0) not in _ROAS]   # gộp: RN nhường RĐ
+        tang30 = [x for x in tang30 if int(x[0] or 0) not in _ROAS]         # gộp: T30 ★ ROAS thắng nhường RĐ
+        _rd_co = _rl | {int(x) for x in _SE_TAT}
         _rd_cm = {int(c["id"]): c for c in ds_camp}
         for c in sorted(_ROAS & {int(x) for x in _bat}):
             if c in _rd_co: continue
@@ -1201,10 +1204,9 @@ try:
             if chi_ <= 0 or chi_ <= ns_ * RD_SP / 100: continue
             r_ = (thu_ - chi_) / chi_ * 100
             if r_ <= RD_ROI: continue
-            ke_ = next((b for b in _rd_thang if b > ns_ + 1e-9), RD_TRAN)
-            moi = int(min(ke_, math.floor(ns_ * RD_HS), RD_TRAN))
+            moi = int(min(math.floor(ns_ * RD_HS), RD_TRAN))
             if moi <= ns_: continue
-            tang_roas.append((c, f"#{((_rd_cm.get(c) or {}).get('name') or '')[:80]} · hôm nay {_rd_gio:02d}h VN: chi ${chi_:.2f} ({chi_ / ns_ * 100:.0f}% ngân sách) · thu ${thu_:.2f} · ROI {r_:+.0f}% · ${ns_:g} → ${moi} (luật RĐ: ★ ROAS lãi khung 22–07h / 08–12h, ROI > {RD_ROI}% + chi > {RD_SP}% → bậc kế, ≤ ×1,5, trần ${RD_TRAN})", {"qua_cong": True}))
+            tang_roas.append((c, f"#{((_rd_cm.get(c) or {}).get('name') or '')[:80]} · hôm nay {_rd_gio:02d}h VN: chi ${chi_:.2f} ({chi_ / ns_ * 100:.0f}% ngân sách) · thu ${thu_:.2f} · ROI {r_:+.0f}% · ${ns_:g} → ${moi} (luật RĐ: ★ ROAS lãi khung 22–07h / 08–12h, ROI > {RD_ROI}% + chi > {RD_SP}% → ×1,5 làm tròn xuống, trần ${RD_TRAN})", {"qua_cong": True}))
 except Exception as e:
     loi_may.append((0, f"luật RĐ (★ ROAS lãi khung đêm / sáng) lỗi: {str(e)[:80]}"))
 # G10 — HẠ VỀ $10 RỒI TẮT (hướng dẫn team 31/10/2026: "ngân sách lên $30 mà camp rois giảm là mình giảm luôn budget về ~ 10$ sau đó theo dõi 1,2 ngày mà rois

@@ -1,7 +1,11 @@
 // node_modules/.bin/tsx apps/xuong-video/src/lib/xuong-video/may-de.test.mts — phần thuần của máy sinh đề (không gọi mô hình)
 import assert from 'node:assert';
-import { kiemDe, kiemBaiViet, vietBinhLuan, boGachDai, rapDe, slugDe, MAU_CUA_DANG, vanHeThong, vanNguoiDung, giuHook, GIU_HOOK_TOI_THIEU, timHook, maHookKhop, ghepHook, ghepTieuDe, tachTieuDe, loiTruyHinh } from './may-de';
+import { kiemDe, kiemBaiViet, vietBinhLuan, tieuDeBinhLuan, boGachDai, rapDe, slugDe, MAU_CUA_DANG, vanHeThong, vanNguoiDung, giuHook, GIU_HOOK_TOI_THIEU, timHook, maHookKhop, ghepHook, ghepTieuDe, tachTieuDe, loiTruyHinh } from './may-de';
 import { khuonTrung } from './hook-qc.mjs';
+
+assert.strictEqual(tieuDeBinhLuan('Free entry at Museumplein makes the Christmas Village an easy stop. What would you try?', ['Comment: Free entry at Museumplein makes the Christmas Village an easy stop.']), 'Comment: Free entry at Museumplein makes the Christmas Village an easy stop.', 'tiêu đề lấy từ lời bình và khác tiêu đề bài nguồn');
+assert.notStrictEqual(tieuDeBinhLuan('Free entry at Museumplein makes the Christmas Village an easy stop.', ['Comment: Free entry at Museumplein makes the Christmas Village an easy stop.']), 'Comment: Free entry at Museumplein makes the Christmas Village an easy stop.', 'tiêu đề lời bình lặp phải tự khác');
+assert.strictEqual(tieuDeBinhLuan('Free entry at Museumplein makes the Christmas Village an easy stop.', ['Comment: Free entry at Museumplein makes the Christmas Village an easy stop.']).length <= 110, true, 'tiêu đề nằm trong giới hạn');
 
 assert.strictEqual(boGachDai('Aer wins 2–4 tests — does the newer pack fit?'), 'Aer wins 2-4 tests, does the newer pack fit?', 'chuẩn hoá gạch dài trước khi kiểm câu social');
 

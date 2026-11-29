@@ -423,9 +423,11 @@ if (a.includes('--nap')) {
       vnd += kq.vnd;
       if (!kq.ok) { ra.push(`✗ ${v.slug}: ${kq.loi}`); if (kq.vnd > 0) break; continue; }
       const slug = `${v.slug}-lam-lai-${lan + 1}`;
-      const dangMoi = { ...dangGoc, description: kq.chu, title: dangGoc.title ?? `Comment: ${String(dangGoc.video_ten ?? v.slug)}`, dang_bai: 'binh-luan', loai: 'bai', nen_bl: dangGoc.nen_bl ?? 'fb_binh_luan', lam_lai: lan + 1, lam_lai_tu: v.slug };
-      const nap = await napVideo(db, ma, [{ slug, chu_de: String((dangGoc.title ?? v.slug)).slice(0, 200), de: { loai: 'bai-viet' } as never, dang: dangMoi }]);
-      daDung.push(String(dangMoi.title ?? ''));
+      const { tieuDeBinhLuan } = await import('../src/lib/xuong-video/may-de');
+      const title = tieuDeBinhLuan(kq.chu, daDung);
+      const dangMoi = { ...dangGoc, description: kq.chu, title, dang_bai: 'binh-luan', loai: 'bai', nen_bl: dangGoc.nen_bl ?? 'fb_binh_luan', lam_lai: lan + 1, lam_lai_tu: v.slug };
+      const nap = await napVideo(db, ma, [{ slug, chu_de: title.slice(0, 200), de: { loai: 'bai-viet' } as never, dang: dangMoi }]);
+      daDung.push(title);
       const moiRow = ((await db.execute(sql`SELECT id, slug FROM xv_may_video WHERE may_id = ${m.id} AND slug = ${slug}`)) as unknown as { id: number; slug: string }[])[0];
       if (!moiRow || nap.moi + nap.doi + nap.giu < 1) { ra.push(`✗ ${v.slug}: không thấy dòng bình luận mới`); continue; }
       await db.execute(sql`UPDATE xv_may_video SET video_url = NULL, khung = '[]'::jsonb, anh = '[]'::jsonb, giay = NULL, xuat_luc = now(), updated_at = now() WHERE id = ${Number(moiRow.id)}`);

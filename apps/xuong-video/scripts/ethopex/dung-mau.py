@@ -943,8 +943,9 @@ def mot(ma, cid, xem=False, ban=1, tc_xem=None, thu=False, lat=False):
         k_ghim, k2_ghim = tim(o_.get("khung")), tim(o_.get("khung_phu"))
         if o_.get("khung") and not k_ghim: raise RuntimeError(f"khung anh ghim {o_['khung'].get('id')} không còn trong khung ứng viên của phim — ghim lại khung khác")
         g_ghim = next((int(x.split(":")[1]) for x in [str((o_.get("giong") or {}).get("id") or "")] if re.fullmatch(r"[a-z]{2}:\d+", x)), None)
-        hien = AT.mau_hien(lang, len(AT.CAU[lang]))   # câu đọc anh đã xoá ở ngăn Lên camp (cau_doc_an) không xoay vào — câu anh GHIM vẫn đọc đúng câu ghim
+        hien = AT.hien_cau(lang)   # câu đọc anh đã xoá ở ngăn Lên camp (cau_doc_an) + câu phạm luật CTA không xoay vào — câu anh GHIM vẫn đọc đúng câu ghim
         if g_ghim is not None and g_ghim >= len(AT.CAU[lang]): raise RuntimeError(f"câu đọc anh ghim {lang}:{g_ghim} không có trong sổ (có {len(AT.CAU[lang])} câu — sổ câu sinh thêm etp.cau_hinh cau_doc_them đọc không được?)")
+        if g_ghim is not None and AT.cau_sai_cta(lang, g_ghim): raise RuntimeError(f"câu đọc anh ghim {lang}:{g_ghim} phạm luật CTA («{AT.cau_sai_cta(lang, g_ghim)}» — cấm click / tap / now / hurry) — ghim câu khác")
         # MỖI CREATIVE MỘT HÌNH (anh 25/11/2026 "chỉ đổi giọng mà ko đổi hình thì ko đc coi là khác nhau. Vi phạm nghiêm trọng"): khung đã có creative CHƯA BỊ LOẠI của (mẫu, phim)
         # trong kho thư viện = cấm dựng lại — kể cả khung anh ghim, kể cả sổ mau_dung bị xoá (đọc thẳng thu_vien, không tin mỗi da_khung)
         co_hinh = set() if xem and not lat else {x for x in (AT.sql(f"select coalesce(string_agg(distinct substring(t.ghi from 'khung ([^ ]+)'), ';'), '') from etp.thu_vien t left join etp.cham_duyet u on u.creative_id = t.creative_id "

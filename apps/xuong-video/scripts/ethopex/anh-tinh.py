@@ -574,6 +574,14 @@ assert "They mocked him. He owns it all." in cau_doc("en", 0, "thuong", "X", "Th
 
 # HOOK GIỮ CHÂN CỦA CÂU ĐỌC — lõi nằm ở hook_phim.py (27/11/2026: tách ra để nút ✨ Sinh hook của ngăn Lên camp etp2 chạy trên box3 cùng một luật với máy dựng)
 from hook_phim import HOOK_GIU, HOOK_CHU, HOOK_CTA, _chu, hook_dat, hook_khac, _spy, _cong_ai, _ds_hook, hook_phim, cau_an, mau_hien
+def cau_sai_cta(lang, i):
+    """câu đọc lang:i phạm luật CTA (cta_qc.MAU_CTA: click / tap / … now / ahora / hurry — anh 29/11/2026 "Cấm tuyệt đối kêu gọi như vậy") → cụm vi phạm, hoặc None"""
+    return _CQ.sai_luat(" ".join(CAU[lang][i]))
+def hien_cau(lang):
+    """vị trí câu đọc máy được xoay vào = mau_hien (bỏ câu anh xoá) TRỪ câu phạm luật CTA — id lc:i giữ vị trí như etp2 docCauAn. Hết câu sạch → KÊU, không dựng bằng câu cấm"""
+    ds = [i for i in mau_hien(lang, len(CAU[lang])) if not cau_sai_cta(lang, i)]
+    if not ds: raise RuntimeError(f"mọi câu đọc {lang} còn lại đều phạm luật CTA (click / tap / now / hurry) — sửa sổ etp-mau-cr.json hoặc ✨ sinh câu mới ở etp2")
+    return ds
 
 def danh_dau(tv, kieu, lang, ten, so_mau=0, them=None, hook=None):
     """DẤU KIỂU GIỌNG vào sổ điểm chạm của creative (etp.diem_cham.cham) để đo kiểu nào tốt / xấu — anh 05/11/2026. len-creative ghi khuôn
@@ -670,7 +678,7 @@ def mot(p, xem, kieu, ban=1):
         else: uv = khung(cid, p["url"], tm); uv, ly_ai, vnd_ai = xep_ai(ten, uv, _mo_ta(p["url"])) if MOI and len(uv) > 1 else (uv, "", 0)   # + tóm tắt phim: khung đúng móc câu chuyện (20/11/2026)
     except Exception as e:
         return [{"content_id": cid, "ten": ten, "loi": str(e)[-300:]}]
-    hien = mau_hien(lang, len(CAU[lang])); mau0 = random.randrange(len(hien)); ra = []   # câu anh đã xoá ở ngăn Lên camp (cau_doc_an) không xoay vào
+    hien = hien_cau(lang); mau0 = random.randrange(len(hien)); ra = []   # câu anh đã xoá ở ngăn Lên camp (cau_doc_an) không xoay vào
     vnd_hook = 0   # hook giữ chân của câu đọc — MỖI BẢN MỘT HOOK (anh 27/11/2026 "Ko cho chạy đồng thời như vậy"), lấy trong vòng bản
     uv = xoay_khung(tm, DANG, uv); con = list(uv)
     for b in range(min(ban, len(uv))):

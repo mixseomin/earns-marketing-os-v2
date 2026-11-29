@@ -19,11 +19,13 @@ LOP_FREE = {"en": ("All Episodes Released", "Watch For Free"), "es": ("Todos los
 # anh 29/11/2026 ("Click, tab,... là vớ vẩn, cấm" · "Cấm tuyệt đối kêu gọi như vậy trong dự án này"): Click / Tap / Clic CẤM ở MỌI ngữ cảnh,
 # không còn cửa "chỉ khi đi cùng to/here". Chỉ nhận ba kiểu viết thật (tap · Tap · TAP) — OCR nhiễu "taP" (22/10/2026 Number One 1760s) không tính.
 # Kêu gọi gấp "… now" / "… ahora" (Watch More Now!, VER AHORA, for free now) cũng cấm: AdSense (traffic về AFS) coi là dụ nhấp.
+# Giục gấp kiểu "Hurry up, it's free" / "Apúrate, es gratis" cũng cấm (cho_len #157/#160 29/11/2026); "hurry" trong lời thoại phim (Hurry up, the police…) vẫn qua.
 # ES "te toca" (tới lượt) vẫn qua: toca chỉ bắt khi viết HOA như nút hoặc đi cùng ngữ cảnh CTA.
 MAU_CTA = re.compile(r"(?-i:\b(?:tap|Tap|TAP|taps|Taps|TAPS|click|Click|CLICK|clicks|Clicks|CLICKS|clic|Clic|CLIC)\b)|\bhaz clic|\bclick(?:ea|a) |"
                      r"\btoca (?:m[aá]s|aqu[ií]|el bot[oó]n|para ver)|(?-i:\bTOCA\b)|\bpulsa (?:aqu[ií]|el|m[aá]s)|\bpresiona (?:aqu[ií]|el bot)|"
                      r"\b(?:watch|stream|binge|view|download|install|enjoy|discover)\b[^.!?\n|]{0,25}\bnow\b|\b(?:free|more) now\b|(?-i:\bNOW\b\s*!)|"
                      r"\b(?:mira|m[ií]ral[ao]|ver(?:la|lo)?|v[eé]el[ao]|disfruta|descubre|descarga)\b[^.!?\n|]{0,25}\bahora\b|\b(?:gratis|m[aá]s) ahora\b|(?-i:\bAHORA\b\s*!)|"
+                     r"\bhurry(?: up)?\W{1,3}(?:it'?s |the |and )?(?:free|watch|stream|binge|see)|\b(?:date prisa|ap[uú]rate)\W{1,3}(?:es |la |y )?(?:gratis|mira|ver|disfruta)|"
                      r"[▼▲►◄▶◀↓↑→←⬇⬆➡⬅👇👆👉👈⏬🔽]", re.I)
 
 # LỚP PHỦ CTA KÍCH THÍCH của QC app gốc (anh 22/10/2026: "bỏ hết các mũi tên, các CTA kích thích quá mức… traffic về AFS nên phải tuân thủ rule triệt để"):
@@ -37,9 +39,21 @@ NUT_CHUAN = re.compile(r"WATCH\W{0,4}FREE(?:[\W_]{0,8}\w?[\W_]{0,8})LEARN\W{0,4}
 
 def tach_hoa(mau):
     """mẫu Python → (mẫu không phân biệt hoa/thường, [mẫu phân biệt hoa]) cho máy không hiểu (?-i:…) — Worker chấm creative (JS) đọc qua kho (anh 25/10/2026: một nguồn luật)"""
-    hoa = re.findall(r"\(\?-i:(.*?)\)", mau)
-    con = re.sub(r"\|?\(\?-i:.*?\)\|?", "|", mau).strip("|").replace("||", "|")
-    return con, hoa
+    # tách theo NGOẶC CÂN (29/11/2026: nhóm (?-i:\b(?:tap|…)\b) có ngoặc lồng — bản regex `.*?` cắt ở ")" đầu tiên, xuất ra mẫu JS hỏng "\b)|…")
+    hoa, con, i = [], [], 0
+    while i < len(mau):
+        if mau.startswith("(?-i:", i):
+            j, sau = i + 5, 1
+            while sau:
+                if mau[j] == "\\": j += 2; continue
+                sau += {"(": 1, ")": -1}.get(mau[j], 0); j += 1
+            hoa.append(mau[i + 5:j - 1]); con.append("|"); i = j
+        else: con.append(mau[i]); i += 1
+    c = "".join(con)
+    while "||" in c: c = c.replace("||", "|")
+    return c.strip("|"), hoa
+
+assert tach_hoa(r"(?-i:\b(?:a|B)\b)|x(?:y)|(?-i:\bZ\b)") == (r"x(?:y)", [r"\b(?:a|B)\b", r"\bZ\b"]), "tach_hoa cắt sai ngoặc lồng"
 
 def mau_js():
     """luật CTA dạng JS: {cta, cta_hoa, phu, phu_hoa, nut_chuan} (nguồn: MAU_CTA / MAU_PHU / NUT_CHUAN ở trên)"""

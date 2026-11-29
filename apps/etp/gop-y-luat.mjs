@@ -2032,4 +2032,10 @@ export const LUAT = [
   ...['apps/xuong-video/scripts/ethopex/cat-canh.py', 'apps/xuong-video/scripts/ethopex/dung-mau.py', 'apps/xuong-video/scripts/ethopex/tinh-ba-kieu.py'].flatMap((tep) => ['"WATCH NOW', '"VER AHORA', 'gratis ahora!"', 'for free now!"'].map((cam) => ({ card: 'cam-now-2911', tep, cam, vi: 'mẫu dựng không còn chữ … now / ahora (nút, giọng, dải chữ) — anh 29/11/2026' }))),
   { card: 'cam-now-2911', tep: 'apps/etp2/src/lib/etp-mau-cr.json', cam: 'WATCH NOW', vi: 'sổ mẫu etp2 (nút / giọng) không còn WATCH NOW' },
   { card: 'cam-now-2911', tep: 'apps/etp2/src/lib/etp-mau-cr.json', cam: 'ahora', vi: 'sổ mẫu etp2 không còn ahora' },
+  { card: 'cam-now-2911', tep: 'apps/xuong-video/scripts/ethopex/cta_qc.py', co: 'assert tach_hoa(r"(?-i:\\b(?:a|B)\\b)|x(?:y)|(?-i:\\bZ\\b)")', vi: 'tach_hoa tách theo ngoặc cân — nhóm (?-i:…) có ngoặc lồng không xuất mẫu JS hỏng cho Worker chấm (29/11/2026)' },
+  { card: 'cam-now-2911', tep: 'apps/xuong-video/scripts/ethopex/cta_qc.py', co: '\\bhurry(?: up)?\\W{1,3}', vi: 'giục gấp "Hurry up, it\'s free" cấm (cho_len #157/#160)' },
+  { card: 'cam-now-2911', tep: 'apps/xuong-video/scripts/ethopex/anh-tinh.py', co: 'def hien_cau(lang):', vi: 'máy xoay câu đọc bỏ câu phạm luật CTA (câu sinh thêm cau_doc_them cũ toàn Click / Tap / now)' },
+  { card: 'cam-now-2911', tep: 'apps/xuong-video/scripts/ethopex/anh-tinh.py', co: 'hien = hien_cau(lang); mau0', vi: 'anh-tinh xoay bằng hien_cau' },
+  { card: 'cam-now-2911', tep: 'apps/xuong-video/scripts/ethopex/dung-mau.py', co: 'hien = AT.hien_cau(lang)', vi: 'dung-mau xoay bằng hien_cau' },
+  { card: 'cam-now-2911', tep: 'apps/xuong-video/scripts/ethopex/dung-mau.py', co: 'AT.cau_sai_cta(lang, g_ghim)', vi: 'câu ghim phạm luật CTA → kêu, không dựng' },
 ];

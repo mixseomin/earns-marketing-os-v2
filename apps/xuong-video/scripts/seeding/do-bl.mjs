@@ -2,13 +2,12 @@
 // tra-repo-ok: dán keo nội bộ — yt-dlp đọc bình luận video + ghi xv_seeding_bl.
 // ĐO BÌNH LUẬN SEEDING (anh 28/11/2026): mỗi bình luận đã đăng (trang_thai da_dang, có bl_id) → còn hiện không, like hiện tại, số trả lời;
 // like_24h / like_72h chốt một lần khi bình luận đủ 24 / 72 giờ. Số này hiện ở mos2 › Kênh Nội dung › 🌱 Seeding.
-//   node do-bl.mjs --may orbiball [--xem]
-import { execFile, execFileSync } from 'node:child_process';
+//   node do-bl.mjs --may <máy trong seeding.json> [--xem]
+import { execFile } from 'node:child_process';
+import { cauHinh, sql, kenhNha } from './cau-hinh.mjs';
 const a = process.argv.slice(2), gt = (k, m) => { const i = a.indexOf(k); return i >= 0 ? a[i + 1] : m; }, XEM = a.includes('--xem');
 const MAY = String(gt('--may', '')).replace(/'/g, ''); if (!MAY) { console.error('✗ thiếu --may'); process.exit(1); }
-const sql = (q, j = '[]') => execFileSync('ssh', ['-o', 'BatchMode=yes', 'root@167.233.241.16',
-  `cd /opt/earns-marketing-os-v2 && set -a; . ./.env.production; set +a; J=$(cat); echo ${Buffer.from(q).toString('base64')} | base64 -d | psql "$DATABASE_URL" -tA -v ON_ERROR_STOP=1 -v j="$J" -f -`],
-  { input: j, encoding: 'utf8' }).trim();
+cauHinh(MAY);
 // 0. máy đăng (dang-may yt_binh_luan) ghi link vào xv_may_video.da_dang.yt_binh_luan.url (…watch?v=VID&lc=CID) → chép sang xv_seeding_bl
 //    (trang_thai da_dang, bl_id = lc, dang_luc). Nối qua dang.seeding_id do nap-bai --binh-luan ghi. Chạy cả khi --xem: chỉ đồng bộ sổ, không đo.
 const dongBo = sql(`WITH x AS (SELECT (v.dang->>'seeding_id')::int id, substring(v.da_dang->'yt_binh_luan'->>'url' from '[?&]lc=([A-Za-z0-9_.-]+)') lc,
@@ -25,13 +24,13 @@ const yt = (v) => new Promise((ok, loi) => execFile('yt-dlp', ['-J', '--no-warni
   '--extractor-args', 'youtube:max_comments=300,all,all,50;comment_sort=new', `https://www.youtube.com/watch?v=${v}`], { maxBuffer: 256 << 20, timeout: 300_000 }, (e, o) => (e ? loi(e) : ok(JSON.parse(o)))));
 // TRẢ LỜI (anh 28/11/2026 "tương tác thật"): người khác trả lời bình luận gốc của máy → xếp một dòng can_viet (sinh-bl --tra-loi viết, Phòng Nội dung chấm,
 // máy đăng trả lời dưới đúng luồng). Bỏ trả lời của chính kênh mình; mỗi luồng tối đa 3 lượt máy trả lời để không thành chat qua lại vô tận.
-const HANDLE = sql(`SELECT lower(e->'br'->>'handle') FROM xv_may m, jsonb_array_elements(m.dang) e WHERE m.ma='${MAY}' AND e->>'nen'='yt_binh_luan' LIMIT 1`);
+const NHA = kenhNha().handle;   // trả lời của BẤT KỲ kênh nhà nào không tính là người xem
 const ra = [], hang = [];
 for (const b of ds) {
   try {
     const bl = (await yt(b.video_id)).comments ?? [], c = bl.find((x) => x.id === b.bl_id);
     const con = bl.filter((x) => x.parent === b.bl_id), tl = con.length, like = c?.like_count ?? 0;
-    if (!b.tra_loi_cho) for (const x of con.filter((x) => String(x.author ?? '').toLowerCase() !== HANDLE).slice(0, 3))
+    if (!b.tra_loi_cho) for (const x of con.filter((x) => !NHA.has(String(x.author ?? '').toLowerCase())).slice(0, 3))
       hang.push({ may: MAY, kenh_id: b.kenh_id, video_id: b.video_id, video_ten: b.video_ten, tra_loi_cho: x.id, goc_chu: String(x.text ?? '').slice(0, 1000), goc_tac_gia: x.author ?? '' });
     ra.push({ id: b.id, con_hien: !!c, like_nay: like, tra_loi: tl, like_24h: b.like_24h ?? (b.gio >= 24 ? like : null), like_72h: b.like_72h ?? (b.gio >= 72 ? like : null) });
     console.log(`${c ? '✓' : '✗ ẩn'} ${b.video_id} · ${like} like · ${tl} trả lời · ${Math.round(b.gio)}h`);

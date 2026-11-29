@@ -1,0 +1,228 @@
+{
+  "_ghi_chu": "Seeding chuẩn (anh 29/11/2026): MỘT mục mỗi máy. muc-tieu / sinh-bl / do-bl / dang-lien-tuc đọc tệp này — thêm máy = thêm một mục + một dòng yt_binh_luan trong xv_may.dang. tim = từ khoá tìm kênh mục tiêu; hop = regex tiêu đề video phải khớp (chủ đề); loc = regex thứ hai cũng phải khớp (để trống = bỏ qua); nhan = [regex, nhãn] gán chủ đề kênh; cam = regex chữ cấm trong bình luận (tên kênh / thương hiệu nhà); nguoi_xem = vai người viết. bo = regex tiêu đề KHÔNG được khớp (vd kênh trẻ em cho máy người lớn tuổi); ty_le = tỉ lệ tối thiểu video đúng chủ đề trong 40 video mới nhất của kênh (mặc định 0.3).",
+  "orbiball": {
+    "nen": [
+      "youtube"
+    ],
+    "chu_de": "Orbiball FC: marble/physics-simulation football — every real fixture (Premier League, Champions League, LaLiga…) is played out as a marble match to predict the result.",
+    "nguoi_xem": "football fan",
+    "tim": [
+      "marble race football",
+      "beat the keeper algodoo",
+      "marble football prediction",
+      "marble race champions league",
+      "premier league marble race",
+      "algodoo football tournament",
+      "physics simulation football match"
+    ],
+    "hop": "marble|algodoo|beat the keeper",
+    "loc": "football|soccer|league|cup|uefa|laliga|fifa|premier|beat the keeper",
+    "nhan": [
+      [
+        "predict",
+        "dự đoán"
+      ],
+      [
+        "beat the keeper",
+        "beat the keeper"
+      ]
+    ],
+    "nhan_mac_dinh": "marble race",
+    "cam": "orbiball"
+  },
+  "astrolas": {
+    "nen": [
+      "youtube"
+    ],
+    "chu_de": "Astrolas: free birth chart and astrology tools — transits, solar return, synastry and compatibility readings.",
+    "nguoi_xem": "astrology enthusiast",
+    "tim": [
+      "birth chart reading",
+      "astrology transits this week",
+      "synastry compatibility astrology",
+      "solar return astrology",
+      "weekly horoscope all signs",
+      "zodiac signs explained"
+    ],
+    "hop": "astrolog|horoscope|zodiac|birth chart|natal|synastry|transit|retrograde|aries|taurus|gemini|virgo|libra|scorpio|sagittarius|capricorn|aquarius|pisces|tarot",
+    "loc": "",
+    "nhan": [
+      [
+        "synastry|compatib",
+        "hợp đôi"
+      ],
+      [
+        "transit|retrograde|this week|weekly",
+        "vận hạn"
+      ],
+      [
+        "birth chart|natal",
+        "lá số"
+      ]
+    ],
+    "nhan_mac_dinh": "chiêm tinh",
+    "cam": "astrolas"
+  },
+  "esimfares-before-you-land": {
+    "nen": [
+      "youtube"
+    ],
+    "chu_de": "Before You Land: what to sort out before arriving in a country — mobile data, eSIMs, airport and first-day travel tips.",
+    "nguoi_xem": "frequent traveler",
+    "tim": [
+      "esim for travel",
+      "travel esim review",
+      "airalo review",
+      "japan travel tips first time",
+      "travel mistakes to avoid",
+      "first time in europe travel tips"
+    ],
+    "hop": "esim|sim card|travel|trip|airport|tourist|first time in|things to know",
+    "loc": "",
+    "nhan": [
+      [
+        "esim|sim card",
+        "eSIM"
+      ],
+      [
+        "airport",
+        "sân bay"
+      ]
+    ],
+    "nhan_mac_dinh": "mẹo du lịch",
+    "cam": "esimfares|before you land"
+  },
+  "examweight-cau-hoi": {
+    "nen": [
+      "youtube"
+    ],
+    "chu_de": "ExamWeight: real-style practice questions for PTCB (pharmacy technician), NREMT (EMT/paramedic) and ATI TEAS (nursing entrance) exams.",
+    "nguoi_xem": "student preparing for a certification exam",
+    "tim": [
+      "ptcb exam practice questions",
+      "nremt practice questions",
+      "ati teas 7 practice",
+      "pharmacy technician exam review",
+      "emt exam tips",
+      "nursing entrance exam study tips"
+    ],
+    "hop": "ptcb|pharmacy tech|nremt|emt|paramedic|teas|nursing|pharmacology|medic",
+    "loc": "",
+    "nhan": [
+      [
+        "ptcb|pharmacy",
+        "PTCB"
+      ],
+      [
+        "nremt|emt|paramedic",
+        "NREMT"
+      ],
+      [
+        "teas|nursing",
+        "TEAS"
+      ]
+    ],
+    "nhan_mac_dinh": "luyện thi y",
+    "cam": "examweight"
+  },
+  "front-porch-only-one": {
+    "nen": [
+      "youtube"
+    ],
+    "chu_de": "Front Porch Puzzles: gentle word and spelling quizzes for adults (\"only ONE is spelled right\").",
+    "nguoi_xem": "word puzzle lover",
+    "tim": [
+      "spelling quiz",
+      "spelling test for adults",
+      "brain games for seniors",
+      "word puzzle quiz",
+      "vocabulary quiz",
+      "can you spell these words"
+    ],
+    "hop": "spell|quiz|brain|puzzle|word|vocabulary|trivia|test",
+    "loc": "",
+    "nhan": [
+      [
+        "spell",
+        "chính tả"
+      ],
+      [
+        "vocabulary|word",
+        "từ vựng"
+      ],
+      [
+        "brain|senior",
+        "luyện trí nhớ"
+      ]
+    ],
+    "nhan_mac_dinh": "câu đố",
+    "cam": "front porch|pickjot",
+    "bo": "kid|preschool|toddler|nursery|phonics|grade [0-9]|kindergarten|ielts|esl"
+  },
+  "ratesbyroom-scam-or-real": {
+    "nen": [
+      "youtube"
+    ],
+    "chu_de": "Scam or Real: spotting fake hotel and booking messages before you pay.",
+    "nguoi_xem": "traveler who has dealt with booking scams",
+    "tim": [
+      "hotel scam",
+      "booking.com scam",
+      "travel scams to avoid",
+      "airbnb scam",
+      "fake hotel booking",
+      "hotel booking tips"
+    ],
+    "hop": "scam|hotel|booking|airbnb|fraud|phishing",
+    "loc": "",
+    "nhan": [
+      [
+        "booking",
+        "booking"
+      ],
+      [
+        "airbnb",
+        "airbnb"
+      ],
+      [
+        "scam|fraud|phishing",
+        "lừa đảo"
+      ]
+    ],
+    "nhan_mac_dinh": "khách sạn",
+    "cam": "ratesbyroom|hotel scam alerts"
+  },
+  "yesterdays-news-tonight": {
+    "nen": [
+      "youtube"
+    ],
+    "chu_de": "Yesterday's News Tonight: true history stories told as a tabloid-style evening news parody.",
+    "nguoi_xem": "history buff",
+    "tim": [
+      "weird history",
+      "strange historical events",
+      "bizarre history facts",
+      "history explained funny",
+      "forgotten history stories",
+      "history documentary short"
+    ],
+    "hop": "histor|ancient|medieval|century|empire|king|queen|war|roman|pharaoh|viking",
+    "loc": "",
+    "nhan": [
+      [
+        "ancient|roman|pharaoh|egypt",
+        "cổ đại"
+      ],
+      [
+        "medieval|viking|king|queen",
+        "trung cổ"
+      ],
+      [
+        "war",
+        "chiến tranh"
+      ]
+    ],
+    "nhan_mac_dinh": "lịch sử",
+    "cam": "yesterday'?s news tonight"
+  }
+}

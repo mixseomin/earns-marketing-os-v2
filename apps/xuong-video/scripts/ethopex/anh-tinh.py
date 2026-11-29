@@ -147,7 +147,7 @@ MA_HOA = ["-c:v", "h264_videotoolbox", "-b:v", "8M" if MOI else "3M", "-maxrate"
            "-pix_fmt", "yuv420p", "-r", "30", "-c:a", "aac", "-ar", "44100"]   # như cat-canh.MA_HOA (Mac)
 
 def sql(q):
-    return subprocess.run(["ssh", B, f"{ENV}; psql \"$DATABASE_URL\" -tAq"], input=q, capture_output=True, text=True, check=True).stdout.strip()
+    return subprocess.run([*cam_box3.SSH, B, f"{ENV}; psql \"$DATABASE_URL\" -tAq"], input=q, capture_output=True, text=True, check=True).stdout.strip()
 def sh(*a, han=900): return subprocess.run(list(a), capture_output=True, text=True, timeout=han)
 # CÂU ĐỌC SINH THÊM (anh 27/11/2026 "phải cho tao sinh thêm kiểu khác"): nút ✨ ở phiếu lên camp (etp2 sinhCauDoc) ghi etp.cau_hinh 'cau_doc_them' {lc: [[a, b, c]…]}
 # → nối SAU các mẫu của sổ etp-mau-cr.json, giữ thứ tự (id 'es:1' = mẫu thứ hai của danh sách nối — etp2 dựng id cùng cách)
@@ -158,7 +158,7 @@ def ten_sach(t): return re.sub(r"\s*[（(](?:DUBBED|Doblado)[)）]\s*", " ", t o
 
 def chon(so):
     """phim mới bắt đầu lãi (nhà) — cổng chặn lấy từ apps/etp/cong.phim_chan_len (một nguồn với thay-the / nhan-ban)"""
-    chan = json.loads(subprocess.run(["ssh", B, f"{ENV}; cd apps/etp && python3 -c 'import json, cong; print(json.dumps(cong.phim_chan_len()))'"],
+    chan = json.loads(subprocess.run([*cam_box3.SSH, B, f"{ENV}; cd apps/etp && python3 -c 'import json, cong; print(json.dumps(cong.phim_chan_len()))'"],
                                      capture_output=True, text=True, check=True).stdout.strip() or "{}")
     ds = json.loads(sql(f"""with p as (select c.content_id, min(c.tao) dau, sum(n.chi) filter (where n.ngay >= current_date - 3) chi3, sum(n.thu) filter (where n.ngay >= current_date - 3) thu3
         from etp.camp c join etp.so_ngay n using (camp_id) where c.content_id is not null group by 1)
@@ -300,7 +300,7 @@ def xep_ai(ten, uv, mo_ta="", the_loai="", poster=None, chon_giong=None):
     anh = [du(u["nho"]) for u in uv]
     poster = poster or (os.path.join(os.path.dirname(os.path.dirname(uv[0]["nho"])), "poster.jpg") if uv else None)
     pa = du(poster, 82, 640) if poster and os.path.exists(poster) else None
-    r = subprocess.run(["ssh", B, f"{ENV}; python3 apps/xuong-video/scripts/ethopex/xep-khung.py"], input=json.dumps({"ten": ten, "anh": anh, "mo_ta": mo_ta, "the_loai": the_loai, **({"poster": pa} if pa else {}), **({"giong_chon": {k: v for k, v in MO_TA_GIONG.items() if k in KIEU_CHON}} if chon_giong is not None else {})}), capture_output=True, text=True, timeout=300)
+    r = subprocess.run([*cam_box3.SSH, B, f"{ENV}; python3 apps/xuong-video/scripts/ethopex/xep-khung.py"], input=json.dumps({"ten": ten, "anh": anh, "mo_ta": mo_ta, "the_loai": the_loai, **({"poster": pa} if pa else {}), **({"giong_chon": {k: v for k, v in MO_TA_GIONG.items() if k in KIEU_CHON}} if chon_giong is not None else {})}), capture_output=True, text=True, timeout=300)
     try: j = json.loads(r.stdout.strip().splitlines()[-1])
     except Exception: j = {"thu_tu": [], "ly_do": (r.stderr or r.stdout)[-200:], "vnd": 0}
     tt = j.get("thu_tu") or list(range(len(uv)))
@@ -611,11 +611,11 @@ def doc_giong(cid, lang, v, cau, tm):
     if os.path.exists(f) and os.path.getsize(f) > 3000: return f, 0
     xa = f"/var/tmp/anh-tinh/{cid}"; job = os.path.join(tm, "giong.json")
     json.dump({"giong": v, "engine": "v3", "language": lang, "cau": [{"khoa": h, "chu": cau}]}, open(job, "w"), ensure_ascii=False)
-    sh("ssh", B, f"mkdir -p {xa}"); sh("scp", "-q", job, f"{B}:{xa}/giong.json")
-    r = sh("ssh", B, f"{ENV}; node apps/xuong-video/scripts/lich-su/giong-ckey.mjs {xa}/giong.json {xa}", han=600)
+    sh(*cam_box3.SSH, B, f"mkdir -p {xa}"); sh(*cam_box3.SCP, "-q", job, f"{B}:{xa}/giong.json")
+    r = sh(*cam_box3.SSH, B, f"{ENV}; node apps/xuong-video/scripts/lich-su/giong-ckey.mjs {xa}/giong.json {xa}", han=600)
     if r.returncode != 0: raise RuntimeError(f"giọng: {(r.stderr or r.stdout)[-200:]}")
     if r.stderr.strip(): print(r.stderr.strip()[-200:], file=sys.stderr)   # câu xuống tuyến fal — kêu ra
-    sh("scp", "-q", f"{B}:{xa}/{h}.mp3", f)
+    sh(*cam_box3.SCP, "-q", f"{B}:{xa}/{h}.mp3", f)
     m = re.search(r"tiền (\d+)₫", r.stdout); return f, int(m.group(1)) if m else 156
 
 def giong(cid, lang, ten, kieu, tm, so_mau=0, hook=None):
@@ -693,10 +693,10 @@ def mot(p, xem, kieu, ban=1):
             kq = {"content_id": cid, "ten": ten, "lang": lang, "file": out, "ban": b + 1, "giay": giay, "vnd": vnd + (vnd_ai if b == 0 else 0), "giong": kieu_, "mau": so_mau, **({"hook": hook} if hook else {}),
                   "ten_poster": bool(k.get("ten_poster")), "free": bool(k.get("free")), **({"free_mau": free_mau(b)} if k.get("free") else {}), "ai": ly_ai[:200] if b == 0 else "", **{x: k[x] for x in ("tap", "diem", "dat", "so_khung", "nho")}, "xoa": len(k["xoa"]), "khung_so": k["so"]}
             if not xem:
-                xa = f"/var/tmp/anh-tinh/{cid}"; sh("ssh", B, f"mkdir -p {xa}"); sh("rsync", "-a", out, f"{B}:{xa}/", han=900)
+                xa = f"/var/tmp/anh-tinh/{cid}"; sh(*cam_box3.SSH, B, f"mkdir -p {xa}"); sh("rsync", "-a", *cam_box3.RSYNC_E, out, f"{B}:{xa}/", han=900)
                 ghi = (f"ảnh tĩnh bản {b + 1}/{ban} · giọng {kieu_} · mẫu câu {so_mau + 1} ({p.get('the_loai') or '?'}): {k['tap']} khung #{k['so']} (mỗi 1,5 giây từ giây 3) · "
                        f"điểm mặt {k['diem']} ({k['dat']}/{k['so_khung']} khung đạt) · AI xếp hạng {b + 1} · tên {'từ poster' if k.get('ten_poster') else 'chữ vàng'}" + (f" · lớp Free kiểu {free_mau(b)} (nhãn All Episodes Released + nút Watch For Free)" if k.get("free") else ""))
-                r = sh("ssh", B, f"{XV} scripts/ethopex/thu-vien-them.mts 0 {xa}/{os.path.basename(out)} --content={cid} --dang='{DANG}' --nguon={NGUON} --lang={lang} --chi-vnd={kq['vnd']} --ghi='{ghi}' --them{' --lop-free' if k.get('free') else ''}", han=600)   # --them: mỗi bản một dòng thư viện
+                r = sh(*cam_box3.SSH, B, f"{XV} scripts/ethopex/thu-vien-them.mts 0 {xa}/{os.path.basename(out)} --content={cid} --dang='{DANG}' --nguon={NGUON} --lang={lang} --chi-vnd={kq['vnd']} --ghi='{ghi}' --them{' --lop-free' if k.get('free') else ''}", han=600)   # --them: mỗi bản một dòng thư viện
                 if r.returncode != 0: raise RuntimeError(f"thư viện: {(r.stderr or r.stdout)[-200:]}")
                 kq["tv"] = int(sql(f"select id from etp.thu_vien where content_id = {cid} and dang = '{DANG}' and nguon = '{NGUON}' and creative_id is null order by id desc limit 1") or 0)
                 gan_vo(kq["tv"], cid)   # câu đọc hook của bản này → Chờ lên hiện đúng câu (#1911)

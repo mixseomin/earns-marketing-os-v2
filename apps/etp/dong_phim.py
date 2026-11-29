@@ -22,7 +22,7 @@ sys.path.insert(0, E); import loi_ky_thuat as LK
 sys.path.insert(0, R); import cuu_cham as CU   # cứu creative bị cổng chấm chặn + luật dạng trượt (anh 07/11/2026)
 # MỘT kết nối ssh dùng chung (ControlMaster) cho mọi câu SQL / lệnh box3 — mỗi câu một ssh mới thì >10 dòng song song vượt MaxStartups của sshd box3,
 # box3 đóng kết nối ("Connection closed by … port 22", 04/11/2026)
-SSH = ["ssh", "-o", "ConnectTimeout=15", "-o", "ServerAliveInterval=20", "-o", "ControlMaster=auto", "-o", f"ControlPath={os.path.expanduser('~/.ssh/cm-etp-dong-%r@%h')}", "-o", "ControlPersist=10m"]
+import cam_box3 as _CB; SSH = _CB.SSH   # nguồn chung: xuong-video/scripts/ethopex/cam_box3.SSH
 B = "root@167.233.241.16"; ENV = "cd /opt/earns-marketing-os-v2 && set -a; . ./.env.production; set +a"
 C = os.path.expanduser("~/.cache/ethopex"); MAY = socket.gethostname().split(".")[0]
 KHUON = {"en": 65110, "es": 65734}   # camp mẫu cùng tiếng (dot-phim-moi.KHUON)
@@ -815,13 +815,13 @@ def dung_imac():
     if not j: return
     v = json.loads(j); t0 = time.time(); tm = os.path.join(C, "dung-imac", str(v["id"])); os.makedirs(tm, exist_ok=True)
     try:
-        r = subprocess.run(["rsync", "-a", "--exclude", v["ra"], f"{B}:{v['thu_muc'].rstrip('/')}/", tm + "/"], capture_output=True, text=True, timeout=600)
+        r = subprocess.run(["rsync", "-a", *_CB.RSYNC_E, "--exclude", v["ra"], f"{B}:{v['thu_muc'].rstrip('/')}/", tm + "/"], capture_output=True, text=True, timeout=600)
         if r.returncode: raise RuntimeError(f"tải đầu vào: {r.stderr[-200:]}")
         args = NV.doi_nen([a.replace("@DIR@", tm).replace("@FONTS@", os.path.abspath(FONTS)) for a in v["args"]])   # box3 dựng lệnh libx264 → iMac nén bằng VideoToolbox
         r = subprocess.run(["ffmpeg", *args], capture_output=True, text=True, timeout=15 * 60)
         ra = os.path.join(tm, v["ra"])
         if r.returncode or not os.path.exists(ra): raise RuntimeError(f"ffmpeg: {r.stderr[-300:]}")
-        r = subprocess.run(["scp", "-q", ra, f"{B}:{v['thu_muc'].rstrip('/')}/{v['ra']}"], capture_output=True, text=True, timeout=600)
+        r = subprocess.run([*_CB.SCP, "-q", ra, f"{B}:{v['thu_muc'].rstrip('/')}/{v['ra']}"], capture_output=True, text=True, timeout=600)
         if r.returncode: raise RuntimeError(f"đẩy MP4 về box3: {r.stderr[-200:]}")
         sql(f"update xv_dung_imac set trang_thai = 'xong', xong = now(), giay = {time.time() - t0:.1f} where id = {v['id']}")
         print(f"[{time.strftime('%H:%M:%S')}] dựng dự phòng #{v['id']} xong ({time.time() - t0:.0f}s)", flush=True)

@@ -260,8 +260,8 @@ def day_logo(cid, tep, kieu, ep=False):
     try:
         if not ep and AT.sql(f"select 1 from etp.logo_goc where content_id = {int(cid)} and ban = {LOGO_BAN}"): return None
         B = "root@167.233.241.16"; xa = f"/tmp/logo-goc-{int(cid)}.png"
-        subprocess.run(["rsync", "-a", tep, f"{B}:{xa}"], check=True, capture_output=True, timeout=120)
-        r = subprocess.run(["ssh", B, f"kho phat {xa} ethopex thanh-pham logo-goc-{int(cid)}-v{LOGO_BAN}.png | tail -1; rm -f {xa}"], capture_output=True, text=True, timeout=120)
+        subprocess.run(["rsync", "-a", *AT.cam_box3.RSYNC_E, tep, f"{B}:{xa}"], check=True, capture_output=True, timeout=120)
+        r = subprocess.run([*AT.cam_box3.SSH, B, f"kho phat {xa} ethopex thanh-pham logo-goc-{int(cid)}-v{LOGO_BAN}.png | tail -1; rm -f {xa}"], capture_output=True, text=True, timeout=120)
         url = (r.stdout.strip().splitlines() or [""])[-1]
         if not url.startswith("http"): raise RuntimeError(f"kho phat không trả link: {r.stderr.strip()[-200:]}")
         AT.sql(f"insert into etp.logo_goc (content_id, url, kieu, ban) values ({int(cid)}, {s_(url)}, {s_(kieu)}, {LOGO_BAN}) "
@@ -899,9 +899,9 @@ def mot(ma, cid, xem=False, ban=1, tc_xem=None, thu=False, lat=False):
             # PHIM CHƯA CÓ LINK TẬP (anh 19/11/2026 "lỗi thì chúng mày phải chủ động mà sửa đi"): làm ĐÚNG bước Trang phim của dòng phim — thêm phim vào workspace
             # Ethopex của Nhà (nhan-ban.trang_chua_san → ensure-clone, idempotent) rồi gọi đồng bộ; trang có link tập 1 thì dong-bo điền etp.phim.url → lượt sau dựng tiếp
             tt("trang_phim", g="phim chưa có link tập — máy thêm phim vào workspace Ethopex của Nhà để lấy link tập 1")
-            r = AT.sh("ssh", AT.B, f"{AT.ENV}; python3 - <<'PYEOF'\n{TRANG % int(cid)}\nPYEOF", han=300)
+            r = AT.sh(*AT.cam_box3.SSH, AT.B, f"{AT.ENV}; python3 - <<'PYEOF'\n{TRANG % int(cid)}\nPYEOF", han=300)
             m = re.findall(r'^\{"ly".*$', r.stdout, re.M); ly = json.loads(m[-1])["ly"] if m else f"không đọc được cổng trang phim: {(r.stderr or r.stdout)[-200:]}"
-            AT.sh("ssh", AT.B, "systemctl start --no-block etp-dong-bo", han=60)   # đồng bộ kho trang phim ngay, không chờ 10 phút
+            AT.sh(*AT.cam_box3.SSH, AT.B, "systemctl start --no-block etp-dong-bo", han=60)   # đồng bộ kho trang phim ngay, không chờ 10 phút
             tt("trang_phim", "cho", f"chờ Ethopex sinh trang + link tập 1 (lượt sau tự dựng tiếp) · {ly or 'trang phim đã đủ, chờ đồng bộ điền link'}"[:300])
             return []
         if cid not in _NHO and (xem or lat): _NHO.update({cid: x for x in [doc_uv(tm)] if x})   # lật: ứng viên lấy từ khung sạch đã trả (dưới) — không tải / xếp AI lại (xep-khung box3 hay quá 300 giây, 26/11/2026)
@@ -1109,8 +1109,8 @@ def day_khung(cid, tm):
     khoa = [f"{u['tap']}#{u['so']}" for u in uv]
     co = set((AT.sql(f"select khoa from etp.cr_khung where content_id = {int(cid)}") or "").splitlines())
     if co == set(khoa): return
-    xa = f"{XEM_BOX}/{int(cid)}/k"; AT.sh("ssh", AT.B, f"mkdir -p {xa}")
-    r = AT.sh("rsync", "-a", *[u["nho"] for u in uv], f"{AT.B}:{xa}/", han=300)
+    xa = f"{XEM_BOX}/{int(cid)}/k"; AT.sh(*AT.cam_box3.SSH, AT.B, f"mkdir -p {xa}")
+    r = AT.sh("rsync", "-a", *AT.cam_box3.RSYNC_E, *[u["nho"] for u in uv], f"{AT.B}:{xa}/", han=300)
     if r.returncode: raise RuntimeError(f"đẩy ảnh khung lên box3 lỗi: {(r.stderr or r.stdout)[-200:]}")
     vals = ",".join(f"({int(cid)}, {s_(k_)}, {s_(os.path.basename(u['nho']))}, {s_(u['tap'])}, {int(u['so'])}, {s_(u.get('cam_xuc'))}, {s_(u.get('nhan_vat'))}, {i + 1})" for i, (k_, u) in enumerate(zip(khoa, uv)))
     AT.sql(f"delete from etp.cr_khung where content_id = {int(cid)}; insert into etp.cr_khung (content_id, khoa, tep, tap, so, cam_xuc, nhan_vat, hang) values {vals}")
@@ -1134,7 +1134,7 @@ def xem_soan():
                 tm = os.path.join(AT.C, str(cid)); day_khung(cid, tm); ghi_uv(tm, _NHO[cid]) if cid in _NHO else None   # câu nhử AI vừa viết cũng nằm lại đĩa — lượt xem sau 0₫
                 ten_ = f"xem-{int(s['id'])}-{int(time.time())}.jpg"; f = os.path.join(tm, ten_)
                 im = Image.open(fs[0]).convert("RGB"); im.thumbnail((540, 960)); im.save(f, quality=85)
-                AT.sh("ssh", AT.B, f"mkdir -p {XEM_BOX}/{cid}"); r2 = AT.sh("rsync", "-a", f, f"{AT.B}:{XEM_BOX}/{cid}/", han=120); os.remove(f)
+                AT.sh(*AT.cam_box3.SSH, AT.B, f"mkdir -p {XEM_BOX}/{cid}"); r2 = AT.sh("rsync", "-a", *AT.cam_box3.RSYNC_E, f, f"{AT.B}:{XEM_BOX}/{cid}/", han=120); os.remove(f)
                 if r2.returncode: raise RuntimeError(f"đẩy ảnh xem trước lên box3 lỗi: {(r2.stderr or r2.stdout)[-200:]}")
                 anh, loi = f"{cid}/{ten_}", ("; ".join(CANH) or None)
                 print(f"[xem] bản soạn #{s['id']} · {s['mau']} · phim #{cid}: {time.time() - t0:.0f}s{' · ' + loi if loi else ''}", flush=True)

@@ -10,13 +10,14 @@ Dùng (box3 hoặc iMac): python3 hook_phim.py <content_id> --thu 0,1,2 [--lai] 
 import json, os, re, subprocess, sys
 D = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(D, "..", "..", "..", "etp")); import ai_chu as AI
+sys.path.insert(0, D); import cam_box3   # chỉ mượn cam_box3.SSH (thư viện chuẩn), không gọi cam()
 B = "root@167.233.241.16"; MONO_BOX3 = "/opt/earns-marketing-os-v2"
 TREN_BOX3 = os.path.exists(f"{MONO_BOX3}/.env.production") and os.path.exists("/root/.secrets/spy.env")
 ENV = f"cd {MONO_BOX3} && set -a; . ./.env.production; set +a"
 
 def sql(q):
     lenh = f"{ENV}; psql \"$DATABASE_URL\" -tAq"
-    return subprocess.run(["bash", "-c", lenh] if TREN_BOX3 else ["ssh", B, lenh], input=q, capture_output=True, text=True, check=True).stdout.strip()
+    return subprocess.run(["bash", "-c", lenh] if TREN_BOX3 else [*cam_box3.SSH, B, lenh], input=q, capture_output=True, text=True, check=True).stdout.strip()
 
 def _mo_ta(url):
     """tóm tắt thật của phim (tai-tap.mo_ta) — lỗi thì rỗng"""
@@ -77,7 +78,7 @@ def _spy(tep, **v):
     """chạy một tệp .sql trên DB spy (box3) → các dòng TSV"""
     vs = " ".join(f"-v {k}={str(x)}" for k, x in v.items())
     lenh = f". /root/.secrets/spy.env; psql \"$DATABASE_URL\" {vs} -tA -F'\t' -f -"
-    r = subprocess.run(["bash", "-c", lenh] if TREN_BOX3 else ["ssh", B, lenh], input=open(os.path.join(D, tep)).read(), capture_output=True, text=True, timeout=180)
+    r = subprocess.run(["bash", "-c", lenh] if TREN_BOX3 else [*cam_box3.SSH, B, lenh], input=open(os.path.join(D, tep)).read(), capture_output=True, text=True, timeout=180)
     if r.returncode != 0: raise RuntimeError(f"{tep}: {r.stderr[-200:]}")
     return [l.split("\t") for l in r.stdout.splitlines() if l.strip()]
 

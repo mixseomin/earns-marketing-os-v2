@@ -17,6 +17,10 @@ D = os.path.dirname(os.path.abspath(__file__))
 def _nap(ten, tep):
     s = importlib.util.spec_from_file_location(ten, os.path.join(D, tep)); m = importlib.util.module_from_spec(s); s.loader.exec_module(m); return m
 AT = _nap("anh_tinh", "anh-tinh.py"); TB = _nap("tinh_ba_kieu", "tinh-ba-kieu.py"); CQ = _nap("cta_qc", "cta_qc.py")
+# MỘT BẢN anh-tinh CHO CẢ HAI (29/11/2026 #1969): tinh-ba-kieu tự nạp anh-tinh riêng → AT.giong ở đây ghi câu đọc vào AT.VO của bản này, còn TB.nap gọi gan_vo
+# của bản kia (VO rỗng) → mọi bản dựng theo mẫu vào Chờ lên không có câu đọc ("không có giọng đọc hook", 0/47 bản 28–29/11); AT.CO_FREE tắt ở đây cũng không tới TB.nap.
+TB.AT = AT
+assert TB.AT is AT, "tinh-ba-kieu phải dùng chung anh-tinh với dung-mau (câu đọc / lớp Free)"
 W, H = AT.W, AT.H
 sys.path.insert(0, os.path.join(D, "..", "..", "..", "etp")); from goc_etp2 import tep as _tep_etp2   # repo etp2 riêng (27/11/2026)
 _SO = json.load(open(_tep_etp2("src", "lib", "etp-mau-cr.json"), encoding="utf-8")); SO = _SO["mau"]

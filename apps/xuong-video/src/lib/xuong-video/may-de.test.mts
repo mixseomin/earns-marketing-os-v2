@@ -1,7 +1,9 @@
 // node_modules/.bin/tsx apps/xuong-video/src/lib/xuong-video/may-de.test.mts — phần thuần của máy sinh đề (không gọi mô hình)
 import assert from 'node:assert';
-import { kiemDe, kiemBaiViet, rapDe, slugDe, MAU_CUA_DANG, vanHeThong, vanNguoiDung, giuHook, GIU_HOOK_TOI_THIEU, timHook, maHookKhop, ghepHook, ghepTieuDe, tachTieuDe, loiTruyHinh } from './may-de';
+import { kiemDe, kiemBaiViet, vietBinhLuan, boGachDai, rapDe, slugDe, MAU_CUA_DANG, vanHeThong, vanNguoiDung, giuHook, GIU_HOOK_TOI_THIEU, timHook, maHookKhop, ghepHook, ghepTieuDe, tachTieuDe, loiTruyHinh } from './may-de';
 import { khuonTrung } from './hook-qc.mjs';
+
+assert.strictEqual(boGachDai('Aer wins 2–4 tests — does the newer pack fit?'), 'Aer wins 2-4 tests, does the newer pack fit?', 'chuẩn hoá gạch dài trước khi kiểm câu social');
 
 // BẢN VÁ LỖ 28/11/2026: Phòng Nội dung chặn "cùng khung tên" với 80 tên trước (hook-qc khuonTrung); máy sinh phải so cùng một bộ luật.
 assert.ok(khuonTrung('Ever had that night before the NREMT where your brain just... freezes?', ['Ever had that moment where your brain just... freezes?']), 'đổi vài chữ trên khuôn brain freezes = cùng khung');

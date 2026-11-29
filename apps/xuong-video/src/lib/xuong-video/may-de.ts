@@ -622,7 +622,7 @@ export async function vietBinhLuan(o: { sp: SanPhamDe; bai: string; baiCu: strin
   const r = await sinhJson({ schema: BinhLuanSchema, ten: 'viet_binh_luan', max_tokens: 250, system,
     user: `Post text:\n${o.bai.slice(0, 1800)}\n\nRejected comment (write a different angle, do not copy it):\n${o.baiCu.slice(0, 400)}${o.gopY ? `\n\nEditor feedback to fix: ${o.gopY}` : ''}` });
   if (!r.ok) return { ok: false, loi: r.loi, vnd: 0 };
-  const chu = r.data.chu.trim();
+  const chu = boGachDai(r.data.chu.trim());
   const loi = [
     ...(chu.length < 40 || chu.length > 220 ? [`độ dài bình luận ${chu.length} (cần 40-220)`] : []),
     ...(/https?:|www\\.|\\.com|#\\w|@\\w|subscribe|follow|visit|my channel/i.test(chu) ? ['bình luận có link, hashtag, mention hoặc lời mời'] : []),

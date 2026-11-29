@@ -33,6 +33,14 @@ for r in rows:
         print(f"✓ tv{r['id']} → creative #{c_} (đã lên sau khi anh duyệt, Chờ lên #{i_})"); continue
     f = os.path.join(tm, f"tv{r['id']}.mp4")
     subprocess.run(["curl", "-sSfL", "-o", f, r["video"]], check=True)
+    if not r.get("vo"):   # máy dựng không ghi được câu đọc → nghe lại chính video (#1972 anh 29/11/2026 "Show cả chữ trong VOICE"; whisper iMac 0₫) — etp2 › Chờ lên luôn có chữ để soát từ cấm AdSense
+        try:
+            sys.path.insert(0, D); import tieng_goc
+            c_ = tieng_goc.nghe(f, r["lang"])
+            if c_:
+                r["vo"] = {"cau": c_, "giong": None, "nguon": "nghe", "bu": "thu-vien-len nghe video"}
+                sql(f"update etp.thu_vien set chu_qc = coalesce(chu_qc, '{{}}'::jsonb) || jsonb_build_object('vo', $Q${json.dumps(r['vo'], ensure_ascii=False).replace('$Q$', '')}$Q$::jsonb) where id = {r['id']}")
+        except Exception as e: print(f"⚠ tv{r['id']}: nghe câu đọc không được ({e}) — Chờ lên sẽ báo thiếu câu đọc")
     lo.append({"tv": r["id"], "content_id": r["content_id"], "lang": r["lang"] or "en", "ten": r["ten"], "tu": 0, "den": round(float(r["giay"] or 0), 1), "file": f, "lo": "tv", "dang": r["dang"] or "kể chuyện", "goi_y": r.get("ghi") or "",   # goi_y: ghi chú bản dựng (vd "PO.5") → len-creative chọn đúng công thức trong sổ mẫu
  **({"chu_dau": r["chu_dau"]} if r.get("chu_dau") else {}), **({"lop_free": True} if r.get("lop_free") else {}),
  **({"vo": r["vo"]} if r.get("vo") else {})})   # ATT: primary text đầu (chu-qc.py) · vo: câu đọc hook (anh-tinh.gan_vo) → etp2 › Chờ lên hiện câu đọc 3s đầu (#1911)

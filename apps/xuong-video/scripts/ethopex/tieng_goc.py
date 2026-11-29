@@ -41,6 +41,19 @@ def doc(f):
     return lang
 
 
+def nghe(f, lang=None, dau=10):
+    """CHỮ NÓI trong `dau` giây đầu của bản dựng (câu đọc hook) — #1972 anh 29/11/2026 "Show cả chữ trong VOICE": bản máy không ghi được câu đã đọc
+    thì nghe lại chính video, 0₫ trên iMac. Trả chuỗi ('' khi không có tiếng nói)."""
+    if not os.path.exists(PY): raise SystemExit(f"thiếu {PY} — nghe câu đọc chỉ chạy trên iMac (mlx_whisper)")
+    with tempfile.TemporaryDirectory() as td:
+        w = os.path.join(td, "dau.wav")
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-t", str(dau), "-i", f, "-ac", "1", "-ar", "16000", w], check=True, timeout=120)
+        r = subprocess.run([PY, "-I", "-c", "import sys, mlx_whisper\nkw = {'language': sys.argv[2]} if sys.argv[2] else {}\nprint(mlx_whisper.transcribe(sys.argv[1], path_or_hf_repo=%r, condition_on_previous_text=False, **kw)['text'].strip())" % MO_HINH,
+                            w, (lang or "").split("-")[0].lower()], capture_output=True, text=True, timeout=600)
+    if r.returncode != 0: raise RuntimeError(f"whisper không nghe được {f}: {r.stderr[-200:]}")
+    return " ".join(r.stdout.split())
+
+
 def kiem(f, loc):
     """None khi đúng tiếng; chuỗi lỗi khi tiếng nói ≠ locale của phim"""
     can = (loc or "en").split("-")[0].lower(); co = doc(f)

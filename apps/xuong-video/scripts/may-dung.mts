@@ -383,6 +383,9 @@ if (a.includes('--nap')) {
   const ds0 = ((await db.execute(sql`SELECT v.id, v.slug, v.mau, v.dang, v.cham->'chan_cung' AS chan, v.cham->'canh_bao' AS canh FROM xv_may_video v WHERE v.may_id = ${m.id} AND NOT coalesce(v.luu_tru, false)
     AND v.cham->>'ket' = 'SUA_LAI' AND coalesce(v.da_dang, '{}'::jsonb) = '{}'::jsonb ORDER BY v.id`)) as unknown as { id: number; slug: string; mau: string | null; dang: Record<string, unknown> | null; chan: string[] | null; canh: string[] | null }[])
     .filter((v) => [...(v.chan ?? []), ...(v.canh ?? [])].filter((c) => !LOI_KHONG_DUYET.test(c)).length > 0 && [...(v.chan ?? []), ...(v.canh ?? [])].filter((c) => !LOI_KHONG_DUYET.test(c)).every((c) => SUA_DUOC.test(c)));
+  // Chỉ xét các bài đã tồn tại khi bắt đầu lượt. Bài thay thế mới tạo có thể lập tức bị chấm lại,
+  // nhưng không được quay vào cùng vòng làm lại lần nữa; lượt chấm kế tiếp sẽ quyết định bước sau.
+  const idsLucDau = new Set(ds0.map((v) => Number(v.id)));
   // Bài dài / câu trả lời đi đường puzzle-books, không có mẫu social để sinh lại ở đây.
   const { MAU_CUA_DANG, LAP_LINK } = await import('../src/lib/xuong-video/may-de');
   // DẠNG suy từ slug khi bài cũ THIẾU dang.dang_bai (bài nạp từ lô cũ / đề rút gọn): lọc chỉ đọc dang_bai thì bài đó bị bỏ IM LẶNG —
@@ -390,7 +393,7 @@ if (a.includes('--nap')) {
   // Cùng cách suy với đoạn dưới (dangCu) để hai chỗ không lệch nhau.
   const dangCua = (v: { slug: string; mau: string | null; dang: Record<string, unknown> | null }) => String(v.dang?.dang_bai ?? '')
     || Object.keys(MAU_CUA_DANG).find((k) => v.slug.startsWith(`${k}-`)) || (v.mau && v.mau in MAU_CUA_DANG ? v.mau : '');
-  const ds = ds0.filter((v) => { const dang = dangCua(v); return dang === 'binh-luan' || dang === LAP_LINK || Boolean(MAU_CUA_DANG[dang]); });
+  const ds = ds0.filter((v) => idsLucDau.has(Number(v.id)) && (() => { const dang = dangCua(v); return dang === 'binh-luan' || dang === LAP_LINK || Boolean(MAU_CUA_DANG[dang]); })());
   if (!ds.length) { console.log(`làm lại ${ma}: không có bài SỬA LẠI sửa được bằng đề mới${ds0.length ? ` — ${ds0.length} bài là dạng dài / trả lời, đi đường puzzle-books: ${ds0.map((v) => `${v.slug} (${String(v.dang?.dang_bai ?? v.mau ?? '?')})`).join(', ')}` : ''}`); process.exit(0); }
   const { sinhDe } = await import('../src/lib/xuong-video/may-de');
   const sp = await spCua(ma), { tt, gocs, hooksCho, hookDaDung, hookCho } = await khoGocHook(ma, Number(m.id), sp), xetHook = await xetHookNhuCham(ma);

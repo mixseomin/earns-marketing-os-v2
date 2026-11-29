@@ -2014,6 +2014,7 @@ export const LUAT = [
   { card: 'nhan-free-2811', tep: 'apps/xuong-video/scripts/ethopex/kiem-thoai.py', co: 'def _bo_gan_free(cau):', vi: 'cho_len 123 "Step Back" 28/11/2026: 1/25 khung OCR đọc "NATCH FREE" → cả bản kẹt; câu Free nhà lệch 1–2 chữ phải qua cổng' },
   { card: 'logo-loi-2911', tep: 'apps/xuong-video/scripts/ethopex/dung-mau.py', co: 'if kieu == "dai":', vi: 'anh 29/11/2026 #149: phòng nội dung chặn logo dải poster, ghi hướng dẫn sửa vào etp.logo_loi' },
   { card: 'logo-loi-2911', tep: 'apps/xuong-video/scripts/ethopex/dung-mau.py', co: 'where content_id = {int(c[\'cid\'])} and xu_ly is null', vi: 'anh bấm Logo lỗi → logo_goc bỏ logo đã nhớ, tách lại' },
+  { card: 'logo-loi-2911', tep: 'apps/xuong-video/scripts/ethopex/dung-mau.py', co: "and l.nguon = 'anh' and l.luc > {s_(_bd)}::timestamptz", vi: 'bấm hàng loạt: mọi mẫu cùng phim dựng dở lúc anh bấm đều dựng lại' },
   { card: 'logo-loi-2911', tep: 'apps/xuong-video/scripts/ethopex/anh-tinh.py', co: 'b[3] >= 0.35 * cao_max', vi: 'hộp tên lạc cỡ (chữ bìa sách) bỏ khỏi khối tên' },
   { card: 'logo-loi-2911', tep: 'apps/xuong-video/scripts/ethopex/logo-goc.py', co: 'cao = float(np.median([b[3] for b in hop]))   # cỡ dòng tên CHỐT', vi: 'vòng gộp dòng không lăn cầu tuyết' },
   { card: 'nhan-free-2811', tep: 'apps/xuong-video/scripts/ethopex/kiem-thoai.py', co: '"X | NATCH FREE →", "X | → NATCH FREE"', vi: 'tự kiểm: mũi tên cạnh câu Free nhà OCR lệch vẫn chặn' },

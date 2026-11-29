@@ -862,6 +862,7 @@ _NHO = {}
 def mot(ma, cid, xem=False, ban=1, tc_xem=None, thu=False, lat=False):
     """dựng ban bản theo mẫu ma cho phim cid → danh sách creative_id (xem=True: chỉ tệp).
     tc_xem = bản soạn etp2 cần XEM TRƯỚC ({cau, nhan, chu_dau, o}) — dựng đúng như bản thật sẽ ra (cùng ô ghim), chỉ ảnh tĩnh, không giọng / không nạp"""
+    _bd = time.strftime("%Y-%m-%d %H:%M:%S%z")   # giờ BẢN NÀY bắt đầu — so với etp.logo_loi.luc (anh bấm Logo lỗi giữa lúc dựng → dựng lại)
     XT = tc_xem is not None; CANH.clear(); xem = xem or thu   # thu = dựng trọn video (giọng + AI chuyển động) nhưng không ghi sổ / không nạp thư viện / không tải creative
     if ma not in HAM: raise SystemExit(f"mẫu {ma} chưa có hàm vẽ trong dung-mau.py")
     muc = next((x for x in SO if x["ma"] == ma), None)
@@ -1066,7 +1067,8 @@ def mot(ma, cid, xem=False, ban=1, tc_xem=None, thu=False, lat=False):
             if not cr and not cho_duyet: phieu_tt("loi", f"dựng xong nhưng không thành creative — {ly_len}")
             if soan or phieu: AT.sql(f"update etp.mau_dung set tuy_chon = null where mau = {s_(ma)} and content_id = {int(cid)}")
             # anh bấm 🔧 Logo lỗi GIỮA lúc bản này đang dựng (logo_loi còn mở) → xếp dựng lại ngay, lượt sau logo_goc tách lại (etp2 baoLogoLoi)
-            if AT.sql(f"select 1 from etp.logo_loi where content_id = {int(cid)} and xu_ly is null and nguon = 'anh'"):
+            # so với giờ BẢN NÀY bắt đầu (không chỉ xu_ly null): bấm hàng loạt → nhiều mẫu cùng phim đang dựng, mẫu dựng lại đầu tiên tách xong logo, các mẫu cũ còn lại vẫn phải dựng lại
+            if AT.sql(f"select 1 from etp.logo_loi l where l.content_id = {int(cid)} and l.nguon = 'anh' and l.luc > {s_(_bd)}::timestamptz"):
                 AT.sql(f"update etp.mau_dung set trang_thai = 'cho', buoc = 'cho', ghi = 'anh báo logo lỗi lúc đang dựng — dựng lại', tuy_chon = {s_(json.dumps({'phieu': phieu}) if phieu else None)}::jsonb where mau = {s_(ma)} and content_id = {int(cid)}")
                 if phieu: AT.sql(f"update etp.phieu_len set trang_thai = 'dung', loi = null, cap_nhat = now() where id = {int(phieu)} and trang_thai in ('cho_duyet', 'loi')")
         return cr

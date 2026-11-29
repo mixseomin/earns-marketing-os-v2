@@ -217,6 +217,22 @@ export function loiTruyHinh(de: unknown): string[] {
   const soi = (v: unknown, k: string): void => { if (typeof v === 'string') { if (k === 'truy' && MAN_HINH.test(v)) loi.push(`từ khoá ảnh xin màn hình / thiết bị ("${v}") — ảnh kho hay dính logo bên thứ ba; tả cảnh thật không có màn hình`); } else if (Array.isArray(v)) v.forEach((x) => soi(x, k)); else if (v && typeof v === 'object') for (const [kk, vv] of Object.entries(v)) soi(vv, kk); };
   soi(de, ''); return [...new Set(loi)];
 }
+/** BỎ TỪ MÀN HÌNH / THIẾT BỊ khỏi MỌI chuỗi `truy` (từ khoá ảnh): mô hình rẻ tả đúng cảnh nhưng viết "hotel booking confirmation screen laptop"
+ *  → loiTruyHinh chặn, cả 3 lượt chết "từ khoá ảnh xin màn hình" (ratesbyroom-scam-or-real #40799 top-n, 29/11/2026) trong khi ý cảnh đã đúng.
+ *  Bỏ từ đó là còn "hotel booking confirmation" — vẫn là cảnh thật, không xin ảnh giao diện. Bỏ xong rỗng thì để nguyên cho kiemDe bắt. Thuần. */
+const BO_THIET_BI = /\b(screens?|smartphones?|tablets?|laptops?|apps?|dashboards?|websites?|webpages?|screenshots?|interface|ui)\b/gi;
+export function boTuThietBi<T>(v: T): T {
+  if (typeof v === 'string') return v as T;
+  if (Array.isArray(v)) return v.map(boTuThietBi) as T;
+  if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => {
+    if (k === 'truy' && typeof x === 'string' && MAN_HINH.test(x)) {
+      const s = x.replace(BO_THIET_BI, ' ').replace(/\s+/g, ' ').trim();
+      return [k, s.split(' ').filter(Boolean).length >= 2 ? s : x];
+    }
+    return [k, boTuThietBi(x)];
+  })) as T;
+  return v;
+}
 export function kiemDe(x: { mau: MauMayDung; dang_bai: string; de: Record<string, unknown>; title: string; description: string; nhan: string; ngon_ngu?: 'en' | 'vi'; hooks?: HookQc[]; hook_qc?: string }): string[] {
   const loi: string[] = [], chu = `${x.title}\n${x.description}`, thuong = chu.toLowerCase();
   if (x.title.length < 25) loi.push(`câu móc quá ngắn (${x.title.length})`); if (x.title.length > 110) loi.push(`câu móc dài ${x.title.length}`);
@@ -303,6 +319,19 @@ export function vanHeThong(sp: SanPhamDe, dang_bai: string): string {
     ...(sp.phong_cach ? [`Visual style and tone of this brand (EVERY photo / video search query and every scene must fit it): ${sp.phong_cach}`] : []),
     `Post format: ${dang_bai}. Fill the schema exactly; empty strings / arrays where a field does not apply.`].join('\n');
 }
+/** CÂU MỞ ĐẦU LẶP của chính máy mà KHÔNG hook nào trong kho mở bằng nó (ratesbyroom-scam-or-real 29/11/2026: 36/128 tiêu đề mở "Scam or real?",
+ *  12 câu nằm ngay trong lời nhắc "TITLES OF EARLIER POSTS" → mô hình rẻ học khung đó từ danh sách cấm, viết tiếp ở mọi dạng bài, Phòng Nội dung
+ *  chặn "cùng khung" 3 lượt liền, lấp kho 0/10). Hook trong kho mở bằng cụm đó thì cụm đó là khung hợp lệ — không dặn. Thuần. */
+export function moDauLap(daDung: string[], hooks: HookQc[] = [], toiThieu = 5): { tu: string; so: number } | null {
+  const chuan = (v: string) => v.toLowerCase().replace(/#\w+/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  const dau = (v: string) => chuan(v).split(' ').slice(0, 3).join(' ');
+  const dem = new Map<string, { goc: string; so: number }>();
+  for (const t of daDung) { const k = dau(t); if (k.split(' ').filter(Boolean).length < 3) continue;
+    const c = dem.get(k) ?? { goc: String(t).trim().split(/\s+/).slice(0, 3).join(' '), so: 0 }; c.so++; dem.set(k, c); }
+  const hookMo = new Set(hooks.map((h) => dau(h.chu)));
+  const best = [...dem.entries()].filter(([k, c]) => c.so >= toiThieu && !hookMo.has(k)).sort((a, b) => b[1].so - a[1].so)[0];
+  return best ? { tu: best[1].goc, so: best[1].so } : null;
+}
 export function vanNguoiDung(goc: GocDe, dang_bai: string, daDung: string[], ngonNgu: 'en' | 'vi' = 'en', hooks: HookQc[] = [], khung: Set<string> = new Set()): string {
   // Hook mà NGUYÊN CÂU đã là tiêu đề một bài có sẵn của máy → đánh dấu NGAY TRÊN DÒNG hook đó. Đoạn dưới dặn "dùng WORD FOR WORD" và dòng "Hooks already used"
   // là hai lời mời chép; mô hình rẻ chép y câu cũ rồi bị chặn "tiêu đề trùng" suốt 4 lượt (astrolas 27/11/2026: 0/2 đề, hai lượt đốt 117₫). Dấu nằm cùng dòng
@@ -312,7 +341,11 @@ export function vanNguoiDung(goc: GocDe, dang_bai: string, daDung: string[], ngo
     ngonNgu !== 'vi' && CHU_VIET.test(`${goc.ten} ${goc.mo_ta ?? ''}`) ? 'The angle above is an internal note in Vietnamese: translate its meaning and write EVERYTHING in English.' : '',
     `Format "${dang_bai}": ${MO_TA_DANG[dang_bai] ?? ''}`,
     hooks.length ? `PROVEN AD HOOKS (first lines of real ads that kept running for months — they work):\n${hooks.map((h) => `- [${h.id}] (${bangChungHook(h)}) "${h.chu}"${daTieuDe.has(td(h.chu)) ? ' [ALREADY USED as this machine\'s post title — keep this frame but CHANGE THE SUBJECT, never copy this sentence as the title]' : ''}${khung.has(h.id) ? ' [SAME FRAME AS AN EARLIER POST — this OVERRIDES the "word for word" rule below: still put this id in hook_qc, still keep its promise and its key words (at least 35% of its content words must appear in the title), but the SENTENCE SHAPE must differ — open with a question, a situation or a number, change who/what it is about, so it never reads as the earlier title with 2 words swapped]' : ''}`).join('\n')}\nHooks with an id starting "kenh:" are OUR OWN best videos: keep their frame word for word but change the specific subject (country, word, item, number) to this post's angle, never repeat the same title. Any hook marked ALREADY USED follows the same rule even without a "kenh:" id. For the rest, pick the ONE that best fits the angle and use it WORD FOR WORD as the hook (post title AND the on-screen line "moc" if the format has one — both are checked against the hook, a self-written moc is rejected; leave moc empty when the format allows it) — it has been proven for months, your rewrite has not. Edit ONLY when needed: remove a brand / app / advertiser name, flip his/her to fit the angle, or drop a claim our product cannot keep; then change the fewest words and keep its rhythm and its promise (never bolt the product or the angle onto it — the body of the post connects the hook to the angle). Put its id in hook_qc.` : '',
-    hooks.some((h) => !daTieuDe.has(td(h.chu))) && daDung.some((t) => /^Only ONE says [A-Z]+\./.test(t)) ? 'SENTENCE SHAPE: earlier posts of this machine all start "Only ONE says ___". Do NOT start the title the same way — open with a question, a situation or a number instead (the hook\'s promise and keywords still come first, the frame may differ).' : '',
+    // CÂU MỞ LẶP của chính máy (ratesbyroom-scam-or-real 29/11/2026: 36/128 tiêu đề mở "Scam or real?", 12 tên cũ nằm ngay trong lời nhắc
+    // "TITLES OF EARLIER POSTS" → mô hình rẻ chép tiếp khung đó ở MỌI dạng bài, Phòng Nội dung chặn "cùng khung" 3 lượt liền, lấp kho 0/10).
+    // Khung mở đầu lặp ≥5 lần mà KHÔNG hook nào trong kho mở bằng nó thì dặn thẳng: đừng mở bằng cụm đó.
+    (() => { const md = moDauLap(daDung, hooks); if (md) return `SENTENCE SHAPE: ${md.so} earlier posts of this machine start "${md.tu} …". Do NOT start the title the same way — open with a question, a situation or a number instead (the hook's promise and keywords still come first, the frame may differ).`;
+      return hooks.some((h) => !daTieuDe.has(td(h.chu))) && daDung.some((t) => /^Only ONE says [A-Z]+\./.test(t)) ? 'SENTENCE SHAPE: earlier posts of this machine all start "Only ONE says ___". Do NOT start the title the same way — open with a question, a situation or a number instead (the hook\'s promise and keywords still come first, the frame may differ).' : ''; })(),
     daDung.length ? `TITLES OF EARLIER POSTS (forbidden, do NOT copy or reuse any of these sentences as your title): ${daDung.slice(0, 12).map((t) => `"${t}"`).join('; ')}` : '',
     'Return the JSON now.'].filter(Boolean).join('\n');
 }
@@ -421,7 +454,7 @@ export async function sinhDe(o: { sp: SanPhamDe; goc: GocDe; dang_bai: string; d
     // kho chỉ có nó thì vẫn phải dùng (luật 393-394), bỏ đi là chết "hết hook" (ratesbyroom-scam-or-real #40792, 29/11/2026).
     if (hookCu && camKhung.has(hookCu.id)) { hookCu = null; khoaTruoc = false; epNguyen = false; }
     const xa: boolean = !!hookCu && (epNguyen || loiCu.some((l) => /sửa quá xa|chưa chọn hook/.test(l))
-      || (loiCu.some((l) => /tiêu đề trùng/.test(l)) && daCo.has(tdChuan(hookCu.chu)))), khoConLai = (o.hooks ?? []).filter((h) => !tuMayDe(h.chu).length && !boHook.has(h.id)),
+      || (loiCu.some((l) => /tiêu đề trùng|cùng khung/.test(l)) && (daCo.has(tdChuan(hookCu.chu)) || khoaTruoc))), khoConLai = (o.hooks ?? []).filter((h) => !tuMayDe(h.chu).length && !boHook.has(h.id)),
       // Khi mọi hook còn lại đã từng là tiêu đề, không được bỏ kho rồi kết luận 0 đề: dùng lại một hook đó làm khuôn đổi vài từ.
       // Lượt khóa + ghepHook ở dưới sẽ giữ đủ chữ hook và tạo tiêu đề mới, thay vì để mô hình sửa xa rồi bị mắc lại.
       // hook đang khoá mà mang khung lừa (dạng bài không phải tin lừa) → không khoá vào nó nữa; kho cạn thì bỏ hook, để lần sau nhận hook đúng dạng.
@@ -446,6 +479,9 @@ export async function sinhDe(o: { sp: SanPhamDe; goc: GocDe; dang_bai: string; d
     // gạch ngang dài là lỗi CHỮ thuần, máy tự thay được (militarycalc 18/11/2026: --sinh-kho binh-chon 2/3 đề chết "đề sai luật sau 3 lượt: gạch ngang dài"
     // dù prompt đã cấm — mô hình rẻ vẫn viết, mỗi lượt sửa lại đốt một lượt gọi) → thay trên MỌI chuỗi của đề trước khi kiemDe, không xin mô hình viết lại.
     r.data = boGachDai(r.data);
+    // TỪ KHOÁ ẢNH XIN MÀN HÌNH / THIẾT BỊ là lỗi CHỮ, sửa bằng mã trước kiemDe (29/11/2026 ratesbyroom-scam-or-real #40799 top-n: cả 3 lượt chết
+    // "từ khoá ảnh xin màn hình / thiết bị (\"hotel booking confirmation screen laptop\")" — mô hình rẻ tả đúng cảnh nhưng viết thành thiết bị, đốt cả lượt gọi).
+    r.data = boTuThietBi(r.data);
     if (mau === 'binh-chon') catLuaBinhChon(r.data.de as Record<string, unknown>); // lựa chọn quá 25 ký tự là lỗi cắt được — không đốt lượt gọi (28/11/2026)
     vnd += r.tokens.vnd ?? giaChuCents(r.model, r.tokens.in, r.tokens.out) * 260; tk.in += r.tokens.in; tk.out += r.tokens.out;
     // lượt KHOÁ = kho chỉ còn đúng một hook: mô hình rẻ vẫn khai trống / sai mã, hoặc tự viết tiêu đề (militarycalc 12/11/2026 top-n-42942: kho 3 hook,
@@ -526,9 +562,12 @@ export async function sinhDe(o: { sp: SanPhamDe; goc: GocDe; dang_bai: string; d
         if (!loiCu.length) return { ok: true, de, vnd, model: r.model, tokens: { ...tk, vnd } };
       }
       loiCu.push(`tiêu đề cùng khung với một bài cũ của máy: "${khungCu}" — KHÔNG chỉ đổi vài chữ, hãy đổi tình huống / đối tượng / câu cú cho khác hẳn mà vẫn bám hook QC`);
-      // hook mang khung lừa mà bài không phải tin lừa thì không sửa tiêu đề mãi: cấm hook đó, lượt sau chuyển sang hook khác (hoặc dừng sớm báo kho cạn)
+      // KHÔNG bỏ hook chỉ vì TIÊU ĐỀ sai khung: hook vẫn hợp góc, cái sai là câu mô hình viết (ratesbyroom-scam-or-real 29/11/2026: 3 lượt
+      // liền mỗi lượt bỏ một hook vì tiêu đề cùng khung → kho 4 hook bị bỏ sạch → "hết hook QC dùng được", lấp kho 0/10 dù kho còn hook tốt).
+      // Chỉ bỏ khi chính câu hook là thứ gây trùng (nguyên câu đã là tiêu đề cũ) hoặc hook mang khung lừa của dạng bài khác.
       if (hd && camKhung.has(hd.id)) { boHook.add(hd.id); hookCu = null; khoaTruoc = false; }
-      else if (hd && (o.hooks ?? []).some((h) => h.id !== hd.id && !boHook.has(h.id) && !tuMayDe(h.chu).length)) { boHook.add(hd.id); hookCu = null; khoaTruoc = false; }
+      else if (hd && daCo.has(tdChuan(hd.chu))) { boHook.add(hd.id); hookCu = null; khoaTruoc = false; }
+      else if (hd) { hookCu = hd; khoaTruoc = true; }   // khoá lại đúng hook để lượt sau chép gần nguyên câu, đổi câu mở
       continue;
     }
     // HOOK XÉT NHƯ LÚC CHẤM (12/11/2026, ratesbyroom "Booking a hotel in Osaka? Check prices first." lọc kho qua, bài sửa thành "…for two? Check prices first." bị chặn

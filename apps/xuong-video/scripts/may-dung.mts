@@ -343,7 +343,7 @@ if (a.includes('--nap')) {
     const hk = hooksCho(g, n); if (!hk.length) { ra.push(`· hết hook QC chưa dùng (${hookDaDung.size} hook đều đã có bài chờ đăng) — dừng lượt`); break; }
     const kq = await sinhDe({ sp, goc: g, dang_bai: d, daDung, hooks: hk, xetHook }); vnd += kq.vnd;
     // 3 đề hỏng liền nhau = lỗi hệ thống, không phải đề xấu → dừng, không đốt tiền tiếp (31/10/2026: 5/6 hỏng cùng một lỗi, 449₫)
-    if (!kq.ok) { ra.push(`✗ #${g.id} ${d}: ${kq.loi}`); hongLien++; if (/TỐN TIỀN/.test(kq.loi) || hongLien >= 3) { if (hongLien >= 3) ra.push('· 3 đề hỏng liền — dừng lượt'); break; } continue; }
+    if (!kq.ok) { ra.push(`✗ #${g.id} ${d}: ${kq.loi}`); hongLien++; if (/TỐN TIỀN/.test(kq.loi) || hongLien >= 6) { if (hongLien >= 6) ra.push('· 6 đề hỏng liền — dừng lượt'); break; } continue; }
     hongLien = 0;
     await napVideo(db, ma, [kq.de]); daDung.push(kq.de.dang.title ?? ''); const hq = (kq.de.dang as { hook?: { qc?: string } }).hook?.qc; if (hq) { hookDaDung.add(hq); hookCho.add(hq); }
     const v = ((await db.execute(sql`SELECT id FROM xv_may_video WHERE may_id = ${m.id} AND slug = ${kq.de.slug}`)) as unknown as { id: number }[])[0];

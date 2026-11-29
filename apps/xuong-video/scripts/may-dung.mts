@@ -375,7 +375,7 @@ if (a.includes('--nap')) {
   // "hình: chữ … đè / undefined" do MẪU dựng (đã sửa ở mau-dung.ts) — đề mới dựng lại bằng mẫu hiện hành xử luôn; vẫn hỏng thì sau 3 lần in ✗ cho người (saidly #1008, 11/11/2026)
   // "tiêu đề cùng khung" (cham-dang 6b, 28/11/2026) là lỗi ĐỀ như "tiêu đề trùng" nhưng câu chặn không có chữ "trùng" → 15 bài 5 máy (militarycalc 8, front-porch 3,
   // ratesbyroom 3, astrolas 1, examweight 1) nằm kẹt quá 1 giờ vì vòng tự làm lại KHÔNG nhận bài (examweight lam-tuong-60913). Thêm vào đây.
-  const SUA_DUOC = /hook|câu móc|tiêu đề trùng|tiêu đề cùng khung|chưa gắn góc|sửa quá xa|đuôi nhãn|^hình:|^hình lệch chủ đề tiêu đề|đã \d+\/\d+ lượt chấm chưa DUYỆT/;
+  const SUA_DUOC = /hook|câu móc|tiêu đề trùng|tiêu đề cùng khung|chưa gắn góc|sửa quá xa|đuôi nhãn|^hình:|^hình lệch chủ đề tiêu đề|đã \d+\/\d+ lượt chấm chưa DUYỆT|^Phòng Nội dung \(kiem-bai\) chưa DUYỆT bản này: SUA_LAI$/;
   const LOI_BAO_NGOAI = /^Phòng Nội dung \(kiem-bai\) chưa DUYỆT bản này: (?:KHONG_DUYET|SUA_LAI)$/;
   const ds0 = ((await db.execute(sql`SELECT v.id, v.slug, v.mau, v.dang, v.cham->'chan_cung' AS chan, v.cham->'canh_bao' AS canh FROM xv_may_video v WHERE v.may_id = ${m.id} AND NOT coalesce(v.luu_tru, false)
     AND v.cham->>'ket' = 'SUA_LAI' AND coalesce(v.da_dang, '{}'::jsonb) = '{}'::jsonb ORDER BY v.id`)) as unknown as { id: number; slug: string; mau: string | null; dang: Record<string, unknown> | null; chan: string[] | null; canh: string[] | null }[])

@@ -141,7 +141,10 @@ async function khoGocHook(ma: string, mayId: number, sp: Awaited<ReturnType<type
   // HOOK ĐÃ BỊ PHÒNG NỘI DUNG CHẶN vì lệch ngách / hứa điều thương hiệu không có (kể cả bài đã cất) → cấm hẳn cho máy, theo mã QC VÀ theo chữ.
   // Trước chỉ loại hook của bài chưa cất: bài bị cất là hook về kho → ratesbyroom dùng "Booking a hotel in Osaka? Check prices first." 3 lần, bị chặn cả 3 (12/11/2026).
   const biChan = (await db.execute(sql`SELECT v.dang->'hook'->>'qc' AS qc, v.dang->'hook'->>'goc' AS goc FROM xv_may_video v WHERE v.may_id = ${m.id} AND v.dang->'hook'->>'qc' IS NOT NULL
-    AND v.cham::text ~ '(mượn từ QC khác ngách|hứa điều thương hiệu không có)'`)) as unknown as { qc: string; goc: string | null }[];
+    AND (v.cham::text ~ '(mượn từ QC khác ngách|hứa điều thương hiệu không có)'
+      -- lần xét lúc dựng (xetHookNhuCham) chấm TIÊU ĐỀ ĐÃ SỬA chứ không phải câu gốc: kết luận đó nằm ở cham.canh_bao, không có chữ 'hook'
+      -- → trước đây câu "khác ngách" chỉ bị nhớ trong MỘT đề, đề sau chọn lại đúng hook (ratesbyroom-scam-or-real 29/11/2026 #40800/#40801)
+      OR v.cham->'canh_bao'::text ~ 'khác ngách')`)) as unknown as { qc: string; goc: string | null }[];
   const chuChan = new Set(biChan.map((x) => sachHook(x.goc ?? '').toLowerCase().replace(/[^a-z0-9à-ỹ ]/gi, '').trim()).filter(Boolean));
   const hookBiChan = (h: HookDong) => biChan.some((x) => x.qc === h.id) || chuChan.has(h.chu.toLowerCase().replace(/[^a-z0-9à-ỹ ]/gi, '').trim());
   hookNhom.splice(0, hookNhom.length, ...hookNhom.filter((h) => h.id.startsWith('kenh:') || !hookBiChan(h)));
@@ -337,11 +340,16 @@ if (a.includes('--nap')) {
   const thuTu = [...gocs].sort((g1, g2) => (dem.get(g1.id) ?? 0) - (dem.get(g2.id) ?? 0));   // góc chưa dùng trước, rồi góc dùng ít
   const daDung = daCo.map((x) => x.title ?? '').filter(Boolean);   // mới → cũ, 80 tên đầu đúng thứ tự phòng chấm soát khung
   let vnd = 0, n = 0, i = 0, hongLien = 0; const ra: string[] = [];
+  // HOOK BỊ PHÒNG NỘI DUNG CHẶN TRONG LƯỢT → cấm cho MỌI đề sau của lượt. Trước đây mỗi đề tự bỏ hook của mình, đề kế lại chọn
+  // đúng câu vừa bị chặn (ratesbyroom-scam-or-real 29/11/2026 #40800 so-sanh + #40801 spot-the-fake: cùng hook Prague chết cả hai đề,
+  // đốt 2×3 lượt gọi). Hook còn hợp ngách thì đề kế vẫn có kho dùng, không mất gì.
+  const hookChan = new Set<string>();
   for (const g of thuTu) {
     if (n >= N) break;
     const d = DANG_VIDEO[i++ % DANG_VIDEO.length]!;
-    const hk = hooksCho(g, n); if (!hk.length) { ra.push(`· hết hook QC chưa dùng (${hookDaDung.size} hook đều đã có bài chờ đăng) — dừng lượt`); break; }
-    const kq = await sinhDe({ sp, goc: g, dang_bai: d, daDung, hooks: hk, xetHook }); vnd += kq.vnd;
+    const hk = hooksCho(g, n).filter((h) => !hookChan.has(h.id)); if (!hk.length) { ra.push(`· hết hook QC chưa dùng (${hookDaDung.size} hook đều đã có bài chờ đăng) — dừng lượt`); break; }
+    const kq = await sinhDe({ sp, goc: g, dang_bai: d, daDung, hooks: hk, xetHook, bo: [...hookChan] }); vnd += kq.vnd;
+    if (!kq.ok) for (const id of kq.bo ?? []) hookChan.add(id);
     // 3 đề hỏng liền nhau = lỗi hệ thống, không phải đề xấu → dừng, không đốt tiền tiếp (31/10/2026: 5/6 hỏng cùng một lỗi, 449₫)
     if (!kq.ok) { ra.push(`✗ #${g.id} ${d}: ${kq.loi}`); hongLien++; if (/TỐN TIỀN/.test(kq.loi) || hongLien >= 6) { if (hongLien >= 6) ra.push('· 6 đề hỏng liền — dừng lượt'); break; } continue; }
     hongLien = 0;
@@ -381,19 +389,19 @@ if (a.includes('--nap')) {
   const sp = await spCua(ma), { tt, gocs, hooksCho, hookDaDung, hookCho } = await khoGocHook(ma, Number(m.id), sp), xetHook = await xetHookNhuCham(ma);
   if (tt.length && tt.every((t) => /^VN/i.test(t))) (sp as { ngon_ngu?: 'vi' }).ngon_ngu = 'vi';
   const daDung = ((await db.execute(sql`SELECT dang->>'title' AS t FROM xv_may_video WHERE may_id = ${m.id} AND NOT coalesce(luu_tru, false) ORDER BY id DESC`)) as unknown as { t: string | null }[]).map((x) => x.t ?? '').filter(Boolean);
-  let vnd = 0, n = 0; const ra: string[] = [];
+  let vnd = 0, n = 0; const ra: string[] = []; const hookChan = new Set<string>();
   for (const v of ds) {
     if (n >= N) break;
     const lan = Number((v.dang as { lam_lai?: number } | null)?.lam_lai ?? 0);
     if (lan >= 3) { ra.push(`✗ ${v.slug}: đã làm lại 3 lần vẫn SỬA LẠI — cần người xem (${(v.chan ?? []).join(' · ').slice(0, 160)})`); continue; }
     const gocId = Number((v.dang as { goc?: { id?: number } } | null)?.goc?.id ?? 0);
     const g = gocs.find((x) => x.id === gocId) ?? gocs[0]; if (!g) { ra.push(`✗ ${v.slug}: nhóm spy không còn góc`); continue; }
-    const hk = hooksCho(g, n); if (!hk.length) { ra.push(`· hết hook QC chưa dùng — dừng lượt (${ds.length - n} bài còn chờ; kho ${hookDaDung.size} hook đều đã có bài chờ — gắn thêm nhóm hook_sp để mở nguồn)`); break; }
+    const hk = hooksCho(g, n).filter((h) => !hookChan.has(h.id)); if (!hk.length) { ra.push(`· hết hook QC chưa dùng — dừng lượt (${ds.length - n} bài còn chờ; kho ${hookDaDung.size} hook đều đã có bài chờ — gắn thêm nhóm hook_sp để mở nguồn)`); break; }
     // dang_bai = DẠNG (lam-tuong, vat-lac-loai…), KHÔNG phải MẪU (lat-dap-an, lac-loai…): v.mau là mẫu dựng nên sinhDe báo "chưa có mẫu sinh đề" (10/11/2026, 10/11 bài esimfares kẹt).
     const { MAU_CUA_DANG } = await import('../src/lib/xuong-video/may-de');
     const dangCu = dangCua(v) || 'so-sanh';
-    const kq = await sinhDe({ sp, goc: g, dang_bai: dangCu, daDung, hooks: hk, xetHook }); vnd += kq.vnd;
-    if (!kq.ok) { ra.push(`✗ ${v.slug}: ${kq.loi}`); if (/TỐN TIỀN/.test(kq.loi)) break; continue; }
+    const kq = await sinhDe({ sp, goc: g, dang_bai: dangCu, daDung, hooks: hk, xetHook, bo: [...hookChan] }); vnd += kq.vnd;
+    if (!kq.ok) { ra.push(`✗ ${v.slug}: ${kq.loi}`); for (const id of kq.bo ?? []) hookChan.add(id); if (/TỐN TIỀN/.test(kq.loi)) break; continue; }
     (kq.de.dang as Record<string, unknown>).lam_lai = lan + 1;
     await napVideo(db, ma, [kq.de]); daDung.push(kq.de.dang.title ?? ''); const hq = (kq.de.dang as { hook?: { qc?: string } }).hook?.qc; if (hq) { hookDaDung.add(hq); hookCho.add(hq); }
     const moi = ((await db.execute(sql`SELECT id FROM xv_may_video WHERE may_id = ${m.id} AND slug = ${kq.de.slug}`)) as unknown as { id: number }[])[0];

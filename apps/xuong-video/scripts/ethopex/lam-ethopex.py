@@ -212,9 +212,9 @@ def main(a):
             if CONG.truc_tiep("tang", [cid]): bo_nhip = ep = True
             if du_luat and not bo_nhip: ly = NT.chan_tang(api, cid, du=True)   # cổng đã chấm ở máy luật (xem --du-luat)
             else: ly = None if bo_nhip else NT.chan_tang(api, cid)   # nhịp tăng thang phiên (22/11/2026): nghỉ 60 phút + lần trước chi ≥ 10% NS mới, ROI ≥ 50% (nút cũ bấm muộn cũng bị chặn)
-            if ly: raise ValueError(ly)
+            if ly: raise ChanLuat(ly)
             ly = None if ep else chan_sau_giam(cid)   # đã giảm → tăng lại phải đủ quy trình, mọi đường tăng chung một cổng
-            if ly: raise ValueError(ly)
+            if ly: raise ChanLuat(ly)
             ly = CONG.kiem("tang", cid, ns, float(truoc["ns"] or 0))   # người bấm thật (etp2 / nút Telegram) mang VÉ ETP_VE → phanh chợ không chặn (anh 16/11 + 18/11/2026); chữ --ai không miễn gì
             if ly: raise ValueError(ly)
             api("/api/v1/campaigns/update", {"campaign": {"campaign_id": cid, "source_payload": {"daily_budget": ns}}})
@@ -283,10 +283,15 @@ def main(a):
             time.sleep(5); sau = doc(cid)
             if ok(sau): break
         kq.update(sau=sau, ok=ok(sau)); kq["loi"] = None if kq["ok"] else "đã gửi nhưng đọc lại chưa thấy đổi — kiểm tab Ethopex"
+    except (ChanLuat, EA.ChanCua) as e:   # luật / cổng chặn (nhịp tăng, mùa lễ, phanh chợ…) KHÔNG phải lỗi — nhật ký ok NULL như nhan-ban (anh 29/11/2026: ⛔ Lỗi lệnh đầy dòng "khoá tăng bậc mùa lễ")
+        kq.update(ok=None, chan=True, loi=str(e)[:200])
     except Exception as e:
         kq["loi"] = str(e)[:200]
     ghi_nhat_ky(kq, luat, ai)
     print(json.dumps(kq, ensure_ascii=False))
+
+class ChanLuat(ValueError):
+    """luật chặn, không phải lỗi — nhật ký ghi ok NULL (cùng nghĩa ChanLuat của nhan-ban.py)"""
 
 def ghi_nhat_ky(kq, luat, ai):
     """NHẬT KÝ LUẬT (anh 21/10/2026: "khi tăng phải log rule cho việc tăng đó"): mỗi lệnh tăng / tắt ghi một dòng vào studio

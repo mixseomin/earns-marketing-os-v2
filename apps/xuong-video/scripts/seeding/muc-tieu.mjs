@@ -26,9 +26,17 @@ const ct = await song(ung, async (k) => {
   // kênh ĐÚNG CHỦ ĐỀ chứ không phải kênh to tình cờ có một video khớp (TED, Smosh…): tỉ lệ video khớp trong 40 video mới nhất ≥ ty_le (mặc định 30%)
   const tyLe = ds.length ? ds.filter((x) => bo.khop(x.title ?? '')).length / ds.length : 0;
   return { ...k, tyLe, handle: top.uploader_id?.startsWith('@') ? top.uploader_id : null, ten: top.channel ?? k.ten, sub: top.channel_follower_count ?? null,
-    video: [...new Map([...sap.slice(0, 6), ...ds.slice(0, 6)].map((x) => [x.id, v(x)])).values()] };
+    moi: ds[0]?.id ?? null, video: [...new Map([...sap.slice(0, 6), ...ds.slice(0, 6)].map((x) => [x.id, v(x)])).values()] };
 });
-const TY = bo.ty_le ?? 0.3, ra = ct.filter((k) => k && k.video.length && !NHA.has(k.id) && k.tyLe >= TY).sort((x, y) => (y.sub ?? 0) - (x.sub ?? 0)).slice(0, TOI);
+// NGÔN NGỮ KÊNH (29/11/2026, ca astrolas chọn trúng kênh tử vi Urdu viết tiêu đề chữ Latin → bình luận tiếng Anh lạc chỗ): đọc trường language YouTube ghi cho video
+// mới nhất; khai tiếng ngoài seeding.json ngon_ngu (mặc định ["en"]) → bỏ kênh. Video không khai ngôn ngữ (null) thì giữ — đa số kênh nhỏ không khai.
+const NN = bo.ngon_ngu ?? ['en'];
+const ngonNgu = (vid) => new Promise((ok) => execFile('yt-dlp', ['-J', '--skip-download', '--no-warnings', `https://www.youtube.com/watch?v=${vid}`], { maxBuffer: 64 << 20, timeout: 90_000 }, (e, o) => { try { ok(e ? null : JSON.parse(o).language ?? null); } catch { ok(null); } }));
+const lechTieng = (l) => !!l && !NN.some((n) => l.toLowerCase().startsWith(n));
+const TY = bo.ty_le ?? 0.3, dat = ct.filter((k) => k && k.video.length && !NHA.has(k.id) && k.tyLe >= TY).sort((x, y) => (y.sub ?? 0) - (x.sub ?? 0)).slice(0, TOI * 2);
+await song(dat, async (k) => { k.tieng = await ngonNgu(k.moi ?? k.video[0].id); });
+const lech = dat.filter((k) => lechTieng(k.tieng)), ra = dat.filter((k) => !lechTieng(k.tieng)).slice(0, TOI);
+for (const k of lech) console.log(`✗ bỏ ${k.ten} ${k.handle ?? ''}: video khai tiếng "${k.tieng}" (máy nhận ${NN.join('/')})`);
 for (const k of ra) console.log(`${String(k.sub ?? '–').padStart(8)}  ${k.ten} ${k.handle ?? ''} · ${bo.chuDe(k.tieu.join(' '))} · ${Math.round(k.tyLe * 100)}% video đúng chủ đề · top ${k.video[0]?.xem ?? '–'} view`);
 console.log(`→ ${ra.length} kênh đạt ≥${Math.round(TY * 100)}% video đúng chủ đề (bỏ ${ct.filter(Boolean).length - ra.length} kênh lệch)`);
 if (co('--xem')) process.exit(0);
@@ -38,3 +46,11 @@ const json = JSON.stringify(ra.map((k) => ({ may: MAY, kenh_id: k.id, ten: k.ten
 const q = `INSERT INTO xv_seeding_kenh (may, kenh_id, ten, handle, nguoi_dk, chu_de, video_top, do_luc) SELECT x.may, x.kenh_id, x.ten, x.handle, x.nguoi_dk, x.chu_de, x.video_top, now() FROM jsonb_to_recordset(:'j'::jsonb) AS x(may text, kenh_id text, ten text, handle text, nguoi_dk int, chu_de text, video_top jsonb) ON CONFLICT (may, kenh_id) DO UPDATE SET ten = EXCLUDED.ten, handle = EXCLUDED.handle, nguoi_dk = EXCLUDED.nguoi_dk, chu_de = EXCLUDED.chu_de, video_top = EXCLUDED.video_top, do_luc = now()`;
 const out = sql(q, json);
 console.log(`✓ ${ra.length} kênh mục tiêu → xv_seeding_kenh (${out.trim()})`);
+// soát lại kênh ĐÃ có trong sổ (lượt cũ chưa có bộ lọc ngôn ngữ): kênh lệch tiếng → bat=false (tắt, không xoá — giữ số bình luận cũ)
+const cu = JSON.parse(sql(`SELECT coalesce(json_agg(json_build_object('id', kenh_id, 'ten', ten, 'v', video_top->0->>'id')), '[]') FROM xv_seeding_kenh WHERE may='${MAY.replace(/'/g, '')}' AND bat`) || '[]')
+  .filter((k) => k.v && !ra.some((r) => r.id === k.id));
+await song(cu, async (k) => { k.tieng = await ngonNgu(k.v); });
+const tat = [...cu.filter((k) => lechTieng(k.tieng)), ...lech].map((k) => k.id);
+if (tat.length) { sql(`UPDATE xv_seeding_kenh SET bat = false WHERE may='${MAY.replace(/'/g, '')}' AND kenh_id = ANY(SELECT jsonb_array_elements_text(:'j'::jsonb))`, JSON.stringify(tat));
+  for (const k of cu.filter((k) => lechTieng(k.tieng))) console.log(`✗ tắt kênh cũ ${k.ten}: tiếng "${k.tieng}"`); }
+console.log(`soát ngôn ngữ: ${cu.length} kênh cũ · tắt ${tat.length} kênh lệch tiếng`);

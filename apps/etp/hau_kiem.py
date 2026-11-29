@@ -39,6 +39,24 @@ def doi(cu, ds):
         if tt == "ACTIVE" and tt0 != "ACTIVE": ra.append(("bat", i, f"#{i} '{ten}' {tt0} → ACTIVE (${ns:g})"))
     return ra
 
+def dong(cu, ds):
+    """hàm thuần (#1964, anh 29/11/2026 "Show cả camp đóng lại theo bất kỳ cách nào nữa"): [(camp_id, trạng thái cũ, trạng thái mới, ngân sách)] camp ĐANG CHẠY
+    (ACTIVE) trong kho mà danh sách Ethopex vừa đọc ghi khác ACTIVE — bất kể ai tắt (máy, lệnh anh, đội Ethopex, Meta, bấm tay trên app). cu rỗng = lượt đầu → không so."""
+    if not cu: return []
+    ra = []
+    for c in ds:
+        i, tt = int(c["id"]), c.get("state")
+        if i in cu and cu[i][0] == "ACTIVE" and tt and tt != "ACTIVE": ra.append((i, "ACTIVE", str(tt), float(c.get("budget_daily") or cu[i][1] or 0)))
+    return ra
+
+def ghi_dong(q, chup_cu, ds):
+    """ghi mọi lần camp rời ACTIVE vào etp.camp_tt (sổ đổi trạng thái — etp2 Logs dựng ⏹ Tắt ngoài máy từ đây). Trả số dòng ghi."""
+    ra = dong(chup_cu[0], ds)
+    if not ra: return 0
+    j = json.dumps([{"c": i, "a": a, "b": b, "n": n} for i, a, b, n in ra])
+    q(f"insert into etp.camp_tt (camp_id, truoc, sau, ngan_sach) select c, a, b, n from jsonb_to_recordset($J${j}$J$::jsonb) as x(c int, a text, b text, n numeric)")
+    return len(ra)
+
 def _co_cua(q, loai, cid, tu):
     """có dòng cửa cho qua (hoặc nhật ký máy) giải thích thay đổi này không"""
     tu_ = f"'{tu}'::timestamptz - interval '20 minutes'"
@@ -114,7 +132,10 @@ def _tu_kiem():
     assert d == {("tang", 1), ("bat", 2), ("moi", 4)}, d   # giảm (#3) không phải lọt; camp mới đủ
     assert doi({}, ds) == [], "lượt đầu (kho trống) không so"
     assert all(s.startswith("camp mới #4 'X'") for k, i, s in doi(cu, ds) if k == "moi")
-    print("✓ hau_kiem tự kiểm: tăng / bật / camp mới được nhận, giảm không báo, lượt đầu không so")
+    ds2 = [{"id": 1, "state": "PAUSED", "budget_daily": 2}, {"id": 2, "state": "PAUSED"}, {"id": 3, "state": "ACTIVE"}, {"id": 9, "state": "PAUSED"}]
+    assert dong(cu, ds2) == [(1, "ACTIVE", "PAUSED", 2.0)], dong(cu, ds2)   # chỉ ACTIVE → khác; camp đã dừng / camp mới / còn chạy không ghi
+    assert dong({}, ds2) == [], "lượt đầu không so"
+    print("✓ hau_kiem tự kiểm: tăng / bật / camp mới được nhận, giảm không báo, lượt đầu không so · camp rời ACTIVE được ghi sổ tắt")
 
 if __name__ == "__main__":
     import sys

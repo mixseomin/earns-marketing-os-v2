@@ -214,6 +214,9 @@ def main():
         _tt = json.dumps([{"id": c["id"], "tt": c.get("state"), "ns": c.get("budget_daily"), "cl": c.get("source_bidding_strategy")} for c in ds])   # + chiến lược thầu (cột la_roas, 02/11/2026)
         q(f"""update etp.camp c set trang_thai = x.tt, ngan_sach = coalesce(x.ns, c.ngan_sach), chien_luoc = coalesce(x.cl, c.chien_luoc), cap_nhat = now() from jsonb_to_recordset($J${_tt}$J$::jsonb) as x(id int, tt text, ns numeric, cl text)
             where c.camp_id = x.id and (c.trang_thai is distinct from x.tt or (x.ns is not null and c.ngan_sach is distinct from x.ns) or (x.cl is not null and c.chien_luoc is distinct from x.cl))""")
+        # SỔ TẮT (#1964): camp rời ACTIVE lượt này — bất kể ai tắt — vào etp.camp_tt (etp2 Logs ⏹ Tắt ngoài máy)
+        try: kq["so_tat"] = HK.ghi_dong(q, hk_cu, ds) if hk_cu is not None else 0
+        except Exception as e: loi.append(f"sổ tắt: {e}")
         # CAMP GỐC đọc từ TÊN cho MỌI camp mỗi lượt (không chỉ camp vừa đổi trên Ethopex): bản thang / nhân bản cũ đã có trước khi hàm nhận kiểu tên đó
         # vẫn được gắn đúng cây (29/10/2026: 40/41 bản thang trống camp gốc vì không đổi gì nên không được đọc lại chi tiết)
         _goc = json.dumps([{"id": c["id"], "g": EA.goc_tu_ten(c.get("name"))} for c in ds])

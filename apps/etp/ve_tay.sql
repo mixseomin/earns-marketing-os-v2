@@ -57,3 +57,7 @@ create index if not exists etp_cua_luc on etp.cua (luc desc);
 alter table etp.ve_tay drop constraint if exists ve_tay_viec_check;
 alter table etp.ve_tay add constraint ve_tay_viec_check check (viec in ('tang', 'bat', 'nhan_ban', 'doi_cr'));
 alter table etp.bai_camp add column if not exists chu_form_luc timestamptz;   -- lúc ad được gắn lại creative đã về form (ap-form-chu.py --ad) → etp2 hết báo "chữ cũ"
+-- SỔ ĐỔI TRẠNG THÁI CAMP (#1964, anh 29/11/2026 "Show cả camp đóng lại theo bất kỳ cách nào nữa"): mỗi lượt đồng bộ ghi camp rời ACTIVE (PAUSED / ARCHIVED…)
+--   bất kể ai tắt — máy, lệnh anh, đội Ethopex, Meta, bấm tay trên app (hau_kiem.ghi_dong). etp2 Logs dựng ⏹ Tắt ngoài máy = dòng ở đây không có nhật ký máy tắt.
+create table if not exists etp.camp_tt (id bigserial primary key, camp_id integer not null, luc timestamptz not null default now(), truoc text, sau text, ngan_sach numeric);
+create index if not exists etp_camp_tt_luc on etp.camp_tt (luc desc);

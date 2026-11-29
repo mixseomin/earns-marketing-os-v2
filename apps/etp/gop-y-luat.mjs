@@ -4,6 +4,8 @@
 //   { card: <id>, tep: <tệp từ gốc repo>, mot | co | cam: '<chuỗi>', vi: '<anh muốn gì>' }   mot = đúng 1 lần · co = phải có · cam = không được có
 export const V = 'apps/web/src/components/etp-view.tsx';
 export const LUAT = [
+  { card: 1964, tep: 'apps/etp/dong-bo.py', co: 'kq["so_tat"] = HK.ghi_dong(q, hk_cu, ds)', vi: 'mỗi lượt đồng bộ ghi camp rời ACTIVE (bất kể ai tắt) vào sổ etp.camp_tt — etp2 Logs hiện ⏹ Tắt ngoài máy (anh 29/11/2026 "Show cả camp đóng lại theo bất kỳ cách nào nữa")' },
+  { card: 1964, tep: 'apps/etp/ve_tay.sql', co: 'create table if not exists etp.camp_tt (', vi: 'bảng sổ đổi trạng thái camp tự dựng mỗi lượt' },
   { card: 1859, tep: 'apps/etp/bai-qc.py', co: 'union all select n.camp_id, n.trang_thai, 0 from etp.camp_ngoai n', vi: 'máy tải cấu hình trọn (GET campaigns/<id>) cho cả camp CẢ ĐỘI, không chỉ camp nhà (anh 25/11/2026 "camp cả đội cũng phải tải về hết")' },
   { card: 'anh-tinh-box3-2311', tep: 'apps/xuong-video/scripts/ethopex/don-kho.py', co: 'XA = "/var/tmp/anh-tinh"; GIO_XA = 48;', vi: 'bản tạm anh-tinh / tinh-ba-kieu trên box3 tự dọn sau 48 giờ (Tài 23/11/2026: lên 12 GB, đĩa còn 11 GB)' },
   { card: 'anh-tinh-box3-2311', tep: 'apps/xuong-video/scripts/ethopex/don-kho.py', co: 'apps/xuong-video/scripts/ethopex/don-kho.py --box3', vi: 'mỗi lần iMac dọn kho thì ssh dọn luôn bản tạm box3' },

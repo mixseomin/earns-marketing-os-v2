@@ -2058,4 +2058,6 @@ export const LUAT = [
   { card: 'nk-2911', tep: 'apps/xuong-video/scripts/ethopex/ghep-nhac.py', co: 'volume=enable=\'between(t,{tl - 0.25},{tl})\':volume=0.08', vi: 'hụt tiếng 0,25 giây ngay trước cảnh lật mặt — nhịp kịch tính anh duyệt trên bản thử tv5901' },
   { card: 'nk-2911', tep: 'apps/xuong-video/scripts/ethopex/ghep-nhac.py', co: 'AT.cam_box3.cam(', vi: 'dựng NK cấm chạy trên box3' },
   { card: 'nk-2911', tep: 'apps/xuong-video/scripts/ethopex/ghep-nhac.py', co: 'setsar=1,setparams=range=tv:color_primaries=bt709:color_trc=bt709:colorspace=bt709', vi: 'mọi đoạn cắt + thẻ cuối cùng một thẻ màu bt709 — lệch thẻ màu thì ghép -c copy đổi tham số giữa video (200298 bản đầu chỉ còn 9/16 khung khi giải mã)' },
+  { card: 'roas-dem-3011', tep: 'apps/xuong-video/scripts/ethopex/luat-ethopex.py', co: 'RD_ROI, RD_SP, RD_TRAN, RD_HS = 10, 80, 30, 1.5', vi: 'RĐ: ★ ROAS lãi khung 22–07h / 08–12h, ROI > 10% + chi > 80% ngân sách → bậc kế, ≤ ⌊×1,5⌋, trần $30 (anh 30/11/2026)' },
+  { card: 'roas-dem-3011', tep: 'apps/xuong-video/scripts/ethopex/luat-ethopex.py', co: 'RD_KHUNG = ((22, 24), (0, 7), (8, 12))', vi: 'RĐ chạy 22–07h và 08–12h VN' },
 ];

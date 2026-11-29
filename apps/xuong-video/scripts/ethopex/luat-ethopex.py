@@ -4,7 +4,7 @@ Ai dùng: kiem-ngan-sach.sh (gọi tay từ Mac qua ssh) · phòng Ethopex của
 Dùng (trên box3, đã nạp .env.production):  python3 luat-ethopex.py [roi_toi_thieu=20] [spending_toi_thieu=50] [--json]
   --tong: chỉ tổng số (hôm nay / hôm qua / tháng / từ đầu + camp lãi / lỗ nhất) cho bảng ghim, không chấm luật.
   --json: in một đối tượng {luc, tang, dau_phien, giam, tat, moc30, tu_choi, gan} — mỗi mục {id, ten, chu} để máy theo dõi so trùng."""
-import json, os, re, subprocess, sys, urllib.request, datetime as dt
+import json, math, os, re, subprocess, sys, urllib.request, datetime as dt
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "etp")); import ethopex_api as EA   # cổng chung: chỉ tài khoản nhà (anh 28/10/2026)
 ARGS = [a for a in sys.argv[1:] if not a.startswith('--')]
 # XEM NGƯỜI (ETP_XEM_NGUOI, anh 30/10/2026 "chỉ đề xuất, ko tự ý update"): cùng luật chấm camp của một người trong team — kho đọc bảng *_ngoai,
@@ -1181,6 +1181,32 @@ try:
                 tang_roas.append((c, f"#{(_rn_cm[c].get('name') or '')[:80]} · từ {moc} VN: chi ${chi_:.2f} · thu ${thu_:.2f} · ROI {r_:+.0f}% · ${ns_:g} → ${_rn_ke}"))
 except Exception as e:
     loi_may.append((0, f"luật RN (★ ROAS nuôi dần) lỗi: {str(e)[:80]}"))
+# RĐ — ★ ROAS LÃI KHUNG ĐÊM + SÁNG TỰ TĂNG BẬC (anh 30/11/2026: "tăng bậc tự động cho cam ROAS có lãi ở khung 22h đến 7h sáng. Nếu ROI > 10% + chi > 80% ngân sách
+# thì tăng lên bậc tiếp theo tự động. Tối đa 30$. Bậc tối đa 1.5x, làm tròn xuống" + "mở rộng thêm cả khung từ 8h sáng đến 12h trưa hôm đó"): camp ★ ROAS đang bật, giờ VN
+# trong 22–07h hoặc 08–12h, số HÔM NAY (ngày Ethopex) chi > RD_SP% ngân sách và ROI > RD_ROI% → bậc kế trên thang (thêm $30), mỗi bước ≤ ⌊ngân sách × 1,5⌋, trần $30.
+# Đi chung đường tang_roas của worker (08–12h nằm khung sáng → cờ qua_cong để worker nạp). Một camp một quyết định: RL / R0 / RS / sắp tắt / RN thắng RĐ.
+RD_ROI, RD_SP, RD_TRAN, RD_HS = 10, 80, 30, 1.5
+RD_KHUNG = ((22, 24), (0, 7), (8, 12))
+try:
+    _rd_gio = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=7)).hour
+    if any(a <= _rd_gio < b for a, b in RD_KHUNG):
+        _rd_thang = sorted({float(x) for x in BANG_LUAT["thang"]} | {float(RD_TRAN)})
+        _rd_co = {int(x[0] or 0) for x in tang_roas} | {int(x[0] or 0) for x in tang30} | _rl | {int(x) for x in _SE_TAT}
+        _rd_cm = {int(c["id"]): c for c in ds_camp}
+        for c in sorted(_ROAS & {int(x) for x in _bat}):
+            if c in _rd_co: continue
+            ns_ = float((_rd_cm.get(c) or {}).get("budget_daily") or 0)
+            if ns_ <= 0 or ns_ >= RD_TRAN: continue
+            h = hom.get(c) or hom.get(str(c)) or {}; chi_, thu_ = float(h.get("chi") or 0), float(h.get("thu") or 0)
+            if chi_ <= 0 or chi_ <= ns_ * RD_SP / 100: continue
+            r_ = (thu_ - chi_) / chi_ * 100
+            if r_ <= RD_ROI: continue
+            ke_ = next((b for b in _rd_thang if b > ns_ + 1e-9), RD_TRAN)
+            moi = int(min(ke_, math.floor(ns_ * RD_HS), RD_TRAN))
+            if moi <= ns_: continue
+            tang_roas.append((c, f"#{((_rd_cm.get(c) or {}).get('name') or '')[:80]} · hôm nay {_rd_gio:02d}h VN: chi ${chi_:.2f} ({chi_ / ns_ * 100:.0f}% ngân sách) · thu ${thu_:.2f} · ROI {r_:+.0f}% · ${ns_:g} → ${moi} (luật RĐ: ★ ROAS lãi khung 22–07h / 08–12h, ROI > {RD_ROI}% + chi > {RD_SP}% → bậc kế, ≤ ×1,5, trần ${RD_TRAN})", {"qua_cong": True}))
+except Exception as e:
+    loi_may.append((0, f"luật RĐ (★ ROAS lãi khung đêm / sáng) lỗi: {str(e)[:80]}"))
 # G10 — HẠ VỀ $10 RỒI TẮT (hướng dẫn team 31/10/2026: "ngân sách lên $30 mà camp rois giảm là mình giảm luôn budget về ~ 10$ sau đó theo dõi 1,2 ngày mà rois
 # vẫn kém, mình off đi"; anh: "Có áp dụng g10 cho roas") — MỌI camp đang bật, kể cả ★ ROAS (xét SAU _bo_roas). Bước 1: ngân sách > G10_NS, 3 ngày đã khép
 # (D−1..D−3) chi ≥ 1 ngày ngân sách mà ROI < G10_ROI% → máy hạ THẲNG về $10. Ngưỡng ngân sách đúng bộ lọc team gửi trên Ethopex (anh 31/10/2026 ảnh:
@@ -1688,7 +1714,7 @@ def _dat_ab():
     return ra
 if JSON:
     # qua_cong = MỘT hàm quyết định cổng tăng (NT.qua_cong theo giờ VN, chi, thu, ngân sách) — worker ethopex.mjs đọc cờ này, không tự tính lại cổng bằng SQL riêng (anh 19/11/2026 xung đột 1)
-    m = lambda ds: [{"id": i, "chu": s, **(x[0] if x else {}), **({"bo": _bo_c[int(i)]} if _bo_c.get(int(i or 0)) else {}), **({"qua_cong": bool(_nap_sang(int(i)))} if i and int(i) in thang else {})} for i, s, *x in ds]   # phần tử thứ ba (tuỳ chọn) = trường thêm, vd G10 hồi {"ab": [mã, nhánh]}
+    m = lambda ds: [{"id": i, "chu": s, **({"bo": _bo_c[int(i)]} if _bo_c.get(int(i or 0)) else {}), **({"qua_cong": bool(_nap_sang(int(i)))} if i and int(i) in thang else {}), **(x[0] if x else {})} for i, s, *x in ds]   # phần tử thứ ba (tuỳ chọn) = trường thêm, vd G10 hồi {"ab": [mã, nhánh]}
     try:   # XÉT LUẬT TỪNG CAMP → etp.xet_luat (đi qua stdin psql: chuỗi lớn vượt giới hạn một tham số dòng lệnh)
         _x = _xet_luat()
         _sai = sorted({l_["ma"] for ls_ in _x.values() for l_ in ls_ if not (isinstance(l_.get("dk"), list) and all(isinstance(r_, list) and len(r_) == 4 and isinstance(r_[3], bool) for r_ in l_["dk"]))})

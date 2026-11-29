@@ -2045,4 +2045,9 @@ export const LUAT = [
   { card: 'cam-now-2911', tep: 'apps/xuong-video/scripts/ethopex/anh-tinh.py', co: 'hien = hien_cau(lang); mau0', vi: 'anh-tinh xoay bằng hien_cau' },
   { card: 'cam-now-2911', tep: 'apps/xuong-video/scripts/ethopex/dung-mau.py', co: 'hien = AT.hien_cau(lang)', vi: 'dung-mau xoay bằng hien_cau' },
   { card: 'cam-now-2911', tep: 'apps/xuong-video/scripts/ethopex/dung-mau.py', co: 'AT.cau_sai_cta(lang, g_ghim)', vi: 'câu ghim phạm luật CTA → kêu, không dựng' },
+  { card: 'nk-2911', tep: 'apps/web/src/lib/etp-dang.json', co: '{ "dang": "nhạc kịch tính", "ma": "NK"', vi: 'định dạng nhạc kịch tính (NK) khai ở sổ dạng chung — ghép cảnh thật, chỉ nhạc nền gốc, không thoại / giọng kể (anh 29/11/2026 "Hãy tạo định dạng này")' },
+  { card: 'nk-2911', tep: 'apps/xuong-video/scripts/ethopex/ghep-nhac.py', co: 'DANG, NGUON, CUOI = "nhạc kịch tính", "ghep_nhac", 4.0', vi: 'máy dựng NK nạp đúng nhãn dạng của sổ + thẻ cuối 4 giây' },
+  { card: 'nk-2911', tep: 'apps/xuong-video/scripts/ethopex/ghep-nhac.py', co: 'volume=enable=\'between(t,{tl - 0.25},{tl})\':volume=0.08', vi: 'hụt tiếng 0,25 giây ngay trước cảnh lật mặt — nhịp kịch tính anh duyệt trên bản thử tv5901' },
+  { card: 'nk-2911', tep: 'apps/xuong-video/scripts/ethopex/ghep-nhac.py', co: 'AT.cam_box3.cam(', vi: 'dựng NK cấm chạy trên box3' },
+  { card: 'nk-2911', tep: 'apps/xuong-video/scripts/ethopex/ghep-nhac.py', co: 'setsar=1,setparams=range=tv:color_primaries=bt709:color_trc=bt709:colorspace=bt709', vi: 'mọi đoạn cắt + thẻ cuối cùng một thẻ màu bt709 — lệch thẻ màu thì ghép -c copy đổi tham số giữa video (200298 bản đầu chỉ còn 9/16 khung khi giải mã)' },
 ];

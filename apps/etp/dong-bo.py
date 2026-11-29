@@ -11,6 +11,7 @@ Ghi bằng psql + jsonb_to_recordset (không cần thư viện ngoài). Lỗi m�
 Dùng: dong-bo.py [--day-du]   (--day-du = kéo lại chi tiết mọi camp + số từ 19/10) · dong-bo.py --xem-dem [ngày] (bảng chụp đêm, chỉ đọc)"""
 import datetime as dt, json, os, re, subprocess, sys, tempfile, time, urllib.error, urllib.request
 T_BAT, TRAN_LUOT = time.time(), 900   # TRAN_LUOT = TimeoutStartSec của etp-dong-bo.service — bước dịch sẵn chỉ dùng phần còn dư
+con_lai = lambda: TRAN_LUOT - (time.time() - T_BAT)   # giây còn tới lúc systemd giết lượt
 # MỐC TỪNG BƯỚC (23/11/2026: lượt vượt trần 900 s bị systemd giết thì mất hết print vì stdout đệm khối) — in ngay, dòng nào ra là bước đó đã tới
 sys.stdout.reconfigure(line_buffering=True); MOC = []
 def moc(ten): MOC.append([ten, round(time.time() - T_BAT)]); print(f"⏱ {MOC[-1][1]}s {ten}")
@@ -128,8 +129,31 @@ def bc_ghi(camp, tu, den):
     ghi("bc_ad", ch, ["ad_id"], {"ad_id": "bigint", **BC_D, "nha": "boolean", "ngay_dau": "date", "ngay_cuoi": "date", "sub_domains": "text[]"})
     return n, len(ch)
 
+def kho_tho(nay, kq, loi):
+    """KHO THÔ REPORT THEO AD (anh 23/11/2026 "kéo hết về", migration 0462): 3 ngày gần nhất ghi đè (số về trễ) + lấp ngược MỘT mẩu 2 ngày mỗi lượt về 19/10.
+    CHẠY NỀN song song từ sau bước camp (#1978 anh 29/11/2026 "Data update trễ quá"): chạy tuần tự nó ăn 340–430 s (38 nghìn dòng / 3 ngày, Ethopex chậm buổi tối),
+    cộng camp ~200 s là chạm trần 900 s trước dòng ghi `xong` → systemd giết mọi lượt từ 13:24 UTC, trang đứng "2h". Chỉ NƯỚC GIAO đọc kho này — chờ nó ở cuối lượt.
+    Mẩu lấp ngược bỏ khi lượt không còn đủ giờ (con_lai), lượt sau lấp tiếp."""
+    try:
+        camp_bc = sorted(int(c["id"]) for c in EA.ds_tat_ca())   # lọc đủ camp (nhà + ngoài) để cổng chia lô camp khi một ngày > 10.000 dòng
+        kq["so_dong_bc_ad"], kq["so_ad_bc"] = bc_ghi(camp_bc, (nay - dt.timedelta(days=3)).isoformat(), nay.isoformat())
+        dau = q("select min(ngay) from etp.bc_ad_ngay")
+        if dau and dau > BC_TU and con_lai() > 420:
+            den_l = dt.date.fromisoformat(dau) - dt.timedelta(days=1)
+            tu_l = max(dt.date.fromisoformat(BC_TU), den_l - dt.timedelta(days=1))
+            n, _ = bc_ghi(camp_bc, tu_l.isoformat(), den_l.isoformat()); kq["so_dong_bc_ad"] += n
+            print(f"bc_ad lấp ngược {tu_l}..{den_l}: {n} dòng")
+        print(f"bc_ad: {kq['so_dong_bc_ad']} dòng ad × nước × ngày, {kq['so_ad_bc']} ad")
+    except Exception as e: loi.append(f"bc_ad: {e}")
+    moc('KHO THÔ xong (chạy nền)')
+
 import hau_kiem as HK   # hậu kiểm cửa API (anh 18/11/2026) — chụp kho / so sổ etp.cua
 import so_dang as DG   # SỔ DẠNG một nơi (apps/web/src/lib/etp-dang.json) — dạng đọc từ tên camp: DG.theo_ten (nhãn dài khớp trước)
+def ghi_luot(lan, kq, loi):
+    """dấu lượt etp.dong_bo: `xong` = lúc số camp / ngày / giờ đã vào kho (ghi một lần, lần sau giữ) + lỗi + đếm (ghi lại được)"""
+    l_ = "; ".join(loi)[:1000].replace("$L$", "")
+    q(f"update etp.dong_bo set xong = coalesce(xong, now()), so_camp = {kq['so_camp']}, so_chi_tiet = {kq['so_chi_tiet']}, so_dong_ngay = {kq['so_dong_ngay']}, loi = {('$L$' + l_ + '$L$') if loi else 'null'} where lan = {lan}")
+
 def main():
     day_du = "--day-du" in sys.argv
     lan = q("insert into etp.dong_bo default values returning lan"); loi = []; kq = {"so_camp": 0, "so_chi_tiet": 0, "so_dong_ngay": 0}
@@ -264,6 +288,8 @@ def main():
                x as (select distinct on (camp_id) camp_id, content_id from t where coalesce(content_id, 0) <> 0 order by camp_id, sau)
              update etp.camp c set content_id = x.content_id from x where c.camp_id = x.camp_id and coalesce(c.content_id, 0) = 0""")
     except Exception as e: loi.append(f"camp: {e}")
+    moc('KHO THÔ REPORT THEO AD (bắt đầu chạy nền)')
+    KT = ThreadPoolExecutor(1); kt = KT.submit(kho_tho, nay, kq, loi)   # chờ ở NƯỚC GIAO cuối lượt (xem kho_tho)
     moc('MÁY QUÉT PHIM CẤM')
     # ── MÁY QUÉT PHIM CẤM (anh 20/11/2026 01:10 "phim cấm là ko đc bật — tắt, xoá mọi thứ ngay"): ngay sau khi đồng bộ camp (trạng thái mới nhất) —
     # camp NHÀ phim trong sổ ethopex_phim_cam đang ACTIVE / còn lịch bật → tắt ngay (cả ★ ROAS), huỷ dòng phim / việc chờ của phim cấm; có gì thì MỘT tin Telegram. Không đụng camp đội.
@@ -416,36 +442,7 @@ def main():
             for (c, d), v in gp.items()], ["camp_id", "ngay"], {"camp_id": "int", "ngay": "date", "hien": "int", "nhap": "int", "chuyen": "int", "s_hien": "int", "s_nhap": "int", "s_chuyen": "int", "s_gt": "numeric",
                                                               "luot_xem": "int", "xin_qc": "int"})
     except Exception as e: loi.append(f"so_pheu: {e}")
-    moc('KHO THÔ REPORT THEO AD')
-    # ── KHO THÔ REPORT THEO AD (anh 23/11/2026 "kéo hết về", migration 0462): 3 ngày gần nhất ghi đè (số về trễ) + lấp ngược MỘT mẩu 2 ngày mỗi lượt về 19/10
-    # (đo 23/11: 4 ngày chợ đông 12–15/11 = 53.651 dòng, 174 s; cả 35 ngày một lượt vượt nhịp 10 phút của timer) — mẩu lấp ngược bỏ khi lượt đã dài quá 7 phút
-    try:
-        camp_bc = sorted(int(c["id"]) for c in EA.ds_tat_ca())   # lọc đủ camp (nhà + ngoài) để cổng chia lô camp khi một ngày > 10.000 dòng
-        kq["so_dong_bc_ad"], kq["so_ad_bc"] = bc_ghi(camp_bc, (nay - dt.timedelta(days=3)).isoformat(), nay.isoformat())
-        dau = q("select min(ngay) from etp.bc_ad_ngay")
-        if dau and dau > BC_TU and time.time() - t0 < 420:
-            den_l = dt.date.fromisoformat(dau) - dt.timedelta(days=1)
-            tu_l = max(dt.date.fromisoformat(BC_TU), den_l - dt.timedelta(days=1))
-            n, _ = bc_ghi(camp_bc, tu_l.isoformat(), den_l.isoformat()); kq["so_dong_bc_ad"] += n
-            print(f"bc_ad lấp ngược {tu_l}..{den_l}: {n} dòng")
-        print(f"bc_ad: {kq['so_dong_bc_ad']} dòng ad × nước × ngày, {kq['so_ad_bc']} ad")
-    except Exception as e: loi.append(f"bc_ad: {e}")
-    moc('NƯỚC GIAO THẬT của camp, 7 ngày gần nhất')
-    # ── NƯỚC GIAO THẬT của camp, 7 ngày gần nhất (anh 29/10/2026 "các camp hãy thêm icon quốc gia target"): camp đều nhắm cùng 39 nước, nước GIAO mới cho biết
-    # camp chạy ở đâu → etp.camp_nuoc (camp nhà × nước: chi / thu 8 ngày), ghi đè cả bảng mỗi lượt.
-    # TÍNH TỪ KHO THÔ etp.bc_ad_ngay (ad × nước × ngày, bước ngay trên) — KHÔNG gọi lại report (23/11/2026: lệnh report 8 ngày campaign × geo × date cổng chia
-    # theo ngày rồi lô camp ngốn > 7 phút, đẩy etp-dong-bo quá trần 900 s, systemd giết mọi lượt từ 12:24; đối chiếu kho: 7.603 dòng / chi $2.799 so với 7.581 / $2.793)
-    try:
-        kq["so_dong_nuoc"] = int(q("""begin;
-            create temp table m on commit drop as select a.campaign_id::int camp_id, n.geo, round(sum(n.cost), 4) chi, round(sum(n.revenue), 4) thu
-                from etp.bc_ad_ngay n join etp.bc_ad a using (ad_id)
-               where n.ngay >= current_date - 7 and n.geo <> '' and a.campaign_id in (select camp_id from etp.camp)
-               group by 1, 2 having sum(n.cost) <> 0 or sum(n.revenue) <> 0;
-            delete from etp.camp_nuoc where exists (select 1 from m);
-            insert into etp.camp_nuoc (camp_id, geo, chi, thu) select camp_id, geo, chi, thu from m;
-            select count(*) from m;
-            commit;""").strip() or 0)
-    except Exception as e: loi.append(f"camp_nuoc: {e}")
+    # KHO THÔ REPORT THEO AD: đang chạy nền từ sau bước camp (kho_tho) · NƯỚC GIAO (đọc kho thô) chờ nó ở cuối lượt
     moc('số theo giờ')
     # ── số theo giờ (phim × giờ) hôm qua + hôm nay
     try:
@@ -478,6 +475,11 @@ def main():
                 ghi(bang, [{"content_id": c, "ngay": d, "gio": h, "chi": round(v[0], 4), "thu": round(v[1], 4), "luot_xem": int(v[2]), "xin_qc": int(v[3]), "qc_hien": int(v[4])} for (c, h), v in gg[nha].items()],
                     ["content_id", "ngay", "gio"], {"content_id": "int", "ngay": "date", "gio": "smallint", "chi": "numeric", "thu": "numeric", "luot_xem": "int", "xin_qc": "int", "qc_hien": "int"})
     except Exception as e: loi.append(f"so_gio: {e}")
+    # ── SỐ ĐÃ VÀO KHO → GHI `xong` NGAY (#1978 anh 29/11/2026 "Data update trễ quá"): trang etp2 đọc độ tươi số (chip "Xm"), nút làm mới, canh-bao, lich-gio
+    # đều coi lượt có `xong` mới nhất là số mới nhất. Trước đây `xong` ghi gần cuối, sau trang phim / thư viện / kho thô — lượt chạm trần 900 s là systemd giết
+    # trước dòng đó, số đã vào kho mà trang vẫn đứng "2h". Cuối lượt chỉ cập nhật lại lỗi + đếm (ghi_luot).
+    try: ghi_luot(lan, kq, loi); moc('ĐÃ GHI xong (số camp / ngày / giờ đã vào kho)')
+    except Exception as e: loi.append(f"ghi xong: {e}")
     moc('CHỤP ĐÊM')
     # ── CHỤP ĐÊM (anh 18/11/2026, bước 1 — chỉ ghi sổ, không cắt camp): khung 0h–7h59 VN ghi một dòng etp.dem_chup = ROI cộng dồn camp nhà máy đang THẤY (apps/etp/dem_chup.py)
     try:
@@ -661,8 +663,27 @@ def main():
     try:
         if hk_cu is not None: kq["hau_kiem"] = HK.xet(q, hk_cu, hk_ds, auto=lambda p: EA._goi(p))
     except Exception as e: loi.append(f"hau_kiem: {e}")
-    l_ = "; ".join(loi)[:1000].replace("$L$", "")
-    q(f"update etp.dong_bo set xong = now(), so_camp = {kq['so_camp']}, so_chi_tiet = {kq['so_chi_tiet']}, so_dong_ngay = {kq['so_dong_ngay']}, loi = {('$L$' + l_ + '$L$') if loi else 'null'} where lan = {lan}")
+    moc('NƯỚC GIAO THẬT của camp, 7 ngày gần nhất')
+    # ── NƯỚC GIAO THẬT của camp, 7 ngày gần nhất (anh 29/10/2026 "các camp hãy thêm icon quốc gia target"): camp đều nhắm cùng 39 nước, nước GIAO mới cho biết
+    # camp chạy ở đâu → etp.camp_nuoc (camp nhà × nước: chi / thu 8 ngày), ghi đè cả bảng mỗi lượt.
+    # TÍNH TỪ KHO THÔ etp.bc_ad_ngay (ad × nước × ngày, kho_tho chạy nền) — KHÔNG gọi lại report (23/11/2026: lệnh report 8 ngày campaign × geo × date cổng chia
+    # theo ngày rồi lô camp ngốn > 7 phút, đẩy etp-dong-bo quá trần 900 s, systemd giết mọi lượt từ 12:24; đối chiếu kho: 7.603 dòng / chi $2.799 so với 7.581 / $2.793)
+    # Chờ kho thô nền trong phần giờ còn dư; chưa xong thì vẫn tính từ kho hiện có (số lượt trước), lượt sau tính lại.
+    try: kt.result(timeout=max(5, con_lai() - 90))
+    except Exception as e: print(f"bc_ad: chưa xong trong giờ còn dư của lượt ({type(e).__name__}) — nước giao tính từ kho hiện có")
+    try:
+        kq["so_dong_nuoc"] = int(q("""begin;
+            create temp table m on commit drop as select a.campaign_id::int camp_id, n.geo, round(sum(n.cost), 4) chi, round(sum(n.revenue), 4) thu
+                from etp.bc_ad_ngay n join etp.bc_ad a using (ad_id)
+               where n.ngay >= current_date - 7 and n.geo <> '' and a.campaign_id in (select camp_id from etp.camp)
+               group by 1, 2 having sum(n.cost) <> 0 or sum(n.revenue) <> 0;
+            delete from etp.camp_nuoc where exists (select 1 from m);
+            insert into etp.camp_nuoc (camp_id, geo, chi, thu) select camp_id, geo, chi, thu from m;
+            select count(*) from m;
+            commit;""").strip() or 0)
+    except Exception as e: loi.append(f"camp_nuoc: {e}")
+    KT.shutdown(wait=False)
+    ghi_luot(lan, kq, loi)   # cập nhật lỗi + đếm của cả lượt (`xong` đã ghi sau số theo giờ, giữ nguyên)
     print(json.dumps({**kq, "moc": MOC, "loi": loi}, ensure_ascii=False))
     moc('BẢN XEM NHẸ cho creative chấm lỗi vì vid')
     # ── BẢN XEM NHẸ cho creative chấm lỗi vì video (anh 26/10/2026 "lỗi thì phải có cách xử lý") — cham-nhe.py, tối đa 1 creative / lượt

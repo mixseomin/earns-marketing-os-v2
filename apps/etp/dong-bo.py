@@ -132,7 +132,7 @@ def bc_ghi(camp, tu, den):
 def kho_tho(nay, kq, loi):
     """KHO THÔ REPORT THEO AD (anh 23/11/2026 "kéo hết về", migration 0462): 3 ngày gần nhất ghi đè (số về trễ) + lấp ngược MỘT mẩu 2 ngày mỗi lượt về 19/10.
     CHẠY NỀN song song từ sau bước camp (#1978 anh 29/11/2026 "Data update trễ quá"): chạy tuần tự nó ăn 340–430 s (38 nghìn dòng / 3 ngày, Ethopex chậm buổi tối),
-    cộng camp ~200 s là chạm trần 900 s trước dòng ghi `xong` → systemd giết mọi lượt từ 13:24 UTC, trang đứng "2h". Chỉ NƯỚC GIAO đọc kho này — chờ nó ở cuối lượt.
+    cộng camp ~200 s là chạm trần 900 s trước dòng ghi `xong` → systemd giết mọi lượt từ 13:24 UTC, trang đứng "2h". Chỉ NƯỚC GIAO đọc kho này — chạy ngay sau nó trong cùng luồng nền.
     Mẩu lấp ngược bỏ khi lượt không còn đủ giờ (con_lai), lượt sau lấp tiếp."""
     try:
         camp_bc = sorted(int(c["id"]) for c in EA.ds_tat_ca())   # lọc đủ camp (nhà + ngoài) để cổng chia lô camp khi một ngày > 10.000 dòng
@@ -145,7 +145,24 @@ def kho_tho(nay, kq, loi):
             print(f"bc_ad lấp ngược {tu_l}..{den_l}: {n} dòng")
         print(f"bc_ad: {kq['so_dong_bc_ad']} dòng ad × nước × ngày, {kq['so_ad_bc']} ad")
     except Exception as e: loi.append(f"bc_ad: {e}")
-    moc('KHO THÔ xong (chạy nền)')
+    moc('KHO THÔ xong (chạy nền) → NƯỚC GIAO THẬT của camp, 7 ngày gần nhất')
+    # ── NƯỚC GIAO THẬT của camp, 7 ngày gần nhất (anh 29/10/2026 "các camp hãy thêm icon quốc gia target"): camp đều nhắm cùng 39 nước, nước GIAO mới cho biết
+    # camp chạy ở đâu → etp.camp_nuoc (camp nhà × nước: chi / thu 8 ngày), ghi đè cả bảng mỗi lượt.
+    # TÍNH TỪ KHO THÔ etp.bc_ad_ngay (ad × nước × ngày, ngay trên) — KHÔNG gọi lại report (23/11/2026: lệnh report 8 ngày campaign × geo × date cổng chia
+    # theo ngày rồi lô camp ngốn > 7 phút, đẩy etp-dong-bo quá trần 900 s, systemd giết mọi lượt từ 12:24; đối chiếu kho: 7.603 dòng / chi $2.799 so với 7.581 / $2.793)
+    # Chạy NGAY SAU kho thô trong luồng nền (#1978): để cuối lượt thì đề xuất bậc team (mỗi giờ, 4–7 phút) đẩy lượt chạm trần và systemd giết trước khi tới đây.
+    try:
+        kq["so_dong_nuoc"] = int(q("""begin;
+            create temp table m on commit drop as select a.campaign_id::int camp_id, n.geo, round(sum(n.cost), 4) chi, round(sum(n.revenue), 4) thu
+                from etp.bc_ad_ngay n join etp.bc_ad a using (ad_id)
+               where n.ngay >= current_date - 7 and n.geo <> '' and a.campaign_id in (select camp_id from etp.camp)
+               group by 1, 2 having sum(n.cost) <> 0 or sum(n.revenue) <> 0;
+            delete from etp.camp_nuoc where exists (select 1 from m);
+            insert into etp.camp_nuoc (camp_id, geo, chi, thu) select camp_id, geo, chi, thu from m;
+            select count(*) from m;
+            commit;""").strip() or 0)
+    except Exception as e: loi.append(f"camp_nuoc: {e}")
+    moc('NƯỚC GIAO xong (chạy nền)')
 
 import hau_kiem as HK   # hậu kiểm cửa API (anh 18/11/2026) — chụp kho / so sổ etp.cua
 import so_dang as DG   # SỔ DẠNG một nơi (apps/web/src/lib/etp-dang.json) — dạng đọc từ tên camp: DG.theo_ten (nhãn dài khớp trước)
@@ -663,25 +680,9 @@ def main():
     try:
         if hk_cu is not None: kq["hau_kiem"] = HK.xet(q, hk_cu, hk_ds, auto=lambda p: EA._goi(p))
     except Exception as e: loi.append(f"hau_kiem: {e}")
-    moc('NƯỚC GIAO THẬT của camp, 7 ngày gần nhất')
-    # ── NƯỚC GIAO THẬT của camp, 7 ngày gần nhất (anh 29/10/2026 "các camp hãy thêm icon quốc gia target"): camp đều nhắm cùng 39 nước, nước GIAO mới cho biết
-    # camp chạy ở đâu → etp.camp_nuoc (camp nhà × nước: chi / thu 8 ngày), ghi đè cả bảng mỗi lượt.
-    # TÍNH TỪ KHO THÔ etp.bc_ad_ngay (ad × nước × ngày, kho_tho chạy nền) — KHÔNG gọi lại report (23/11/2026: lệnh report 8 ngày campaign × geo × date cổng chia
-    # theo ngày rồi lô camp ngốn > 7 phút, đẩy etp-dong-bo quá trần 900 s, systemd giết mọi lượt từ 12:24; đối chiếu kho: 7.603 dòng / chi $2.799 so với 7.581 / $2.793)
-    # Chờ kho thô nền trong phần giờ còn dư; chưa xong thì vẫn tính từ kho hiện có (số lượt trước), lượt sau tính lại.
-    try: kt.result(timeout=max(5, con_lai() - 90))
-    except Exception as e: print(f"bc_ad: chưa xong trong giờ còn dư của lượt ({type(e).__name__}) — nước giao tính từ kho hiện có")
-    try:
-        kq["so_dong_nuoc"] = int(q("""begin;
-            create temp table m on commit drop as select a.campaign_id::int camp_id, n.geo, round(sum(n.cost), 4) chi, round(sum(n.revenue), 4) thu
-                from etp.bc_ad_ngay n join etp.bc_ad a using (ad_id)
-               where n.ngay >= current_date - 7 and n.geo <> '' and a.campaign_id in (select camp_id from etp.camp)
-               group by 1, 2 having sum(n.cost) <> 0 or sum(n.revenue) <> 0;
-            delete from etp.camp_nuoc where exists (select 1 from m);
-            insert into etp.camp_nuoc (camp_id, geo, chi, thu) select camp_id, geo, chi, thu from m;
-            select count(*) from m;
-            commit;""").strip() or 0)
-    except Exception as e: loi.append(f"camp_nuoc: {e}")
+    # kho thô + nước giao chạy nền (kho_tho) — chờ nó trong phần giờ còn dư rồi mới ghi đếm cuối lượt
+    try: kt.result(timeout=max(5, con_lai() - 30))
+    except Exception as e: print(f"bc_ad / nước giao: chưa xong trong giờ còn dư của lượt ({type(e).__name__})")
     KT.shutdown(wait=False)
     ghi_luot(lan, kq, loi)   # cập nhật lỗi + đếm của cả lượt (`xong` đã ghi sau số theo giờ, giữ nguyên)
     print(json.dumps({**kq, "moc": MOC, "loi": loi}, ensure_ascii=False))

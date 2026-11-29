@@ -362,7 +362,9 @@ def hop_ten(ten, j):
         for b in dd[1:]:
             if b[3] >= 0.5 * dd[0][3] and any(abs((b[1] + b[3] / 2) - (h_[1] + h_[3] / 2)) < 1.6 * max(b[3], h_[3]) for h_ in hop): hop.append(b)
         if max(b[0] + b[2] for b in hop) - min(b[0] for b in hop) < 0.35: return []
-    return hop
+    # HỘP LẠC CỠ (29/11/2026 #149 They Turned In Their Savior: chữ "THE" bìa sách cao 1,2% poster khớp "Their" → vòng gộp dòng của logo-goc kéo cả số biên lai vào khối,
+    # mọi tầng tách trượt cổng "0% bề ngang", ra dải poster): dòng tên thấp hơn 35% dòng tên cao nhất = chữ khác của poster, bỏ
+    cao_max = max(b[3] for b in hop); return [b for b in hop if b[3] >= 0.35 * cao_max]
 
 def ten_poster(ten, poster, ra):
     """TÊN PHIM TÁCH TỪ POSTER (anh 08/11/2026 "tách phần tên phim từ poster ra và gắn lên creative"): Vision đọc chữ poster → các dòng chữ khớp từ

@@ -91,9 +91,9 @@ def tach(ten, poster, ra, ghi_ly_do=None, nen_sach=None, khoa=None):
     # ĐỦ KHỐI LOGO: máy đọc chữ hay đọc trượt dòng chữ hoa văn (20/11/2026: "Rising", "INTERN", "MechGod" rụng khỏi logo) → dòng chữ to sát trên / dưới khối tên,
     # không phải nhãn nền tảng, nhập vào khối. Sau đó chữ đọc được phải khớp ≥ 50% số từ của tên phim, không thì coi như KHÔNG đọc ra logo (thà dừng hơn lấy nhầm biển hiệu).
     tu = AT().tu_chu; hop = [list(b) for b in hop]; kh = [list(k) for k in j.get("khung") or []]
-    them = True
+    them = True; cao = float(np.median([b[3] for b in hop]))   # cỡ dòng tên CHỐT từ hộp ban đầu: tính lại mỗi vòng thì dòng nhỏ vừa nhập kéo trung vị xuống, chữ nhỏ hơn nữa lọt theo kiểu lăn cầu tuyết (#149, 29/11/2026)
     while them:
-        them = False; cao = float(np.median([b[3] for b in hop])); t_, d_ = min(b[1] for b in hop), max(b[1] + b[3] for b in hop); l_, r_ = min(b[0] for b in hop), max(b[0] + b[2] for b in hop)
+        them = False; t_, d_ = min(b[1] for b in hop), max(b[1] + b[3] for b in hop); l_, r_ = min(b[0] for b in hop), max(b[0] + b[2] for b in hop)
         for k in kh:
             b = k[1:]
             if b in hop or tu(k[0]) & NHAN or len(k[0].strip()) < 3 or b[3] < 0.45 * cao or b[0] + b[2] < l_ or b[0] > r_: continue

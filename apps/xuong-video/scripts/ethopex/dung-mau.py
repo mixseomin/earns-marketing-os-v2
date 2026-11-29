@@ -274,9 +274,25 @@ def day_logo_cu():
         except Exception: continue
         if j.get("ban") == LOGO_BAN and day_logo(int(cid), tep, j.get("kieu")): n += 1
     print(f"đã đẩy {n} logo gốc")
+def huong_dan_logo(ly):
+    """PHÒNG NỘI DUNG — CỔNG LOGO (anh 29/11/2026 "nâng cấp lên phòng nội dung để nó thấy cắt logo lỗi và yêu cầu + hướng dẫn sửa lại"): lý do các tầng tách trượt → cách sửa"""
+    t = " ".join(ly)
+    if "bề ngang" in t: return "máy đọc chữ gộp nhầm chữ khác của poster (biển hiệu / bìa sách / số liệu) vào khối tên — soát hộp tên anh-tinh.hop_ten + vòng gộp dòng logo-goc.tach, bỏ hộp lạc cỡ rồi tách lại"
+    if "ngoài khối chữ" in t or "nét phủ" in t: return "nét tách tràn ra nền quanh tên — chạy lại tầng khoá màu AI (lệnh chặt) cho phim, soát ảnh logo-khoa.png giữ đúng logo"
+    if "không thấy tên" in t or "chỉ khớp" in t: return "máy đọc chữ không ra tên phim trên poster (chữ hoa văn / Neural Engine treo) — đọc lại khi ANE rảnh, phóng poster lớn hơn"
+    if "cụt" in t: return "logo chạm mép vùng cắt — nới vùng cắt (NOI_LAN) hoặc dùng tầng khoá màu"
+    return "soát logo-goc.json (ghi các tầng trượt), sửa cổng của tầng đầu tiên trượt rồi tách lại"
+def _bo_logo_cu(tm, nhan):
+    """logo đã nhớ bị báo lỗi → ĐỔI TÊN (không xoá) để tách lại từ đầu, kể cả ảnh khoá màu AI"""
+    for t in ("logo-goc.png", "logo-goc.json", "logo-khoa.png"):
+        p = os.path.join(tm, t)
+        if os.path.exists(p): os.rename(p, f"{p}.loi-{nhan}")
 def logo_goc(c, cao=None):
     """cao = trần chiều cao riêng của mẫu (phần khung) — mặc định LOGO_CAO · logo gốc đã tách của phim (MỘT lần / phim, nhớ logo-goc.png + .json) → (ảnh RGBA đã đưa về cỡ chuẩn, 'cat' | 'ai' | 'dai'); không tách được → dừng kêu to"""
     ra = os.path.join(c["tm"], "logo-goc.png"); so = ra[:-4] + ".json"; ly = []; kieu = None
+    # LOGO ANH BÁO LỖI (etp.logo_loi xu_ly null, migration 0501): bỏ logo đã nhớ, tách lại, cấm dải poster
+    bao = c.get("cid") and AT.sql(f"select to_char(luc, 'YYYYMMDDHH24MISS') from etp.logo_loi where content_id = {int(c['cid'])} and xu_ly is null")
+    if bao and not c.get("_logo_bo"): _bo_logo_cu(c["tm"], bao.strip()); c["_logo_bo"] = True; print(f"logo gốc #{c['cid']}: anh báo lỗi → tách lại từ đầu", flush=True)
     try:
         n = json.load(open(so))
         if n.get("ban") == LOGO_BAN and os.path.exists(ra): kieu = n["kieu"]
@@ -286,7 +302,15 @@ def logo_goc(c, cao=None):
         if not tp: raise RuntimeError(f"không lấy được logo gốc từ poster phim ({'; '.join(ly) or 'không rõ'}) — mẫu Logo gốc không dựng bằng chữ vẽ thay")
         json.dump({"ban": LOGO_BAN, "kieu": kieu, "ghi": ly}, open(so, "w"), ensure_ascii=False)
         print(f"logo gốc: kiểu {kieu}" + (f" · {'; '.join(ly)}" if ly else ""), flush=True)
-    if c.get("cid"): day_logo(int(c["cid"]), ra, kieu)
+    else:
+        try: ly = json.load(open(so)).get("ghi") or []
+        except Exception: pass
+    if kieu == "dai":   # CỔNG LOGO: dải poster = logo dính nền (thẻ #149, 29/11/2026) → không dựng, ghi yêu cầu + hướng dẫn sửa vào sổ logo_loi, dừng kêu to
+        hd = huong_dan_logo(ly)
+        if c.get("cid"): AT.sql(f"insert into etp.logo_loi (content_id, nguon, huong_dan) values ({int(c['cid'])}, 'may', {s_(hd)}) on conflict (content_id) do update set huong_dan = excluded.huong_dan, xu_ly = null, kieu_moi = null")
+        raise RuntimeError(f"PHÒNG NỘI DUNG chặn logo: tách ra dải poster dính nền ({'; '.join(ly)[:200] or 'không rõ'}) — cách sửa: {hd}")
+    if bao: AT.sql(f"update etp.logo_loi set xu_ly = now(), kieu_moi = {s_(kieu)} where content_id = {int(c['cid'])}"); print(f"logo gốc #{c['cid']}: đã tách lại sạch (kiểu {kieu})", flush=True)
+    if c.get("cid"): day_logo(int(c["cid"]), ra, kieu, ep=bool(bao))
     lg = Image.open(ra).convert("RGBA"); tl = W / lg.width if kieu == "dai" else min(W * LOGO_RONG / lg.width, H * (cao or LOGO_CAO) / lg.height)
     return lg.resize((max(1, round(lg.width * tl)), max(1, round(lg.height * tl))), Image.LANCZOS), kieu
 # CỔNG CHUNG "CHỮ KHÔNG CHE MẶT" cho MỌI mẫu (anh 20/11/2026 "các mẫu mới tìm thấy hnay từ spy và chưa có quy trình chuẩn thế này thì chuẩn bị luôn"): trước đây mỗi hàm vẽ tự
@@ -1041,6 +1065,10 @@ def mot(ma, cid, xem=False, ban=1, tc_xem=None, thu=False, lat=False):
             else: tt("creative", "loi", f"dựng xong nhưng không thành creative — {ly_len}", vnd=vnd); soan_tt("loi", f"dựng xong nhưng không thành creative — {ly_len}")
             if not cr and not cho_duyet: phieu_tt("loi", f"dựng xong nhưng không thành creative — {ly_len}")
             if soan or phieu: AT.sql(f"update etp.mau_dung set tuy_chon = null where mau = {s_(ma)} and content_id = {int(cid)}")
+            # anh bấm 🔧 Logo lỗi GIỮA lúc bản này đang dựng (logo_loi còn mở) → xếp dựng lại ngay, lượt sau logo_goc tách lại (etp2 baoLogoLoi)
+            if AT.sql(f"select 1 from etp.logo_loi where content_id = {int(cid)} and xu_ly is null and nguon = 'anh'"):
+                AT.sql(f"update etp.mau_dung set trang_thai = 'cho', buoc = 'cho', ghi = 'anh báo logo lỗi lúc đang dựng — dựng lại', tuy_chon = {s_(json.dumps({'phieu': phieu}) if phieu else None)}::jsonb where mau = {s_(ma)} and content_id = {int(cid)}")
+                if phieu: AT.sql(f"update etp.phieu_len set trang_thai = 'dung', loi = null, cap_nhat = now() where id = {int(phieu)} and trang_thai in ('cho_duyet', 'loi')")
         return cr
     except Exception as e:
         if not xem:

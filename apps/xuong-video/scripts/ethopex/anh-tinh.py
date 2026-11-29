@@ -574,9 +574,17 @@ assert "They mocked him. He owns it all." in cau_doc("en", 0, "thuong", "X", "Th
 
 # HOOK GIỮ CHÂN CỦA CÂU ĐỌC — lõi nằm ở hook_phim.py (27/11/2026: tách ra để nút ✨ Sinh hook của ngăn Lên camp etp2 chạy trên box3 cùng một luật với máy dựng)
 from hook_phim import HOOK_GIU, HOOK_CHU, HOOK_CTA, _chu, hook_dat, hook_khac, _spy, _cong_ai, _ds_hook, hook_phim, cau_an, mau_hien
+# CỤM ANH ĐÃ 🔊 BÁO LỖI trên thẻ Chờ lên etp2 (etp.cau_hinh 'afs_cam', ghi bởi baoCauDocLoi) — câu đọc chứa cụm đó không bao giờ được chọn lại
+try: _AFS_CAM = [str(x.get("cum") or "").strip().lower() for x in json.loads(sql("select gia_tri::text from etp.cau_hinh where khoa = 'afs_cam'") or "[]") if isinstance(x, dict)]
+except Exception as e: print(f"⚠ không đọc được cụm anh báo lỗi (etp.cau_hinh afs_cam): {str(e)[:120]} — chỉ dùng luật cta_qc", file=sys.stderr); _AFS_CAM = []
+def cum_anh_cam(chu, cam=None):
+    """chữ chứa nguyên cụm anh đã báo lỗi (khớp trọn từ, không phân hoa/thường) → cụm, hoặc None"""
+    t = re.sub(r"\s+", " ", (chu or "").lower().replace("\u2019", "'").replace("\u2018", "'")).strip()
+    return next((c for c in (_AFS_CAM if cam is None else cam) if c and re.search(r"(?<![^\W_])" + re.escape(c) + r"(?![^\W_])", t)), None)
+assert cum_anh_cam("Watch X. Learn  More to enjoy", ["learn more"]) == "learn more" and cum_anh_cam("relearn more", ["learn more"]) is None
 def cau_sai_cta(lang, i):
-    """câu đọc lang:i phạm luật CTA (cta_qc.MAU_CTA: click / tap / … now / ahora / hurry — anh 29/11/2026 "Cấm tuyệt đối kêu gọi như vậy") → cụm vi phạm, hoặc None"""
-    return _CQ.sai_luat(" ".join(CAU[lang][i]))
+    """câu đọc lang:i phạm luật CTA (cta_qc.MAU_CTA — anh 29/11/2026 "Cấm tuyệt đối kêu gọi như vậy") hoặc chứa cụm anh đã 🔊 báo lỗi → cụm vi phạm, hoặc None"""
+    c = " ".join(CAU[lang][i]); return _CQ.sai_luat(c) or cum_anh_cam(c)
 def hien_cau(lang):
     """vị trí câu đọc máy được xoay vào = mau_hien (bỏ câu anh xoá) TRỪ câu phạm luật CTA — id lc:i giữ vị trí như etp2 docCauAn. Hết câu sạch → KÊU, không dựng bằng câu cấm"""
     ds = [i for i in mau_hien(lang, len(CAU[lang])) if not cau_sai_cta(lang, i)]

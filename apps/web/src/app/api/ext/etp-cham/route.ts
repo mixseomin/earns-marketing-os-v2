@@ -44,10 +44,21 @@ export async function GET(req: Request) {
     where trang_thai = 'loi' and loi like 'creative không có trong kho%'
       and exists (select 1 from etp.creative c where c.creative_id = h.creative_id and c.video is not null)
       and not exists (select 1 from etp.cham x where x.creative_id = h.creative_id)`);
+  // TIẾT KIỆM (anh 29/11/2026 "giờ chỉ chấm với phim đang lên camp. Phim nào chấm rồi thì ko chấm lại"): 7 ngày 745 lượt chấm ~190.000₫, một nửa creative
+  // đội của phim không camp nào chạy + chấm lại creative đã có bản chấm (giọng / luật mới). Một cửa nhận việc này gác mọi đường xếp hàng (lich-gio, nap-creative-ngoai, len-creative…):
+  //   1. creative ĐÃ có bản chấm → đóng dòng hàng, không chấm lại
+  //   2. chỉ nhận creative của phim ĐANG LÊN CAMP = phim có camp ACTIVE / phiếu lên chưa xong / chờ lên — còn lại nằm 'cho', phim lên camp thì tự được nhận
+  await db.execute(sql`update etp.cham_hang h set trang_thai = 'xong', xong = now(), buoc = 'đã có bản chấm — không chấm lại'
+    where trang_thai = 'cho' and exists (select 1 from etp.cham x where x.creative_id = h.creative_id)`);
   const viec = (await db.execute(sql`with nhan as (
       update etp.cham_hang set trang_thai = 'dang', bat_dau = now(), buoc = 'Cloudflare nhận việc', nhat_ky = jsonb_build_array(jsonb_build_object('b', 'Cloudflare nhận việc', 'luc', now())) where creative_id in (
         select h.creative_id from etp.cham_hang h join etp.creative c on c.creative_id = h.creative_id and c.video is not null
-        where h.trang_thai = 'cho' and (h.thu_lai_luc is null or h.thu_lai_luc <= now()) order by (h.nguon = 'nut') desc, (h.nguon = 'giong') desc, h.luc limit ${so} for update of h skip locked)
+        where h.trang_thai = 'cho' and (h.thu_lai_luc is null or h.thu_lai_luc <= now())
+          and not exists (select 1 from etp.cham x where x.creative_id = h.creative_id)
+          and (exists (select 1 from etp.camp k where k.content_id = c.content_id and k.trang_thai = 'ACTIVE')
+            or exists (select 1 from etp.phieu_len p where p.content_id = c.content_id and p.trang_thai not in ('xong', 'huy', 'loi'))
+            or exists (select 1 from etp.cho_len l where l.content_id = c.content_id and l.trang_thai = 'cho'))
+          order by (h.nguon = 'nut') desc, (h.nguon = 'giong') desc, h.luc limit ${so} for update of h skip locked)
       returning creative_id, nguon)
     select c.creative_id, nhan.nguon, c.video, coalesce(c.den - c.tu, 85) + 4 dur, c.doan, p.ten phim
     from nhan join etp.creative c using (creative_id) left join etp.phim p on p.content_id = c.content_id`)) as unknown as ViecCham[];

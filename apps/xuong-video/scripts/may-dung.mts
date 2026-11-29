@@ -35,7 +35,7 @@ import { sql } from 'drizzle-orm';
 import { readFileSync } from 'node:fs';
 import { bucAnh, dsMay, dsVideoDang, ghiDang, ghiNguon, ghiNhatKy, mayTheoMa, napVideo, xuatVideo } from '../src/lib/xuong-video/may';
 import { BO_DUNG } from '../src/lib/xuong-video/mau-dung';
-import { CHU_VIET, tachTieuDe } from '../src/lib/xuong-video/may-de';
+import { CHU_VIET, tachTieuDe, vietBinhLuan } from '../src/lib/xuong-video/may-de';
 import { sachHook, cauHook, TRAN_HOOK } from '../src/lib/xuong-video/hook-qc.mjs';
 import { ctyTep, nhapCty } from '../src/lib/xuong-video/cty.mjs';
 
@@ -390,7 +390,7 @@ if (a.includes('--nap')) {
   // Cùng cách suy với đoạn dưới (dangCu) để hai chỗ không lệch nhau.
   const dangCua = (v: { slug: string; mau: string | null; dang: Record<string, unknown> | null }) => String(v.dang?.dang_bai ?? '')
     || Object.keys(MAU_CUA_DANG).find((k) => v.slug.startsWith(`${k}-`)) || (v.mau && v.mau in MAU_CUA_DANG ? v.mau : '');
-  const ds = ds0.filter((v) => { const dang = dangCua(v); return dang === LAP_LINK || Boolean(MAU_CUA_DANG[dang]); });
+  const ds = ds0.filter((v) => { const dang = dangCua(v); return dang === 'binh-luan' || dang === LAP_LINK || Boolean(MAU_CUA_DANG[dang]); });
   if (!ds.length) { console.log(`làm lại ${ma}: không có bài SỬA LẠI sửa được bằng đề mới${ds0.length ? ` — ${ds0.length} bài là dạng dài / trả lời, đi đường puzzle-books: ${ds0.map((v) => `${v.slug} (${String(v.dang?.dang_bai ?? v.mau ?? '?')})`).join(', ')}` : ''}`); process.exit(0); }
   const { sinhDe } = await import('../src/lib/xuong-video/may-de');
   const sp = await spCua(ma), { tt, gocs, hooksCho, hookDaDung, hookCho } = await khoGocHook(ma, Number(m.id), sp), xetHook = await xetHookNhuCham(ma);
@@ -407,6 +407,27 @@ if (a.includes('--nap')) {
     // dang_bai = DẠNG (lam-tuong, vat-lac-loai…), KHÔNG phải MẪU (lat-dap-an, lac-loai…): v.mau là mẫu dựng nên sinhDe báo "chưa có mẫu sinh đề" (10/11/2026, 10/11 bài esimfares kẹt).
     const { MAU_CUA_DANG } = await import('../src/lib/xuong-video/may-de');
     const dangCu = dangCua(v) || 'so-sanh';
+    if (dangCu === 'binh-luan') {
+      const dangGoc = (v.dang ?? {}) as Record<string, unknown>;
+      const bai = String(dangGoc.description ?? '');
+      const seedingId = Number(dangGoc.seeding_id ?? 0);
+      const nguonRow = seedingId
+        ? ((await db.execute(sql`SELECT goc_chu FROM xv_seeding_bl WHERE id = ${seedingId}`)) as unknown as { goc_chu: string | null }[])[0]
+        : undefined;
+      const baiGoc = String(nguonRow?.goc_chu ?? dangGoc.post_text ?? dangGoc.noi_dung ?? dangGoc.video_ten ?? dangGoc.title ?? '');
+      if (!baiGoc.trim()) { ra.push(`✗ ${v.slug}: không có nội dung bài Facebook gốc`); continue; }
+      const kq = await vietBinhLuan({ sp, bai: baiGoc, baiCu: bai, gopY: (v.chan ?? []).join('; ') });
+      vnd += kq.vnd;
+      if (!kq.ok) { ra.push(`✗ ${v.slug}: ${kq.loi}`); if (kq.vnd > 0) break; continue; }
+      const slug = `${v.slug}-lam-lai-${lan + 1}`;
+      const dangMoi = { ...dangGoc, description: kq.chu, title: dangGoc.title ?? `Comment: ${String(dangGoc.video_ten ?? v.slug)}`, dang_bai: 'binh-luan', loai: 'bai', nen_bl: dangGoc.nen_bl ?? 'fb_binh_luan', lam_lai: lan + 1, lam_lai_tu: v.slug };
+      const nap = await napVideo(db, ma, [{ slug, chu_de: String((dangGoc.title ?? v.slug)).slice(0, 200), de: { loai: 'bai-viet' } as never, dang: dangMoi }]);
+      daDung.push(String(dangMoi.title ?? ''));
+      const moiRow = ((await db.execute(sql`SELECT id, slug FROM xv_may_video WHERE may_id = ${m.id} AND slug = ${slug}`)) as unknown as { id: number; slug: string }[])[0];
+      if (!moiRow || nap.moi + nap.doi + nap.giu < 1) { ra.push(`✗ ${v.slug}: không thấy dòng bình luận mới`); continue; }
+      await db.execute(sql`UPDATE xv_may_video SET video_url = NULL, khung = '[]'::jsonb, anh = '[]'::jsonb, giay = NULL, xuat_luc = now(), updated_at = now() WHERE id = ${Number(moiRow.id)}`);
+      ra.push(`✓ ${v.slug} → ${moiRow.slug} (lần ${lan + 1}, ${Math.round(kq.vnd)}₫) · chờ Phòng Nội dung chấm`); n++; continue;
+    }
     const kq = await sinhDe({ sp, goc: g, dang_bai: dangCu, daDung, hooks: hk, xetHook, bo: [...hookChan] }); vnd += kq.vnd;
     if (!kq.ok) { ra.push(`✗ ${v.slug}: ${kq.loi}`); for (const id of kq.bo ?? []) hookChan.add(id); if (/TỐN TIỀN/.test(kq.loi)) break; continue; }
     (kq.de.dang as Record<string, unknown>).lam_lai = lan + 1;

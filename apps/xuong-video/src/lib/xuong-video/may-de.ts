@@ -611,6 +611,28 @@ export async function sinhDe(o: ThamSinhDe): Promise<KetSinhDe> {
   return { ok: false, loi: `đề sai luật sau 3 lượt: ${loiCu.join('; ')}`, vnd, bo: [...boHook] };
 }
 
+export const BinhLuanSchema = z.object({
+  chu: z.string().describe('Facebook comment, English, 1-2 short sentences, 40-220 characters, reacting to one specific fact or detail in the post'),
+  ly: z.string().describe('the specific post detail this comment responds to, short Vietnamese note'),
+});
+/** Viết lại bình luận xã hội text-only. Không phải mẫu video: giữ đúng bài gốc, không link / hashtag / mention / quảng cáo. */
+export async function vietBinhLuan(o: { sp: SanPhamDe; bai: string; baiCu: string; gopY?: string | null }): Promise<{ ok: true; chu: string; vnd: number; model: string } | { ok: false; loi: string; vnd: number }> {
+  const { sinhJson } = await import('./claude');
+  const system = `You write ONE Facebook comment as a genuine reader of a post about ${o.sp.mo_ta}. Write in English, 1-2 short sentences, 40-220 characters. React to one SPECIFIC claim, tip, or detail in the post and add a useful point, a friendly question, or a light disagreement. Use only facts stated in the post. Do not invent numbers, prices, dates or results. No links, hashtags, @mentions, calls to follow or visit, generic praise, ads, or emojis beyond one. Return JSON {"chu":"...","ly":"..."}.`;
+  const r = await sinhJson({ schema: BinhLuanSchema, ten: 'viet_binh_luan', max_tokens: 250, system,
+    user: `Post text:\n${o.bai.slice(0, 1800)}\n\nRejected comment (write a different angle, do not copy it):\n${o.baiCu.slice(0, 400)}${o.gopY ? `\n\nEditor feedback to fix: ${o.gopY}` : ''}` });
+  if (!r.ok) return { ok: false, loi: r.loi, vnd: 0 };
+  const chu = r.data.chu.trim();
+  const loi = [
+    ...(chu.length < 40 || chu.length > 220 ? [`độ dài bình luận ${chu.length} (cần 40-220)`] : []),
+    ...(/https?:|www\\.|\\.com|#\\w|@\\w|subscribe|follow|visit|my channel/i.test(chu) ? ['bình luận có link, hashtag, mention hoặc lời mời'] : []),
+    ...(/[—–]/.test(chu) ? ['có gạch ngang dài'] : []),
+    ...(chu === o.baiCu.trim() ? ['bình luận mới trùng bản cũ'] : []),
+  ];
+  const vnd = r.tokens.vnd ?? giaChuCents(r.model, r.tokens.in, r.tokens.out) * 260;
+  return loi.length ? { ok: false, loi: loi.join('; '), vnd } : { ok: true, chu, vnd, model: r.model };
+}
+
 // ── BÀI VIẾT (Quora trả lời…, followup #1470 — anh 28/10/2026 "không tốn token gọi mày"): cùng đường chữ AI rẻ (sinhJson, ckey Haiku) như đề video.
 // Máy chỉ VIẾT chữ; tìm câu hỏi thật (br, iMac) + nạp (nap-bai.mjs dungDong → studio --nap) + chấm (Phòng Nội dung kiem-bai) + đăng (dang-may) là các khâu sẵn có.
 export const TuKhoaSchema = z.object({ tu_khoa: z.array(z.string().describe('a short English Quora search query (3-7 words) a real person in this angle would type')).min(2).max(3) });

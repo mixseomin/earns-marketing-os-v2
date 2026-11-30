@@ -8,7 +8,7 @@
 // Một lượt = CHẤM rồi SỬA TỰ ĐỘNG (anh 30/11/2026: "cả việc fix cũng phải làm luôn"): donk chấm 0–100 + lỗi → chưa đạt thì donk đề xuất MỤC MỚI cho mặt đó trong
 //   neuschwanstein-cua-so.json (hàng / cụm cửa, gờ đá go[], màu tường mau) dựa trên lưới mét vẽ lên ảnh thật → máy kiểm số (trong mặt, không chồng) → dựng lại
 //   TRONG BỘ NHỚ (moTrang tamTep, chưa ghi tệp) → donk SO CẶP bản mới với bản tốt nhất (hai lượt đảo A/B, phải thắng cả hai); lặp tối đa --vong (mặc định 5) tới khi đạt (≥ 85, không lỗi nặng). Bản điểm cao nhất (hơn bản gốc)
-//   được GHI vào public/du-lieu/neuschwanstein-cua-so.json (đẩy lên như mọi sửa khác). Mái (loai 'mai') hiện chỉ chấm, chưa có bước sửa.
+//   được GHI vào public/du-lieu/neuschwanstein-cua-so.json (đẩy lên như mọi sửa khác). Mái (loai 'mai'): donk đề xuất hình / nóc / cao mái / màu → mục khối trong neuschwanstein-sua.json, cùng vòng chấm + so cặp.
 //   --khong-sua: chỉ chấm như cũ. Trần tiền mỗi lượt 5.000₫ (luật chi < 5.000₫ tự chạy) — chạm trần thì dừng vòng.
 // Hết tiền / hết quota (402 · 429 · quota · credit) → vùng sang 'tam_dung', máy dừng; nạp thêm rồi chạy lại lệnh này: vùng tam_dung được lấy TRƯỚC, không làm lại vùng đã xong.
 // Tờ báo cáo: apps/castle/.bao-vung/<id>/bao-cao.png (ảnh thật | mô hình, viền vùng đỏ, bảng lỗi).
@@ -88,6 +88,12 @@ const vatBien = (n) => !!DAI && +n.y1 > DAI.d0 + 0.05 && +n.y0 < DAI.d1 - 0.05; 
 const LOI_DAI = DAI ? `\nVÙNG NÀY LÀ MỘT DẢI NGANG y ${DAI.d0}–${DAI.d1} của mặt ${DAI.cha} (mặt cả cao y ${DAI.y0}–${DAI.y1}); khung đỏ = đúng dải đó. CHỈ xét trong dải: hàng cửa, gờ, chi tiết có tâm nằm trong dải. Phần ngoài dải làm ở lượt khác — không chấm, không sửa, không trả.` : '';
 const KHOA = DAI ? DAI.cha : vung.id, TEP_CS = du('cua-so'), CS = JSON.parse(readFileSync(TEP_CS, 'utf8')), tamTep = { [`${LAU}-cua-so.json`]: CS };
 const MUC_GOC = CS[KHOA] ? JSON.parse(JSON.stringify(CS[KHOA])) : null;
+// MÁI: sửa bằng mục khối trong <lâu>-sua.json (roof:shape / roof:height / y_tren / roof:colour / mai_lod2) — ns.js đọc tệp này dựng mái (30/11/2026: anh "sao ko sửa hết cái cần sửa")
+const TEP_SUA = du('sua'), SUA_J = JSON.parse(readFileSync(TEP_SUA, 'utf8')), KHOI_MAI = vung.loai === 'mai' ? (vung.khoi || vung.id.replace(/#mai$/, '')) : null;
+if (KHOI_MAI) tamTep[`${LAU}-sua.json`] = SUA_J;
+const MAI_GOC = KHOI_MAI && SUA_J[KHOI_MAI] ? structuredClone(SUA_J[KHOI_MAI]) : null;
+// nóc đã đo bằng DOM20 chính thức (sua-theo-dom20.mjs) thì KHOÁ — số đo thật thắng mắt AI; đỉnh tham chiếu = y_tren trong tệp sửa (vung.hinh có thể cũ: 30/11 way/221599086 hinh 59,86 trong khi DOM20 31,68)
+const NOC_KHOA = MAI_GOC?.ly_do_dom20 && MAI_GOC.y_tren != null ? +MAI_GOC.y_tren : null, DINH_HT = MAI_GOC?.y_tren != null ? +MAI_GOC.y_tren : +vung.hinh.y1;
 const { pg, dong } = await moTrang({ khung: { width: 1920, height: 1440 }, tamTep });
 async function choTrang() { await pg.waitForFunction(() => window.__ns?.moSo, null, { timeout: 120e3 }); await pg.waitForTimeout(6000); }
 await choTrang();
@@ -516,6 +522,27 @@ async function soCap(catCu, catMoi) {
   return { moiThang: l1.gan_hon === 'B' && l2.gan_hon === 'A', cuThang: l1.gan_hon === 'A' && l2.gan_hon === 'B', ngang: l1.gan_hon === 'ngang' && l2.gan_hon === 'ngang', ly_do: `A=cũ: ${l1.gan_hon} (${l1.ly_do}) · A=mới: ${l2.gan_hon} (${l2.ly_do})` };
 }
 
+// 3d. SỬA MÁI: donk đọc ảnh thật ↔ mô hình, trả số đo mái của khối; máy ghi vào mục khối trong sua.json (bộ nhớ) rồi dựng lại
+const HINH_MAI = ['flat', 'gabled', 'hipped', 'pyramidal', 'cone', 'dome', 'skillion', 'gambrel', 'mansard'];
+const SCHEMA_MAI = { type: 'object', additionalProperties: false, required: ['roof_shape', 'roof_height', 'y_tren', 'roof_colour', 'bo_lod2', 'ly_do'], properties: {
+  roof_shape: { type: 'string', enum: HINH_MAI }, roof_height: { type: 'number' }, y_tren: { type: 'number' }, roof_colour: { type: 'string' }, bo_lod2: { type: 'boolean' }, ly_do: { type: 'string' } } };
+const SYSTEM_MAI = `Bạn là kỹ sư dựng mô hình 3D lâu đài Neuschwanstein theo ảnh thật. Mỗi cặp: ẢNH THẬT và MÔ HÌNH cùng camera; viền đỏ = MỘT MÁI (mái của một khối nhà).
+Mái trong mô hình dựng từ: roof_shape (${HINH_MAI.join(', ')}), y_tren = độ cao tuyệt đối của ĐỈNH mái/nóc (mét, toạ độ cảnh), roof_height = chiều cao phần mái từ chân mái (đỉnh tường) tới đỉnh,
+roof_colour = màu mái hex (#rrggbb, đá phiến xám xanh ~#4b5058, đồng xanh ~#5f8f7a), bo_lod2 = true khi mặt mái đo sẵn (LoD2) sai hình so với ảnh và cần dựng lại theo roof_shape.
+Đọc kỹ ảnh thật: hình mái (dốc hai mái / bốn mái / chóp nón / chóp tháp / vòm…), cao độ nóc và chân mái so với các khối quanh, màu. Sửa đúng các lỗi vừa chấm; giữ số nào đã đúng.
+Mỗi số phải có lý do nhìn thấy trên ảnh; ly_do ngắn, tiếng Việt có dấu.`;
+async function deXuatMai(CAT, kq, tagsHt, loiTruoc) {
+  const nd = [{ type: 'text', text: `Khối ${KHOI_MAI}${vung.ten ? ' (' + vung.ten + ')' : ''}. Mô hình hiện tại: đỉnh y ${DINH_HT}${NOC_KHOA != null ? ' (ĐO BẰNG DOM20 CHÍNH THỨC — giữ nguyên y_tren này, chỉ sửa hình mái / cao mái / màu)' : ''}, diện tích mặt bằng ${vung.hinh.dien_tich ?? '?'} m². Số đang ghi trong tệp sửa: ${JSON.stringify(tagsHt || {})}.
+LỖI vừa chấm (${kq.diem}/100):\n${kq.loi.map((l) => `- [${l.muc}] ${l.loai}: ${l.mo_ta} → ${l.de_xuat}`).join('\n')}${loiTruoc ? `\n\nĐề xuất trước bị TỪ CHỐI: ${loiTruoc}` : ''}` }];
+  for (const [j, c] of CAT.entries()) nd.push({ type: 'text', text: `Cặp ${j + 1} — ẢNH THẬT (${c.tep}):` }, IMG(c.that), { type: 'text', text: `Cặp ${j + 1} — MÔ HÌNH CÓ KHUNG:` }, IMG(c.moHinhHop || c.moHinh));
+  return goi('sua_mai', { system: SYSTEM_MAI, messages: [{ role: 'user', content: nd }], schema: SCHEMA_MAI, max_tokens: 1500 });
+}
+function kiemMai(d) { const loi = [], y1 = DINH_HT; if (NOC_KHOA != null) d.y_tren = NOC_KHOA;
+  if (!(d.roof_height >= 0 && d.roof_height <= 40)) loi.push(`roof_height ${d.roof_height} ngoài 0–40 m`);
+  if (!(Number.isFinite(d.y_tren) && Math.abs(d.y_tren - y1) <= 25)) loi.push(`y_tren ${d.y_tren} lệch quá 25 m so với đỉnh hiện tại ${y1}`);
+  if (d.roof_colour && !/^#[0-9a-f]{6}$/i.test(d.roof_colour)) loi.push(`màu ${d.roof_colour} không phải #rrggbb`);
+  return loi; }
+
 // 4. vòng chấm → sửa → dựng lại → chấm
 const dat = (kq) => kq.diem >= 85 && !kq.loi.some((l) => l.muc === 'nang');
 const VONG = []; let tot = null, loiCuoi = null, VAT_TRUOC = [], DO_MAY = { muc: [], ghi: [] }, DO_CUA = { hang: [], ghi: [] };
@@ -531,7 +558,6 @@ try {
       DO_MAY = await dinhVi(CAT, VONG[0].kk.thieu, await napNan()); console.log(`  định vị nhiều ảnh: ${DO_MAY.muc.length} chi tiết máy đo`); for (const g of DO_MAY.ghi) console.log(`    ${g}`);
       if (VONG[0].kk.vat_truoc.length) { VAT_TRUOC = await dungVatTruoc(CAT, VONG[0].kk.vat_truoc); for (const v of VAT_TRUOC) console.log(`    vật trước: ${v.mo_ta} · ${v.ket}`); } }
     const suaDuoc = !KHONG_SUA && vung.loai === 'mat';
-    if (!suaDuoc && !KHONG_SUA) console.log('  (mái: chưa có bước sửa tự động — chỉ chấm)');
     // vòng đo: hàng cửa máy đo trên nhiều ảnh + phiếu ảnh cắt ghi THẲNG (không qua donk viết lại, không qua so cặp) — đo đúng thì phải sửa được (30/11/2026)
     let v0 = 1;
     if (suaDuoc && DO_CUA.hang.length) {
@@ -564,6 +590,22 @@ try {
       VONG.at(-1).giu = giu; if (giu) tot = VONG.at(-1);
       else if (sc.ngang && !(nen.kk && kk.soThieu < nen.kk.soThieu)) { console.log('  dừng vòng: bản sửa không khác bản tốt nhất (donk hết ý sửa)'); break; }
     }
+    // vòng sửa MÁI
+    for (let v = 1; vung.loai === 'mai' && !KHONG_SUA && v <= SO_VONG && !dat(tot.kq); v++) {
+      if (tongUsd * VND_USD > TRAN_VND) { console.log(`  dừng vòng: đã chi ${Math.round(tongUsd * VND_USD)}₫ ≥ trần ${TRAN_VND}₫`); break; }
+      const nen = tot; let d = null, loiTruoc = null;
+      for (let thu = 0; thu < 2 && !d; thu++) { const x = await deXuatMai(nen.CAT, nen.kq, nen.mai ?? MAI_GOC, loiTruoc); const l = kiemMai(x); if (l.length) { loiTruoc = l.join('; '); console.log(`  vòng ${v}: đề xuất mái bị từ chối — ${loiTruoc}`); } else d = x; }
+      if (!d) { loiCuoi = `đề xuất mái sai ràng buộc 2 lần: ${loiTruoc}`; break; }
+      const m = { ...(MAI_GOC || {}), 'roof:shape': d.roof_shape, 'roof:height': +d.roof_height.toFixed(2), y_tren: +d.y_tren.toFixed(2), ...(d.roof_colour ? { 'roof:colour': d.roof_colour } : {}), ...(d.bo_lod2 ? { mai_lod2: 'khong' } : {}) };
+      delete m.ly_do_mai_dom20; SUA_J[KHOI_MAI] = m; await pg.reload(); await choTrang();
+      CAT = await chup(MUC_GOC); kq = await cham(CAT);
+      VONG.push({ vong: v, CAT, kq, muc: MUC_GOC, mai: m, ly_do: d.ly_do });
+      console.log(`  vòng ${v} (mái ${d.roof_shape} · nóc ${m.y_tren} · cao mái ${m['roof:height']}${d.bo_lod2 ? ' · bỏ LoD2' : ''}): ${kq.diem}/100 (${kq.diem_hai?.join(' · ')}) · ${d.ly_do.slice(0, 140)}`);
+      const sc = await soCap(nen.CAT, CAT); VONG.at(-1).so_cap = sc; const giu = sc.moiThang; // điểm tuyệt đối nhiễu ±10 (30/11: cùng một bộ số chấm 24 rồi 34) → mái chỉ giữ khi thắng so cặp cả hai lượt
+      console.log(`    so cặp với vòng ${nen.vong}: ${sc.moiThang ? 'MỚI THẮNG' : sc.cuThang ? 'cũ thắng' : 'hoà/lệch'} → ${giu ? 'giữ' : 'bỏ'} · ${sc.ly_do.slice(0, 160)}`);
+      VONG.at(-1).giu = giu; if (giu) tot = VONG.at(-1); else { if (MAI_GOC) SUA_J[KHOI_MAI] = structuredClone(nen.mai ?? MAI_GOC); else if (nen.mai) SUA_J[KHOI_MAI] = structuredClone(nen.mai); else delete SUA_J[KHOI_MAI]; }
+      if (!giu && sc.ngang) { console.log('  dừng vòng: bản sửa mái không khác bản tốt nhất'); break; }
+    }
   }
 } catch (e) {
   loiCuoi = e.message;
@@ -577,7 +619,8 @@ let daGhi = false;
 if (tot && tot.vong > 0 && tot.kq.diem >= VONG[0].kq.diem) {
   const ghi = JSON.parse(readFileSync(TEP_CS, 'utf8')); const m = { ...tot.muc }; delete m.ly_do_ai;
   m.nguon_sua = `chay-vung.mjs ${new Date().toISOString().slice(0, 10)} · ${tot.kq.diem}/100 (gốc ${VONG[0].kq.diem}) · ${MODEL}: ${String(tot.ly_do || '').slice(0, 300)}`;
-  ghi[KHOA] = m; writeFileSync(TEP_CS, JSON.stringify(ghi, null, 1) + '\n'); daGhi = true;
+  if (tot.mai) { const gs = JSON.parse(readFileSync(TEP_SUA, 'utf8')); gs[KHOI_MAI] = { ...tot.mai, ly_do_mai_may: m.nguon_sua }; writeFileSync(TEP_SUA, JSON.stringify(gs, null, 1) + '\n'); daGhi = true; }
+  else { ghi[KHOA] = m; writeFileSync(TEP_CS, JSON.stringify(ghi, null, 1) + '\n'); daGhi = true; }
 }
 // vật trước mặt đã định vị (hai tia gặp nhau) + là chóp → thêm vào neuschwanstein-chop.json (bỏ nếu đã có chóp trong 2 m)
 const chopMoi = [];
@@ -590,10 +633,10 @@ if (!XEM && kqTot) {
   const xong = dat(kqTot) && vung.buoc ? { ten: vung.buoc, ...{ boi: MAY, ly_do: `AI chấm ${kqTot.diem}/100, không lỗi nặng${tot.vong ? ` (sau ${tot.vong} vòng sửa)` : ''}` } } : undefined;
   const dungMai = !dat(kqTot) && VONG.length > 1 && !KHONG_SUA;
   // máy không có bước sửa cho loại vùng này (mái) → chưa đạt thì sang can_nguoi; để 'cho' là --het lấy lại mãi cùng một vùng
-  const khongSuaDuoc = vung.loai === 'mai' && !dat(kqTot);
+  const khongSuaDuoc = false; // mái đã có vòng sửa (sua.json) từ 30/11/2026
   traLai({ trang_thai: dat(kqTot) ? (vung.buoc === 'chi_tiet' ? 'dat' : 'cho') : khongSuaDuoc || (dungMai && VONG.length - 1 >= SO_VONG) ? 'can_nguoi' : 'cho', ...(xong ? { xong_buoc: xong } : {}),
     diem: { ai: kqTot.diem, ai_goc: VONG[0].kq.diem, loi_nang: nangTot, loi: kqTot.loi.length, vong_sua: VONG.length - 1 },
-    ghi_chu: `${khongSuaDuoc ? 'mái chưa có bước sửa máy — cần người · ' : ''}AI ${VONG[0].kq.diem}→${kqTot.diem}/100 sau ${VONG.length - 1} vòng sửa${daGhi ? ' (đã ghi cua-so.json, chờ đẩy)' : ''}${tot?.kk ? ` · thiếu chi tiết ${VONG[0].kk?.soThieu ?? '?'}→${tot.kk.soThieu}` : ''}${chopMoi.length ? ` · +${chopMoi.length} chóp` : ''}: ${kqTot.tom_tat}${loiCuoi ? ' · dừng: ' + loiCuoi : ''}`.slice(0, 600) });
+    ghi_chu: `${khongSuaDuoc ? 'mái chưa có bước sửa máy — cần người · ' : ''}AI ${VONG[0].kq.diem}→${kqTot.diem}/100 sau ${VONG.length - 1} vòng sửa${daGhi ? ` (đã ghi ${tot?.mai ? 'sua.json' : 'cua-so.json'}, chờ đẩy)` : ''}${tot?.kk ? ` · thiếu chi tiết ${VONG[0].kk?.soThieu ?? '?'}→${tot.kk.soThieu}` : ''}${chopMoi.length ? ` · +${chopMoi.length} chóp` : ''}: ${kqTot.tom_tat}${loiCuoi ? ' · dừng: ' + loiCuoi : ''}`.slice(0, 600) });
 }
 
 // 5. tờ báo cáo: mỗi vòng một hàng (ảnh thật | mô hình cặp 1) + điểm + lỗi
@@ -606,7 +649,7 @@ const vnd = Math.round(tongUsd * VND_USD), mauDiem = (d) => (d >= 85 ? '#3ee07a'
 const html = `<!doctype html><meta charset="utf-8"><body style="margin:0;background:#14161b;color:#e8e8e8;font:15px system-ui;padding:18px;width:1500px">
 <div style="font-size:22px;font-weight:700">Hàng đợi vùng · ${esc(vung.id)} ${vung.ten ? '· ' + esc(vung.ten) : ''}</div>
 <div style="opacity:.85;margin:4px 0 12px">${vung.loai === 'mat' ? 'mặt tường' : 'mái'} · bước ${esc(vung.buoc)} · ${new Date().toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })} (GMT+7) · ${esc(MODEL)} · ${LUOT.length} lượt AI · ${LUOT.reduce((s, l) => s + l.vao, 0)} token vào / ${LUOT.reduce((s, l) => s + l.ra, 0)} ra · <b>$${tongUsd.toFixed(4)} ≈ ${vnd.toLocaleString('vi-VN')}₫</b>
-${kqTot ? ` · <b style="color:${mauDiem(kqTot.diem)}">${VONG[0].kq.diem} → ${kqTot.diem}/100</b>${dat(kqTot) ? ' ĐẠT' : ''}${daGhi ? ' · đã ghi cua-so.json (vòng ' + tot.vong + ')' : ''}` : XEM ? ' · <b>chạy thử --xem, chưa gọi AI</b>' : ''}${loiCuoi ? ` · <span style="color:#ff9a2e">dừng: ${esc(loiCuoi)}</span>` : ''}</div>
+${kqTot ? ` · <b style="color:${mauDiem(kqTot.diem)}">${VONG[0].kq.diem} → ${kqTot.diem}/100</b>${dat(kqTot) ? ' ĐẠT' : ''}${daGhi ? ' · đã ghi ' + (tot.mai ? 'sua.json' : 'cua-so.json') + ' (vòng ' + tot.vong + ')' : ''}` : XEM ? ' · <b>chạy thử --xem, chưa gọi AI</b>' : ''}${loiCuoi ? ` · <span style="color:#ff9a2e">dừng: ${esc(loiCuoi)}</span>` : ''}</div>
 ${VONG.map((V) => { const c = V.CAT[0]; return `<div style="border-top:2px solid #333;padding-top:8px;margin-top:8px"><div style="font-size:18px;margin-bottom:6px"><b>${V.vong ? 'Vòng sửa ' + V.vong : 'Bản gốc'}</b>${V.kq ? ` — <b style="color:${mauDiem(V.kq.diem)}">${V.kq.diem}/100</b> ${esc(V.kq.tom_tat)}` : ''}${V.ly_do ? `<div style="color:#9fd;font-size:14px">donk sửa: ${esc(V.ly_do)}</div>` : ''}${V.so_cap ? `<div style="font-size:14px;color:${V.giu ? '#3ee07a' : '#ff9a2e'}">so cặp: ${V.so_cap.moiThang ? 'thắng bản trước' : V.so_cap.cuThang ? 'bản trước thắng' : 'hoà'} → ${V.giu ? 'giữ' : 'bỏ'} · ${esc(V.so_cap.ly_do)}</div>` : ''}${V.kk ? `<div style="font-size:14px;margin-top:4px">kiểm kê chi tiết (ảnh thật / mô hình): ${[...new Set([...Object.keys(V.kk.that), ...Object.keys(V.kk.mo_hinh)])].map((k) => { const t = V.kk.that[k] || 0, m = V.kk.mo_hinh[k] || 0; return `<span style="color:${t > m ? '#ff3b30' : t < m ? '#ff9a2e' : '#3ee07a'};margin-right:10px">${esc(CHI_TIET[k]?.ten.split(' (')[0] || k)} ${t}/${m}</span>`; }).join('')} · <b>thiếu ${V.kk.soThieu}</b></div>` : ''}</div>
 <div style="display:flex;gap:10px"><figure style="margin:0;flex:1"><img style="width:100%" src="data:image/jpeg;base64,${V.vong ? c.that : (c.thatLuoi || c.that)}"><figcaption style="opacity:.7">ảnh thật · ${esc(c.tep)}${!V.vong && c.thatLuoi ? ' · lưới mét gửi donk' : ''}</figcaption></figure>
 <figure style="margin:0;flex:1"><img style="width:100%" src="data:image/jpeg;base64,${c.moHinhHop || c.moHinh}"><figcaption style="opacity:.7">mô hình cùng camera · khung vàng = cụm cửa trong dữ liệu</figcaption></figure></div>
@@ -620,5 +663,5 @@ await pg.goto('about:blank'); await pg.setViewportSize({ width: 1536, height: 90
   for (let j = 0; j < so; j++) await pg.screenshot({ path: join(thuMuc, so > 1 ? `bao-cao-${j + 1}.png` : 'bao-cao.png'), clip: { x: 0, y: j * KHUC, width: 1536, height: Math.min(KHUC, cao - j * KHUC) }, fullPage: true });
   if (so > 1) console.log(`  báo cáo ${so} khúc: bao-cao-1..${so}.png`); }
 await dong();
-console.log(kqTot ? `✓ ${VONG[0].kq.diem} → ${kqTot.diem}/100 sau ${VONG.length - 1} vòng sửa${dat(kqTot) ? ' · ĐẠT' : ''}${daGhi ? ` · đã ghi ${TEP_CS}` : ''} · ${LUOT.length} lượt AI · $${tongUsd.toFixed(4)} ≈ ${vnd}₫` : '✓ đã dựng cặp ảnh (chưa gọi AI)');
+console.log(kqTot ? `✓ ${VONG[0].kq.diem} → ${kqTot.diem}/100 sau ${VONG.length - 1} vòng sửa${dat(kqTot) ? ' · ĐẠT' : ''}${daGhi ? ` · đã ghi ${tot?.mai ? TEP_SUA : TEP_CS}` : ''} · ${LUOT.length} lượt AI · $${tongUsd.toFixed(4)} ≈ ${vnd}₫` : '✓ đã dựng cặp ảnh (chưa gọi AI)');
 console.log(`  báo cáo: ${join(thuMuc, 'bao-cao.png')}`);

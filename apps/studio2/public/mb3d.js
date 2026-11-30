@@ -107,11 +107,11 @@ export function moMb3d(el, o, cb) {
   if (!o.set) { const san = new THREE.GridHelper(2000, 20, '#6b6d7a', '#4a4c58'); canh.add(san); }
   const khoiCua = (t) => { const k = o.khoi?.[t] ?? Object.entries(o.khoi || {}).find(([x]) => x.toLowerCase() === String(t).toLowerCase())?.[1]; return k?.co ? k : KHOI_MAC; };
   // người: khối chính ở lúc đang xem + bóng mờ ở đầu kia (người có đi) — đổi Đầu / Cuối chỉ dời hai khối này, không dựng lại cảnh (không nháy)
-  const nvG = [];
+  const nvG = [], bamLuc = [];   // bamLuc: bóng mờ đầu kia — bấm là sang lúc đó (cb.luc)
   const choLuc = (v, k) => { const c = k && Array.isArray(v.den) ? v.den : v.tam; return [V([c[0], c[1], c[2] ?? v.tam[2] ?? 0]), (((k ? v.huong_den ?? v.huong : v.huong) ?? 0) * Math.PI) / 180]; };
   may.vi_tri.forEach((v, i) => { if (!Array.isArray(v.tam)) return;
     const g = nhanVat(khoiCua(v.ten), v); g.userData.keo = `nv:${i}`; canh.add(g); keoDuoc.push(g);
-    const b = Array.isArray(v.den) ? nhanVat(khoiCua(v.ten), v, 0.3) : null; if (b) canh.add(b); nvG.push({ g, b, i }); });
+    const b = Array.isArray(v.den) ? nhanVat(khoiCua(v.ten), v, 0.3) : null; if (b) { b.userData.doiLuc = true; canh.add(b); bamLuc.push(b); } nvG.push({ g, b, i }); });
   const datNguoi = () => { for (const x of nvG) { const v = may.vi_tri[x.i], [p, h] = choLuc(v, ket); x.g.position.copy(p); x.g.rotation.y = h; if (x.b) { const [p2, h2] = choLuc(v, !ket); x.b.position.copy(p2); x.b.rotation.y = h2; } } };
   datNguoi();
   // đường đi trong shot (chỗ mở → điểm giữa → chỗ kết), đường máy di chuyển, nét vẽ tự do — vẽ sát sàn để thấy cả bố cục đầu / cuối
@@ -124,12 +124,12 @@ export function moMb3d(el, o, cb) {
   const mayG = new THREE.Group(); mayG.userData.keo = 'may';
   mayG.add(new THREE.Mesh(new THREE.BoxGeometry(22, 16, 30), chat('#f2c770'))); const ong = new THREE.Mesh(new THREE.CylinderGeometry(6, 8, 14, 20), chat('#141a33')); ong.rotation.x = Math.PI / 2; ong.position.z = 22; mayG.add(ong);
   canh.add(mayG); keoDuoc.push(mayG);
-  const nhinG = new THREE.Mesh(new THREE.SphereGeometry(8, 20, 12), chat('#f2c770', 2)); nhinG.userData.keo = 'nhin'; canh.add(nhinG); keoDuoc.push(nhinG);
+  const nhinG = new THREE.Mesh(new THREE.SphereGeometry(14, 20, 12), chat('#f2c770', 2)); nhinG.userData.keo = 'nhin'; canh.add(nhinG); keoDuoc.push(nhinG);
   let mayB = null;
   const datMay = () => { mayG.position.copy(V(ket ? may.dat_den || may.dat : may.dat)); nhinG.position.copy(V(ket ? may.nhin_den || may.nhin : may.nhin));
     if (mayB) { mayB.position.copy(V(ket ? may.dat : may.dat_den)); mayB.lookAt(V(ket ? may.nhin : may.nhin_den || may.nhin)); } };
   // máy di chuyển trong shot: bóng mờ của máy ở đầu kia
-  if (Array.isArray(may.dat_den)) { mayB = new THREE.Mesh(new THREE.BoxGeometry(22, 16, 30), chat('#f2c770', 0, 0.3)); canh.add(mayB); }
+  if (Array.isArray(may.dat_den)) { mayB = new THREE.Mesh(new THREE.BoxGeometry(22, 16, 30), chat('#f2c770', 0, 0.3)); mayB.userData.doiLuc = true; canh.add(mayB); bamLuc.push(mayB); }
   datMay();
   const tia = new THREE.Line(new THREE.BufferGeometry().setFromPoints([mayG.position, nhinG.position]), new THREE.LineDashedMaterial({ color: '#f2c770', dashSize: 12, gapSize: 8 })); canh.add(tia);
   const camHelper = new THREE.CameraHelper(camShot); canh.add(camHelper);
@@ -144,12 +144,17 @@ export function moMb3d(el, o, cb) {
   ql.update(); const baoXem = () => cb.xem?.({ p: camTd.position.toArray(), t: ql.target.toArray() }); ql.addEventListener('change', baoXem); if (!o.xem) baoXem();
   const tc = new TransformControls(camTd, cv); tc.setSize(0.8); canh.add(tc.getHelper());
   let cheDo = 'di', quaMay = false, chon = null, truoc = null;
-  const datCheDo = () => { const nv = chon && chon.userData.keo.startsWith('nv:'); tc.setMode(cheDo === 'xoay' && nv ? 'rotate' : 'translate'); tc.showX = tc.showZ = !(cheDo === 'xoay' && nv); tc.showY = true;
+  // chế độ Xoay: người xoay quanh trục đứng; MÁY QUAY xoay mọi trục = đổi hướng nhìn (điểm ngắm chạy theo, giữ khoảng cách)
+  const laMay = () => chon?.userData.keo === 'may';
+  const datCheDo = () => { const nv = chon && chon.userData.keo.startsWith('nv:'); tc.setMode(cheDo === 'xoay' && (nv || laMay()) ? 'rotate' : 'translate'); tc.showX = tc.showZ = !(cheDo === 'xoay' && nv); tc.showY = true;
     el.querySelectorAll('[data-m3]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.m3 === cheDo || (b.dataset.m3 === 'nhin' && quaMay)))); };
   tc.addEventListener('dragging-changed', (e) => { ql.enabled = !e.value; if (e.value) { truoc = chon && raV(chon.position).join() + '|' + Math.round(chon.rotation.y * 1e3); return; }
     if (!chon || truoc === raV(chon.position).join() + '|' + Math.round(chon.rotation.y * 1e3)) return; cb.doi(vaPatch(chon)); });
-  tc.addEventListener('objectChange', () => { if (chon && chon.userData.keo.startsWith('nv:')) { chon.rotation.x = chon.rotation.z = 0; if (chon.position.y < 0) chon.position.y = 0; } dongMay(); ve(); });
+  const nhinTheoMay = () => { const d = mayG.position.distanceTo(nhinG.position) || 300; nhinG.position.copy(mayG.position).add(new THREE.Vector3(0, 0, 1).applyQuaternion(mayG.quaternion).multiplyScalar(d)); };
+  tc.addEventListener('objectChange', () => { if (chon && chon.userData.keo.startsWith('nv:')) { chon.rotation.x = chon.rotation.z = 0; if (chon.position.y < 0) chon.position.y = 0; }
+    if (laMay() && tc.mode === 'rotate') nhinTheoMay(); dongMay(); ve(); });
   const vaPatch = (g) => { const k = g.userData.keo;
+    if (k === 'may' && tc.mode === 'rotate') return ket ? { nhin_den: raV(nhinG.position) } : { nhin: raV(nhinG.position) };
     if (k === 'may') return ket ? { dat_den: raV(g.position) } : { dat: raV(g.position) }; if (k === 'nhin') return ket ? { nhin_den: raV(g.position) } : { nhin: raV(g.position) }; if (k.startsWith('set:')) return { set: +k.slice(4), doi: raV(g.position) };
     const v = may.vi_tri[+k.slice(3)]; let h = Math.round((g.rotation.y * 180) / Math.PI) % 360; if (h < 0) h += 360;
     return { vi_tri: [ket ? { ten: v.ten, den: raV(g.position), huong_den: h } : { ten: v.ten, tam: raV(g.position), huong: h }] }; };
@@ -157,7 +162,8 @@ export function moMb3d(el, o, cb) {
   cv.addEventListener('pointerdown', (e) => { xuong = [e.clientX, e.clientY]; });
   cv.addEventListener('pointerup', (e) => { if (!xuong || Math.hypot(e.clientX - xuong[0], e.clientY - xuong[1]) > 4 || tc.dragging || quaMay) return; const b = cv.getBoundingClientRect();
     chuot.set(((e.clientX - b.left) / b.width) * 2 - 1, -((e.clientY - b.top) / b.height) * 2 + 1); bat.setFromCamera(chuot, camTd);
-    const hit = bat.intersectObjects(keoDuoc, true)[0]; let g = hit?.object; while (g && !g.userData.keo) g = g.parent;
+    const hit = bat.intersectObjects([...keoDuoc, ...bamLuc], true)[0]; let g = hit?.object; while (g && !g.userData.keo && !g.userData.doiLuc) g = g.parent;
+    if (g?.userData.doiLuc) { cb.luc?.(); return; }   // bấm máy / người mờ của đầu kia: sang lúc đó
     chon = g || null; if (chon) tc.attach(chon); else tc.detach(); datCheDo(); cb.chon?.(chon?.userData.keo || null); ve(); });
   el.querySelector('.m3-nut').addEventListener('click', (e) => { const b = e.target.closest('[data-m3]'); if (!b) return;
     if (b.dataset.m3 === 'nhin') { quaMay = !quaMay; tc.enabled = !quaMay; tc.getHelper().visible = !quaMay; ql.enabled = !quaMay; } else cheDo = b.dataset.m3; datCheDo(); ve(); });

@@ -1690,7 +1690,7 @@ function veMb() {
     const tt = { k, than: el.querySelector('.mb-than'), api: null }; MB3 = tt;
     import('./mb3d.js?v=__BAN__').then((M) => { if (MB3 !== tt) return;
       const kx = D.that?.tap || D.ten; tt.api = M.moMb3d(tt.than, { set: setCua(c), suaSet: true, ket: E.mbLuc === 'ket', xem: E.m3Xem?.tap === kx ? E.m3Xem : null, khoi: b3.khoi, may: { ...raw, vi_tri: Array.isArray(raw.vi_tri) ? raw.vi_tri : [] }, doc },
-        { doi: (p) => (p.set != null ? doiSet(p.set, p.doi) : luu3(D.canh.find((x) => x.id === c.id) || c, p, true)), xem: (v) => { E.m3Xem = { ...v, tap: kx }; } }); },
+        { doi: (p) => (p.set != null ? doiSet(p.set, p.doi) : luu3(D.canh.find((x) => x.id === c.id) || c, p, true)), xem: (v) => { E.m3Xem = { ...v, tap: kx }; }, luc: () => { E.mbLuc = E.mbLuc === 'ket' ? 'dau' : 'ket'; veMb(); } }); },
     (e) => { if (MB3 === tt) tt.than.innerHTML = `<div class="trong-w">Không mở được trình 3D: ${esc(e.message)}</div>`; });
     return;
   }
@@ -1747,16 +1747,16 @@ function veMb() {
   const duong = m0.vt.map((v, k) => { if (!v.den && !v.nhip.length) return ''; const pts = [[v.x, v.y], ...v.nhip, v.den || [v.x, v.y]], ma = LK ? [v.x, v.y] : v.den;
     return `<polyline class="mb-duong" points="${pts.map(la).join(' ')}" stroke-width="${2 * u}" stroke-dasharray="${6 * u} ${4 * u}" marker-end="url(#mbMui)"/>`
       + v.nhip.map((q, j) => `<circle class="mb-np" data-keo="np:${k}:${j}" cx="${q[0]}" cy="${Y(q[1])}" r="${5 * u}" stroke-width="${1.5 * u}"><title>Điểm giữa đường của ${esc(v.ten)} · kéo để uốn</title></circle>`).join('')
-      + (ma ? `<circle class="mb-bong" cx="${ma[0]}" cy="${Y(ma[1])}" r="${11 * u}" fill="${kh[v.ten]?.mau || '#888'}" stroke-width="${1.2 * u}" stroke-dasharray="${3 * u} ${2 * u}"><title>${esc(v.ten)} lúc ${LK ? 'đầu' : 'cuối'} shot</title></circle>` : ''); }).join('');
+      + (ma ? `<circle class="mb-bong mb-doi-luc" data-doi-luc="${LK ? 'dau' : 'ket'}" cx="${ma[0]}" cy="${Y(ma[1])}" r="${11 * u}" fill="${kh[v.ten]?.mau || '#888'}" stroke-width="${1.2 * u}" stroke-dasharray="${3 * u} ${2 * u}"><title>${esc(v.ten)} lúc ${LK ? 'đầu' : 'cuối'} shot · bấm để sang lúc đó</title></circle>` : ''); }).join('');
   const mayDuong = m0.datDen ? `<line class="mb-duong may" x1="${m0.dat[0]}" y1="${Y(m0.dat[1])}" x2="${m0.datDen[0]}" y2="${Y(m0.datDen[1])}" stroke-width="${2 * u}" stroke-dasharray="${6 * u} ${4 * u}" marker-end="url(#mbMui)"/>`
-    + `<circle class="mb-bong" cx="${(LK ? m0.dat : m0.datDen)[0]}" cy="${Y((LK ? m0.dat : m0.datDen)[1])}" r="${12 * u}" fill="#f2c770" stroke-width="${1.2 * u}"><title>Máy lúc ${LK ? 'đầu' : 'cuối'} shot</title></circle>` : '';
+    + `<circle class="mb-bong mb-doi-luc" data-doi-luc="${LK ? 'dau' : 'ket'}" cx="${(LK ? m0.dat : m0.datDen)[0]}" cy="${Y((LK ? m0.dat : m0.datDen)[1])}" r="${14 * u}" fill="#f2c770" stroke-width="${1.2 * u}"><title>Máy lúc ${LK ? 'đầu' : 'cuối'} shot · bấm để sang lúc đó</title></circle>` : '';
   // hướng nhìn: người nhìn ai / nhìn đồ set nào (đúng lúc đang xem)
   const choTen = (t) => { const w = m.vt.find((x) => x.ten === t); if (w) return [w.x, w.y]; const q = vs.find((x) => x.ten === t), p0 = q && ('phan' in q ? q.goc : q.tam); return p0 ? [p0[0], p0[1]] : null; };
   const nhinAi = m.vt.map((v) => { const t = LK ? v.nad || v.na : v.na, q = t && choTen(t); return q ? `<line class="mb-nhin-ai" x1="${v.x}" y1="${Y(v.y)}" x2="${q[0]}" y2="${Y(q[1])}" stroke-width="${1.4 * u}" stroke-dasharray="${2 * u} ${3 * u}"><title>${esc(v.ten)} nhìn ${esc(t)}</title></line>` : ''; }).join('');
   const netVe = (m0.ve || []).map((n) => `<polyline class="mb-ve" points="${n.d.map(la).join(' ')}" stroke="${esc(n.mau || '#e0457b')}" stroke-width="${3 * u}"/>`).join('');
   const dinh = '<defs><marker id="mbMui" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="mb-mui"/></marker></defs>';
   el.innerHTML = `<div class="mb-than${E.mbVe ? ' dang-ve' : ''}"><svg class="mb-ban" viewBox="${K.x} ${-K.y} ${K.w} ${K.h}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Mặt bằng cảnh ${i + 1} lúc ${LK ? 'cuối' : 'đầu'} shot">${dinh}${nen}${netVe}${bong}${trucSvg}${duong}${mayDuong}${nhinAi}${vat}<polygon class="mb-thay" points="${dx},${Y(dy)} ${p(a - f)} ${p(a + f)}" stroke-width="${1.2 * u}"/><line class="mb-ngam" x1="${dx}" y1="${Y(dy)}" x2="${nx}" y2="${Y(ny)}" stroke-width="${1.2 * u}" stroke-dasharray="${5 * u} ${4 * u}"/>
-    <circle class="mb-diem" data-keo="nhin" cx="${nx}" cy="${Y(ny)}" r="${7 * u}" stroke-width="${2 * u}"><title>Điểm ngắm · kéo để đổi hướng máy</title></circle><g class="mb-may${E.mbNv === '__may' ? ' chon' : ''}" data-keo="may" transform="translate(${dx} ${Y(dy)}) rotate(${(-a * 180) / Math.PI}) scale(${u})"><circle r="12"/><path d="M-7 -4.500h9v9h-9zM2 0l6 -4v8z"/><title>Máy quay · kéo để dời</title></g></svg>${o}${truc ? `<div class="mb-bao${truc.vuot ? ' vuot' : ''}" role="status">${truc.vuot ? `Máy đã sang bên kia trục ${esc(truc.a.ten)}–${esc(truc.b.ten)} so với cảnh ${truc.so} — hướng trên màn sẽ đảo` : `Trục ${esc(truc.a.ten)}–${esc(truc.b.ten)} · cùng phía cảnh ${truc.so}`}</div>` : ''}</div>${chan}`;
+    <circle class="mb-diem" data-keo="nhin" cx="${nx}" cy="${Y(ny)}" r="${11 * u}" stroke-width="${2 * u}"><title>Điểm ngắm · kéo để đổi hướng máy</title></circle><g class="mb-may${E.mbNv === '__may' ? ' chon' : ''}" data-keo="may" transform="translate(${dx} ${Y(dy)}) rotate(${(-a * 180) / Math.PI}) scale(${u})"><circle r="12"/><path d="M-7 -4.500h9v9h-9zM2 0l6 -4v8z"/><title>Máy quay · kéo để dời</title></g></svg>${o}${truc ? `<div class="mb-bao${truc.vuot ? ' vuot' : ''}" role="status">${truc.vuot ? `Máy đã sang bên kia trục ${esc(truc.a.ten)}–${esc(truc.b.ten)} so với cảnh ${truc.so} — hướng trên màn sẽ đảo` : `Trục ${esc(truc.a.ten)}–${esc(truc.b.ten)} · cùng phía cảnh ${truc.so}`}</div>` : ''}</div>${chan}`;
 }
 /** nhân vật (nguoi) / đồ vật (do) có mặt trong shot — lấy từ danh sách của shot */
 const nvO = (c, k) => c.nv.map(mauNv).filter((x) => x && (k === 'nguoi' ? x.loai === 'nhan_vat' : x.loai === 'dao_cu'));
@@ -2174,7 +2174,8 @@ const mbEl = $('#dMb'), toaDo = (e) => { const s = mbEl.querySelector('.mb-ban')
 let veNet = null, danMb = null;
 mbEl.addEventListener('wheel', (e) => { if (!e.target.closest('.mb-ban') || !E.mbV) return; e.preventDefault(); const [x, y] = toaDo(e), k = e.deltaY > 0 ? 1.15 : 1 / 1.15, V0 = E.mbV, u = Math.max(0.25, Math.min(60, V0.u * k)), f = u / V0.u;
   E.mbV = { ...V0, u, cx: x - (x - V0.cx) * f, cy: y - (y - V0.cy) * f }; veMb(); }, { passive: false });
-mbEl.addEventListener('pointerdown', (e) => { const ban = e.target.closest('.mb-ban'), k = e.target.closest('[data-keo]');
+mbEl.addEventListener('pointerdown', (e) => { const dl = e.target.closest?.('[data-doi-luc]'); if (dl && !E.mbVe) { E.mbLuc = dl.dataset.doiLuc; e.preventDefault(); return veMb(); }   // bấm máy / người mờ của đầu kia: sang lúc đó
+  const ban = e.target.closest('.mb-ban'), k = e.target.closest('[data-keo]');
   if (ban && E.mbVe) { dungChay(); veNet = { pts: [toaDo(e)], c: canhTai(Math.min(E.t, tong() - 0.001)).c }; try { mbEl.setPointerCapture(e.pointerId); } catch {} e.preventDefault(); return; }   // đang vẽ: mọi nét kéo là nét vẽ
   if (!k && ban && E.mbV) { danMb = { x: e.clientX, y: e.clientY, cx: E.mbV.cx, cy: E.mbV.cy, da: false }; try { mbEl.setPointerCapture(e.pointerId); } catch {} e.preventDefault(); return; }   // kéo nền = dời khung nhìn, bấm = bỏ chọn
   if (!k || !mbEl.querySelector('.mb-ban')) return; dungChay(); keoMb = { k: k.dataset.keo, c: canhTai(Math.min(E.t, tong() - 0.001)).c, da: false, p0: toaDo(e) };

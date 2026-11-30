@@ -248,7 +248,7 @@ export async function lenhMbS2(canhId: number, cau: string, luc: 'dau' | 'ket' =
     thanh_phan_cua_phim: nv.filter((n) => ['nhan_vat', 'dao_cu', 'san_pham', 'boi_canh'].includes(n.loai)).slice(0, 60).map((n) => ({ ten: n.ten, loai: n.loai })) };
   const OP = z.object({ loai: z.enum(['may', 'nguoi', 'chuyen_may', 'them', 'bo', 'boi_canh', 'set_them', 'set_sua', 'set_xoa']), ten: z.string(), luc: z.enum(['dau', 'ket']),
     tam: z.array(z.number()), cao: z.number(), nhin: z.array(z.number()), ong_kinh: z.number(), huong: z.number(), nhin_ai: z.string(), kieu: z.string(), co: z.array(z.number()), mau: z.string(), xoay: z.number() });
-  const r = await sinhJson({ schema: z.object({ tra_loi: z.string(), thao_tac: z.array(OP) }), max_tokens: 2500, ten: 'lenh-mat-bang-s2',
+  const r = await sinhJson({ schema: z.object({ tra_loi: z.string(), thao_tac: z.array(OP) }), max_tokens: 6000, ten: 'lenh-mat-bang-s2',
     system: `Bạn điều khiển MẶT BẰNG dàn cảnh của một shot phim (Studio 2). Toạ độ cm: x sang phải, y đi sâu (máy thường ở y âm nhìn về y dương), z lên; mặt đất z = 0. Hướng người (huong, độ): 0 = quay mặt về phía y âm (về phía máy thường đứng), 90 = nhìn sang phải (+x), 180 = quay lưng, 270 = nhìn sang trái. Mỗi shot có lúc ĐẦU và lúc CUỐI: máy / người có thể ở chỗ khác lúc cuối (đi, chạy, máy dolly).
 Trả danh sách thao_tac, mỗi thao tác điền đủ mọi trường (không dùng thì: chuỗi rỗng, mảng rỗng, số -1; ong_kinh / cao = 0 là không đổi):
 - may: đặt máy quay — tam = [x, y] chỗ máy (cao = độ cao máy cm, 0 = giữ), nhin = [x, y, z] điểm ngắm, ong_kinh mm; luc = 'dau' hoặc 'ket' (lúc cuối = máy di chuyển tới đó).

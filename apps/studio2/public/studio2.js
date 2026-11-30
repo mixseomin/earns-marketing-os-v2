@@ -1484,8 +1484,8 @@ const lam2d = () => anim3d();
 /** áp một patch lên m3 trong trang (phim mẫu: không có máy chủ) */
 function apM3(c, p) { if (c.m3) c.m3 = m3Tu(apRaw(m3Raw(c.m3), p)); }
 /** lưu bộ set của tập (phim mẫu: chỉ trong trang) */
-async function luuSet() { const vat = setVat(); if (!vat) return; E.m3v = (E.m3v || 0) + 1;
-  if (D.that) { const k = khoaSet(canhMb()), s0 = D.b3?.sets?.[k]; try { const kq = await ghiSv('luuSetS2', D.that.tap, vat, k); if (s0) datSetMoi(k, kq.set.vat, 'sửa bộ set'); } catch (e) { bao(`Không lưu được bộ set: ${e.message}`, false, 9000); D.b3 = null; } }
+async function luuSet(c = canhMb()) { const vat = setCua(c)?.du_lieu?.vat; if (!vat) return; E.m3v = (E.m3v || 0) + 1;
+  if (D.that) { const k = khoaSet(c), s0 = D.b3?.sets?.[k]; try { const kq = await ghiSv('luuSetS2', D.that.tap, vat, k); if (s0) datSetMoi(k, kq.set.vat, 'sửa bộ set'); } catch (e) { bao(`Không lưu được bộ set: ${e.message}`, false, 9000); D.b3 = null; } }
   veMb(); anim3d(); }
 /** bộ set của khoá k vừa đổi trên máy chủ: ghi sổ hoàn tác (bản đã lưu trước → bản mới) rồi nhận làm bản đã lưu */
 function datSetMoi(k, vat, ten) { const s0 = D.b3?.sets?.[k]; if (!s0) return; const truoc = s0.luu ? JSON.parse(s0.luu) : null;
@@ -2433,9 +2433,11 @@ const aiGia = (v) => { const k = aiKhoaGia(v);
   const g = giaBuoc(k), dich = (v.yeu_cau || '').trim() && v.loai !== 'sinh_lai_giong' ? GIA_CHU.nx / 2 : 0;
   return g == null ? `Bước này tốn ${xemQt() ? 'tiền' : 'credits'} (studio chưa báo được giá cho bước này).` : `Khoảng ${tienDo(g + dich)}${dich ? ' (gồm một lượt dịch ý riêng)' : ''}.${xemQt() ? '' : ' Hiện tài khoản không giới hạn credits.'}`; };
 /** câu lệnh nói về MẶT BẰNG (máy, góc máy, chỗ đứng, hướng nhìn, bộ set…) → lệnh mặt bằng; vừa làm trong khung Mặt bằng (3 phút) thì câu chỉ chỗ / hướng cũng tính */
-const MB_CHAC = /mặt bằng|máy quay|camera|góc máy|ống kính|điểm ngắm|bộ set|đồ set|\b3d\b|dolly|lia máy|cẩu máy|zoom|chuyển động máy|máy đẩy|máy lùi|cúi máy|ngửa máy/i;
+const MB_CHAC = /mặt bằng|máy quay|camera|\bcam\b|góc máy|góc quay|ống kính|điểm ngắm|bộ set|đồ set|\b3d\b|dolly|lia|cẩu|flycam|drone|zoom|chuyển động máy|máy (đi|đẩy|lùi|bay|hạ|nâng|chạy|xoay|quay)|cúi máy|ngửa máy|toàn cảnh|cận cảnh|từ trên cao|từ dưới lên|góc cao|góc thấp|chiếu (dần |thẳng )?vào/i;
 const MB_CHO = /đặt|dời|di chuyển|đi tới|đi sang|chạy tới|đứng|quay mặt|quay lưng|nhìn|hướng|sang trái|sang phải|lại gần|ra xa|đầu shot|cuối shot|bối cảnh|thêm|bỏ|xoay/i;
-const laLenhMb = (hoi) => { const c = canhMb(); return !!(D.that && c?.m3 && GOC[c.id] && (MB_CHAC.test(hoi) || (Date.now() - (E.mbLanCuoi || 0) < 180000 && MB_CHO.test(hoi)))); };
+/** shot nêu trong câu ("shot 1", "cảnh 3") — Lệnh AI mặt bằng sửa đúng shot đó, không chỉ shot đang ở kim */
+const canhTrongCau = (hoi) => { const n = +((hoi.match(/(?:shot|cảnh)\s*#?(\d+)/i) || [])[1] || 0); return n > 0 && D.canh[n - 1] ? D.canh[n - 1] : null; };
+const laLenhMb = (hoi) => { const c = canhTrongCau(hoi) || canhMb(); return !!(D.that && c?.m3 && GOC[c.id] && (MB_CHAC.test(hoi) || (Date.now() - (E.mbLanCuoi || 0) < 180000 && MB_CHO.test(hoi)))); };
 /** áp danh sách thao tác AI trả về lên mặt bằng — qua đúng đường sửa tay nên ↶ hoàn tác được từng bước */
 async function apThaoTacMb(c, ops) { const lam = [], so2 = (a) => Array.isArray(a) && a.length >= 2 && a.slice(0, 2).every(Number.isFinite), mau = (x) => /^#[0-9a-f]{6}$/i.test(x || ''); let doiSet = false;
   for (const op of ops || []) { if (!c.m3) break; const ket = op.luc === 'ket', m = c.m3;
@@ -2459,8 +2461,9 @@ async function apThaoTacMb(c, ops) { const lam = [], so2 = (a) => Array.isArray(
         else if (i >= 0) { const v = vat[i], key = 'phan' in v ? 'goc' : 'tam'; if (so2(op.tam)) v[key] = [Math.round(op.tam[0]), Math.round(op.tam[1]), ...(op.tam.length > 2 ? [Math.round(op.tam[2])] : v[key].slice(2))];
           if (op.co?.length === 3 && v.co) v.co = op.co.map((x) => Math.max(1, Math.round(x))); if (op.xoay >= 0) v.xoay = Math.round(op.xoay); if (mau(op.mau)) v.mau = op.mau; doiSet = true; lam.push(`sửa ${op.ten}`); } }
     } catch (e) { lam.push(`(lỗi ở ${op.loai} ${op.ten || ''}: ${e.message})`); } }
-  if (doiSet) await luuSet(); return lam; }
-async function aiMb(hoi, d, ls, lich) { const c = canhMb(), o = document.getElementById('aiO'), so = D.canh.indexOf(c) + 1;
+  if (doiSet) await luuSet(c); return lam; }
+async function aiMb(hoi, d, ls, lich) { const c = canhTrongCau(hoi) || canhMb(), o = document.getElementById('aiO'), so = D.canh.indexOf(c) + 1;
+  if (!c.m3) return bao(`Cảnh ${so} chưa có mặt bằng.`);
   ls.push(aiMoi({ ai: 'nguoi', chu: hoi, doi: `Mặt bằng cảnh ${so}`, t: d.t })); AI.tab = null; if (o) o.value = ''; aiNhap(''); AI.dang = true; aiLuu(); aiVe();
   try { const k = await ghiSv('lenhMbS2', GOC[c.id].id, hoi, E.mbLuc === 'ket' ? 'ket' : 'dau', lich), lam = await apThaoTacMb(c, k.thao_tac || []);
     ls.push(aiMoi({ ai: 'may', t: d.t, chu: `${k.tra_loi || 'Xong.'}${lam.length ? ` Đã làm trên mặt bằng cảnh ${so}: ${lam.join('; ')}. Bấm ↶ ở Mặt bằng để hoàn tác từng bước.` : ''}` }));

@@ -459,7 +459,7 @@ HƯỚNG DẪN STUDIO 2:
 ${HUONG_DAN_S2}
 ${goi ? `\nCẨM NANG GÓI CỦA PHIM NÀY (${goi.ten}):\n${JSON.stringify({ mo_ta: goi.mo_ta, ti_le: goi.ti_le, do_dai_s: goi.do_dai_s, khung: goi.khung, luat: goi.luat })}` : ''}`;
   const user = `NGỮ CẢNH:\n${JSON.stringify(ngCanh)}\n\n${lichSu.slice(-6).map((m) => `${m.ai === 'nguoi' ? 'Người dùng' : 'Bạn'}: ${String(m.chu).slice(0, 400)}`).join('\n')}\nNgười dùng: ${hoi}`;
-  const r = await sinhJson({ schema: KHUON, system, user, max_tokens: 1500, ten: 'lenh-ai-s2' });
+  const r = await sinhJson({ schema: KHUON, system, user, max_tokens: 6000, ten: 'lenh-ai-s2' });   // 1500 bị cắt giữa chừng khi lệnh nhiều việc (01/12/2026)
   if (!r.ok) return { ok: false, loi: `máy AI chưa trả lời được: ${r.loi}` };
   const da_lam: ViecAi[] = [], de_xuat: ViecAi[] = [], vaCanh: Record<string, unknown> = {}, vaTap: Record<string, unknown> = {}; let thoaiMoi: typeof thoai | null = null;
   const ghiChu: string[] = [];   // câu báo thay lời model khi máy chặn tạo trùng

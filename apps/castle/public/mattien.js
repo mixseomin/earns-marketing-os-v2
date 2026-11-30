@@ -94,6 +94,9 @@ export function datMatTien({ THREE, mergeGeometries, tuong, biChe, nhe = false, 
       if (lo.some((l) => l.matRieng && l.s1 - l.s0 >= L * 0.9)) continue;   // chỉ khoá của mặt dựng riêng (matRieng) — lỗ khoét cổng cũng phủ cả cạnh từ dưới đất, không được tính (Torbau mặt tây mất hết cửa)
       const doTu = cuaSo[`${t.k?.id}#${i}`], coAnh = !!matAnh[`${t.k?.id}#${i}`];
       if (coAnh && !doTu?.hang?.length) continue; // mặt có ảnh dán thật (đã có cửa, gờ thật trong ảnh) → không dựng cửa 3D đoán đè lên
+      // gờ đá ĐO TỪ ẢNH ghi thẳng trong mục cua-so.json: go: [{ y, cao?, nho?, s0?, s1? }] (bước sửa của hàng đợi vùng — donk đề xuất, chay-vung.mjs áp) — đặt cả khi mặt có ảnh dán
+      for (const g of Array.isArray(doTu?.go) ? doTu.go : []) { const y = +g.y, s0 = Math.max(0, +g.s0 || 0), s1 = Math.min(L, Number.isFinite(+g.s1) && g.s1 != null ? +g.s1 : L);
+        if (Number.isFinite(y) && s1 - s0 > 0.3) go.push([x1 + ux * s0, z1 + uz * s0, ux, uz, nx, nz, s1 - s0, y, +g.cao || 0.22, +g.nho || 0.2]); }
       if (doTu?.hang?.length) { // MẶT CÓ SỐ ĐO TỪ ẢNH: hàng / cụm / số ô đúng ảnh, ô trong dải phòng có lỗ thật thì không kính (mở được)
         // lọc ngoài tường chỉ cho số đo TỰ ĐỘNG trên ảnh Google; mặt đo tay trên ảnh rõ (khung: true) có thể cố ý cho cụm vắt qua đầu cạnh OSM ngắn (Torbau mặt tây)
         const boTri = doTu.khung ? boTriDo(doTu.hang, t.y1) : boTriDo(doTu.hang, t.y1, Number.isFinite(t.k?.yDuoi) ? t.k.yDuoi : -1e9, L);
@@ -139,7 +142,7 @@ export function datMatTien({ THREE, mergeGeometries, tuong, biChe, nhe = false, 
   const XA = { mot: [1.15, 2.4], ba: [2.65, 2.7], baMo: [2.65, 2.7] };
   for (const [ten, g] of [['mot', mot], ['ba', ba], ['baMo', baMo]]) { const ds = viTri[ten]; if (!ds.length) continue; const im = new THREE.InstancedMesh(g, vl, ds.length); ds.forEach((m, i) => im.setMatrixAt(i, m)); im.receiveShadow = true; ra.push(im);
     if (nhe) { im.userData.lod = 'gan'; const [w, h] = XA[ten], gx = mergeGeometries([hop(w + 0.4, h + 0.3, 0.12, 0, h / 2, 0.06, DA), hop(w, h, 0.02, 0, h / 2 + 0.05, 0.13, TOI)]), ix = new THREE.InstancedMesh(gx, vl, ds.length); ds.forEach((m, i) => ix.setMatrixAt(i, m)); ix.userData.lod = 'xa'; ix.visible = false; ra.push(ix); } } // chi tiết nhỏ không đổ bóng: lượt vẽ bóng tốn gấp đôi mà bóng khung cửa gần như không thấy
-  if (go.length) { const gs = go.map(([x1, z1, ux, uz, nx, nz, L, y]) => { const g = hop(L, 0.22, 0.2, 0, 0, 0, _c.copy(DA)); g.rotateY(Math.atan2(nx, nz)); g.translate(x1 + ux * L / 2 + nx * 0.1, y, z1 + uz * L / 2 + nz * 0.1); return g; });
+  if (go.length) { const gs = go.map(([x1, z1, ux, uz, nx, nz, L, y, cao = 0.22, nho = 0.2]) => { const g = hop(L, cao, nho, 0, 0, 0, _c.copy(DA)); g.rotateY(Math.atan2(nx, nz)); g.translate(x1 + ux * L / 2 + nx * nho / 2, y, z1 + uz * L / 2 + nz * nho / 2); return g; });
     const m = new THREE.Mesh(mergeGeometries(gs), vl); m.receiveShadow = true; ra.push(m); }
   if (doDa.length) { const m = new THREE.Mesh(mergeGeometries(doDa), new THREE.MeshStandardMaterial({ color: '#ece6da', roughness: 0.8 })); m.receiveShadow = true; if (nhe) m.userData.lod = 'gan'; ra.push(m); } // ở xa: còn tấm kính tối (doToi) + gờ, đủ đọc ra cửa
   if (doBong.length) { const m = new THREE.Mesh(mergeGeometries(doBong), vlBong(THREE)); m.renderOrder = 1; if (nhe) m.userData.lod = 'gan'; ra.push(m); } // bóng vẽ sẵn dưới vòm / bậu (bộ hoa văn)

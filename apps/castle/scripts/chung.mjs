@@ -50,11 +50,12 @@ export function taoGac(hanMs, khiTreo) {
 }
 let gacTrang = null;
 export const nhip = (ten) => gacTrang?.nhip(ten);
-export async function moTrang({ anh3d = false, them = '', khung = { width: 1600, height: 1200 }, nhanLog = null, suaTam = null } = {}) {
+export async function moTrang({ anh3d = false, them = '', khung = { width: 1600, height: 1200 }, nhanLog = null, suaTam = null, tamTep = null } = {}) { // tamTep: { 'neuschwanstein-cua-so.json': {…} } — phục vụ bản trong bộ nhớ thay tệp du-lieu (đọc lúc trang nạp: sửa đối tượng rồi pg.reload())
   kiemChuThich();
   const may = http.createServer((q, r) => {
     let p = decodeURIComponent(new URL(q.url, 'http://x').pathname); if (p.endsWith('/')) p += 'index.html';
     const f = join(PUB, p); if (!f.startsWith(PUB) || !existsSync(f) || statSync(f).isDirectory()) { r.writeHead(404).end(); return; }
+    { const ten = f.startsWith(join(PUB, 'du-lieu') + '/') ? f.slice(join(PUB, 'du-lieu').length + 1) : null; if (tamTep && ten && tamTep[ten]) { r.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(tamTep[ten])); return; } }
     if (suaTam && f === du('sua')) { const S = JSON.parse(readFileSync(f, 'utf8')); for (const [id, e] of Object.entries(suaTam)) S[id] = { ...(S[id] || {}), ...e }; r.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(S)); return; }
     r.writeHead(200, { 'Content-Type': LOAI[extname(f)] || 'application/octet-stream' }).end(readFileSync(f));
   });

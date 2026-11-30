@@ -186,144 +186,150 @@
  "way/223110819#7": {
   "hang": [
    {
-    "y0": 48.78,
-    "y1": 51.03,
+    "y0": 51.3,
+    "y1": 53.1,
     "cum": [
      [
-      0.25,
-      0.5,
-      1
-     ],
-     [
-      4.62,
-      5.88,
+      2.6,
+      4.3,
       2
      ],
      [
-      9.25,
-      10.5,
+      6.1,
+      7.8,
       2
      ],
      [
-      14.88,
-      16.25,
+      11.3,
+      13.1,
       2
      ],
      [
-      18.38,
-      20.38,
-      3
-     ]
-    ]
-   },
-   {
-    "y0": 44.15,
-    "y1": 45.53,
-    "cum": [
-     [
-      4.62,
-      5.88,
-      2
-     ],
-     [
-      9.25,
-      10.5,
-      2
-     ],
-     [
-      14.88,
-      16.25,
-      2
-     ],
-     [
-      18.38,
-      19.5,
+      15.8,
+      17.8,
       2
      ]
     ]
    },
    {
-    "y0": 39.28,
-    "y1": 40.65,
+    "y0": 46.5,
+    "y1": 48.3,
     "cum": [
      [
-      4.12,
-      6.25,
-      3
-     ],
-     [
-      10.88,
-      12.25,
+      2.6,
+      4.3,
       2
      ],
      [
-      14.88,
-      16.25,
+      6.1,
+      7.8,
       2
      ],
      [
-      18.38,
-      20,
+      11.3,
+      13.1,
+      2
+     ],
+     [
+      15.8,
+      17.8,
       2
      ]
     ]
    },
    {
-    "y0": 34.03,
-    "y1": 35.65,
+    "y0": 41.6,
+    "y1": 43.4,
     "cum": [
      [
-      10.88,
-      12.25,
-      1
+      1.4,
+      3.4,
+      3
      ],
      [
-      16,
-      16.25,
-      1
+      7.5,
+      9.2,
+      2
      ],
      [
-      18.38,
-      20,
+      11.3,
+      13.1,
+      2
+     ],
+     [
+      15.8,
+      17.8,
       2
      ]
-    ],
-    "bo_sung": 1
+    ]
    },
    {
-    "y0": 30.03,
-    "y1": 31.4,
+    "y0": 36.8,
+    "y1": 38.6,
     "cum": [
      [
-      7.88,
-      8.12,
-      1
+      1.4,
+      3.4,
+      3
      ],
      [
-      11.38,
-      11.88,
-      1
-     ],
-     [
-      13.25,
-      13.5,
-      1
-     ],
-     [
-      14.88,
-      16.25,
+      7.5,
+      9.2,
       2
      ],
      [
-      18.38,
-      20.25,
-      3
+      11.3,
+      13.1,
+      2
+     ],
+     [
+      15.8,
+      17.8,
+      2
+     ]
+    ]
+   },
+   {
+    "y0": 31.4,
+    "y1": 33.2,
+    "cum": [
+     [
+      14.1,
+      15.6,
+      2
+     ],
+     [
+      16.8,
+      18.5,
+      2
      ]
     ]
    }
   ],
   "mai": [],
-  "yHien": 53.78
+  "yHien": 53.78,
+  "go": [
+   {
+    "y": 46.5,
+    "cao": 0.22,
+    "nho": 0.22,
+    "s0": 0,
+    "s1": 19.78
+   },
+   {
+    "y": 56.2,
+    "cao": 0.55,
+    "nho": 0.25,
+    "s0": 0,
+    "s1": 19.78
+   }
+  ],
+  "mau": {
+   "duoi": "#D8CEB8",
+   "tren": "#E6DDC9",
+   "y": 42
+  },
+  "nguon_sua": "chay-vung.mjs 2026-11-30 · 58/100 (gốc 52) · donk:claude-sonnet-5: Đọc các hàng cửa trên ảnh lưới: bổ sung bốn cụm theo bốn trục ở các tầng trên, sửa nhịp và số ô cho khớp ảnh; thêm hàng thấp khoảng y32, giữ phần cửa bị cây che không suy đoán. Bổ sung gờ tầng và diềm sát mái; tường ảnh thật sáng màu đá ngà hơn mô hình."
  },
  "way/223110819#8": {
   "hang": [
@@ -3672,7 +3678,7 @@
    ],
    [
     140,
-    31.0,
+    31,
     1.1,
     0.44
    ],
@@ -3696,7 +3702,7 @@
    ],
    [
     200,
-    26.0,
+    26,
     1.1,
     0.44
    ],
@@ -3744,12 +3750,12 @@
    }
   ],
   "ly_do": "mặt bắc khối Torbau (nhìn ra 337°): ảnh Mapillary 336577534524508 + 2852680028317489 (gpsvid, CC BY-SA 4.0, đã nắn méo; đọc bằng mắt 24/11/2026 — chưa định vị camera chắc, vị trí cửa ước theo khung) — toàn mặt đá vôi trắng (OSM ghi gạch đỏ #f44e25 cho cả khối, sai ở mặt này), hai cửa vòm nhỏ so le theo cầu thang trong; bát neo sắt chữ thập chưa dựng",
-    "rang_cua": 0,
-    "ly_do_rang": "góp ý #1652 (24/11/2026): ảnh Mapillary 170611085036166 (gpsvid, CC BY-SA 4.0), máy do-anh.mjs định vị camera LightGlue + PnP, thấy 97% mặt — đỉnh mặt bắc là mái hiên có dải vòm nhỏ đỡ, mái đá phiến lộ ngay trên, KHÔNG có răng cưa (máy không thấy viền trời nên chốt bằng mắt)",
-    "vom_nho": 7,
-    "ly_do_vom_nho": "góp ý #1652 (24/11/2026): đếm bằng mắt trên ảnh Mapillary 170611085036166 (gpsvid, CC BY-SA 4.0, camera định vị bằng do-anh.mjs): dải vòm nhỏ dưới mái hiên từ chân tháp tới gờ trụ đầu tiên đếm được 7–8 vòm, sát tháp bị thân tháp che một phần — ghi 7 (nhịp ~0,6 m trên cạnh 4,2 m, nằm giữa nhịp 0,29 m của cạnh #0 và 0,75 m của cạnh #7)",
-    "da_goc": 0,
-    "ly_do_da_goc": "góp ý #1652 (24/11/2026): ảnh Mapillary 170611085036166 + 336577534524508 (gpsvid, CC BY-SA 4.0): cả mặt xây đá vôi khối đều một màu, góc cạnh không có đá góc khác màu/khác cỡ; máy do-anh.mjs cũng không thấy dải đá xen ở đầu cạnh (0 đoạn)"
+  "rang_cua": 0,
+  "ly_do_rang": "góp ý #1652 (24/11/2026): ảnh Mapillary 170611085036166 (gpsvid, CC BY-SA 4.0), máy do-anh.mjs định vị camera LightGlue + PnP, thấy 97% mặt — đỉnh mặt bắc là mái hiên có dải vòm nhỏ đỡ, mái đá phiến lộ ngay trên, KHÔNG có răng cưa (máy không thấy viền trời nên chốt bằng mắt)",
+  "vom_nho": 7,
+  "ly_do_vom_nho": "góp ý #1652 (24/11/2026): đếm bằng mắt trên ảnh Mapillary 170611085036166 (gpsvid, CC BY-SA 4.0, camera định vị bằng do-anh.mjs): dải vòm nhỏ dưới mái hiên từ chân tháp tới gờ trụ đầu tiên đếm được 7–8 vòm, sát tháp bị thân tháp che một phần — ghi 7 (nhịp ~0,6 m trên cạnh 4,2 m, nằm giữa nhịp 0,29 m của cạnh #0 và 0,75 m của cạnh #7)",
+  "da_goc": 0,
+  "ly_do_da_goc": "góp ý #1652 (24/11/2026): ảnh Mapillary 170611085036166 + 336577534524508 (gpsvid, CC BY-SA 4.0): cả mặt xây đá vôi khối đều một màu, góc cạnh không có đá góc khác màu/khác cỡ; máy do-anh.mjs cũng không thấy dải đá xen ở đầu cạnh (0 đoạn)"
  },
  "way/223110818#8": {
   "rang_cua": 0,

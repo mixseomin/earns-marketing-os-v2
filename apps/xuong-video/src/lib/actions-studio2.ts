@@ -110,6 +110,23 @@ const hamSuaQt = (pid: number, tid: number) => ({
     const r = await suaPhim(pid, { kinh_thanh: { ...kt, phong_cach: g.data.phong_cach } as KinhThanh });
     return r.ok ? { ok: true as const, bao: `Đã chốt phong cách hình: ${g.data.phong_cach.slice(0, 120)}` } : r;
   },
+  /** logline (mục 1 Kinh thánh) — chấm kịch bản đòi mà máy viết lại shot không bao giờ điền (anh 30/11/2026: "Logline: chưa có logline" đứng đỏ sau khi máy báo xong).
+   *  Series có động cơ → ghi logline của đúng tập; phim lẻ → logline phim. Chủ đề còn trống thì điền luôn; không đụng thể loại (đổi bộ chấm). */
+  goiLogline: async () => {
+    const g = await goiYAIKinhThanh(pid);
+    if (!g.ok) return g;
+    const ll = (g.data.logline ?? '').trim();
+    if (ll.length < 25) return { ok: false as const, loi: 'AI không trả được logline đủ một câu' };
+    const pd = await docPhim(pid);
+    if (!pd) return { ok: false as const, loi: 'không thấy phim' };
+    const kt = docKinhThanh(pd.phim.kinh_thanh);
+    const so = pd.tap.find((t) => t.id === tid)?.so;
+    const series = kt.series?.dong_co && kt.series.tap.some((t) => t.so === so)
+      ? { ...kt.series, tap: kt.series.tap.map((t) => (t.so === so ? { ...t, logline: ll } : t)) } : null;
+    const moi = { ...kt, ...(series ? { series } : { logline: ll }), ...(!kt.chu_de?.trim() && g.data.chu_de ? { chu_de: g.data.chu_de } : {}) } as KinhThanh;
+    const r = await suaPhim(pid, { kinh_thanh: moi });
+    return r.ok ? { ok: true as const, bao: `Đã viết logline: ${ll.slice(0, 140)}` } : r;
+  },
 });
 
 /** 🛠 Máy sửa MỘT mục Quy trình chưa đạt (anh 30/11/2026: mọi cảnh báo phải có giải pháp AI đi kèm) — chọn đúng hàm sửa theo khoá mục (sua-quy-trinh.ts). */
@@ -228,6 +245,9 @@ export async function tuSuaTapS2(phimId: number, tapId: number): Promise<{ ok: t
               const s = await suaTheoNguoiXem(tid);
               if (!s.ok) { hong.set(m.key, s.loi); continue; }
               daLam.push(`Người xem: sửa ${s.data.sua} shot, thêm ${s.data.them}`);
+              // thử lại NGAY trên kịch bản vừa sửa — không thì lượt cuối để lại điểm cũ / "kịch bản đổi, chưa thử lại" và mục đứng đỏ
+              const t2 = await thuNguoiXemTap(tid);
+              if (!t2.ok) hong.set(m.key, t2.loi); else if (t2.data.dat) hong.delete(m.key);
             } else daLam.push(`Người xem: máy thử lại, đạt (${t.data.diem}/10)`);
           } else {
             const r = await suaMucQt(db, tid, me.email ?? '', m, hamSuaQt(pid, tid));

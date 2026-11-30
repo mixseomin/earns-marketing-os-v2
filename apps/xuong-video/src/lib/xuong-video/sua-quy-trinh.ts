@@ -176,7 +176,7 @@ async function chiaNhip(db: Db, tapId: number, nguoi: string): Promise<KqSuaQt> 
 }
 
 /** Sửa một mục theo khoá. `goiNhac` / `goiPhongCach` do server action truyền vào (đi qua đường có sẵn, tính tiền đúng chỗ). */
-export async function suaMucQt(db: Db, tapId: number, nguoi: string, m: MucQt, o: { goiNhac: () => Promise<KqSuaQt>; goiPhongCach: () => Promise<KqSuaQt> }): Promise<KqSuaQt> {
+export async function suaMucQt(db: Db, tapId: number, nguoi: string, m: MucQt, o: { goiNhac: () => Promise<KqSuaQt>; goiPhongCach: () => Promise<KqSuaQt>; goiLogline: () => Promise<KqSuaQt> }): Promise<KqSuaQt> {
   if (m.ok) return { ok: true, bao: 'Mục này đã đạt' };
   if (QT_CO_NUT_RIENG.has(m.key)) return { ok: false, loi: 'mục này sửa bằng nút sinh riêng của nó (cạnh mục)' };
   switch (m.key) {
@@ -206,14 +206,26 @@ export async function suaMucQt(db: Db, tapId: number, nguoi: string, m: MucQt, o
       return kq.ok && m.thieu.length > cta.length ? { ok: true, bao: `${kq.bao} · logo vẫn cần tải lên ở mục 0 Kinh thánh` } : kq;
     }
     case 'kich_ban': {
-      // cấu trúc (nhịp + vị trí cú lật) sửa bằng chia nhịp; phần còn lại (hook, logline, móc…) mới viết lại shot
+      // logline nằm ở Kinh thánh, không ở shot → viết logline trước (viết lại shot không bao giờ làm mục này đạt);
+      // cấu trúc (nhịp + vị trí cú lật) sửa bằng chia nhịp; phần còn lại (hook, móc…) mới viết lại shot
+      const laLogline = (x: string) => /^logline\b/i.test(x.trim());
+      const ll = m.thieu.filter(laLogline);
+      let baoLl = '';
+      if (ll.length) {
+        const r = await o.goiLogline();
+        if (!r.ok) return r;
+        baoLl = r.bao;
+        m = { ...m, thieu: m.thieu.filter((x) => !laLogline(x)) };
+        if (!m.thieu.length) return r;
+      }
+      const ghep = (k: KqSuaQt): KqSuaQt => (baoLl ? (k.ok ? { ok: true, bao: `${baoLl} · ${k.bao}` } : { ok: false, loi: `${baoLl} · ${k.loi}` }) : k);
       const cauTruc = (x: string) => /thiếu nhịp|lật ngược bắt đầu|giải pháp \(sản phẩm\) bắt đầu/i.test(x);
       const ct = m.thieu.filter(cauTruc), con = m.thieu.filter((x) => !cauTruc(x));
-      if (!ct.length) return vietLaiTheoMuc(db, tapId, nguoi, m);
+      if (!ct.length) return ghep(await vietLaiTheoMuc(db, tapId, nguoi, m));
       const a = await chiaNhip(db, tapId, nguoi);
-      if (!a.ok || !con.length) return a;
+      if (!a.ok || !con.length) return ghep(a);
       const b = await vietLaiTheoMuc(db, tapId, nguoi, { ...m, thieu: con });
-      return b.ok ? { ok: true, bao: `${a.bao} · ${b.bao}` } : { ok: false, loi: `${a.bao} · phần còn lại chưa sửa được: ${b.loi}` };
+      return ghep(b.ok ? { ok: true, bao: `${a.bao} · ${b.bao}` } : { ok: false, loi: `${a.bao} · phần còn lại chưa sửa được: ${b.loi}` });
     }
     default: return vietLaiTheoMuc(db, tapId, nguoi, m);
   }

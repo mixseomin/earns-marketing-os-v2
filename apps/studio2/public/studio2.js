@@ -456,7 +456,7 @@ async function moPhimThat(pid, tid, khoiDong) {
     const tap = pd.tap.find((t) => t.id === +tid) || pd.tap.find((t) => t.so_canh > 0) || pd.tap[0]; if (!tap) throw new Error('phim này chưa có tập nào (mở trong studio để thêm tập)');
     const ds = ds0 && tap.id === +tid ? ds0 : await goi('dsCanh', tap.id); if (so !== soMo) return;
     D = tuStudio(pd, tap, ds); E.nk = null; E.nkCt = {}; E.nkMo = null; datPhimThat(ds, tap); if (D.that.trong && !BO_CUC[E.bcUrl] && !E.bc[D.loai].includes('qt')) E.bcUrl = 'lam';   // phim chưa có cảnh: luôn mở bố cục Làm video mới (có widget Quy trình)
-    if (BO_CUC[E.bcUrl]) apBoCuc(E.bcUrl, D.loai); E.bcUrl = ''; E.da = String(pd.phim.id); E.tap = tap.id; E.lui = []; E.toi = []; E.chon = null; E.t = 0; E.canhDang = null; E.nguon = nguonDau(); E.solo = null; E.tab = 'Mẫu'; E.vua = false; E.dangMo = false; apVt(); luu(); man('dung'); napMach().then(() => veD());
+    if (BO_CUC[E.bcUrl]) apBoCuc(E.bcUrl, D.loai); E.bcUrl = ''; E.da = String(pd.phim.id); E.tap = tap.id; E.lui = []; E.toi = []; E.chon = null; E.t = 0; E.canhDang = null; E.nguon = nguonDau(); E.solo = null; E.tab = 'Mẫu'; E.vua = false; E.dangMo = false; apVt(); luu(); man('dung'); napMach().then(() => { veD(); noiTuSua(); });
   } catch (e) { if (so !== soMo) return; E.dangMo = false; if (khoiDong || D.cho) { if (nguoiMoi()) { D = duAnTrong(); E.da = null; E.tap = null; } else moDuAn('cn'); } veD(); bao(`Không mở được phim #${pid}: ${e.message}`, false, 15000); }
 }
 /** danh sách phim của studio trong menu chọn phim: gõ là tìm (studio lọc theo tên), chưa gõ = phim sửa gần đây */
@@ -692,6 +692,12 @@ const veBuoc = () => { if (!E.sl && document.activeElement?.id === 'slYc') docum
 /** nội dung máy vừa sinh (kịch bản, cảnh, sửa theo người xem) còn lỗi thì MÁY TỰ SỬA, không bắt người dùng bấm từng mục (anh 30/11/2026):
  *  studio chạy vòng sửa ở việc nền (tuSuaTapS2), ở đây chỉ theo dõi rồi hiện MỘT dòng kết quả */
 const TU_SUA_SAU = new Set(['viet', 'tach', 'nxSua']);
+/** mở tập (kể cả tải lại trang, máy khác): lượt tự sửa chữ đang chạy → theo dõi tiếp; lượt bị ngắt vì studio khởi động lại → máy tự chạy lại,
+ *  không đợi người dùng bấm (anh 30/11/2026: "làm xong phải tự chạy") — trước đây chỉ trang nào bấm tạo mới biết mà chạy lại */
+async function noiTuSua() { const t = D.that; if (!t?.tap || chiXem() || E.viecTs) return;
+  try { const v = await goi('docViecNen', { tapId: t.tap, viec: 'tu_sua_qt' }); if (!v || D.that?.tap !== t.tap || E.viecTs) return;
+    if (v.trang_thai === 'chay') { E.viecTs = v.id; E.tuSua = { tap: t.tap, bao: v.buoc }; theoDoi(); veBuoc(); }
+    else if (v.bi_ngat) { await tuSuaNoiDung(t); if (E.tuSua) E.tuSua.bao = 'Studio vừa cập nhật bản mới giữa chừng, máy tự chạy tiếp…'; } } catch {} }
 async function tuSuaNoiDung(t) { if (!t?.phim || !t?.tap || chiXem()) return; try { const r = await ghiSv('tuSuaTapS2', t.phim, t.tap); E.viecTs = +r?.viec || 0; E.tuSua = { tap: t.tap, bao: '' }; theoDoi(); veBuoc(); } catch (e) { E.loiBuoc = { k: 'tuSua', loi: e.message }; } }
 async function chayBuoc(k) {
   const t = D.that, b = k.split(':')[0]; if (!t || E.dangBuoc[k] || !BUOC_SV[b]) return; const gia = giaBuoc(k);

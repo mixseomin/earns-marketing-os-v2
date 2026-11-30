@@ -168,7 +168,8 @@ def nap(cid, lang, f, dang, ghi, vnd, chu_dau=None):
     them = ""
     if chu_dau:
         t = f + ".chu.txt"; open(t, "w").write(chu_dau); AT.sh("scp", "-q", t, f"{AT.B}:{xa}/{os.path.basename(t)}"); them = f" --chu-dau-tep={xa}/{os.path.basename(t)}"
-    r = AT.sh("ssh", AT.B, f"{AT.XV} scripts/ethopex/thu-vien-them.mts 0 {xa}/{os.path.basename(f)} --content={cid} --dang='{dang}' --nguon=tinh_ba_kieu --lang={lang} --chi-vnd={vnd} --ghi='{ghi}' --them{them}{' --lop-free' if AT.CO_FREE and not dang.lower().startswith('slideshow') else ''}", han=600)   # lớp Free là luật chung dạng tĩnh (chu_tinh) → dấu cho cổng chữ sau
+    free0 = AT.CO_FREE; AT.CO_FREE = free0 and not dang.lower().startswith('slideshow')   # SS không lớp Free (thẻ cuối AD)
+    r = AT.sh("ssh", AT.B, f"{AT.XV} scripts/ethopex/thu-vien-them.mts 0 {xa}/{os.path.basename(f)} --content={cid} --dang='{dang}' --nguon=tinh_ba_kieu --lang={lang} --chi-vnd={vnd} --ghi='{ghi}' --them{them}{' --lop-free' if AT.CO_FREE else ''}", han=600); AT.CO_FREE = free0   # lớp Free là luật chung dạng tĩnh (chu_tinh) → dấu cho cổng chữ sau
     if r.returncode != 0: raise RuntimeError(f"thư viện: {(r.stderr or r.stdout)[-200:]}")
     tv = int(AT.sql(f"select id from etp.thu_vien where content_id = {cid} and dang = '{dang}' and nguon = 'tinh_ba_kieu' and creative_id is null order by id desc limit 1") or 0)
     AT.gan_vo(tv, cid)   # câu đọc hook của bản (AT.giong / doc_giong vừa đọc) → thu_vien.chu_qc.vo → Chờ lên (anh 27/11/2026 #1911; dung-mau / dung-lai-logo cũng qua đây)

@@ -27,33 +27,21 @@ def main(than, cid, khung, ra, so_cau=0):
     ng = AT.sql(f"select coalesce(nhom_goc, '') from etp.phim where content_id = {int(cid)}")   # chỉ phim Âu-Mỹ (anh 29/10 + 28/11/2026) — chặn trước khi tốn AI / VE
     if ng != "au_my": raise SystemExit(f"phim #{cid} nhóm gốc '{ng or 'chưa chấm'}' — chỉ dựng phim Âu-Mỹ (etp.phim.nhom_goc)")
     pj = os.path.join(tm, "poster.jpg")
-    TT = DM._nap("tai_tap", "tai-tap.py")
-    # logo gốc tách từ poster CÔNG KHAI của trang phim (og:image) — poster studio không mang logo, logo rơi về kiểu dải (166081, 27/11/2026).
-    # Tải qua tai_poster (Referer + kiểm chữ ký ảnh): curl trơn trước đây ghi trang chặn HTML làm poster.jpg (88090, 28/11/2026) → KT chết ở bước này mãi.
-    if not TT.poster_tot(pj) and p.get("url"):
-        try: TT.tai_poster(TT.mo_rong(p["url"]), tm)
-        except Exception as e: print(f"poster phim #{cid}: {e}", file=sys.stderr)
-    if not TT.poster_tot(pj): raise SystemExit(f"thiếu {pj} — không lấy được poster công khai của phim (logo gốc tách từ đó)")
-    # KHUNG: danh sách ngăn bằng dấu phẩy (vx-ke-chuyen.mts: khung cuối + khung dự phòng các cảnh trước) — thử lần lượt, lấy khung đầu tiên logo + nút
-    # nằm trọn dưới mặt và chữ không che mặt (28/11/2026, 212128: một khung duy nhất mặt thấp → hỏng 3 lần như nhau → bỏ phim)
-    goc = os.path.join(tm, "kt-goc.png"); vnd = 0; ly = []
-    for kh in [x for x in khung.split(",") if x]:
-        im = Image.open(kh).convert("RGB"); k = max(W / im.width, H / im.height); im = im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)
-        im.crop(((im.width - W) // 2, (im.height - H) // 2, (im.width - W) // 2 + W, (im.height - H) // 2 + H)).save(goc)
-        jm = (AT.doc_mat([goc], 300) or [{}])[-1]
-        mats = [(m[1] * H, (m[1] + m[3]) * H) for m in jm.get("mat") or [] if m[4] >= 0.45 and m[3] >= 0.05]
-        c = {"ma": "dt_anh_dong_logo", "cid": cid, "p": p, "lang": lang, "ten": ten, "tm": tm, "nen": goc, "goc": goc, "goc_khac": [], "mats": mats,
-             "mat_day": max([b for _, b in mats] or [H * 0.45]), "mat_tam": 0.3, "cau": "", "nhan": "", "cta": ""}
-        try: _, lop = DM.dt_anh_dong_logo(c)
-        except RuntimeError as e:
-            if "không đủ chỗ" not in str(e): raise
-            ly.append(f"{os.path.basename(kh)}: không đủ chỗ dưới mặt"); continue
-        finally: vnd += DM._CHI_LOGO[0]; DM._CHI_LOGO[0] = 0
-        cm = DM.che_mat(lop, DM.mat_tren(goc))
-        if cm > DM.CHE_MAT_TOI_DA: ly.append(f"{os.path.basename(kh)}: chữ phủ {cm:.0%} hộp mặt"); continue
-        if ly: print(f"khung thẻ cuối: {os.path.basename(kh)} (bỏ {len(ly)} khung trước: {'; '.join(ly)})", flush=True)
-        break
-    else: raise SystemExit(f"{len(ly)} khung ứng viên đều không đặt được logo dưới mặt (chữ không che mặt): {'; '.join(ly)[:300]}")
+    if not os.path.exists(pj) and p.get("url"):   # logo gốc tách từ poster CÔNG KHAI của trang phim (og:image) — poster studio không mang logo, logo rơi về kiểu dải (166081, 27/11/2026)
+        TT = DM._nap("tai_tap", "tai-tap.py"); link = TT.og_anh(TT.mo_rong(p["url"]))
+        if link: AT.sh("curl", "-sSfL", "-A", "Mozilla/5.0", "-o", pj, link)
+    if not os.path.exists(pj) or os.path.getsize(pj) < 5000: raise SystemExit(f"thiếu {pj} — không lấy được poster công khai của phim (logo gốc tách từ đó)")
+    goc = os.path.join(tm, "kt-goc.png")
+    im = Image.open(khung).convert("RGB"); k = max(W / im.width, H / im.height); im = im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)
+    im.crop(((im.width - W) // 2, (im.height - H) // 2, (im.width - W) // 2 + W, (im.height - H) // 2 + H)).save(goc)
+    jm = (AT.doc_mat([goc], 300) or [{}])[-1]
+    mats = [(m[1] * H, (m[1] + m[3]) * H) for m in jm.get("mat") or [] if m[4] >= 0.45 and m[3] >= 0.05]
+    c = {"ma": "dt_anh_dong_logo", "cid": cid, "p": p, "lang": lang, "ten": ten, "tm": tm, "nen": goc, "goc": goc, "goc_khac": [], "mats": mats,
+         "mat_day": max([b for _, b in mats] or [H * 0.45]), "mat_tam": 0.3, "cau": "", "nhan": "", "cta": ""}
+    vnd = 0
+    _, lop = DM.dt_anh_dong_logo(c); vnd += DM._CHI_LOGO[0]; DM._CHI_LOGO[0] = 0
+    cm = DM.che_mat(lop, DM.mat_tren(goc))
+    if cm > DM.CHE_MAT_TOI_DA: raise SystemExit(f"chữ phủ {cm:.0%} hộp mặt (chuẩn ≤ {DM.CHE_MAT_TOI_DA:.0%}) — chọn khung cuối khác")
     chu = os.path.join(tm, "kt-chu.png"); lop.save(chu)
     Image.alpha_composite(Image.open(goc).convert("RGBA"), lop).convert("RGB").save(os.path.join(tm, "kt-xem.jpg"), quality=88)
     kg, ng = AT.giong_phim(p)
@@ -76,8 +64,8 @@ def main(than, cid, khung, ra, so_cau=0):
 
 
 if __name__ == "__main__":
-    a = [x for x in sys.argv[1:] if not x.startswith("--")]
+    v_ = sys.argv[1:]; so = int(v_[v_.index("--so-cau") + 1]) if "--so-cau" in v_ else 0
+    if "--so-cau" in v_: del v_[v_.index("--so-cau"):v_.index("--so-cau") + 2]   # bỏ cặp cờ trước khi đếm (cũ: đếm trước → "--so-cau N" luôn ra 5 đối số)
+    a = [x for x in v_ if not x.startswith("--")]
     if len(a) != 4: raise SystemExit(__doc__)
-    so = int(sys.argv[sys.argv.index("--so-cau") + 1]) if "--so-cau" in sys.argv else 0
-    if "--so-cau" in sys.argv: a = [x for x in a if x != str(so)]
     main(a[0], int(a[1]), a[2], a[3], so)

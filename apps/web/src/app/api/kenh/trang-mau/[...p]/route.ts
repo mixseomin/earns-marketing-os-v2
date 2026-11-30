@@ -10,8 +10,8 @@ export const dynamic = 'force-dynamic';
 const LOAI: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.ttf': 'font/ttf', '.svg': 'image/svg+xml' };
 /** trang → module mô phỏng + cách gọi (khớp lam.mjs: --luat tran → tran.html + tran(seed, DOI); còn lại vat-ly.html + moPhong(seed)) */
 const MO_PHONG: Record<string, string> = {
-  'tran.html': `import { tran, LUAT_TRAN } from './tran.mjs'; const doi = await (await fetch('./tran-doi.json')).json(); const g = tran(SEED, doi, LUAT_TRAN);`,
-  'vat-ly.html': `import { moPhong, LUAT } from './mo-phong.mjs'; const g = moPhong(SEED, LUAT);`,
+  'tran.html': `const { tran, LUAT_TRAN } = await import('./tran.mjs'); const doi = await (await fetch('./tran-doi.json')).json(); const g = tran(SEED, doi, LUAT_TRAN);`,
+  'vat-ly.html': `const { moPhong, LUAT } = await import('./mo-phong.mjs'); const g = moPhong(SEED, LUAT);`,
 };
 
 async function docGoc(tep: string): Promise<Buffer | null> {

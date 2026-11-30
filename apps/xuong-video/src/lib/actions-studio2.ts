@@ -241,8 +241,9 @@ export async function tuSuaTapS2(phimId: number, tapId: number): Promise<{ ok: t
     const vietLaiTheoNguoiXem = async (id: number, s: number): Promise<{ ok: true; so: number } | { ok: false; loi: string }> => {
       const r = ((await db.execute(sql`SELECT brief, thu_nguoi_xem FROM xv_tap WHERE id = ${id}`)) as unknown as Row[])[0];
       const nx = (r?.thu_nguoi_xem ?? {}) as { diem?: number; ke_lai?: string; lech?: string; cho_kho?: { van_de?: string }[] };
-      const gopY = [`BẢN TRƯỚC NGƯỜI XEM THỬ CHỈ HIỂU ${nx.diem ?? '?'}/10.`, nx.ke_lai ? `Người xem kể lại: ${nx.ke_lai}` : '', nx.lech ? `Lệch so với ý tác giả: ${nx.lech}` : '',
-        (nx.cho_kho ?? []).length ? `Chỗ vấp:\n${(nx.cho_kho ?? []).map((c) => `- ${c.van_de ?? ''}`).join('\n')}` : '',
+      // KHÔNG đưa lời người xem kể lại cốt bản cũ: nó neo bản mới vào đúng tình tiết bịa cũ (8659). Chỉ đưa loại lỗi, và nói rõ tên/tình tiết trong đó là của bản cũ.
+      const gopY = [`BẢN TRƯỚC NGƯỜI XEM THỬ CHỈ HIỂU ${nx.diem ?? '?'}/10 — bản đó HỎNG, không phải khung để giữ. Viết lại từ BRIEF, không dựa cốt / nhân vật / bối cảnh của bản trước.`,
+        (nx.cho_kho ?? []).length ? `Kiểu lỗi người xem vấp ở bản trước (tên nhân vật / tình tiết nhắc trong đây là của BẢN CŨ, không bắt buộc giữ — chỉ tránh lặp lại KIỂU lỗi):\n${(nx.cho_kho ?? []).map((c) => `- ${c.van_de ?? ''}`).join('\n')}` : '',
         `Viết lại CẢ kịch bản từ đầu, gọn hơn, đúng ngân sách ${s} giây, khắc phục đúng các chỗ vấp trên — không vá thêm chi tiết vào bản cũ. Vấp vì shot quá dày / đổi ý đột ngột = truyện quá nhiều tình tiết cho ${s} giây: BỎ bớt nhân vật phụ và tình tiết phụ, đừng nhồi thêm thoại.`].filter(Boolean).join('\n');
       const v = await vietKichBanTap(id, String(r?.brief ?? ''), s, gopY);
       if (!v.ok) return { ok: false, loi: `viết lại kịch bản: ${v.loi}` };

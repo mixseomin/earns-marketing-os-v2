@@ -2439,14 +2439,16 @@ const MB_CHO = /đặt|dời|di chuyển|đi tới|đi sang|chạy tới|đứng
 const canhTrongCau = (hoi) => { const n = +((hoi.match(/(?:shot|cảnh)\s*#?(\d+)/i) || [])[1] || 0); return n > 0 && D.canh[n - 1] ? D.canh[n - 1] : null; };
 const laLenhMb = (hoi) => { const c = canhTrongCau(hoi) || canhMb(); return !!(D.that && c?.m3 && GOC[c.id] && (MB_CHAC.test(hoi) || (Date.now() - (E.mbLanCuoi || 0) < 180000 && MB_CHO.test(hoi)))); };
 /** áp danh sách thao tác AI trả về lên mặt bằng — qua đúng đường sửa tay nên ↶ hoàn tác được từng bước */
-async function apThaoTacMb(c, ops) { const lam = [], so2 = (a) => Array.isArray(a) && a.length >= 2 && a.slice(0, 2).every(Number.isFinite), mau = (x) => /^#[0-9a-f]{6}$/i.test(x || ''); let doiSet = false;
+async function apThaoTacMb(c, ops) { ops = [...(ops || [])].sort((a, b) => (a.loai === 'chuyen_may' ? 0 : 1) - (b.loai === 'chuyen_may' ? 0 : 1));   // chuyển động trước, chỗ đặt máy cụ thể sau (không bị đè)
+  const lam = [], so2 = (a) => Array.isArray(a) && a.length >= 2 && a.slice(0, 2).every(Number.isFinite), mau = (x) => /^#[0-9a-f]{6}$/i.test(x || ''); let doiSet = false;
   for (const op of ops || []) { if (!c.m3) break; const ket = op.luc === 'ket', m = c.m3;
     try {
       if (op.loai === 'may') { const p = {}, cu = ket ? m.datDen || m.dat : m.dat, z = op.cao > 0 ? Math.round(op.cao) : cu[2];
         if (so2(op.tam)) p[ket ? 'dat_den' : 'dat'] = [Math.round(op.tam[0]), Math.round(op.tam[1]), z]; else if (op.cao > 0) p[ket ? 'dat_den' : 'dat'] = [cu[0], cu[1], z];
         if (so2(op.nhin)) p[ket ? 'nhin_den' : 'nhin'] = [Math.round(op.nhin[0]), Math.round(op.nhin[1]), Math.round(Number.isFinite(op.nhin[2]) ? op.nhin[2] : m.nhin[2])];
         if (op.ong_kinh > 0) p.ong_kinh = Math.round(op.ong_kinh);
-        if (Object.keys(p).length) { await luu3(c, p); lam.push(`máy quay lúc ${ket ? 'cuối' : 'đầu'}`); } }
+        if (Object.keys(p).length) { await luu3(c, p); const d0 = p[ket ? 'dat_den' : 'dat'], n0 = p[ket ? 'nhin_den' : 'nhin'];
+          lam.push(`máy lúc ${ket ? 'cuối' : 'đầu'}${d0 ? ` đặt ở (${d0[0]}, ${d0[1]}) cao ${d0[2]} cm` : ''}${n0 ? `, ngắm (${n0[0]}, ${n0[1]}, ${n0[2]})` : ''}${p.ong_kinh ? `, ống ${p.ong_kinh} mm` : ''}`); } }
       else if (op.loai === 'nguoi') { const v = m.vt.find((x) => x.ten === op.ten); if (!v) continue; const q = { ten: v.ten };
         if (so2(op.tam)) q[ket ? 'den' : 'tam'] = [Math.round(op.tam[0]), Math.round(op.tam[1])];
         if (op.huong >= 0) q[ket ? 'huong_den' : 'huong'] = Math.round(op.huong);

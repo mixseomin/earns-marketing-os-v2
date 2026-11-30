@@ -30,12 +30,14 @@ const VND_USD = 26500;
 //   Lệnh chạy tay một lần, không phải tiến trình nền; ngắt giữa chừng thì vùng đang giữ tự về 'cho' khi hết hạn giữ của hàng đợi.
 if (process.argv.includes('--het')) {
   const con = process.argv.slice(2).filter((a, i, A) => a !== '--het' && a !== '--tran' && A[i - 1] !== '--tran' && a !== '--id' && A[i - 1] !== '--id');
-  const tran = +(thamSo('--tran') ?? 5000); let tong = 0, so = 0, hongLien = 0; const bd = Date.now();
+  const tran = +(thamSo('--tran') ?? 5000); let tong = 0, so = 0, hongLien = 0, idTruoc = null; const bd = Date.now();
   for (;;) {
     if (tong >= tran) { console.log(`■ dừng: đã chi ${tong}₫ ≥ trần ${tran}₫`); break; }
     const r = spawnSync(process.execPath, [process.argv[1], ...con], { encoding: 'utf8', maxBuffer: 256e6, stdio: ['ignore', 'pipe', 'inherit'] });
     const ra = r.stdout || ''; process.stdout.write(ra);
     if (/■ hết vùng chờ máy/.test(ra)) break;
+    // một vùng quay lại ngay lượt sau = trạng thái không tiến (30/11/2026: vùng mái chưa có bước sửa bị lấy lại 44 lần) → dừng, không đốt tiền vòng lặp
+    const idNay = ra.match(/^■ vùng (\S+)/m)?.[1]; if (idNay && idNay === idTruoc) { console.log(`■ dừng: vùng ${idNay} quay lại liền hai lượt — trạng thái không tiến, xem ghi_chu vùng`); break; } idTruoc = idNay;
     so++; const vnd = +(ra.match(/≈ ([\d.]+)₫/)?.[1]?.replace(/\./g, '') || 0); tong += vnd;
     if (/HẾT QUOTA/.test(ra)) { console.log('■ dừng: cổng AI hết quota / tiền — nạp rồi chạy lại, vùng tam_dung được lấy trước'); break; }
     hongLien = r.status === 0 ? 0 : hongLien + 1; if (hongLien >= 3) { console.log('■ dừng: 3 vùng hỏng liền — xem lỗi ở trên'); break; }
@@ -571,7 +573,8 @@ try {
 }
 // ghi bản tốt nhất (hơn bản gốc) vào tệp thật
 let daGhi = false;
-if (tot && tot.vong > 0 && (tot.doMay || VONG.some((V) => V.doMay && V !== tot && tot.vong > V.vong) || tot.kq.diem >= VONG[0].kq.diem)) {
+// điểm tụt thì KHÔNG ghi, kể cả lượt 'ghi số máy đo' (30/11/2026 d1: hàng máy đo 3–3–1–1 ghi thẳng dù 65→57, ảnh thật 3–3–2–3)
+if (tot && tot.vong > 0 && tot.kq.diem >= VONG[0].kq.diem) {
   const ghi = JSON.parse(readFileSync(TEP_CS, 'utf8')); const m = { ...tot.muc }; delete m.ly_do_ai;
   m.nguon_sua = `chay-vung.mjs ${new Date().toISOString().slice(0, 10)} · ${tot.kq.diem}/100 (gốc ${VONG[0].kq.diem}) · ${MODEL}: ${String(tot.ly_do || '').slice(0, 300)}`;
   ghi[KHOA] = m; writeFileSync(TEP_CS, JSON.stringify(ghi, null, 1) + '\n'); daGhi = true;
@@ -586,9 +589,11 @@ const kqTot = tot?.kq, nangTot = kqTot ? kqTot.loi.filter((l) => l.muc === 'nang
 if (!XEM && kqTot) {
   const xong = dat(kqTot) && vung.buoc ? { ten: vung.buoc, ...{ boi: MAY, ly_do: `AI chấm ${kqTot.diem}/100, không lỗi nặng${tot.vong ? ` (sau ${tot.vong} vòng sửa)` : ''}` } } : undefined;
   const dungMai = !dat(kqTot) && VONG.length > 1 && !KHONG_SUA;
-  traLai({ trang_thai: dat(kqTot) ? (vung.buoc === 'chi_tiet' ? 'dat' : 'cho') : dungMai && VONG.length - 1 >= SO_VONG ? 'can_nguoi' : 'cho', ...(xong ? { xong_buoc: xong } : {}),
+  // máy không có bước sửa cho loại vùng này (mái) → chưa đạt thì sang can_nguoi; để 'cho' là --het lấy lại mãi cùng một vùng
+  const khongSuaDuoc = vung.loai === 'mai' && !dat(kqTot);
+  traLai({ trang_thai: dat(kqTot) ? (vung.buoc === 'chi_tiet' ? 'dat' : 'cho') : khongSuaDuoc || (dungMai && VONG.length - 1 >= SO_VONG) ? 'can_nguoi' : 'cho', ...(xong ? { xong_buoc: xong } : {}),
     diem: { ai: kqTot.diem, ai_goc: VONG[0].kq.diem, loi_nang: nangTot, loi: kqTot.loi.length, vong_sua: VONG.length - 1 },
-    ghi_chu: `AI ${VONG[0].kq.diem}→${kqTot.diem}/100 sau ${VONG.length - 1} vòng sửa${daGhi ? ' (đã ghi cua-so.json, chờ đẩy)' : ''}${tot?.kk ? ` · thiếu chi tiết ${VONG[0].kk?.soThieu ?? '?'}→${tot.kk.soThieu}` : ''}${chopMoi.length ? ` · +${chopMoi.length} chóp` : ''}: ${kqTot.tom_tat}${loiCuoi ? ' · dừng: ' + loiCuoi : ''}`.slice(0, 600) });
+    ghi_chu: `${khongSuaDuoc ? 'mái chưa có bước sửa máy — cần người · ' : ''}AI ${VONG[0].kq.diem}→${kqTot.diem}/100 sau ${VONG.length - 1} vòng sửa${daGhi ? ' (đã ghi cua-so.json, chờ đẩy)' : ''}${tot?.kk ? ` · thiếu chi tiết ${VONG[0].kk?.soThieu ?? '?'}→${tot.kk.soThieu}` : ''}${chopMoi.length ? ` · +${chopMoi.length} chóp` : ''}: ${kqTot.tom_tat}${loiCuoi ? ' · dừng: ' + loiCuoi : ''}`.slice(0, 600) });
 }
 
 // 5. tờ báo cáo: mỗi vòng một hàng (ảnh thật | mô hình cặp 1) + điểm + lỗi

@@ -1533,24 +1533,34 @@ async function nvShot(c, g, co) {
 const MAU_SET = [['Tường', [400, 15, 280], '#cfc6b4'], ['Cửa', [90, 10, 210], '#8a6a4a'], ['Cửa sổ', [120, 10, 120], '#9cc4d8'], ['Bàn', [120, 70, 75], '#a87a4e'], ['Ghế', [45, 45, 90], '#7a5a3a'], ['Ghế dài', [160, 50, 45], '#7a7a7a'],
   ['Giường', [200, 160, 50], '#d8d0c0'], ['Tủ', [100, 50, 200], '#8a6a4a'], ['Kệ hàng', [150, 40, 180], '#9a8a70'], ['Quầy', [180, 60, 105], '#b08a5a'], ['Cột', [30, 30, 300], '#a0a0a0'], ['Cây', [60, 60, 220], '#4f8a4a'], ['Hộp', [50, 50, 50], '#b08a5a'], ['Sàn', [1600, 1600, 2], '#9a948a']];
 /** chân mặt bằng — phần SỬA: thêm / bỏ người hoặc đồ của cảnh, thêm đồ set, chọn đồ set; đồ set đang chọn hiện ô tên, cỡ, xoay, màu, nhân bản, xoá */
-function veChanSua(c) {
-  const vat = setVat(), s = vat && E.mbSet != null ? vat[E.mbSet] : null, coTrong = new Set(c.m3.vt.map((v) => v.ten));
-  const KIEU = { nhan_vat: 'người', dao_cu: 'đồ', san_pham: 'đồ', boi_canh: 'bối cảnh' }, laBc = (x) => x.loai === 'boi_canh';
-  const ung = D.that ? (D.that.mau || []).filter((x) => KIEU[x.loai] && (laBc(x) ? !c.nv.includes(`n${x.id}`) : !coTrong.has(x.ten))).map((x) => [`n${x.id}`, `${x.ten} (${KIEU[x.loai]})`]) : D.nvs.filter((n) => !coTrong.has(n.ten)).map((n) => [n.id, n.ten]);
-  const dang = [...c.m3.vt.map((v) => [D.that ? (mauTen(v.ten) ? `n${mauTen(v.ten).id}` : '') : D.nvs.find((n) => n.ten === v.ten)?.id || '', v.ten]),
-    ...(D.that ? c.nv.map(mauNv).filter((x) => x && laBc(x)).map((x) => [`n${x.id}`, `${x.ten} (bối cảnh)`]) : [])].filter(([g]) => g);
-  const chon = (ten, nhan, ds, lab) => `<select class="mb-chon" ${ten} aria-label="${lab}"><option value="">${nhan}</option>${ds.map(([g, t, sel]) => `<option value="${esc(String(g))}"${sel ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select>`;
-  const LK = E.mbLuc === 'ket';
-  let h = `<div class="mb-che" role="group" aria-label="Vị trí lúc nào trong shot"><button type="button" class="bt" data-d="mbLuc" data-g="dau" aria-pressed="${!LK}" title="Chỗ đứng, hướng, máy lúc MỞ shot">Đầu shot</button><button type="button" class="bt" data-d="mbLuc" data-g="ket" aria-pressed="${LK}" title="Kéo người / máy tới chỗ KẾT shot — tạo đường đi">Cuối shot</button></div>`
-    + `<button type="button" class="bt" data-d="mbVe" data-g="tu_do" aria-pressed="${E.mbVe === 'tu_do'}" title="Vẽ tự do lên mặt bằng (ghi chú, lối đi, vùng)">✎ Vẽ tự do</button>${c.m3.ve?.length ? '<button type="button" class="bt" data-d="mbXoaVe" title="Xoá nét vẽ cuối">↶ Xoá nét</button>' : ''}`
-    + `<button type="button" class="bt" data-d="mbChonMay" aria-pressed="${E.mbNv === '__may'}" title="Chuyển động máy, nhắm theo, máy di chuyển">Máy quay…</button>`
-    + (D.that ? (() => { const bcs = (D.that.mau || []).filter(laBc), k = khoaSet(c), dang = k === 'tap' ? '' : `n${k.slice(2)}`, so = (setVat() || []).length;
-      return `<label class="mb-so" title="Bối cảnh của shot — mỗi bối cảnh một bộ set">Bối cảnh <select class="mb-chon" data-mbbc>${[['', '(chung của tập)'], ...bcs.map((x) => [`n${x.id}`, x.ten])].map(([g, t]) => `<option value="${g}"${g === dang ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label>`
-        + `<button type="button" class="bt" data-d="mbDungBc" title="Máy dựng nền, tường, nhà, đồ lớn theo mô tả bối cảnh (~0,01¢ một lượt)">${E.mbDung === k ? 'Bấm lần nữa: dựng lại' : so <= 1 ? 'Máy dựng bối cảnh' : 'Dựng lại bối cảnh'}</button>`; })() : '')
-    + (ung.length ? chon('data-mbnv="them"', '＋ Người / đồ / bối cảnh', ung, 'Thêm người, đồ hoặc bối cảnh vào cảnh') : '') + (dang.length ? chon('data-mbnv="bo"', '－ Bỏ khỏi cảnh', dang, 'Bỏ người hoặc đồ khỏi cảnh') : '');
-  if (vat) h += chon('data-ms="them"', '＋ Đồ set', MAU_SET.map(([t], k) => [k, t]), 'Thêm đồ vào bộ set của tập')
-    + (vat.length ? chon('data-ms="chon"', 'Sửa đồ set…', vat.map((v, k) => [k, `${v.ten}${v.nen ? ' (nền)' : ''}`, E.mbSet === k]), 'Chọn đồ set để sửa') : '');
-  return h;
+/** THANH CÔNG CỤ MẶT BẰNG (anh 01/12/2026 "tối ưu lại khu vực menu") — khuôn trình sửa (Figma / Blockout): MỘT hàng gồm kiểu xem, lúc trong shot, công cụ vẽ,
+ *  bối cảnh, menu ＋ Thêm, Máy quay, menu ⋯; thông số máy (ống, cao, nghiêng) nằm trong bảng Máy quay; người / đồ / đồ set đang chọn hiện bảng nổi riêng. */
+function veHang(c, o) {
+  const vat = setVat() || [], coTrong = new Set(c.m3.vt.map((v) => v.ten)), LK = E.mbLuc === 'ket', laBc = (x) => x.loai === 'boi_canh', KIEU = { nhan_vat: 'Người', dao_cu: 'Đồ', san_pham: 'Đồ' };
+  const ung = D.that ? (D.that.mau || []).filter((x) => KIEU[x.loai] && !coTrong.has(x.ten)).map((x) => [`n${x.id}`, x.ten, KIEU[x.loai]]) : D.nvs.filter((n) => !coTrong.has(n.ten)).map((n) => [n.id, n.ten, 'Người']);
+  const dang = c.m3.vt.map((v) => [D.that ? (mauTen(v.ten) ? `n${mauTen(v.ten).id}` : '') : D.nvs.find((n) => n.ten === v.ten)?.id || '', v.ten]).filter(([g]) => g);
+  const nut = (d, g, chu, tip = '', them = '') => `<button type="button" class="bt" data-d="${d}"${g != null ? ` data-g="${esc(String(g))}"` : ''}${tip ? ` title="${esc(tip)}"` : ''}${them}>${chu}</button>`;
+  const muc = (tieuDe, ds) => (ds.length ? `<div class="mb-menu-nhom"><b>${tieuDe}</b>${ds.join('')}</div>` : '');
+  const menu = (ten, chu, noiDung, tip) => `<details class="mb-menu" data-mbm="${ten}"><summary class="bt" title="${esc(tip)}">${chu}</summary><div class="mb-menu-ds">${noiDung}</div></details>`;
+  let bcO = '';
+  if (D.that) { const bcs = (D.that.mau || []).filter(laBc), k = khoaSet(c), dg = k === 'tap' ? '' : `n${k.slice(2)}`;
+    bcO = `<label class="mb-bc" title="Bối cảnh của shot — mỗi bối cảnh một bộ set"><span>Bối cảnh</span><select class="mb-chon" data-mbbc>${[['', '(chung của tập)'], ...bcs.map((x) => [`n${x.id}`, x.ten])].map(([g, t]) => `<option value="${g}"${g === dg ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label>`; }
+  const so = vat.length, k = khoaSet(c);
+  const them = muc('Người / đồ vào cảnh', ung.map(([g, t, l]) => nut('mbThem', g, `${esc(t)} <i>${l}</i>`))) + muc('Đồ set (bộ set của bối cảnh)', MAU_SET.map(([t], j) => nut('mbThemSet', j, esc(t))));
+  const khac = muc('Khung nhìn', [nut('mbVua', null, 'Vừa khung', 'Đưa cả tập vào khung; lăn chuột để phóng, kéo nền để dời')])
+    + muc('Bối cảnh', [...(D.that ? [nut('mbDungBc', null, E.mbDung === k ? 'Bấm lần nữa: dựng lại' : so <= 1 ? 'Máy dựng bối cảnh' : 'Dựng lại bối cảnh', 'Máy dựng nền, tường, nhà, đồ lớn theo mô tả bối cảnh (~0,01¢)')] : []),
+      ...(o.giu.length ? [nut('giuCho', null, 'Giữ chỗ như shot trước', `Đặt ${o.giu.map(([v]) => v.ten).join(', ')} đúng chỗ và hướng như cảnh ${D.canh.indexOf(o.tr0) + 1}`)] : []),
+      ...(c.m3.ve?.length ? [nut('mbXoaVe', null, '↶ Xoá nét vẽ cuối')] : [])])
+    + muc('Sửa đồ set', vat.map((v, j) => nut('mbChonSet', j, `${esc(v.ten)}${v.nen ? ' <i>nền</i>' : ''}`)))
+    + muc('Bỏ khỏi cảnh', dang.map(([g, t]) => nut('mbBo', g, esc(t))));
+  return `<div class="mb-che" role="group" aria-label="Kiểu xem">${nut('mbChe', 2, '2D', 'Nhìn từ trên xuống', ` aria-pressed="${!E.mb3}"`)}${nut('mbChe', 3, '3D', 'Xoay xem tự do', ` aria-pressed="${!!E.mb3}"`)}</div>`
+    + `<div class="mb-che" role="group" aria-label="Lúc trong shot">${nut('mbLuc', 'dau', 'Đầu', 'Chỗ đứng, hướng, máy lúc MỞ shot', ` aria-pressed="${!LK}"`)}${nut('mbLuc', 'ket', 'Cuối', 'Kéo người / máy tới chỗ KẾT shot — tạo đường đi', ` aria-pressed="${LK}"`)}</div>`
+    + nut('mbVe', 'tu_do', '✎ Vẽ', 'Vẽ tự do lên mặt bằng (ghi chú, lối đi, vùng)', ` aria-pressed="${E.mbVe === 'tu_do'}"`)
+    + bcO
+    + menu('them', '＋ Thêm', them, 'Thêm người, đồ vào cảnh hoặc đồ vào bộ set')
+    + nut('mbChonMay', null, 'Máy quay', 'Ống kính, độ cao, độ nghiêng, chuyển động máy', ` aria-pressed="${E.mbNv === '__may'}"`)
+    + menu('khac', '⋯', khac, 'Vừa khung, dựng bối cảnh, sửa đồ set, bỏ khỏi cảnh')
+    + `<span class="nho mb-ten${o.loi.length ? ' loi' : ''}"${o.loi.length ? ` title="${esc(o.loi.join(' · '))}"` : ''}>Cảnh ${o.i + 1}${o.loi.length ? ` · ${o.loi.length} điểm cần xem` : ''}</span>`;
 }
 /** bảng nổi trên sàn: người / máy đang chọn, đồ set đang chọn */
 function veNoi(c) { const vat = setVat(), s = vat && E.mbSet != null ? vat[E.mbSet] : null; let h = veChonMb(c);
@@ -1606,7 +1616,12 @@ const nhipP = (v) => (v.nhip.length ? v.nhip.map((q, j) => ({ u: (j + 1) / (v.nh
 /** NGƯỜI / MÁY đang chọn trên mặt bằng: hướng đầu / cuối, nhìn ai lúc đầu / cuối, người cầm (đồ), đi trong shot / đứng yên, điểm giữa đường, vẽ đường đi; máy: chuyển động, nhắm theo, máy di chuyển */
 function veChonMb(c) { const m = c.m3, kh = D.set?.khoi || {}, vs = setVat() || [];
   const chon = (thuoc, gt, ds, lab) => `<label class="mb-so">${lab} <select class="mb-chon" ${thuoc}>${ds.map(([g, t]) => `<option value="${esc(String(g))}"${String(g) === String(gt ?? '') ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label>`;
-  if (E.mbNv === '__may') return `<div class="mb-set-sua" role="group" aria-label="Máy quay"><b>Máy quay</b>${chon('data-mm="cm"', m.cm, MAY_CD, 'Chuyển động')}${chon('data-mm="nham"', m.nham, [['', '(chủ thể đầu)'], ...m.vt.map((v) => [v.ten, v.ten])], 'Nhắm theo')}`
+  const ngh = Math.round((Math.atan2(m.nhin[2] - m.dat[2], Math.hypot(m.nhin[0] - m.dat[0], m.nhin[1] - m.dat[1]) || 1) * 180) / Math.PI);
+  if (E.mbNv === '__may') return `<div class="mb-set-sua" role="group" aria-label="Máy quay"><b>Máy quay</b>`
+    + `<label class="mb-so" title="Tiêu cự ống kính">Ống <input type="number" data-mb="mm" min="12" max="135" step="1" value="${m.mm}"> mm</label>`
+    + `<label class="mb-so" title="Độ cao máy quay so với sàn">Cao <input type="number" data-mb="cao" min="10" max="600" step="5" value="${m.dat[2]}"> cm</label>`
+    + `<label class="mb-so" title="Âm là máy chúc xuống, dương là ngửa lên">Nghiêng <input type="number" data-mb="ng" min="-80" max="80" step="1" value="${ngh}">°</label>`
+    + `${chon('data-mm="cm"', m.cm, MAY_CD, 'Chuyển động')}${chon('data-mm="nham"', m.nham, [['', '(chủ thể đầu)'], ...m.vt.map((v) => [v.ten, v.ten])], 'Nhắm theo')}`
     + (m.datDen || m.nhinDen ? '<button type="button" class="bt" data-d="mmYen">Máy đứng yên</button>' : '<button type="button" class="bt" data-d="mmDi">Máy di chuyển</button>')
     + `<span class="nho">${m.datDen || m.nhinDen ? 'bấm "Cuối shot" rồi kéo máy / điểm ngắm tới chỗ kết' : 'máy giữ nguyên chỗ suốt shot'}</span><button type="button" class="bt" data-d="mpXong">Xong</button></div>`;
   const v = m.vt.find((x) => x.ten === E.mbNv); if (!v) return '';
@@ -1633,13 +1648,7 @@ function veMb() {
   const tr0 = truocMb(c), camT = (x, ten) => !!GOC[x.id]?.may_3d?.vi_tri?.find((v) => v.ten === ten)?.cam;
   const giu = tr0 ? m.vt.filter((v) => !camT(c, v.ten)).map((v) => [v, tr0.m3.vt.find((w) => w.ten === v.ten && !camT(tr0, w.ten))]).filter(([v, w]) => w && (Math.hypot(v.x - w.x, v.y - w.y) > 2 || Math.abs(v.h - w.h) > 2)) : [];
   const ngh = Math.round((Math.atan2(m.nhin[2] - m.dat[2], Math.hypot(m.nhin[0] - m.dat[0], m.nhin[1] - m.dat[1]) || 1) * 180) / Math.PI);
-  const chan = `<div class="mb-chan">${veNoi(c)}<div class="mb-hang"><button type="button" class="bt" data-d="mbVua" title="Đưa cả tập vào khung (lăn chuột trên sàn để phóng, kéo nền để dời)">Vừa khung</button><div class="mb-che" role="group" aria-label="Kiểu xem mặt bằng"><button type="button" class="bt" data-d="mbChe" data-g="2" aria-pressed="${!E.mb3}">2D</button><button type="button" class="bt" data-d="mbChe" data-g="3" aria-pressed="${!!E.mb3}">3D</button></div>`
-    + `<label class="mb-so" title="Tiêu cự ống kính">Ống <input type="number" data-mb="mm" min="12" max="135" step="1" value="${m.mm}"> mm</label>`
-    + `<label class="mb-so" title="Độ cao máy quay so với sàn">Cao <input type="number" data-mb="cao" min="10" max="600" step="5" value="${m.dat[2]}"> cm</label>`
-    + `<label class="mb-so" title="Âm là máy chúc xuống, dương là ngửa lên">Nghiêng <input type="number" data-mb="ng" min="-80" max="80" step="1" value="${ngh}">°</label>`
-    + (giu.length ? `<button type="button" class="bt" data-d="giuCho" title="Đặt ${esc(giu.map(([v]) => v.ten).join(', '))} đúng chỗ và hướng như cảnh ${D.canh.indexOf(tr0) + 1}">Giữ chỗ như shot trước</button>` : '')
-    + veChanSua(c)
-    + `<span class="nho mb-ten${loi.length ? ' loi' : ''}"${loi.length ? ` title="${esc(loi.join(' · '))}"` : ''}>Cảnh ${i + 1}${loi.length ? ` · ${loi.length} điểm cần xem` : ''}</span></div>`
+  const chan = `<div class="mb-chan">${veNoi(c)}<div class="mb-hang">${veHang(c, { giu, tr0, loi, i })}</div>`
     + (() => { const { thieu, chuaDat } = lechMb(c); if (!thieu.length && !chuaDat.length) return '';
       const nut = (x, co, chu, tip) => `<button type="button" class="bt" data-d="nvLech" data-g="n${x.id}" data-co="${co}" title="${esc(tip)}">${esc(chu)}</button>`;
       return `<div class="mb-lech" role="status" aria-label="Danh sách nhân vật lệch mặt bằng"><b>Lệch</b>${thieu.map((x) => `<span>${esc(x.ten)} trên mặt bằng, thiếu trong danh sách ${nut(x, 1, 'Thêm vào cảnh', `Ghi ${x.ten} vào danh sách nhân vật của cảnh`)}${nut(x, 0, 'Bỏ khỏi mặt bằng', `Gỡ ${x.ten} khỏi mặt bằng cảnh này`)}</span>`).join('')}`
@@ -1994,6 +2003,10 @@ function lamD(a, d = {}, nut) {
     case 'mbChe': E.mb3 = g === '3'; luu(); return veMb();
     case 'mbLuc': E.mbLuc = g; return veMb();
     case 'mbVua': E.mbV = null; return veMb();
+    case 'mbThem': return void nvShot(canhMb(), g, true);
+    case 'mbBo': if (E.mbNv && mauNv(g)?.ten === E.mbNv) E.mbNv = null; return void nvShot(canhMb(), g, false);
+    case 'mbThemSet': return suaSet({ dataset: { ms: 'them' }, value: String(g) });
+    case 'mbChonSet': E.mbSet = +g; E.mbNv = null; return veMb();
     case 'mbDungBc': { if (!D.that) return; const k = khoaSet(canhMb()), so = (setVat() || []).length;
       if (so > 1 && E.mbDung !== k) { E.mbDung = k; setTimeout(() => { if (E.mbDung === k) { E.mbDung = null; veMb(); } }, 6000); return veMb(); }   // bộ set đã có đồ: bấm lần hai mới thay
       E.mbDung = null; bao('Máy đang dựng bối cảnh…');

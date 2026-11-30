@@ -371,6 +371,21 @@ if (a.includes('--nap')) {
   // dang.thay_bang = slug mới). Mỗi chuỗi tối đa 3 lần (dang.lam_lai), quá thì in ✗ để báo người. Chữ AI ckey vài chục đồng / đề (sinhJson tự gác ngưỡng tiền).
   //   --lam-lai-sua [--toi-da N]   (mặc định 5 bài / lượt) — Phòng Nội dung (cty cham-dang.mjs › nhipChamDang) gọi sau mỗi lượt chấm
   const N = Math.max(1, Math.min(20, Number(lay('--toi-da')) || 5)), m = await mayTheoMa(db, ma); if (!m) { console.error(`không có máy ${ma}`); process.exit(1); }
+  // MỘT LƯỢT MỖI MÁY + TRẦN GIỜ (30/11/2026, etp2 "chết toi"): Khang gọi lệnh này qua ssh; ssh hết giờ bị cắt nhưng tiến trình trên box3 sống tiếp (không tty → không SIGHUP)
+  // → 5 lượt mồ côi chạy 6–19 giờ, esimfares 4 bản chồng nhau, CPU box3 0% rỗi, mọi app trên box chậm / 503. Khoá tệp theo máy (pid chết = khoá cũ, chiếm lại)
+  // + quá HAN_NHAN thì không nhận bài mới, quá HAN_CUNG thì tự thoát dù đang kẹt ở đâu.
+  const { openSync, writeSync, closeSync, unlinkSync } = await import('node:fs');
+  const khoaTep = `/tmp/may-dung-lam-lai-${ma.replace(/[^a-z0-9-]/gi, '_')}.khoa`;
+  const chiemKhoa = (): boolean => { try { const fd = openSync(khoaTep, 'wx'); writeSync(fd, String(process.pid)); closeSync(fd); return true; } catch { return false; } };
+  if (!chiemKhoa()) {
+    const pid = Number(readFileSync(khoaTep, 'utf8')) || 0; let song = false; try { if (pid) { process.kill(pid, 0); song = true; } } catch { /* pid đã chết */ }
+    if (song) { console.log(`làm lại ${ma}: đang có lượt khác chạy (pid ${pid}) — bỏ lượt này`); process.exit(0); }
+    try { unlinkSync(khoaTep); } catch { /* lượt khác vừa xoá */ }
+    if (!chiemKhoa()) { console.log(`làm lại ${ma}: lượt khác vừa chiếm khoá — bỏ lượt này`); process.exit(0); }
+  }
+  process.on('exit', () => { try { if (Number(readFileSync(khoaTep, 'utf8')) === process.pid) unlinkSync(khoaTep); } catch { /* đã xoá */ } });
+  const HAN_NHAN = Date.now() + 40 * 60_000;
+  setTimeout(() => { console.error(`✗ làm lại ${ma}: quá 50 phút — tự thoát (trần giờ, tránh mồ côi ăn CPU box3)`); process.exit(124); }, 50 * 60_000).unref();
   // "dính đuôi nhãn của QC gốc" (hook-qc.mjs › loiHook) cũng là lỗi hook nhưng câu không có chữ "hook" → bài saidly kẹt mãi (10/11/2026)
   // "hình: chữ … đè / undefined" do MẪU dựng (đã sửa ở mau-dung.ts) — đề mới dựng lại bằng mẫu hiện hành xử luôn; vẫn hỏng thì sau 3 lần in ✗ cho người (saidly #1008, 11/11/2026)
   // "tiêu đề cùng khung" (cham-dang 6b, 28/11/2026) là lỗi ĐỀ như "tiêu đề trùng" nhưng câu chặn không có chữ "trùng" → 15 bài 5 máy (militarycalc 8, front-porch 3,
@@ -402,6 +417,7 @@ if (a.includes('--nap')) {
   let vnd = 0, n = 0; const ra: string[] = []; const hookChan = new Set<string>();
   for (const v of ds) {
     if (n >= N) break;
+    if (Date.now() > HAN_NHAN) { ra.push(`· quá 40 phút — dừng nhận bài, lượt sau làm tiếp (${ds.length - n} bài còn chờ)`); break; }
     const lan = Number((v.dang as { lam_lai?: number } | null)?.lam_lai ?? 0);
     if (lan >= 3) { ra.push(`✗ ${v.slug}: đã làm lại 3 lần vẫn SỬA LẠI — cần người xem (${(v.chan ?? []).join(' · ').slice(0, 160)})`); continue; }
     const gocId = Number((v.dang as { goc?: { id?: number } } | null)?.goc?.id ?? 0);

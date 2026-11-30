@@ -272,7 +272,8 @@ html.dung-mo body { padding-block: 10px }
 .mn-da { display: grid; grid-template-columns: 54px minmax(0, 1fr); gap: 10px; align-items: center; padding: 6px; border: 1px solid var(--line); border-radius: 10px; background: var(--mat); color: var(--ink); font: inherit; text-align: left; cursor: pointer }
 .mn-da:hover { border-color: var(--brass) } .mn-da[aria-pressed=true] { border-color: var(--brass); background: var(--brass-nhat) }
 .mn-da img { width: 54px; height: 54px; object-fit: cover; border-radius: 6px; background: var(--man) } .mn-da span { display: grid; gap: 2px; min-width: 0 } .mn-da b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .mn-da small { color: var(--ink-3); font-size: 12px }
-.mn-wg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px } .mn-wg .bt { display: flex; gap: 8px; align-items: center; justify-content: flex-start }
+.mn-wg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px } .mn-wg .bt[aria-disabled=true] { opacity: .5; border-style: dashed; cursor: help }
+.mn-wg-vi { margin: 8px 0 0; font-size: 12px; line-height: 1.45; opacity: .75; display: flex; gap: 6px; align-items: baseline } .mn-wg-vi .ic { flex: none; width: 13px; height: 13px; align-self: center } .mn-wg .bt { display: flex; gap: 8px; align-items: center; justify-content: flex-start }
 .tv-tab button span { display: block } .pro .tv-tab button span { display: none } .pro .tv-tab button { padding: 8px 7px }
 .k video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: var(--man) }
 .k-hop { position: absolute; inset: 0; pointer-events: none } .k-hop div { position: absolute; border: 1.500px solid #f2c770; border-radius: 3px } .k-hop span { position: absolute; left: -1px; top: -17px; font: 500 10.500px var(--f-than); background: #f2c770; color: #141a33; padding: 0 5px; border-radius: 3px; white-space: nowrap }

@@ -116,7 +116,7 @@ export function svgSoDoShot(s: VeShot, o: { W?: number; H?: number; sach?: boole
         + mat(ox, oy - 0.15 * r, r, n.mat![1], n.quay ?? 0) + `<text x="${ox}" y="${oy + 46}" font-size="10" text-anchor="middle" fill="#785a00">${esc(`cuối · ${n.ten}`)}</text>`;
     }
     if (s.bang) {   // bản 2D: bối cảnh ở trên, hành động + lời ở dải đáy — đọc khung là biết chuyện gì xảy ra
-      if (s.boi_canh) g += `<text x="${W / 2}" y="${f(H * 0.58)}" font-size="13" text-anchor="middle" fill="#8f96b8" font-style="italic">${esc(s.boi_canh.slice(0, 60))}</text>`;
+      if (s.boi_canh) g += `<text x="${W / 2}" y="44" font-size="13" text-anchor="middle" fill="#8f96b8" font-style="italic" stroke="#1e1e1e" stroke-width="3" paint-order="stroke">${esc(s.boi_canh.length > 34 ? s.boi_canh.slice(0, 33) + '…' : s.boi_canh)}</text>`;   // trên cùng khung, không đè người
       if (!s.nguoi.length && s.co !== 'insert' && !s.khai?.length) g += `<text x="${W / 2}" y="${f(H * 0.42)}" font-size="16" text-anchor="middle" fill="#c9cde0">(khung cảnh, không người)</text>`;
       else if (!s.nguoi.length && s.co !== 'insert') for (const [i, m] of (s.khai ?? []).entries()) g += `<rect x="${f(W * 0.2)}" y="${f(H * (0.3 + i * 0.12))}" width="${f(W * 0.6)}" height="${f(H * 0.09)}" rx="8" fill="#f5f2ea" stroke="#b08a3a" stroke-width="2"/><text x="${f(W / 2)}" y="${f(H * (0.355 + i * 0.12))}" font-size="15" text-anchor="middle" fill="#5a4410">${esc(m)}</text>`;
       const cot = Math.max(20, Math.floor(W / 7.6)), dd = s.dien ? catDong(s.dien, cot, 3) : [], dt = s.thoai ? catDong(`“${s.thoai}”`, cot, 2) : [];

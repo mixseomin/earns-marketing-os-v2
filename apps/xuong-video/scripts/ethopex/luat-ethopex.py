@@ -1537,11 +1537,15 @@ def _xet_luat():
                 ns = float(a.get("budget") or 0); du30 = [n[cid] for n in (ngay3 if "ngay3" in globals() else []) if cid in n and n[cid]["chi"] > T30_SP / 100 * 20]
                 r30 = roi({"chi": sum(x["chi"] for x in du30), "thu": sum(x["thu"] for x in du30)}) if du30 else None
                 _rn = _rn_so.get(int(cid)) or {}
-                ls.append(L("rn", "RN · ★ ROAS nuôi dần $5 → $20", f"Dol 22/11/2026: camp ★ mới lên ${RN_BAC[0]}, lãi thì nuôi dần. Ngân sách ${RN_BAC[0]}–${RN_BAC[-2]}, từ lần đổi ngân sách gần nhất (chưa đổi thì từ lúc lên) chi ≥ min(${RN_CHI:g}, {RN_NS:g} × ngân sách) và ROI > {RN_ROI:g}% → máy tự tăng bậc kế ({' → '.join(f'${b}' for b in RN_BAC)}). Từ ${RN_BAC[-1]} đi tiếp qua T30.",
-                    [["Ngân sách", f"${ns:g}", f"${RN_BAC[0]}–${RN_BAC[-2]}", RN_BAC[0] <= ns < RN_BAC[-1]], [f"Chi từ {_rn.get('moc') or 'lần đổi gần nhất'} VN", f(_rn.get("chi"), "$"), f"≥ ${_rn_ng(ns):g}", (_rn.get("chi") or 0) >= _rn_ng(ns)],
+                # Thẻ RN nói thẳng (anh 30/11/2026 "trình bày thế kia thì hiểu thế nào cho đúng"): ngưỡng chi ghi rõ phép tính 20% × ngân sách, ngân sách ghi "dưới $20" (camp $8 / $12 cũng thuộc diện), dòng kết luận ghi máy làm gì
+                _rn_ng_ = _rn_ng(ns); _rn_kd = globals().get("_rd_gio") is not None and any(a_ <= _rd_gio < b_ for a_, b_ in RD_KHUNG)
+                _rn_ph = f"{RN_NS * 100:g}% × ${ns:g}" if RN_NS and ns > 0 and RN_NS * ns < RN_CHI else f"trần ${RN_CHI:g}"
+                ls.append(L("rn", f"RN · ★ ROAS nuôi dần {' → '.join(f'${b}' for b in RN_BAC)}", f"Camp ★ ROAS ngân sách dưới ${RN_BAC[-1]}: tính từ lần đổi ngân sách gần nhất (chưa đổi thì từ lúc lên camp), chi ≥ {RN_NS * 100:g}% ngân sách (tối đa ${RN_CHI:g}) và ROI > {RN_ROI:g}% → máy tăng ngay lên bậc kế, mọi giờ trong ngày (anh 30/11/2026). Trong khung 22–07h / 08–12h VN luật RĐ (×1,5) thay RN. Từ ${RN_BAC[-1]} đi tiếp qua T30.",
+                    [["Ngân sách", f"${ns:g}", f"dưới ${RN_BAC[-1]}", RN_BAC[0] <= ns < RN_BAC[-1]], [f"Chi từ {_rn.get('moc') or 'lần đổi gần nhất'} VN", f(_rn.get("chi"), "$"), f"≥ ${_rn_ng_:.2f} ({_rn_ph})", (_rn.get("chi") or 0) >= _rn_ng_],
                      ["ROI cùng khoảng", f(_rn.get("roi"), "%"), f"> {RN_ROI:g}%", _rn.get("roi") is not None and _rn["roi"] > RN_ROI]]
                     + ([["Phanh chợ", f"đang phanh — {_LY_PHANH[:200]}", "không phanh (★ ROAS cũng bị phanh, anh 18/11/2026)", False]] if _LY_PHANH else []),
-                    "tang_roas" if int(cid) in vao["tang_roas"] else None, (f"bậc kế ${_rn['ke']}" if _rn.get("ke") else None), tien=1))
+                    "tang_roas" if int(cid) in vao["tang_roas"] else None,
+                    (f"đạt → máy tăng ${ns:g} → ${_rn['ke']} ở nhịp kế (~35 phút)" if int(cid) in vao["tang_roas"] else f"đang khung RĐ — RĐ xét thay RN" if _rn_kd and _rn.get("ke") else f"bậc kế ${_rn['ke']}" if _rn.get("ke") else None), tien=1))
                 ls.append(L("t30", "★ ROAS thắng · $20 → $30", ("Đang tạm dừng — máy không tăng. " if T30_ROAS_DUNG else "Đang theo dõi (02/11/2026: mới 3 lần đo, +$1.80/ngày so với đối chứng; sổ luật dòng t30_roas). ") + f"Camp ROAS đang $20, ≥ {T30_NGAY}/3 ngày đã khép tiêu > {T30_SP}% ngân sách ($16), ROI các ngày đó > {T30_ROI}% → máy tự tăng $30.",
                     [["Ngân sách", f"${ns:g}", "= $20", round(ns) == 20], ["Ngày tiêu > $16", f"{len(du30)}/3", f"≥ {T30_NGAY}", len(du30) >= T30_NGAY], ["ROI các ngày đó", f(r30, "%"), f"> {T30_ROI}%", r30 is not None and r30 > T30_ROI]]
                     + ([["Phanh chợ", f"đang phanh — {_LY_PHANH[:200]}", "không phanh (★ ROAS cũng bị phanh, anh 18/11/2026)", False]] if _LY_PHANH else []),

@@ -91,17 +91,19 @@ const KHOI_MAC = { hinh: 'nguoi', co: [45, 30, 170], mau: '#c9a27e' };
 export function moMb3d(el, o, cb) {
   el.innerHTML = '<div class="m3-khung"><canvas class="m3-ve"></canvas><div class="m3-goc" title="Khung máy quay của shot"><span>Máy quay · ' + (o.may.ong_kinh || 35) + ' mm</span></div>'
     + '<div class="m3-nut"><button type="button" class="bt" data-m3="di" aria-pressed="true">Di chuyển</button><button type="button" class="bt" data-m3="xoay" aria-pressed="false">Xoay</button><button type="button" class="bt" data-m3="nhin" aria-pressed="false">Nhìn qua máy</button></div>'
-    + '<div class="m3-goi nho">Bấm người / máy quay / điểm ngắm để chọn, kéo mũi tên để dời. Thả tay là lưu.</div></div>';
+    + '<div class="m3-goi nho">Bấm người / đồ set / máy quay / điểm ngắm để chọn, kéo mũi tên để dời. Thả tay là lưu.</div></div>';
   const cv = el.querySelector('.m3-ve'), goc = el.querySelector('.m3-goc');
   const r = new THREE.WebGLRenderer({ canvas: cv, antialias: true }); r.setPixelRatio(Math.min(2, devicePixelRatio || 1)); r.setScissorTest(true);
   const canh = new THREE.Scene(); canh.background = new THREE.Color('#3a3b44');
   canh.add(new THREE.HemisphereLight('#ffffff', '#5a4a3a', 1.6)); const den = new THREE.DirectionalLight('#ffffff', 1.4); den.position.set(60, 120, 80); canh.add(den);
   const may = o.may, them = may.them || [], hien = o.set ? new Set(vatHien(o.set.du_lieu?.vat || [], them).map((v) => v.ten)) : null;
-  for (const v of o.set?.du_lieu?.vat || []) { if (!hien.has(v.ten)) continue; const mo = laKinh(v) ? 0.25 : 1, g = new THREE.Group();
-    if ('phan' in v) for (const p of v.phan) g.add(khoi(p, v.goc, v.xoay ?? 0, mo)); else g.add(khoi(v, undefined, 0, mo)); if (v.nen) g.userData.nen = true; canh.add(g); }
+  const keoDuoc = [];
+  // đồ bộ set: đồ không phải mặt nền kéo được (o.suaSet) — thả tay trả độ dời cho trang lưu vào bộ set của tập
+  (o.set?.du_lieu?.vat || []).forEach((v, k) => { if (!hien.has(v.ten)) return; const mo = laKinh(v) ? 0.25 : 1, g = new THREE.Group();
+    if ('phan' in v) for (const p of v.phan) g.add(khoi(p, v.goc, v.xoay ?? 0, mo)); else g.add(khoi(v, undefined, 0, mo)); if (v.nen) g.userData.nen = true;
+    if (o.suaSet && !v.nen) { g.userData.keo = `set:${k}`; keoDuoc.push(g); } canh.add(g); });
   if (!o.set) { const san = new THREE.GridHelper(2000, 20, '#6b6d7a', '#4a4c58'); canh.add(san); }
   const khoiCua = (t) => { const k = o.khoi?.[t] ?? Object.entries(o.khoi || {}).find(([x]) => x.toLowerCase() === String(t).toLowerCase())?.[1]; return k?.co ? k : KHOI_MAC; };
-  const keoDuoc = [];
   may.vi_tri.forEach((v, i) => { if (!Array.isArray(v.tam)) return; const g = nhanVat(khoiCua(v.ten), v); g.userData.keo = `nv:${i}`; canh.add(g); keoDuoc.push(g); });
   // máy quay + điểm ngắm
   const camShot = new THREE.PerspectiveCamera(fovMay(+may.ong_kinh || 35, o.doc), o.doc ? 9 / 16 : 16 / 9, 1, 50000);
@@ -125,7 +127,7 @@ export function moMb3d(el, o, cb) {
     if (!chon || truoc === raV(chon.position).join() + '|' + Math.round(chon.rotation.y * 1e3)) return; cb.doi(vaPatch(chon)); });
   tc.addEventListener('objectChange', () => { if (chon && chon.userData.keo.startsWith('nv:')) { chon.rotation.x = chon.rotation.z = 0; if (chon.position.y < 0) chon.position.y = 0; } dongMay(); ve(); });
   const vaPatch = (g) => { const k = g.userData.keo;
-    if (k === 'may') return { dat: raV(g.position) }; if (k === 'nhin') return { nhin: raV(g.position) };
+    if (k === 'may') return { dat: raV(g.position) }; if (k === 'nhin') return { nhin: raV(g.position) }; if (k.startsWith('set:')) return { set: +k.slice(4), doi: raV(g.position) };
     const v = may.vi_tri[+k.slice(3)]; let h = Math.round((g.rotation.y * 180) / Math.PI) % 360; if (h < 0) h += 360; return { vi_tri: [{ ten: v.ten, tam: raV(g.position), huong: h }] }; };
   const bat = new THREE.Raycaster(), chuot = new THREE.Vector2(); let xuong = null;
   cv.addEventListener('pointerdown', (e) => { xuong = [e.clientX, e.clientY]; });

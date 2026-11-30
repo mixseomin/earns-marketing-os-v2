@@ -1,0 +1,131 @@
+// MẶT BẰNG RIÊNG CỦA STUDIO 2 — phần thuần (anh 30/11/2026: "2D và 3D của studio2 không được phụ thuộc vào studio. Phải cho edit, tạo mới,
+// chỉnh sửa đầy đủ độc lập"). Dữ liệu cùng khuôn may_3d / bộ set của studio để trình 2D (studio2.js) và 3D (mb3d.js) dùng lại nguyên, nhưng LƯU
+// RIÊNG (xv_canh.mb_s2, xv_tap.mb_s2): shot đứng trên bộ set studio bị cổng keyframe đòi khung xám Blender (bo-set-3d.ts › chanKhungXam), nên Studio 2
+// không ghi vào may_3d / xv_bo_set. Ở đây: khối mặc định của người / đồ, mặt bằng mới cho shot chưa có, kiểm patch, và khung 2D (animatic) chiếu từ mặt bằng.
+// Tự kiểm: mat-bang-s2.test.mts
+import type { May3d, KhoiSet, VatSet } from './kieu';
+import type { VeNguoi, VeShot } from './so-do-shot';
+
+export type MbS2 = May3d;
+export type SetS2 = { vat: VatSet[] };
+type Nv = { id: number; ten: string; loai: string; khoi_3d?: KhoiSet | Omit<KhoiSet, 'ten'> | null };
+
+const MAU_AO = ['#c8553d', '#3d7ec8', '#5aa469', '#b08a2e', '#8a5ac8', '#c85a9a'];
+export const laNguoiNv = (n: Pick<Nv, 'loai'>) => n.loai === 'nhan_vat';
+export const laDoNv = (n: Pick<Nv, 'loai'>) => n.loai === 'dao_cu' || n.loai === 'san_pham';
+
+/** khối 3D của một anchor: khối studio đã khai thì dùng; chưa có thì ma-nơ-canh 170 cm (người) / hộp 30 cm (đồ) — để mặt bằng nào cũng dựng được */
+export function khoiS2(n: Nv, i: number): Omit<KhoiSet, 'ten'> | null {
+  if (n.khoi_3d) return n.khoi_3d as Omit<KhoiSet, 'ten'>;
+  if (laNguoiNv(n)) return { hinh: 'nguoi', co: [44, 26, 170], mau: '#c99a74', ao: MAU_AO[i % MAU_AO.length] } as Omit<KhoiSet, 'ten'>;
+  if (laDoNv(n)) return { hinh: 'hop', co: [30, 30, 30], mau: MAU_AO[(i + 3) % MAU_AO.length] } as Omit<KhoiSet, 'ten'>;
+  return null;
+}
+
+/** khoảng máy (cm) theo cỡ cảnh khai ở thẻ shot */
+export function khoangMay(co: string | undefined): number {
+  const c = String(co ?? '').toLowerCase();
+  if (/ecu|insert|dac_ta/.test(c)) return 70;
+  if (/^mcu$|trung_can/.test(c)) return 170;
+  if (/^cu$|^can$/.test(c)) return 120;
+  if (/^ms$|^two$|^ots$|trung/.test(c)) return 260;
+  if (/ws|ls|els|toan|rong|est/.test(c)) return 560;
+  return 300;
+}
+const caoMay = (goc: string | undefined) => { const g = String(goc ?? '').toLowerCase(); return /thap|low/.test(g) ? 70 : /cao|high|top|tren/.test(g) ? 280 : 150; };
+
+/** MẶT BẰNG MỚI cho một shot chưa có: người / đồ gắn ở shot; ai đã có chỗ ở shot gần nhất (mb) thì đứng y chỗ đó; chưa có thì người đứng thành hàng
+ *  trước máy (hai người quay vào nhau ¾ về máy), đồ đặt trước người đầu. Máy lùi theo cỡ cảnh, cao theo góc máy, ngắm giữa nhóm. */
+export function mbMoi(c: { nhan_vat?: unknown[] | null; ky_thuat?: { co_canh?: string; goc?: string } | null }, nv: Nv[], gan: (ten: string) => MbS2['vi_tri'][number] | null): MbS2 {
+  const cua = (c.nhan_vat ?? []).map((x) => nv.find((n) => n.id === Number(x) || n.ten === x)).filter((n): n is Nv => !!n);
+  const nguoi = [...new Set(cua.filter(laNguoiNv))], dO = [...new Set(cua.filter(laDoNv))];
+  const vi: MbS2['vi_tri'] = [];
+  const moi = nguoi.filter((n) => !gan(n.ten)), buoc = 90;
+  nguoi.forEach((n) => {
+    const g = gan(n.ten); if (g) { vi.push({ ten: n.ten, tam: [...g.tam.slice(0, 2), 0], huong: g.huong ?? 0 }); return; }
+    const k = moi.indexOf(n), x = Math.round((k - (moi.length - 1) / 2) * buoc);
+    const huong = moi.length === 2 ? (k === 0 ? 60 : 300) : 0;
+    vi.push({ ten: n.ten, tam: [x, 0, 0], huong });
+  });
+  dO.forEach((n, k) => { const g = gan(n.ten); if (g) { vi.push({ ten: n.ten, tam: [...g.tam.slice(0, 3)], huong: g.huong ?? 0 }); return; }
+    const p = vi[0]?.tam ?? [0, 0, 0]; vi.push({ ten: n.ten, tam: [Math.round((p[0] ?? 0) + 40 + k * 30), Math.round((p[1] ?? 0) - 40), 0], huong: 0 }); });
+  const ng = vi.filter((v) => nguoi.some((n) => n.ten === v.ten)), ds = ng.length ? ng : vi;
+  const cx = ds.length ? Math.round(ds.reduce((a, v) => a + (v.tam[0] ?? 0), 0) / ds.length) : 0, cy = ds.length ? Math.round(ds.reduce((a, v) => a + (v.tam[1] ?? 0), 0) / ds.length) : 0;
+  const L = khoangMay(c.ky_thuat?.co_canh), z = caoMay(c.ky_thuat?.goc), zn = ng.length ? 140 : 90;
+  return { dat: [cx, cy - L, z], nhin: [cx, cy, zn], ong_kinh: 35, vi_tri: vi, khoa_nhin: true } as MbS2;
+}
+
+const so = (a: unknown, n: number): number[] | null => Array.isArray(a) && a.length >= n && a.slice(0, n).every((x) => Number.isFinite(Number(x))) ? a.slice(0, n).map((x) => Math.round(Number(x))) : null;
+export type PatchMb = { dat?: number[]; nhin?: number[]; ong_kinh?: number; vi_tri?: { ten: string; tam?: number[]; huong?: number }[] };
+/** áp một lần kéo / gõ số lên mặt bằng (trả lỗi bằng chữ khi patch hỏng) — cùng luật luuMay3dS2 */
+export function apPatch(m0: MbS2, p: PatchMb): { ok: true; m: MbS2 } | { ok: false; loi: string } {
+  const m: MbS2 = JSON.parse(JSON.stringify(m0));
+  const dat = p.dat && so(p.dat, 2), nhin = p.nhin && so(p.nhin, 2);
+  if (dat) m.dat = [dat[0]!, dat[1]!, so(p.dat, 3)?.[2] ?? m.dat[2] ?? 150];
+  if (nhin) m.nhin = [nhin[0]!, nhin[1]!, so(p.nhin, 3)?.[2] ?? m.nhin[2] ?? 150];
+  if (dat || nhin) m.khoa_nhin = true;
+  if (p.ong_kinh != null) { const mm = Math.round(Number(p.ong_kinh)); if (!(mm >= 8 && mm <= 300)) return { ok: false, loi: `ống kính ${p.ong_kinh}mm ngoài khoảng 8–300` }; m.ong_kinh = mm; }
+  for (const q of p.vi_tri ?? []) {
+    const v = m.vi_tri.find((x) => x.ten === q.ten); if (!v) return { ok: false, loi: `không có "${q.ten}" trên mặt bằng của cảnh` };
+    const t = q.tam && so(q.tam, 2); if (t) v.tam = [t[0]!, t[1]!, so(q.tam, 3)?.[2] ?? v.tam[2] ?? 0];
+    if (q.huong != null && Number.isFinite(Number(q.huong))) v.huong = ((Math.round(Number(q.huong)) % 360) + 360) % 360;
+  }
+  return { ok: true, m };
+}
+
+const HINH_SET = new Set(['hop', 'coc', 'cau', 'trung', 'vom', 'non']);
+/** kiểm + làm sạch danh sách đồ bộ set gửi từ trình duyệt (đồ đơn khối; đồ nhiều phần chép từ set studio giữ nguyên) */
+export function sachSet(vat: unknown): { ok: true; vat: VatSet[] } | { ok: false; loi: string } {
+  if (!Array.isArray(vat)) return { ok: false, loi: 'bộ set phải là danh sách đồ' };
+  if (vat.length > 600) return { ok: false, loi: `bộ set quá nhiều đồ (${vat.length} > 600)` };
+  const out: VatSet[] = [];
+  for (const [i, v0] of vat.entries()) {
+    const v = (v0 ?? {}) as Record<string, unknown>, ten = String(v.ten ?? '').trim().slice(0, 80);
+    if (!ten) return { ok: false, loi: `đồ thứ ${i + 1} chưa có tên` };
+    if ('phan' in v) { if (!Array.isArray(v.phan) || !so(v.goc, 2)) return { ok: false, loi: `"${ten}": đồ nhiều phần thiếu goc / phan` }; out.push({ ...(v as object), ten } as VatSet); continue; }
+    const co = so(v.co, 3), tam = so(v.tam, 3);
+    if (!co || co.some((x) => x <= 0 || x > 20000)) return { ok: false, loi: `"${ten}": cỡ phải là 3 số dương (rộng, sâu, cao — cm)` };
+    if (!tam) return { ok: false, loi: `"${ten}": chỗ đặt phải là 3 số (x, y, z — cm)` };
+    const hinh = HINH_SET.has(String(v.hinh)) ? String(v.hinh) : 'hop', mau = /^#[0-9a-f]{6}$/i.test(String(v.mau ?? '')) ? String(v.mau) : '#8a8f9c';
+    const xoay = Number.isFinite(Number(v.xoay)) ? ((Math.round(Number(v.xoay)) % 360) + 360) % 360 : 0;
+    out.push({ ...(v as object), ten, hinh, co, tam, mau, ...(xoay ? { xoay } : { xoay: undefined }), ...(v.nen ? { nen: true } : {}) } as VatSet);
+  }
+  return { ok: true, vat: JSON.parse(JSON.stringify(out)) };
+}
+
+/** sàn mặc định của một tập chưa có bộ set nào — để mặt bằng 3D có mặt đất */
+export const SET_TRONG: SetS2 = { vat: [{ ten: 'Sàn', hinh: 'hop', co: [1600, 1600, 2], tam: [0, 300, -2], mau: '#9a948a', nen: true } as VatSet] };
+
+/** chiếu điểm p lên khung máy: [x, y] trong [-1, 1] hoặc null khi sau máy (cùng mb-chung.js › chieu) */
+export function chieuMb(dat: number[], nhin: number[], mm: number, doc: boolean, p: number[]): [number, number, number] | null {
+  const chuan = (a: number[]) => { const l = Math.hypot(...a) || 1; return a.map((x) => x / l); }, dot = (a: number[], b: number[]) => a[0]! * b[0]! + a[1]! * b[1]! + a[2]! * b[2]!;
+  const f = chuan([nhin[0]! - dat[0]!, nhin[1]! - dat[1]!, (nhin[2] ?? 150) - (dat[2] ?? 150)]), r = chuan([f[1]!, -f[0]!, 0]);
+  const u = [r[1]! * f[2]! - r[2]! * f[1]!, r[2]! * f[0]! - r[0]! * f[2]!, r[0]! * f[1]! - r[1]! * f[0]!];
+  const d = [p[0]! - dat[0]!, p[1]! - dat[1]!, p[2]! - (dat[2] ?? 150)], z = dot(d, f); if (z < 5) return null;
+  const [hx, hy] = doc ? [18 * 9 / 16, 18] : [18, 18 * 9 / 16];
+  return [(dot(d, r) / z) * (mm / hx), (dot(d, u) / z) * (mm / hy), z];
+}
+
+/** KHUNG 2D (animatic) chiếu từ mặt bằng Studio 2: người nào lọt khung máy thì đứng đúng chỗ ngang trên màn, quay mặt / quay lưng theo hướng thân so
+ *  với máy, xa trước gần sau. Sửa mặt bằng là khung 2D đổi theo — không cần sổ không gian hay Blender của studio. */
+export function veShotTuMb(c: { thu_tu?: number; ky_thuat?: { co_canh?: string; goc?: string } | null; bieu_cam?: unknown; nhan_vat?: unknown[] | null },
+  m: MbS2, nv: Nv[], o: { luc?: 'dau' | 'ket'; doc: boolean }): VeShot {
+  const luc = o.luc ?? 'dau', bc = (Array.isArray(c.bieu_cam) ? c.bieu_cam : []) as { nv: string; dau: string; cuoi: string }[];
+  const tatCa = nv.filter(laNguoiNv).map((x) => x.ten);
+  const ds: (VeNguoi & { z: number })[] = [];
+  for (const v of m.vi_tri ?? []) {
+    const n = nv.find((x) => x.ten === v.ten); if (!n || !laNguoiNv(n)) continue;
+    const cao = (n.khoi_3d as KhoiSet | null | undefined)?.co?.[2] ?? 170, q = chieuMb(m.dat, m.nhin, m.ong_kinh || 35, o.doc, [v.tam[0] ?? 0, v.tam[1] ?? 0, (v.tam[2] ?? 0) + cao * 0.85]);
+    if (!q || Math.abs(q[0]) > 1.15) continue;
+    // góc giữa hướng thân và hướng về máy: 0 = nhìn thẳng máy, ±180 = quay lưng
+    const h = (((luc === 'ket' ? v.huong_den ?? v.huong : v.huong) ?? 0) * Math.PI) / 180, fx = Math.sin(h), fy = -Math.cos(h);
+    const tx = m.dat[0]! - (v.tam[0] ?? 0), ty = m.dat[1]! - (v.tam[1] ?? 0), goc = (Math.atan2(fx * ty - fy * tx, fx * tx + fy * ty) * 180) / Math.PI;
+    const b = bc.find((x) => x.nv === n.ten);
+    ds.push({ ten: n.ten, x: Math.max(0.06, Math.min(0.94, (q[0] + 1) / 2)), lung: Math.abs(goc) > 110, quay: Math.round(Math.max(-60, Math.min(60, -goc * 0.6))),
+      nhin_huong: Math.abs(goc) < 20 ? 0 : goc > 0 ? -1 : 1, nhin_vao: (luc === 'ket' ? v.nhin_ai_den ?? v.nhin_ai : v.nhin_ai) ?? null,
+      mat: b ? (luc === 'ket' ? [b.cuoi, b.cuoi] : [b.dau, b.cuoi]) : undefined, ao: MAU_AO[Math.max(0, tatCa.indexOf(n.ten)) % MAU_AO.length]!, z: q[2] });
+  }
+  ds.sort((a, b) => b.z - a.z);
+  const khai = (c.nhan_vat ?? []).map((x) => nv.find((n) => n.id === Number(x) || n.ten === x)).filter((n): n is Nv => !!n && laDoNv(n)).map((n) => n.ten);
+  return { so: c.thu_tu, co: String(c.ky_thuat?.co_canh ?? (ds.length ? 'ms' : 'ws')), goc: c.ky_thuat?.goc, nguoi: ds.map(({ z: _z, ...r }) => r), khai, luc };
+}

@@ -34,6 +34,7 @@ import type { LoaiPhim, LoaiNhanVat } from './xuong-video/kieu';
 import { quyTrinh, phimQt, type MucQt } from './xuong-video/quy-trinh';
 import { docKinhThanh, locNhanh, moTaVi } from './xuong-video/kieu';
 import { svgSoDoShot, veShotTuCanh } from './xuong-video/so-do-shot';
+import { veShotTuMb, khoiS2 } from './xuong-video/mat-bang-s2';
 import { kgCua } from './xuong-video/khong-gian';
 import { dongThoai } from './xuong-video/am-thanh';
 import { MAU_PHIM } from './xuong-video/mau';
@@ -945,12 +946,16 @@ export async function bang2dTapS2(tapId: number): Promise<{ ok: true; data: Reco
   const pr = (await db.execute(sql`SELECT kinh_thanh->>'ti_le' AS ti_le FROM xv_phim WHERE id = ${tap.phim_id}`)) as unknown as Row[];
   const ngang = String(pr[0]?.ti_le ?? '9:16') === '16:9', W = ngang ? 640 : 360, H = ngang ? 360 : 640;
   const nv = ((await db.execute(sql`SELECT * FROM xv_nhan_vat WHERE phim_id = ${tap.phim_id} ORDER BY id`)) as unknown as Row[]).map(mapNhanVat);
-  const ds = locNhanh(((await db.execute(sql`SELECT * FROM xv_canh WHERE tap_id = ${tapId} ORDER BY thu_tu, id`)) as unknown as Row[]).map(mapCanh), 'A');
+  const hang = (await db.execute(sql`SELECT * FROM xv_canh WHERE tap_id = ${tapId} ORDER BY thu_tu, id`)) as unknown as Row[];
+  const mbS2 = new Map(hang.filter((x) => x.mb_s2 && Array.isArray((x.mb_s2 as May3d).dat)).map((x) => [Number(x.id), x.mb_s2 as May3d]));
+  const ds = locNhanh(hang.map(mapCanh), 'A');
   const out: Record<number, { dau: string; ket: string }> = {};
   ds.forEach((c, i) => {
     const bc = (c.nhan_vat ?? []).map((id) => nv.find((x) => x.id === id)).find((x) => x?.loai === 'boi_canh')?.ten ?? c.canh ?? '';
     const loi = dongThoai(c, nv).map((d) => (d.nhan_vat ? `${d.nhan_vat}: ` : '') + d.loi).join(' / ');
-    const ve = (luc: 'dau' | 'ket') => { const s = veShotTuCanh(c, kgCua(tap.khong_gian, c), nv, { luc, sau: ds[i + 1] ?? null, tuGan: true });
+    // shot có mặt bằng Studio 2 → khung 2D chiếu từ chính mặt bằng đó (kéo người / máy là khung đổi theo); chưa có → sổ không gian / người gắn như cũ
+    const mb = mbS2.get(c.id);
+    const ve = (luc: 'dau' | 'ket') => { const s = mb ? veShotTuMb(c, mb, nv.map((x, k) => ({ ...x, khoi_3d: khoiS2(x, k) })), { luc, doc: !ngang }) : veShotTuCanh(c, kgCua(tap.khong_gian, c), nv, { luc, sau: ds[i + 1] ?? null, tuGan: true });
       return s ? svgSoDoShot({ ...s, bang: true, boi_canh: bc, dien: moTaVi(c) || c.hanh_dong || '', thoai: luc === 'dau' ? loi : '' }, { W, H }) : ''; };
     out[c.id] = { dau: ve('dau'), ket: ve('ket') };
   });
@@ -964,12 +969,16 @@ export async function machTapS2(tapId: number): Promise<{ ok: true; data: { loi:
   if (!tr[0]) return { ok: false, loi: 'không thấy tập' };
   const tap = mapTap(tr[0]);
   const nv = ((await db.execute(sql`SELECT * FROM xv_nhan_vat WHERE phim_id = ${tap.phim_id} ORDER BY id`)) as unknown as Row[]).map(mapNhanVat);
-  const ds = locNhanh(((await db.execute(sql`SELECT * FROM xv_canh WHERE tap_id = ${tapId} ORDER BY thu_tu, id`)) as unknown as Row[]).map(mapCanh), 'A');
+  const hang = (await db.execute(sql`SELECT * FROM xv_canh WHERE tap_id = ${tapId} ORDER BY thu_tu, id`)) as unknown as Row[];
+  const ds = locNhanh(hang.map(mapCanh), 'A');
+  // trục 180° vẽ trên mặt bằng Studio 2: so theo mặt bằng Studio 2 (mb_s2, chưa có thì may_3d studio); shot Studio 2 coi như cùng một bộ set của tập
+  const mbS2 = new Map(hang.filter((x) => x.mb_s2 && Array.isArray((x.mb_s2 as May3d).dat)).map((x) => [Number(x.id), x.mb_s2 as May3d]));
+  const dsMb = ds.map((c) => (mbS2.has(c.id) ? { ...c, may_3d: mbS2.get(c.id)! } : c));
   const ids = [...new Set(ds.map((c) => boSetCuaShot(c, nv)).filter((x): x is number => !!x))];
   const sets = ids.length ? ((await db.execute(sql`SELECT * FROM xv_bo_set WHERE id IN (${sql.join(ids.map((i) => sql`${i}`), sql`, `)})`)) as unknown as Row[]).map(mapBoSet) : [];
   const ten = nv.filter((x) => x.loai === 'nhan_vat').map((x) => x.ten), laNv = (t: string) => ten.includes(t);
   const soTruc: Record<number, number | null> = {}, co: Record<number, string> = {};
-  ds.forEach((c, i) => { const tr = c.may_3d && !c.may_3d.qua_truc ? shotSoTruc(ds, i) : null; soTruc[c.id] = tr?.may_3d && boSetCuaShot(tr, nv) === boSetCuaShot(c, nv) ? tr.id : null; co[c.id] = c.ky_thuat?.co_canh ?? ''; });   // cùng điều kiện loiNoiMay: cùng set, shot không khai cố ý vượt trục
+  dsMb.forEach((c, i) => { const tr = c.may_3d && !c.may_3d.qua_truc ? shotSoTruc(dsMb, i) : null; soTruc[c.id] = tr?.may_3d && (mbS2.has(c.id) || boSetCuaShot(tr, nv) === boSetCuaShot(c, nv)) ? tr.id : null; co[c.id] = c.ky_thuat?.co_canh ?? ''; });   // cùng điều kiện loiNoiMay: cùng set, shot không khai cố ý vượt trục
   return { ok: true, data: { loi: loiMachTap(ds, nv, sets, tap.phan_canh, tap.khong_gian), canhBao: canhBaoMachTap(ds, laNv, tap.phan_canh, tap.khong_gian), soTruc, nhanVat: ten, co } };
 }
 /** cảnh báo nối máy (trục 180°, hướng nhìn) của shot vừa sửa + shot 3D kế sau nó, đọc theo bản mới chưa kịp đọc lại */

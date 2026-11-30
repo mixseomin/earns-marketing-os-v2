@@ -570,3 +570,9 @@ body.ai-mo{padding-right:360px}
 .qt-tien li.xong > * { color: var(--ok) } .qt-tien li.xong i { background: var(--ok-nhat); border-color: var(--ok) }
 .qt-tien li.dang > * { color: var(--ink); font-weight: 600 } .qt-tien li.dang i { background: var(--brass); border-color: var(--brass); color: var(--mat) }
 .pc-o em.pc-2d { position: absolute; left: 0; bottom: 0; font: 600 9px var(--f-so); font-style: normal; color: #9fe0ff; background: rgba(5,7,15,.72); padding: 1px 5px; border-radius: 0 5px 0 0 }
+/* mặt bằng Studio 2: tạo mới, đồ set chọn / kéo, chân sửa (anh 30/11/2026 — không phụ thuộc studio) */
+.mb-tao { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 12px }
+.mb-set { cursor: grab } .mb-set.nen { pointer-events: none } .mb-set.chon { stroke: var(--man-chu); opacity: .95 }
+.mb-chon { font: inherit; font-size: 12px; padding: 2px 4px; max-width: 150px }
+.mb-set-sua { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 4px 8px; border-left: 3px solid var(--man-chu); font-size: 12px }
+.mb-set-sua .bt { padding: 2px 8px; font-size: 12px } .mb-ten-o { width: 130px; font: inherit; font-size: 12px; padding: 2px 4px } .mb-set-sua input[type=color] { width: 30px; height: 22px; padding: 0; border: 0; background: none }

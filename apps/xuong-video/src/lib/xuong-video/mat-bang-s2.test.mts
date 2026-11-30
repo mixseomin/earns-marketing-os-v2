@@ -1,0 +1,30 @@
+// node_modules/.bin/tsx apps/xuong-video/src/lib/xuong-video/mat-bang-s2.test.mts
+import assert from 'node:assert';
+import { mbMoi, veShotTuMb, sachSet, apPatch, khoiS2 } from './mat-bang-s2';
+const nv = [{ id: 1, ten: 'Mai', loai: 'nhan_vat' }, { id: 2, ten: 'Bà', loai: 'nhan_vat' }, { id: 3, ten: 'Que diêm', loai: 'dao_cu' }, { id: 4, ten: 'Phố', loai: 'boi_canh' }];
+// shot chưa có ai đứng ở đâu: hai người quay vào nhau, đồ trước người đầu, máy trước nhóm theo cỡ cảnh
+const m = mbMoi({ nhan_vat: [1, 2, 3, 4], ky_thuat: { co_canh: 'ms' } }, nv, () => null);
+assert.deepStrictEqual(m.vi_tri.map((v) => v.ten), ['Mai', 'Bà', 'Que diêm']);
+assert.strictEqual(m.vi_tri[0]!.huong, 60); assert.strictEqual(m.vi_tri[1]!.huong, 300);
+assert.strictEqual(m.dat[1], -260); assert.strictEqual(m.nhin[0], 0);
+// người đã có chỗ ở shot gần nhất: đứng y chỗ đó
+const m2 = mbMoi({ nhan_vat: [1] }, nv, (t) => (t === 'Mai' ? { ten: 'Mai', tam: [500, 700, 0], huong: 90 } : null));
+assert.deepStrictEqual(m2.vi_tri[0]!.tam, [500, 700, 0]); assert.strictEqual(m2.nhin[0], 500);
+// khung 2D: Mai bên trái màn, Bà bên phải, cả hai quay mặt (không quay lưng); quay Bà ra sau → quay lưng
+const kn = nv.map((x, i) => ({ ...x, khoi_3d: khoiS2(x, i) }));
+const s = veShotTuMb({ nhan_vat: [1, 2, 3] }, m, kn, { doc: true });
+assert.deepStrictEqual(s.nguoi.map((n) => n.ten).sort(), ['Bà', 'Mai']);
+const xMai = s.nguoi.find((n) => n.ten === 'Mai')!.x, xBa = s.nguoi.find((n) => n.ten === 'Bà')!.x;
+assert.ok(xMai < 0.5 && xBa > 0.5, `Mai trái (${xMai}), Bà phải (${xBa})`);
+assert.ok(s.nguoi.every((n) => !n.lung)); assert.deepStrictEqual(s.khai, ['Que diêm']);
+const p = apPatch(m, { vi_tri: [{ ten: 'Bà', huong: 180 }] }); assert.ok(p.ok);
+assert.ok(p.ok && veShotTuMb({ nhan_vat: [1, 2] }, p.m, kn, { doc: true }).nguoi.find((n) => n.ten === 'Bà')!.lung);
+// người ra sau máy → không vẽ
+const p2 = apPatch(m, { vi_tri: [{ ten: 'Mai', tam: [0, -900] }] }); assert.ok(p2.ok && veShotTuMb({}, p2.m, kn, { doc: true }).nguoi.length === 1);
+assert.ok(!apPatch(m, { vi_tri: [{ ten: 'Ai đó', tam: [0, 0] }] }).ok); assert.ok(!apPatch(m, { ong_kinh: 5 }).ok);
+// bộ set: đồ thiếu cỡ / thiếu tên bị từ chối, đồ đúng được làm sạch
+assert.ok(!sachSet([{ ten: 'Bàn', co: [100, 60], tam: [0, 0, 0] }]).ok);
+assert.ok(!sachSet([{ ten: '', co: [1, 1, 1], tam: [0, 0, 0] }]).ok);
+const ss = sachSet([{ ten: 'Bàn', co: [120, 60, 75], tam: [10, 20, 0], xoay: 450, mau: 'xanh', hinh: 'la' }]);
+assert.ok(ss.ok && ss.vat[0]!.ten === 'Bàn' && (ss.vat[0] as { xoay: number }).xoay === 90 && (ss.vat[0] as { mau: string }).mau === '#8a8f9c' && (ss.vat[0] as { hinh: string }).hinh === 'hop');
+console.log('mat-bang-s2: đạt');

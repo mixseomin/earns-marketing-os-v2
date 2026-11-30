@@ -1,0 +1,158 @@
+'use server';
+// MẶT BẰNG RIÊNG CỦA STUDIO 2 — đọc / tạo / sửa (anh 30/11/2026: "2D và 3D của studio2 không được phụ thuộc vào studio. Phải cho edit, tạo mới,
+// chỉnh sửa đầy đủ độc lập"). Lưu ở xv_canh.mb_s2 (máy + chỗ đứng từng shot) và xv_tap.mb_s2.set (bộ set của tập). KHÔNG ghi may_3d / xv_bo_set
+// của studio: shot đứng trên bộ set studio bị cổng keyframe đòi khung xám Blender (bo-set-3d.ts › chanKhungXam). may_3d / bộ set studio đã có chỉ là
+// điểm khởi đầu: chưa có mb_s2 thì đọc từ đó, sửa lần đầu là chép sang. Phần thuần (khối mặc định, mặt bằng mới, khung 2D): xuong-video/mat-bang-s2.ts.
+import { sql } from 'drizzle-orm';
+import { getDb } from '@mos2/db';
+import { getCurrentUser } from './auth';
+import { dsCanh } from './actions';
+import { duocS2 } from './quyen-s2';
+import { mapCanh, mapNhanVat } from './xuong-video/doc-db';
+import { mapBoSet } from './xuong-video/bo-set-3d-may';
+import { boSetCuaShot, vuotTruc } from './xuong-video/bo-set-3d';
+import { chupTruoc } from './xuong-video/hoan-tac';
+import { locNhanh } from './xuong-video/kieu';
+import type { Canh, KhoiSet, NhanVat } from './xuong-video/kieu';
+import { khoiS2, mbMoi, apPatch, sachSet, SET_TRONG, laNguoiNv, laDoNv, type MbS2, type SetS2, type PatchMb } from './xuong-video/mat-bang-s2';
+
+type Row = Record<string, unknown>;
+type Db = NonNullable<ReturnType<typeof getDb>>;
+type Kq<T> = { ok: true; data: T } | { ok: false; loi: string };
+const laAdmin = async () => { const me = await getCurrentUser(); return !!me && (me.role === 'admin' || duocS2(me.id)); };
+const coMb = (m: unknown): m is MbS2 => !!m && typeof m === 'object' && Array.isArray((m as MbS2).dat) && Array.isArray((m as MbS2).nhin);
+
+async function nvPhim(db: Db, phimId: number): Promise<NhanVat[]> {
+  return ((await db.execute(sql`SELECT * FROM xv_nhan_vat WHERE phim_id = ${phimId} ORDER BY id`)) as unknown as Row[]).map(mapNhanVat);
+}
+/** shot nhánh A của tập (thứ tự phát) kèm mặt bằng Studio 2 đang hiệu lực: mb_s2, chưa có thì may_3d của studio (điểm khởi đầu) */
+async function shotTap(db: Db, tapId: number): Promise<{ c: Canh; mb: MbS2 | null; rieng: boolean }[]> {
+  const r = (await db.execute(sql`SELECT * FROM xv_canh WHERE tap_id = ${tapId} ORDER BY thu_tu, id`)) as unknown as Row[];
+  const mb = new Map(r.map((x) => [Number(x.id), x.mb_s2]));
+  return locNhanh(r.map(mapCanh), 'A').map((c) => { const m = mb.get(c.id); return coMb(m) ? { c, mb: m, rieng: true } : { c, mb: coMb(c.may_3d) ? c.may_3d : null, rieng: false }; });
+}
+/** bộ set Studio 2 của tập: xv_tap.mb_s2.set; chưa có thì chép bộ set studio mà nhiều shot đứng trên nhất; không có nữa thì một mặt sàn */
+async function setTap(db: Db, tapId: number, phimId: number, nv?: NhanVat[]): Promise<{ set: SetS2; rieng: boolean }> {
+  const t = ((await db.execute(sql`SELECT mb_s2 FROM xv_tap WHERE id = ${tapId}`)) as unknown as Row[])[0];
+  const s = (t?.mb_s2 as { set?: SetS2 } | null)?.set;
+  if (s && Array.isArray(s.vat)) return { set: s, rieng: true };
+  const ds = (await shotTap(db, tapId)).map((x) => x.c), n = nv ?? (await nvPhim(db, phimId));
+  const dem = new Map<number, number>(); for (const c of ds) { const id = boSetCuaShot(c, n); if (id) dem.set(id, (dem.get(id) ?? 0) + 1); }
+  const id = [...dem.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? n.find((v) => v.loai === 'boi_canh' && v.bo_set_id)?.bo_set_id ?? null;
+  if (id) { const b = ((await db.execute(sql`SELECT * FROM xv_bo_set WHERE id = ${id}`)) as unknown as Row[])[0]; if (b) return { set: { vat: JSON.parse(JSON.stringify(mapBoSet(b).du_lieu.vat ?? [])) }, rieng: false }; }
+  return { set: JSON.parse(JSON.stringify(SET_TRONG)), rieng: false };
+}
+async function phimCuaTap(db: Db, tapId: number): Promise<number | null> {
+  const r = (await db.execute(sql`SELECT phim_id FROM xv_tap WHERE id = ${tapId}`)) as unknown as Row[]; return r[0] ? Number(r[0].phim_id) : null;
+}
+/** cảnh báo vượt trục 180° của shot vừa sửa (so shot trước có mặt bằng) và của shot sau có mặt bằng (so shot này) */
+function canhBaoTruc(ds: { c: Canh; mb: MbS2 | null }[], id: number, nv: NhanVat[]): { canh: string[]; sau: string[] } {
+  const laNv = (t: string) => nv.some((x) => x.loai === 'nhan_vat' && x.ten.trim().toLowerCase() === t.trim().toLowerCase());
+  const i = ds.findIndex((x) => x.c.id === id); if (i < 0) return { canh: [], sau: [] };
+  const truoc = [...ds.slice(0, i)].reverse().find((x) => x.mb && !x.mb.qua_truc), sau = ds.slice(i + 1).find((x) => x.mb), me = ds[i]!.mb;
+  const a = me && truoc?.mb && !me.qua_truc ? vuotTruc(truoc.mb, me, laNv) : null, b = me && sau?.mb && !sau.mb.qua_truc ? vuotTruc(me, sau.mb, laNv) : null;
+  return { canh: a ? [a] : [], sau: b ? [b] : [] };
+}
+
+/** DANH SÁCH SHOT cho Studio 2: đúng dsCanh của studio, chỉ thay may_3d bằng mặt bằng Studio 2 (mb_nguon: 's2' đã sửa riêng · 'studio' đang đọc từ
+ *  studio · null chưa có) — trình 2D / 3D / liền mạch của Studio 2 đọc một chỗ, không phải biết studio có dựng 3D hay không. */
+export async function dsCanhS2(tapId: number): Promise<(Canh & { mb_nguon: 's2' | 'studio' | null })[]> {
+  const db = getDb(); if (!db || !(await laAdmin())) return [];
+  const ds = await dsCanh(tapId);
+  const r = (await db.execute(sql`SELECT id, mb_s2 FROM xv_canh WHERE tap_id = ${tapId}`)) as unknown as Row[];
+  const mb = new Map(r.map((x) => [Number(x.id), x.mb_s2]));
+  return ds.map((c) => { const m = mb.get(c.id); return coMb(m) ? { ...c, may_3d: m, mb_nguon: 's2' as const } : { ...c, may_3d: coMb(c.may_3d) ? c.may_3d : null, mb_nguon: coMb(c.may_3d) ? 'studio' as const : null }; });
+}
+
+/** BỘ SET + KHỐI cho trình mặt bằng Studio 2 (2D vẽ vết chân đồ set, 3D dựng khối): bộ set của tập, khối 3D mọi người / đồ của phim (thiếu thì mặc định) */
+export async function docMbS2(tapId: number): Promise<Kq<{ set: SetS2; setRieng: boolean; khoi: Record<string, Omit<KhoiSet, 'ten'>>; loai: Record<string, string> }>> {
+  const db = getDb(); if (!db || !(await laAdmin())) return { ok: false, loi: 'không có quyền' };
+  const pid = await phimCuaTap(db, tapId); if (!pid) return { ok: false, loi: 'không thấy tập' };
+  const nv = await nvPhim(db, pid), s = await setTap(db, tapId, pid, nv);
+  const khoi: Record<string, Omit<KhoiSet, 'ten'>> = {}, loai: Record<string, string> = {};
+  nv.forEach((n, i) => { const k = khoiS2(n, i); if (k) { khoi[n.ten] = k; loai[n.ten] = n.loai; } });
+  return { ok: true, data: { set: s.set, setRieng: s.rieng, khoi, loai } };
+}
+
+/** TẠO MẶT BẰNG cho các shot chưa có (canhIds rỗng = mọi shot của tập chưa có): người / đồ gắn ở shot, ai đã có chỗ ở shot gần nhất thì đứng y chỗ
+ *  đó, máy lùi theo cỡ cảnh. Shot đang đọc mặt bằng studio thì chép sang thành của Studio 2. Bộ set của tập chưa có thì chép / dựng sàn. 0đ. */
+export async function taoMbS2(tapId: number, canhIds: number[] | null): Promise<Kq<{ so: number }>> {
+  const db = getDb(), me = await getCurrentUser(); if (!db || !me || !(await laAdmin())) return { ok: false, loi: 'không có quyền' };
+  const pid = await phimCuaTap(db, tapId); if (!pid) return { ok: false, loi: 'không thấy tập' };
+  const nv = await nvPhim(db, pid), ds = await shotTap(db, tapId);
+  const muc = new Set((canhIds ?? []).map(Number)), lam = ds.filter((x) => !x.rieng && (!muc.size || muc.has(x.c.id)));
+  if (!lam.length) return { ok: true, data: { so: 0 } };
+  const s = await setTap(db, tapId, pid, nv);
+  if (!s.rieng) await db.execute(sql`UPDATE xv_tap SET mb_s2 = coalesce(mb_s2, '{}'::jsonb) || jsonb_build_object('set', ${JSON.stringify(s.set)}::jsonb), updated_at = now() WHERE id = ${tapId}`);
+  let so = 0;
+  for (const x of lam) {
+    const k = ds.indexOf(x);
+    const gan = (ten: string) => { const g = ds.map((y, j) => ({ y, d: j < k ? k - j - 0.5 : j - k })).filter(({ y }) => y !== x && y.mb?.vi_tri?.some((v) => v.ten === ten)).sort((a, b) => a.d - b.d)[0];
+      return g ? g.y.mb!.vi_tri.find((v) => v.ten === ten)! : null; };
+    const m = x.mb ? JSON.parse(JSON.stringify(x.mb)) as MbS2 : mbMoi(x.c, nv, gan);
+    await chupTruoc(db, { bang: 'xv_canh', id: x.c.id, cot: ['mb_s2'], moTa: 'tạo mặt bằng Studio 2', nguoi: me.email ?? '' });
+    await db.execute(sql`UPDATE xv_canh SET mb_s2 = ${JSON.stringify(m)}::jsonb, updated_at = now() WHERE id = ${x.c.id}`);
+    x.mb = m; x.rieng = true; so++;
+  }
+  return { ok: true, data: { so } };
+}
+
+/** mặt bằng Studio 2 hiện hành của một shot (chép từ studio nếu chưa có riêng) */
+async function mbCua(db: Db, canhId: number): Promise<{ c: Canh; m: MbS2 | null } | null> {
+  const r = ((await db.execute(sql`SELECT * FROM xv_canh WHERE id = ${canhId}`)) as unknown as Row[])[0]; if (!r) return null;
+  const c = mapCanh(r); return { c, m: coMb(r.mb_s2) ? (r.mb_s2 as MbS2) : coMb(c.may_3d) ? JSON.parse(JSON.stringify(c.may_3d)) : null };
+}
+
+/** SỬA MẶT BẰNG (kéo máy / điểm ngắm / người / hướng thân, gõ ống kính / cao / nghiêng) — ghi xv_canh.mb_s2, trả mặt bằng mới + cảnh báo vượt trục. 0đ. */
+export async function luuMbS2(canhId: number, patch: PatchMb): Promise<Kq<{ may_3d: MbS2; canh: string[]; sau: string[] }>> {
+  const db = getDb(), me = await getCurrentUser(); if (!db || !me || !(await laAdmin())) return { ok: false, loi: 'không có quyền' };
+  const x = await mbCua(db, canhId); if (!x) return { ok: false, loi: 'không thấy cảnh' };
+  if (!x.m) return { ok: false, loi: 'cảnh này chưa có mặt bằng — bấm "Tạo mặt bằng" ở widget Mặt bằng' };
+  const p = apPatch(x.m, patch); if (!p.ok) return p;
+  await chupTruoc(db, { bang: 'xv_canh', id: canhId, cot: ['mb_s2'], moTa: 'sửa mặt bằng Studio 2', nguoi: me.email ?? '' });
+  await db.execute(sql`UPDATE xv_canh SET mb_s2 = ${JSON.stringify(p.m)}::jsonb, updated_at = now() WHERE id = ${canhId}`);
+  const pid = await phimCuaTap(db, x.c.tap_id), nv = await nvPhim(db, pid ?? 0);
+  return { ok: true, data: { may_3d: p.m, ...canhBaoTruc(await shotTap(db, x.c.tap_id), canhId, nv) } };
+}
+
+/** THÊM / BỎ một người hoặc đồ của shot: một lần ghi cho danh sách của shot (xv_canh.nhan_vat) và mặt bằng Studio 2 (mb_s2.vi_tri). Thêm: đứng
+ *  y chỗ ở shot gần nhất có người / đồ đó, chưa có thì cạnh điểm ngắm. Bỏ: gỡ khỏi mặt bằng + mọi chỗ trỏ tên đó (cầm, nhìn, khung). 0đ. */
+export async function nvMbS2(canhId: number, nvId: number, co: boolean): Promise<Kq<{ nhan_vat: (number | string)[]; may_3d: MbS2 | null; canh: string[]; sau: string[] }>> {
+  const db = getDb(), me = await getCurrentUser(); if (!db || !me || !(await laAdmin())) return { ok: false, loi: 'không có quyền' };
+  const x = await mbCua(db, canhId); if (!x) return { ok: false, loi: 'không thấy cảnh' };
+  const pid = await phimCuaTap(db, x.c.tap_id) ?? 0, nv = await nvPhim(db, pid), n = nv.find((v) => v.id === Number(nvId));
+  if (!n) return { ok: false, loi: 'nhân vật / đồ vật không thuộc phim này' };
+  const laCua = (v: unknown) => Number(v) === n.id || v === n.ten, cu = Array.isArray(x.c.nhan_vat) ? x.c.nhan_vat : [];
+  const nvMoi = co ? (cu.some(laCua) ? cu : [...cu, n.id]) : cu.filter((v) => !laCua(v));
+  let m = x.m ? JSON.parse(JSON.stringify(x.m)) as MbS2 : null;
+  if (m && (laNguoiNv(n) || laDoNv(n))) {
+    m.vi_tri = Array.isArray(m.vi_tri) ? m.vi_tri : [];
+    const coSan = m.vi_tri.some((v) => v.ten === n.ten);
+    if (co && !coSan) {
+      const ds = await shotTap(db, x.c.tap_id), k = ds.findIndex((y) => y.c.id === canhId);
+      const gan = ds.map((y, j) => ({ y, d: j < k ? k - j - 0.5 : j - k })).filter(({ y }) => y.c.id !== canhId && y.mb?.vi_tri?.some((v) => v.ten === n.ten)).sort((a, b) => a.d - b.d)[0];
+      const mau = gan ? gan.y.mb!.vi_tri.find((v) => v.ten === n.ten)! : null;
+      const [nx = 0, ny = 0] = m.nhin, [dx = 0, dy = 0] = m.dat, L = Math.hypot(nx - dx, ny - dy) || 1, lech = 60 * m.vi_tri.length;
+      m.vi_tri.push(mau ? { ten: n.ten, tam: [...mau.tam], huong: mau.huong ?? 0 }
+        : { ten: n.ten, tam: [Math.round(nx - ((ny - dy) / L) * lech), Math.round(ny + ((nx - dx) / L) * lech), 0], huong: Math.round((Math.atan2(dx - nx, -(dy - ny)) * 180) / Math.PI + 360) % 360 });
+    } else if (!co && coSan) {
+      const tam = m.vi_tri.find((v) => v.ten === n.ten)!.tam;
+      m.vi_tri = m.vi_tri.filter((v) => v.ten !== n.ten).map((v) => { const o = { ...v }; if (o.cam === n.ten) { delete o.cam; o.tam = [tam[0]!, tam[1]!, 0]; } if (o.nhin_ai === n.ten) delete o.nhin_ai; if (o.nhin_ai_den === n.ten) delete o.nhin_ai_den; return o; });
+      if (Array.isArray(m.khung)) { m.khung = m.khung.filter((t) => t !== n.ten); if (!m.khung.length) delete m.khung; }
+      if (m.nham === n.ten) delete m.nham; if (m.chuyen_toi === n.ten) delete m.chuyen_toi;
+    }
+  }
+  await chupTruoc(db, { bang: 'xv_canh', id: canhId, cot: ['nhan_vat', 'mb_s2'], moTa: `${co ? 'thêm' : 'bỏ'} ${n.ten} ${co ? 'vào' : 'khỏi'} shot — danh sách + mặt bằng Studio 2`, nguoi: me.email ?? '' });
+  await db.execute(sql`UPDATE xv_canh SET nhan_vat = ${JSON.stringify(nvMoi)}::jsonb, mb_s2 = ${m ? JSON.stringify(m) : null}::jsonb, updated_at = now() WHERE id = ${canhId}`);
+  return { ok: true, data: { nhan_vat: nvMoi, may_3d: m, ...(m ? canhBaoTruc(await shotTap(db, x.c.tap_id), canhId, nv) : { canh: [], sau: [] }) } };
+}
+
+/** LƯU BỘ SET của tập (thêm / dời / co giãn / xoay / đổi màu / xoá đồ cố định) — ghi xv_tap.mb_s2.set. 0đ. */
+export async function luuSetS2(tapId: number, vat: unknown): Promise<Kq<{ set: SetS2 }>> {
+  const db = getDb(), me = await getCurrentUser(); if (!db || !me || !(await laAdmin())) return { ok: false, loi: 'không có quyền' };
+  if (!(await phimCuaTap(db, tapId))) return { ok: false, loi: 'không thấy tập' };
+  const s = sachSet(vat); if (!s.ok) return s;
+  await chupTruoc(db, { bang: 'xv_tap', id: tapId, cot: ['mb_s2'], moTa: 'sửa bộ set Studio 2', nguoi: me.email ?? '' });
+  await db.execute(sql`UPDATE xv_tap SET mb_s2 = coalesce(mb_s2, '{}'::jsonb) || jsonb_build_object('set', ${JSON.stringify({ vat: s.vat })}::jsonb), updated_at = now() WHERE id = ${tapId}`);
+  return { ok: true, data: { set: { vat: s.vat } } };
+}

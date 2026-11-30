@@ -8,7 +8,9 @@ import { sql } from 'drizzle-orm';
 import { z } from 'zod/v4';
 import type { MucQt } from './quy-trinh';
 import { boiCanhTap, mapCanh, ghiTienChu, type Db, type Row } from './doc-db';
-import { locNhanh, docKinhThanh } from './kieu';
+import { locNhanh, docKinhThanh, giayPhat, type PhanCanh } from './kieu';
+import { nhipCua, type NhipKb } from './cham-kich-ban';
+import type { Beat } from './dien-anh';
 import { chupTruoc } from './hoan-tac';
 import { sinhJson } from './claude';
 import { dsTheoNhom, kyThuat, type NhomKyThuat, type TheLoai } from './dien-anh';
@@ -90,6 +92,89 @@ async function vietBrief(db: Db, tapId: number, nguoi: string): Promise<KqSuaQt>
   return { ok: true, bao: 'Đã viết brief từ tóm tắt + kịch bản của tập' };
 }
 
+/** CẤU TRÚC 5 NHỊP (mục Kịch bản: "thiếu nhịp …" / "lật ngược bắt đầu ở X% — quá sớm/muộn", "giải pháp … quá muộn"): máy chấm đọc nhịp từ beat của
+ *  phân cảnh + thời điểm shot đầu của phân cảnh lật ngược, nên viết lại câu chữ shot không bao giờ sửa được. Bước này:
+ *  1. AI đọc nội dung từng shot, CHIA LẠI tập thành 5 đoạn liền nhau đúng nhịp (hook → vấn đề → leo thang → lật ngược → kết) — nhãn theo nội dung thật, không dời cú lật cho đẹp số;
+ *  2. đo lại vị trí cú lật; phim truyện mà còn sớm (< 55%) thì chèn shot LEO THANG ngay trước cú lật (lõi suaTapTheoLoi), phim QC mà giải pháp muộn (> 50%) thì gọn đoạn trước.
+ *  Phân cảnh cũ bị tách thì đoạn sau chép khung (nơi, lúc, ánh sáng…) của đoạn gốc, bỏ kịch bản/gag để khỏi lặp. Chụp trước xv_tap + phan_doan từng shot. */
+const NHAN_NHIP: Record<NhipKb, { truyen: string; qc: string }> = { hook: { truyen: 'Hook', qc: 'Hook' }, van_de: { truyen: 'Vấn đề', qc: 'Nỗi đau' }, leo_thang: { truyen: 'Leo thang', qc: 'Khuấy' }, lat_nguoc: { truyen: 'Lật ngược', qc: 'Giải pháp' }, ket: { truyen: 'Kết / móc', qc: 'Ưu đãi + CTA' } };
+const THU_NHIP: NhipKb[] = ['hook', 'van_de', 'leo_thang', 'lat_nguoc', 'ket'];
+async function docCanhA(db: Db, tapId: number) {
+  return locNhanh(((await db.execute(sql`SELECT * FROM xv_canh WHERE tap_id = ${tapId} ORDER BY thu_tu, id`)) as unknown as Row[]).map(mapCanh), 'A');
+}
+/** Tỉ lệ thời điểm shot đầu của phân cảnh lật ngược trên cả tập (null = chưa có phân cảnh lật ngược). */
+const viTriLat = <C extends { thu_tu: number; phan_doan: string; phat_s: number | null; thoi_luong_s: number }>(pc: Pick<PhanCanh, "ten" | "beat">[], canh: C[]) => {
+  const lat = new Set(pc.filter((p) => nhipCua(p.beat) === 'lat_nguoc').map((p) => p.ten));
+  const tong = canh.reduce((a, c) => a + giayPhat(c), 0); let t = 0;
+  for (const c of canh) { if (lat.has(c.phan_doan)) return { r: tong ? t / tong : 0, t, tong, so: c }; t += giayPhat(c); }
+  return null;
+};
+async function chiaNhip(db: Db, tapId: number, nguoi: string): Promise<KqSuaQt> {
+  const bc = await boiCanhTap(db, tapId);
+  if (!bc) return { ok: false, loi: 'không thấy tập' };
+  const laQc = bc.loai === 'quang_cao';
+  const canh = await docCanhA(db, tapId);
+  if (canh.length < 5) return { ok: false, loi: 'tập dưới 5 shot — chưa đủ để chia 5 nhịp, viết thêm kịch bản trước' };
+  const nhan = (k: NhipKb) => NHAN_NHIP[k][laQc ? 'qc' : 'truyen'];
+  let t = 0;
+  const bang = canh.map((c) => { const s = `#${c.thu_tu} [${c.phan_doan || '—'} · giây ${Math.round(t)}–${Math.round((t += giayPhat(c)))}] ${c.hanh_dong_vi || c.hanh_dong}${c.thoai.length ? ` · LỜI: ${c.thoai.map((d) => d.loi).join(' | ')}` : ''}`; return s; }).join('\n');
+  const KHUON = z.object({ doan: z.array(z.object({ nhip: z.enum(THU_NHIP), ten: z.string(), tu_so: z.number(), mo_ta: z.string(), cam_xuc: z.number() })), ghi_chu: z.string() });
+  const r = await sinhJson({ schema: KHUON, ten: 'sua-qt-nhip', max_tokens: 1500,
+    system: `Bạn là biên kịch phim ngắn. Chia tập thành ĐÚNG 5 đoạn liền nhau theo thứ tự: ${THU_NHIP.map((k) => `${k} (${nhan(k)})`).join(' → ')}.
+- Mỗi đoạn bắt đầu ở shot "tu_so"; đoạn hook bắt đầu ở shot đầu; tu_so tăng dần, mỗi đoạn ít nhất 1 shot.
+- Đặt ranh giới THEO NỘI DUNG THẬT của shot: ${laQc ? 'giải pháp = shot sản phẩm/cách giải xuất hiện lần đầu' : 'lật ngược = shot kỳ vọng bị lật lần đầu (sự thật lộ ra / bước ngoặt)'}; leo thang = các shot dồn ép trước đó; kết = phần đọng lại / móc.
+- Nếu nội dung không có đoạn leo thang riêng, vẫn tách các shot dồn nén sát trước cú lật thành đoạn leo thang (ít nhất 1 shot).
+- ten: tên phân cảnh ngắn tiếng Việt (2–4 chữ) theo nội dung đoạn; mo_ta: một câu tóm đoạn; cam_xuc: −5…5.
+- ghi_chu: một câu tiếng Việt nói đã chia thế nào.`,
+    user: `CÁC SHOT (phân cảnh hiện tại trong ngoặc):\n${bang}` });
+  if (!r.ok) return { ok: false, loi: `máy AI chưa trả lời được: ${r.loi}` };
+  await ghiTienChu(db, bc.tap.phim_id, `Máy sửa quy trình (chia 5 nhịp) · tập ${bc.tap.so}`, r.model, r.tokens);
+  // Chuẩn hoá: đúng thứ tự 5 nhịp, tu_so là số shot có thật, tăng dần, đoạn đầu ở shot đầu.
+  const soShot = canh.map((c) => Math.round(c.thu_tu));
+  const doan = THU_NHIP.map((k) => r.data.doan.find((d) => d.nhip === k)).filter((d): d is NonNullable<typeof d> => !!d);
+  if (doan.length !== 5) return { ok: false, loi: 'AI chia thiếu nhịp — bấm lại' };
+  const viTri = doan.map((d, i) => (i === 0 ? 0 : soShot.findIndex((s) => s >= Math.round(d.tu_so))));
+  if (viTri.some((v, i) => v < 0 || (i > 0 && v <= viTri[i - 1]!))) return { ok: false, loi: `AI chia ranh giới không hợp lệ (${doan.map((d) => `#${d.tu_so}`).join(' → ')}) — bấm lại` };
+  // Phân cảnh mới: chép khung của phân cảnh cũ chứa shot đầu đoạn; phân cảnh cũ đã dùng thì bỏ kịch bản / gag / intro.
+  const cu = new Map(bc.tap.phan_canh.map((p) => [p.ten, p]));
+  const daDung = new Set<string>();
+  const tenDung = new Set<string>();
+  const pcMoi: PhanCanh[] = doan.map((d, i) => {
+    const goc = cu.get(canh[viTri[i]!]!.phan_doan);
+    let ten = d.ten.trim() || nhan(d.nhip); while (tenDung.has(ten)) ten += ' ·'; tenDung.add(ten);
+    const lan2 = !!goc && daDung.has(goc.ten); if (goc) daDung.add(goc.ten);
+    const khung: PhanCanh = goc ? { ...goc } : { ten, beat: '', muc_tieu: '', xung_dot: '', an_y: '', nhip: '', cam_xuc_dau: 0, cam_xuc_cuoi: 0 };
+    if (lan2) { khung.kich_ban = []; delete khung.gag; delete khung.intro; khung.lien_truoc = true; }
+    return { ...khung, ten, beat: nhan(d.nhip), muc_tieu: lan2 || !khung.muc_tieu ? d.mo_ta : khung.muc_tieu };
+  });
+  const beats: Beat[] = doan.map((d) => ({ ten: nhan(d.nhip), mo_ta: d.mo_ta.trim(), cam_xuc: Math.max(-5, Math.min(5, Math.round(d.cam_xuc))) }));
+  const nhom = await chupTruoc(db, { bang: 'xv_tap', id: tapId, cot: ['phan_canh', 'beats'], moTa: 'máy sửa quy trình — chia 5 nhịp', nguoi });
+  await db.execute(sql`UPDATE xv_tap SET phan_canh = ${JSON.stringify(pcMoi)}::jsonb, beats = ${JSON.stringify(beats)}::jsonb, updated_at = now() WHERE id = ${tapId}`);
+  let doi = 0;
+  for (const [j, c] of canh.entries()) {
+    const i = viTri.reduce((a, v, k) => (j >= v ? k : a), 0);
+    const ten = pcMoi[i]!.ten; if (c.phan_doan === ten) continue;
+    await chupTruoc(db, { bang: 'xv_canh', id: c.id, cot: ['phan_doan'], moTa: 'chia 5 nhịp', nguoi: '', nhom });
+    await db.execute(sql`UPDATE xv_canh SET phan_doan = ${ten}, updated_at = now() WHERE id = ${c.id}`);
+    doi++;
+  }
+  const bao = [`AI chia lại 5 nhịp (${doan.map((d) => `${nhan(d.nhip)} #${d.tu_so}`).join(' → ')}), ${doi} shot đổi phân cảnh`];
+  // Đo lại cú lật; lệch khung thì sửa bằng nội dung (chèn leo thang / gọn đoạn trước giải pháp) — không dời nhãn cho đẹp số.
+  const lat = viTriLat(pcMoi, await docCanhA(db, tapId));
+  if (lat && (laQc ? lat.r > 0.5 : lat.r < 0.55)) {
+    const can = laQc ? Math.ceil(lat.t - 0.45 * lat.tong) : Math.ceil((0.6 * lat.tong - lat.t) / 0.4);
+    const vap = laQc
+      ? `- Giải pháp (sản phẩm) bắt đầu ở shot #${lat.so.thu_tu}, giây ${Math.round(lat.t)}/${Math.round(lat.tong)} (${Math.round(lat.r * 100)}%) — quá muộn.\nCÁCH ĐẠT: rút gọn các shot TRƯỚC #${lat.so.thu_tu} (bớt khoảng ${can}s: câu ngắn lại, gộp ý lặp) để giải pháp tới trước nửa phim. Không đổi shot giải pháp trở đi.`
+      : `- Cú lật ngược bắt đầu ở shot #${lat.so.thu_tu}, giây ${Math.round(lat.t)}/${Math.round(lat.tong)} (${Math.round(lat.r * 100)}%) — quá sớm, chưa đủ leo thang.\nCÁCH ĐẠT: CHÈN thêm khoảng ${can}s shot LEO THANG (2–4 shot: mỗi lần thử tệ hơn, áp lực dồn lên, đồng hồ đếm ngược) ngay TRƯỚC shot #${lat.so.thu_tu}, nối mạch với shot đứng trước. Không đổi nội dung cú lật và các shot sau nó.`;
+    const kq = await suaTapTheoLoi(db, tapId, nguoi, { vap, moTa: laQc ? 'Máy sửa: giải pháp tới sớm' : 'Máy sửa: thêm leo thang trước cú lật',
+      khung: { vai: 'theo báo cáo của máy chấm quy trình: vị trí cú lật trong tập lệch khung chuẩn', nhan: 'MÁY CHẤM BÁO CHƯA ĐẠT' } });
+    if (!kq.ok) return { ok: false, loi: `${bao[0]} · nhưng chưa ${laQc ? 'gọn được đoạn trước giải pháp' : 'chèn được leo thang'}: ${kq.loi}` };
+    const sau = viTriLat(pcMoi, await docCanhA(db, tapId));
+    bao.push(`${laQc ? 'gọn' : 'chèn'} ${kq.data.them ? `${kq.data.them} shot leo thang` : `${kq.data.sua} shot`} → cú lật ở ${sau ? Math.round(sau.r * 100) : '?'}%${kq.data.canHinh.length ? ` · ${kq.data.canHinh.length} shot cần sinh hình` : ''}${kq.data.canGiong ? ` · ${kq.data.canGiong} dòng cần sinh giọng` : ''}`);
+  }
+  return { ok: true, bao: bao.join(' · ') };
+}
+
 /** Sửa một mục theo khoá. `goiNhac` / `goiPhongCach` do server action truyền vào (đi qua đường có sẵn, tính tiền đúng chỗ). */
 export async function suaMucQt(db: Db, tapId: number, nguoi: string, m: MucQt, o: { goiNhac: () => Promise<KqSuaQt>; goiPhongCach: () => Promise<KqSuaQt> }): Promise<KqSuaQt> {
   if (m.ok) return { ok: true, bao: 'Mục này đã đạt' };
@@ -119,6 +204,16 @@ export async function suaMucQt(db: Db, tapId: number, nguoi: string, m: MucQt, o
       if (!cta.length) return { ok: false, loi: 'logo phải là ảnh PNG nền trong của nhãn hàng — tải lên ở mục 0 Kinh thánh (máy không tự vẽ logo của nhãn thật)' };
       const kq = await vietLaiTheoMuc(db, tapId, nguoi, { ...m, thieu: cta });
       return kq.ok && m.thieu.length > cta.length ? { ok: true, bao: `${kq.bao} · logo vẫn cần tải lên ở mục 0 Kinh thánh` } : kq;
+    }
+    case 'kich_ban': {
+      // cấu trúc (nhịp + vị trí cú lật) sửa bằng chia nhịp; phần còn lại (hook, logline, móc…) mới viết lại shot
+      const cauTruc = (x: string) => /thiếu nhịp|lật ngược bắt đầu|giải pháp \(sản phẩm\) bắt đầu/i.test(x);
+      const ct = m.thieu.filter(cauTruc), con = m.thieu.filter((x) => !cauTruc(x));
+      if (!ct.length) return vietLaiTheoMuc(db, tapId, nguoi, m);
+      const a = await chiaNhip(db, tapId, nguoi);
+      if (!a.ok || !con.length) return a;
+      const b = await vietLaiTheoMuc(db, tapId, nguoi, { ...m, thieu: con });
+      return b.ok ? { ok: true, bao: `${a.bao} · ${b.bao}` } : { ok: false, loi: `${a.bao} · phần còn lại chưa sửa được: ${b.loi}` };
     }
     default: return vietLaiTheoMuc(db, tapId, nguoi, m);
   }

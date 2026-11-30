@@ -12,6 +12,7 @@ Chạy (iMac, ~/.venvs/poster-mau/bin/python — có rembg):
   dung-mau.py --xem-soan                       (xem trước các bản soạn etp2 đang chờ — máy dòng phim gọi mỗi 10 giây khi có việc)"""
 import colorsys, copy, importlib.util, json, time, math, os, random, re, subprocess, sys, traceback, urllib.error, urllib.request
 from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter, ImageFont, ImageOps, ImageStat
+LOI_MANG = r"ssh:|Connection (closed|reset|refused|timed out)|kex_exchange|Operation timed out|Broken pipe|mux_client|Session open refused|exit status 255"   # cùng mẫu THU_MANG của dong_phim.py
 
 D = os.path.dirname(os.path.abspath(__file__))
 def _nap(ten, tep):
@@ -1062,8 +1063,11 @@ def mot(ma, cid, xem=False, ban=1, tc_xem=None, thu=False, lat=False):
                 soan_tt("dung", "đã vào thư viện — đang tải creative lên Ethopex", tv_id=tv)
                 AT.sql(f"update etp.mau_dung set tv_ids = array_append(tv_ids, {int(tv)}) where mau = {s_(ma)} and content_id = {int(cid)}")
                 tt("creative", g=f"tải lên Ethopex qua cổng mẫu (tv{tv})")
-                r_tv = subprocess.run(["python3", os.path.join(D, "thu-vien-len.py"), str(tv)], check=False, capture_output=True, text=True)
-                sys.stdout.write(r_tv.stdout); sys.stderr.write(r_tv.stderr); sys.stdout.flush()
+                for lan_tv in range(4):   # LỖI MẠNG TỰ THỬ LẠI (30/11/2026 phiếu #162: kex_exchange / Connection reset tới box3 → phiếu kẹt "loi"); thu-vien-len bỏ qua bản đã có creative nên chạy lại không tạo trùng
+                    r_tv = subprocess.run(["python3", os.path.join(D, "thu-vien-len.py"), str(tv)], check=False, capture_output=True, text=True)
+                    sys.stdout.write(r_tv.stdout); sys.stderr.write(r_tv.stderr); sys.stdout.flush()
+                    if lan_tv == 3 or not re.search(LOI_MANG, r_tv.stderr + r_tv.stdout) or AT.sql(f"select 1 from etp.thu_vien where id = {int(tv)} and creative_id is not null"): break
+                    print(f"lỗi mạng khi tải creative tv{tv} — thử lại {lan_tv + 1}/3 sau 20s", file=sys.stderr, flush=True); time.sleep(20)
                 loi_tv = [d.strip() for d in (r_tv.stderr + r_tv.stdout).splitlines() if d.strip().startswith(("✗", "RuntimeError", "SystemExit", "LINE "))]
                 if loi_tv: ly_len = " · ".join(loi_tv[-2:])[:300]   # câu lỗi THẬT của bước tải lên → ô lỗi camp (anh 27/11/2026: câu đoán "cổng chữ / studio loại" che mất lỗi SQL)
                 if phieu: AT.sql(SQL_GAN_PHIEU.format(p=phieu, dk=f"c.khoa = 'tv{int(tv)}'")); phieu_tt("cho_duyet")

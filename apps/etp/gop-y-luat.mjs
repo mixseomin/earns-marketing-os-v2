@@ -1500,6 +1500,8 @@ export const LUAT = [
   { card: 'rd-khong-chan-3011', tep: 'apps/xuong-video/scripts/ethopex/lam-ethopex.py', co: 'ly = None if (ep or rd_ok) else chan_sau_giam(cid)', vi: 'RĐ không khoá sau giảm' },
   // ÂU-MỸ CHỈ KIỂM KHI LÊN CAMP (anh 30/11/2026 "Âu Mỹ chỉ check khi lên camp thôi")
   { card: 'au-my-chi-len-3011', tep: 'apps/etp/cong.py', co: 'if viec in ("tao_camp", "nhan_ban") else \'au_my\'', vi: 'kiem: nhóm gốc chỉ chấm khi tạo camp / nhân bản' },
+  // PHIẾU KHÔNG KẸT VÌ RỚT MẠNG (30/11/2026 phiếu #162: kex_exchange tới box3 lúc tải creative)
+  { card: 'phieu-thu-mang-3011', tep: 'apps/xuong-video/scripts/ethopex/dung-mau.py', co: 'if lan_tv == 3 or not re.search(LOI_MANG, r_tv.stderr + r_tv.stdout)', vi: 'bước tải creative tự thử lại 3 lần khi lỗi mạng ssh' },
   { card: 'kiem-soat-cong-1811', tep: 'apps/etp/cong.py', mot: 'def chan_cua(viec, ch, camp_id=None, thay=False, ve=False, lich=False, cts=(), goc=None, q=None, tt=False, rd=False):', vi: 'một hàm chấm dừng khẩn / phim cấm / ít nước / bảo trì / phanh cho cả kiem() lẫn cửa API' },
   { card: 'kiem-soat-cong-1811', tep: 'apps/etp/cong.py', co: 'ly_cua = chan_cua(viec, ch, camp_id, thay=thay, ve=ve, cts=[ct] if ct else (), rd=rd)', vi: 'kiem() dùng đúng hàm của cửa — hai lớp không lệch nhau' },
   { card: 'kiem-soat-cong-1811', tep: 'apps/etp/cong.py', co: 'VE_PHUT = int(_BL["mot_cua"]["ve_phut"])', vi: 'hạn vé đọc từ sổ luật chung mot_cua' },

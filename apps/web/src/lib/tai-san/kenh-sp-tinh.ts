@@ -159,6 +159,14 @@ export type PlaylistKh = { ma: string; ten: string; tien_to?: string; noi_dung?:
 export type MauKenh = { ma: string; ten: string; loai: 'short' | 'dai'; /** MẪU LÀ GÌ — cấu trúc + ví dụ cụ thể (anh 05/11/2026) */ mo_ta?: string; /** góc nhu cầu spy mẫu này phục vụ (goc.id của nhóm spy của máy) */ goc_spy?: { id: number; loai: string; ten: string }[]; /** khổ video — thiếu thì Short 9:16, dài 16:9 (kênh YNT dài cũng dọc 9:16) */ khung?: '9:16' | '16:9'; playlist?: string; nhip?: string; kho?: string; trang?: string; sinh?: string; demo?: string; tu_sinh?: string; /** mẫu mới chưa duyệt: chỉ làm demo, máy gác chặn tập thật */ cho_duyet?: boolean };
 /** KHỔ VIDEO của mẫu — MỘT nơi tính (nhãn dòng mẫu, nhãn ngăn mẫu, khung phát demo cùng đọc): mau.khung, thiếu thì Short 9:16 / dài 16:9 (YNT dài vẫn dọc 9:16 — 05/11/2026 khung phát vẽ ngang theo loai) */
 export const khungMau = (m: Pick<MauKenh, 'loai' | 'khung'>): '9:16' | '16:9' => m.khung ?? (m.loai === 'dai' ? '16:9' : '9:16');
+/** TRANG HTML DỰNG SẴN của mẫu (góp ý #1997) → đường phát trong mos2 (/api/kenh/trang-mau/…), null = mẫu không dựng bằng trang.
+ *  mau.trang là tệp .html thì dùng thẳng; không có thì suy từ lệnh máy sinh như lam.mjs: vat-ly/lam.mjs --luat tran → tran.html, còn lại vat-ly.html. */
+export function trangMau(m: Pick<MauKenh, 'trang' | 'sinh'>): string | null {
+  const t = m.trang?.trim();
+  if (t && /^[\w./-]+\.html$/.test(t)) return `/api/kenh/trang-mau/${t.replace(/^.*vat-ly\//, '')}`;
+  if (m.sinh?.includes('vat-ly/lam.mjs')) return `/api/kenh/trang-mau/${/--luat\s+tran\b/.test(m.sinh) ? 'tran.html' : 'vat-ly.html'}`;
+  return null;
+}
 /** Ý TƯỞNG trong hàng chờ (so-kenh.json › hang_cho); trạng thái trong sổ bị tập thật đè (tập slug = mã ý tưởng: đã làm / đã đăng). */
 export type TrangThaiY = 'chua' | 'san_sang' | 'demo' | 'da_lam' | 'da_dang';
 export type YTuong = { ma: string; mau: string; chu_de: string; ngay?: string; trang_thai: TrangThaiY; /** ý tưởng máy tự sinh (so-kenh.json › nguon_y_tuong) — giờ UTC của sự kiện */ tu_sinh?: string; utc?: string };

@@ -1395,8 +1395,8 @@ function veMb() {
     + `<span class="nho mb-ten${loi.length ? ' loi' : ''}"${loi.length ? ` title="${esc(loi.join(' · '))}"` : ''}>Cảnh ${i + 1}${loi.length ? ` · ${loi.length} điểm cần xem` : ''}</span>`
     + (() => { const { thieu, chuaDat } = lechMb(c); if (!thieu.length && !chuaDat.length) return '';
       const nut = (x, co, chu, tip) => `<button type="button" class="bt" data-d="nvLech" data-g="n${x.id}" data-co="${co}" title="${esc(tip)}">${esc(chu)}</button>`;
-      return `<div class="mb-lech" role="status"><b>Lệch danh sách</b>${thieu.map((x) => `<span>${esc(x.ten)} có trên mặt bằng, chưa có trong danh sách ${nut(x, 1, 'Thêm vào cảnh', `Ghi ${x.ten} vào danh sách nhân vật của cảnh`)}${nut(x, 0, 'Bỏ khỏi mặt bằng', `Gỡ ${x.ten} khỏi mặt bằng cảnh này`)}</span>`).join('')}`
-        + `${chuaDat.map((x) => `<span>${esc(x.ten)} có trong danh sách, chưa đặt lên mặt bằng ${nut(x, 1, 'Đặt lên mặt bằng', `Đặt ${x.ten} theo chỗ ở cảnh gần nhất, chưa có thì cạnh điểm ngắm`)}${nut(x, 0, 'Bỏ khỏi cảnh', `Gỡ ${x.ten} khỏi danh sách cảnh này`)}</span>`).join('')}</div>`; })() + '</div>';
+      return `<div class="mb-lech" role="status" aria-label="Danh sách nhân vật lệch mặt bằng"><b>Lệch</b>${thieu.map((x) => `<span>${esc(x.ten)} trên mặt bằng, thiếu trong danh sách ${nut(x, 1, 'Thêm vào cảnh', `Ghi ${x.ten} vào danh sách nhân vật của cảnh`)}${nut(x, 0, 'Bỏ khỏi mặt bằng', `Gỡ ${x.ten} khỏi mặt bằng cảnh này`)}</span>`).join('')}`
+        + `${chuaDat.map((x) => `<span>${esc(x.ten)} trong danh sách, chưa đặt ${nut(x, 1, 'Đặt lên mặt bằng', `Đặt ${x.ten} theo chỗ ở cảnh gần nhất, chưa có thì cạnh điểm ngắm`)}${nut(x, 0, 'Bỏ khỏi cảnh', `Gỡ ${x.ten} khỏi danh sách cảnh này`)}</span>`).join('')}</div>`; })() + '</div>';
   const chu = (t) => { huyMb3(); el.innerHTML = `<div class="mb-than"><div class="trong-w">${t}</div></div>${chan}`; };
   if (E.mb3) {
     if (!D.that || !raw) return chu('Mặt bằng 3D chỉ có với phim thật trên studio.');

@@ -10,8 +10,10 @@ import { getCurrentUser, chayDuoiTen, nguoiTheoId } from './auth';
 type Db = NonNullable<ReturnType<typeof getDb>>;
 type Row = Record<string, unknown>;
 export const LOAI_VIEC_NEN = 'viec_nen';
-/** lúc tiến trình này khởi động — mỗi lần deploy một giá trị */
-const BOOT = new Date(Date.now() - process.uptime() * 1000).toISOString();
+/** lúc tiến trình này khởi động — mỗi lần deploy một giá trị. Giữ trên globalThis: instrumentation và từng route nạp module này thành bản riêng,
+ *  tính lại Date.now() - uptime ở mỗi bản ra lệch vài ms → bản này coi việc của bản kia là "boot cũ" rồi ngắt (30/11/2026: chạy trùng 3 lượt). */
+const G = globalThis as unknown as { __xvBoot?: string };
+const BOOT = (G.__xvBoot ??= new Date(Date.now() - process.uptime() * 1000).toISOString());
 
 /** bi_ngat: lượt chết vì studio khởi động lại (deploy), không phải lỗi của việc — việc chạy lại an toàn (vd tu_sua_qt bỏ qua phần đã có) thì trang tự gọi lại */
 export type ViecNen = { id: number; viec: string; nhan: string; buoc: string; trang_thai: 'chay' | 'xong' | 'loi'; loi: string; giay: number; uoc_giay: number | null; bi_ngat: boolean };

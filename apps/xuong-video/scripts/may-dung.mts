@@ -424,6 +424,7 @@ if (a.includes('--nap')) {
       if (!kq.ok) { ra.push(`✗ ${v.slug}: ${kq.loi}`); if (kq.vnd > 0) break; continue; }
       const slug = `${v.slug}-lam-lai-${lan + 1}`;
       const { tieuDeBinhLuan } = await import('../src/lib/xuong-video/may-de');
+      const { khuonTrung } = await import('../src/lib/xuong-video/hook-qc.mjs');
       const title = tieuDeBinhLuan(kq.chu, daDung);
       if (!title || khuonTrung(title, daDung.slice(0, 80))) { ra.push(`✗ ${v.slug}: tiêu đề vẫn trùng hoặc cùng khuôn với bài đã dùng — giữ bài cũ`); continue; }
       const dangMoi = { ...dangGoc, description: kq.chu, title, dang_bai: 'binh-luan', loai: 'bai', nen_bl: dangGoc.nen_bl ?? 'fb_binh_luan', lam_lai: lan + 1, lam_lai_tu: v.slug };

@@ -208,7 +208,7 @@ export async function datMbS2(canhId: number, mb: unknown, nhanVat?: unknown): P
   const x = await mbCua(db, canhId); if (!x) return { ok: false, loi: 'không thấy cảnh' };
   if (mb != null && !coMb(mb)) return { ok: false, loi: 'mặt bằng gửi lên hỏng (thiếu máy / điểm ngắm)' };
   const chu = mb == null ? null : JSON.stringify(mb); if (chu && chu.length > 300000) return { ok: false, loi: 'mặt bằng quá lớn' };
-  const nv = nhanVat === undefined ? null : Array.isArray(nhanVat) && nhanVat.length <= 200 && nhanVat.every((v) => typeof v === 'number' || typeof v === 'string') ? nhanVat as (number | string)[] : undefined;
+  const nv = nhanVat == null ? null : Array.isArray(nhanVat) && nhanVat.length <= 200 && nhanVat.every((v) => typeof v === 'number' || typeof v === 'string') ? nhanVat as (number | string)[] : undefined;
   if (nv === undefined) return { ok: false, loi: 'danh sách người / đồ gửi lên hỏng' };
   await chupTruoc(db, { bang: 'xv_canh', id: canhId, cot: nv ? ['mb_s2', 'nhan_vat'] : ['mb_s2'], moTa: 'hoàn tác / làm lại mặt bằng Studio 2', nguoi: me.email ?? '' });
   if (nv) await db.execute(sql`UPDATE xv_canh SET mb_s2 = ${chu}::jsonb, nhan_vat = ${JSON.stringify(nv)}::jsonb, updated_at = now() WHERE id = ${canhId}`);

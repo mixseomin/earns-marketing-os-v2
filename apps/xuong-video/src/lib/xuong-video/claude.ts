@@ -294,6 +294,8 @@ export async function tachCanh(opts: {
     const bienThe = (p.hook_bien_the ?? []).filter((h) => h.shots.length);
     const laHook = (pc: { beat: string }) => bienThe.length > 0 && pc.beat.trim().toLowerCase() === beatDau.toLowerCase();
     const canh: CanhSinh[] = p.phan_canh.flatMap((pc) => pc.shots.map((x) => chuan(x, pc.ten, laHook(pc) ? 'A' : '')));
+    // trả về 0 shot (phân cảnh rỗng) là HỎNG, không phải xong: lưu vào thì luuCanhTach bỏ cảnh nháp cũ vào thùng rác mà không có gì thay (tập 8668, 30/11/2026)
+    if (!canh.length) return { ok: false, loi: `máy tách ra 0 shot (${p.phan_canh.length} phân cảnh rỗng) — chạy lại bước tách cảnh` };
     const pcHook = p.phan_canh.find(laHook);
     if (pcHook) bienThe.forEach((h, i) => { const nhanh = String.fromCharCode(66 + i); canh.push(...h.shots.map((x) => chuan(x, `${pcHook.ten} · ${h.ten}`, nhanh))); });
     const phanCanh: PhanCanhSinh[] = p.phan_canh.map(({ shots: _s, ...pc }) => ({ ...pc, cam_xuc_dau: kep(pc.cam_xuc_dau), cam_xuc_cuoi: kep(pc.cam_xuc_cuoi) }));

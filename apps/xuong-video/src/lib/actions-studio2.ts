@@ -154,7 +154,8 @@ export async function tuSuaTapS2(phimId: number, tapId: number): Promise<{ ok: t
     }
     if (!Number(t0.so_canh) || daLam.length) {
       await buoc('Đang tách kịch bản thành cảnh…');
-      const c = await tachCanhTapDb(db, tid, 0, me.email ?? '', giay);
+      let c = await tachCanhTapDb(db, tid, 0, me.email ?? '', giay);
+      if (!c.ok) { await buoc('Tách cảnh hỏng một lần, máy tách lại…'); c = await tachCanhTapDb(db, tid, 0, me.email ?? '', giay); }   // lỗi mô hình lẻ (JSON sai khuôn, 0 shot) thường hết ở lượt hai
       if (!c.ok) return { ok: false, loi: `tách cảnh: ${c.loi}` };
       daLam.push(`Tách ${c.data} cảnh`);
     }

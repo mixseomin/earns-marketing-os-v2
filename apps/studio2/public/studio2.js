@@ -1743,8 +1743,10 @@ function lamD(a, d = {}, nut) {
     case 'lopHet': { const y = canhTai(Math.min(E.t, tong() - 0.001)).c; if (y.an?.length) { ghi(); y.an = []; } E.solo = null; return veD(); }
     case 'tabMo': { const gr = (E.luoi.nhom?.[D.loai] || []).find((x) => x.ds.includes(g)); if (gr && gr.mo !== g) { gr.mo = g; luu(); veD(); } return; }
     case 'tabTach': return tachTab(g);
-    case 'wg': { const grAn = nut?.closest?.('.mn-wg') && (E.luoi.nhom?.[D.loai] || []).find((x) => x.ds.includes(g) && x.mo !== g); if (grAn) { grAn.mo = g; luu(); return veD(); }
-      delete E.luoi.ten[D.loai]; const ds = E.bc[D.loai], i = ds.indexOf(g); if (i >= 0) ds.splice(i, 1); else ds.splice(g === 'tt' || g === 'mb' || g === 'lp' || g === 'nk' || g === 'qt' ? (ds.includes('tt') && g !== 'tt' ? ds.indexOf('tt') : ds.length) : Math.max(0, ds.indexOf('xem')), 0, g); luu(); return veD(); }
+    case 'wg': { const ds = E.bc[D.loai], i = ds.indexOf(g), nhom = (E.luoi.nhom?.[D.loai] || []).filter((x) => x.ds.includes(g)), moTab = () => nhom.forEach((x) => { x.mo = g; });
+      // Bấm tên widget trong menu Bố cục = MỞ nó: đang bật mà nằm ở tab chưa mở thì chuyển sang tab đó, không ẩn (góp ý #1996)
+      if (i >= 0 && nut?.closest?.('.mn-wg') && nhom.some((x) => x.mo !== g)) { moTab(); luu(); return veD(); }
+      delete E.luoi.ten[D.loai]; if (i >= 0) ds.splice(i, 1); else moTab(), ds.splice(g === 'tt' || g === 'mb' || g === 'lp' || g === 'nk' || g === 'qt' ? (ds.includes('tt') && g !== 'tt' ? ds.indexOf('tt') : ds.length) : Math.max(0, ds.indexOf('xem')), 0, g); luu(); return veD(); }
     case 'wgDi': { if (luoiBat() && GS) { ghiLuoi(); delete E.luoi.ten[D.loai]; } const ds = E.bc[D.loai], vi = E.luoi.vi[D.loai], hien = luoiBat() && vi ? boCuc().filter((w) => vi[w]).sort((a, b) => vi[a].y - vi[b].y || vi[a].x - vi[b].x) : boCuc(), kia = hien[hien.indexOf(g) + +d.k]; if (!kia) return;
       if (luoiBat() && vi) [vi[g], vi[kia]] = [vi[kia], vi[g]]; else { const i = ds.indexOf(g), j = ds.indexOf(kia); [ds[i], ds[j]] = [ds[j], ds[i]]; } luu(); veD(); return document.querySelector(`.w-ten[data-wg="${g}"]`)?.focus(); }
     case 'buoc': return void chayBuoc(g);

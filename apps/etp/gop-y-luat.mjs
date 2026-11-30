@@ -2091,4 +2091,6 @@ export const LUAT = [
   { card: 1987, tep: 'apps/etp/ap-form-chu.py', co: 'def body_phim(content_id):', vi: 'đưa creative về form theo ngôn ngữ phim, không ép phim ES về chữ tiếng Anh' },
   { card: 1987, tep: 'apps/xuong-video/scripts/ethopex/chu-qc.py', co: 'def form_dol(lang, content_id=""):', vi: 'chu-qc lấy chữ D theo ngôn ngữ phim' },
   { card: 1987, tep: 'apps/xuong-video/scripts/ethopex/chu-qc.py', co: 'if kieu == "dol": return form_dol(x.get("lang"), x["content_id"])', vi: 'kiểu D đi qua form_dol' },
+  { card: 1989, tep: 'packages/db/migrations/0508_etp_phieu_gio_xa.sql', co: "new.gio::timestamp >= (now() at time zone 'Asia/Ho_Chi_Minh') + interval '24 hours 10 minutes'", vi: 'sổ phiếu lên camp từ chối giờ khung xa hơn hai khung gần nhất khi không tu_do — không lặng lẽ dời camp một ngày' },
+  { card: 1989, tep: 'packages/db/migrations/0508_etp_phieu_gio_xa.sql', co: 'create trigger phieu_gio_xa before insert on etp.phieu_len', vi: 'trigger gác mọi đường ghi phiếu, kể cả ghi thẳng ngoài nút Gửi' },
 ];

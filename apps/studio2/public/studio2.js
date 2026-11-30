@@ -204,7 +204,7 @@ document.addEventListener('click', (e) => {
 document.addEventListener('input', (e) => {
   const t = e.target, nut = $('[data-v=tiep]');
   if (t.dataset.f) return goD(t);
-  if (t.id === 'tlZoom') { E.pxs = +t.value; return veTlClip(); }
+  if (t.id === 'tlZoom') { E.pxs = +t.value; luuSau(); return veTlClip(); }
   if (t.id === 'qtBrief') { E.kb.brief = t.value; return; }
   if (t.id === 'csCauHoi') { E.cs.cauHoi = t.value; return; }
   if (t.dataset.cs) { E.cs.nguoi[+t.dataset.i][t.dataset.cs] = t.value; return; }
@@ -405,8 +405,8 @@ try { const l = JSON.parse(localStorage.getItem('studio2') || 'null'); if (l) { 
 for (const k in BC_MAU) if (!E.luoi.nhom?.[k] && BC_MAU[k].length === E.bc[k].length && BC_MAU[k].every((w) => E.bc[k].includes(w))) (E.luoi.nhom ||= {})[k] = nhomMau(k);   // bố cục mặc định chưa tự xếp: bày sẵn các tab (#1747)
 try { const q = new URLSearchParams(location.search); if (q.get('ban') === 'gon' || q.get('ban') === 'pro') E.ban = q.get('ban'); if (DU_AN[q.get('phim')] || /^\d+$/.test(q.get('phim') || '')) { E.da = q.get('phim'); E.tap = +q.get('tap') || null; } } catch {}
 const VT_K = () => (E.da && E.tap ? `s2-vt-${E.da}-${E.tap}` : '');   // vị trí đang đứng theo từng phim + tập: cảnh chọn, tab, khung, kim — F5 về đúng chỗ (#1743)
-function apVt() { const k = VT_K(); if (!k) return; let v = null; try { v = JSON.parse(localStorage.getItem(k) || 'null'); } catch {} const q = +new URLSearchParams(location.search).get('canh'); const cq = q > 0 && D.canh[q - 1] ? { id: D.canh[q - 1].id, loai: 'canh' } : null; const c = cq || (v?.c && (v.c.id === 'nhac' || canh(v.c.id)) ? v.c : null); if (v) { if (typeof v.tab === 'string') E.tab = v.tab; if (typeof v.tt === 'string') E.ttTab = v.tt; if (typeof v.o === 'string') E.o = v.o; if (v.ng && nguonCo().includes(v.ng)) E.nguon = v.ng; if (v.t >= 0) E.t = Math.min(v.t, Math.max(0, tong() - 0.01)); } if (c) { E.chon = c; if (c.id !== 'nhac') { const i = vt(c.id), s = batDau(i); if (E.t < s || E.t >= s + D.canh[i].tg) E.t = s + 0.001; } } }
-const luu = () => { try { localStorage.setItem('studio2', JSON.stringify({ ban: E.ban, banChon: E.banChon, da: E.da, tap: E.tap, bc: E.bc, luoi: E.luoi, tlCao: E.tlCao, nhuMoi: E.nhuMoi, qtXem: E.qtXem, anHang: E.anHang || [], mb3: E.mb3, muDa: 1, tlWg: 1 })); } catch {} try { const k = VT_K(); if (k && !E.dangMo && !D.cho) localStorage.setItem(k, JSON.stringify({ c: E.chon, tab: E.tab, tt: E.ttTab, o: E.o, ng: E.nguon, t: E.t })); } catch {} const iC = E.chon && E.chon.id !== 'nhac' && !E.dangMo ? vt(E.chon.id) : -1; try { history.replaceState(null, '', `?${E.da ? `phim=${E.da}` : 'trang=moi'}${E.tap ? `&tap=${E.tap}` : ''}${iC >= 0 ? `&canh=${iC + 1}` : ''}&ban=${E.ban}${pro() && D.that && co('nk') ? `&nk=${E.nkBuoc}` : ''}${E.luoi.ten[D.loai] && E.luoi.vi[D.loai] ? `&bc=${E.luoi.ten[D.loai]}` : ''}`); } catch {} };
+function apVt() { const k = VT_K(); if (!k) return; let v = null; try { v = JSON.parse(localStorage.getItem(k) || 'null'); } catch {} const q = +new URLSearchParams(location.search).get('canh'); const cq = q > 0 && D.canh[q - 1] ? { id: D.canh[q - 1].id, loai: 'canh' } : null; const c = cq || (v?.c && (v.c.id === 'nhac' || canh(v.c.id)) ? v.c : null); if (v) { if (typeof v.tab === 'string') E.tab = v.tab; if (typeof v.tt === 'string') E.ttTab = v.tt; if (typeof v.o === 'string') E.o = v.o; if (v.ng && nguonCo().includes(v.ng)) E.nguon = v.ng; if (v.t >= 0) E.t = Math.min(v.t, Math.max(0, tong() - 0.01)); if (v.luc === 'dau' || v.luc === 'ket') E.mbLuc = v.luc; if (v.pxs >= 6 && v.pxs <= 70) E.pxs = v.pxs; if (v.cuon > 0) setTimeout(() => { const cu = document.getElementById('tlCuon'); if (cu) cu.scrollLeft = v.cuon; }, 60); } if (c) { E.chon = c; if (c.id !== 'nhac') { const i = vt(c.id), s = batDau(i); if (E.t < s || E.t >= s + D.canh[i].tg) E.t = s + 0.001; } } }
+const luu = () => { try { localStorage.setItem('studio2', JSON.stringify({ ban: E.ban, banChon: E.banChon, da: E.da, tap: E.tap, bc: E.bc, luoi: E.luoi, tlCao: E.tlCao, nhuMoi: E.nhuMoi, qtXem: E.qtXem, anHang: E.anHang || [], mb3: E.mb3, muDa: 1, tlWg: 1 })); } catch {} try { const k = VT_K(); if (k && !E.dangMo && !D.cho) localStorage.setItem(k, JSON.stringify({ c: E.chon, tab: E.tab, tt: E.ttTab, o: E.o, ng: E.nguon, t: E.t, luc: E.mbLuc || 'dau', pxs: E.pxs, cuon: document.getElementById('tlCuon')?.scrollLeft || 0 })); } catch {} const iC = E.chon && E.chon.id !== 'nhac' && !E.dangMo ? vt(E.chon.id) : -1; try { history.replaceState(null, '', `?${E.da ? `phim=${E.da}` : 'trang=moi'}${E.tap ? `&tap=${E.tap}` : ''}${iC >= 0 ? `&canh=${iC + 1}` : ''}&ban=${E.ban}${pro() && D.that && co('nk') ? `&nk=${E.nkBuoc}` : ''}${E.luoi.ten[D.loai] && E.luoi.vi[D.loai] ? `&bc=${E.luoi.ten[D.loai]}` : ''}`); } catch {} };
 const pro = () => E.ban === 'pro', boCuc = () => (D.trongTrang ? ['qt', 'xem'] : pro() ? E.bc[D.loai].filter((w) => ((w !== 'nk' && w !== 'qt' && w !== 'hd') || !!D.that) && (!D.that || ((w !== 'lp' || coLop()) && (w !== 'mb' || !!D.set)))) : D.that ? ['qt', 'xem', 'tt'] : BC_MAU.hinh), co = (w) => boCuc().includes(w),
   // widget boCuc() giấu vì phim này không có dữ liệu cho nó → lý do để menu Bố cục nói ra thay vì bấm không có gì xảy ra (góp ý #1996)
   wgKhongCo = (w) => (!pro() || !D.that || D.trongTrang ? '' : w === 'mb' && !D.set ? 'video này không dựng cảnh 3D nên chưa có mặt bằng. Mặt bằng chỉ có với phim dựng nhân vật đi lại trong bối cảnh 3D.' : w === 'lp' && !coLop() ? 'video này dựng từ ảnh và clip nên không tách lớp.' : '');
@@ -1914,13 +1914,15 @@ function vePhu() {
 // ── phát
 let rf = 0, moc = 0;
 function nutChay() { const n = $('#kChay'); n.textContent = E.chay ? '❚❚ Dừng' : '▶ Phát'; n.setAttribute('aria-pressed', String(E.chay)); }
-function dungChay() { E.chay = false; cancelAnimationFrame(rf); nutChay(); veKhung(); }
+function dungChay() { E.chay = false; cancelAnimationFrame(rf); nutChay(); veKhung(); luuSau(); }
 function chay() {
   if (E.chay) return dungChay(); if (E.t >= tong() - 0.05) E.t = 0; E.chay = true; moc = performance.now() - E.t * 1000; nutChay(); veKhung();
   const vong = (n) => { if (!E.chay) return; E.t = (n - moc) / 1000; if (E.t >= tong()) { E.t = tong(); veKim(true); return dungChay(); } veKhung(); veKim(true); rf = requestAnimationFrame(vong); };
   rf = requestAnimationFrame(vong);
 }
-function tua(t) { E.t = Math.max(0, Math.min(tong(), t)); if (E.chay) moc = performance.now() - E.t * 1000; veKhung(); veKim(); }
+// MỌI THỨ ĐANG ĐỨNG phải còn sau F5 (anh 01/12/2026: "vị trí con trỏ…"): kim, Đầu / Cuối, phóng + cuộn timeline lưu theo phim + tập (luu → VT_K) — tua / dừng / cuộn / đóng trang đều lưu
+let hLuuVt = 0; const luuSau = () => { clearTimeout(hLuuVt); hLuuVt = setTimeout(luu, 400); };
+function tua(t) { E.t = Math.max(0, Math.min(tong(), t)); if (E.chay) moc = performance.now() - E.t * 1000; veKhung(); veKim(); if (!E.chay) luuSau(); }
 function chon(id, loai) {
   E.aiMau = null; E.amL = ['giong', 'td', 'nhac'].includes(loai) ? loai : null;
   if (loai === 'k3') { loai = 'canh'; E.ttTab = 'hinh'; if (nguonCo().includes('3d')) E.nguon = '3d'; } else if (loai === 'lp') { loai = 'canh'; E.nguon = 'lop'; } else if (loai === 'td') { loai = 'giong'; E.ttTab = 'thoai'; }
@@ -2038,7 +2040,7 @@ function lamD(a, d = {}, nut) {
       return void p.then(() => { delete E.bs[nhac ? `t${D.that.tap}` : c.id]; bao('Đã đổi sang bản đã chọn.'); return taiLai(true); }, (e) => bao(`Studio không đổi được bản: ${e.message}`, false, 8000)); }
     case 'banPb': return bao('Bản thật đổi cảnh sang bản dựng đó, các cảnh khác giữ nguyên.');
     case 'mbChe': E.mb3 = g === '3'; luu(); return veMb();
-    case 'mbLuc': E.mbLuc = g; return veMb();
+    case 'mbLuc': E.mbLuc = g; luuSau(); return veMb();
     case 'mbAiSua': { const c0 = canhMb(), cb0 = GOC[c0.id]?.mb_canh_bao || []; if (!cb0.length) return; if (!AI.mo) document.getElementById('aiMoNut')?.click();
       return void aiGui(`Sửa các điểm bất thường trên mặt bằng cảnh ${D.canh.indexOf(c0) + 1}: ${cb0.join('; ')}. Đưa về mức hợp lý, giữ ý chuyển động.`); }
     case 'mbLui': return void apLs(-1);
@@ -2253,6 +2255,8 @@ document.addEventListener('keydown', (e) => {
   if ((e.key === 'Delete' || e.key === 'Backspace') && canhChon()) { e.preventDefault(); return lamD('xoa'); }
   if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); dungChay(); tua(E.t + (e.key === 'ArrowLeft' ? -1 : 1)); }
 });
+window.addEventListener('pagehide', () => { try { luu(); } catch {} });
+document.addEventListener('scroll', (e) => { if (e.target?.id === 'tlCuon') luuSau(); }, true);
 document.addEventListener('pointerdown', (e) => { E.oMb = !!e.target.closest?.('#w-mb'); if (E.oMb) E.mbLanCuoi = Date.now(); }, true);
 document.addEventListener('toggle', (e) => { if (e.target.id === 'iThem') E.moThem = e.target.open; if (e.target.id === 'tlHang') E.moHang = e.target.open; }, true);
 document.addEventListener('focusin', (e) => { if (e.target.dataset?.f) E.dangGo = false; });

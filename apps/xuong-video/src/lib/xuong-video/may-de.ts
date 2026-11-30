@@ -621,7 +621,7 @@ export function tieuDeBinhLuan(chu: string, daDung: string[]): string | null {
   const daDungChuan = daDung.map(chuan);
   const hopLe = (t: string) => {
     const k = chuan(t);
-    const giongMo = daDungChuan.slice(0, 80).some((cu) => {
+    const giongMo = daDungChuan.some((cu) => {
       const tu = k.split(/\s+/).filter((x) => x.length > 1), cuTu = cu.split(/\s+/).filter((x) => x.length > 1);
       return tu.length >= 5 && cuTu.length >= 5 && tu.slice(0, 5).join(' ') === cuTu.slice(0, 5).join(' ');
     });

@@ -163,8 +163,17 @@ export function moMb3d(el, o, cb) {
  *  bộ set của bối cảnh + người / đồ đứng ở chỗ đầu (luc 'dau') hoặc chỗ kết ('ket') + máy quay đúng ống kính, chỗ đặt, điểm ngắm lúc đó.
  *  o = { set, khoi, may (may_3d thô), doc, luc, W, H, nhan }. Trả data URL JPEG. Một bộ vẽ dùng chung cho mọi lần chụp. */
 let BV = null;
+const lerp = (a, b, t) => a + (b - a) * t, gocTai = (a, b, t) => a + ((((b - a) % 360) + 540) % 360 - 180) * t;
+const diemTai = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2] ?? 150, b[2] ?? a[2] ?? 150, t)];
+/** chỗ của một người / đồ ở mốc u (0 = mở shot, 1 = kết): đi dọc đường chỗ mở → các điểm giữa (nhip.u) → chỗ kết */
+function choTai(v, u) { const ds = [[0, v.tam], ...(v.nhip || []).filter((q) => Array.isArray(q.p)).map((q) => [+q.u || 0, q.p]).sort((a, b) => a[0] - b[0]), [1, Array.isArray(v.den) ? v.den : v.tam]];
+  for (let i = 1; i < ds.length; i++) if (u <= ds[i][0] || i === ds.length - 1) { const [u0, p0] = ds[i - 1], [u1, p1] = ds[i], t = u1 > u0 ? Math.min(1, Math.max(0, (u - u0) / (u1 - u0))) : 1;
+    return [lerp(p0[0], p1[0], t), lerp(p0[1], p1[1], t), lerp(p0[2] ?? 0, p1[2] ?? p0[2] ?? 0, t)]; }
+  return v.tam; }
+/** shot có chuyển động (người đi / xoay, máy di chuyển) → animatic cần nhiều khung */
+export const coDong = (may) => !!(may?.dat_den || may?.nhin_den || (may?.vi_tri || []).some((v) => v.den || v.nhip?.length || (v.huong_den != null && v.huong_den !== v.huong)));
 export function chupShot(o) {
-  const W = o.W || (o.doc ? 360 : 640), H = o.H || (o.doc ? 640 : 360), ket = o.luc === 'ket', may = o.may;
+  const W = o.W || (o.doc ? 360 : 640), H = o.H || (o.doc ? 640 : 360), u = o.u ?? (o.luc === 'ket' ? 1 : 0), may = o.may;
   if (!BV) { const cv = document.createElement('canvas'); BV = { cv, r: new THREE.WebGLRenderer({ canvas: cv, antialias: true, preserveDrawingBuffer: true }) }; }
   BV.r.setPixelRatio(1); BV.r.setSize(W, H, false);
   const canh = new THREE.Scene(); canh.background = new THREE.Color('#aab4c0'); canh.fog = new THREE.Fog('#aab4c0', 3000, 9000);
@@ -175,18 +184,18 @@ export function chupShot(o) {
   if (!o.set?.du_lieu?.vat?.length) canh.add(new THREE.GridHelper(4000, 40, '#7a7d8a', '#8d909c'));
   const khoiCua = (t) => { const k = o.khoi?.[t] ?? Object.entries(o.khoi || {}).find(([x]) => x.toLowerCase() === String(t).toLowerCase())?.[1]; return k?.co ? k : KHOI_MAC; };
   const nguoiDau = new Map();
-  for (const v of may.vi_tri || []) { if (!Array.isArray(v.tam)) continue; const cho = ket && Array.isArray(v.den) ? v.den : v.tam, h = ket ? v.huong_den ?? v.huong : v.huong;
+  for (const v of may.vi_tri || []) { if (!Array.isArray(v.tam)) continue; const cho = choTai(v, u), h = gocTai(v.huong ?? 0, v.huong_den ?? v.huong ?? 0, u);
     nguoiDau.set(v.ten, [cho[0], cho[1], cho[2] ?? 0]); if (v.cam) continue; canh.add(nhanVat(khoiCua(v.ten), { ...v, tam: [cho[0], cho[1], cho[2] ?? 0], huong: h })); }
   // đồ đang trong tay ai: đặt ở tầm tay người cầm
   for (const v of may.vi_tri || []) { if (!v.cam || !nguoiDau.has(v.cam)) continue; const p = nguoiDau.get(v.cam), k = khoiCua(v.cam), c = k.co?.[2] ?? 170;
     canh.add(nhanVat(khoiCua(v.ten), { ...v, tam: [p[0] + 18, p[1] - 15, (p[2] || 0) + c * 0.5], huong: 0 })); }
-  const dat = (ket && may.dat_den) || may.dat, nhin = (ket && may.nhin_den) || may.nhin;
+  const dat = diemTai(may.dat, may.dat_den || may.dat, u), nhin = diemTai(may.nhin, may.nhin_den || may.nhin, u);
   const cam = new THREE.PerspectiveCamera(fovMay(+may.ong_kinh || 35, o.doc), W / H, 1, 50000); cam.position.copy(V([dat[0], dat[1], dat[2] ?? 150])); cam.lookAt(V([nhin[0], nhin[1], nhin[2] ?? 150])); cam.updateMatrixWorld();
   catLop(canh, cam); BV.r.render(canh, cam);
   // nhãn: số shot, bối cảnh, đầu / cuối — vẽ đè lên ảnh
   const c2 = document.createElement('canvas'); c2.width = W; c2.height = H; const g2 = c2.getContext('2d'); g2.drawImage(BV.cv, 0, 0);
   g2.fillStyle = 'rgba(17,17,17,.62)'; g2.fillRect(0, 0, W, 22); g2.fillStyle = '#f2c770'; g2.font = '600 12px system-ui, sans-serif'; g2.textBaseline = 'middle';
-  g2.fillText(`${ket ? 'CUỐI' : 'ĐẦU'} shot`, 6, 11); const t = String(o.nhan || ''); if (t) { g2.textAlign = 'right'; g2.fillText(t.length > 40 ? `${t.slice(0, 39)}…` : t, W - 6, 11); }
+  g2.fillText(u <= 0 ? 'ĐẦU shot' : u >= 1 ? 'CUỐI shot' : `${Math.round(u * 100)}% shot`, 6, 11); const t = String(o.nhan || ''); if (t) { g2.textAlign = 'right'; g2.fillText(t.length > 40 ? `${t.slice(0, 39)}…` : t, W - 6, 11); }
   canh.traverse((x) => { if (x.geometry) x.geometry.dispose(); });
-  return c2.toDataURL('image/jpeg', 0.82);
+  return c2.toDataURL('image/jpeg', 0.78);
 }

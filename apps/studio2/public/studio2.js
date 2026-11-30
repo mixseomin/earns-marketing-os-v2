@@ -439,13 +439,17 @@ async function napMach() { const t = D.that; if (!t?.tap) return;
 /** BẢN 2D + ANIMATIC 0đ (anh 30/11/2026): shot chưa có keyframe vẫn có hình — hai khung vẽ máy ĐẦU / CUỐI shot (người, tên, bối cảnh, hành động, lời)
  *  từ studio (bang2dTapS2, không gọi AI). Nằm NGOÀI D (sổ hoàn tác chép cả D). Lưới + trình phát dùng qua hinh(c, p): nửa đầu shot = khung đầu, nửa sau = khung cuối. */
 let B2D = {}, B2D_TAP = null;
-async function nap2d(tap) {
-  try { const kq = await goi('bang2dTapS2', tap); if (D.that?.tap !== tap) return; const uri = (x) => (x ? 'data:image/svg+xml,' + encodeURIComponent(x) : '');
-    B2D = Object.fromEntries(Object.entries(kq || {}).map(([id, v]) => [`s${id}`, { dau: uri(v.dau), ket: uri(v.ket) || uri(v.dau) }])); B2D_TAP = tap; taiB3(); anim3d(); }
-  catch (e) { if (D.that?.tap === tap) { B2D = {}; bao(`Không dựng được bản 2D của tập: ${e.message}`, false, 9000); } } }
+async function nap2d(tap) { if (D.that?.tap !== tap) return; if (B2D_TAP !== tap) B2D = {}; B2D_TAP = tap; taiB3(); anim3d(); tuTaoMb(tap); }
+/** CHUẨN HOÁ (anh 01/12/2026 "2 dạng này đang lẫn lộn"): mọi khung nháp đều chụp từ mặt bằng 3D — shot nào chưa có mặt bằng thì máy tự đặt khi mở tập (0₫), rồi dựng các bối cảnh còn trống */
+const daTuTao = new Set();
+function tuTaoMb(tap) { if (daTuTao.has(tap) || chiXem() || !D.canh.some((c) => !c.m3 && GOC[c.id])) return; daTuTao.add(tap);
+  ghiSv('taoMbS2', tap, null).then(async (r) => { if (D.that?.tap !== tap || !+r?.so) return; bao(`Máy đã đặt mặt bằng cho ${+r.so} cảnh chưa có — khung nháp của mọi cảnh giờ chụp từ cùng một cảnh 3D.`, false, 6000);
+    await taiLai(true); let n = 0; const cho = () => (D.b3 ? dungBcTrong() : ++n < 40 && setTimeout(cho, 400)); cho(); }, (e) => bao(`Máy không đặt được mặt bằng: ${e.message}`, false, 9000)); }
 const la2dTap = () => !!D.that && B2D_TAP === D.that.tap;
 const la2d = (c) => (!c.anh || c.anh === TRONG) && B2D_TAP === D.that?.tap && !!B2D[c.id]?.dau;
-const hinh = (c, p = 0) => (la2d(c) ? (p > 0.5 ? B2D[c.id].ket : B2D[c.id].dau) : c.anh);
+/** khung nháp tại mốc p của shot: shot có chuyển động có nhiều khung (người đi, máy chạy) — trình phát chạy qua từng khung */
+const khungTai = (b, p) => (b.khung?.length > 1 ? b.khung[Math.min(b.khung.length - 1, Math.floor(p * b.khung.length))] : p > 0.5 ? b.ket : b.dau);
+const hinh = (c, p = 0) => (la2d(c) ? khungTai(B2D[c.id], p) : c.anh);
 function canhTai(t) { let s = 0; for (let i = 0; i < D.canh.length; i++) { const c = D.canh[i]; if (t < s + c.tg || i === D.canh.length - 1) return { c, i, s }; s += c.tg; } }
 const canhChon = () => (E.chon && E.chon.id !== 'nhac' ? canh(E.chon.id) : null);
 const anhNv = (n) => n.anh || NV(n.id), nguoiNoi = () => [...new Set(D.canh.flatMap((c) => c.thoai.map((t) => t.ai)))];
@@ -1421,7 +1425,7 @@ function vePc() {
   const g = []; D.canh.forEach((c, i) => { const k = c.pd || ''; if (!g.length || g.at(-1).k !== k) g.push({ k, ds: [] }); g.at(-1).ds.push([c, i]); });
   const { c: dang } = canhTai(Math.min(E.t, tong() - 0.001));
   $('#dPc').innerHTML = g.map(({ k, ds }) => `${k ? `<h3>${esc(k)}<span class="so">${gio(ds.reduce((a, [c]) => a + c.tg, 0))}</span></h3>` : ''}<div class="pc-luoi" style="--cot:${D.tile === '16:9' ? 104 : 66}px">${ds.map(([c, i]) => `<button type="button" class="pc-o${E.chon?.id === c.id ? ' chon' : ''}${dang.id === c.id ? ' dang' : ''}" data-d="chonCanh" data-g="${c.id}" title="${esc(c.nhan)}" style="aspect-ratio:${TILE[D.tile]}">
-    <img src="${E.nguon === '3d' && c.k3 ? c.k3 : hinh(c)}" alt="" loading="lazy"><b>${i + 1}</b>${la2d(c) ? '<em class="pc-2d" title="Bản 2D vẽ máy — chưa có keyframe">2D</em>' : ''}<i>${c.tg}s</i>${soLoi(c) ? '<u title="Có điểm cần xem"></u>' : ''}</button>`).join('')}</div>`).join('');
+    <img src="${E.nguon === '3d' && c.k3 ? c.k3 : hinh(c)}" alt="" loading="lazy"><b>${i + 1}</b>${la2d(c) ? '<em class="pc-2d" title="Khung nháp chụp từ mặt bằng 3D — chưa có keyframe">Nháp</em>' : ''}<i>${c.tg}s</i>${soLoi(c) ? '<u title="Có điểm cần xem"></u>' : ''}</button>`).join('')}</div>`).join('');
 }
 function veKb() {
   $('#dKb').innerHTML = D.canh.map((c, i) => `<button type="button" class="kb-d${E.chon?.id === c.id ? ' chon' : ''}" data-d="chonLoi" data-g="${c.id}"><b class="so">${i + 1}</b><span class="kb-than">${c.mota ? `<small class="kb-hd">${esc(c.mota)}</small>` : ''}<span class="kb-loi">${c.thoai.length ? c.thoai.map((l) => `<em>${esc(l.ai)}</em> ${esc(l.cau)}`).join(' ') : esc(c.loi) || '<span class="nho">Không lời</span>'}</span>${c.td ? `<small class="kb-td">♪ ${esc(c.td)}</small>` : ''}</span><i class="so">${c.tg}s</i></button>`).join('');
@@ -1461,11 +1465,15 @@ const khoaSet = (c) => { if (!D.that || !c) return 'tap'; const b = c.nv.map(mau
 const setCua = (c = canhMb()) => (D.that ? D.b3?.sets?.[khoaSet(c)] || D.b3?.sets?.tap || null : D.set ? { id: 'mau', ten: 'Bộ set', du_lieu: { vat: (D.set.vat ||= []) } } : null);
 const setVat = () => setCua()?.du_lieu?.vat || null;
 /** KHUNG ANIMATIC từ cảnh 3D của mặt bằng (mb3d.js › chupShot) cho mọi shot có mặt bằng: đầu + cuối shot. Ô nhỏ trên mặt bằng và Khung xem dùng chung (B2D). */
-let hA3 = 0;
+let hA3 = 0, M3D = null, hSong = 0;
+/** XEM SỐNG lúc kéo trên mặt bằng 2D: chụp lại khung máy của shot từ đúng chỗ đang kéo (2D và 3D là một cảnh) → ô nhỏ đổi theo tay */
+function xemSong(c) { if (!M3D || !c.m3 || hSong) return; hSong = requestAnimationFrame(() => { hSong = 0; const img = mbEl.querySelector('.mb-anim img'); if (!img) return; const raw = rawCua(c) || {};
+  try { img.src = M3D.chupShot({ set: setCua(c), khoi: D.that ? D.b3?.khoi : khoiMau(), may: { ...raw, ...m3Raw(c.m3), them: raw.them }, doc: D.tile === '9:16', u: E.mbLuc === 'ket' ? 1 : 0, nhan: `#${D.canh.indexOf(c) + 1} · ${setCua(c)?.ten || ''}` }); } catch {} }); }
 function anim3d() { const t = D.that?.tap; if (!t || !D.b3 || D.b3.tap !== t || B2D_TAP !== t) return; clearTimeout(hA3);
-  hA3 = setTimeout(() => import('./mb3d.js?v=__BAN__').then((M) => { if (D.that?.tap !== t || !D.b3) return; const doc = D.tile === '9:16';
+  hA3 = setTimeout(() => import('./mb3d.js?v=__BAN__').then((M) => { M3D = M; if (D.that?.tap !== t || !D.b3) return; const doc = D.tile === '9:16';
     D.canh.forEach((c, i) => { if (!c.m3) return; const set = setCua(c), raw = rawCua(c), o = { set, khoi: D.b3.khoi, may: { ...raw, vi_tri: Array.isArray(raw.vi_tri) ? raw.vi_tri : [] }, doc, nhan: `#${i + 1} · ${set?.ten || ''}` };
-      try { B2D[c.id] = { dau: M.chupShot({ ...o, luc: 'dau' }), ket: M.chupShot({ ...o, luc: 'ket' }) }; } catch (e) { console.error('[animatic 3D]', e); } });
+      try { const n = M.coDong(o.may) ? Math.max(6, Math.min(20, Math.round(c.tg * 4))) : 1, k = [...Array(n)].map((_, j) => M.chupShot({ ...o, u: n === 1 ? 0 : j / (n - 1) }));
+        B2D[c.id] = { dau: k[0], ket: k[n - 1], khung: k }; } catch (e) { console.error('[animatic 3D]', e); } });
     veD(); }), 300); }
 /** khối 3D cho phim mẫu (không có docMbS2): người = ma-nơ-canh 170 cm, đồ = hộp 30 cm, màu theo mặt bằng 2D */
 const khoiMau = () => Object.fromEntries(Object.entries(D.set?.khoi || {}).map(([t, o]) => [t, o.nguoi ? { hinh: 'nguoi', co: [44, 26, 170], mau: '#c99a74', ao: o.mau } : { hinh: 'hop', co: [30, 30, 30], mau: o.mau }]));
@@ -2140,7 +2148,7 @@ mbEl.addEventListener('pointermove', (e) => {
   else if (k.startsWith('set:')) { const v = setVat()?.[+k.slice(4)], t0 = keoMb.t0; if (v) v['phan' in v ? 'goc' : 'tam'] = [t0[0] + x - keoMb.p0[0], t0[1] + y - keoMb.p0[1], ...t0.slice(2)]; }
   else { const v = m.vt[+k.slice(3)], o = LK && v.den ? v.den : [v.x, v.y];
     if (k.startsWith('hu:')) { const h = Math.round(((Math.atan2(x - o[0], -(y - o[1])) * 180) / Math.PI + 360) % 360); if (LK) v.hd = h; else v.h = h; } else if (LK) v.den = [x, y]; else { v.x = x; v.y = y; } }
-  veMb(); });
+  veMb(); xemSong(keoMb.c); });
 /** nét vẽ xong: vẽ tự do → thêm vào nét vẽ của shot; vẽ đường đi → người đang chọn đi theo nét (chỗ kết = cuối nét, tối đa 5 điểm giữa, hướng kết theo đoạn cuối) */
 function xongNet() { const { pts, c } = veNet; veNet = null; if (pts.length < 2 || !c.m3) return veMb(); const r = (q) => [Math.round(q[0]), Math.round(q[1])], buoc = Math.max(1, Math.ceil(pts.length / 200));
   if (E.mbVe === 'tu_do') return luu3(c, { ve: [...(c.m3.ve || []), { d: pts.filter((_, j) => j % buoc === 0 || j === pts.length - 1).map(r) }] });

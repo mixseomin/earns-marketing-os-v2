@@ -893,6 +893,17 @@ function veTienDo(t) { const ds = t.trong ? [] : E.qt?.ds; if (!t.trong && !ds) 
   const ok = Object.fromEntries((ds || []).map((m) => [m.key, m.ok])), nC = canhThat().length; if (!t.trong) { ok.clip = nC > 0 && canhThat().every((c) => c.video_url || c.video_cuoi_url); if (!('xuat' in ok)) ok.xuat = !!t.xuatUrl; }
   let dang = -1; const ch = CHANG.map(([ten, ks], i) => { const co = t.trong ? [] : ks.filter((k) => k in ok), xong = !t.trong && co.length > 0 && co.every((k) => ok[k]); if (!xong && dang < 0) dang = i; return { ten, xong, mo: co.find((k) => !ok[k]) || '' }; });
   return `<ol class="qt-tien" aria-label="Tiến độ video">${ch.map((c, i) => `<li class="${c.xong ? 'xong' : i === dang ? 'dang' : ''}">${c.mo && i <= dang + 1 ? `<button type="button" ${c.mo === 'xuat' ? 'data-d="xuat"' : `data-d="qtMo" data-g="${c.mo}"`}>` : '<span>'}<i>${c.xong ? '✓' : i + 1}</i>${c.ten}${c.mo && i <= dang + 1 ? '</button>' : '</span>'}</li>`).join('')}</ol>${dang >= 0 ? `<span class="nho">Đang ở chặng ${dang + 1}/5: ${CHANG[dang][0]}.</span>` : '<span class="nho">Đủ 5 chặng — video đã xuất.</span>'}`; }
+/** BÁO GIÁ PHẦN HÌNH (anh 30/11/2026: "phần sinh ảnh khung và clip thì chờ báo giá credits rồi mới"): phần chữ máy tự làm xong, tập chưa có ảnh nào
+ *  → hiện giá ảnh khung + clip cho cả tập; máy KHÔNG tự sinh, người dùng bấm nút (nút vẫn hỏi lại một lần như mọi bước tốn tiền). */
+function veBaoGia() {
+  const ds = canhThat(), kf = canhThieu('kf'); if (!ds.length || kf.length < ds.length) return '';
+  const giay = ds.reduce((a, c) => a + (+c.thoi_luong_s || 0), 0), g = E.gia;
+  const gKf = giaBuoc('kf'), tKf = !g ? 'đang tính…' : gKf ? `khoảng ${tienDo(gKf)}` : `chưa ước được ${xemQt() ? 'tiền' : 'credits'}`;
+  const tClip = xepHang() ? `khoảng ${tienVnd(2550 * ds.length)} khi lô H3 chạy trên máy thuê (3 bản mỗi cảnh, máy chọn bản tốt nhất)` : !g ? 'đang tính…' : g.giay1 ? `khoảng ${tienDo(g.giay1 * giay)}` : `chưa ước được ${xemQt() ? 'tiền' : 'credits'}`;
+  return `<div class="qt-buoc qt-gia"><h3>Báo giá phần hình</h3><span class="nho">Phần chữ máy đã tự làm. Ảnh và clip tốn ${xemQt() ? 'tiền' : 'credits'} nên máy chờ bạn xem giá rồi bấm.</span>
+    <p><b>Ảnh khung</b> · ${kf.length} cảnh · ${tKf}</p><div class="qt-nut">${nutBuoc('kf')}</div>
+    <p><b>Clip</b> · ${ds.length} cảnh, ${Math.round(giay)} giây · ${tClip}. Dựng sau khi ảnh đã duyệt.</p></div>`;
+}
 function veQt() {
   if (!co('mu') && muDangGo()) return;   // Gọn: đang gõ ô thêm / sửa mẫu nằm trong Quy trình thì không vẽ lại cả khung dưới tay người dùng
   const el = $('#dQt'), t = D.that; if (!t) { el.innerHTML = D.trongTrang ? `<div class="qt-trong"><b>${E.dangMo ? 'Đang mở…' : 'Bắt đầu video đầu tiên'}</b><span class="nho">Chọn loại video, kể ý tưởng bằng lời thường. Máy viết kịch bản rồi chia thành cảnh; bạn duyệt từng bước: ảnh, giọng đọc, nhạc, rồi xuất video.</span><button type="button" class="bt chinh" data-d="taoThat">＋ Tạo video mới</button></div>` : '<div class="trong-w sang">Quy trình chỉ có ở phim của studio.<br>Bấm ＋ trên thanh trên để tạo video mới.</div>'; return; }
@@ -903,6 +914,7 @@ function veQt() {
   let h = `<div class="qt-dau"><b>${t.trong ? 'Bắt đầu video mới' : 'Quy trình của tập'}</b><span class="nho">${t.trong || !E.qt?.ds ? '' : `${E.qt.ds.filter((m) => m.ok).length}/${E.qt.ds.length} mục đạt`}</span><button type="button" class="bt hd-mo" data-d="cnBat" title="Mở widget Cẩm nang: quy trình sản xuất theo từng loại video, từng bước bấm ở đâu, tốn bao nhiêu">Cẩm nang</button>${t.trong ? '' : `<button type="button" class="bt hd-mo" data-d="hdBat" id="qtHd" title="Mở widget Hàng đợi: mọi việc sinh ảnh, clip, tiếng của phim, lỗi và tiền">${nhanHd()}</button>`}<button type="button" class="bt ic-bt" data-d="qtTai" title="Đọc lại từ studio" aria-label="Đọc lại từ studio">↻</button></div>`;
   if (E.viecNx) h += '<div class="qt-chay"><i></i>Máy đang thử làm người xem…</div>';
   if (E.tuSua?.tap === D.that?.tap) h += E.viecTs ? `<div class="qt-chay"><i></i>Máy đang tự sửa nội dung vừa sinh${E.tuSua.bao ? ` · ${esc(E.tuSua.bao)}` : '…'}</div>` : (E.tuSua.bao ? `<p class="qt-da-sua">${esc(E.tuSua.bao)}</p>` : '');
+  if (!E.viecTs) h += veBaoGia();
   if (E.qt?.loi) h += `<div class="bao">Không đọc được quy trình: ${esc(E.qt.loi)}</div>`;
   const ct = laChiemTinh(t), astro = ct ? '' : `<details class="nk-ct"><summary>Video về chiêm tinh? Thêm căn cứ từ Astrolas (không bắt buộc)</summary>${veCoSo()}</details>`;
   if (nguoiMoi()) h += veTienDo(t);

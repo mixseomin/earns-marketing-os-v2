@@ -33,6 +33,8 @@ LOAI = DG.DONG   # mã loại dòng phim → dạng creative (etp.creative.dang)
 # cắt như CC (cat-canh dung_tap) nhưng 5 giây cuối = logo cắt từ poster + nút WATCH MORE / VER MÁS (lop-logo-cc2.py, cùng hàm logo của AD), không chữ nào khác;
 # lên camp bằng chữ KIỂU KIÊN của chính phim (apps/etp/chu-kieu.json "kien", ap-form-chu.py --kieu kien) → phim chưa có chữ Kiên thì không cắt.
 CC2 = "CC2"
+# DẠNG MÁY TỰ XẾP cho phim đội lãi (mo_doi_lai): CC2 + SS slideshow (anh 30/11/2026 "chuẩn hoá thành dạng creative để chọn khi lên camp và plan tự động") — mỗi dạng một dòng riêng, gác dạng nào ở etp2 thì dạng đó dừng
+DANG_TU_XEP = (CC2, "SS")
 import so_kieu as SK   # sổ chữ kiểu: chu-kieu.json ∪ etp.chu_kieu (máy sinh lúc vào Chờ lên, apps/etp/sinh-chu-kien.py)
 def DS_KIEN(): return SK.ds("kien")
 def chu_kien(cid):
@@ -946,22 +948,24 @@ def luat_cu():
 
 def mo_doi_lai():
     if time.time() - DOI_LAI[0] < 600 or dung_camp_moi() or luat_cu(): return
-    if CC2 in gac_dang(): return   # CC2 gác → không tự xếp; CC đã thay bằng CC2 (anh 26/11/2026) — trước: CC gác (anh 21/11 + 26/11/2026 "ko sx cc/ct", gac_dang) → không tự xếp dòng CC mỗi 24 giờ rồi để vòng sau dừng
+    gac = gac_dang(); tu = [x for x in DANG_TU_XEP if x not in gac]   # dạng gác (🔒 etp2 Sản xuất) → không tự xếp dạng đó; CC đã thay bằng CC2 (anh 26/11/2026)
+    if not tu: return
     con = (SX[0].get("kho") or {}).get("con")
     if SX[0].get("phanh") or (con is not None and con <= 0): return   # sản xuất theo chợ (anh 18/11/2026): phanh / đủ ~1 ngày chỗ lên → không xếp dòng mở rộng
     DOI_LAI[0] = time.time()
-    for l in sql("""begin; select pg_advisory_xact_lock(4390);
+    for loai in tu:
+        loc = "and d.content_id = any('{@KIEN@}'::bigint[])   -- CC2 chỉ phim có chữ Kiên (chu-kieu.json)".replace("@KIEN@", ",".join(DS_KIEN())) if loai == CC2 else ""
+        for l in sql(f"""begin; select pg_advisory_xact_lock(4390);
         insert into etp.dong_phim (content_id, ten, loai, ai, so_camp)
-        select d.content_id, p.ten, 'CC2', 'máy: phim đội lãi ROI ' || d.roi || '% trên $' || round(d.chi) || ' (' || coalesce((g.gia_tri->>'ngay'), '3') || ' ngày đã khép, nhà + đội)',
+        select d.content_id, p.ten, {s(loai)}, 'máy: phim đội lãi ROI ' || d.roi || '% trên $' || round(d.chi) || ' (' || coalesce((g.gia_tri->>'ngay'), '3') || ' ngày đã khép, nhà + đội)',
           case when m.pha = 'dinh' then least(2, coalesce((g.gia_tri->>'so_camp')::int, 5)) else coalesce((g.gia_tri->>'so_camp')::int, 5) end
         from etp.phim_doi_lai d left join etp.phim p using (content_id) left join etp.mo_rong m using (content_id), (select (select gia_tri from etp.cau_hinh where khoa = 'len_doi_lai') gia_tri) g
         -- ĐỒNG HỒ THỊ TRƯỜNG (etp.mo_rong.pha, anh 06/11/2026 "các đồng hồ đang có chưa dùng đến à"): vượt sức chứa → không mở · quanh tối ưu → 2 camp · còn dư địa / chưa đủ số → so_camp
-        where coalesce(p.nhom_goc, 'au_my') = 'au_my' and m.pha is distinct from 'bao_hoa'
-          and d.content_id = any('{@KIEN@}'::bigint[])   -- CC2 chỉ phim có chữ Kiên (chu-kieu.json)
-          and not exists (select 1 from etp.dong_phim x where x.content_id = d.content_id and x.trang_thai = 'chay')
-          and not exists (select 1 from etp.dong_phim x where x.content_id = d.content_id and x.ai like 'máy: phim đội lãi%' and x.tao_luc > now() - interval '24 hours')
-        returning id, content_id; commit;""".replace("@KIEN@", ",".join(DS_KIEN()))).splitlines():
-        if "\t" in l: print(f"[{time.strftime('%H:%M:%S')}] phim đội lãi → xếp dòng mở rộng #{l.split(chr(9))[0]} phim {l.split(chr(9))[1]}", flush=True)
+        where coalesce(p.nhom_goc, 'au_my') = 'au_my' and m.pha is distinct from 'bao_hoa' {loc}
+          and not exists (select 1 from etp.dong_phim x where x.content_id = d.content_id and x.loai = {s(loai)} and x.trang_thai = 'chay')
+          and not exists (select 1 from etp.dong_phim x where x.content_id = d.content_id and x.loai = {s(loai)} and x.ai like 'máy: phim đội lãi%' and x.tao_luc > now() - interval '24 hours')
+        returning id, content_id; commit;""").splitlines():
+            if "\t" in l: print(f"[{time.strftime('%H:%M:%S')}] phim đội lãi → xếp dòng mở rộng {loai} #{l.split(chr(9))[0]} phim {l.split(chr(9))[1]}", flush=True)
 
 # MỞ LẠI KHÔNG TRÙNG (18/11/2026: 1.197 dòng huỷ "FIX bỏ qua" / 24 giờ): mọi đường tự FIX (mo_tran_*, Mạnh muc5 / muc6) chỉ mở dòng d khi phim CHƯA có dòng cùng loại
 # đang chạy — kiểm lúc đặt fix, không đặt rồi để vòng sau huỷ

@@ -106,6 +106,13 @@ export function canhBaoMb(m: MbS2, tg: number): string[] {
   xa(m.nhin, m.nhin_den, Math.max(300, Math.min(2000, 400 * t)), 'Điểm ngắm');
   if (Math.hypot(...[0, 1, 2].map((i) => (m.nhin[i] ?? 0) - (m.dat[i] ?? 0))) > 3000) out.push('Điểm ngắm cách máy hơn 30 m');
   for (const v of m.vi_tri ?? []) if (v.den) xa(v.tam, v.den, Math.max(100, 300 * t), v.ten, 2);
+  // máy đang ngắm thẳng vào một người mà đứng sau gáy / quá ngang → khung không thấy mặt (anh 01/12/2026 "đoạn cuối không thấy mặt cô bé")
+  const lung = (dat: number[] | undefined, nhin: number[] | undefined, ket: boolean) => { if (!dat || !nhin) return;
+    for (const v of m.vi_tri ?? []) { if (v.cam) continue; const p = ket && v.den ? v.den : v.tam; if (Math.hypot((p[0] ?? 0) - (nhin[0] ?? 0), (p[1] ?? 0) - (nhin[1] ?? 0)) > 60) continue;
+      const h = (((ket ? v.huong_den ?? v.huong : v.huong) ?? 0) * Math.PI) / 180, fx = Math.sin(h), fy = -Math.cos(h), tx = dat[0]! - (p[0] ?? 0), ty = dat[1]! - (p[1] ?? 0), L = Math.hypot(tx, ty) || 1;
+      const goc = (Math.acos(Math.max(-1, Math.min(1, (fx * tx + fy * ty) / L))) * 180) / Math.PI;
+      if (goc > 75) out.push(`Máy lúc ${ket ? 'cuối' : 'đầu'} nhìn ${v.ten} ${goc > 100 ? 'từ phía sau' : 'gần như nghiêng'} (lệch ${Math.round(goc)}° khỏi mặt) — không thấy rõ mặt`); } };
+  lung(m.dat, m.nhin, false); if (m.dat_den || m.nhin_den) lung(m.dat_den ?? m.dat, m.nhin_den ?? m.nhin, true);
   return out;
 }
 

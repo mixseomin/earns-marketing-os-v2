@@ -1915,9 +1915,11 @@ function vePhu() {
 let rf = 0, moc = 0;
 function nutChay() { const n = $('#kChay'); n.textContent = E.chay ? '❚❚ Dừng' : '▶ Phát'; n.setAttribute('aria-pressed', String(E.chay)); }
 function dungChay() { E.chay = false; cancelAnimationFrame(rf); nutChay(); veKhung(); luuSau(); }
+/** PHÁT ĐÚNG SHOT VỪA SỬA (anh 01/12/2026: "sau mỗi lần làm xong, sẽ play đúng đoạn vừa sửa"): chờ khung nháp vẽ lại xong, tua về đầu shot, phát hết shot rồi dừng */
+function phatDoan(c) { const i = D.canh.indexOf(c); if (i < 0) return; setTimeout(() => { if (E.chay) dungChay(); const s0 = batDau(i); tua(s0 + 0.001); E.dungTai = s0 + c.tg; chay(); }, 1200); }
 function chay() {
   if (E.chay) return dungChay(); if (E.t >= tong() - 0.05) E.t = 0; E.chay = true; moc = performance.now() - E.t * 1000; nutChay(); veKhung();
-  const vong = (n) => { if (!E.chay) return; E.t = (n - moc) / 1000; if (E.t >= tong()) { E.t = tong(); veKim(true); return dungChay(); } veKhung(); veKim(true); rf = requestAnimationFrame(vong); };
+  const vong = (n) => { if (!E.chay) return; E.t = (n - moc) / 1000; const het = E.dungTai ?? tong(); if (E.t >= het) { E.t = Math.min(het, tong() - 0.001); E.dungTai = null; veKim(true); return dungChay(); } veKhung(); veKim(true); rf = requestAnimationFrame(vong); };
   rf = requestAnimationFrame(vong);
 }
 // MỌI THỨ ĐANG ĐỨNG phải còn sau F5 (anh 01/12/2026: "vị trí con trỏ…"): kim, Đầu / Cuối, phóng + cuộn timeline lưu theo phim + tập (luu → VT_K) — tua / dừng / cuộn / đóng trang đều lưu
@@ -2469,7 +2471,8 @@ async function aiMb(hoi, d, ls, lich) { const c = canhTrongCau(hoi) || canhMb(),
   ls.push(aiMoi({ ai: 'nguoi', chu: hoi, doi: `Mặt bằng cảnh ${so}`, t: d.t })); AI.tab = null; if (o) o.value = ''; aiNhap(''); AI.dang = true; aiLuu(); aiVe();
   try { const k = await ghiSv('lenhMbS2', GOC[c.id].id, hoi, E.mbLuc === 'ket' ? 'ket' : 'dau', lich), lam = await apThaoTacMb(c, k.thao_tac || []);
     ls.push(aiMoi({ ai: 'may', t: d.t, chu: `${k.tra_loi || 'Xong.'}${lam.length ? ` Đã làm trên mặt bằng cảnh ${so}: ${lam.join('; ')}. Bấm ↶ ở Mặt bằng để hoàn tác từng bước.` : ''}` }));
-    if (lam.length && !co('mb')) bao('Đã sửa mặt bằng — mở widget Mặt bằng để xem.', false, 5000); }
+    if (lam.length && !co('mb')) bao('Đã sửa mặt bằng — mở widget Mặt bằng để xem.', false, 5000);
+    if (lam.length) phatDoan(c); }
   catch (e) { ls.push(aiMoi({ ai: 'may', loi: true, t: d.t, chu: `Không chạy được lệnh mặt bằng: ${e.message}` })); }
   AI.dang = false; aiLuu(); aiVe(); }
 async function aiGui(cau) {
@@ -2479,7 +2482,7 @@ async function aiGui(cau) {
   ls.push(aiMoi({ ai: 'nguoi', chu: hoi, doi: d.nhan, t: d.t })); AI.tab = null; if (o) o.value = ''; aiNhap(''); AI.dang = true; aiLuu(); aiVe();
   try { const k = await ghiSv('lenhAiS2', D.that.phim, D.that.tap, { loai: d.loai, canhId: d.canhId ?? null, mauId: d.mauId ?? null }, hoi, lich);
     const m = aiMoi({ ai: 'may', t: d.t, chu: k.tra_loi || 'Xong.', da_lam: k.da_lam || [], de_xuat: k.de_xuat || [], loai_cau: k.loai_cau || 'lenh', ngoai_hd: !!k.ngoai_hd, hoi, chi_cho: k.chi_cho || null, chi_canh: k.chi_canh || null }); ls.push(m);
-    if (m.chi_cho && CHO_MAN[m.chi_cho]) { const r = chiCho(m.chi_cho, m.chi_canh); if (r.thay) m.chu = r.t; else if (r.t) m.chu += ` ${r.t}`; } if ((k.da_lam || []).length) await taiLai(true);
+    if (m.chi_cho && CHO_MAN[m.chi_cho]) { const r = chiCho(m.chi_cho, m.chi_canh); if (r.thay) m.chu = r.t; else if (r.t) m.chu += ` ${r.t}`; } if ((k.da_lam || []).length) { await taiLai(true); const cid = (k.da_lam || []).map((v) => v.canhId).find((x) => x != null), c2 = cid != null ? D.canh.find((x) => GOC[x.id]?.id === +cid) : null; if (c2) phatDoan(c2); }
     // câu hỏi kiến thức chỉ GỢI Ý thẻ sinh lại, không tự chạy kể cả dưới ngưỡng: người dùng hỏi chứ chưa ra lệnh
     if (m.de_xuat.length && m.loai_cau === 'lenh') { if (!E.gia) await napQt(true).catch(() => {}); const tong = m.de_xuat.reduce((a, v) => (a == null || aiCent(v) == null ? null : a + aiCent(v)), 0);
       if (tong != null && tong <= AI_NGUONG_CENT) { m.chu += ` Chi phí khoảng ${tienDo(tong)}, dưới ngưỡng nên tự chạy luôn.`; m.chuoi = true; aiChuoi(m); } }

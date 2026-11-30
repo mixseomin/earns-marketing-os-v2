@@ -39,4 +39,8 @@ const v1 = apPatch(m, { ve: [{ d: [[0, 0], [10, 10], ['x', 1] as unknown as numb
 const m1 = { dat: [-691, -327, 155], nhin: [0, 0, 140], ong_kinh: 35, vi_tri: [], dat_den: [-415, -1144, 739] } as never;
 const b1 = canhBaoMb(m1, 4); assert.strictEqual(b1.length, 2, b1.join(' | ')); assert.deepStrictEqual((m1 as { dat_den: number[] }).dat_den, [-415, -1144, 739]);
 assert.deepStrictEqual(canhBaoMb({ dat: [0, -300, 150], nhin: [0, 0, 140], ong_kinh: 35, vi_tri: [{ ten: 'A', tam: [0, 0, 0], den: [100, 0, 0] }], dat_den: [0, -200, 150] } as never, 4), []);
+// máy ngắm người từ sau gáy → cảnh báo; từ trước mặt → không
+assert.ok(canhBaoMb({ dat: [0, 300, 150], nhin: [0, 0, 120], ong_kinh: 35, vi_tri: [{ ten: 'Bé', tam: [0, 0, 0], huong: 0 }] } as never, 4).some((x) => x.includes('phía sau')));
+assert.ok(!canhBaoMb({ dat: [0, -300, 150], nhin: [0, 0, 120], ong_kinh: 35, vi_tri: [{ ten: 'Bé', tam: [0, 0, 0], huong: 0 }] } as never, 4).some((x) => x.includes('phía sau')));
+assert.ok(canhBaoMb({ dat: [0, -300, 150], nhin: [0, 0, 120], ong_kinh: 35, vi_tri: [{ ten: 'Bé', tam: [0, 0, 0], huong: 90 }] } as never, 4).some((x) => x.includes('nghiêng')));
 console.log('mat-bang-s2: đạt');

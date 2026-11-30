@@ -5,6 +5,7 @@
 // Nút AI chạy lâu khác: bọc hàm cũ bằng chayViecNen + trang dùng useViecNen (components/viec-nen-ui.tsx).
 import { sql } from 'drizzle-orm';
 import type { getDb } from '@mos2/db';
+import { getCurrentUser, chayDuoiTen, nguoiTheoId } from './auth';
 
 type Db = NonNullable<ReturnType<typeof getDb>>;
 type Row = Record<string, unknown>;
@@ -18,14 +19,15 @@ const NGAT = 'studio vừa khởi động lại';
 
 export async function chayViecNen(db: Db, o: { phimId: number | null; tapId: number | null; viec: string; nhan: string },
   lam: (buoc: (s: string) => Promise<void>) => Promise<{ ok: true } | { ok: false; loi: string }>): Promise<number> {
-  const req = { viec: o.viec, tap_id: o.tapId, buoc: 'bắt đầu', boot: BOOT };
+  const nguoi = await getCurrentUser().catch(() => null);
+  const req = { viec: o.viec, tap_id: o.tapId, buoc: 'bắt đầu', boot: BOOT, nguoi: nguoi?.id ?? null };
   const r = (await db.execute(sql`INSERT INTO xv_job (phim_id, nhan, loai, provider, model, trang_thai, chi_phi_cents, tinh_chi, request)
     VALUES (${o.phimId}, ${o.nhan}, ${LOAI_VIEC_NEN}, 'studio', ${o.viec}, 'chay', 0, false, ${JSON.stringify(req)}::jsonb) RETURNING id`)) as unknown as Row[];
   const id = Number(r[0]!.id);
   const buoc = async (s: string) => { await db.execute(sql`UPDATE xv_job SET request = jsonb_set(request, '{buoc}', to_jsonb(${s}::text)), updated_at = now() WHERE id = ${id}`); };
   void (async () => {
     let kq: { ok: true } | { ok: false; loi: string };
-    try { kq = await lam(buoc); } catch (e) { console.error(`[việc nền ${o.viec} #${id}]`, e); kq = { ok: false, loi: `lỗi máy chủ: ${e instanceof Error ? e.message : String(e)}` }; }
+    try { kq = nguoi ? await chayDuoiTen(nguoi, () => lam(buoc)) : await lam(buoc); } catch (e) { console.error(`[việc nền ${o.viec} #${id}]`, e); kq = { ok: false, loi: `lỗi máy chủ: ${e instanceof Error ? e.message : String(e)}` }; }
     await db.execute(sql`UPDATE xv_job SET trang_thai = ${kq.ok ? 'xong' : 'loi'}, loi = ${kq.ok ? '' : kq.loi}, updated_at = now() WHERE id = ${id}`).catch((e) => console.error('[việc nền] ghi kết quả', e));
   })();
   return id;
@@ -47,4 +49,26 @@ export async function docViecNenDb(db: Db, q: { id: number } | { tapId: number; 
   }
   const u = (await db.execute(sql`SELECT avg(extract(epoch FROM updated_at - created_at)) AS g FROM (SELECT * FROM xv_job WHERE loai = ${LOAI_VIEC_NEN} AND model = ${String(r.model)} AND trang_thai = 'xong' ORDER BY id DESC LIMIT 5) x`)) as unknown as Row[];
   return { id: Number(r.id), viec: String(r.model), nhan: String(r.nhan ?? ''), buoc: req.buoc ?? '', trang_thai: tt, loi, giay: Math.round(Number(r.giay)), uoc_giay: u[0]?.g == null ? null : Math.round(Number(u[0].g)), bi_ngat: tt === 'loi' && loi.startsWith(NGAT) };
+}
+
+/** CHẠY TIẾP SAU KHỞI ĐỘNG (anh 30/11/2026: phần chữ phải tự chạy, deploy giữa chừng không được làm chết việc): việc nào đăng ký ở đây mà còn 'chay'
+ *  của boot cũ (< 2 giờ) → đánh dấu bị ngắt rồi gọi lại dưới tên người đã bấm. Chỉ cho việc chạy lại an toàn (bỏ qua phần đã có). Gọi từ instrumentation.ts. */
+const TIEP = new Map<string, (phimId: number, tapId: number) => Promise<unknown>>();
+export function dangKyChayTiep(viec: string, fn: (phimId: number, tapId: number) => Promise<unknown>) { TIEP.set(viec, fn); }
+export async function chayTiepViecNgat(db: Db): Promise<number> {
+  if (!TIEP.size) return 0;
+  const rs = (await db.execute(sql`SELECT id, phim_id, model, request FROM xv_job WHERE loai = ${LOAI_VIEC_NEN} AND trang_thai = 'chay'
+    AND created_at > now() - interval '2 hours' AND coalesce(request->>'boot', '') <> ${BOOT} ORDER BY id`)) as unknown as Row[];
+  let n = 0;
+  for (const r of rs) {
+    const req = (r.request ?? {}) as { tap_id?: number; buoc?: string; nguoi?: number | null };
+    const fn = TIEP.get(String(r.model));
+    const loi = `${NGAT} (cập nhật bản mới) khi việc đang ở bước "${req.buoc ?? '?'}" — máy tự chạy tiếp`;
+    const doi = (await db.execute(sql`UPDATE xv_job SET trang_thai = 'loi', loi = ${loi}, updated_at = now() WHERE id = ${Number(r.id)} AND trang_thai = 'chay' RETURNING id`)) as unknown as Row[];
+    if (!doi.length || !fn || !req.nguoi || req.tap_id == null || r.phim_id == null) continue;
+    const u = await nguoiTheoId(Number(req.nguoi)); if (!u) continue;
+    try { await chayDuoiTen(u, () => fn(Number(r.phim_id), Number(req.tap_id))); n++; console.log(`[việc nền] chạy tiếp ${r.model} tập ${req.tap_id} (việc cũ #${r.id})`); }
+    catch (e) { console.error('[việc nền] chạy tiếp', r.id, e); }
+  }
+  return n;
 }

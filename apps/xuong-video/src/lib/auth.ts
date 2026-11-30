@@ -5,10 +5,22 @@ import 'server-only';
 import { headers } from 'next/headers';
 import { sql } from 'drizzle-orm';
 import { getDb } from '@mos2/db';
+import { AsyncLocalStorage } from 'node:async_hooks';
 
 export type AuthUser = { id: number; email: string; displayName: string; role: 'admin' | 'operator' | 'viewer' };
 
+/** Người chạy VIỆC NỀN (viec-nen.ts): việc chạy tiếp sau khi studio khởi động lại không có request / cookie → chạy dưới tên người đã bấm. */
+const NGUOI_CHAY = new AsyncLocalStorage<AuthUser>();
+export async function chayDuoiTen<T>(u: AuthUser, fn: () => Promise<T>): Promise<T> { return NGUOI_CHAY.run(u, fn); }
+export async function nguoiTheoId(id: number): Promise<AuthUser | null> {
+  const db = getDb(); if (!db) return null;
+  const r = ((await db.execute(sql`SELECT u.id, u.email, u.name, m.display_name, m.role FROM users u
+    LEFT JOIN members m ON m.user_id = u.id AND m.project_id IS NULL WHERE u.id = ${id} LIMIT 1`)) as unknown as Array<Record<string, unknown>>)[0];
+  return r ? { id: Number(r.id), email: String(r.email), displayName: String(r.display_name ?? r.name ?? ''), role: String(r.role ?? 'viewer') as AuthUser['role'] } : null;
+}
+
 export async function getCurrentUser(): Promise<AuthUser | null> {
+  const chay = NGUOI_CHAY.getStore(); if (chay) return chay;
   const raw = (await headers()).get('cookie') || '';
   const tokens = Array.from(raw.matchAll(/(?:^|;\s*)mos2-session=([^;]+)/g)).map((m) => (m[1] ?? '').trim()).filter(Boolean);
   if (!tokens.length) return null;

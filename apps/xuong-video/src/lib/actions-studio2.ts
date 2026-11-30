@@ -8,7 +8,7 @@ import { getCurrentUser } from './auth';
 import { suaPhim, goiYAIKinhThanh, thuNguoiXemTap, suaTheoNguoiXem, vietKichBanTap, goiYAIBoAnchor } from './actions';
 import { thieuMau } from './xuong-video/quy-trinh';
 import { tachCanhTapDb } from './xuong-video/tach-canh-tap';
-import { chayViecNen, docViecNenDb } from './viec-nen';
+import { chayViecNen, docViecNenDb, dangKyChayTiep } from './viec-nen';
 import { suaMucQt } from './xuong-video/sua-quy-trinh';
 import { docPhim, dsCanh, taoPhim, taoTap, xoaAnhGoc, luuNhanVat, sinhAnhMau, sinhGiong, sinhVideoCanh, sinhNhac, sinhAmThanh, suaCanh, suaTap, chonKeyframe, chonPhienBan, chonGiong } from './actions';
 import { giongCua } from './xuong-video/giong';
@@ -291,6 +291,7 @@ export async function tuSuaTapS2(phimId: number, tapId: number): Promise<{ ok: t
   });
   return { ok: true, viec };
 }
+dangKyChayTiep(VIEC_TU_SUA, tuSuaTapS2);   // deploy giữa chừng → studio tự chạy tiếp khi khởi động (instrumentation.ts), không cần ai mở trang
 
 /** Các mẫu phim dựng sẵn (mau.ts) cho hộp "Tạo video mới" của Studio 2: tạo từ mẫu = taoPhimMau(key). */
 export async function dsMauPhim(): Promise<{ key: string; nhan: string; loai: string; ten: string; mo_ta: string; so_tap: number }[]> {

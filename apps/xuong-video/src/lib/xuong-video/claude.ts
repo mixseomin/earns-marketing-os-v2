@@ -325,7 +325,9 @@ export async function vietKichBan(opts: {
   const c = client();
   const kt = docKinhThanh(opts.kinhThanh);
   const user = [
-    `DANH SÁCH ANCHOR:\n${taAnchor(opts.nhanVat)}`,
+    // Anchor là KHO để chọn, không phải danh sách bắt buộc: phim 8659 (Cô bé bán diêm) có 4 anchor do bản đầu tự bịa (tiệm bánh, Tí, Bà Vân) — viết lại
+    // nhét đủ cả 4 vào 30 giây (ngân sách 2 nhân vật) nên người xem vấp mãi 5/10. Truyện gốc + ngân sách thắng anchor.
+    `DANH SÁCH ANCHOR (kho để CHỌN — chỉ dùng anchor truyện thật sự cần, không bắt buộc dùng hết; số nhân vật vẫn theo NGÂN SÁCH bên dưới; brief nói về tác phẩm có sẵn thì anchor nào không có trong tác phẩm gốc thì BỎ):\n${taAnchor(opts.nhanVat)}`,
     opts.tapTruoc?.length ? `TÓM TẮT CÁC TẬP TRƯỚC:\n${opts.tapTruoc.map((t, i) => `Tập ${i + 1}: ${t}`).join('\n')}` : '',
     // Kinh thánh series (13/10/2026): động cơ + logline từng tập — tập mới đi đúng động cơ, đúng logline của nó, không lặp tình huống tập khác.
     kt.series?.dong_co?.trim() ? `KINH THÁNH SERIES:\nĐộng cơ (mỗi tập cùng kiểu xung đột, tình huống mới): ${kt.series.dong_co}${kt.series.khan_gia ? `\nKhán giả: ${kt.series.khan_gia}` : ''}${kt.series.dinh_dang ? `\nĐịnh dạng: ${kt.series.dinh_dang}` : ''}\nCác tập:\n${kt.series.tap.map((t) => `- Tập ${t.so}${t.ten ? ` "${t.ten}"` : ''}: ${t.logline || '(chưa có logline)'}`).join('\n')}\nViết đúng logline của tập được giao; KHÔNG lặp tình huống/quyền năng/cú lật của tập khác. Khung 5 nhịp bắt buộc: Hook ≤ 3 giây → Vấn đề → Leo thang (2–3 lần thử, mỗi lần tệ hơn) → Lật ngược (ở 55–90% thời lượng) → Kết; tập chưa phải tập cuối thì kết bằng MÓC (cliffhanger/teaser) sang tập sau.` : '',

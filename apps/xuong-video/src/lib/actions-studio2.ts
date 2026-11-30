@@ -243,7 +243,7 @@ export async function tuSuaTapS2(phimId: number, tapId: number): Promise<{ ok: t
       const nx = (r?.thu_nguoi_xem ?? {}) as { diem?: number; ke_lai?: string; lech?: string; cho_kho?: { van_de?: string }[] };
       const gopY = [`BẢN TRƯỚC NGƯỜI XEM THỬ CHỈ HIỂU ${nx.diem ?? '?'}/10.`, nx.ke_lai ? `Người xem kể lại: ${nx.ke_lai}` : '', nx.lech ? `Lệch so với ý tác giả: ${nx.lech}` : '',
         (nx.cho_kho ?? []).length ? `Chỗ vấp:\n${(nx.cho_kho ?? []).map((c) => `- ${c.van_de ?? ''}`).join('\n')}` : '',
-        `Viết lại CẢ kịch bản từ đầu, gọn hơn, đúng ngân sách ${s} giây, khắc phục đúng các chỗ vấp trên — không vá thêm chi tiết vào bản cũ.`].filter(Boolean).join('\n');
+        `Viết lại CẢ kịch bản từ đầu, gọn hơn, đúng ngân sách ${s} giây, khắc phục đúng các chỗ vấp trên — không vá thêm chi tiết vào bản cũ. Vấp vì shot quá dày / đổi ý đột ngột = truyện quá nhiều tình tiết cho ${s} giây: BỎ bớt nhân vật phụ và tình tiết phụ, đừng nhồi thêm thoại.`].filter(Boolean).join('\n');
       const v = await vietKichBanTap(id, String(r?.brief ?? ''), s, gopY);
       if (!v.ok) return { ok: false, loi: `viết lại kịch bản: ${v.loi}` };
       await buoc('Đang tách kịch bản mới thành cảnh…');

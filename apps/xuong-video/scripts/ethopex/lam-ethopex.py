@@ -193,12 +193,16 @@ def main(a):
     # --rd: lệnh tăng của LUẬT RĐ (★ ROAS lãi khung 22–07h / 08–12h, anh 30/11/2026: "cứ 1.5x … ko dùng bậc của nơi khác") — máy luật VỪA chấm ROI > 10% + chi > 80% trên số hôm nay.
     # Mức = ⌊ngân sách × 1,5⌋ trần $30, KHÔNG nằm trên thang MUC → trước đây mọi lệnh RĐ bị "không phải mức hợp lệ" (đêm 30/11: ~37 lệnh hỏng). Cổng nhịp thang phiên không chấm lại; khoá sau giảm + CONG.kiem vẫn chặn.
     rd = "--rd" in a and str(ai or "").startswith("máy tự tăng")
+    # --rn: lệnh tăng của LUẬT RN (★ ROAS nuôi dần $5 → $10 → $15 → $20) — máy luật VỪA chấm "từ lần đổi ngân sách gần nhất chi ≥ min($10, 20% NS) + ROI > 50%".
+    # Anh 30/11/2026: "trong ngày mà roi > 50% và chi > 20% là có thể bắt đầu tăng luôn" → không chấm lại cổng sáng 50–75% / thang phiên 21–15h / nghỉ 60 phút
+    # (14:23 30/11 cả 22 lệnh RN bị "chưa đạt cổng hôm nay: đã tiêu 50%–75%"). Mức phải trên bậc RN, camp phải ★ ROAS; khoá sau giảm + CONG.kiem vẫn chặn.
+    rn = "--rn" in a and str(ai or "").startswith("máy tự tăng")
     # ANH TỰ BẤM NÚT (etp2 / Telegram) = LỆNH TRỰC TIẾP cho MỌI việc: bỏ mọi chặn mềm của máy (tuổi, tiêu, lãi, nhịp, khoá sau giảm, nhịp giảm,
     # lịch giờ, tắt quá 24 giờ) — MỘT chỗ, mọi nhánh đọc ep / bo_nhip / tay. Chỉ cổng cứng CONG.kiem (phim cấm, camp đội) còn chặn. Anh 25/11/2026.
     tay = bam_tay(ai)
     if tay: ep = bo_nhip = True
     bo_cb = "--bo-cam-bien" in a   # anh lệnh tắt nốt cả camp cảm biến giá chợ (sổ luật phanh_cho.cam_bien)
-    a = [x for i, x in enumerate(a) if x not in ("--luat", "--ai", "--ep", "--bo-nhip", "--du-luat", "--rd", "--bo-cam-bien") and (i == 0 or a[i - 1] not in ("--luat", "--ai"))]
+    a = [x for i, x in enumerate(a) if x not in ("--luat", "--ai", "--ep", "--bo-nhip", "--du-luat", "--rd", "--rn", "--bo-cam-bien") and (i == 0 or a[i - 1] not in ("--luat", "--ai"))]
     if a[0] == "tat-loat":   # tat-loat <id,id,…> --luat … --ai … [--t7]
         print(json.dumps(tat_loat([int(x) for x in a[1].split(",") if x.strip().isdigit()], luat, ai, t7="--t7" in sys.argv, ep=ep, bo=bo_cb), ensure_ascii=False)); return
     viec, cid = a[0], int(a[1]); kq = {"ok": False, "viec": viec, "id": cid}
@@ -216,7 +220,9 @@ def main(a):
             if ns <= float(truoc["ns"] or 0): raise ChanLuat(f"camp đã ${truoc['ns']} ≥ ${ns}")
             # LỆNH TRỰC TIẾP của anh (vé truc_tiep, cong.py --ve-truc-tiep — anh 20/11/2026 09:35): miễn nhịp 24 giờ + khoá sau giảm; cổng kiem vẫn chặn phim cấm
             if CONG.truc_tiep("tang", [cid]): bo_nhip = ep = True
+            rn_ok = rn and cid in CONG.camp_roas() and ns in RN_BAC   # luật RN: bậc $10 / $15 / $20 của ★ ROAS nuôi dần
             if rd_ok and not bo_nhip: ly = None   # luật RĐ đã chấm cổng riêng (ROI > 10% + chi > 80% hôm nay)
+            elif rn_ok and not bo_nhip: ly = None   # luật RN đã chấm cổng riêng (chi ≥ 20% NS từ lần đổi gần nhất + ROI > 50%) — tăng mọi khung giờ
             elif du_luat and not bo_nhip: ly = NT.chan_tang(api, cid, du=True)   # cổng đã chấm ở máy luật (xem --du-luat)
             else: ly = None if bo_nhip else NT.chan_tang(api, cid)   # nhịp tăng thang phiên (22/11/2026): nghỉ 60 phút + lần trước chi ≥ 10% NS mới, ROI ≥ 50% (nút cũ bấm muộn cũng bị chặn)
             if ly: raise ChanLuat(ly)

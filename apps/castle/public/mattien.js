@@ -145,7 +145,7 @@ export function datMatTien({ THREE, mergeGeometries, tuong, biChe, nhe = false, 
             if (moi.some(deLen)) continue;
             if (!doTu.khung && moi.some((o) => nhuongSo(o, doSo, nguongDo))) continue; // số đo TỰ ĐỘNG trên ảnh Google nhường lỗ đo trên ảnh thật; mặt đo tay (khung) giữ
             // cửa đôi: vòm đá lớn bao ngoài (ảnh 360° cánh Torbau; kiểu Roman) — chỉ khi boTriDo thấy còn chỗ phía trên
-            const g = nhomCua(THREE, { n: d.n, w: d.w, h: d.h, k: d.k, cot: 0.06, vom, nhe });
+            const g = nhomCua(THREE, { n: d.n, w: d.w, h: d.h, k: d.k, cot: h.that ? (h.cot ?? 0.1) : 0.06, coCot: !(h.that && d.n === 1), lomLien: !!h.that, vom, nhe }); // hàng đo ảnh thật: cột mập có đầu cột (ảnh d1 30/11), cửa đơn trơn không cột
             const dat = (gg) => { gg.rotateY(goc); gg.translate(x1 + ux * d.s, d.y, z1 + uz * d.s); return gg; };
             if (!coAnh || coLo.some(Boolean)) { for (const gg of g.da) doDa.push(dat(gg)); for (const gg of g.bong) doBong.push(dat(gg)); g.toi.forEach((gg, j) => { if (!coLo[j]) doToi.push(dat(gg)); }); } // mặt có ảnh dán: ảnh đã có cửa thật — chỉ dựng khung cho cụm có ô mở được
             cua.push(...moi);
@@ -191,7 +191,7 @@ export function datMatTien({ THREE, mergeGeometries, tuong, biChe, nhe = false, 
 // CỤM CỬA kiểu Roman như ảnh sân trên: n ô vòm nhỏ đứng sát nhau, giữa các ô là cột nhỏ có đầu cột, mỗi ô một vòm đá mảnh;
 // vom = true thì cả cụm nằm dưới một VÒM LỚN (vòm mù) có má tường hai bên. Toạ độ cục bộ: x dọc tường (tâm cụm x = 0), y lên (bậu y = 0), z ra ngoài.
 // → { da: [hình], toi: [hình] } (không chỉ số, không uv — gộp được ngay)
-export function nhomCua(THREE, { n = 3, w = 0.5, h = 2, vom = true, nhe = false, k = 0.14, cot = 0.06, vomR = null, vomDinh = null }) { // k: bề ngang trụ giữa hai ô · cot: bán kính cột nhỏ · vomR / vomDinh: mép ngoài vòm lớn + đỉnh vòm trên bậu (đo từ ảnh)
+export function nhomCua(THREE, { n = 3, w = 0.5, h = 2, vom = true, nhe = false, k = 0.14, cot = 0.06, vomR = null, vomDinh = null, coCot = true, lomLien = false }) { // lomLien: một lòng tối liền cả cụm sau hàng cột (cột trắng đứng trước khoảng tối như ảnh thật) // coCot: false = ô trơn không cột (cửa đơn ảnh thật d1) // k: bề ngang trụ giữa hai ô · cot: bán kính cột nhỏ · vomR / vomDinh: mép ngoài vòm lớn + đỉnh vòm trên bậu (đo từ ảnh)
   // chi tiết nổi (vòm từng ô, vòm mù xếp viên, bậu có phào) đi qua bộ hoa văn chung hoavan.js — cùng mặt cắt + bóng vẽ sẵn như mọi mặt khác
   const HV = boHoaVan(THREE, { nhe }), B = HV.xo(), W = n * w + (n - 1) * k, yV = h - w / 2;
   const sh = new THREE.Shape(); sh.moveTo(-w / 2, 0); sh.lineTo(w / 2, 0); sh.lineTo(w / 2, yV); sh.absarc(0, yV, w / 2, 0, Math.PI, false); sh.lineTo(-w / 2, 0);
@@ -200,11 +200,13 @@ export function nhomCua(THREE, { n = 3, w = 0.5, h = 2, vom = true, nhe = false,
     HV.dat(B, 'toi', new THREE.ShapeGeometry(sh, nhe ? 4 : 8), cx, 0, 0.015);
     HV.vomCuon(B, { R: w / 2 + cot * 0.1, day: cot * 1.6, nho: 0.13, n: 1, x: cx, y: yV, ten: 'da' }); // vành đá liền có vát quanh đầu ô
   }
-  for (let i = 0; i <= n; i++) { // cột nhỏ giữa / hai bên các ô: chân cột + thân + đầu cột
+  if (lomLien && n > 1) HV.dat(B, 'toi', new THREE.PlaneGeometry(W, yV), 0, yV / 2, 0.01);
+  const zc = lomLien ? 0.32 : 0.14; // lòng cửa sâu (ảnh thật): cột đứng hẳn ra trước khoảng tối → nhìn xiên thấy cột trắng đè lên lòng tối
+  for (let i = 0; i <= (coCot ? n : -1); i++) { // cột nhỏ giữa / hai bên các ô: chân cột + thân + đầu cột
     const x = i === 0 ? -W / 2 - cot : i === n ? W / 2 + cot : -W / 2 + i * (w + k) - k / 2;
-    HV.dat(B, 'da', new THREE.CylinderGeometry(cot, cot * 1.12, yV - 0.24, nhe ? 6 : 9), x, yV / 2, 0.14);
-    HV.dat(B, 'da', new THREE.BoxGeometry(cot * 3.2, 0.16, cot * 3.2), x, yV - 0.06, 0.14);
-    HV.dat(B, 'da', new THREE.BoxGeometry(cot * 2.8, 0.1, cot * 2.8), x, 0.05, 0.14);
+    HV.dat(B, 'da', new THREE.CylinderGeometry(cot, cot * 1.12, yV - 0.24, nhe ? 6 : 9), x, yV / 2, zc);
+    HV.dat(B, 'da', new THREE.BoxGeometry(cot * 3.2, 0.16, cot * 3.2), x, yV - 0.06, zc);
+    HV.dat(B, 'da', new THREE.BoxGeometry(cot * 2.8, 0.1, cot * 2.8), x, 0.05, zc);
   }
   HV.phao(B, { rong: W + 0.6, cao: 0.16, nho: 0.34, y: -0.08, ten: 'da' }); // bậu = phào ngang có bóng dưới
   if (vom) { // vòm mù lớn: viên đá xếp nêm có khe + viên khoá đỉnh, má tường từ bậu lên chân vòm (ngang đầu cột), vành gờ mảnh bên trong

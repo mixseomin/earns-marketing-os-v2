@@ -70,10 +70,10 @@ export function ganDanhGia({ THREE, scene, camera, dom, nut, dsKhoi, CUA, KIEM_K
   const VUNG = new Map(); let hdLoi = null, hdLuc = 0, hdHen = null;
   function veHd() {
     for (const c of [...tang.hd.children]) { tang.hd.remove(c); c.geometry?.dispose(); }
-    const vien = {}, mat = {};
+    const vien = {}, mat = {}, coDai = new Set([...VUNG.values()].map((v) => v.hinh?.cha).filter(Boolean)); // mặt đã chia dải (chia-dai.mjs) → chỉ vẽ các dải, không phủ cả mặt
     for (const v of VUNG.values()) { const h = v.hinh || {}, L = (vien[v.trang_thai] ??= []), F = (mat[v.trang_thai] ??= []);
-      if (v.loai === 'mat' && h.a && h.b && h.n) { const o = 0.25, A = [h.a[0] + h.n[0] * o, h.a[1] + h.n[1] * o], B = [h.b[0] + h.n[0] * o, h.b[1] + h.n[1] * o];
-        const P = [[A[0], h.y0, A[1]], [B[0], h.y0, B[1]], [B[0], h.y1, B[1]], [A[0], h.y1, A[1]]]; chuNhat(L, ...P); F.push(...P[0], ...P[1], ...P[2], ...P[0], ...P[2], ...P[3]); }
+      if ((v.loai === 'mat' || v.loai === 'dai') && h.a && h.b && h.n && !coDai.has(v.id)) { const o = 0.25, A = [h.a[0] + h.n[0] * o, h.a[1] + h.n[1] * o], B = [h.b[0] + h.n[0] * o, h.b[1] + h.n[1] * o];
+        const ya = v.loai === 'dai' ? h.d0 : h.y0, yb = v.loai === 'dai' ? h.d1 : h.y1, P = [[A[0], ya, A[1]], [B[0], ya, B[1]], [B[0], yb, B[1]], [A[0], yb, A[1]]]; chuNhat(L, ...P); F.push(...P[0], ...P[1], ...P[2], ...P[0], ...P[2], ...P[3]); }
       else if (v.loai === 'mai' && h.v?.length >= 3) { const y = h.y0 + 0.3, n = h.v.length;
         for (let i = 0; i < n; i++) { const a = h.v[i], b = h.v[(i + 1) % n]; L.push(a[0], y, a[1], b[0], y, b[1]); }
         if (h.y1 > y + 0.5) { const cx = h.v.reduce((s, p) => s + p[0], 0) / n, cz = h.v.reduce((s, p) => s + p[1], 0) / n; L.push(cx, y, cz, cx, h.y1, cz); }

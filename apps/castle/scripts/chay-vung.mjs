@@ -61,7 +61,15 @@ if (!anhKhop.length) { traLai({ trang_thai: 'chuan_bi', ghi_chu: 'không còn �
 // 2. dựng mô hình đúng camera ảnh, cắt cùng khung vùng trên ảnh thật + mô hình (tối đa 2 ảnh tốt nhất)
 //    luoi: thêm bản có LƯỚI MÉT (s dọc cạnh từ đầu A, y tuyệt đối) trên ảnh thật + khung từng cụm cửa hiện có (h<hàng>c<cụm>) trên mô hình — cho bước sửa đọc số
 const KHONG_SUA = process.argv.includes('--khong-sua'), SO_VONG = Math.max(0, +(thamSo('--vong') ?? 5)), TRAN_VND = 5000;
-const KHOA = vung.id, TEP_CS = du('cua-so'), CS = JSON.parse(readFileSync(TEP_CS, 'utf8')), tamTep = { [`${LAU}-cua-so.json`]: CS };
+// CHẾ ĐỘ DẢI (anh 30/11/2026: "phải chia -> vùng nhỏ hơn rồi làm từng cái một thì mới chuẩn"): vùng loai 'dai' (chia-dai.mjs) = một dải ngang y d0–d1 của mặt cha hinh.cha.
+//   Máy coi dải như một mặt tường cắt đúng dải: ảnh cắt, lưới mét, ràng buộc, lời dặn donk chỉ trong dải; bản sửa GỘP vào mục của mặt cha (phần ngoài dải giữ nguyên).
+//   Một món thuộc dải theo TÂM y (hàng: giữa y0–y1; gờ: y; chi tiết: y hoặc giữa y0–y1); dải trên cùng nhận cả phần trên đỉnh mặt (phào, chóp), dải dưới cùng nhận phần dưới chân.
+const DAI = vung.hinh?.cha ? { cha: vung.hinh.cha, d0: +vung.hinh.d0, d1: +vung.hinh.d1, y0: +vung.hinh.y0, y1: +vung.hinh.y1 } : null;
+if (DAI) { vung.loai = 'mat'; vung.hinh = { ...vung.hinh, y0: DAI.d0, y1: DAI.d1 }; }
+const tamY = (o) => (o.y != null ? +o.y : (+o.y0 + +o.y1) / 2);
+const trongDai = (y, nn = 0) => !DAI || ((DAI.d0 <= DAI.y0 + 1e-6 || y >= DAI.d0 - nn) && (DAI.d1 >= DAI.y1 - 1e-6 || y < DAI.d1 + nn));
+const LOI_DAI = DAI ? `\nVÙNG NÀY LÀ MỘT DẢI NGANG y ${DAI.d0}–${DAI.d1} của mặt ${DAI.cha} (mặt cả cao y ${DAI.y0}–${DAI.y1}); khung đỏ = đúng dải đó. CHỈ xét trong dải: hàng cửa, gờ, chi tiết có tâm nằm trong dải. Phần ngoài dải làm ở lượt khác — không chấm, không sửa, không trả.` : '';
+const KHOA = DAI ? DAI.cha : vung.id, TEP_CS = du('cua-so'), CS = JSON.parse(readFileSync(TEP_CS, 'utf8')), tamTep = { [`${LAU}-cua-so.json`]: CS };
 const MUC_GOC = CS[KHOA] ? JSON.parse(JSON.stringify(CS[KHOA])) : null;
 const { pg, dong } = await moTrang({ khung: { width: 1920, height: 1440 }, tamTep });
 async function choTrang() { await pg.waitForFunction(() => window.__ns?.moSo, null, { timeout: 120e3 }); await pg.waitForTimeout(6000); }
@@ -73,22 +81,33 @@ async function chup(muc) {
       const n = window.__ns, i = n.ANH.findIndex((x) => x.tep === tep); if (i < 0) return null; n.moSo(i);
       for (const id of ['so', 'dau', 'nguon', 'bd', 'nut']) { const e = document.getElementById(id); if (e) e.style.visibility = 'hidden'; }
       document.getElementById('so-anh').style.opacity = 0; n.camera.updateMatrixWorld(true);
+      // ĐÈN SO: ảnh thật chụp mặt có nắng, đèn cố định của trang có thể chiếu sau lưng mặt → mô hình tối xám dù màu đúng, donk đòi đổi màu mãi (vòng 3–10 ngày 30/11).
+      // Đặt mặt trời phía trước mặt tường, lệch về phía máy ảnh, cao 40° → so hình / màu trong cùng điều kiện sáng.
+      if (loai === 'mat' && h.n) { const den = []; n.scene.traverse((o) => { if (o.isDirectionalLight && o.castShadow) den.push(o); });
+        const cx = (h.a[0] + h.b[0]) / 2, cz = (h.a[1] + h.b[1]) / 2; let dx = n.camera.position.x - cx, dz = n.camera.position.z - cz; const dl = Math.hypot(dx, dz) || 1;
+        let lx = h.n[0] * 0.65 + dx / dl * 0.35, lz = h.n[1] * 0.65 + dz / dl * 0.35; const ll = Math.hypot(lx, lz) || 1;
+        for (const d of den) { d.target.position.set(cx, (h.y0 + h.y1) / 2, cz); d.target.updateMatrixWorld(); d.position.set(cx + lx / ll * 300, (h.y0 + h.y1) / 2 + 250, cz + lz / ll * 300); d.updateMatrixWorld(); if (d.shadow?.camera) d.shadow.needsUpdate = true; } }
       const r = n.renderer.domElement.getBoundingClientRect(), v = n.camera.position.clone();
       const chieu = ([x, y, z]) => { v.set(x, y, z).project(n.camera); return [(v.x + 1) / 2, (1 - v.y) / 2]; };
       const P = loai === 'mat' ? [[h.a[0], h.y0, h.a[1]], [h.b[0], h.y0, h.b[1]], [h.b[0], h.y1, h.b[1]], [h.a[0], h.y1, h.a[1]]] : h.v.map(([x, z]) => [x, h.y0, z]).concat(h.y1 > h.y0 + 0.5 ? [[h.v.reduce((s, p) => s + p[0], 0) / h.v.length, h.y1, h.v.reduce((s, p) => s + p[1], 0) / h.v.length]] : []);
-      let luoi = null, hop = null;
+      let luoi = null, hop = null, nan = null;
       if (loai === 'mat') { const L = Math.hypot(h.b[0] - h.a[0], h.b[1] - h.a[1]), ux = (h.b[0] - h.a[0]) / L, uz = (h.b[1] - h.a[1]) / L, o = 0.3;
         const W = (s, y) => chieu([h.a[0] + ux * s + h.n[0] * o, y, h.a[1] + uz * s + h.n[1] * o]);
         luoi = { s: [], y: [] };
         for (let s = 0; s <= L + 1e-6; s += 2) luoi.s.push({ t: Math.round(s), p: [W(s, h.y0), W(s, h.y1)] });
         for (let y = Math.ceil(h.y0 / 2) * 2; y <= h.y1; y += 2) luoi.y.push({ t: y, p: [W(0, y), W(L, y)] });
-        hop = (muc?.hang || []).flatMap((hg, ih) => hg.cum.map(([s0, s1], ic) => ({ t: `h${ih + 1}c${ic + 1}`, p: [W(s0, hg.y0), W(s1, hg.y0), W(s1, hg.y1), W(s0, hg.y1)] }))); }
-      return { clip: { x: r.left, y: r.top, width: r.width, height: r.height }, poly: P.map(chieu), luoi, hop, i };
+        hop = (muc?.hang || []).flatMap((hg, ih) => hg.cum.map(([s0, s1], ic) => ({ t: `h${ih + 1}c${ic + 1}`, p: [W(s0, hg.y0), W(s1, hg.y0), W(s1, hg.y1), W(s0, hg.y1)] })));
+        // khung NẮN PHẲNG: mặt tường là mặt phẳng → ảnh chụp ↔ mặt đứng là một phép chiếu xạ (homography) đúng tuyệt đối; nới 1 m hai bên, 1 m dưới, 5 m trên (mái, chóp)
+        const ym = (h.y0 + h.y1) / 2, lat = W(L, ym)[0] < W(0, ym)[0], sT = lat ? L + 1 : -1, sP = lat ? -1 : L + 1, yt = h.y1 + (h.cha ? 1.5 : 5), yb = h.y0 - (h.cha ? 1.5 : 1);
+        const sau = [[sT, yt], [sP, yt], [sP, yb], [sT, yb]].some(([s, y]) => { v.set(h.a[0] + ux * s + h.n[0] * o, y, h.a[1] + uz * s + h.n[1] * o).project(n.camera); return v.z > 1; });
+        nan = sau ? null : { sT, sP, yt, yb, L, y0: h.y0, y1: h.y1, q: [W(sT, yt), W(sP, yt), W(sP, yb), W(sT, yb)] }; }
+      return { clip: { x: r.left, y: r.top, width: r.width, height: r.height }, poly: P.map(chieu), luoi, hop, nan, i };
     }, { tep: a.tep, h: vung.hinh, loai: vung.loai, muc });
     if (!k) continue;
     await pg.waitForTimeout(2500);
     const moHinh = (await pg.screenshot({ clip: k.clip, type: 'png' })).toString('base64');
-    const cat = await pg.evaluate(async ({ tep, poly, luoi, hop, moHinh }) => {
+    const hopSy = (muc?.hang || []).flatMap((hg, ih) => hg.cum.map(([s0, s1], ic) => ({ t: `h${ih + 1}c${ic + 1}`, s0, s1, y0: hg.y0, y1: hg.y1 })));
+    const cat = await pg.evaluate(async ({ tep, poly, luoi, hop, moHinh, nan, hopSy }) => {
       const nap = (src) => new Promise((ok, loi) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => loi(new Error('không tải được ' + src)); im.src = src; });
       const [that, mh] = await Promise.all([nap('./du-lieu/' + tep), nap('data:image/png;base64,' + moHinh)]);
       let x0 = Math.min(...poly.map((p) => p[0])), x1 = Math.max(...poly.map((p) => p[0])), y0 = Math.min(...poly.map((p) => p[1])), y1 = Math.max(...poly.map((p) => p[1]));
@@ -96,7 +115,7 @@ async function chup(muc) {
       const thuoc = (g, w, h) => { g.font = 'bold 12px system-ui'; g.lineWidth = 1; // thước u,v 0–1 (gốc trên-trái): donk chỉ điểm theo thước này, máy tự đo ra mét
         for (let t = 1; t < 10; t++) { g.strokeStyle = t === 5 ? 'rgba(255,255,0,.8)' : 'rgba(255,255,0,.35)'; g.beginPath(); g.moveTo(t * w / 10, 0); g.lineTo(t * w / 10, h); g.moveTo(0, t * h / 10); g.lineTo(w, t * h / 10); g.stroke();
           g.fillStyle = '#ff0'; g.fillText('u' + (t / 10).toFixed(1), t * w / 10 + 2, 12); g.fillText('v' + (t / 10).toFixed(1), 2, t * h / 10 - 2); } };
-      const ra = (im, phu) => { const W = im.naturalWidth, H = im.naturalHeight, sw = (x1 - x0) * W, sh = (y1 - y0) * H, s = Math.min(1, 1600 / Math.max(sw, sh));
+      const ra = (im, phu) => { const W = im.naturalWidth, H = im.naturalHeight, sw = (x1 - x0) * W, sh = (y1 - y0) * H, s = Math.min(1, 1100 / Math.max(sw, sh));
         const c = document.createElement('canvas'); c.width = Math.round(sw * s); c.height = Math.round(sh * s); const g = c.getContext('2d'); g.drawImage(im, x0 * W, y0 * H, sw, sh, 0, 0, c.width, c.height);
         const X = ([u, v]) => [((u - x0) / (x1 - x0)) * c.width, ((v - y0) / (y1 - y0)) * c.height];
         const duong = (ds, dong) => { g.beginPath(); ds.forEach((p, j) => { const [a, b] = X(p); j ? g.lineTo(a, b) : g.moveTo(a, b); }); if (dong) g.closePath(); g.stroke(); };
@@ -107,9 +126,40 @@ async function chup(muc) {
           for (const h of hop) { duong(h.p, true); const [a, b] = X(h.p[3]); g.fillText(h.t, a, b - 3); } }
         if (phu === 'thuoc') thuoc(g, c.width, c.height);
         g.strokeStyle = '#ff2a2a'; g.lineWidth = 3; duong(poly, true);
-        return c.toDataURL('image/jpeg', 0.85).split(',')[1]; };
-      return { that: ra(that), moHinh: ra(mh), thatLuoi: luoi ? ra(that, 'luoi') : null, thatThuoc: ra(that, 'thuoc'), moHinhHop: hop ? ra(mh, 'hop') : null, khung: [x0, y0, x1, y1].map((t) => +t.toFixed(3)) };
-    }, { tep: a.tep, poly: k.poly, luoi: k.luoi, hop: k.hop, moHinh });
+        return c.toDataURL('image/jpeg', 0.8).split(',')[1]; };
+      // NẮN PHẲNG: hình vuông đơn vị (khung mặt đứng) → 4 góc trên ảnh (toạ độ 0–1), giải hệ 8 ẩn
+      let nanRa = {};
+      if (nan) { const Q = nan.q, A = [], b = [];
+        [[0, 0], [1, 0], [1, 1], [0, 1]].forEach(([x, y], k) => { const [X, Y] = Q[k]; A.push([x, y, 1, 0, 0, 0, -x * X, -y * X]); b.push(X); A.push([0, 0, 0, x, y, 1, -x * Y, -y * Y]); b.push(Y); });
+        for (let i = 0; i < 8; i++) { let p = i; for (let r = i + 1; r < 8; r++) if (Math.abs(A[r][i]) > Math.abs(A[p][i])) p = r; [A[i], A[p]] = [A[p], A[i]]; [b[i], b[p]] = [b[p], b[i]];
+          for (let r = 0; r < 8; r++) if (r !== i) { const f = A[r][i] / A[i][i]; for (let c = i; c < 8; c++) A[r][c] -= f * A[i][c]; b[r] -= f * b[i]; } }
+        const H = b.map((t, i) => t / A[i][i]), Hm = (u, v) => { const w = H[6] * u + H[7] * v + 1; return [(H[0] * u + H[1] * v + H[2]) / w, (H[3] * u + H[4] * v + H[5]) / w]; };
+        const sR = Math.abs(nan.sP - nan.sT), yR = nan.yt - nan.yb, kk = 1200 / Math.max(sR, yR), w = Math.round(sR * kk), hh = Math.round(yR * kk);
+        const nen = (im) => { const W = im.naturalWidth, H2 = im.naturalHeight, sc = document.createElement('canvas'); sc.width = W; sc.height = H2; const sg = sc.getContext('2d'); sg.drawImage(im, 0, 0);
+          const src = sg.getImageData(0, 0, W, H2).data, c = document.createElement('canvas'); c.width = w; c.height = hh; const g = c.getContext('2d'), out = g.createImageData(w, hh), d = out.data;
+          for (let j = 0; j < hh; j++) for (let i = 0; i < w; i++) { const [px, py] = Hm((i + 0.5) / w, (j + 0.5) / hh), x = px * W - 0.5, y = py * H2 - 0.5, o = (j * w + i) * 4;
+            if (!(x >= 0 && y >= 0 && x < W - 1 && y < H2 - 1)) { d[o] = d[o + 1] = d[o + 2] = 40; d[o + 3] = 255; continue; }
+            const x0 = x | 0, y0 = y | 0, fx = x - x0, fy = y - y0, q = (y0 * W + x0) * 4, r2 = q + W * 4;
+            for (let ch = 0; ch < 3; ch++) d[o + ch] = (src[q + ch] * (1 - fx) + src[q + 4 + ch] * fx) * (1 - fy) + (src[r2 + ch] * (1 - fx) + src[r2 + 4 + ch] * fx) * fy; d[o + 3] = 255; }
+          g.putImageData(out, 0, 0); return c; };
+        const X = (s) => ((s - nan.sT) / (nan.sP - nan.sT)) * w, Y = (y) => ((nan.yt - y) / (nan.yt - nan.yb)) * hh;
+        const ve = (base, phu) => { const c = document.createElement('canvas'); c.width = w; c.height = hh; const g = c.getContext('2d'); g.drawImage(base, 0, 0);
+          if (phu === 'luoi') { g.lineWidth = 1; g.font = 'bold 13px system-ui';
+            for (let s = Math.ceil(Math.min(nan.sT, nan.sP)); s <= Math.max(nan.sT, nan.sP); s++) { const n5 = s % 5 === 0; g.strokeStyle = n5 ? 'rgba(0,255,255,.95)' : 'rgba(0,255,255,.35)'; g.beginPath(); g.moveTo(X(s), 0); g.lineTo(X(s), hh); g.stroke();
+              if (n5) { g.fillStyle = '#0ff'; g.fillText('s' + s, X(s) + 2, 14); g.fillText('s' + s, X(s) + 2, hh - 4); } }
+            for (let y = Math.ceil(nan.yb); y <= nan.yt; y++) { const n5 = y % 5 === 0; g.strokeStyle = n5 ? 'rgba(255,0,255,.95)' : 'rgba(255,0,255,.35)'; g.beginPath(); g.moveTo(0, Y(y)); g.lineTo(w, Y(y)); g.stroke();
+              if (n5) { g.fillStyle = '#f0f'; g.fillText('y' + y, 2, Y(y) - 3); g.fillText('y' + y, w - 36, Y(y) - 3); } } }
+          if (phu === 'thuoc') { g.font = 'bold 12px system-ui'; g.lineWidth = 1;
+            for (let t = 1; t < 20; t++) { const lon = t % 2 === 0; g.strokeStyle = t === 10 ? 'rgba(255,255,0,.85)' : lon ? 'rgba(255,255,0,.45)' : 'rgba(255,255,0,.2)'; g.beginPath(); g.moveTo(t * w / 20, 0); g.lineTo(t * w / 20, hh); g.moveTo(0, t * hh / 20); g.lineTo(w, t * hh / 20); g.stroke();
+              if (lon) { g.fillStyle = '#ff0'; g.fillText('u' + (t / 20).toFixed(1), t * w / 20 + 2, 12); g.fillText('v' + (t / 20).toFixed(1), 2, t * hh / 20 - 2); } } }
+          if (phu === 'hop') { g.font = 'bold 12px system-ui'; g.lineWidth = 2; g.strokeStyle = '#ffd400'; g.fillStyle = '#ffd400';
+            for (const b of hopSy) { const xa = Math.min(X(b.s0), X(b.s1)), xb = Math.max(X(b.s0), X(b.s1)); g.strokeRect(xa, Y(b.y1), xb - xa, Y(b.y0) - Y(b.y1)); g.fillText(b.t, xa, Y(b.y1) - 3); } }
+          g.strokeStyle = '#ff2a2a'; g.lineWidth = 3; const xa = Math.min(X(0), X(nan.L)), xb = Math.max(X(0), X(nan.L)); g.strokeRect(xa, Y(nan.y1), xb - xa, Y(nan.y0) - Y(nan.y1));
+          return c.toDataURL('image/jpeg', 0.8).split(',')[1]; };
+        const bt = nen(that), bm = nen(mh);
+        nanRa = { thatNan: ve(bt), thatNanLuoi: ve(bt, 'luoi'), thatNanThuoc: ve(bt, 'thuoc'), moNan: ve(bm), moNanHop: ve(bm, 'hop'), nanK: { sT: nan.sT, sP: nan.sP, yt: nan.yt, yb: nan.yb } }; }
+      return { that: ra(that), moHinh: ra(mh), thatLuoi: luoi ? ra(that, 'luoi') : null, thatThuoc: ra(that, 'thuoc'), moHinhHop: hop ? ra(mh, 'hop') : null, khung: [x0, y0, x1, y1].map((t) => +t.toFixed(3)), ...nanRa };
+    }, { tep: a.tep, poly: k.poly, luoi: k.luoi, hop: k.hop, moHinh, nan: k.nan, hopSy });
     CAT.push({ tep: a.tep, phu: a.phu, px: a.px, ...cat });
   }
   return CAT;
@@ -125,12 +175,24 @@ const SCHEMA = { type: 'object', additionalProperties: false, required: ['diem',
 const SYSTEM = `Bạn là kỹ sư dựng mô hình 3D lâu đài Neuschwanstein theo ảnh thật. Mỗi cặp ảnh: bên trái là ẢNH THẬT, bên phải là MÔ HÌNH dựng ở đúng cùng camera, cùng khung cắt. Viền đỏ = vùng đang xét (${vung.loai === 'mat' ? 'một mặt tường' : 'một mái'}).
 Chỉ xét phần trong viền đỏ. So mô hình với ảnh thật: khung khối (cao, rộng, đường mái), số và vị trí hàng cửa sổ, hình mái, chi tiết đá (gờ, diềm, ban công), màu vật liệu.
 Bỏ qua: cây che, người, ánh sáng, trời, độ mờ của ảnh. Ước số đo bằng mét khi được (mặt này rộng ${vung.hinh.L ?? '?'} m, cao ${vung.hinh.y0 != null ? (vung.hinh.y1 - vung.hinh.y0).toFixed(1) : '?'} m trong mô hình).
-diem: 100 = mô hình trùng ảnh thật, 85 = chỉ lệch chi tiết nhỏ, 60 = sai bố cục cửa / mái, < 40 = sai khung. Trả lời TIẾNG VIỆT CÓ DẤU, ngắn, cụ thể; mỗi lỗi một đề xuất sửa có số đo.`;
+diem: 100 = mô hình trùng ảnh thật, 85 = chỉ lệch chi tiết nhỏ, 60 = sai bố cục cửa / mái, < 40 = sai khung. Trả lời TIẾNG VIỆT CÓ DẤU, ngắn, cụ thể; mỗi lỗi một đề xuất sửa có số đo.${LOI_DAI}`;
 let tongUsd = 0;
 const LUOT = [];
+// donk từ chối gói > ~1 MB (413; đo 30/11: 0,78 MB qua, 1,11 MB hỏng) → mọi lần gọi tự nén ảnh (PIL) tới khi gói ≤ TRAN_GOI
+const TRAN_GOI = 0.9e6;
+const NEN_PY = 'import sys,io,base64\nfrom PIL import Image\ns,q=float(sys.argv[1]),int(sys.argv[2])\nim=Image.open(io.BytesIO(base64.b64decode(sys.stdin.buffer.read()))).convert("RGB")\nim=im.resize((max(1,int(im.width*s)),max(1,int(im.height*s))),Image.LANCZOS)\nb=io.BytesIO();im.save(b,"JPEG",quality=q)\nsys.stdout.write(base64.b64encode(b.getvalue()).decode())';
+const nenAnh = (b64, s, q) => { const r = spawnSync('python3', ['-I', '-c', NEN_PY, String(s), String(q)], { input: b64, maxBuffer: 64e6 }); if (r.status !== 0) throw new Error('nén ảnh hỏng: ' + String(r.stderr).slice(0, 200)); return String(r.stdout); };
+function vuaGoi(o) {
+  const khoi = []; const duyet = (x) => { if (Array.isArray(x)) x.forEach(duyet); else if (x && typeof x === 'object') { if (x.type === 'image' && x.source?.data) khoi.push(x.source); else Object.values(x).forEach(duyet); } };
+  duyet(o); let co = JSON.stringify(o).length, lan = 0;
+  while (co > TRAN_GOI && khoi.length && lan < 6) { const s = Math.max(0.5, Math.sqrt(TRAN_GOI / co) * 0.95); for (const k of khoi) k.data = nenAnh(k.data, s, 72); co = JSON.stringify(o).length; lan++; }
+  if (co > TRAN_GOI) throw new Error(`gói ${(co / 1e6).toFixed(2)} MB vẫn vượt trần donk sau nén`);
+  return { mb: co / 1e6, soAnh: khoi.length, lan };
+}
 async function goi(buoc, o) {
   const bd = Date.now(); let ai = null, kq = null, loi = null;
-  try { ai = await goiAi({ viec: 'castle-vung', model: MODEL, ...o }, { lan: 2 }); if (!String(ai.model || '').startsWith('donk:')) throw new Error(`cổng AI trả tuyến ${ai.model}, không phải donk — bóc tách công trình chỉ dùng donk`);
+  o = structuredClone(o); const vg = vuaGoi(o); console.log(`    · gọi ${buoc}: ${vg.mb.toFixed(2)} MB, ${vg.soAnh} ảnh${vg.lan ? ` (đã nén ${vg.lan} lượt)` : ''}`);
+  try { ai = await goiAi({ viec: 'castle-vung', model: MODEL, chi_donk: true, ...o }, { lan: 2 }); if (!String(ai.model || '').startsWith('donk:')) throw new Error(`cổng AI trả tuyến ${ai.model}, không phải donk — bóc tách công trình chỉ dùng donk`);
     kq = typeof ai.kq === 'string' ? JSON.parse(ai.kq.slice(ai.kq.indexOf('{'), ai.kq.lastIndexOf('}') + 1)) : ai.kq; }
   catch (e) { loi = e.message; }
   tongUsd += ai?.chi_usd || 0;
@@ -139,8 +201,9 @@ async function goi(buoc, o) {
   if (!kq) { const het = /402|429|quota|credit|insufficient|hết tiền|het tien|balance/i.test(loi || ''); const e = new Error(loi); e.het = het; throw e; }
   return kq;
 }
-const anhCap = (CAT, khoa) => CAT.flatMap((c, j) => [{ type: 'text', text: `Cặp ${j + 1} — ẢNH THẬT (${c.tep}):` }, { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: c[khoa[0]] } },
-  { type: 'text', text: `Cặp ${j + 1} — MÔ HÌNH:` }, { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: c[khoa[1]] } }]);
+const IMG = (data) => ({ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data } });
+const anhCap = (CAT, khoa) => CAT.flatMap((c, j) => [{ type: 'text', text: `Cặp ${j + 1} — ẢNH THẬT (${c.tep}):` }, IMG(c[khoa[0]]), { type: 'text', text: `Cặp ${j + 1} — MÔ HÌNH:` }, IMG(c[khoa[1]]),
+  ...(c.thatNan ? [{ type: 'text', text: `Cặp ${j + 1} NẮN PHẲNG (máy nắn ảnh trên về nhìn thẳng mặt tường; viền đỏ = mép mặt) — ẢNH THẬT:` }, IMG(c.thatNan), { type: 'text', text: `Cặp ${j + 1} NẮN PHẲNG — MÔ HÌNH:` }, IMG(c.moNan)] : [])]);
 const cham = (CAT) => goi('danh_gia', { system: SYSTEM, messages: [{ role: 'user', content: [{ type: 'text', text: `Vùng ${vung.id}${vung.ten ? ' (' + vung.ten + ')' : ''}. ${CAT.length} cặp ảnh.` }, ...anhCap(CAT, ['that', 'moHinh'])] }], schema: SCHEMA, max_tokens: 2000 });
 
 // 3a2. KIỂM KÊ theo danh mục: donk đếm từng loại chi tiết trên ảnh thật và trên mô hình → máy trừ ra THIẾU (thứ có trên ảnh mà mô hình chưa có)
@@ -153,9 +216,10 @@ const SYSTEM_KK = `Bạn là kỹ sư kiến trúc kiểm kê CHI TIẾT MẶT �
 Đi lần lượt TỪNG KHOÁ trong danh mục dưới đây (đừng bỏ khoá nào), đếm số cái nhìn thấy trong viền đỏ trên ẢNH THẬT (that) và trên MÔ HÌNH (mo_hinh). Không đếm cửa sổ thường (đã xét riêng).
 Đặc biệt soi kỹ thứ nhỏ hay bị bỏ: ống thoát nước đứng, móc neo sắt trên tường, trang trí nhỏ giữa các cửa, con-xon, gờ dưới mái, chóp nhọn.
 that[].vi_tri: vị trí ngắn (vd "giữa cửa tầng 2 và 3, sát mép phải").
-vat_truoc: vật đứng TRƯỚC mặt tường, không gắn vào nó (chóp/tháp nhỏ của khối khác, cột…): mỗi vật cho toạ độ CHÂN và NGỌN trên TỪNG ảnh thật thấy nó, dạng [u, v] = phần của bề rộng / bề cao ảnh cắt (0–1, gốc trên-trái), cap = số cặp (1, 2…). loai = 'chop_nhon' nếu là chóp nhọn.
+Ảnh NẮN PHẲNG là chính ảnh chụp đã nắn về nhìn thẳng — dùng để đếm cho chắc, nhưng KHÔNG cộng hai lần (đếm theo vật, không theo ảnh).
+vat_truoc: vật đứng TRƯỚC mặt tường, không gắn vào nó (chóp/tháp nhỏ của khối khác, cột…): mỗi vật cho toạ độ CHÂN và NGỌN trên TỪNG ảnh thật CHỤP (không phải ảnh nắn) thấy nó, dạng [u, v] = phần của bề rộng / bề cao ảnh cắt (0–1, gốc trên-trái), cap = số cặp (1, 2…). loai = 'chop_nhon' nếu là chóp nhọn.
 Chỉ ghi loại có ít nhất một cái ở that hoặc mo_hinh. Danh mục:
-${moTaDanhMuc()}`;
+${moTaDanhMuc()}${LOI_DAI}`;
 const kiemKe = async (CAT) => { const d = await goi('kiem_ke', { system: SYSTEM_KK, messages: [{ role: 'user', content: [{ type: 'text', text: `Mặt ${vung.id}. ${CAT.length} cặp ảnh.` }, ...anhCap(CAT, ['that', 'moHinh'])] }], schema: SCHEMA_KK, max_tokens: 3000 });
   const so = (ds) => Object.fromEntries((ds || []).filter((x) => CHI_TIET[x.loai]).map((x) => [x.loai, Math.max(0, x.so | 0)]));
   const T = so(d.that), M = so(d.mo_hinh), viTri = Object.fromEntries((d.that || []).map((x) => [x.loai, x.vi_tri || '']));
@@ -184,13 +248,13 @@ async function dungVatTruoc(CAT, ds) { const ra = [];
 //      ảnh khớp camera: tia camera ∩ mặt phẳng tường; ảnh mặt nắn phẳng (Google 3D): s = u·L, y = yTren − v·(yTren − y0).
 //      Lấy số giữa các ảnh; các ảnh lệch nhau > 2 m thì bỏ chi tiết đó (30/11: donk đọc lưới mét lật trái–phải, lệch vài mét).
 const NAN = (vung.anh || []).find((a) => a.nguon === 'google_nan' && a.tep);
-async function napNan() { if (!NAN) return null; const ma = MAT_ANH_DS[vung.id]; if (!ma) return null;
+async function napNan() { if (!NAN) return null; const ma = MAT_ANH_DS[KHOA]; if (!ma) return null;
   const jpg = await pg.evaluate(async (tep) => { const im = new Image(); im.src = './du-lieu/' + tep; await im.decode(); const s = Math.min(1, 1400 / Math.max(im.naturalWidth, im.naturalHeight));
     const c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * s); c.height = Math.round(im.naturalHeight * s); const g = c.getContext('2d'); g.drawImage(im, 0, 0, c.width, c.height);
     g.font = 'bold 12px system-ui'; g.lineWidth = 1; const w = c.width, h = c.height;
     for (let t = 1; t < 10; t++) { g.strokeStyle = t === 5 ? 'rgba(255,255,0,.8)' : 'rgba(255,255,0,.35)'; g.beginPath(); g.moveTo(t * w / 10, 0); g.lineTo(t * w / 10, h); g.moveTo(0, t * h / 10); g.lineTo(w, t * h / 10); g.stroke();
       g.fillStyle = '#ff0'; g.fillText('u' + (t / 10).toFixed(1), t * w / 10 + 2, 12); g.fillText('v' + (t / 10).toFixed(1), 2, t * h / 10 - 2); }
-    return c.toDataURL('image/jpeg', 0.85).split(',')[1]; }, NAN.tep).catch(() => null);
+    return c.toDataURL('image/jpeg', 0.8).split(',')[1]; }, NAN.tep).catch(() => null);
   return jpg ? { jpg, L: ma.L, y0: ma.y0, yTren: ma.yTren } : null; }
 const MAT_ANH_DS = JSON.parse(readFileSync(du('mat-anh'), 'utf8'));
 const DIEM_DANG = { doc: 'hai điểm: [CHÂN (đáy), NGỌN (đỉnh)]', ngang: 'hai điểm: [ĐẦU TRÁI, ĐẦU PHẢI] trên đường giữa dải', khoi: 'hai điểm: [GÓC TRÊN-TRÁI, GÓC DƯỚI-PHẢI] của vật', dan: 'hai điểm: [GÓC TRÊN-TRÁI, GÓC DƯỚI-PHẢI]', vom: 'hai điểm: [GÓC TRÊN-TRÁI, GÓC DƯỚI-PHẢI] (dưới = chân vòm)', chop: 'hai điểm: [CHÂN giữa, MŨI]' };
@@ -202,7 +266,9 @@ async function tiaTuong(tep, khung, uv) { const r = await tia(tep, khung, uv); i
   const P = r.o.map((x, i) => x + r.d[i] * t); return [(P[0] - a[0]) * ux + (P[2] - a[1]) * uz, P[1]]; }
 const giua = (xs) => { const a = [...xs].sort((p, q) => p - q), m = a.length >> 1; return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2; };
 async function dinhVi(CAT, thieu, nan) { if (!thieu?.length) return { muc: [], ghi: [] };
-  const anh = CAT.map((c, j) => ({ so: j + 1, ten: `ảnh chụp ${c.tep}`, data: c.thatThuoc, cat: c })); if (nan) anh.push({ so: anh.length + 1, ten: 'ảnh mặt tường NẮN PHẲNG (nhìn thẳng, Google 3D, hơi nhoè)', data: nan.jpg, nan });
+  // 30/11 lần 9: điểm trên ảnh chụp xiên lệch nhau 3–8 m giữa các ảnh → dùng ảnh chụp ĐÃ NẮN PHẲNG theo camera khớp (cùng khung mét với ảnh Google nắn)
+  const anh = CAT.map((c, j) => c.thatNanThuoc ? { so: j + 1, ten: `ảnh chụp ${c.tep} đã NẮN PHẲNG về nhìn thẳng mặt tường (viền đỏ = mép mặt; vật nhô xa mặt tường hơi méo)`, data: c.thatNanThuoc, nanK: c.nanK }
+    : { so: j + 1, ten: `ảnh chụp ${c.tep}`, data: c.thatThuoc, cat: c }); if (nan) anh.push({ so: anh.length + 1, ten: 'ảnh mặt tường NẮN PHẲNG (nhìn thẳng, Google 3D, hơi nhoè)', data: nan.jpg, nan });
   const sys = `Bạn là kỹ sư kiến trúc. Mặt tường ${vung.id} của lâu đài Neuschwanstein được chụp ở ${anh.length} ảnh (viền đỏ = mặt tường trên ảnh chụp; ảnh nắn phẳng = cả ảnh là mặt tường đó). Mỗi ảnh có THƯỚC VÀNG u (ngang, 0 trái → 1 phải) và v (dọc, 0 trên → 1 dưới).
 Máy gửi danh sách chi tiết mô hình đang THIẾU. Với MỖI cái (đủ số lượng: thiếu 4 móc neo thì 4 mục), tìm nó trên MỌI ảnh nhìn thấy nó (cả ảnh chụp lẫn ảnh nắn phẳng) và cho điểm [u, v] đọc theo thước — càng nhiều ảnh càng tốt. MỖI CÁI một mục riêng; trong một mục, mỗi ảnh chỉ một lần.
 Điểm theo dạng: ${Object.entries(DIEM_DANG).map(([k, v]) => `${k} → ${v}`).join(' · ')}. Dạng từng khoá: ${[...new Set(thieu.map((t) => t.loai))].map((k) => `${k}=${CHI_TIET[k]?.dang}`).join(', ')}.
@@ -214,7 +280,7 @@ Chỉ ghi vật thật sự thấy; không thấy rõ thì bỏ. mo_ta ngắn ti
   for (const m of d.muc || []) { const D = CHI_TIET[m.loai]; if (!D || D.dang === 'ngoai') continue; const do_ = [];
     for (const x of m.anh || []) { const A = anh.find((a) => a.so === x.so); if (!A) continue; const sy = [];
       for (const uv of x.diem) { if (!uv.every((t) => t >= 0 && t <= 1)) { sy.length = 0; break; }
-        sy.push(A.nan ? [uv[0] * Lm, // ảnh nắn: s0 ở MÉP TRÁI (30/11 đối chiếu ống nước + móc neo + chóp với ảnh thật: (1 − u) lật ngược, lệch 8 m)
+        sy.push(A.nanK ? [A.nanK.sT + uv[0] * (A.nanK.sP - A.nanK.sT), A.nanK.yt - uv[1] * (A.nanK.yt - A.nanK.yb)] : A.nan ? [uv[0] * Lm, // ảnh nắn: s0 ở MÉP TRÁI (30/11 đối chiếu ống nước + móc neo + chóp với ảnh thật: (1 − u) lật ngược, lệch 8 m)
            A.nan.yTren - uv[1] * (A.nan.yTren - A.nan.y0)] : await tiaTuong(A.cat.tep, A.cat.khung, uv)); }
       if (sy.length === 2 && sy.every(Boolean)) do_.push({ so: x.so, p: sy }); }
     if (!do_.length) { ghi.push(`${m.loai} (${m.mo_ta}): không đo được`); continue; }
@@ -254,8 +320,8 @@ const SCHEMA_SUA = { type: 'object', additionalProperties: false, required: ['ly
   mau: { type: 'object', additionalProperties: false, required: ['duoi', 'tren', 'y'], properties: { duoi: { type: 'string' }, tren: { type: 'string' }, y: { type: 'number' } } } } };
 const SYSTEM_SUA = `Bạn là kỹ sư dựng mô hình 3D lâu đài Neuschwanstein theo ảnh thật. Nhiệm vụ: VIẾT LẠI số đo mặt tường ${vung.id} để mô hình khớp ảnh thật.
 Hệ toạ độ mặt: s = mét dọc chân tường tính từ đầu A (nhãn s0) tới đầu B (s${Math.round(Lm)}), mặt rộng ${Lm} m; y = độ cao tuyệt đối (mét), mặt chạy từ y${Y0} tới y${Y1}.
-Ảnh "ẢNH THẬT CÓ LƯỚI" vẽ sẵn lưới: đường dọc xanh lơ = s (nhãn s0, s2, s4…), đường ngang hồng = y (nhãn y30, y32…). ĐỌC SỐ TRỰC TIẾP trên lưới này, không đoán.
-Ảnh "MÔ HÌNH CÓ KHUNG" vẽ khung vàng mỗi cụm cửa đang có, nhãn h<hàng>c<cụm> trùng thứ tự trong JSON hiện tại.
+Ảnh "NẮN PHẲNG" = ảnh chụp thật máy đã nắn về NHÌN THẲNG mặt tường theo camera đã khớp: khoảng cách trên ảnh tỉ lệ đúng với mét. Lưới mét: đường dọc xanh lơ = s mỗi 1 m (đậm + nhãn mỗi 5 m: s0, s5, s10… — s có thể tăng từ phải sang trái, đọc ĐÚNG NHÃN), đường ngang hồng = y mỗi 1 m (nhãn mỗi 5 m). Viền đỏ = mép mặt tường. ĐỌC SỐ TRỰC TIẾP trên lưới, đếm vạch 1 m, không đoán. Vật nhô xa khỏi mặt tường (chóp, mái) trên ảnh nắn bị méo — bỏ qua.
+Ảnh "MÔ HÌNH NẮN PHẲNG CÓ KHUNG" vẽ khung vàng mỗi cụm cửa đang có (cùng khung mét), nhãn h<hàng>c<cụm> trùng thứ tự trong JSON hiện tại — so trực tiếp với ảnh thật nắn để thấy lệch bao nhiêu mét.
 Trả về JSON:
 - hang: mọi hàng cửa sổ thấy trên ảnh thật (trên → dưới hay dưới → trên đều được). Mỗi hàng: y0 = bậu cửa, y1 = đỉnh vòm cửa (mét tuyệt đối); cum = [[s0, s1, số_ô]] — một cụm là các ô cửa liền nhau chung khung (cửa đôi = 2 ô, ba ô = 3, cửa đơn = 1); s0/s1 là mép trái/phải cả cụm.
   Đếm ĐÚNG số cụm và số ô từng cụm trên ảnh thật. Phần bị cây che: giữ như hiện tại nếu không thấy rõ.
@@ -267,13 +333,14 @@ Trả về JSON:
   Danh mục (khoá = tên):
 ${moTaDanhMuc().split('\n').filter((l) => !l.startsWith('vat_truoc')).map((l) => '    ' + l).join('\n')}
 - ly_do: tóm tắt đã đổi gì so với bản hiện tại, tiếng Việt có dấu.
-Ràng buộc: 0 ≤ s0 < s1 ≤ ${Lm}; ${Y0} ≤ y0 < y1 ≤ ${Y1}; mỗi ô rộng 0.3–2 m; cửa cao 0.8–5 m; các hàng không chồng lên nhau.`;
+Ràng buộc: 0 ≤ s0 < s1 ≤ ${Lm}; ${Y0} ≤ y0 < y1 ≤ ${Y1}; mỗi ô rộng 0.3–2 m; cửa cao 0.8–5 m; các hàng không chồng lên nhau.${LOI_DAI}${DAI ? ` Hàng cửa: tâm (y0+y1)/2 phải trong ${DAI.d0}–${DAI.d1}, mép được lấn ra ngoài dải; dải không có hàng cửa nào thì trả hang: [].` : ''}`;
 function kiemSua(d) {
   const loi = [];
-  if (!Array.isArray(d.hang) || !d.hang.length) loi.push('không có hàng cửa nào');
+  if (!Array.isArray(d.hang) || (!d.hang.length && !DAI)) loi.push('không có hàng cửa nào');
   const hang = (d.hang || []).map((h) => ({ y0: +(+h.y0).toFixed(2), y1: +(+h.y1).toFixed(2), cum: (h.cum || []).map(([a, b, n]) => [+(+a).toFixed(2), +(+b).toFixed(2), Math.round(n)]) })).sort((a, b) => b.y0 - a.y0);
   for (const [i, h] of hang.entries()) {
-    if (!(h.y0 >= Y0 - 0.5 && h.y1 <= Y1 + 0.5 && h.y1 > h.y0)) loi.push(`hàng ${i + 1}: y ${h.y0}–${h.y1} ngoài mặt ${Y0}–${Y1}`);
+    if (!(DAI ? trongDai((h.y0 + h.y1) / 2) && h.y0 >= DAI.y0 - 0.5 && h.y1 <= DAI.y1 + 0.5 && h.y1 > h.y0 : h.y0 >= Y0 - 0.5 && h.y1 <= Y1 + 0.5 && h.y1 > h.y0)) loi.push(DAI ? `hàng ${i + 1}: y ${h.y0}–${h.y1} có tâm ngoài dải ${Y0}–${Y1}` : `hàng ${i + 1}: y ${h.y0}–${h.y1} ngoài mặt ${Y0}–${Y1}`);
+    if (DAI) for (const n of (MUC_GOC?.hang || []).filter((x) => !trongDai(tamY(x)))) if (h.y0 < n.y1 - 0.05 && h.y1 > n.y0 + 0.05) loi.push(`hàng ${i + 1} (y ${h.y0}–${h.y1}) chồng hàng ngoài dải y ${n.y0}–${n.y1}`);
     if (h.y1 - h.y0 < 0.8 || h.y1 - h.y0 > 5) loi.push(`hàng ${i + 1}: cao ${(h.y1 - h.y0).toFixed(2)} m`);
     if (i && h.y1 > hang[i - 1].y0 + 0.05) loi.push(`hàng ${i + 1} chồng hàng ${i}`);
     if (!h.cum.length) loi.push(`hàng ${i + 1} không có cụm`);
@@ -287,7 +354,7 @@ function kiemSua(d) {
     h.cum = cs;
   }
   const go = (d.go || []).filter((g) => Number.isFinite(+g.y)).slice(0, 14).map((g) => { const o = { y: +(+g.y).toFixed(2) }; for (const k of ['cao', 'nho', 's0', 's1']) if (Number.isFinite(+g[k]) && g[k] != null) o[k] = +(+g[k]).toFixed(2); return o; });
-  for (const g of go) if (g.y < Y0 - 0.5 || g.y > Y1 + 1) loi.push(`gờ y ${g.y} ngoài mặt`);
+  for (const g of go) if (DAI ? !trongDai(g.y, 0.3) : g.y < Y0 - 0.5 || g.y > Y1 + 1) loi.push(`gờ y ${g.y} ngoài ${DAI ? 'dải' : 'mặt'}`);
   for (const g of go) { g.cao = Math.min(1.2, Math.max(0.1, g.cao ?? 0.22)); g.nho = Math.min(0.6, Math.max(0.08, g.nho ?? 0.2)); }
   const hex = /^#[0-9a-f]{6}$/i, mau = d.mau && hex.test(d.mau.duoi) && hex.test(d.mau.tren) && Number.isFinite(+d.mau.y) ? { duoi: d.mau.duoi, tren: d.mau.tren, y: +(+d.mau.y).toFixed(2) } : null;
   const r2 = (v) => (Number.isFinite(+v) && v !== null && v !== '' ? +(+v).toFixed(2) : undefined), chi_tiet = [], boMuc = [];
@@ -295,10 +362,11 @@ function kiemSua(d) {
     // mỗi dạng chỉ nhận đúng khoá của nó (doc: dài = y0→y1, không có 'cao'; ngang: dài = s0→s1, không có 'rong') — khoá thừa bỏ đi, không làm hỏng mục
     const o = { loai: c.loai }; for (const k of KHOA_DANG[D.dang]) { const v = r2(c[k]); if (v !== undefined && !(['rong', 'cao', 'nho'].includes(k) && v <= 0)) o[k] = v; } if (hex.test(c.mau || '')) o.mau = c.mau; // ≤ 0 = 'dùng mặc định của khoá'
     const loiMuc = []; { const loi = loiMuc;
-    const trongS = (s) => s >= -0.5 && s <= Lm + 0.5, trongY = (y) => y >= Y0 - 1 && y <= Y1 + 6, ten = `chi tiết ${i + 1} (${c.loai})`;
+    const trongS = (s) => s >= -0.5 && s <= Lm + 0.5, trongY = DAI ? (y) => y >= DAI.y0 - 1 && y <= DAI.y1 + 6 : (y) => y >= Y0 - 1 && y <= Y1 + 6, ten = `chi tiết ${i + 1} (${c.loai})`;
     if (D.dang === 'doc') { if (!(trongS(o.s) && trongY(o.y0) && trongY(o.y1) && o.y1 - o.y0 >= 0.2)) loi.push(`${ten}: cần s trong 0–${Lm}, y0 < y1 trong mặt`); }
     else if (D.dang === 'ngang') { if (!(trongY(o.y) && (o.s0 ?? 0) < (o.s1 ?? Lm) && trongS(o.s0 ?? 0) && trongS(o.s1 ?? Lm))) loi.push(`${ten}: cần y trong mặt, 0 ≤ s0 < s1 ≤ ${Lm}`); }
     else if (!(trongS(o.s) && trongY(o.y))) loi.push(`${ten}: cần s trong 0–${Lm}, y trong ${Y0}–${Y1}`);
+    if (DAI && !trongDai(tamY(o), 0.5)) loi.push(`${ten}: tâm y ${tamY(o).toFixed(1)} ngoài dải ${Y0}–${Y1}`);
     if (D.dang === 'chop' && !(o.y1 > o.y)) loi.push(`${ten}: chóp cần y1 (mũi) > y (chân)`);
     for (const [k, tran] of [['rong', 12], ['cao', 12], ['nho', 2.5]]) if (o[k] !== undefined && !(o[k] > 0 && o[k] <= tran)) loi.push(`${ten}: ${k} ${o[k]} m`); }
     // mục sai chỉ bỏ MỤC ĐÓ (kiểm kê vòng sau vẫn thấy thiếu → donk được hỏi lại), không chặn cả đề xuất
@@ -307,12 +375,13 @@ function kiemSua(d) {
   return { loi, muc: { hang, go, chi_tiet, ...(mau ? { mau } : {}) } };
 }
 async function deXuat(CAT, kq, muc, loiTruoc, kk) {
-  const ht = { hang: muc?.hang || [], go: muc?.go || [], chi_tiet: muc?.chi_tiet || [], ...(muc?.mau ? { mau: muc.mau } : {}) };
+  const ht = { hang: (muc?.hang || []).filter((x) => trongDai(tamY(x))), go: (muc?.go || []).filter((x) => trongDai(x.y)), chi_tiet: (muc?.chi_tiet || []).filter((x) => trongDai(tamY(x))), ...(muc?.mau ? { mau: muc.mau } : {}) };
   const noiDung = [{ type: 'text', text: `JSON HIỆN TẠI của mặt ${vung.id}:\n${JSON.stringify(ht)}\n\nLỖI vừa chấm (${kq.diem}/100):\n${kq.loi.map((l) => `- [${l.muc}] ${l.loai}: ${l.mo_ta} → ${l.de_xuat}`).join('\n')}` +
     (kk?.thieu?.length ? `\n\nTHIẾU (kiểm kê theo danh mục: ảnh thật có, mô hình chưa có — PHẢI thêm vào chi_tiet):\n${kk.thieu.map((t) => `- ${t.loai} (${t.ten}): ảnh thật ${t.that}, mô hình ${t.mo_hinh}${t.vi_tri ? ' · ' + t.vi_tri : ''}`).join('\n')}` : '') +
     (kk?.thua?.length ? `\n\nTHỪA (mô hình có, ảnh thật không): ${kk.thua.map((t) => `${t.loai} ${t.mo_hinh}>${t.that}`).join(', ')}` : '') +
     (loiTruoc ? `\n\nBản đề xuất trước bị máy TỪ CHỐI vì: ${loiTruoc}. Sửa lại cho đúng ràng buộc.` : '') }];
-  for (const [j, c] of CAT.entries()) noiDung.push({ type: 'text', text: `Cặp ${j + 1} — ẢNH THẬT CÓ LƯỚI (${c.tep}):` }, { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: c.thatLuoi } },
+  for (const [j, c] of CAT.entries()) if (c.thatNanLuoi) noiDung.push({ type: 'text', text: `Cặp ${j + 1} — ẢNH THẬT NẮN PHẲNG CÓ LƯỚI MÉT (${c.tep}):` }, IMG(c.thatNanLuoi), { type: 'text', text: `Cặp ${j + 1} — ẢNH THẬT NẮN PHẲNG (không lưới):` }, IMG(c.thatNan),
+    { type: 'text', text: `Cặp ${j + 1} — MÔ HÌNH NẮN PHẲNG CÓ KHUNG:` }, IMG(c.moNanHop)); else noiDung.push({ type: 'text', text: `Cặp ${j + 1} — ẢNH THẬT CÓ LƯỚI (${c.tep}):` }, { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: c.thatLuoi } },
     { type: 'text', text: `Cặp ${j + 1} — ẢNH THẬT (không lưới, để nhìn rõ cửa):` }, { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: c.that } },
     { type: 'text', text: `Cặp ${j + 1} — MÔ HÌNH CÓ KHUNG:` }, { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: c.moHinhHop } });
   return goi('sua', { system: SYSTEM_SUA, messages: [{ role: 'user', content: noiDung }], schema: SCHEMA_SUA, max_tokens: 4000 });
@@ -323,12 +392,13 @@ async function deXuat(CAT, kq, muc, loiTruoc, kk) {
 const SCHEMA_SO = { type: 'object', additionalProperties: false, required: ['gan_hon', 'ly_do'], properties: { gan_hon: { type: 'string', enum: ['A', 'B', 'ngang'] }, ly_do: { type: 'string' } } };
 const SYSTEM_SO = `Bạn là kỹ sư dựng mô hình 3D lâu đài Neuschwanstein theo ảnh thật. Cho ẢNH THẬT và hai MÔ HÌNH A, B dựng ở cùng camera, cùng khung cắt; viền đỏ = mặt tường đang xét.
 Chỉ xét phần trong viền đỏ. Mô hình nào khớp ảnh thật HƠN về: số hàng cửa sổ, cao độ từng hàng, số cụm mỗi hàng, số ô mỗi cụm, vị trí ngang của cụm, gờ đá ngang, và chi tiết nhỏ (ống nước, móc neo sắt, con-xon, trang trí, chóp). Bỏ qua màu, ánh sáng, cây che, độ mờ.
-Trả lời gan_hon = 'A' hoặc 'B', chỉ 'ngang' khi thật sự không phân biệt được; ly_do ngắn, tiếng Việt có dấu, nêu điểm quyết định.`;
+Trả lời gan_hon = 'A' hoặc 'B', chỉ 'ngang' khi thật sự không phân biệt được; ly_do ngắn, tiếng Việt có dấu, nêu điểm quyết định.${LOI_DAI}`;
 async function soCap(catCu, catMoi) {
   const mot = async (A, B) => { const nd = [];
     for (let j = 0; j < Math.min(A.length, B.length); j++) nd.push({ type: 'text', text: `Góc ${j + 1} — ẢNH THẬT:` }, { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: A[j].that } },
       { type: 'text', text: `Góc ${j + 1} — MÔ HÌNH A:` }, { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: A[j].moHinh } },
-      { type: 'text', text: `Góc ${j + 1} — MÔ HÌNH B:` }, { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: B[j].moHinh } });
+      { type: 'text', text: `Góc ${j + 1} — MÔ HÌNH B:` }, { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: B[j].moHinh } },
+      ...(A[j].thatNan && B[j].moNan ? [{ type: 'text', text: `Góc ${j + 1} NẮN PHẲNG (nhìn thẳng mặt tường) — ẢNH THẬT:` }, IMG(A[j].thatNan), { type: 'text', text: `Góc ${j + 1} NẮN PHẲNG — MÔ HÌNH A:` }, IMG(A[j].moNan), { type: 'text', text: `Góc ${j + 1} NẮN PHẲNG — MÔ HÌNH B:` }, IMG(B[j].moNan)] : []));
     return goi('so_cap', { system: SYSTEM_SO, messages: [{ role: 'user', content: nd }], schema: SCHEMA_SO, max_tokens: 800 }); };
   const [l1, l2] = await Promise.all([mot(catCu, catMoi), mot(catMoi, catCu)]); // l1: mới = B · l2: mới = A
   return { moiThang: l1.gan_hon === 'B' && l2.gan_hon === 'A', cuThang: l1.gan_hon === 'A' && l2.gan_hon === 'B', ngang: l1.gan_hon === 'ngang' && l2.gan_hon === 'ngang', ly_do: `A=cũ: ${l1.gan_hon} (${l1.ly_do}) · A=mới: ${l2.gan_hon} (${l2.ly_do})` };
@@ -354,7 +424,9 @@ try {
       const nen = tot; let moi = null, loiTruoc = null;
       for (let thu = 0; thu < 2 && !moi; thu++) { const d = await deXuat(nen.CAT, nen.kq, nen.muc, loiTruoc, nen.kk); const k = kiemSua(d);
         if (k.loi.length) { loiTruoc = k.loi.slice(0, 8).join('; '); console.log(`  vòng ${v}: đề xuất bị từ chối — ${loiTruoc}`); } else { // chi tiết máy đã đo trên nhiều ảnh thay chỗ số donk đọc lưới cho cùng loại
-          const loaiDo = new Set(DO_MAY.muc.map((c) => c.loai)); if (loaiDo.size) k.muc.chi_tiet = [...k.muc.chi_tiet.filter((c) => !loaiDo.has(c.loai)), ...DO_MAY.muc];
+          const doDai = DO_MAY.muc.filter((c) => trongDai(tamY(c), 0.5)), loaiDo = new Set(doDai.map((c) => c.loai)); if (loaiDo.size) k.muc.chi_tiet = [...k.muc.chi_tiet.filter((c) => !loaiDo.has(c.loai)), ...doDai];
+          if (DAI) { const ngoai = (k2, f) => (MUC_GOC?.[k2] || []).filter((x) => !trongDai(f(x)));  // dải: giữ phần mặt cha ngoài dải, thay phần trong dải
+            k.muc.hang = [...ngoai('hang', tamY), ...k.muc.hang].sort((a, b) => b.y0 - a.y0); k.muc.go = [...ngoai('go', (x) => x.y), ...k.muc.go]; k.muc.chi_tiet = [...ngoai('chi_tiet', tamY), ...k.muc.chi_tiet]; }
           moi = { ...(MUC_GOC || {}), ...k.muc, ly_do_ai: d.ly_do }; } }
       if (!moi) { loiCuoi = `đề xuất sửa sai ràng buộc 2 lần: ${loiTruoc}`; break; }
       delete moi.bo_sung; if (!moi.mau && MUC_GOC?.mau) moi.mau = MUC_GOC.mau;
@@ -401,6 +473,8 @@ if (!XEM && kqTot) {
 
 // 5. tờ báo cáo: mỗi vòng một hàng (ảnh thật | mô hình cặp 1) + điểm + lỗi
 const thuMuc = join(GOC, '.bao-vung', vung.id.replace(/[^a-z0-9]+/gi, '_')); mkdirSync(thuMuc, { recursive: true });
+// ảnh nắn phẳng của bản tốt nhất (hoặc bản gốc khi --xem) → tệp, để người soát
+for (const [j, c] of ((tot || VONG[0])?.CAT || []).entries()) for (const k of ['thatNan', 'thatNanLuoi', 'thatNanThuoc', 'moNan', 'moNanHop']) if (c[k]) writeFileSync(join(thuMuc, `nan-${j + 1}-${k}.jpg`), Buffer.from(c[k], 'base64'));
 const esc = (s) => String(s ?? '').replace(/[<>&]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' })[c]);
 const MAU = { nang: '#ff3b30', vua: '#ff9a2e', nhe: '#ffd400' };
 const vnd = Math.round(tongUsd * VND_USD), mauDiem = (d) => (d >= 85 ? '#3ee07a' : d >= 60 ? '#ffd400' : '#ff3b30');
@@ -417,7 +491,9 @@ ${VAT_TRUOC.length ? `<div style="border-top:2px solid #333;margin-top:8px;paddi
 writeFileSync(join(thuMuc, 'bao-cao.html'), html);
 if (kqTot) writeFileSync(join(thuMuc, 'kq.json'), JSON.stringify({ vung: vung.id, model: MODEL, chi_usd: tongUsd, goc: VONG[0].kq, vong: VONG.slice(1).map((V) => ({ vong: V.vong, kq: V.kq, muc: V.muc })), tot: tot.vong, da_ghi: daGhi, luot: LUOT.map(({ kq, ...l }) => l) }, null, 2));
 await pg.goto('about:blank'); await pg.setViewportSize({ width: 1536, height: 900 }); await pg.setContent(html); await pg.waitForTimeout(300);
-await pg.screenshot({ path: join(thuMuc, 'bao-cao.png'), fullPage: true });
+{ const cao = await pg.evaluate(() => document.body.scrollHeight), KHUC = 8000, so = Math.ceil(cao / KHUC); await pg.setViewportSize({ width: 1536, height: Math.min(cao, KHUC) });
+  for (let j = 0; j < so; j++) await pg.screenshot({ path: join(thuMuc, so > 1 ? `bao-cao-${j + 1}.png` : 'bao-cao.png'), clip: { x: 0, y: j * KHUC, width: 1536, height: Math.min(KHUC, cao - j * KHUC) }, fullPage: true });
+  if (so > 1) console.log(`  báo cáo ${so} khúc: bao-cao-1..${so}.png`); }
 await dong();
 console.log(kqTot ? `✓ ${VONG[0].kq.diem} → ${kqTot.diem}/100 sau ${VONG.length - 1} vòng sửa${dat(kqTot) ? ' · ĐẠT' : ''}${daGhi ? ` · đã ghi ${TEP_CS}` : ''} · ${LUOT.length} lượt AI · $${tongUsd.toFixed(4)} ≈ ${vnd}₫` : '✓ đã dựng cặp ảnh (chưa gọi AI)');
 console.log(`  báo cáo: ${join(thuMuc, 'bao-cao.png')}`);

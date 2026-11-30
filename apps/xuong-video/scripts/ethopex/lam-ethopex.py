@@ -228,7 +228,8 @@ def main(a):
             if ly: raise ChanLuat(ly)
             ly = None if (ep or rd_ok) else chan_sau_giam(cid)   # RĐ (anh 30/11/2026 "ko có cái gì được chặn"): không khoá sau giảm   # đã giảm → tăng lại phải đủ quy trình, mọi đường tăng chung một cổng
             if ly: raise ChanLuat(ly)
-            ly = CONG.kiem("tang", cid, ns, float(truoc["ns"] or 0), roas=rd_ok)   # luật RĐ (anh duyệt 30/11/2026) = camp ★ ROAS anh cho tăng: miễn khoá mùa lễ Mỹ; phim cấm / trần $30 vẫn chặn   # người bấm thật (etp2 / nút Telegram) mang VÉ ETP_VE → phanh chợ không chặn (anh 16/11 + 18/11/2026); chữ --ai không miễn gì
+            ly = CONG.kiem("tang", cid, ns, float(truoc["ns"] or 0), roas=rd_ok or rn_ok)   # RN (anh 30/11/2026 "tăng"): ★ ROAS nuôi dần cũng miễn khoá mùa lễ như RĐ — 14:43 30/11 cả 22 lệnh RN bị "mùa lễ Mỹ: khoá tăng bậc"
+              # luật RĐ (anh duyệt 30/11/2026) = camp ★ ROAS anh cho tăng: miễn khoá mùa lễ Mỹ; phim cấm / trần $30 vẫn chặn   # người bấm thật (etp2 / nút Telegram) mang VÉ ETP_VE → phanh chợ không chặn (anh 16/11 + 18/11/2026); chữ --ai không miễn gì
             if ly: raise ValueError(ly)
             api("/api/v1/campaigns/update", {"campaign": {"campaign_id": cid, "source_payload": {"daily_budget": ns}}})
             ok = lambda s: float(s["ns"] or 0) == ns

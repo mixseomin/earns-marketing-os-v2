@@ -1468,7 +1468,7 @@ def _xet_luat():
         if not c: return "chưa chi"
         so = f"lãi {'+' if t >= c else '−'}${abs(t - c):.2f} (chi ${c:.2f} · thu ${t:.2f})"
         return f"{r:+.0f}% · {so}" if r is not None else f"{(t - c) / c * 100:+.0f}% · {so} · chi < $0.3 nên luật chưa tính"
-    def L(ma, ten, mo_ta, dk, vao_ds=None, ghi=None, ap=True, tien=0, lo=None):
+    def L(ma, ten, mo_ta, dk, vao_ds=None, ghi=None, ap=True, tien=0, lo=None, voi_toi=True):
         # tien = số điều kiện TIỀN ĐỀ đứng đầu dk (camp có thuộc diện luật không: đáy $1 không giảm được, đã qua 2 ngày đầu…) — hỏng một cái là 'khong_ap', không gọi là 'gần'
         if not (isinstance(dk, list) and all(isinstance(x, list) and len(x) == 4 for x in dk)): raise ValueError(f"thẻ {ma}: dk sai khuôn (cần danh sách [tên, số, ngưỡng, đạt])")   # lỗi nói đúng thẻ nào (09/11/2026 TV)
         ap = ap and all(x[3] for x in dk[:tien]); thieu = sum(1 for x in dk if not x[3])
@@ -1477,6 +1477,9 @@ def _xet_luat():
         # 'gần' = thiếu đúng một điều kiện VÀ còn ít nhất một điều kiện thật (ngoài tiền đề) đã đạt — thẻ chỉ một điều kiện mà hỏng nó là 'xa' (anh 27/11/2026:
         # R15 gộp "chi ≥ $1 và thu < chi" một dòng, camp lãi chi $2.91 thu $4.03 vẫn hiện Gần)
         if len(dk) <= tien + 1: lo = False
+        # voi_toi = False: điều kiện còn thiếu KHÔNG BAO GIỜ đạt được với ngân sách hiện tại (anh 30/11/2026 #1988: #111384 ★ ROAS $3 hiện "RL Gần" chỉ thiếu
+        # "chi 2 ngày > $20" — 2 ngày tối đa $6, RL không bao giờ chạm) → 'xa', không gọi là 'gần'
+        if not voi_toi: lo = False
         ket = "khong_ap" if not ap else "dat" if thieu == 0 else "gan" if thieu == 1 and lo is not False else "xa"
         return {"ma": ma, "ten": ten, "mo_ta": mo_ta, "dk": dk, "ket": ket, "vao": vao_ds, "ghi": ghi}
     def L_g10(cid, ns):
@@ -1511,10 +1514,12 @@ def _xet_luat():
                 _g = lambda t: (globals().get(t) or {}).get(cid) or (globals().get(t) or {}).get(str(cid))
                 a1_, a2_, ag_ = _g("_r1"), _g("_r2"), _g("_rg")
                 r1_, r2_, rg_ = (roi(x) if x and x["chi"] > 0 else None for x in (a1_, a2_, ag_))
+                _rl_toi = 2 * float(ns or 0) > ROAS_CHI   # 2 ngày đã khép kế tiếp tiêu tối đa 2 × ngân sách — không quá $ROAS_CHI thì RL không bao giờ chạm (#1988)
                 ls.append(L("rl", "RL · ROAS lỗ 2 ngày", f"Camp ★ ROAS (miễn luật camp thường, trừ L4 — 03/11/2026): 2 ngày đã khép ĐỀU có chi và ĐỀU lỗ, cộng 2 ngày chi > ${ROAS_CHI} mà ROI < {ROAS_ROI}% (bỏ ngày thị trường xấu, 15/11/2026) → báo trước một nhịp rồi máy tự tắt.",
                     [[f"ROI ngày {_rl2[8:10]}/{_rl2[5:7]}", f(r2_, "%"), "< 0%", r2_ is not None and r2_ < 0], [f"ROI ngày {_rl1[8:10]}/{_rl1[5:7]}", f(r1_, "%"), "< 0%", r1_ is not None and r1_ < 0],
-                     ["Chi 2 ngày", f((ag_ or {}).get("chi"), "$"), f"> ${ROAS_CHI}", bool(ag_) and ag_["chi"] > ROAS_CHI], ["ROI 2 ngày", f(rg_, "%"), f"< {ROAS_ROI}%", rg_ is not None and rg_ < ROAS_ROI]],
-                    "tat_roas" if int(cid) in vao["tat_roas"] else None, (f"AB08 nhánh thử: chạm luật nhưng GIỮ ở ${G10_DICH}, không tắt (L4 vẫn tắt)" if int(cid) in _ab_giu_cam else None), lo=None if rg_ is None else rg_ < 0))
+                     ["Chi 2 ngày", f((ag_ or {}).get("chi"), "$"), f"> ${ROAS_CHI}" + ("" if _rl_toi else f" · NS ${float(ns or 0):g} × 2 = ${2 * float(ns or 0):g}, không với tới"), bool(ag_) and ag_["chi"] > ROAS_CHI], ["ROI 2 ngày", f(rg_, "%"), f"< {ROAS_ROI}%", rg_ is not None and rg_ < ROAS_ROI]],
+                    "tat_roas" if int(cid) in vao["tat_roas"] else None, (f"AB08 nhánh thử: chạm luật nhưng GIỮ ở ${G10_DICH}, không tắt (L4 vẫn tắt)" if int(cid) in _ab_giu_cam else None), lo=None if rg_ is None else rg_ < 0,
+                    voi_toi=_rl_toi or bool(ag_) and ag_["chi"] > ROAS_CHI))
                 _a0 = _g("_g0"); _t0 = _tao.get(cid); _tu0 = (dt.datetime.now(dt.timezone.utc) - _t0).days if _t0 else None
                 ls.append(L("r0", "R0 · ROAS không tiêu", f"Camp ★ ROAS đã lên > {R0_NGAY + 1} ngày, {R0_NGAY} ngày đã khép gần nhất cộng chi < max(${R0_CHI:g}, {R0_PHAN:.0%} ngân sách {R0_NGAY} ngày) (thầu ROAS không thắng) → báo trước một nhịp rồi máy tắt, trả ngân sách cho việc khác (anh 02/11/2026).",
                     [["Tuổi camp", "—" if _tu0 is None else f"{_tu0} ngày", f"> {R0_NGAY} ngày", _tu0 is not None and _tu0 >= R0_NGAY + 1], [f"Chi {R0_NGAY} ngày đã khép", f((_a0 or {}).get("chi", 0.0), "$"), f"< ${r0_chi(ns):g}", (_a0 or {}).get("chi", 0.0) < r0_chi(ns)]],

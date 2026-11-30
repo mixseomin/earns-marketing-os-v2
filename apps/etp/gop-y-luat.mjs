@@ -481,6 +481,8 @@ export const LUAT = [
   { card: 'l4-roas-0311', tep: "apps/xuong-video/scripts/ethopex/luat-ethopex.py", co: "(_c in _l3id and _c not in _ROAS)", vi: 'L4 xét cả camp ★ ROAS (ROAS tiêu ít lỗ đều lọt RL / R0 / G10)' },
   { card: 'l4-roas-0311', tep: "apps/xuong-video/scripts/ethopex/luat-ethopex.py", co: "= map(_bo_roas, (tat_pl, tat_l3,", cam: "= map(_bo_roas, (tat_pl, tat_l4,", vi: 'tat_l4 không bị lọc bỏ camp ROAS' },
   { card: 'l4-roas-0311', tep: "apps/xuong-video/scripts/ethopex/luat-ethopex.py", co: "ls.append(_the_l4(cid)); ls.append(L_g10(cid, ns));", vi: 'thẻ xét luật camp ★ ROAS có L4' },
+  { card: 1988, tep: "apps/xuong-video/scripts/ethopex/luat-ethopex.py", co: 'if not voi_toi: lo = False', vi: 'thẻ xét luật: điều kiện thiếu không với tới được thì luật là Xa, không phải Gần (#1988)' },
+  { card: 1988, tep: "apps/xuong-video/scripts/ethopex/luat-ethopex.py", co: '_rl_toi = 2 * float(ns or 0) > ROAS_CHI', vi: 'RL: ★ ROAS ngân sách × 2 ≤ $20 không bao giờ chạm mốc chi 2 ngày → thẻ RL Xa + ghi "không với tới" (#111384 $3, anh 30/11/2026)' },
   { card: 'cam-thay-cr-0311', tep: 'apps/etp/ethopex_api.py', co: 'không bị Meta từ chối — cấm tự ý đổi creative', vi: 'cổng Ethopex: lệnh đổi creative chỉ qua khi ad đang DISAPPROVED (anh 03/11/2026: đổi creative cho ad bị từ chối, cấm tự ý đổi)' },
   { card: 'cam-thay-cr-0311', tep: 'apps/xuong-video/scripts/ethopex/thay-tu-choi.py', cam: 'ds = camps if lo is not None else cung_creative(', vi: 'thay-tu-choi không thay trước camp khác cùng creative' },
   { card: 'cam-thay-cr-0311', tep: 'apps/xuong-video/scripts/ethopex/thay-tu-choi.py', co: 'lan = False   # CHỈ AD ĐANG BỊ META TỪ CHỐI', vi: 'thay-tu-choi chỉ ad đang bị từ chối' },

@@ -109,16 +109,27 @@ export async function suaTheoNguoiXemTap(db: Db, tapId: number, nguoi: string): 
   // chỗ vấp CÒN HIỆU LỰC: bản cả tập nếu khớp kịch bản, không thì kết quả kiểm riêng từng cảnh (nguoi-xem.ts › vapHienTai)
   const v = vapHienTai(t, canh);
   if (!v.cho_kho.length && !v.lech && !v.cat.length) return { ok: false, loi: 'không có chỗ vấp còn hiệu lực (kịch bản đã sửa sau lần kiểm) — bấm kiểm lại trước' };
+  const vap = [...v.cho_kho.map((x) => `#${x.shot}: ${x.van_de} → gợi ý: ${x.sua}`), ...v.cat.map((x) => `#${x.shot}: THU NHỎ được ${x.bot_s}s — ${x.ly_do} (rút phat_s hoặc gộp ý vào shot kề)`)].join('\n');
+  return suaTapTheoLoi(db, tapId, nguoi, { vap, lech: v.lech, moTa: 'Sửa kịch bản theo người xem' });
+}
+
+/** Lõi chung "máy sửa kịch bản theo danh sách lỗi": người xem vấp (ở trên) hay mục Quy trình chưa đạt (studio2 › Máy sửa) đều đi đây.
+ *  `khung` đổi vai của lượt Claude (vd "máy chấm quy trình báo lỗi") — bỏ trống = giọng người xem. Ghi kèm chụp trước (↶ được). */
+export async function suaTapTheoLoi(db: Db, tapId: number, nguoi: string, o: { vap: string; lech?: string; moTa: string; khung?: { vai: string; nhan: string } }): Promise<{ ok: true; data: { sua: number; them: number; canGiong: number; canHinh: number[]; ghi_chu: string } } | { ok: false; loi: string }> {
+  const bc = await boiCanhTap(db, tapId);
+  if (!bc) return { ok: false, loi: 'không thấy tập' };
+  const tatCa = ((await db.execute(sql`SELECT * FROM xv_canh WHERE tap_id = ${tapId} ORDER BY thu_tu, id`)) as unknown as Row[]).map(mapCanh);
+  const canh = locNhanh(tatCa, 'A');
+  if (!canh.length) return { ok: false, loi: 'tập chưa tách cảnh' };
   const kt = docKinhThanh(bc.kt);
   const ten = (id: number) => bc.nhanVat.find((v) => v.id === id)?.ten ?? '';
   const bang = canh.map((c) => `#${c.thu_tu} [${c.phan_doan || '—'} · ${c.phat_s ?? c.thoi_luong_s}s · ${c.nhan_vat.map(ten).filter(Boolean).join(', ') || 'không anchor'}]\n  THẤY: ${c.hanh_dong}\n  CHỮ: ${c.chu_man || '—'}\n  LỜI: ${c.thoai.length ? c.thoai.map((d) => `${d.nhan_vat || '(dẫn)'}${d.dien_xuat ? ` (${d.dien_xuat})` : ''}: ${d.loi}`).join(' | ') : '—'}\n  PROMPT ẢNH: ${c.prompt_anh}`).join('\n');
   const anchor = bc.nhanVat.filter((v) => v.loai !== 'phong_cach').map((v) => `- ${v.ten} (${v.loai}): ${v.mo_ta.slice(0, 140)}`).join('\n');
-  const vap = [...v.cho_kho.map((x) => `#${x.shot}: ${x.van_de} → gợi ý: ${x.sua}`), ...v.cat.map((x) => `#${x.shot}: THU NHỎ được ${x.bot_s}s — ${x.ly_do} (rút phat_s hoặc gộp ý vào shot kề)`)].join('\n');
-  const kq = await suaKichBanTheoNguoiXem({ bang, anchor, vap, lech: v.lech, brief: bc.tap.brief, kt });
+  const kq = await suaKichBanTheoNguoiXem({ bang, anchor, vap: o.vap, lech: o.lech ?? '', brief: bc.tap.brief, kt, khung: o.khung });
   if (!kq.ok) return kq;
-  await ghiTienChu(db, bc.tap.phim_id, `Sửa kịch bản theo người xem · tập ${bc.tap.so}`, kq.model, kq.tokens);
+  await ghiTienChu(db, bc.tap.phim_id, `${o.moTa} · tập ${bc.tap.so}`, kq.model, kq.tokens);
   const kh = keHoachSua(canh, bc.nhanVat, kq.data.sua, kq.data.them);
-  const nhom = await chupTruoc(db, { bang: 'xv_canh', id: kh.capNhat[0]?.id ?? canh[0]!.id, cot: ['thu_tu'], moTa: 'sửa kịch bản theo người xem', nguoi });
+  const nhom = await chupTruoc(db, { bang: 'xv_canh', id: kh.capNhat[0]?.id ?? canh[0]!.id, cot: ['thu_tu'], moTa: o.moTa.toLowerCase(), nguoi });
   for (const u of kh.capNhat) {
     await chupTruoc(db, { bang: 'xv_canh', id: u.id, cot: ['hanh_dong', 'hanh_dong_vi', 'chu_man', 'thoai', 'loi_thoai', 'thoai_url', 'prompt_anh', 'phat_s', 'loi', 'nhan_vat'], moTa: 'sửa theo người xem', nguoi: '', nhom });
     await db.execute(sql`UPDATE xv_canh SET hanh_dong = ${u.hanh_dong}, hanh_dong_vi = ${u.hanh_dong_vi}, chu_man = ${u.chu_man}, thoai = ${JSON.stringify(u.thoai)}::jsonb, loi_thoai = ${u.loi_thoai}, thoai_url = ${u.thoai_url},

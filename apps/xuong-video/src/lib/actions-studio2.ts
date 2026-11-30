@@ -5,6 +5,8 @@
 import { sql } from 'drizzle-orm';
 import { getDb } from '@mos2/db';
 import { getCurrentUser } from './auth';
+import { suaPhim, goiYAIKinhThanh } from './actions';
+import { suaMucQt } from './xuong-video/sua-quy-trinh';
 import { docPhim, dsCanh, taoPhim, taoTap, xoaAnhGoc, luuNhanVat, sinhAnhMau, sinhGiong, sinhVideoCanh, sinhNhac, sinhAmThanh, suaCanh, suaTap, chonKeyframe, chonPhienBan, chonGiong } from './actions';
 import { giongCua } from './xuong-video/giong';
 import { MODEL_GIONG_MAC_DINH } from './xuong-video/sinh-giong';
@@ -88,6 +90,31 @@ export async function quyTrinhTap(phimId: number, tapId: number): Promise<MucQt[
   if (!canh.length) return [];
   try { return quyTrinh({ tap, phim: phimQt(pd.phim.loai, docKinhThanh(pd.phim.kinh_thanh)), canh: locNhanh(canh, null), canhA: locNhanh(canh, 'A'), nhanVat: pd.nhanVat }); }
   catch (e) { console.error('[studio2 quy trình]', e); return null; }
+}
+
+/** 🛠 Máy sửa MỘT mục Quy trình chưa đạt (anh 30/11/2026: mọi cảnh báo phải có giải pháp AI đi kèm) — chọn đúng hàm sửa theo khoá mục (sua-quy-trinh.ts). */
+export async function suaQtS2(phimId: number, tapId: number, key: string): Promise<{ ok: true; bao: string; qt: MucQt[] | null } | { ok: false; loi: string }> {
+  const db = getDb(), me = await getCurrentUser();
+  if (!db || !me || !(await laAdmin())) return { ok: false, loi: 'không có quyền' };
+  const pid = Number(phimId), tid = Number(tapId);
+  const qt = await quyTrinhTap(pid, tid);
+  const m = qt?.find((x) => x.key === key);
+  if (!m) return { ok: false, loi: `không thấy mục "${key}" trong quy trình tập này` };
+  try {
+    const kq = await suaMucQt(db, tid, me.email ?? '', m, {
+      goiNhac: async () => { const r = await sinhNhac(tid); return r.ok ? { ok: true, bao: 'Đã gửi lượt sinh nhạc nền cho tập' } : r; },
+      goiPhongCach: async () => {
+        const g = await goiYAIKinhThanh(pid);
+        if (!g.ok) return g;
+        const pd = await docPhim(pid);
+        if (!pd) return { ok: false, loi: 'không thấy phim' };
+        const kt = docKinhThanh(pd.phim.kinh_thanh);
+        const r = await suaPhim(pid, { kinh_thanh: { ...kt, phong_cach: g.data.phong_cach } as KinhThanh });
+        return r.ok ? { ok: true, bao: `Đã chốt phong cách hình: ${g.data.phong_cach.slice(0, 120)}` } : r;
+      },
+    });
+    return kq.ok ? { ...kq, qt: await quyTrinhTap(pid, tid) } : kq;
+  } catch (e) { console.error('[studio2 máy sửa quy trình]', e); return { ok: false, loi: `lỗi máy chủ: ${e instanceof Error ? e.message : String(e)}` }; }
 }
 
 /** Các mẫu phim dựng sẵn (mau.ts) cho hộp "Tạo video mới" của Studio 2: tạo từ mẫu = taoPhimMau(key). */

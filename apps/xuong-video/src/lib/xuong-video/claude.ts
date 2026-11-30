@@ -892,13 +892,13 @@ const SuaKbSchema = z.object({
   })).describe('Shot mới chỉ khi cần cho người xem THẤY một chi tiết mà shot cũ không có (vd cận cảnh làm nên cú lật); tối đa 3'),
   ghi_chu: z.string().describe('2–3 câu tiếng Việt: đã sửa gì để người xem hiểu'),
 });
-export async function suaKichBanTheoNguoiXem(o: { bang: string; anchor: string; vap: string; lech: string; brief: string; kt: Required<KinhThanh> }): Promise<GoiYKq<z.infer<typeof SuaKbSchema>>> {
+export async function suaKichBanTheoNguoiXem(o: { bang: string; anchor: string; vap: string; lech: string; brief: string; kt: Required<KinhThanh>; khung?: { vai: string; nhan: string } }): Promise<GoiYKq<z.infer<typeof SuaKbSchema>>> {
   const c = client();
   try {
     const r = await c.messages.parse({
       model: o.kt.mo_hinh_chu, max_tokens: 16000,
-      system: `Bạn là biên kịch sửa kịch bản phim ngắn sau buổi chiếu thử: người xem chưa hiểu ở các chỗ được báo. Sửa ĐÚNG các chỗ đó cho người xem hiểu, giữ nguyên câu chuyện, nhân vật, phong cách và mọi shot không liên quan. Lời và chữ màn viết bằng ${tenNgonNgu(o.kt.ngon_ngu)}; hanh_dong, prompt_anh tiếng Anh, không chữ/phụ đề trong prompt. Phong cách hình của phim: ${o.kt.phong_cach || '(giữ như prompt cũ)'}.\n\n${LUAT_KE_CHUYEN}${o.kt.khong_loi ? `\n\n${LUAT_KHONG_LOI}\nSỬA KHÔNG LỜI: chỉ sửa bằng hành động, biểu cảm, góc máy, nhịp (tách/thêm shot) và âm hiệu; CẤM thêm từ ngôn ngữ người vào dòng thoại và CẤM thêm chữ màn giải thích. Dòng thoại nào đang có từ ngôn ngữ người (vd "Gummy!", "Come back!", "Dust!") → đổi về âm hiệu của nhân vật; chữ màn nào ngoài TÊN TẬP (một lần, đầu phim) → bỏ (để rỗng).` : ''}`,
-      messages: [{ role: 'user', content: `Ý TÁC GIẢ (brief): ${o.brief || '(không có)'}\n\nNHÂN VẬT / BỐI CẢNH (dùng đúng tên):\n${o.anchor}\n\nKỊCH BẢN HIỆN TẠI (từng shot):\n${o.bang}\n\nNGƯỜI XEM VẤP Ở:\n${o.vap}\n${o.lech ? `\nNGƯỜI XEM HIỂU LỆCH Ý TÁC GIẢ: ${o.lech}` : ''}` }],
+      system: `Bạn là biên kịch sửa kịch bản phim ngắn ${o.khung?.vai ?? 'sau buổi chiếu thử: người xem chưa hiểu ở các chỗ được báo'}. Sửa ĐÚNG các chỗ đó${o.khung ? '' : ' cho người xem hiểu'}, giữ nguyên câu chuyện, nhân vật, phong cách và mọi shot không liên quan. Lời và chữ màn viết bằng ${tenNgonNgu(o.kt.ngon_ngu)}; hanh_dong, prompt_anh tiếng Anh, không chữ/phụ đề trong prompt. Phong cách hình của phim: ${o.kt.phong_cach || '(giữ như prompt cũ)'}.\n\n${LUAT_KE_CHUYEN}${o.kt.khong_loi ? `\n\n${LUAT_KHONG_LOI}\nSỬA KHÔNG LỜI: chỉ sửa bằng hành động, biểu cảm, góc máy, nhịp (tách/thêm shot) và âm hiệu; CẤM thêm từ ngôn ngữ người vào dòng thoại và CẤM thêm chữ màn giải thích. Dòng thoại nào đang có từ ngôn ngữ người (vd "Gummy!", "Come back!", "Dust!") → đổi về âm hiệu của nhân vật; chữ màn nào ngoài TÊN TẬP (một lần, đầu phim) → bỏ (để rỗng).` : ''}`,
+      messages: [{ role: 'user', content: `Ý TÁC GIẢ (brief): ${o.brief || '(không có)'}\n\nNHÂN VẬT / BỐI CẢNH (dùng đúng tên):\n${o.anchor}\n\nKỊCH BẢN HIỆN TẠI (từng shot):\n${o.bang}\n\n${o.khung?.nhan ?? 'NGƯỜI XEM VẤP Ở'}:\n${o.vap}\n${o.lech ? `\nNGƯỜI XEM HIỂU LỆCH Ý TÁC GIẢ: ${o.lech}` : ''}` }],
       output_config: { format: zodOutputFormat(SuaKbSchema as unknown as Parameters<typeof zodOutputFormat>[0]) },
     });
     if (r.stop_reason === 'refusal') return { ok: false, loi: 'Claude từ chối yêu cầu này' };

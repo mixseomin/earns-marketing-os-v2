@@ -11,7 +11,7 @@ export const CHI_TIET = {
   tru_ap: { ten: 'trụ áp / lesene (pilaster, lesene)', dang: 'doc', mau: '#e4dccb', rong: 0.5, nho: 0.12 },
   cot: { ten: 'cột (column)', dang: 'doc', mau: '#e4dccb', rong: 0.35, nho: 0.35, tron: true },
   dai_trang_tri: { ten: 'dải trang trí ngang (frieze, string course trang trí)', dang: 'ngang', mau: '#ddd3bf', cao: 0.35, nho: 0.08 },
-  diem_vom_nho: { ten: 'diềm vòm nhỏ dưới mái (Lombard band / corbel table)', dang: 'ngang', mau: '#ddd3bf', cao: 0.5, nho: 0.18 },
+  diem_vom_nho: { ten: 'diềm vòm nhỏ dưới mái (Lombard band / corbel table)', dang: 'ngang', mau: '#ddd3bf', cao: 0.5, nho: 0.18, vomNho: true, buoc: 0.6 },
   diem_rang: { ten: 'diềm răng (dentil)', dang: 'ngang', mau: '#ddd3bf', cao: 0.18, nho: 0.12 },
   phao_mai: { ten: 'phào mái / gờ đỉnh tường (cornice)', dang: 'ngang', mau: '#d6ccb7', cao: 0.6, nho: 0.4 },
   // — lỗ mở (ngoài hàng cửa sổ đã có trong `hang`)

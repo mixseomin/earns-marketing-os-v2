@@ -23,8 +23,9 @@ export function bocCuc({ L, yMong, y1, palas = false, neo = null }) { // neo: b�
 // CỤM CỬA ĐO TỪ ẢNH (du-lieu/<lâu>-cua-so.json, scripts/do-cua-so.py): một cụm [s0, s1, n] của hàng { y0, y1 } (vùng kính tối dò được) → kích thước dựng
 // + các ô mở (dùng chung: mattien.js dựng khung · ns.js khoét lỗ thật cho ô trong dải phòng có nội thất — hai bên phải trùng nhau)
 export function oCum([s0, s1, n], hang) {
+  // hang.that: hàng đo trên ẢNH THẬT nhiều góc (chay-vung doCua) — bậu / đỉnh đã đúng, không nới chiều cao
   // ảnh 3D nhoè: phần kính dò được hẹp hơn ô thật (~0,25 m so với 0,6–0,8 m) → ô tối thiểu 0,55 × 1,7 m theo cửa thật Palas, giữ tâm cụm + số ô đo được
-  const k = 0.2, w = Math.max(0.55, Math.min(0.9, (s1 - s0 + 0.2 - (n - 1) * k) / n)), h = Math.min(hang.hMax ?? 9, Math.max(1.7, Math.min(3, hang.y1 - hang.y0 + 0.4))), s = (s0 + s1) / 2, y = (hang.y0 + hang.y1) / 2 - h / 2;
+  const k = 0.2, w = Math.max(0.55, Math.min(0.9, (s1 - s0 + 0.2 - (n - 1) * k) / n)), h = Math.min(hang.hMax ?? 9, hang.that ? hang.y1 - hang.y0 : Math.max(1.7, Math.min(3, hang.y1 - hang.y0 + 0.4))), s = (s0 + s1) / 2, y = (hang.y0 + hang.y1) / 2 - h / 2;
   const o = []; for (let i = 0; i < n; i++) { const c = s + (i - (n - 1) / 2) * (w + k); o.push({ s0: c - w / 2, s1: c + w / 2, y0: y, y1: y + h - w / 2 }); }
   return { n, w, h, k, s, y, o };
 }
@@ -48,9 +49,9 @@ export function boTriDo(hang, yTran = Infinity, yChan = null, L = Infinity) {   
     const hh = { ...h, y0: b0 + 0.1, y1: b1 - 0.15, hMax: b1 - b0 - 0.25 }; // ô nằm gọn trong dải của hàng (hMax: oCum không nới quá dải)
     const tran = Math.min(yTran, i + 1 < H.length ? khoang[i + 1][0] : Infinity);
     for (const c of h.cum) {
-      const d = oCum(c, hh), W = d.n * d.w + (d.n - 1) * d.k, vom = d.n === 2 && tran - (d.y + d.h) >= 0.9, x0 = d.s - W / 2 - (vom ? 0.5 : 0.3), x1 = d.s + W / 2 + (vom ? 0.5 : 0.3), y0 = d.y - 0.15, y1 = d.y + d.h + (vom ? 0.6 : 0.15);
+      const d = oCum(c, hh), W = d.n * d.w + (d.n - 1) * d.k, vom = !h.that && d.n === 2 && tran - (d.y + d.h) >= 0.9, x0 = d.s - W / 2 - (vom ? 0.5 : 0.3), x1 = d.s + W / 2 + (vom ? 0.5 : 0.3), y0 = d.y - 0.15, y1 = d.y + d.h + (vom ? 0.6 : 0.15);
       if (yChan != null && (d.s - W / 2 < -0.1 || d.s + W / 2 > L + 0.1)) continue;   // chỉ khi bật lọc (số đo tự động) — mặt đo tay cố ý cho cụm vắt qua đầu cạnh, kể cả s âm
-      if (dat.some((b) => x0 < b[1] && b[0] < x1 && y0 < b[3] && b[2] < y1)) continue;
+      if (dat.some((b) => x0 < b[1] - 0.1 && b[0] + 0.1 < x1 && y0 < b[3] && b[2] < y1)) continue; // chạm khung < 0,1 m vẫn giữ (hai cửa đơn sát nhau, d1 30/11: cửa thứ hai bị bỏ vì chạm 3 cm)
       dat.push([x0, x1, y0, y1]); ra.push({ c, h: hh, d, vom });
     }
   }
@@ -87,6 +88,12 @@ export function datMatTien({ THREE, mergeGeometries, tuong, biChe, nhe = false, 
       if (c.loai === 'ong_nuoc') for (let y = y0 + 1; y < y1; y += 2) ra.push(hop(rong + 0.08, 0.05, z + rong / 2, -s, y, (z + rong / 2) / 2, M)); // đai giữ ống
       return ra; }
     if (D.dang === 'ngang') { const s0 = Math.max(0, soT(c.s0, 0)), s1 = Math.min(L, soT(c.s1, L)), y = soT(c.y, null), cao = soT(c.cao, D.cao ?? 0.3); if (y == null || s1 - s0 < 0.2) return [];
+      if (D.vomNho) { // diềm vòm nhỏ (Lombard band): nền tối trong lòng vòm + băng đá trên + mỗi nhịp một vòm nhỏ đặt trên con-xon (ảnh thật mái Palas, 30/11/2026)
+        const n = Math.max(1, Math.round((s1 - s0) / soT(c.buoc, D.buoc ?? 0.6))), bb = (s1 - s0) / n, r = bb / 2 - 0.06, yc = y + cao / 2 - 0.1 - r - 0.07;
+        ra.push(hop(s1 - s0, cao, 0.03, -(s0 + s1) / 2, y, 0.015, new THREE.Color('#5d564a')), hop(s1 - s0, 0.1, nho, -(s0 + s1) / 2, y + cao / 2 - 0.05, nho / 2, M));
+        for (let i = 0; i < n; i++) ra.push(...khungVom(r, -(s0 + bb * (i + 0.5)), yc, nho / 2, 0.07, nho, M, nhe ? 4 : 6));
+        for (let i = 0; i <= n; i++) ra.push(hop(0.12, 0.2, nho, -(s0 + bb * i), yc - 0.06, nho / 2, M));
+        return ra; }
       if (D.rang) { ra.push(hop(s1 - s0, cao / 2, nho, -(s0 + s1) / 2, y - cao / 4, nho / 2, M)); for (let s = s0 + 0.3; s + 0.3 <= s1; s += 1.1) ra.push(hop(0.6, cao / 2, nho, -(s + 0.3), y + cao / 4, nho / 2, M)); }
       else ra.push(hop(s1 - s0, cao, nho, -(s0 + s1) / 2, y, nho / 2, M));
       return ra; }

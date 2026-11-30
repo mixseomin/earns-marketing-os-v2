@@ -68,6 +68,7 @@ const DAI = vung.hinh?.cha ? { cha: vung.hinh.cha, d0: +vung.hinh.d0, d1: +vung.
 if (DAI) { vung.loai = 'mat'; vung.hinh = { ...vung.hinh, y0: DAI.d0, y1: DAI.d1 }; }
 const tamY = (o) => (o.y != null ? +o.y : (+o.y0 + +o.y1) / 2);
 const trongDai = (y, nn = 0) => !DAI || ((DAI.d0 <= DAI.y0 + 1e-6 || y >= DAI.d0 - nn) && (DAI.d1 >= DAI.y1 - 1e-6 || y < DAI.d1 + nn));
+const vatBien = (n) => !!DAI && +n.y1 > DAI.d0 + 0.05 && +n.y0 < DAI.d1 - 0.05;  // hàng có thân lấn vào dải (dù tâm ở dải bên)
 const LOI_DAI = DAI ? `\nVÙNG NÀY LÀ MỘT DẢI NGANG y ${DAI.d0}–${DAI.d1} của mặt ${DAI.cha} (mặt cả cao y ${DAI.y0}–${DAI.y1}); khung đỏ = đúng dải đó. CHỈ xét trong dải: hàng cửa, gờ, chi tiết có tâm nằm trong dải. Phần ngoài dải làm ở lượt khác — không chấm, không sửa, không trả.` : '';
 const KHOA = DAI ? DAI.cha : vung.id, TEP_CS = du('cua-so'), CS = JSON.parse(readFileSync(TEP_CS, 'utf8')), tamTep = { [`${LAU}-cua-so.json`]: CS };
 const MUC_GOC = CS[KHOA] ? JSON.parse(JSON.stringify(CS[KHOA])) : null;
@@ -204,7 +205,10 @@ async function goi(buoc, o) {
 const IMG = (data) => ({ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data } });
 const anhCap = (CAT, khoa) => CAT.flatMap((c, j) => [{ type: 'text', text: `Cặp ${j + 1} — ẢNH THẬT (${c.tep}):` }, IMG(c[khoa[0]]), { type: 'text', text: `Cặp ${j + 1} — MÔ HÌNH:` }, IMG(c[khoa[1]]),
   ...(c.thatNan ? [{ type: 'text', text: `Cặp ${j + 1} NẮN PHẲNG (máy nắn ảnh trên về nhìn thẳng mặt tường; viền đỏ = mép mặt) — ẢNH THẬT:` }, IMG(c.thatNan), { type: 'text', text: `Cặp ${j + 1} NẮN PHẲNG — MÔ HÌNH:` }, IMG(c.moNan)] : [])]);
-const cham = (CAT) => goi('danh_gia', { system: SYSTEM, messages: [{ role: 'user', content: [{ type: 'text', text: `Vùng ${vung.id}${vung.ten ? ' (' + vung.ten + ')' : ''}. ${CAT.length} cặp ảnh.` }, ...anhCap(CAT, ['that', 'moHinh'])] }], schema: SCHEMA, max_tokens: 2000 });
+// chấm HAI lần song song, lấy trung bình (30/11/2026: cùng một bản gốc d1 donk chấm 68 rồi 45 — một lần chấm là nhiễu); lỗi lấy từ lần chấm thấp hơn (giữ phía khắt)
+const cham = async (CAT) => { const [a, b] = await Promise.all([cham1(CAT), cham1(CAT)]); const thap = a.diem <= b.diem ? a : b;
+  return { ...thap, diem: Math.round((a.diem + b.diem) / 2), diem_hai: [a.diem, b.diem] }; };
+const cham1 = (CAT) => goi('danh_gia', { system: SYSTEM, messages: [{ role: 'user', content: [{ type: 'text', text: `Vùng ${vung.id}${vung.ten ? ' (' + vung.ten + ')' : ''}. ${CAT.length} cặp ảnh.` }, ...anhCap(CAT, ['that', 'moHinh'])] }], schema: SCHEMA, max_tokens: 2000 });
 
 // 3a2. KIỂM KÊ theo danh mục: donk đếm từng loại chi tiết trên ảnh thật và trên mô hình → máy trừ ra THIẾU (thứ có trên ảnh mà mô hình chưa có)
 const SCHEMA_KK = { type: 'object', additionalProperties: false, required: ['that', 'mo_hinh'], properties: {
@@ -265,10 +269,62 @@ async function tiaTuong(tep, khung, uv) { const r = await tia(tep, khung, uv); i
   const den = r.d[0] * n[0] + r.d[2] * n[1]; if (Math.abs(den) < 1e-4) return null; const t = ((a[0] - r.o[0]) * n[0] + (a[1] - r.o[2]) * n[1]) / den; if (t <= 0) return null;
   const P = r.o.map((x, i) => x + r.d[i] * t); return [(P[0] - a[0]) * ux + (P[2] - a[1]) * uz, P[1]]; }
 const giua = (xs) => { const a = [...xs].sort((p, q) => p - q), m = a.length >> 1; return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2; };
+const dsAnhDo = (CAT, nan) => { const anh = CAT.map((c, j) => c.thatNanThuoc ? { so: j + 1, ten: `ảnh chụp ${c.tep} đã NẮN PHẲNG về nhìn thẳng mặt tường (viền đỏ = mép mặt; vật nhô xa mặt tường hơi méo)`, data: c.thatNanThuoc, nanK: c.nanK }
+    : { so: j + 1, ten: `ảnh chụp ${c.tep}`, data: c.thatThuoc, cat: c }); if (nan) anh.push({ so: anh.length + 1, ten: 'ảnh mặt tường NẮN PHẲNG (nhìn thẳng, Google 3D, hơi nhoè)', data: nan.jpg, nan }); return anh; };
+// điểm [u, v] đọc trên thước vàng của một ảnh → [s, y] mét trên mặt tường (dùng chung cho định vị chi tiết + đo cửa)
+const DICH = {}; // dịch s (m) từng ảnh, đo ở bước căn ảnh của đo cửa — định vị chi tiết dùng lại
+const uvMet = async (A, uv) => { const r = await uvMet0(A, uv); if (r && DICH[A.so]) r[0] += DICH[A.so]; return r; };
+const uvMet0 = async (A, uv) => A.nanK ? [A.nanK.sT + uv[0] * (A.nanK.sP - A.nanK.sT), A.nanK.yt - uv[1] * (A.nanK.yt - A.nanK.yb)] : A.nan ? [uv[0] * Lm, // ảnh nắn: s0 ở MÉP TRÁI (30/11 đối chiếu ống nước + móc neo + chóp với ảnh thật: (1 − u) lật ngược, lệch 8 m)
+  A.nan.yTren - uv[1] * (A.nan.yTren - A.nan.y0)] : await tiaTuong(A.cat.tep, A.cat.khung, uv);
+// ĐO CỬA (dải, 30/11/2026): donk tự viết số hàng cửa thì mỗi vòng một bố cục (3–3–2–3 → 2–2–2–3 → 3–2–2–2), không hội tụ. Cách đã chạy đúng cho chi tiết (lệch 0,2–0,5 m giữa ảnh):
+//   donk KHOANH từng cụm cửa trên từng ảnh (góc trên-trái = đỉnh vòm, góc dưới-phải = bậu) + đếm ô → máy quy mét, ghép cụm giữa các ảnh theo tâm s (≤ 1,2 m),
+//   cụm phải thấy trên ≥ 2 ảnh, số ô lấy theo đa số; hàng = trung vị bậu / đỉnh. Hàng đo được thay hẳn hàng donk viết trong lượt sửa.
+const SCHEMA_DC = { type: 'object', additionalProperties: false, required: ['anh'], properties: { anh: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['so', 'cum'], properties: { so: { type: 'integer' },
+  cum: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['tren_trai', 'duoi_phai', 'so_o'], properties: { tren_trai: { type: 'array', items: { type: 'number' }, minItems: 2, maxItems: 2 }, duoi_phai: { type: 'array', items: { type: 'number' }, minItems: 2, maxItems: 2 }, so_o: { type: 'integer' } } } } } } } } };
+async function doCua(CAT, nan) { if (!DAI) return { hang: [], ghi: [] };
+  const anh = dsAnhDo(CAT, nan);
+  const sys = `Bạn là kỹ sư kiến trúc đo mặt tường ${DAI.cha} lâu đài Neuschwanstein, CHỈ trong dải ngang y ${DAI.d0}–${DAI.d1} m (dải khung đỏ trên ảnh chụp). Mỗi ảnh có THƯỚC VÀNG u (ngang, 0 trái → 1 phải) và v (dọc, 0 trên → 1 dưới).
+Trên MỖI ảnh, khoanh MỌI cụm cửa sổ có thân nằm trong dải: một CỤM = các ô kính đứng sát nhau chung một khung / ngăn bởi cột nhỏ; hai ô cách nhau một mảng tường = hai cụm. Cho tren_trai = [u, v] góc trên-trái (đỉnh vòm cao nhất), duoi_phai = [u, v] góc dưới-phải (mặt bậu), so_o = số ô kính đếm KỸ trong cụm.
+Không khoanh cửa của khối / tháp khác ngoài mặt tường. Không thấy rõ thì bỏ ảnh đó.`;
+  const nd = [{ type: 'text', text: `Khoanh các cụm cửa trong dải y ${DAI.d0}–${DAI.d1} trên ${anh.length} ảnh.` }];
+  for (const a of anh) nd.push({ type: 'text', text: `Ảnh số ${a.so} — ${a.ten}:` }, { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: a.data } });
+  const d = await goi('do_cua', { system: sys, messages: [{ role: 'user', content: nd }], schema: SCHEMA_DC, max_tokens: 3000 });
+  const diem = [], ghi = [];
+  for (const x of d.anh || []) { const A = anh.find((a) => a.so === x.so); if (!A) continue;
+    for (const c of x.cum || []) { if (![...c.tren_trai, ...c.duoi_phai].every((t) => t >= 0 && t <= 1) || !(c.so_o >= 1 && c.so_o <= 8)) continue;
+      const p = await uvMet(A, c.tren_trai), q = await uvMet(A, c.duoi_phai); if (!p || !q) continue;
+      const s0 = Math.min(p[0], q[0]), s1 = Math.max(p[0], q[0]), y0 = Math.min(p[1], q[1]), y1 = Math.max(p[1], q[1]);
+      if (s1 < -0.5 || s0 > Lm + 0.5 || !trongDai((y0 + y1) / 2, 0.5)) { ghi.push(`ảnh ${x.so} cụm s ${s0.toFixed(1)}–${s1.toFixed(1)} y ${y0.toFixed(1)}–${y1.toFixed(1)}: ngoài mặt / dải → bỏ`); continue; }
+      diem.push({ so: x.so, s0, s1, y0, y1, n: c.so_o }); } }
+  const tam = (q) => (q.s0 + q.s1) / 2, cum = [];
+  // CĂN ẢNH (30/11: ảnh 1 thấy 2–3–3 ô ở s 5,2/10,9/15,7, ảnh 2 thấy đúng dãy đó ở 3,7/9,2/14,1 — trượt đều 1,5 m do nắn ảnh): gốc = ảnh nhiều cụm nhất,
+  // mỗi ảnh khác dò dịch ±2,5 m cho nhiều cụm cùng số ô trùng nhau nhất (≥ 2 cụm khớp mới dịch), rồi mới ghép
+  const theoAnh = new Map(); for (const q of diem) { if (!theoAnh.has(q.so)) theoAnh.set(q.so, []); theoAnh.get(q.so).push(q); }
+  const goc = [...theoAnh].sort((a, b) => b[1].length - a[1].length || a[0] - b[0])[0];
+  const kiem = new Set(goc && theoAnh.size > 1 ? [goc[0]] : []); // ảnh đã kiểm chéo (gốc + ảnh khớp ≥ 2 cụm): cụm chỉ ảnh đó thấy (ảnh kia bị che / ngoài khung) vẫn nhận
+  if (goc) for (const [so, ds] of theoAnh) { if (so === goc[0]) continue; let tot = { d: 0, k: -1 };
+    for (let d = -2.5; d <= 2.501; d += 0.1) { const k = ds.reduce((t, q) => { const r = goc[1].find((r) => Math.abs(tam(r) - tam(q) - d) <= 0.6); return t + (!r ? 0 : r.n === q.n ? 1 : 0.4); }, 0);
+      if (k > tot.k + 1e-9 || (Math.abs(k - tot.k) < 1e-9 && Math.abs(d) < Math.abs(tot.d))) tot = { d, k }; }
+    if (tot.k >= 2) kiem.add(so); if (tot.k >= 2 && Math.abs(tot.d) > 0.05) { DICH[so] = +tot.d.toFixed(2); for (const q of ds) { q.s0 += tot.d; q.s1 += tot.d; } ghi.push(`ảnh ${so} dịch ${tot.d > 0 ? '+' : ''}${tot.d.toFixed(1)} m theo ảnh ${goc[0]} (${tot.k.toFixed(1)} cụm khớp)`); }
+    else ghi.push(`ảnh ${so}: không dịch (${tot.k.toFixed(1)} cụm khớp ở ${tot.d.toFixed(1)} m)`); }
+  let con = [...diem];
+  while (con.length) { let tot = null;
+    for (const q of con) { const g = [q]; for (const r of con.filter((r) => r !== q && r.so !== q.so && Math.abs(tam(r) - tam(q)) <= 0.8).sort((a, b) => Math.abs(tam(a) - tam(q)) - Math.abs(tam(b) - tam(q)))) if (!g.some((c) => c.so === r.so)) g.push(r);
+      if (!tot || g.length > tot.length) tot = g; }
+    con = con.filter((q) => !tot.includes(q));
+    const dem = new Map(); for (const q of tot) dem.set(q.n, (dem.get(q.n) || 0) + 1); const n = [...dem].sort((a, b) => b[1] - a[1] || a[0] - b[0])[0][0]; // hoà phiếu → số ô NHỎ hơn: ảnh xa hay đếm cột nhỏ hai bên thành thêm ô (d1 30/11: cửa 2 ô đếm thành 3)
+    const o = { s0: +giua(tot.map((q) => q.s0)).toFixed(2), s1: +giua(tot.map((q) => q.s1)).toFixed(2), y0: giua(tot.map((q) => q.y0)), y1: giua(tot.map((q) => q.y1)), n, so: tot.length };
+    const nhan = `cụm s ${o.s0}–${o.s1} · ${n} ô · ảnh [${tot.map((q) => `${q.so}:${tam(q).toFixed(1)}/${q.n}ô`).join(' ')}]`;
+    if (tot.length < 2 && anh.length > 1 && !(kiem.size > 1 && kiem.has(tot[0].so))) ghi.push(`${nhan}: chỉ 1 ảnh → bỏ`); else { cum.push(o); ghi.push(`${nhan}: NHẬN${tot.length < 2 ? ' (1 ảnh, ảnh đó đã khớp chéo)' : ''}`); } }
+  if (!cum.length) return { hang: [], ghi };
+  const y0 = +giua(cum.map((c) => c.y0)).toFixed(2), y1 = +giua(cum.map((c) => c.y1)).toFixed(2), cs = cum.sort((a, b) => a.s0 - b.s0);
+  for (let j = cs.length - 1; j > 0; j--) if (cs[j].s0 - cs[j - 1].s1 < 0.5) { ghi.push(`gộp cụm s ${cs[j - 1].s0}–${cs[j - 1].s1} + ${cs[j].s0}–${cs[j].s1} (khe ${(cs[j].s0 - cs[j - 1].s1).toFixed(2)} m < 0,5 m = trụ giữa một cụm) → ${cs[j - 1].n + cs[j].n} ô`);
+    cs[j - 1].s1 = Math.max(cs[j - 1].s1, cs[j].s1); cs[j - 1].n += cs[j].n; cs.splice(j, 1); }
+  for (let j = 1; j < cs.length; j++) if (cs[j].s0 < cs[j - 1].s1) { const m = +((cs[j].s0 + cs[j - 1].s1) / 2).toFixed(2); cs[j - 1].s1 = m - 0.05; cs[j].s0 = m + 0.05; }
+  return { hang: [{ y0, y1, that: true, cum: cs.map((c) => [c.s0, c.s1, c.n]) }], ghi }; }
 async function dinhVi(CAT, thieu, nan) { if (!thieu?.length) return { muc: [], ghi: [] };
   // 30/11 lần 9: điểm trên ảnh chụp xiên lệch nhau 3–8 m giữa các ảnh → dùng ảnh chụp ĐÃ NẮN PHẲNG theo camera khớp (cùng khung mét với ảnh Google nắn)
-  const anh = CAT.map((c, j) => c.thatNanThuoc ? { so: j + 1, ten: `ảnh chụp ${c.tep} đã NẮN PHẲNG về nhìn thẳng mặt tường (viền đỏ = mép mặt; vật nhô xa mặt tường hơi méo)`, data: c.thatNanThuoc, nanK: c.nanK }
-    : { so: j + 1, ten: `ảnh chụp ${c.tep}`, data: c.thatThuoc, cat: c }); if (nan) anh.push({ so: anh.length + 1, ten: 'ảnh mặt tường NẮN PHẲNG (nhìn thẳng, Google 3D, hơi nhoè)', data: nan.jpg, nan });
+  const anh = dsAnhDo(CAT, nan);
   const sys = `Bạn là kỹ sư kiến trúc. Mặt tường ${vung.id} của lâu đài Neuschwanstein được chụp ở ${anh.length} ảnh (viền đỏ = mặt tường trên ảnh chụp; ảnh nắn phẳng = cả ảnh là mặt tường đó). Mỗi ảnh có THƯỚC VÀNG u (ngang, 0 trái → 1 phải) và v (dọc, 0 trên → 1 dưới).
 Máy gửi danh sách chi tiết mô hình đang THIẾU. Với MỖI cái (đủ số lượng: thiếu 4 móc neo thì 4 mục), tìm nó trên MỌI ảnh nhìn thấy nó (cả ảnh chụp lẫn ảnh nắn phẳng) và cho điểm [u, v] đọc theo thước — càng nhiều ảnh càng tốt. MỖI CÁI một mục riêng; trong một mục, mỗi ảnh chỉ một lần.
 Điểm theo dạng: ${Object.entries(DIEM_DANG).map(([k, v]) => `${k} → ${v}`).join(' · ')}. Dạng từng khoá: ${[...new Set(thieu.map((t) => t.loai))].map((k) => `${k}=${CHI_TIET[k]?.dang}`).join(', ')}.
@@ -280,8 +336,7 @@ Chỉ ghi vật thật sự thấy; không thấy rõ thì bỏ. mo_ta ngắn ti
   for (const m of d.muc || []) { const D = CHI_TIET[m.loai]; if (!D || D.dang === 'ngoai') continue; const do_ = [];
     for (const x of m.anh || []) { const A = anh.find((a) => a.so === x.so); if (!A) continue; const sy = [];
       for (const uv of x.diem) { if (!uv.every((t) => t >= 0 && t <= 1)) { sy.length = 0; break; }
-        sy.push(A.nanK ? [A.nanK.sT + uv[0] * (A.nanK.sP - A.nanK.sT), A.nanK.yt - uv[1] * (A.nanK.yt - A.nanK.yb)] : A.nan ? [uv[0] * Lm, // ảnh nắn: s0 ở MÉP TRÁI (30/11 đối chiếu ống nước + móc neo + chóp với ảnh thật: (1 − u) lật ngược, lệch 8 m)
-           A.nan.yTren - uv[1] * (A.nan.yTren - A.nan.y0)] : await tiaTuong(A.cat.tep, A.cat.khung, uv)); }
+        sy.push(await uvMet(A, uv)); }
       if (sy.length === 2 && sy.every(Boolean)) do_.push({ so: x.so, p: sy }); }
     if (!do_.length) { ghi.push(`${m.loai} (${m.mo_ta}): không đo được`); continue; }
     const tinh = ({ p: [[s1, y1], [s2, y2]] }) => D.dang === 'doc' ? { s: (s1 + s2) / 2, y0: Math.min(y1, y2), y1: Math.max(y1, y2) }
@@ -337,10 +392,15 @@ Ràng buộc: 0 ≤ s0 < s1 ≤ ${Lm}; ${Y0} ≤ y0 < y1 ≤ ${Y1}; mỗi ô r�
 function kiemSua(d) {
   const loi = [];
   if (!Array.isArray(d.hang) || (!d.hang.length && !DAI)) loi.push('không có hàng cửa nào');
-  const hang = (d.hang || []).map((h) => ({ y0: +(+h.y0).toFixed(2), y1: +(+h.y1).toFixed(2), cum: (h.cum || []).map(([a, b, n]) => [+(+a).toFixed(2), +(+b).toFixed(2), Math.round(n)]) })).sort((a, b) => b.y0 - a.y0);
+  let hang = (d.hang || []).map((h) => ({ y0: +(+h.y0).toFixed(2), y1: +(+h.y1).toFixed(2), cum: (h.cum || []).map(([a, b, n]) => [+(+a).toFixed(2), +(+b).toFixed(2), Math.round(n)]) })).sort((a, b) => b.y0 - a.y0);
+  // dải: donk hay tách mỗi cụm thành một "hàng" riêng cùng độ cao → các hàng chồng nhau. Hàng chồng nhau trong một dải = MỘT hàng thật: gộp cụm, lấy y trung bình
+  if (DAI) { const gop = []; for (const h of hang) { const t = gop.find((g) => h.y0 < g.y1 - 0.05 && h.y1 > g.y0 + 0.05); if (!t) { gop.push({ ...h, n: 1 }); continue; }
+      t.y0 = +((t.y0 * t.n + h.y0) / (t.n + 1)).toFixed(2); t.y1 = +((t.y1 * t.n + h.y1) / (t.n + 1)).toFixed(2); t.cum.push(...h.cum); t.n++; }
+    hang = gop.map(({ n, ...h }) => h).sort((a, b) => b.y0 - a.y0); }
   for (const [i, h] of hang.entries()) {
     if (!(DAI ? trongDai((h.y0 + h.y1) / 2) && h.y0 >= DAI.y0 - 0.5 && h.y1 <= DAI.y1 + 0.5 && h.y1 > h.y0 : h.y0 >= Y0 - 0.5 && h.y1 <= Y1 + 0.5 && h.y1 > h.y0)) loi.push(DAI ? `hàng ${i + 1}: y ${h.y0}–${h.y1} có tâm ngoài dải ${Y0}–${Y1}` : `hàng ${i + 1}: y ${h.y0}–${h.y1} ngoài mặt ${Y0}–${Y1}`);
-    if (DAI) for (const n of (MUC_GOC?.hang || []).filter((x) => !trongDai(tamY(x)))) if (h.y0 < n.y1 - 0.05 && h.y1 > n.y0 + 0.05) loi.push(`hàng ${i + 1} (y ${h.y0}–${h.y1}) chồng hàng ngoài dải y ${n.y0}–${n.y1}`);
+    // hàng cũ VẮT qua mép dải (tâm ngoài dải, thân lấn vào dải) mà chồng hàng mới = cùng một hàng thật đặt lệch → dải này nhận nó, khi gộp bỏ bản cũ (vatBien); chồng hàng ngoài dải KHÔNG vắt mép mới là lỗi
+    if (DAI) for (const n of (MUC_GOC?.hang || []).filter((x) => !trongDai(tamY(x)) && !vatBien(x))) if (h.y0 < n.y1 - 0.05 && h.y1 > n.y0 + 0.05) loi.push(`hàng ${i + 1} (y ${h.y0}–${h.y1}) chồng hàng ngoài dải y ${n.y0}–${n.y1}`);
     if (h.y1 - h.y0 < 0.8 || h.y1 - h.y0 > 5) loi.push(`hàng ${i + 1}: cao ${(h.y1 - h.y0).toFixed(2)} m`);
     if (i && h.y1 > hang[i - 1].y0 + 0.05) loi.push(`hàng ${i + 1} chồng hàng ${i}`);
     if (!h.cum.length) loi.push(`hàng ${i + 1} không có cụm`);
@@ -361,10 +421,12 @@ function kiemSua(d) {
   for (const [i, c] of (Array.isArray(d.chi_tiet) ? d.chi_tiet : []).slice(0, 80).entries()) { const D = CHI_TIET[c.loai]; if (!D || D.dang === 'ngoai') { loi.push(`chi tiết ${i + 1}: loại ${c.loai} không dựng được`); continue; }
     // mỗi dạng chỉ nhận đúng khoá của nó (doc: dài = y0→y1, không có 'cao'; ngang: dài = s0→s1, không có 'rong') — khoá thừa bỏ đi, không làm hỏng mục
     const o = { loai: c.loai }; for (const k of KHOA_DANG[D.dang]) { const v = r2(c[k]); if (v !== undefined && !(['rong', 'cao', 'nho'].includes(k) && v <= 0)) o[k] = v; } if (hex.test(c.mau || '')) o.mau = c.mau; // ≤ 0 = 'dùng mặc định của khoá'
+    // lưới trên ảnh đánh s từ phải sang trái, donk hay trả s0 > s1 / y0 > y1 — thứ tự đầu mút không mang nghĩa, xếp lại thay vì loại mục
+    if (o.s0 !== undefined && o.s1 !== undefined && o.s0 > o.s1) [o.s0, o.s1] = [o.s1, o.s0]; if (D.dang === 'doc' && o.y0 !== undefined && o.y1 !== undefined && o.y0 > o.y1) [o.y0, o.y1] = [o.y1, o.y0];
     const loiMuc = []; { const loi = loiMuc;
     const trongS = (s) => s >= -0.5 && s <= Lm + 0.5, trongY = DAI ? (y) => y >= DAI.y0 - 1 && y <= DAI.y1 + 6 : (y) => y >= Y0 - 1 && y <= Y1 + 6, ten = `chi tiết ${i + 1} (${c.loai})`;
-    if (D.dang === 'doc') { if (!(trongS(o.s) && trongY(o.y0) && trongY(o.y1) && o.y1 - o.y0 >= 0.2)) loi.push(`${ten}: cần s trong 0–${Lm}, y0 < y1 trong mặt`); }
-    else if (D.dang === 'ngang') { if (!(trongY(o.y) && (o.s0 ?? 0) < (o.s1 ?? Lm) && trongS(o.s0 ?? 0) && trongS(o.s1 ?? Lm))) loi.push(`${ten}: cần y trong mặt, 0 ≤ s0 < s1 ≤ ${Lm}`); }
+    if (D.dang === 'doc') { if (!(trongS(o.s) && trongY(o.y0) && trongY(o.y1) && o.y1 - o.y0 >= 0.2)) loi.push(`${ten}: cần s trong 0–${Lm}, y0 < y1 trong mặt (nhận s ${o.s} y ${o.y0}–${o.y1})`); }
+    else if (D.dang === 'ngang') { if (!(trongY(o.y) && (o.s0 ?? 0) < (o.s1 ?? Lm) && trongS(o.s0 ?? 0) && trongS(o.s1 ?? Lm))) loi.push(`${ten}: cần y trong mặt, 0 ≤ s0 < s1 ≤ ${Lm} (nhận y ${o.y} s ${o.s0}–${o.s1})`); }
     else if (!(trongS(o.s) && trongY(o.y))) loi.push(`${ten}: cần s trong 0–${Lm}, y trong ${Y0}–${Y1}`);
     if (DAI && !trongDai(tamY(o), 0.5)) loi.push(`${ten}: tâm y ${tamY(o).toFixed(1)} ngoài dải ${Y0}–${Y1}`);
     if (D.dang === 'chop' && !(o.y1 > o.y)) loi.push(`${ten}: chóp cần y1 (mũi) > y (chân)`);
@@ -406,15 +468,16 @@ async function soCap(catCu, catMoi) {
 
 // 4. vòng chấm → sửa → dựng lại → chấm
 const dat = (kq) => kq.diem >= 85 && !kq.loi.some((l) => l.muc === 'nang');
-const VONG = []; let tot = null, loiCuoi = null, VAT_TRUOC = [], DO_MAY = { muc: [], ghi: [] };
+const VONG = []; let tot = null, loiCuoi = null, VAT_TRUOC = [], DO_MAY = { muc: [], ghi: [] }, DO_CUA = { hang: [], ghi: [] };
 try {
   let CAT = await chup(MUC_GOC);
   if (!CAT.length) { await dong(); traLai({ trang_thai: 'can_nguoi', ghi_chu: 'không dựng được khung ảnh (ảnh không còn trong neuschwanstein-anh.json)' }); process.exit(1); }
   if (XEM) VONG.push({ vong: 0, CAT, kq: null, muc: MUC_GOC });
   else {
     let kq = await cham(CAT); VONG.push({ vong: 0, CAT, kq, muc: MUC_GOC }); tot = VONG[0];
-    console.log(`  vòng 0 (bản gốc): ${kq.diem}/100 · ${kq.loi.length} lỗi`);
+    console.log(`  vòng 0 (bản gốc): ${kq.diem}/100 (hai lần chấm ${kq.diem_hai?.join(" · ")}) · ${kq.loi.length} lỗi`);
     if (vung.loai === 'mat') { VONG[0].kk = await kiemKe(CAT); console.log(`  kiểm kê: thiếu ${VONG[0].kk.thieu.map((t) => `${t.loai} ${t.mo_hinh}/${t.that}`).join(', ') || 'không'} · vật trước mặt ${VONG[0].kk.vat_truoc.length}`);
+      if (DAI) { DO_CUA = await doCua(CAT, await napNan()); console.log(`  đo cửa nhiều ảnh: ${DO_CUA.hang.length ? DO_CUA.hang.map((h) => `hàng y ${h.y0}–${h.y1} · ${h.cum.map((c) => c[2]).join('–')} ô`).join('; ') : 'không đo được hàng nào (giữ hàng donk viết)'}`); for (const g of DO_CUA.ghi) console.log(`    ${g}`); }
       DO_MAY = await dinhVi(CAT, VONG[0].kk.thieu, await napNan()); console.log(`  định vị nhiều ảnh: ${DO_MAY.muc.length} chi tiết máy đo`); for (const g of DO_MAY.ghi) console.log(`    ${g}`);
       if (VONG[0].kk.vat_truoc.length) { VAT_TRUOC = await dungVatTruoc(CAT, VONG[0].kk.vat_truoc); for (const v of VAT_TRUOC) console.log(`    vật trước: ${v.mo_ta} · ${v.ket}`); } }
     const suaDuoc = !KHONG_SUA && vung.loai === 'mat';
@@ -422,18 +485,18 @@ try {
     for (let v = 1; suaDuoc && v <= SO_VONG && !dat(tot.kq); v++) {
       if (tongUsd * VND_USD > TRAN_VND) { console.log(`  dừng vòng: đã chi ${Math.round(tongUsd * VND_USD)}₫ ≥ trần ${TRAN_VND}₫`); break; }
       const nen = tot; let moi = null, loiTruoc = null;
-      for (let thu = 0; thu < 2 && !moi; thu++) { const d = await deXuat(nen.CAT, nen.kq, nen.muc, loiTruoc, nen.kk); const k = kiemSua(d);
+      for (let thu = 0; thu < 2 && !moi; thu++) { const d = await deXuat(nen.CAT, nen.kq, nen.muc, loiTruoc, nen.kk); if (DO_CUA.hang.length) d.hang = structuredClone(DO_CUA.hang); const k = kiemSua(d); // hàng cửa máy đã đo trên nhiều ảnh thay hàng donk viết
         if (k.loi.length) { loiTruoc = k.loi.slice(0, 8).join('; '); console.log(`  vòng ${v}: đề xuất bị từ chối — ${loiTruoc}`); } else { // chi tiết máy đã đo trên nhiều ảnh thay chỗ số donk đọc lưới cho cùng loại
           const doDai = DO_MAY.muc.filter((c) => trongDai(tamY(c), 0.5)), loaiDo = new Set(doDai.map((c) => c.loai)); if (loaiDo.size) k.muc.chi_tiet = [...k.muc.chi_tiet.filter((c) => !loaiDo.has(c.loai)), ...doDai];
           if (DAI) { const ngoai = (k2, f) => (MUC_GOC?.[k2] || []).filter((x) => !trongDai(f(x)));  // dải: giữ phần mặt cha ngoài dải, thay phần trong dải
-            k.muc.hang = [...ngoai('hang', tamY), ...k.muc.hang].sort((a, b) => b.y0 - a.y0); k.muc.go = [...ngoai('go', (x) => x.y), ...k.muc.go]; k.muc.chi_tiet = [...ngoai('chi_tiet', tamY), ...k.muc.chi_tiet]; }
+            k.muc.hang = [...ngoai('hang', tamY).filter((n) => !(vatBien(n) && k.muc.hang.some((h) => h.y0 < n.y1 - 0.05 && h.y1 > n.y0 + 0.05))), ...k.muc.hang].sort((a, b) => b.y0 - a.y0); k.muc.go = [...ngoai('go', (x) => x.y), ...k.muc.go]; k.muc.chi_tiet = [...ngoai('chi_tiet', tamY), ...k.muc.chi_tiet]; }
           moi = { ...(MUC_GOC || {}), ...k.muc, ly_do_ai: d.ly_do }; } }
       if (!moi) { loiCuoi = `đề xuất sửa sai ràng buộc 2 lần: ${loiTruoc}`; break; }
       delete moi.bo_sung; if (!moi.mau && MUC_GOC?.mau) moi.mau = MUC_GOC.mau;
       CS[KHOA] = moi; await pg.reload(); await choTrang();
       CAT = await chup(moi); kq = await cham(CAT);
       VONG.push({ vong: v, CAT, kq, muc: moi, ly_do: moi.ly_do_ai });
-      console.log(`  vòng ${v}: ${kq.diem}/100 · ${kq.loi.length} lỗi · ${moi.ly_do_ai?.slice(0, 140)}`);
+      console.log(`  vòng ${v}: ${kq.diem}/100 (${kq.diem_hai?.join(" · ")}) · ${kq.loi.length} lỗi · ${moi.ly_do_ai?.slice(0, 140)}`);
       const sc = await soCap(nen.CAT, CAT); VONG.at(-1).so_cap = sc;
       const kk = await kiemKe(CAT); VONG.at(-1).kk = kk;
       // giữ bản mới khi: thắng so cặp cả hai lượt, HOẶC lấp bớt chỗ thiếu của kiểm kê mà bản cũ không thắng cả hai lượt VÀ điểm không tụt (30/11: vòng tụt 45→35 vẫn được giữ) (chi tiết nhỏ khó thắng so cặp toàn cảnh)

@@ -93,6 +93,23 @@ export function apPatch(m0: MbS2, p: PatchMb): { ok: true; m: MbS2 } | { ok: fal
   return { ok: true, m };
 }
 
+/** GIỚI HẠN THẬT của mặt bằng (anh 01/12/2026: "cam cuối nhảy ra quá xa và bất thường — có cách nào giới hạn không"): luật máy, không cần AI.
+ *  Máy cao 10–600 cm; trong một shot dài tg giây máy đi tối đa 150 cm/giây (≥ 150, ≤ 1200 cm), điểm ngắm dời tối đa 400 cm/giây (≤ 2000);
+ *  người / đồ đi tối đa 300 cm/giây (≥ 100); điểm ngắm cách máy ≤ 3000 cm. Vượt thì kéo về đúng mép giới hạn (giữ hướng) và báo một dòng. */
+export function gioiHan(m0: MbS2, tg: number): { m: MbS2; sua: string[] } {
+  const m: MbS2 = JSON.parse(JSON.stringify(m0)), sua: string[] = [], t = Math.max(1, Number(tg) || 4), r = Math.round;
+  const kepZ = (p: number[] | undefined, a: number, b: number, ten: string) => { if (!p || p.length < 3) return; const z = Math.max(a, Math.min(b, p[2] ?? a)); if (z !== p[2]) { sua.push(`${ten} cao ${p[2]} cm → ${z} cm (giới hạn ${a}–${b})`); p[2] = z; } };
+  const kepXa = (goc: number[], p: number[] | undefined, toiDa: number, ten: string, chieu = 3) => { if (!p) return; const d = [0, 1, 2].slice(0, chieu).map((i) => (p[i] ?? 0) - (goc[i] ?? 0)), L = Math.hypot(...d);
+    if (L <= toiDa) return; const k = toiDa / L; for (let i = 0; i < chieu; i++) p[i] = r((goc[i] ?? 0) + d[i]! * k); sua.push(`${ten} đi ${r(L)} cm trong ${t} giây → còn ${r(toiDa)} cm`); };
+  kepZ(m.dat, 10, 600, 'Máy lúc đầu'); kepZ(m.dat_den, 10, 600, 'Máy lúc cuối'); kepZ(m.nhin, -50, 600, 'Điểm ngắm'); kepZ(m.nhin_den, -50, 600, 'Điểm ngắm lúc cuối');
+  kepXa(m.dat, m.dat_den, Math.max(150, Math.min(1200, 150 * t)), 'Máy');
+  kepXa(m.nhin, m.nhin_den, Math.max(300, Math.min(2000, 400 * t)), 'Điểm ngắm');
+  kepXa(m.dat, m.nhin, 3000, 'Điểm ngắm (xa máy)'); if (m.dat_den) kepXa(m.dat_den, m.nhin_den ?? undefined, 3000, 'Điểm ngắm lúc cuối (xa máy)');
+  for (const v of m.vi_tri ?? []) { if (v.den) kepXa(v.tam, v.den, Math.max(100, 300 * t), v.ten, 2);
+    for (const q of v.nhip ?? []) if (Array.isArray(q.p)) kepXa(v.tam, q.p, Math.max(100, 300 * t), `${v.ten} (điểm giữa đường)`, 2); }
+  return { m, sua };
+}
+
 const HINH_SET = new Set(['hop', 'coc', 'cau', 'trung', 'vom', 'non']);
 /** kiểm + làm sạch danh sách đồ bộ set gửi từ trình duyệt (đồ đơn khối; đồ nhiều phần chép từ set studio giữ nguyên) */
 export function sachSet(vat: unknown): { ok: true; vat: VatSet[] } | { ok: false; loi: string } {

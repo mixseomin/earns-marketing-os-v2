@@ -14,7 +14,7 @@ import { boSetCuaShot, vuotTruc } from './xuong-video/bo-set-3d';
 import { chupTruoc } from './xuong-video/hoan-tac';
 import { locNhanh } from './xuong-video/kieu';
 import type { Canh, KhoiSet, NhanVat } from './xuong-video/kieu';
-import { khoiS2, mbMoi, apPatch, sachSet, SET_TRONG, laNguoiNv, laDoNv, type MbS2, type SetS2, type PatchMb } from './xuong-video/mat-bang-s2';
+import { khoiS2, mbMoi, apPatch, gioiHan, sachSet, SET_TRONG, laNguoiNv, laDoNv, type MbS2, type SetS2, type PatchMb } from './xuong-video/mat-bang-s2';
 import { sinhJson } from './xuong-video/claude';
 import { ghiTienChu } from './xuong-video/doc-db';
 import { z } from 'zod/v4';
@@ -129,15 +129,16 @@ async function mbCua(db: Db, canhId: number): Promise<{ c: Canh; m: MbS2 | null 
 }
 
 /** SỬA MẶT BẰNG (kéo máy / điểm ngắm / người / hướng thân, gõ ống kính / cao / nghiêng) — ghi xv_canh.mb_s2, trả mặt bằng mới + cảnh báo vượt trục. 0đ. */
-export async function luuMbS2(canhId: number, patch: PatchMb): Promise<Kq<{ may_3d: MbS2; canh: string[]; sau: string[] }>> {
+export async function luuMbS2(canhId: number, patch: PatchMb): Promise<Kq<{ may_3d: MbS2; canh: string[]; sau: string[]; gioi_han: string[] }>> {
   const db = getDb(), me = await getCurrentUser(); if (!db || !me || !(await laAdmin())) return { ok: false, loi: 'không có quyền' };
   const x = await mbCua(db, canhId); if (!x) return { ok: false, loi: 'không thấy cảnh' };
   if (!x.m) return { ok: false, loi: 'cảnh này chưa có mặt bằng — bấm "Tạo mặt bằng" ở widget Mặt bằng' };
   const p = apPatch(x.m, patch); if (!p.ok) return p;
+  const g = gioiHan(p.m, Number(x.c.phat_s ?? x.c.thoi_luong_s ?? 4));   // máy / người không đi quá sức trong thời lượng shot
   await chupTruoc(db, { bang: 'xv_canh', id: canhId, cot: ['mb_s2'], moTa: 'sửa mặt bằng Studio 2', nguoi: me.email ?? '' });
-  await db.execute(sql`UPDATE xv_canh SET mb_s2 = ${JSON.stringify(p.m)}::jsonb, updated_at = now() WHERE id = ${canhId}`);
+  await db.execute(sql`UPDATE xv_canh SET mb_s2 = ${JSON.stringify(g.m)}::jsonb, updated_at = now() WHERE id = ${canhId}`);
   const pid = await phimCuaTap(db, x.c.tap_id), nv = await nvPhim(db, pid ?? 0);
-  return { ok: true, data: { may_3d: p.m, ...canhBaoTruc(await shotTap(db, x.c.tap_id), canhId, nv) } };
+  return { ok: true, data: { may_3d: g.m, gioi_han: g.sua, ...canhBaoTruc(await shotTap(db, x.c.tap_id), canhId, nv) } };
 }
 
 /** THÊM / BỎ một người hoặc đồ của shot: một lần ghi cho danh sách của shot (xv_canh.nhan_vat) và mặt bằng Studio 2 (mb_s2.vi_tri). Thêm: đứng

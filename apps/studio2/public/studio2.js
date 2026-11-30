@@ -1526,8 +1526,10 @@ async function luu3(c, patch, tu3d) {
   // sửa từ 2D / bảng nút: khung 3D đang mở đúng shot này thì cập nhật tại chỗ; khác dạng (thêm đường đi, máy chạy…) mới dựng lại
   if (tu3d && MB3?.k?.startsWith(`${c.id}|`)) { const raw = GOC[c.id].may_3d; MB3.api?.nhan?.({ ...raw, vi_tri: Array.isArray(raw.vi_tri) ? raw.vi_tri : [] }); }
   if (!tu3d) { const raw = GOC[c.id].may_3d; if (!(MB3?.k?.startsWith(`${c.id}|`) && MB3.api?.capNhat?.({ ...raw, vi_tri: Array.isArray(raw.vi_tri) ? raw.vi_tri : [] }))) E.m3v = (E.m3v || 0) + 1; }
-  const cb = [...c.loi3, ...(kq.sau || []).map((s) => `với cảnh sau: ${s}`)];
-  bao(cb.length ? `Đã lưu mặt bằng. Cần xem: ${cb.join(' · ')}` : 'Đã lưu mặt bằng · trục 180° và hướng nhìn khớp cảnh liền kề.', false, cb.length ? 9000 : 4000);
+  const cb = [...c.loi3, ...(kq.sau || []).map((s) => `với cảnh sau: ${s}`)], gh = kq.gioi_han || [];
+  if (gh.length) bao(`Đã lưu, nhưng vượt giới hạn thật nên máy kéo về: ${gh.join(' · ')}`, false, 10000);
+  else bao(cb.length ? `Đã lưu mặt bằng. Cần xem: ${cb.join(' · ')}` : 'Đã lưu mặt bằng · trục 180° và hướng nhìn khớp cảnh liền kề.', false, cb.length ? 9000 : 4000);
+  if (gh.length && tu3d && MB3?.k?.startsWith(`${c.id}|`)) E.m3v = (E.m3v || 0) + 1;   // kéo trong 3D bị kéo về: dựng lại để khối đứng đúng chỗ đã lưu
   veD(); napMach().then(() => veD()); lam2d();
 }
 /** anchor của phim theo mã chip `n<id>` / theo tên trên mặt bằng */

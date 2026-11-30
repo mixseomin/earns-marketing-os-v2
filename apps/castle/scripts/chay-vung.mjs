@@ -2,6 +2,7 @@
 // MÁY CHẠY HÀNG ĐỢI VÙNG (30/11/2026) — lấy MỘT vùng trong castle.vung (chia-vung.mjs đã chia), cho AI ngoài (cổng AI chung, packages/cong-ai) so ẢNH THẬT với MÔ HÌNH
 // ở đúng khung vùng đó, ghi kết quả + tiền thật về DB, chụp tờ báo cáo. Chạy tay, một lượt một vùng (không phải tiến trình nền).
 //   node apps/castle/scripts/chay-vung.mjs [--id 'way/223110819#7'] [--model sonnet|haiku|opus] [--xem]
+//   Bóc tách công trình CHỈ do donk làm (anh chốt 30/11/2026): --model phải là donk:*, cổng trả tuyến khác thì lượt bị coi là hỏng, không ghi kết quả.
 //   --xem: dựng ảnh cắt + tờ báo cáo, KHÔNG gọi AI, không ghi DB (0₫).
 // Một lượt = bước "danh_gia" của vùng: AI chấm điểm 0–100 + liệt kê lỗi (khung / cửa sổ / mái / chi tiết) kèm đề xuất sửa có số đo. Bước SỬA hình tự động chưa có:
 //   vùng đạt (≥ 85, không lỗi nặng) → đánh dấu xong bước hiện tại; còn lỗi → trả về 'cho' kèm danh sách lỗi để lượt sửa sau đọc.
@@ -12,9 +13,10 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
 import { GOC, LAU, moTrang } from './chung.mjs';
-import { goiAi, MO_HINH } from '../../../packages/cong-ai/index.mjs';
+import { goiAi } from '../../../packages/cong-ai/index.mjs';
 const thamSo = (k) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null; };
-const XEM = process.argv.includes('--xem'), ID = thamSo('--id'), MODEL = MO_HINH[thamSo('--model') || 'sonnet'] || MO_HINH.sonnet, MAY = `chay-vung@${process.env.HOST || 'imac'}`;
+const XEM = process.argv.includes('--xem'), ID = thamSo('--id'), MODEL = thamSo('--model') || 'donk:claude-sonnet-5', MAY = `chay-vung@${process.env.HOST || 'imac'}`;
+if (!MODEL.startsWith('donk:')) { console.error('✗ bóc tách công trình chỉ dùng donk (--model donk:…)'); process.exit(2); }
 const VND_USD = 26500;
 const hangDoi = (o) => { const r = spawnSync('ssh', ['root@167.233.241.16', "curl -s -X POST -H 'Content-Type: application/json' --data-binary @- http://127.0.0.1:3891/mp/vung"], { input: JSON.stringify({ lau: LAU, ...o }), encoding: 'utf8', maxBuffer: 64e6 });
   try { const j = JSON.parse(r.stdout); if (j.ok === false || j.loi) throw new Error(j.loi || 'ok=false'); return j; } catch (e) { throw new Error(`hàng đợi /mp/vung ${o.lam}: ${r.stdout || r.stderr || e.message}`); } };
@@ -79,7 +81,7 @@ for (const [j, c] of CAT.entries()) noiDung.push({ type: 'text', text: `Cặp ${
 let kq = null, ai = null, loiAi = null;
 if (!XEM) {
   const bd = Date.now();
-  try { ai = await goiAi({ viec: 'castle-vung', model: MODEL, system: SYSTEM, messages: [{ role: 'user', content: noiDung }], schema: SCHEMA, max_tokens: 2000 }, { lan: 2 }); kq = typeof ai.kq === 'string' ? JSON.parse(ai.kq.slice(ai.kq.indexOf('{'), ai.kq.lastIndexOf('}') + 1)) : ai.kq; }
+  try { ai = await goiAi({ viec: 'castle-vung', model: MODEL, system: SYSTEM, messages: [{ role: 'user', content: noiDung }], schema: SCHEMA, max_tokens: 2000 }, { lan: 2 }); if (!String(ai.model || '').startsWith('donk:')) throw new Error(`cổng AI trả tuyến ${ai.model}, không phải donk — bóc tách công trình chỉ dùng donk`); kq = typeof ai.kq === 'string' ? JSON.parse(ai.kq.slice(ai.kq.indexOf('{'), ai.kq.lastIndexOf('}') + 1)) : ai.kq; }
   catch (e) { loiAi = e.message; }
   const het = /402|429|quota|credit|insufficient|hết tiền|het tien|balance/i.test(loiAi || '');
   const luot = { buoc: 'danh_gia', model: ai?.model || MODEL, vao: ai?.vao || 0, ra: ai?.ra || 0, chi_usd: ai?.chi_usd || 0, ms: Date.now() - bd, ok: !!kq, loi: loiAi, kq };

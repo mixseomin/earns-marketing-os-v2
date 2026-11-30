@@ -2435,7 +2435,7 @@ const aiGia = (v) => { const k = aiKhoaGia(v);
   const g = giaBuoc(k), dich = (v.yeu_cau || '').trim() && v.loai !== 'sinh_lai_giong' ? GIA_CHU.nx / 2 : 0;
   return g == null ? `Bước này tốn ${xemQt() ? 'tiền' : 'credits'} (studio chưa báo được giá cho bước này).` : `Khoảng ${tienDo(g + dich)}${dich ? ' (gồm một lượt dịch ý riêng)' : ''}.${xemQt() ? '' : ' Hiện tài khoản không giới hạn credits.'}`; };
 /** câu lệnh nói về MẶT BẰNG (máy, góc máy, chỗ đứng, hướng nhìn, bộ set…) → lệnh mặt bằng; vừa làm trong khung Mặt bằng (3 phút) thì câu chỉ chỗ / hướng cũng tính */
-const MB_CHAC = /mặt bằng|máy quay|camera|\bcam\b|góc máy|góc quay|ống kính|điểm ngắm|bộ set|đồ set|\b3d\b|dolly|lia|cẩu|flycam|drone|zoom|chuyển động máy|máy (đi|đẩy|lùi|bay|hạ|nâng|chạy|xoay|quay)|cúi máy|ngửa máy|toàn cảnh|cận cảnh|từ trên cao|từ dưới lên|góc cao|góc thấp|chiếu (dần |thẳng )?vào/i;
+const MB_CHAC = /mặt bằng|máy quay|camera|\bcam\b|góc máy|góc quay|ống kính|điểm ngắm|bộ set|đồ set|\b3d\b|dolly|lia|cẩu|flycam|drone|zoom|chuyển động máy|máy (đi|đẩy|lùi|bay|hạ|nâng|chạy|xoay|quay)|cúi máy|ngửa máy|toàn cảnh|cận cảnh|từ trên cao|từ dưới lên|góc cao|góc thấp|chiếu (dần |thẳng )?vào|qua vai|over.?the.?shoulder|\bots\b|hai người|two.?shot|đối thoại|đi theo|bám theo|đứng cạnh|đứng sau|sau lưng|chính diện|ba phần tư|3\/4|¾|nhìn nghiêng|góc (nghiêng|ngang|chéo|bên)|quay mặt|thấy mặt|vượt trục|đường trục/i;
 const MB_CHO = /đặt|dời|di chuyển|đi tới|đi sang|chạy tới|đứng|quay mặt|quay lưng|nhìn|hướng|sang trái|sang phải|lại gần|ra xa|đầu shot|cuối shot|bối cảnh|thêm|bỏ|xoay/i;
 /** shot nêu trong câu ("shot 1", "cảnh 3") — Lệnh AI mặt bằng sửa đúng shot đó, không chỉ shot đang ở kim */
 const canhTrongCau = (hoi) => { const n = +((hoi.match(/(?:shot|cảnh)\s*#?(\d+)/i) || [])[1] || 0); return n > 0 && D.canh[n - 1] ? D.canh[n - 1] : null; };
@@ -2496,7 +2496,7 @@ function hinhHocMb(m, op, ket) {
     return { patch: { dat_den: [r(m.dat[0] + dx), r(m.dat[1] + dy), m.dat[2]], nhin_den: [r(v.den[0]), r(v.den[1]), r(dau(v.ten))], chuyen_may: 'theo', nham: v.ten }, ta: `máy đi theo ${v.ten} (${r(Math.hypot(dx, dy))} cm)` }; }
   if (op.loai === 'dung_canh') { const v = nv(op.ten); if (!v) return null; const b = nv(op.ten2), s0 = !b && (setVat() || []).find((x) => x.ten === op.ten2); if (!b && !s0) return null;
     const pb = b ? cho(b) : s0.tam, cam = ket ? m.datDen || m.dat : m.dat, vx = pb[0] - cam[0], vy = pb[1] - cam[1], L0 = Math.hypot(vx, vy) || 1, g = ((op.goc > -360 ? op.goc : 90) * Math.PI) / 180;
-    const fx = vx / L0, fy = vy / L0, px = fx * Math.cos(g) * -1 + -fy * Math.sin(g) * -1, py = fy * Math.cos(g) * -1 + fx * Math.sin(g) * -1, k = op.khoang > 0 ? op.khoang : 70;   // 0 = phía trước (về phía máy), 90 = bên phải nhìn từ máy
+    const fx = vx / L0, fy = vy / L0, px = -fx * Math.cos(g) - fy * Math.sin(g), py = -fy * Math.cos(g) + fx * Math.sin(g), k = op.khoang > 0 ? op.khoang : 70;   // 0 = phía trước (về phía máy), 90 = bên phải nhìn từ máy
     const p = [r(pb[0] + px * k), r(pb[1] + py * k)];
     return { patch: { vi_tri: [{ ten: v.ten, [ket ? 'den' : 'tam']: p }] }, ta: `${v.ten} đứng cạnh ${op.ten2} (${r(k)} cm)` }; }
   return null; }

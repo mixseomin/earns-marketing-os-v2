@@ -247,10 +247,10 @@ def xoa(im, hop):
         im.paste(Image.composite(r, o, m.filter(ImageFilter.GaussianBlur(p / 2))), n[:2])
     return im
 
-def khung(cid, url, tm):
-    """→ (tập, giây, khung mặt, điểm, ảnh nhỏ) của khung đẹp nhất trong 3 tập miễn phí"""
-    sh("python3", os.path.join(D, "tai-tap.py"), url, tm, "3", han=1800)
-    taps = sorted(f for f in os.listdir(tm) if re.fullmatch(r"tap\d+\.mp4", f))[:3]
+def khung(cid, url, tm, so=3, toi_da=None):
+    """→ (tập, giây, khung mặt, điểm, ảnh nhỏ) của khung đẹp nhất trong `so` tập miễn phí đầu (mặc định 3; dung-mau mở rộng lên 6 / 9 khi phim đã dùng hết khung, 30/11/2026)"""
+    sh("python3", os.path.join(D, "tai-tap.py"), url, tm, str(so), han=1800)
+    taps = sorted(f for f in os.listdir(tm) if re.fullmatch(r"tap\d+\.mp4", f))[:so]
     if not taps: raise RuntimeError("không tải được tập miễn phí")
     kd = os.path.join(tm, "khung"); os.makedirs(kd, exist_ok=True)
     for f in os.listdir(kd): os.remove(os.path.join(kd, f))
@@ -269,7 +269,7 @@ def khung(cid, url, tm):
     for d, tap, g, m, nho, ch in sorted(ra, key=lambda r: -r[0]):
         if any(u["tap"] == tap and abs(u["so"] - g) < 4 for u in uv): continue
         uv.append({"tap": tap, "so": g, "mat": m, "diem": round(d, 3), "nho": nho, "so_khung": len(fs), "dat": len(ra), "xoa": ch + dau_tinh(kd, tap)})
-        if len(uv) >= UNG_VIEN: break
+        if len(uv) >= (toi_da or UNG_VIEN): break
     return uv
 
 KHUNG_CHI = []   # --anh (main đặt)

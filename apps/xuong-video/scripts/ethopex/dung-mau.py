@@ -322,6 +322,7 @@ def logo_goc(c, cao=None):
 # → hộp mặt nới 15% → phần lớp chữ / nút phủ lên hộp mặt. Quá CHE_MAT_TOI_DA thì thử khung xếp hạng kế (tối đa KHUNG_THU khung); hết khung vẫn che → DỪNG kêu to, không đăng bản che mặt.
 CHE_MAT_TOI_DA = 0.04   # tối đa 4% diện tích hộp mặt bị chữ phủ (mép tóc / cằm chạm nhẹ thì qua)
 KHUNG_THU = int(os.environ.get("KHUNG_THU", 10))
+UV_CON, TAP_TOI_DA = 6, 9   # còn dưới 6 khung chưa dùng → tải thêm tập (3 tập một lượt, tối đa 9 tập) để kho khung nở
 def mat_tren(anh):
     """hộp mặt (x0, y0, x1, y1 — điểm ảnh) trên một ảnh 1080×1920, nới 15% mỗi phía"""
     jm = (AT.doc_mat([anh], 300) or [{}])[-1]
@@ -925,7 +926,18 @@ def mot(ma, cid, xem=False, ban=1, tc_xem=None, thu=False, lat=False):
             da_khung, da_cau = ([x for x in y.split(";") if x] for y in (r_.split("\t") + [""])[:2])
         khoa = lambda u: f"{u['tap']}#{u['so']}" + ("~lat" if u.get("lat") else ""); cx_dung = {x.split("|")[1] for x in da_khung if "|" in x}
         uv = [u for u in uv if khoa(u) not in {x.split("|")[0] for x in da_khung}]
-        if not uv and not lat: raise RuntimeError(f"phim này đã dùng hết {len(da_khung)} khung ứng viên cho mẫu — không còn khung mới để ra bản khác")   # lật: ứng viên dựng riêng bên dưới
+        # KHO KHUNG TỰ NỞ (30/11/2026: 80386 / 179465 / 200298 dựng ~18 bản thì 20 khung ứng viên của 3 tập đầu chỉ còn 1–4 khung, toàn khung che mặt / thiếu chỗ
+        # → 11 phiếu lỗi liên tiếp). Còn dưới UV_CON khung chưa dùng → tải thêm 3 tập (tới TAP_TOI_DA), xếp thêm khung mới (AI chỉ xếp khung mới), rồi mới dựng.
+        while not xem and not lat and not AT.KHUNG_CHI and len(uv) < UV_CON and _NHO[cid].get("so_tap", 3) < TAP_TOI_DA:
+            st = _NHO[cid].get("so_tap", 3) + 3; biet = {khoa(u) for u in _NHO[cid]["uv"]}
+            tt("chon_khung", g=f"còn {len(uv)} khung chưa dùng — tải thêm tới tập {st} để có khung mới")
+            moi = [u for u in AT.khung(cid, p["url"], tm, st, AT.UNG_VIEN + len(biet)) if khoa(u) not in biet][:AT.UNG_VIEN]
+            _NHO[cid]["so_tap"] = st
+            if not moi: print(f"tải tới tập {st}: không thêm được khung mới (phim hết tập miễn phí / khung không đạt)", flush=True); continue
+            if len(moi) > 1: moi, ly_xep, v = AT.xep_ai(ten, moi, _NHO[cid].get("mo_ta") or "", p.get("the_loai") or ""); vnd += v
+            print(f"kho khung nở: +{len(moi)} khung từ {st} tập", flush=True)
+            _NHO[cid]["uv"] += moi; ghi_uv(tm, _NHO[cid]); uv_du = copy.deepcopy(_NHO[cid]["uv"]); uv += copy.deepcopy(moi)
+        if not uv and not lat: raise RuntimeError(f"phim này đã dùng hết {len(da_khung)} khung ứng viên cho mẫu (đã tải tới tập {_NHO[cid].get('so_tap', 3)}) — không còn khung mới để ra bản khác")   # lật: ứng viên dựng riêng bên dưới
         if da_khung: uv = sorted(uv, key=lambda u: bool(u.get("cam_xuc")) and u.get("cam_xuc") in cx_dung)   # khác cảm xúc lên trước, giữ thứ hạng AI trong từng nhóm
         # BẢN ANH SOẠN (etp2 ngăn "Creative của phim", 23/11/2026): etp.mau_dung.tuy_chon = {soan, cau, nhan, chu_dau} — câu nhử anh gõ thay câu AI, chữ QC dòng đầu anh gõ
         tc = dict(tc_xem) if XT else {}
@@ -1091,14 +1103,14 @@ def mot(ma, cid, xem=False, ban=1, tc_xem=None, thu=False, lat=False):
 CANH = []   # cảnh báo của lượt xem trước (chữ che mặt…) — bản xem vẫn ra để anh thấy, bản thật sẽ bị chặn
 XEM_BOX = "/var/lib/etp-xem"   # box3: ảnh xem trước + ảnh nhỏ khung ứng viên, trang etp2 đọc qua /etp/xem?f=<cid>/…
 def ghi_uv(tm, nho):
-    try: json.dump({"uv": nho["uv"], "mo_ta": nho.get("mo_ta") or "", **{k: nho[k] for k in ("giong", "giong_ly_do") if nho.get(k)}, **({"cau": list(nho["cau"])} if nho.get("cau") else {})}, open(os.path.join(tm, "xem-uv.json"), "w"), ensure_ascii=False)
+    try: json.dump({"uv": nho["uv"], "mo_ta": nho.get("mo_ta") or "", **{k: nho[k] for k in ("giong", "giong_ly_do", "so_tap") if nho.get(k)}, **({"cau": list(nho["cau"])} if nho.get("cau") else {})}, open(os.path.join(tm, "xem-uv.json"), "w"), ensure_ascii=False)
     except Exception as e: print("không ghi được khung đã xếp ra đĩa:", e, file=sys.stderr)
 def doc_uv(tm):
     """khung đã xếp hạng của lượt dựng trước — chỉ dùng khi tập + ảnh nhỏ còn trên đĩa (máy dọn bộ nhớ đệm thì trích lại)"""
     try:
         j = json.load(open(os.path.join(tm, "xem-uv.json")))
         if j.get("uv") and all(os.path.exists(os.path.join(tm, u["tap"] + ".mp4")) and os.path.exists(u["nho"]) for u in j["uv"]):
-            return {"uv": j["uv"], "mo_ta": j.get("mo_ta") or "", **{k: j[k] for k in ("giong", "giong_ly_do") if j.get(k)}, **({"cau": tuple(j["cau"])} if j.get("cau") else {})}
+            return {"uv": j["uv"], "mo_ta": j.get("mo_ta") or "", **{k: j[k] for k in ("giong", "giong_ly_do", "so_tap") if j.get(k)}, **({"cau": tuple(j["cau"])} if j.get("cau") else {})}
     except Exception: pass
     return None
 

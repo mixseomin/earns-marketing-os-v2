@@ -2068,4 +2068,6 @@ export const LUAT = [
   { card: 'the-loai-3011', tep: 'apps/xuong-video/scripts/ethopex/the-loai.py', cam: '"-tAc", s]', vi: 'không đưa lại SQL qua tham số argv' },
   { card: 'mat-3011', tep: 'apps/xuong-video/scripts/ethopex/dung-mau.py', co: 'chữ vẫn phủ {tot[0]:.1%} hộp mặt', vi: 'báo phủ mặt một số lẻ — 4,3% không còn in thành "4% (chuẩn ≤ 4%)"' },
   { card: 'ns-tong-3011', tep: 'apps/xuong-video/scripts/ethopex/tai-tap.py', co: 'return goc.replace("/full-episodes/", "/episode/", 1)', vi: 'link NetShort trang tổng full-episodes đổi sang trang tập 1 trước khi tải (phiếu #82 "không tải được tập miễn phí", 19 phim)' },
+  { card: 'kho-no-3011', tep: 'apps/xuong-video/scripts/ethopex/dung-mau.py', co: 'AT.khung(cid, p["url"], tm, st, AT.UNG_VIEN + len(biet))', vi: 'phim còn < 6 khung chưa dùng thì tải thêm tập (tới 9) để kho khung nở — không dừng "hết khung / chữ che mặt" khi phim còn tập (80386, 179465, 200298: 12 phiếu lỗi)' },
+  { card: 'kho-no-3011', tep: 'apps/xuong-video/scripts/ethopex/anh-tinh.py', co: 'def khung(cid, url, tm, so=3, toi_da=None):', vi: 'khung() nhận số tập + trần ứng viên để dung-mau mở rộng kho' },
 ];

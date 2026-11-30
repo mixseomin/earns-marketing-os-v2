@@ -1681,9 +1681,9 @@ function veMb() {
   const giu = tr0 ? m.vt.filter((v) => !camT(c, v.ten)).map((v) => [v, tr0.m3.vt.find((w) => w.ten === v.ten && !camT(tr0, w.ten))]).filter(([v, w]) => w && (Math.hypot(v.x - w.x, v.y - w.y) > 2 || Math.abs(v.h - w.h) > 2)) : [];
   const ngh = Math.round((Math.atan2(m.nhin[2] - m.dat[2], Math.hypot(m.nhin[0] - m.dat[0], m.nhin[1] - m.dat[1]) || 1) * 180) / Math.PI);
   const cbm = GOC[c.id]?.mb_canh_bao || [], loiT = [...loi, ...cbm];
-  const tieu = `<div class="mb-tieu${loiT.length ? ' loi' : ''}"${loiT.length ? ` title="${esc(loiT.join(' · '))}"` : ''}>Cảnh ${i + 1} · ${esc(setCua(c)?.ten || '')}${loiT.length ? ` · ${loiT.length} điểm cần xem` : ''}`
+  const tieu = `<div class="mb-tieu${E.mb3 ? ' o3' : ''}${loiT.length ? ' loi' : ''}"${loiT.length ? ` title="${esc(loiT.join(' · '))}"` : ''}>Cảnh ${i + 1} · ${esc(setCua(c)?.ten || '')}${loiT.length ? ` · ${loiT.length} điểm cần xem` : ''}`
     + `${cbm.length && D.that ? ' <button type="button" class="bt mb-ai-sua" data-d="mbAiSua" title="Gửi các điểm bất thường cho Lệnh AI để đưa về hợp lý (↶ hoàn tác được)">✦ Nhờ AI sửa</button>' : ''}</div>`;
-  const chan = `${E.mb3 ? '' : tieu}<div class="mb-chan">${veNoi(c)}<div class="mb-hang">${veHang(c, { giu, tr0, loi, i })}</div>`
+  const chan = `${tieu}<div class="mb-chan">${veNoi(c)}<div class="mb-hang">${veHang(c, { giu, tr0, loi, i })}</div>`
     + (() => { const { thieu, chuaDat } = lechMb(c); if (!thieu.length && !chuaDat.length) return '';
       const nut = (x, co, chu, tip) => `<button type="button" class="bt" data-d="nvLech" data-g="n${x.id}" data-co="${co}" title="${esc(tip)}">${esc(chu)}</button>`;
       return `<div class="mb-lech" role="status" aria-label="Danh sách nhân vật lệch mặt bằng"><b>Lệch</b>${thieu.map((x) => `<span>${esc(x.ten)} trên mặt bằng, thiếu trong danh sách ${nut(x, 1, 'Thêm vào cảnh', `Ghi ${x.ten} vào danh sách nhân vật của cảnh`)}${nut(x, 0, 'Bỏ khỏi mặt bằng', `Gỡ ${x.ten} khỏi mặt bằng cảnh này`)}</span>`).join('')}`

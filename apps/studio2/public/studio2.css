@@ -611,3 +611,4 @@ body.ai-mo{padding-right:360px}
 .mb-thay, .mb-ngam, .mb-duong { pointer-events: none }   /* hình quạt tầm nhìn / đường ngắm / đường đi không chặn bấm vào bóng đầu kia, người, đồ bên dưới */
 .mb-tieu .mb-ai-sua { margin-left: 6px; padding: 1px 8px; min-height: 0; font-size: 11px; background: #f2c770; color: #141a33; border-color: #f2c770 }
 .mb-tieu { white-space: normal; max-width: calc(100% - 140px) }
+.mb-tieu.o3 { top: 48px }   /* 3D: dưới hàng nút Di chuyển / Xoay / Nhìn qua máy */

@@ -268,8 +268,13 @@ def main(cid, kieu, ban=1, xem=False, mau_ep=None):
                     ds = kq["chu"].get("tom_tat") or []
                     if not ds: raise RuntimeError("AI không viết được tóm tắt")
                     if not os.path.exists(os.path.join(tm, "poster.jpg")): raise RuntimeError("không có poster")
-                    chu_dau = ds[b % len(ds)]; cs = cau_ss(chu_dau)
-                    if len(cs) < 3: raise RuntimeError(f"tóm tắt chỉ tách được {len(cs)} câu")
+                    chu_dau = ds[b % len(ds)]
+                    # chữ slide = CHUỖI THOẠI THẬT xếp theo mạch truyện (mẫu Đội: "My own daughter" / "You want to send me to a nursing home.") — anh 30/11/2026:
+                    # cắt mẩu tóm tắt ra từng khung thì "toàn chữ không liên quan, không có điểm nhấn". Thiếu thoại (< 5 câu) mới lùi về cụm tóm tắt.
+                    th_ss = kq["chu"].get("chuoi_ss") or []
+                    cs = th_ss[:11] if len(th_ss) >= 5 else cau_ss(chu_dau)
+                    if len(th_ss) < 5: print(f"⚠ slideshow: chỉ {len(th_ss)} câu thoại dùng được → lùi về cụm tóm tắt", file=sys.stderr, flush=True)
+                    if len(cs) < 3: raise RuntimeError(f"slideshow chỉ có {len(cs)} câu")
                     free0 = AT.CO_FREE; AT.CO_FREE = False
                     try:
                         anh_ = [poster_dong(tm, os.path.join(tm, f"ss-{b}-0.png"))]

@@ -2063,4 +2063,5 @@ export const LUAT = [
   { card: 'nk-2911', tep: 'apps/xuong-video/scripts/ethopex/ghep-nhac.py', co: 'setsar=1,setparams=range=tv:color_primaries=bt709:color_trc=bt709:colorspace=bt709', vi: 'mọi đoạn cắt + thẻ cuối cùng một thẻ màu bt709 — lệch thẻ màu thì ghép -c copy đổi tham số giữa video (200298 bản đầu chỉ còn 9/16 khung khi giải mã)' },
   { card: 'roas-dem-3011', tep: 'apps/xuong-video/scripts/ethopex/luat-ethopex.py', co: 'RD_ROI, RD_SP, RD_TRAN, RD_HS = 10, 80, 30, 1.5', vi: 'RĐ: ★ ROAS lãi khung 22–07h / 08–12h, ROI > 10% + chi > 80% ngân sách → bậc kế, ≤ ⌊×1,5⌋, trần $30 (anh 30/11/2026)' },
   { card: 'roas-dem-3011', tep: 'apps/xuong-video/scripts/ethopex/luat-ethopex.py', co: 'RD_KHUNG = ((22, 24), (0, 7), (8, 12))', vi: 'RĐ chạy 22–07h và 08–12h VN' },
+  { card: 'phieu-chet-3011', tep: 'packages/db/migrations/0506_etp_phieu_chet_mat_so.sql', co: "and coalesce(m.tuy_chon ->> 'phieu', ph.id::text) = ph.id::text and m.trang_thai in ('loi', 'dung')", vi: 'quét phiếu chết AD đóng cả khi việc dựng mất số phiếu (phiếu #166 treo 8 giờ, 30/11/2026)' },
 ];

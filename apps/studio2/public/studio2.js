@@ -274,7 +274,10 @@ function duAnTu(ma, o = {}) {
       canhMoi({ nhan: 'Kết', chu: '', loi: `[Máy viết lời kết: ${ket}]`, anh: f(4), tg: 6, chuyen: 'Mờ dần', pd: 'Kết' })] };
 }
 /** dự án lấy từ phim thật của studio (DL): mỗi cảnh nhớ `tu` = giây bắt đầu trong video gốc, `khop` = độ dài đã khớp tiếng */
-function tuDL(k) { const p = JSON.parse(JSON.stringify(DL[k])); return { giong: GIONG[0], toc: 'Vừa', nhac: k === 'cn' ? NHAC[2] : NHAC[1], am: 55, nhoLai: true, kieuChu: KCHU[0], ...p, canh: p.canh.map((c) => canhMoi({ ...c, khop: c.tg })) }; }
+function tuDL(k) { const p = JSON.parse(JSON.stringify(DL[k])); return { giong: GIONG[0], toc: 'Vừa', nhac: k === 'cn' ? NHAC[2] : NHAC[1], am: 55, nhoLai: true, kieuChu: KCHU[0], ...p, canh: p.canh.map((c) => canhMoi({ ...c, khop: c.tg, m3: m3Mau(c.m3) })) }; }
+// m3 của phim mẫu đóng sẵn chỉ có x,y: bù cao máy / điểm ngắm 150 cm + ống 35 mm như m3Tu, không thì chân mặt bằng ra "undefined mm" và ô số trống (góp ý #1995)
+function m3Mau(m) { if (!m || !Array.isArray(m.dat) || !Array.isArray(m.nhin)) return m || null; const z = (p) => [+p[0] || 0, +p[1] || 0, p[2] != null ? +p[2] : 150];
+  return { ...m, dat: z(m.dat), nhin: z(m.nhin), mm: +m.mm || 35, vt: (m.vt || []).map((v) => ({ ...v, z: +v.z || 0, h: +v.h || 0 })) }; }
 // ── phim THẬT của studio.on.tc: đọc qua đường đọc song song của studio (POST /api/xv/doc — vhost studio2 chuyển /api/xv/ sang cổng studio, cùng phiên SSO mos2)
 //    rồi ghép về mô hình dự án ở đây. Bản gốc từng cảnh giữ ở GOC (theo id cảnh) cho việc soi bước / nhật ký — không nằm trong D vì sổ hoàn tác chép cả D.
 const TRONG = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 16"><rect width="9" height="16" fill="#2a2d3a"/></svg>');

@@ -198,6 +198,9 @@ def mo_rong(goc):
     """LINK RÚT GỌN reelslink.com/cps/<mã> (19/11/2026: American Sniper 49428 + 8 phim khác mang link này → "không tải được tập miễn phí", cả dòng phim lẫn máy dựng theo mẫu
     chết ở bước tải tập): 302 tới link mở app ReelShort (onelink, parm1 = mã phim 24 hex) → trang phim https://www.reelshort.com/movie/<mã> (ReelShort tự chuyển về trang
     chuẩn có tên) — từ đó đường ReelShort sẵn có đọc tập miễn phí. Link khác giữ nguyên; mở rộng hỏng thì giữ link cũ (lỗi tải tập kêu như trước)."""
+    # NETSHORT TRANG TỔNG (30/11/2026, The Lord of the Dragons 22387 phiếu #82): netshort.com/[<lang>/]full-episodes/<slug> là trang danh sách, KHÔNG nhúng mp4
+    # → 0 tập. Trang tập 1 là /episode/<slug> (tập N = <slug>-ep-N, đúng khuôn tap_url) — đổi đường trước mọi bước tải. 19 phim etp.phim mang dạng này.
+    if "netshort.com/" in goc and "/full-episodes/" in goc: return goc.replace("/full-episodes/", "/episode/", 1)
     if "reelslink.com/" not in goc: return goc
     try:
         class _Dung(urllib.request.HTTPRedirectHandler):

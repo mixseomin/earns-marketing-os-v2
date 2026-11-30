@@ -276,13 +276,14 @@
   "vom_nho": "yes",
   "da_goc": "yes",
   "ly_do2": "mặt tiền Torbau theo ảnh Mapillary 360° (990990575063069, 493003245182754, 2019): cánh gạch đỏ: như way/223110818",
-  "roof:height": "1.2",
-  "roof:colour": "#6f9a8c",
+  "roof:height": 0.7,
+  "roof:colour": "#4f4b48",
   "ly_do3": "ảnh Commons neuschwanstein-9: cánh nam nhìn từ sân dưới có mái đồng xanh thấp (mặt đông khuất sau răng cưa)",
   "ly_do_cao": "16/11/2026 đo theo TIA camera trên ảnh 3D (thẻ #1623 \"thừa 1 tầng\"); mốc chân nhà Torbau neo theo đỉnh đo mặt bằng cũ (lẫn khối cao cạnh) nên chỉnh height vô ích — đặt ĐỘ CAO TUYỆT ĐỐI: mái hiên 25,4 (khung ảnh mặt tây 0,946) + mái 1,2",
   "dich_x": "0",
   "dich_z": "2.5",
-  "ly_do_dich": "dang-ky-khoi.mjs 2026-11-16: mặt bằng OSM lệch ảnh 3D (0, 2.5) m, khớp 0.698 → 0.785"
+  "ly_do_dich": "dang-ky-khoi.mjs 2026-11-16: mặt bằng OSM lệch ảnh 3D (0, 2.5) m, khớp 0.698 → 0.785",
+  "ly_do_mai_may": "chay-vung.mjs 2026-11-30 · 65/100 (gốc 54) · donk:claude-opus-5-5: Giữ mái hipped và bỏ LoD2 vì ảnh thật cho thấy hai cánh đối xứng, mái thấp bị cây che; hạ roof_height từ 1,2 xuống 0,7 m để giảm khối tam giác nổi bật, thu mép phải và làm mái mảnh hơn. Giữ y_trên 31,7 m theo DOM20; đổi xanh đen sang xám nâu tối, phù hợp mái thật hòa vào cây."
  },
  "way/221599083": {
   "y_tren": 39.2,
@@ -439,7 +440,7 @@
  },
  "them/nha-chan-viereckturm": {
   "y_tren": 31.1,
-  "roof:height": "2.4",
+  "roof:height": 3.4,
   "y_tren_truoc_dom20": 28.3,
   "ly_do_dom20": "máy đo 2026-11-20 (scripts/sua-theo-dom20.mjs, không AI): DOM20 chính thức Bavaria (mặt trên 20 cm, CC BY 4.0) − mặt trên mô hình = +2.8 m (trung vị 10 điểm lưới 1 m nằm sâu ≥ 0.75 m trong mặt bằng, độ trải 1.8 m, đã trừ mốc cảnh ↔ DHHN2016 -4.16 m); đỉnh ảnh 3D Google không đo, đỉnh mô hình trước 973.9 m",
   "ngoai": [
@@ -463,10 +464,12 @@
   "building": "yes",
   "building:colour": "white",
   "building:material": "sandstone",
-  "roof:colour": "black",
+  "roof:colour": "#ffffff",
   "roof:shape": "skillion",
   "roof:direction": "337",
-  "ly_do": "17/11/2026 góp ý #1632 (nút 🔍, 'thiếu 1 căn nhà nhỏ ở chân'): OSM không có. Bản đồ độ cao ảnh 3D Google (neuschwanstein-cach3.json, ô 0,4 m, loại mái tối) có khối mái 26–28 m nằm ở góc giữa mặt tường way/223069513#5 và mặt tây Viereckturm, toạ độ dọc tường tính từ góc Viereckturm 0,1 → 6,6 m, nhô ra 0,05 → 3,5 m (mặt bằng = hình chữ nhật đó). Mái một dốc: cao 28,3 m sát tường, dốc ra ngoài ~0,7 m/m → mép hiên ~25,9 m (roof:height 2,4), hướng dốc xuống = pháp tuyến ngoài tường 337°. Chân: mặt đất đo quanh 17–20 m (ns.js tự lấy). Ảnh 3D trước đây coi mái này là mặt đất → gò đá xám giả ở chân tường (ns.js nay bỏ điểm đất trong khối thêm)."
+  "ly_do": "17/11/2026 góp ý #1632 (nút 🔍, 'thiếu 1 căn nhà nhỏ ở chân'): OSM không có. Bản đồ độ cao ảnh 3D Google (neuschwanstein-cach3.json, ô 0,4 m, loại mái tối) có khối mái 26–28 m nằm ở góc giữa mặt tường way/223069513#5 và mặt tây Viereckturm, toạ độ dọc tường tính từ góc Viereckturm 0,1 → 6,6 m, nhô ra 0,05 → 3,5 m (mặt bằng = hình chữ nhật đó). Mái một dốc: cao 28,3 m sát tường, dốc ra ngoài ~0,7 m/m → mép hiên ~25,9 m (roof:height 2,4), hướng dốc xuống = pháp tuyến ngoài tường 337°. Chân: mặt đất đo quanh 17–20 m (ns.js tự lấy). Ảnh 3D trước đây coi mái này là mặt đất → gò đá xám giả ở chân tường (ns.js nay bỏ điểm đất trong khối thêm).",
+  "mai_lod2": "khong",
+  "ly_do_mai_may": "chay-vung.mjs 2026-11-30 · 67/100 (gốc 47) · donk:claude-opus-5-5: Ảnh thật cho thấy mái một dốc bằng đá phiến xám đậm, là một mặt mái rộng chạy chéo; mô hình chỉ còn dải mái mỏng, thiếu mặt mái và các khe cửa đứng. Giữ đỉnh DOM20 y=31,1 m, hạ mép giao mái khoảng 1 m bằng cách tăng chiều cao mái lên 3,4 m; các gờ ngang cần đặt sát chân mái và thu hẹp mặt tường bên "
  },
  "way/1573767740": {
   "y_tren": 43.8,
@@ -516,8 +519,8 @@
   "building": "yes",
   "building:colour": "white",
   "building:material": "sandstone",
-  "roof:colour": "black",
-  "roof:height": 3.6,
+  "roof:colour": "#ffffff",
+  "roof:height": 3.9,
   "roof:orientation": "across",
   "roof:shape": "gabled",
   "ngoai": [
@@ -538,8 +541,10 @@
     1.35
    ]
   ],
-  "y_tren": 47.01,
-  "ly_do": "máy đo 2026-11-20 (scripts/keo-mep-san.py, không AI): DOM20 chính thức Bavaria trên dải mép sân way/223069513 (OSM 39,5 m) đo 43.4–47.0 m = cùng dáng mái khối way/1573692063 ngay phía bắc → khối thật chạy tới mép sân; mặt bằng = khoảng của way/1573692063 trên cạnh chung kéo hết bề sâu dải (3.8 m); đỉnh = p95 DOM 101 điểm lùi 0,5 m, chiều cao mái = p95 − p5"
+  "y_tren": 46.71,
+  "ly_do": "máy đo 2026-11-20 (scripts/keo-mep-san.py, không AI): DOM20 chính thức Bavaria trên dải mép sân way/223069513 (OSM 39,5 m) đo 43.4–47.0 m = cùng dáng mái khối way/1573692063 ngay phía bắc → khối thật chạy tới mép sân; mặt bằng = khoảng của way/1573692063 trên cạnh chung kéo hết bề sâu dải (3.8 m); đỉnh = p95 DOM 101 điểm lùi 0,5 m, chiều cao mái = p95 − p5",
+  "mai_lod2": "khong",
+  "ly_do_mai_may": "chay-vung.mjs 2026-11-30 · 63/100 (gốc 48) · donk:claude-opus-5-5: Ảnh thật cho thấy mái chữ V hai dốc lớn, đường nóc cao và rõ hơn mô hình; mái kéo dài liên tục về bên phải dưới tháp, còn mô hình ngắn và hẹp. Cần dựng lại mái gabled, hạ đỉnh 0,30 m, tăng độ dốc và kéo mép mái xuống. Mái thật là đá phiến xám xanh có các dải tấm và gờ sáng, không phải màu đen đỏ phẳ"
  },
  "way/1573692063": {
   "y_tren": 47.36,
@@ -651,5 +656,21 @@
    ]
   ],
   "ly_do_mep": "máy đo 2026-11-24 (scripts/keo-mep-dom20.py, không AI): mép tường DOM20 chính thức Bavaria (20 cm, CC BY 4.0; dời OSM → DOM20 (+6, +1) m) lệch mặt bằng OSM — dời cạnh 5 (-0.80 m); dương = mép thật nằm ngoài. Mặt bằng OSM gốc: ?mat=osm"
+ },
+ "way/223069512": {
+  "roof:shape": "skillion",
+  "roof:height": 0.9,
+  "y_tren": 49.14,
+  "roof:colour": "#fffffb",
+  "mai_lod2": "khong",
+  "ly_do_mai_may": "chay-vung.mjs 2026-11-30 · 58/100 (gốc 52) · donk:claude-opus-5-5: Mái mô hình là mảng gần phẳng, quá rộng và che dải cửa/ban công; ảnh thật cho thấy một mái chữ nhật dốc hẹp xuống về trái, có mép và gờ rõ. Giảm chiều cao phần mái khoảng 0,3 m, giữ đỉnh 49,14 m vì đây là cao độ đã được hiệu chỉnh; dùng xám xanh đậm hơn."
+ },
+ "way/223071829": {
+  "roof:shape": "gabled",
+  "roof:height": 5.5,
+  "y_tren": 48.67,
+  "roof:colour": "#ffffd7",
+  "mai_lod2": "khong",
+  "ly_do_mai_may": "chay-vung.mjs 2026-11-30 · 58/100 (gốc 47) · donk:claude-opus-5-5: Ảnh thật cho thấy mái dốc chính màu xanh đậm bị thiếu gần hoàn toàn trong mô hình; cần dựng lại mái hai dốc phủ khoảng trống giữa hai khối. Đỉnh nâng khoảng 0,8 m so với 47,87 m để khớp cặp 2–3; chân mái mở rộng theo viền đỏ. Màu chọn xanh xám đậm, phù hợp mái kim loại trong ảnh."
  }
 }

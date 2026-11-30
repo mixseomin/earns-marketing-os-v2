@@ -277,7 +277,9 @@ export async function tachCanh(opts: {
       messages: [{ role: 'user', content: user }],
       // Kiểu của helper khai theo zod v3 nhưng runtime cần v4 (đã thử: v3 → TypeError 'def', v4 chạy) → ép kiểu ở ranh này.
       output_config: { format: zodOutputFormat(StoryboardSchema as unknown as Parameters<typeof zodOutputFormat>[0]) },
-    });
+      // Tuyến rẻ có lúc trả đúng khuôn mà phan_canh rỗng (tập 8668, hai lượt liền 30/11/2026) → cổng bỏ tuyến đó, gọi tuyến kế, không nhận 0 shot.
+      x_kiem: (d: unknown) => ((d as { phan_canh?: { shots?: unknown[] }[] })?.phan_canh ?? []).some((pc) => pc.shots?.length) ? null : 'tách ra 0 shot',
+    } as Parameters<KhachChu['messages']['stream']>[0]);
     const r = await st.finalMessage();
     if (r.stop_reason === 'refusal') return { ok: false, loi: 'Claude từ chối yêu cầu này' };
     if (r.stop_reason === 'max_tokens') return { ok: false, loi: 'Claude viết chưa hết đã chạm trần token — giảm số shot hoặc tách làm hai' };

@@ -6,7 +6,9 @@
 import type { May3d, KhoiSet, VatSet } from './kieu';
 import type { VeNguoi, VeShot } from './so-do-shot';
 
-export type MbS2 = May3d;
+/** mặt bằng Studio 2 = khuôn may_3d + phần riêng: máy lúc KẾT shot (dat_den / nhin_den), kiểu chuyển động máy, nét vẽ tự do trên mặt bằng */
+export type NetVe = { d: number[][]; mau?: string };
+export type MbS2 = May3d & { dat_den?: number[]; nhin_den?: number[]; chuyen_may?: string; ve?: NetVe[] };
 export type SetS2 = { vat: VatSet[] };
 type Nv = { id: number; ten: string; loai: string; khoi_3d?: KhoiSet | Omit<KhoiSet, 'ten'> | null };
 
@@ -56,7 +58,11 @@ export function mbMoi(c: { nhan_vat?: unknown[] | null; ky_thuat?: { co_canh?: s
 }
 
 const so = (a: unknown, n: number): number[] | null => Array.isArray(a) && a.length >= n && a.slice(0, n).every((x) => Number.isFinite(Number(x))) ? a.slice(0, n).map((x) => Math.round(Number(x))) : null;
-export type PatchMb = { dat?: number[]; nhin?: number[]; ong_kinh?: number; vi_tri?: { ten: string; tam?: number[]; huong?: number }[] };
+/** một lần sửa: null = bỏ trường đó (người đứng yên, máy đứng yên, thôi nhìn ai…) */
+export type PatchMb = { dat?: number[]; nhin?: number[]; ong_kinh?: number; dat_den?: number[] | null; nhin_den?: number[] | null; chuyen_may?: string | null; nham?: string | null; ve?: NetVe[];
+  vi_tri?: { ten: string; tam?: number[]; huong?: number; den?: number[] | null; huong_den?: number | null; nhin_ai?: string | null; nhin_ai_den?: string | null; nhip?: { u: number; p: number[] }[] | null; cam?: string | null }[] };
+const goc = (x: unknown) => ((Math.round(Number(x)) % 360) + 360) % 360;
+const ten = (x: unknown) => String(x ?? '').trim().slice(0, 80);
 /** áp một lần kéo / gõ số lên mặt bằng (trả lỗi bằng chữ khi patch hỏng) — cùng luật luuMay3dS2 */
 export function apPatch(m0: MbS2, p: PatchMb): { ok: true; m: MbS2 } | { ok: false; loi: string } {
   const m: MbS2 = JSON.parse(JSON.stringify(m0));
@@ -65,10 +71,24 @@ export function apPatch(m0: MbS2, p: PatchMb): { ok: true; m: MbS2 } | { ok: fal
   if (nhin) m.nhin = [nhin[0]!, nhin[1]!, so(p.nhin, 3)?.[2] ?? m.nhin[2] ?? 150];
   if (dat || nhin) m.khoa_nhin = true;
   if (p.ong_kinh != null) { const mm = Math.round(Number(p.ong_kinh)); if (!(mm >= 8 && mm <= 300)) return { ok: false, loi: `ống kính ${p.ong_kinh}mm ngoài khoảng 8–300` }; m.ong_kinh = mm; }
+  // máy lúc KẾT shot (máy di chuyển trong shot); null = máy đứng yên
+  for (const k of ['dat_den', 'nhin_den'] as const) { if (p[k] === null) delete m[k]; else if (p[k]) { const a = so(p[k], 2); if (!a) return { ok: false, loi: `${k} phải là toạ độ` }; m[k] = [a[0]!, a[1]!, so(p[k], 3)?.[2] ?? (k === 'dat_den' ? m.dat[2] : m.nhin[2]) ?? 150]; } }
+  if (p.chuyen_may !== undefined) { if (p.chuyen_may) m.chuyen_may = ten(p.chuyen_may); else delete m.chuyen_may; }
+  if (p.nham !== undefined) { if (p.nham) m.nham = ten(p.nham); else delete m.nham; }
+  if (p.ve) { if (!Array.isArray(p.ve) || p.ve.length > 60) return { ok: false, loi: 'nét vẽ tối đa 60 nét' };
+    m.ve = p.ve.map((n) => ({ d: (Array.isArray(n?.d) ? n.d : []).slice(0, 500).map((q) => so(q, 2)).filter((q): q is number[] => !!q), ...(/^#[0-9a-f]{6}$/i.test(String(n?.mau ?? '')) ? { mau: String(n.mau) } : {}) })).filter((n) => n.d.length >= 2);
+    if (!m.ve.length) delete m.ve; }
   for (const q of p.vi_tri ?? []) {
     const v = m.vi_tri.find((x) => x.ten === q.ten); if (!v) return { ok: false, loi: `không có "${q.ten}" trên mặt bằng của cảnh` };
     const t = q.tam && so(q.tam, 2); if (t) v.tam = [t[0]!, t[1]!, so(q.tam, 3)?.[2] ?? v.tam[2] ?? 0];
-    if (q.huong != null && Number.isFinite(Number(q.huong))) v.huong = ((Math.round(Number(q.huong)) % 360) + 360) % 360;
+    if (q.huong != null && Number.isFinite(Number(q.huong))) v.huong = goc(q.huong);
+    // chỗ + hướng lúc KẾT shot, đường đi giữa (nhip), đích nhìn lúc mở / kết, người cầm — null = bỏ
+    if (q.den === null) delete v.den; else if (q.den) { const d = so(q.den, 2); if (!d) return { ok: false, loi: `chỗ kết của ${q.ten} phải là toạ độ` }; v.den = [d[0]!, d[1]!, so(q.den, 3)?.[2] ?? v.tam[2] ?? 0]; }
+    if (q.huong_den === null) delete v.huong_den; else if (q.huong_den != null && Number.isFinite(Number(q.huong_den))) v.huong_den = goc(q.huong_den);
+    for (const k of ['nhin_ai', 'nhin_ai_den', 'cam'] as const) { if (q[k] === null || q[k] === '') delete v[k]; else if (q[k]) { if (ten(q[k]) === v.ten) return { ok: false, loi: `${v.ten} không ${k === 'cam' ? 'tự cầm' : 'tự nhìn'} chính mình` }; v[k] = ten(q[k]); } }
+    if (q.nhip === null) delete v.nhip; else if (q.nhip) { if (!Array.isArray(q.nhip) || q.nhip.length > 20) return { ok: false, loi: 'đường đi tối đa 20 điểm giữa' };
+      const ds = q.nhip.map((x) => ({ u: Math.max(0, Math.min(1, Number(x?.u))), p: so(x?.p, 2) })).filter((x): x is { u: number; p: number[] } => !!x.p && Number.isFinite(x.u)).sort((a, b) => a.u - b.u);
+      if (ds.length) v.nhip = ds.map((x) => ({ u: Math.round(x.u * 1000) / 1000, p: [x.p[0]!, x.p[1]!, v.tam[2] ?? 0] })); else delete v.nhip; }
   }
   return { ok: true, m };
 }
@@ -115,11 +135,12 @@ export function veShotTuMb(c: { thu_tu?: number; ky_thuat?: { co_canh?: string; 
   const ds: (VeNguoi & { z: number })[] = [];
   for (const v of m.vi_tri ?? []) {
     const n = nv.find((x) => x.ten === v.ten); if (!n || !laNguoiNv(n)) continue;
-    const cao = (n.khoi_3d as KhoiSet | null | undefined)?.co?.[2] ?? 170, q = chieuMb(m.dat, m.nhin, m.ong_kinh || 35, o.doc, [v.tam[0] ?? 0, v.tam[1] ?? 0, (v.tam[2] ?? 0) + cao * 0.85]);
+    const ket = luc === 'ket', dat = (ket && m.dat_den) || m.dat, nhin = (ket && m.nhin_den) || m.nhin, cho = (ket && v.den) || v.tam;
+    const cao = (n.khoi_3d as KhoiSet | null | undefined)?.co?.[2] ?? 170, q = chieuMb(dat, nhin, m.ong_kinh || 35, o.doc, [cho[0] ?? 0, cho[1] ?? 0, (cho[2] ?? 0) + cao * 0.85]);
     if (!q || Math.abs(q[0]) > 1.15) continue;
     // góc giữa hướng thân và hướng về máy: 0 = nhìn thẳng máy, ±180 = quay lưng
     const h = (((luc === 'ket' ? v.huong_den ?? v.huong : v.huong) ?? 0) * Math.PI) / 180, fx = Math.sin(h), fy = -Math.cos(h);
-    const tx = m.dat[0]! - (v.tam[0] ?? 0), ty = m.dat[1]! - (v.tam[1] ?? 0), goc = (Math.atan2(fx * ty - fy * tx, fx * tx + fy * ty) * 180) / Math.PI;
+    const tx = dat[0]! - (cho[0] ?? 0), ty = dat[1]! - (cho[1] ?? 0), goc = (Math.atan2(fx * ty - fy * tx, fx * tx + fy * ty) * 180) / Math.PI;
     const b = bc.find((x) => x.nv === n.ten);
     ds.push({ ten: n.ten, x: Math.max(0.06, Math.min(0.94, (q[0] + 1) / 2)), lung: Math.abs(goc) > 110, quay: Math.round(Math.max(-60, Math.min(60, -goc * 0.6))),
       nhin_huong: Math.abs(goc) < 20 ? 0 : goc > 0 ? -1 : 1, nhin_vao: (luc === 'ket' ? v.nhin_ai_den ?? v.nhin_ai : v.nhin_ai) ?? null,

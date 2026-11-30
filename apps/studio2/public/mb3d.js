@@ -105,6 +105,11 @@ export function moMb3d(el, o, cb) {
   if (!o.set) { const san = new THREE.GridHelper(2000, 20, '#6b6d7a', '#4a4c58'); canh.add(san); }
   const khoiCua = (t) => { const k = o.khoi?.[t] ?? Object.entries(o.khoi || {}).find(([x]) => x.toLowerCase() === String(t).toLowerCase())?.[1]; return k?.co ? k : KHOI_MAC; };
   may.vi_tri.forEach((v, i) => { if (!Array.isArray(v.tam)) return; const g = nhanVat(khoiCua(v.ten), v); g.userData.keo = `nv:${i}`; canh.add(g); keoDuoc.push(g); });
+  // đường đi trong shot (chỗ mở → điểm giữa → chỗ kết), đường máy di chuyển, nét vẽ tự do — vẽ sát sàn để thấy cả bố cục đầu / cuối
+  const duongG = (pts, mau) => canh.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts.map((p) => V([p[0], p[1], 3]))), new THREE.LineBasicMaterial({ color: mau })));
+  for (const v of may.vi_tri) if (Array.isArray(v.tam) && (v.den || v.nhip?.length)) duongG([v.tam, ...(v.nhip || []).map((q) => q.p), v.den || v.tam], '#f2a23a');
+  if (Array.isArray(may.dat_den)) canh.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([V(may.dat), V(may.dat_den)]), new THREE.LineBasicMaterial({ color: '#f2c770' })));
+  for (const n of may.ve || []) if (Array.isArray(n?.d) && n.d.length > 1) duongG(n.d, n.mau || '#e0457b');
   // máy quay + điểm ngắm
   const camShot = new THREE.PerspectiveCamera(fovMay(+may.ong_kinh || 35, o.doc), o.doc ? 9 / 16 : 16 / 9, 1, 50000);
   const mayG = new THREE.Group(); mayG.userData.keo = 'may';

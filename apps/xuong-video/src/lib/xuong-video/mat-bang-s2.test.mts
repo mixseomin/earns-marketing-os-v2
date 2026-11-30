@@ -27,4 +27,12 @@ assert.ok(!sachSet([{ ten: 'Bàn', co: [100, 60], tam: [0, 0, 0] }]).ok);
 assert.ok(!sachSet([{ ten: '', co: [1, 1, 1], tam: [0, 0, 0] }]).ok);
 const ss = sachSet([{ ten: 'Bàn', co: [120, 60, 75], tam: [10, 20, 0], xoay: 450, mau: 'xanh', hinh: 'la' }]);
 assert.ok(ss.ok && ss.vat[0]!.ten === 'Bàn' && (ss.vat[0] as { xoay: number }).xoay === 90 && (ss.vat[0] as { mau: string }).mau === '#8a8f9c' && (ss.vat[0] as { hinh: string }).hinh === 'hop');
+// đầu / cuối shot: Mai đi sang phải tới chỗ kết, máy đứng yên → lúc kết Mai ở bên phải màn; bỏ chỗ kết (null) = đứng yên
+const d1 = apPatch(m, { vi_tri: [{ ten: 'Mai', den: [50, 0], huong_den: 0, nhin_ai: 'Bà', nhip: [{ u: 0.5, p: [0, -50] }] }], dat_den: [0, -200], chuyen_may: 'day_vao' });
+assert.ok(d1.ok); const kt = d1.ok ? veShotTuMb({ nhan_vat: [1, 2] }, d1.m, kn, { doc: true, luc: 'ket' }) : null;
+assert.ok(kt!.nguoi.find((n) => n.ten === 'Mai')!.x > 0.6, 'lúc kết Mai sang phải'); assert.ok(d1.ok && d1.m.vi_tri[0]!.nhip!.length === 1 && d1.m.dat_den![2] === m.dat[2]);
+const d2 = d1.ok ? apPatch(d1.m, { vi_tri: [{ ten: 'Mai', den: null, nhip: null, nhin_ai: null }], dat_den: null, chuyen_may: null }) : null;
+assert.ok(d2?.ok && d2.m.vi_tri[0]!.den === undefined && d2.m.vi_tri[0]!.nhip === undefined && d2.m.vi_tri[0]!.nhin_ai === undefined && d2.m.dat_den === undefined && d2.m.chuyen_may === undefined);
+assert.ok(!apPatch(m, { vi_tri: [{ ten: 'Mai', nhin_ai: 'Mai' }] }).ok);
+const v1 = apPatch(m, { ve: [{ d: [[0, 0], [10, 10], ['x', 1] as unknown as number[]], mau: '#ff0000' }, { d: [[1, 1]] }] }); assert.ok(v1.ok && v1.m.ve!.length === 1 && v1.m.ve![0]!.d.length === 2);
 console.log('mat-bang-s2: đạt');

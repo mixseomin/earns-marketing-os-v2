@@ -576,3 +576,9 @@ body.ai-mo{padding-right:360px}
 .mb-chon { font: inherit; font-size: 12px; padding: 2px 4px; max-width: 150px }
 .mb-set-sua { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 4px 8px; border-left: 3px solid var(--man-chu); font-size: 12px }
 .mb-set-sua .bt { padding: 2px 8px; font-size: 12px } .mb-ten-o { width: 130px; font: inherit; font-size: 12px; padding: 2px 4px } .mb-set-sua input[type=color] { width: 30px; height: 22px; padding: 0; border: 0; background: none }
+/* đầu / cuối shot, đường đi, hướng nhìn, vẽ tự do */
+.mb-duong { fill: none; stroke: #f2a23a; stroke-linecap: round; stroke-linejoin: round } .mb-duong.may { stroke: #f2c770 } .mb-mui { fill: #f2a23a }
+.mb-np { fill: #fff; stroke: #f2a23a; cursor: grab } .mb-nhin-ai { stroke: #7ac8ff; pointer-events: none }
+.mb-ve { fill: none; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; opacity: .9 }
+.mb-than.dang-ve .mb-ban { cursor: crosshair }
+.mb-nv.chon circle, .mb-do.chon rect, .mb-may.chon circle { stroke: #ffd84a }

@@ -120,6 +120,7 @@ jobs:
           node scripts/check-tab-trang.mjs
           node scripts/check-client-db.mjs --tu-kiem
           node scripts/check-client-db.mjs
+          node apps/castle/scripts/kiem-nap-phien-ban.mjs   # mô-đun castle phải nằm trong TEP của trang (nạp trần = bản cũ trong bộ đệm Cloudflare)
       # Dựng SONG SONG các app được chọn (runner repo công khai: 4 nhân, 16GB) — trước dựng nối đuôi web 41s + store 21s
       # + studio 22s. Mỗi app một tarball <app>.tar.gz; app không dựng lượt này máy chủ giữ nguyên bản đang chạy.
       - name: Build (song song)

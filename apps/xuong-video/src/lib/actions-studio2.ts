@@ -236,7 +236,24 @@ export async function tuSuaTapS2(phimId: number, tapId: number): Promise<{ ok: t
       if (!g.so) break;
       daLam.push(`Gắn mẫu vào ${g.so} cảnh`);
     }
-    for (let vong = 1; vong <= 4; vong++) {
+    let daVa = false, soVietLai = 0;
+    // viết lại kịch bản theo người xem: góp ý lần thử cuối → viết lại → tách cảnh lại → gắn mẫu lại
+    const vietLaiTheoNguoiXem = async (id: number, s: number): Promise<{ ok: true; so: number } | { ok: false; loi: string }> => {
+      const r = ((await db.execute(sql`SELECT brief, thu_nguoi_xem FROM xv_tap WHERE id = ${id}`)) as unknown as Row[])[0];
+      const nx = (r?.thu_nguoi_xem ?? {}) as { diem?: number; ke_lai?: string; lech?: string; cho_kho?: { van_de?: string }[] };
+      const gopY = [`BẢN TRƯỚC NGƯỜI XEM THỬ CHỈ HIỂU ${nx.diem ?? '?'}/10.`, nx.ke_lai ? `Người xem kể lại: ${nx.ke_lai}` : '', nx.lech ? `Lệch so với ý tác giả: ${nx.lech}` : '',
+        (nx.cho_kho ?? []).length ? `Chỗ vấp:\n${(nx.cho_kho ?? []).map((c) => `- ${c.van_de ?? ''}`).join('\n')}` : '',
+        `Viết lại CẢ kịch bản từ đầu, gọn hơn, đúng ngân sách ${s} giây, khắc phục đúng các chỗ vấp trên — không vá thêm chi tiết vào bản cũ.`].filter(Boolean).join('\n');
+      const v = await vietKichBanTap(id, String(r?.brief ?? ''), s, gopY);
+      if (!v.ok) return { ok: false, loi: `viết lại kịch bản: ${v.loi}` };
+      await buoc('Đang tách kịch bản mới thành cảnh…');
+      let c = await tachCanhTapDb(db, id, 0, me.email ?? '', s);
+      if (!c.ok) c = await tachCanhTapDb(db, id, 0, me.email ?? '', s);
+      if (!c.ok) return { ok: false, loi: `tách cảnh bản viết lại: ${c.loi}` };
+      for (let k = 0; k < 2; k++) { const g = await ganMauTuDongDb(db, pid, id); if (!g.ok || !g.so) break; }
+      return { ok: true, so: c.data };
+    };
+    for (let vong = 1; vong <= 6; vong++) {
       const qt = await quyTrinhTap(pid, tid);
       if (!qt) return { ok: false, loi: 'studio không tính được quy trình của tập' };
       const can = qt.filter((m) => !m.ok && !KHONG_TU_SUA.has(m.key) && (lanSua.get(m.key) ?? 0) < 3)
@@ -246,21 +263,37 @@ export async function tuSuaTapS2(phimId: number, tapId: number): Promise<{ ok: t
         const m = (await quyTrinhTap(pid, tid))?.find((x) => x.key === m0.key);   // mục trước vừa sửa có thể đã kéo mục này đạt / đổi chỗ thiếu
         if (!m || m.ok) continue;
         lanSua.set(m.key, (lanSua.get(m.key) ?? 0) + 1);
-        await buoc(`Vòng ${vong}/4 · đang sửa: ${m.ten}`);
+        await buoc(`Vòng ${vong}/6 · đang sửa: ${m.ten}`);
         try {
           if (m.key === 'nguoi_xem') {
             // chưa thử / kịch bản đã đổi sau lần thử → máy thử lại; thử xong còn chỗ vấp → sửa theo người xem
             const t = await thuNguoiXemTap(tid);
             if (!t.ok) { hong.set(m.key, t.loi); continue; }
-            const lai = (await quyTrinhTap(pid, tid))?.find((x) => x.key === 'nguoi_xem');
-            if (lai && !lai.ok) {
+            if (t.data.dat) { hong.delete(m.key); daLam.push(`Người xem: máy thử lại, đạt (${t.data.diem}/10)`); continue; }
+            // vá từng shot chỉ hợp khi gần đạt; điểm thấp = truyện hỏng ở gốc (quá nhiều chuyện cho thời lượng, chưa gài, kết hở) —
+            // vá thêm shot làm tập dài thêm và không hội tụ (tập 8672: 3 vòng vá đứng 4–5/10, 45 giây cho tập 30 giây) → viết lại kịch bản theo góp ý
+            let dat = false;
+            if (t.data.diem >= 7 && !daVa) {
+              daVa = true;
               const s = await suaTheoNguoiXem(tid);
               if (!s.ok) { hong.set(m.key, s.loi); continue; }
               daLam.push(`Người xem: sửa ${s.data.sua} shot, thêm ${s.data.them}`);
-              // thử lại NGAY trên kịch bản vừa sửa — không thì lượt cuối để lại điểm cũ / "kịch bản đổi, chưa thử lại" và mục đứng đỏ
-              const t2 = await thuNguoiXemTap(tid);
-              if (!t2.ok) hong.set(m.key, t2.loi); else if (t2.data.dat) hong.delete(m.key);
-            } else daLam.push(`Người xem: máy thử lại, đạt (${t.data.diem}/10)`);
+              const t2 = await thuNguoiXemTap(tid);   // thử lại NGAY trên bản vừa sửa
+              if (!t2.ok) { hong.set(m.key, t2.loi); continue; }
+              dat = t2.data.dat;
+              if (dat) { hong.delete(m.key); daLam.push(`Người xem sau khi sửa: đạt (${t2.data.diem}/10)`); }
+            }
+            if (!dat && soVietLai < 2) {
+              soVietLai++;
+              await buoc(`Người xem chưa hiểu (${t.data.diem}/10) — máy viết lại kịch bản theo góp ý (lần ${soVietLai}/2)…`);
+              const v = await vietLaiTheoNguoiXem(tid, giay);
+              if (!v.ok) { hong.set(m.key, v.loi); continue; }
+              daLam.push(`Viết lại kịch bản theo người xem (${t.data.diem}/10), tách ${v.so} cảnh`);
+              lanSua.clear(); lanSua.set('nguoi_xem', 1); daVa = false;   // kịch bản mới → mọi mục chữ được sửa lại từ đầu
+              const t3 = await thuNguoiXemTap(tid);
+              if (!t3.ok) hong.set(m.key, t3.loi); else if (t3.data.dat) { hong.delete(m.key); daLam.push(`Người xem bản viết lại: đạt (${t3.data.diem}/10)`); }
+              else hong.set(m.key, `bản viết lại người xem chấm ${t3.data.diem}/10`);
+            }
           } else {
             const r = await suaMucQt(db, tid, me.email ?? '', m, hamSuaQt(pid, tid));
             if (!r.ok) { hong.set(m.key, r.loi); continue; }

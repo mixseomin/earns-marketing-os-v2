@@ -308,6 +308,16 @@ export async function tachCanh(opts: {
   }
 }
 
+/** Ngân sách chữ theo thời lượng (anh 30/11/2026, tập 8672: 30 giây mà viết 3 nhân vật, ký ức bà, vết thương, 13 shot = 45 giây → người xem 5/10,
+ *  vá thêm shot chỉ dài thêm). Đo được thì ghi thành số: cảnh, người nói, số từ — mô hình bám số tốt hơn bám chữ "ngắn gọn". */
+export function nganSachKichBan(giay: number): string {
+  const s = Math.max(10, Math.round(giay));
+  const canh = Math.max(1, Math.round(s / 12)), nv = s <= 45 ? 2 : s <= 90 ? 3 : 4, tu = Math.round(s * 2);
+  return [`NGÂN SÁCH ${s} GIÂY (bắt buộc — lời đọc ~2,5 từ/giây, phần còn lại cho hình): tối đa ${canh} cảnh; tối đa ${nv} nhân vật có thoại; tổng lời thoại + lời kể ≤ ${tu} từ. Một tuyến truyện, một xung đột.`,
+    'Nhân vật nào xuất hiện phải được giới thiệu ngay lần đầu (tên + vai, bằng hình hoặc lời). Chi tiết dùng ở cú lật / kết (ký ức, đồ vật, vết thương, lời hứa…) phải được GÀI ở nửa đầu. Lựa chọn của nhân vật phải có nguyên nhân → kết quả nhìn thấy được bằng hình. Kết ĐÓNG: người xem biết rõ chuyện gì đã xảy ra với nhân vật (trừ tập giữa series cần móc sang tập sau).',
+    'Brief nói về một tác phẩm có sẵn (truyện, cổ tích, phim) → kể đúng nhân vật + mạch chính của tác phẩm gốc, không thêm nhân vật / tình tiết mới ngoài tác phẩm.'].join('\n');
+}
+
 /** Viết kịch bản từ brief (sản phẩm, ý tưởng, tập số N của bộ phim). Trả văn bản thuần để người sửa trước khi tách cảnh. */
 export async function vietKichBan(opts: {
   loai: LoaiPhim; kinhThanh: KinhThanh; nhanVat: NhanVat[]; brief: string; tapSo?: number; tapTruoc?: string[]; thoiLuongS?: number;
@@ -321,6 +331,7 @@ export async function vietKichBan(opts: {
     kt.series?.dong_co?.trim() ? `KINH THÁNH SERIES:\nĐộng cơ (mỗi tập cùng kiểu xung đột, tình huống mới): ${kt.series.dong_co}${kt.series.khan_gia ? `\nKhán giả: ${kt.series.khan_gia}` : ''}${kt.series.dinh_dang ? `\nĐịnh dạng: ${kt.series.dinh_dang}` : ''}\nCác tập:\n${kt.series.tap.map((t) => `- Tập ${t.so}${t.ten ? ` "${t.ten}"` : ''}: ${t.logline || '(chưa có logline)'}`).join('\n')}\nViết đúng logline của tập được giao; KHÔNG lặp tình huống/quyền năng/cú lật của tập khác. Khung 5 nhịp bắt buộc: Hook ≤ 3 giây → Vấn đề → Leo thang (2–3 lần thử, mỗi lần tệ hơn) → Lật ngược (ở 55–90% thời lượng) → Kết; tập chưa phải tập cuối thì kết bằng MÓC (cliffhanger/teaser) sang tập sau.` : '',
     opts.tapSo ? `Viết kịch bản TẬP ${opts.tapSo}.` : '',
     `Tổng thời lượng mục tiêu: ${opts.thoiLuongS ?? 30} giây.`,
+    nganSachKichBan(opts.thoiLuongS ?? 30),
     `BRIEF:\n${opts.brief.trim()}`,
     `KHUNG BEAT (${CAU_TRUC[khoaKhung(opts.loai, kt.the_loai, goiTheoKey(kt.goi)?.khung)]!.ten}):\n${CAU_TRUC[khoaKhung(opts.loai, kt.the_loai, goiTheoKey(kt.goi)?.khung)]!.beats.map((b) => `- ${b.ten}: ${b.mo_ta}`).join('\n')}`,
     'Viết kịch bản đúng định dạng kịch bản phim chuyên nghiệp, đánh số cảnh (Cảnh 1, Cảnh 2…). Một CẢNH = một nơi + một quãng thời gian liền; tiêu đề cảnh ghi THỜI ĐIỂM cụ thể (vd ĐÊM – 23:40, ngay sau khi đèn tắt) và cảnh đầu tập tả bằng hình nơi chốn + giờ (luật 12–13). Đây là KỊCH BẢN của biên kịch: chỉ có truyện — KHÔNG ghi máy, cỡ cảnh, ống kính, số shot (đó là SHOT LIST của đạo diễn ở bước tách cảnh; ngành tách hai tài liệu, không gộp). Mỗi cảnh: dòng tiêu đề (NỘI/NGOẠI. ĐỊA ĐIỂM – THỜI ĐIỂM), đoạn hành động, rồi thoại theo khuôn:\nTÊN NHÂN VẬT\n  (diễn xuất: nhìn lên, giơ tay…)\n  Lời nói.\nĐi đúng khung beat trên. Mỗi cảnh ghi: bối cảnh, mục tiêu + xung đột của nhân vật, hành động, lời thoại (có ẩn ý, đúng giọng từng nhân vật), cảm xúc chuyển từ đâu tới đâu, không khí (ánh sáng, âm thanh). Cảm xúc của tập phải có lên có xuống. Không giải thích thêm, chỉ trả kịch bản.',

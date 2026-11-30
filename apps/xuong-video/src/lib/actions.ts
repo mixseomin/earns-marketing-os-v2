@@ -736,7 +736,7 @@ export async function xoaTap(id: number): Promise<Kq> {
 
 
 /** Claude viết kịch bản từ brief → lưu vào tập (người sửa tiếp trong ô kịch bản). */
-export async function vietKichBanTap(tapId: number, brief: string, thoiLuongS: number): Promise<Kq<string>> {
+export async function vietKichBanTap(tapId: number, brief: string, thoiLuongS: number, /** góp ý của lần thử trước (người xem) — viết lại khắc phục, KHÔNG ghi vào brief */ gopY?: string): Promise<Kq<string>> {
   const db = getDb();
   if (!db) return loi('no db');
   if (!(await admin())) return loi('không có quyền');
@@ -747,7 +747,7 @@ export async function vietKichBanTap(tapId: number, brief: string, thoiLuongS: n
   if (!brief.trim()) return loi('thiếu brief');
   // viết = viết + tự chấm (chéo + ngược, gag thêm thử mù) + kết luận — sổ tay + phép thử ở so-tay-kich-ban.ts (claude.ts › vietVaCham)
   const gan = docGocSpy(((await db.execute(sql`SELECT goc_spy FROM xv_phim WHERE id = ${bc.tap.phim_id}`)) as unknown as Row[])[0]?.goc_spy);
-  const kq = await vietVaCham({ loai: bc.loai, kinhThanh: bc.kt, nhanVat: bc.nhanVat, brief, tapSo: bc.loai === 'phim' ? bc.tap.so : undefined, tapTruoc: bc.tapTruoc, thoiLuongS, gocSpy: await vanGocSpyKb(gan) });
+  const kq = await vietVaCham({ loai: bc.loai, kinhThanh: bc.kt, nhanVat: bc.nhanVat, brief: gopY?.trim() ? `${brief}\n\n${gopY.trim()}` : brief, tapSo: bc.loai === 'phim' ? bc.tap.so : undefined, tapTruoc: bc.tapTruoc, thoiLuongS, gocSpy: await vanGocSpyKb(gan) });
   if (!kq.ok) return loi(kq.loi);
   await ghiChu(bc.tap.phim_id, `Viết + tự chấm kịch bản · tập ${bc.tap.so}`, kq);
   await db.execute(sql`UPDATE xv_tap SET brief = ${brief}, kich_ban = ${kq.kichBan}, cham_kich_ban = ${JSON.stringify(kq.cham)}::jsonb, updated_at = now() WHERE id = ${tapId}`);

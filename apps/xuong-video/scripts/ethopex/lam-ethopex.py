@@ -190,12 +190,15 @@ def main(a):
     # _loc + _du_tang) cách đó vài phút. Lệnh tăng KHÔNG chấm lại cổng bằng số cả ngày (du_don): hai cách đo lệch nhau ở ca sát ngưỡng → 23 lần / 7 ngày máy xếp tăng
     # rồi chính lệnh tăng chặn "vừa tăng — chờ" (rà 12/11/2026, anh "không thể lỗi ở bất kỳ khâu nào"). Khoá sau giảm, nhịp thang phiên (nghỉ 60 phút), mức, trần vẫn chặn.
     du_luat = "--du-luat" in a and str(ai or "").startswith("máy tự tăng")
+    # --rd: lệnh tăng của LUẬT RĐ (★ ROAS lãi khung 22–07h / 08–12h, anh 30/11/2026: "cứ 1.5x … ko dùng bậc của nơi khác") — máy luật VỪA chấm ROI > 10% + chi > 80% trên số hôm nay.
+    # Mức = ⌊ngân sách × 1,5⌋ trần $30, KHÔNG nằm trên thang MUC → trước đây mọi lệnh RĐ bị "không phải mức hợp lệ" (đêm 30/11: ~37 lệnh hỏng). Cổng nhịp thang phiên không chấm lại; khoá sau giảm + CONG.kiem vẫn chặn.
+    rd = "--rd" in a and str(ai or "").startswith("máy tự tăng")
     # ANH TỰ BẤM NÚT (etp2 / Telegram) = LỆNH TRỰC TIẾP cho MỌI việc: bỏ mọi chặn mềm của máy (tuổi, tiêu, lãi, nhịp, khoá sau giảm, nhịp giảm,
     # lịch giờ, tắt quá 24 giờ) — MỘT chỗ, mọi nhánh đọc ep / bo_nhip / tay. Chỉ cổng cứng CONG.kiem (phim cấm, camp đội) còn chặn. Anh 25/11/2026.
     tay = bam_tay(ai)
     if tay: ep = bo_nhip = True
     bo_cb = "--bo-cam-bien" in a   # anh lệnh tắt nốt cả camp cảm biến giá chợ (sổ luật phanh_cho.cam_bien)
-    a = [x for i, x in enumerate(a) if x not in ("--luat", "--ai", "--ep", "--bo-nhip", "--du-luat", "--bo-cam-bien") and (i == 0 or a[i - 1] not in ("--luat", "--ai"))]
+    a = [x for i, x in enumerate(a) if x not in ("--luat", "--ai", "--ep", "--bo-nhip", "--du-luat", "--rd", "--bo-cam-bien") and (i == 0 or a[i - 1] not in ("--luat", "--ai"))]
     if a[0] == "tat-loat":   # tat-loat <id,id,…> --luat … --ai … [--t7]
         print(json.dumps(tat_loat([int(x) for x in a[1].split(",") if x.strip().isdigit()], luat, ai, t7="--t7" in sys.argv, ep=ep, bo=bo_cb), ensure_ascii=False)); return
     viec, cid = a[0], int(a[1]); kq = {"ok": False, "viec": viec, "id": cid}
@@ -205,12 +208,15 @@ def main(a):
             ns = int(a[2])
             # ANH BẤM TAY (etp2 / Telegram) = mọi mức $ nguyên ≥ 1: thang tay etp2 tính từ ngân sách đang chạy ×1,5 (anh 28/11/2026 #1921) → $5 → $8 bị chặn "không phải mức hợp lệ" (#1925).
             # Thang cố định (MUC) chỉ gác MÁY tự tăng; trần tuyệt đối $30 vẫn chặn ở CONG.kiem.
-            if ns not in MUC and not (ns in RN_BAC and cid in CONG.camp_roas()) and not tay: raise ValueError(f"${ns} không phải mức hợp lệ {sorted(MUC)}" + (f" (★ ROAS thêm {sorted(RN_BAC)})" if ns in RN_BAC else ""))
+            rd_ok = rd and cid in CONG.camp_roas() and ns <= min(int(float(truoc["ns"] or 0) * 1.5), 30)   # mức RĐ = ⌊NS × 1,5⌋ ≤ $30
+            if rd and not rd_ok: raise ValueError(f"luật RĐ: ${ns} vượt ⌊${truoc['ns']} × 1,5⌋ / trần $30 hoặc camp không phải ★ ROAS")
+            if ns not in MUC and not (ns in RN_BAC and cid in CONG.camp_roas()) and not tay and not rd_ok: raise ValueError(f"${ns} không phải mức hợp lệ {sorted(MUC)}" + (f" (★ ROAS thêm {sorted(RN_BAC)})" if ns in RN_BAC else ""))
             if truoc["tt"] != "ACTIVE": raise ValueError(f"camp đang {truoc['tt']}, không tăng")
             if ns <= float(truoc["ns"] or 0): raise ValueError(f"camp đã ${truoc['ns']} ≥ ${ns}")
             # LỆNH TRỰC TIẾP của anh (vé truc_tiep, cong.py --ve-truc-tiep — anh 20/11/2026 09:35): miễn nhịp 24 giờ + khoá sau giảm; cổng kiem vẫn chặn phim cấm
             if CONG.truc_tiep("tang", [cid]): bo_nhip = ep = True
-            if du_luat and not bo_nhip: ly = NT.chan_tang(api, cid, du=True)   # cổng đã chấm ở máy luật (xem --du-luat)
+            if rd_ok and not bo_nhip: ly = None   # luật RĐ đã chấm cổng riêng (ROI > 10% + chi > 80% hôm nay)
+            elif du_luat and not bo_nhip: ly = NT.chan_tang(api, cid, du=True)   # cổng đã chấm ở máy luật (xem --du-luat)
             else: ly = None if bo_nhip else NT.chan_tang(api, cid)   # nhịp tăng thang phiên (22/11/2026): nghỉ 60 phút + lần trước chi ≥ 10% NS mới, ROI ≥ 50% (nút cũ bấm muộn cũng bị chặn)
             if ly: raise ChanLuat(ly)
             ly = None if ep else chan_sau_giam(cid)   # đã giảm → tăng lại phải đủ quy trình, mọi đường tăng chung một cổng

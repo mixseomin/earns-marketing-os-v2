@@ -1662,8 +1662,8 @@ function veMb() {
     huyMb3(); el.innerHTML = `<div class="mb-than"></div>${chan}`;
     const tt = { k, than: el.querySelector('.mb-than'), api: null }; MB3 = tt;
     import('./mb3d.js?v=__BAN__').then((M) => { if (MB3 !== tt) return;
-      tt.api = M.moMb3d(tt.than, { set: setCua(c), suaSet: true, ket: E.mbLuc === 'ket', khoi: b3.khoi, may: { ...raw, vi_tri: Array.isArray(raw.vi_tri) ? raw.vi_tri : [] }, doc },
-        { doi: (p) => (p.set != null ? doiSet(p.set, p.doi) : luu3(D.canh.find((x) => x.id === c.id) || c, p, true)) }); },
+      const kx = D.that?.tap || D.ten; tt.api = M.moMb3d(tt.than, { set: setCua(c), suaSet: true, ket: E.mbLuc === 'ket', xem: E.m3Xem?.tap === kx ? E.m3Xem : null, khoi: b3.khoi, may: { ...raw, vi_tri: Array.isArray(raw.vi_tri) ? raw.vi_tri : [] }, doc },
+        { doi: (p) => (p.set != null ? doiSet(p.set, p.doi) : luu3(D.canh.find((x) => x.id === c.id) || c, p, true)), xem: (v) => { E.m3Xem = { ...v, tap: kx }; } }); },
     (e) => { if (MB3 === tt) tt.than.innerHTML = `<div class="trong-w">Không mở được trình 3D: ${esc(e.message)}</div>`; });
     return;
   }
@@ -2002,7 +2002,7 @@ function lamD(a, d = {}, nut) {
     case 'banPb': return bao('Bản thật đổi cảnh sang bản dựng đó, các cảnh khác giữ nguyên.');
     case 'mbChe': E.mb3 = g === '3'; luu(); return veMb();
     case 'mbLuc': E.mbLuc = g; return veMb();
-    case 'mbVua': E.mbV = null; return veMb();
+    case 'mbVua': E.mbV = null; E.m3Xem = null; E.m3v = (E.m3v || 0) + 1; return veMb();
     case 'mbThem': return void nvShot(canhMb(), g, true);
     case 'mbBo': if (E.mbNv && mauNv(g)?.ten === E.mbNv) E.mbNv = null; return void nvShot(canhMb(), g, false);
     case 'mbThemSet': return suaSet({ dataset: { ms: 'them' }, value: String(g) });

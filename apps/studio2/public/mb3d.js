@@ -131,7 +131,10 @@ export function moMb3d(el, o, cb) {
   // máy xem tự do: đứng chéo sau máy quay, cao hơn
   const camTd = new THREE.PerspectiveCamera(50, 1, 1, 50000), huong = mayG.position.clone().sub(nhinG.position); huong.y = 0; if (huong.lengthSq() < 1) huong.set(0, 0, 1);
   huong.normalize().multiplyScalar(Math.max(500, mayG.position.distanceTo(nhinG.position) * 1.8)); camTd.position.copy(nhinG.position).add(huong).add(new THREE.Vector3(0, 380, 0));
-  const ql = new OrbitControls(camTd, cv); ql.target.copy(nhinG.position); ql.update();
+  const ql = new OrbitControls(camTd, cv); ql.target.copy(nhinG.position);
+  // GIỮ GÓC NHÌN (anh 01/12/2026: đổi Đầu / Cuối không được đổi góc nhìn mặt bằng): trang truyền lại chỗ đứng + tâm xoay lần trước (o.xem), xoay / phóng xong thì báo lại (cb.xem)
+  if (Array.isArray(o.xem?.p) && Array.isArray(o.xem?.t)) { camTd.position.fromArray(o.xem.p); ql.target.fromArray(o.xem.t); }
+  ql.update(); ql.addEventListener('end', () => cb.xem?.({ p: camTd.position.toArray(), t: ql.target.toArray() }));
   const tc = new TransformControls(camTd, cv); tc.setSize(0.8); canh.add(tc.getHelper());
   let cheDo = 'di', quaMay = false, chon = null, truoc = null;
   const datCheDo = () => { const nv = chon && chon.userData.keo.startsWith('nv:'); tc.setMode(cheDo === 'xoay' && nv ? 'rotate' : 'translate'); tc.showX = tc.showZ = !(cheDo === 'xoay' && nv); tc.showY = true;

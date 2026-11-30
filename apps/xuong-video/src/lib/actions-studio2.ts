@@ -10,7 +10,10 @@ import { giongCua } from './xuong-video/giong';
 import { MODEL_GIONG_MAC_DINH } from './xuong-video/sinh-giong';
 import { z } from 'zod/v4';
 import { sinhKeyframeCanh, lyChanKeyframe, chuanBiKeyframe } from './xuong-video/sinh-anh';
-import { boiCanhCanh } from './xuong-video/doc-db';
+import { boiCanhCanh, mapCanh, mapNhanVat } from './xuong-video/doc-db';
+import { boSetCuaShot, shotSoTruc, loiNoiMay } from './xuong-video/bo-set-3d';
+import { chupTruoc } from './xuong-video/hoan-tac';
+import type { May3d } from './xuong-video/kieu';
 import { promptVideoCanh } from './xuong-video/sinh-video';
 import { laDungLop, cauDoMang } from './xuong-video/dung-lop';
 import { dichChuoi, sinhJson } from './xuong-video/claude';
@@ -656,6 +659,42 @@ export async function banNhacS2(tapId: number): Promise<{ dung: string; ds: { ur
   if (dung && !ds.some((x) => x.url === dung)) ds.unshift({ url: dung, luc: '' });
   return { dung, ds };
 }
+
+/** MẶT BẰNG TƯƠNG TÁC (anh 30/11/2026 "bố cục từng shot, kéo thả nhân vật, hướng nhìn, hướng camera — 2D và 3D"): Studio 2 kéo máy / điểm ngắm / người /
+ *  hướng thân trên mặt bằng 2D hoặc khung 3D, thả tay là lưu đúng phần đổi vào xv_canh.may_3d (giữ nguyên mọi trường khác của vị trí). Kéo máy hay điểm
+ *  ngắm = người đã chọn khung → khoa_nhin (Blender không ngắm lại). Trả lỗi nối máy (trục 180°, quay lưng, máy trong người) của shot này với shot trước
+ *  và của shot sau với shot này, để trang cảnh báo ngay. 0đ. */
+export async function luuMay3dS2(canhId: number, patch: { dat?: number[]; nhin?: number[]; ong_kinh?: number; vi_tri?: { ten: string; tam?: number[]; huong?: number }[] }): Promise<{ ok: true; data: { canh: string[]; sau: string[]; may_3d: May3d } } | { ok: false; loi: string }> {
+  const db = getDb(); const me = await getCurrentUser();
+  if (!db || !me || !(await laAdmin())) return { ok: false, loi: 'không có quyền' };
+  const so = (a: unknown, n: number) => Array.isArray(a) && a.length >= n && a.slice(0, n).every((x) => Number.isFinite(Number(x))) ? a.slice(0, n).map((x) => Math.round(Number(x))) : null;
+  const r = (await db.execute(sql`SELECT * FROM xv_canh WHERE id = ${canhId}`)) as unknown as Row[];
+  if (!r[0]) return { ok: false, loi: 'không thấy cảnh' };
+  const c = mapCanh(r[0]);
+  if (!c.may_3d) return { ok: false, loi: 'cảnh này chưa có khung 3D (chưa đặt máy) — dựng khung 3D ở studio trước' };
+  const m: May3d = JSON.parse(JSON.stringify(c.may_3d));
+  const dat = patch.dat && so(patch.dat, 2), nhin = patch.nhin && so(patch.nhin, 2);
+  if (dat) m.dat = [dat[0]!, dat[1]!, so(patch.dat, 3)?.[2] ?? m.dat[2] ?? 150];
+  if (nhin) m.nhin = [nhin[0]!, nhin[1]!, so(patch.nhin, 3)?.[2] ?? m.nhin[2] ?? 150];
+  if (dat || nhin) { m.khoa_nhin = true; delete (m as { tu_dong?: unknown }).tu_dong; }
+  if (patch.ong_kinh != null) { const mm = Math.round(Number(patch.ong_kinh)); if (!(mm >= 8 && mm <= 300)) return { ok: false, loi: `ống kính ${patch.ong_kinh}mm ngoài khoảng 8–300` }; m.ong_kinh = mm; }
+  for (const p of patch.vi_tri ?? []) {
+    const v = m.vi_tri.find((x) => x.ten === p.ten);
+    if (!v) return { ok: false, loi: `không có "${p.ten}" trong khung 3D của cảnh` };
+    const t = p.tam && so(p.tam, 2); if (t) v.tam = [t[0]!, t[1]!, so(p.tam, 3)?.[2] ?? v.tam[2] ?? 0];
+    if (p.huong != null && Number.isFinite(Number(p.huong))) v.huong = ((Math.round(Number(p.huong)) % 360) + 360) % 360;
+  }
+  await chupTruoc(db, { bang: 'xv_canh', id: canhId, cot: ['may_3d'], moTa: 'sửa mặt bằng / khung 3D (Studio 2)', nguoi: me.email });
+  await db.execute(sql`UPDATE xv_canh SET may_3d = ${JSON.stringify(m)}::jsonb, updated_at = now() WHERE id = ${canhId}`);
+  const t = (await db.execute(sql`SELECT phim_id FROM xv_tap WHERE id = ${c.tap_id}`)) as unknown as Row[];
+  const nv = ((await db.execute(sql`SELECT * FROM xv_nhan_vat WHERE phim_id = ${Number(t[0]?.phim_id ?? 0)} ORDER BY id`)) as unknown as Row[]).map(mapNhanVat);
+  const ds = locNhanh(((await db.execute(sql`SELECT * FROM xv_canh WHERE tap_id = ${c.tap_id} ORDER BY thu_tu, id`)) as unknown as Row[]).map(mapCanh), 'A');
+  const i = ds.findIndex((x) => x.id === canhId); if (i >= 0) ds[i] = { ...ds[i]!, may_3d: m };
+  const loiCua = (j: number) => { const x = ds[j]; if (!x?.may_3d) return []; const sid = boSetCuaShot(x, nv); return sid ? loiNoiMay(x, nv, { id: sid }, shotSoTruc(ds, j)) : []; };
+  const sau = i >= 0 ? ds.findIndex((x, j) => j > i && x.may_3d) : -1;
+  return { ok: true, data: { canh: i >= 0 ? loiCua(i) : [], sau: sau >= 0 && !ds[sau]!.may_3d?.qua_truc && shotSoTruc(ds, sau)?.id === canhId ? loiCua(sau) : [], may_3d: m } };
+}
+
 /** chọn lại một bản đã sinh của shot — chỉ nhận URL thuộc đúng shot đó (không cho trỏ sang tệp lạ) */
 export async function chonBanS2(canhId: number, loai: 'anh' | 'video' | 'giong', url: string, dong = 0): Promise<{ ok: true; data: undefined } | { ok: false; loi: string }> {
   const db = getDb(), id = Number(canhId), u = String(url ?? ''); if (!db || !id || !u) return { ok: false, loi: 'thiếu cảnh / bản' };

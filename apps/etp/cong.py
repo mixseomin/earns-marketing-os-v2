@@ -488,6 +488,11 @@ def phim_cam(camp_ids=(), cts=(), q=None):
     if not r or "|" not in r[0]: return None
     c, ly = r[0].split("|", 1)
     return LY_PHIM_CAM.format(c, KHOA_PHIM_CAM, ly[:160])
+def cam_cung(ly):
+    """lý do CẤM CỨNG — phim cấm · phim ngoài Âu-Mỹ / chưa chấm nhóm gốc: vé trực tiếp của anh KHÔNG hạ thành cảnh báo (anh "phim Cấm + Ko phải ÂU MỸ VẪN CẤM";
+    30/11/2026 nhan-ban --thay-cho đổi giờ camp phim 216076 nhóm da_mau vẫn lên camp 116459 vì bao_hay_chan hạ mọi lý do xuống cảnh báo)"""
+    s = str(ly or "")
+    return s.startswith(LY_AU_MY.split("'")[0]) or "chưa chấm được nhóm gốc" in s or "trong sổ cấm" in s or "không đọc được sổ phim cấm" in s
 # MÁY QUÉT PHIM CẤM (anh 20/11/2026 01:10 "fix triệt để các phim cấm là ko đc bật !! Tắt, xoá,... mọi thứ ngay"): cổng phim_cam chỉ chặn lệnh ĐI QUA cổng — camp bị bật
 # ngoài cổng (bấm thẳng web Ethopex, hẹn giờ cũ, lỗi máy) chạy mãi không ai tắt, phim MỚI vào sổ thì dòng phim / thay bài / hàng chờ của nó vẫn sống. don_phim_cam chạy MỖI
 # lượt etp-dong-bo (dong-bo.py, ngay sau bước đồng bộ camp — trạng thái tươi): (a) camp NHÀ (CHỈ etp.camp, trừ mọi camp_id có trong etp.camp_ngoai — anh 19/11 "Chỉ tắt
@@ -799,6 +804,8 @@ def ns_tao(body):
     return None, tran
 
 def _tu_kiem():
+    assert cam_cung(LY_AU_MY.format("da_mau")) and cam_cung(LY_PHIM_CAM.format(1, KHOA_PHIM_CAM, "x")) and cam_cung("phim #5 chưa chấm được nhóm gốc (x) — …"), "phim cấm / ngoài Âu-Mỹ = cấm cứng"
+    assert not cam_cung("chờ phanh nhả: x") and not cam_cung(None) and not cam_cung("phim #5 lỗ 3 ngày"), "phanh thường không phải cấm cứng"
     assert phanh_giu_cham_doi({"phanh": "chờ phanh nhả: CHỈ LÊN CAMP MỚI THEO LỆNH ANH (etp.cau_hinh.chi_len_theo_lenh, …)", "chi_lenh": True}) is False, "phanh chỉ-lên-theo-lệnh không giữ chấm đội"
     assert phanh_giu_cham_doi({"phanh": "chờ phanh nhả: phanh chợ ROAS thấp", "chi_lenh": True}) is True, "phanh chợ vẫn giữ chấm đội"
     assert phanh_giu_cham_doi({"phanh": "chờ phanh nhả: phanh chợ"}) is True and phanh_giu_cham_doi({}) is False

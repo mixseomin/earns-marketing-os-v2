@@ -901,10 +901,12 @@ def bao_hay_chan(truc, kq, *cua):
         return None
     for f in cua:
         ly = f()
+        if ly and CONG.cam_cung(ly): return ly   # phim cấm / ngoài Âu-Mỹ: vé trực tiếp vẫn CHẶN (cong.cam_cung, anh "phim Cấm + Ko phải ÂU MỸ VẪN CẤM")
         if ly: kq.setdefault("canh", []).append(str(ly)); print(f"⚠ anh duyệt tay — bỏ qua cổng: {ly}", file=sys.stderr)
     return None
 _k = {}; assert bao_hay_chan(False, _k, lambda: None, lambda: "x", lambda: "y") == "x" and not _k, "máy tự lên: cổng chặn ở lý do đầu"
 assert bao_hay_chan(True, _k, lambda: "x", lambda: None, lambda: "y") is None and _k["canh"] == ["x", "y"], "vé trực tiếp của anh: cổng chỉ cảnh báo, không chặn (anh 22/11/2026)"
+assert bao_hay_chan(True, {}, lambda: "x", lambda: CONG.LY_AU_MY.format("da_mau")) == CONG.LY_AU_MY.format("da_mau"), "vé trực tiếp: phim ngoài Âu-Mỹ vẫn chặn"
 
 def roas_main(goc, roas, ns, lich, that, tam_dung, luat, ai, nhan=None, mien_cham=False, tay=False, moi=None, bo=None, lenh_cho=False, gio=None, cu=None, doi=False, truc=False, ngay=False):   # tay truyền từ main (05/11/2026: thiếu → NameError, 3 lượt ROAS 00:09 chết)
     """CAMP ROAS — loại riêng (anh 26/10/2026: "Camp ROAS là 1 dạng riêng"): bỏ các luật nhân bản thường, giữ cổng etp + trần phim.

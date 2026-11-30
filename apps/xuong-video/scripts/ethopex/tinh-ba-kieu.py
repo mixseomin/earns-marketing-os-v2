@@ -3,6 +3,7 @@
 Dùng lại máy ảnh tĩnh (anh-tinh.py: tải 3 tập, khung AI chọn, tên phim từ poster, giọng, HD):
   tom_tat — video ảnh tĩnh như thường + CHỮ QC tóm tắt 3–4 câu kết bằng mốc xoay chuyển (kiểu Dramawave chạy 46 ngày trên spy)
   poster  — POSTER ĐỘNG: poster gốc của phim (đã vẽ để bán) phủ kín 9:16 (nền là chính poster làm mờ), phóng chậm + giọng
+  slideshow — SLIDESHOW (dạng camp của Đội): poster + 4–7 khung chân dung đổi ~2 giây, mỗi khung một câu tóm tắt + giọng kể
   cau_soc — CÂU THOẠI SỐC: khung cảm xúc mạnh nhất + một câu thoại nguyên văn gắt nhất (phụ đề đọc từ tập) in to + giọng đọc đúng câu đó rồi câu mời xem
 Chữ AI viết ở box3 (chu-qc-anh-tinh.py, ckey). Dùng (iMac): python3 tinh-ba-kieu.py <content_id> [--kieu tom_tat,poster,cau_soc] [--ban N] [--xem = chỉ dựng, không nạp]  → ~/.cache/ethopex/anh-tinh/<id>/tinh-tom-tat.mp4 · poster-dong.mp4 · cau-thoai-soc.mp4 (chỉ dựng, không nạp)"""
 import importlib.util, json, os, re, subprocess, sys
@@ -82,6 +83,69 @@ def lop_cau(cau, tm, ra, mat_day, lang="en"):
         yt = y + cao + 30; lop.paste(t_, ((W - t_.width) // 2, yt), t_); day = yt + t_.height
     chu_tinh(lop, lang, day).save(ra); return ra
 
+# SLIDESHOW (anh 30/11/2026 "Kiểu slideshare của tao đâu … dạng creative mới mà Đội đang dùng hiệu quả"): khung mẫu đo từ camp "Slideshow - …" của Đội (creative 114476,
+# Ungrateful Daughter #211201 ROI +85%): 18 giây · poster phim mở đầu · rồi các khung chân dung đổi mỗi ~1,5–2,5 giây · mỗi khung MỘT câu kể chữ trắng dưới mặt · giọng kể · nút Watch Free.
+# Câu = bản tóm tắt AI của đường chữ có sẵn (chu-qc-anh-tinh.py, như ATT) tách câu — không tự viết chữ. Khung = khung phim AI xếp hạng đã xoá phụ đề (AT.anh), mỗi câu một khung khác.
+NOI_SS = {"and", "but", "only", "when", "while", "until", "as", "to", "that", "who", "because", "then", "y", "pero", "cuando", "que", "para", "hasta"}
+DINH_SS = {"a", "an", "the", "her", "his", "my", "their", "your", "of", "for", "in", "on", "at", "with", "from", "el", "la", "los", "las", "un", "una", "de", "su", "sus", "en", "con"}   # chữ không được đứng CUỐI cụm
+def cau_ss(doan, tran=40):
+    """tóm tắt 3–4 câu → CỤM NGẮN 2–7 từ, mỗi khung một cụm (mẫu Đội: 'My own daughter' / 'just to make room for her in-laws', ~1,5 giây một khung).
+    Tách ở dấu câu trước; cụm còn dài thì cắt ở chữ nối (and / when / only…) gần giữa nhất, không thì ở khoảng trắng gần giữa — đến khi ≤ tran ký tự."""
+    def cat(s):
+        s = s.strip()
+        if len(s) <= tran: return [s] if s else []
+        w = s.split(); giua = len(s) / 2; tot, i_tot = None, None
+        for i in range(1, len(w)):
+            vt = len(" ".join(w[:i])); diem = abs(vt - giua) - (12 if w[i].lower().strip(",") in NOI_SS or w[i - 1].endswith((",", "—", ";", ":")) else 0) + (40 if w[i - 1].lower() in DINH_SS or w[i - 1].lower() in NOI_SS else 0)
+            if tot is None or diem < tot: tot, i_tot = diem, i
+        return cat(" ".join(w[:i_tot])) + cat(" ".join(w[i_tot:]))
+    ra = []
+    for s in re.split(r"(?<=[.!?…])\s+|(?<=[,;:])\s+|\s*—\s*", doan):
+        ra += cat(s)
+    gop = []
+    for x in (x for x in ra if x):
+        if gop and len(gop[-1]) < 12 and len(gop[-1]) + len(x) < tran + 12: gop[-1] += " " + x   # "Instead," đứng một mình → gộp cụm sau
+        else: gop.append(x)
+    return gop[:12]
+
+def khung_ss(uvk, n, b=0):
+    """n khung KHÁC CẢNH, đi THEO DÒNG PHIM (mẫu Đội: mỗi khung một người / một cảnh, xếp theo truyện). Thứ hạng AI xếp nhân vật chính lên đầu nên lấy
+    theo hạng thì ra n cận mặt một người (thử #200298 30/11/2026) → giữ nửa khung điểm cao (tối thiểu 2n), xếp theo tập + giây, rải đều; bản b lệch nửa bước."""
+    if len(uvk) <= n: return [uvk[i % len(uvk)] for i in range(n)]
+    tot = sorted(uvk, key=lambda k_: -float(k_.get("diem") or 0))[:max(2 * n, len(uvk) // 2)]
+    tot.sort(key=lambda k_: (str(k_["tap"]), k_["so"])); buoc = len(tot) / n
+    return [tot[min(len(tot) - 1, int(i * buoc + (b % 2) * buoc / 2))] for i in range(n)]
+
+def lop_ss(cau, k, lang, ra):
+    """một câu kể: chữ trắng đậm viền đen ≤ 3 dòng, đặt dưới mặt, trên nút; + lớp Free"""
+    c = 80
+    while True:
+        f = ImageFont.truetype("/System/Library/Fonts/Supplemental/Arial Bold.ttf", c); dong, cur = [], ""
+        for w_ in cau.split():
+            thu = f"{cur} {w_}".strip()
+            if cur and f.getlength(thu) > W - 160: dong.append(cur); cur = w_
+            else: cur = thu
+        dong.append(cur)
+        if len(dong) <= 2 or c <= 52: break
+        c -= 6
+    lh = int(c * 1.2); cao = lh * len(dong); m = k.get("mat") or [0, 0.2, 0, 0.3]
+    y = int(min(max((m[1] + m[3]) * H + 40, H * 0.56), H * 0.70 - cao))
+    lop = Image.new("RGBA", (W, H)); d = ImageDraw.Draw(lop)
+    for i, x in enumerate(dong): d.text(((W - f.getlength(x)) / 2, y + i * lh), x, font=f, fill=(255, 255, 255, 255), stroke_width=7, stroke_fill=(0, 0, 0, 255))
+    chu_tinh(lop, lang, y + cao).save(ra); return ra
+
+def ghep_ss(anh, giay, mp3, ra):
+    """các ảnh 1080×1920 (mỗi ảnh một khoảng giây) nối liền + phóng rất nhẹ từng khung + giọng → mp4"""
+    vao, loc = [], []
+    for i, (a, g) in enumerate(zip(anh, giay)):
+        n = max(2, int(g * 30)); vao += ["-loop", "1", "-t", f"{g:.2f}", "-i", a]
+        loc.append(f"[{i}:v]scale={W * 2}:{H * 2}:flags=lanczos,zoompan=z='1+0.04*on/{n}':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d=1:s={W}x{H}:fps=30,setsar=1,trim=end_frame={n}[v{i}]")
+    L = sum(giay); n_ = len(anh)
+    r = AT.sh("ffmpeg", "-v", "error", "-y", *vao, "-i", mp3, "-filter_complex", ";".join(loc) + ";" + "".join(f"[v{i}]" for i in range(n_)) + f"concat=n={n_}:v=1:a=0[v];[{n_}:a]adelay=300|300,apad[a]",
+              "-map", "[v]", "-map", "[a]", "-t", f"{L:.2f}", *AT.MA_HOA, ra)
+    if r.returncode != 0: raise RuntimeError(f"ffmpeg: {r.stderr[-300:]}")
+    return round(L, 1)
+
 def nap(cid, lang, f, dang, ghi, vnd, chu_dau=None):
     """một bản → thư viện etp (box3 thu-vien-them --them, mỗi bản một dòng) → id dòng thư viện"""
     xa = f"/var/tmp/anh-tinh/{cid}"; AT.sh("ssh", AT.B, f"mkdir -p {xa}"); AT.sh("rsync", "-a", f, f"{AT.B}:{xa}/", han=900)
@@ -152,7 +216,7 @@ def main(cid, kieu, ban=1, xem=False, mau_ep=None):
     tm = os.path.join(AT.C, str(cid)); os.makedirs(tm, exist_ok=True); vnd = 0; kq = {"content_id": cid, "ban": []}
     uv = AT.khung(cid, p["url"], tm); uv, ly_ai, v_ai = AT.xep_ai(ten, uv, mo_ta(p["url"])) if len(uv) > 1 else (uv, "", 0); vnd += v_ai   # + tóm tắt phim: khung đúng móc câu chuyện (20/11/2026)
     ks = list(AT.KIEU_GIONG); kg0 = AT.xoay_giong([p], None)[cid]
-    if "tom_tat" in kieu or "cau_soc" in kieu:
+    if "tom_tat" in kieu or "cau_soc" in kieu or "slideshow" in kieu:
         th = thoai(tm); md = mo_ta(p["url"])
         r = subprocess.run(["ssh", AT.B, f"{AT.ENV}; python3 apps/xuong-video/scripts/ethopex/chu-qc-anh-tinh.py"], input=json.dumps({"ten": ten, "lang": lang, "mo_ta": md, "thoai": th}),
                            capture_output=True, text=True, timeout=300)
@@ -181,15 +245,33 @@ def main(cid, kieu, ban=1, xem=False, mau_ep=None):
                         nen = poster_mau("goc", tm, nk, os.path.join(tm, f"nen-poster-goc-{b}.png"), b)
                     da_mau.append(mau); vnd += _VND_AI.pop(nen, 0); chu = os.path.join(tm, f"chu-po-{b}.png"); chu_tinh(Image.new("RGBA", (W, H)), lang).save(chu)   # poster đã có tên phim — lớp chữ chỉ còn lớp Free (luật chung dạng tĩnh)
                     mp3, v, _ = AT.giong(cid, lang, ten, kg, tm, b % len(AT.CAU[lang]))
+                elif kk == "slideshow":
+                    ds = kq["chu"].get("tom_tat") or []
+                    if not ds: raise RuntimeError("AI không viết được tóm tắt")
+                    if not os.path.exists(os.path.join(tm, "poster.jpg")): raise RuntimeError("không có poster")
+                    chu_dau = ds[b % len(ds)]; cs = cau_ss(chu_dau)
+                    if len(cs) < 3: raise RuntimeError(f"tóm tắt chỉ tách được {len(cs)} câu")
+                    anh_ = [os.path.join(tm, f"ss-{b}-0.png")]; po = poster_dong(tm, os.path.join(tm, f"ss-nen-po-{b}.png"))
+                    AT.FREE_BAN[0] = b; Image.alpha_composite(Image.open(po).convert("RGBA"), chu_tinh(Image.new("RGBA", (W, H)), lang)).convert("RGB").save(anh_[0])
+                    dk = khung_ss(uvk, len(cs), b); k = dk[0]
+                    for i, (s, kx) in enumerate(zip(cs, dk), 1):
+                        kx["lang"] = lang; nen_i = AT.anh(cid, ten, kx, tm, 100 + b * 10 + i)[0]; AT.FREE_BAN[0] = b
+                        ch = lop_ss(s, kx, lang, os.path.join(tm, f"ss-chu-{b}-{i}.png"))
+                        if AT.che_mat(ch, kx) > AT.CHE_MAT_TOI_DA: print(f"⚠ slideshow khung {i} chữ phủ {AT.che_mat(ch, kx):.0%} mặt", file=sys.stderr, flush=True)
+                        Image.alpha_composite(Image.open(nen_i).convert("RGBA").resize((W, H)), Image.open(ch)).convert("RGB").save(p_ := os.path.join(tm, f"ss-{b}-{i}.png")); anh_.append(p_)
+                    moi = (f"¡Mira {ten} gratis ahora!" if lang == "es" else f"Watch {ten} for free now!")
+                    mp3, v = giong_cau(cid, lang, " ".join(cs) + f" ... {moi}", kg, tm)
+                    dai = float(AT.sh("ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", mp3).stdout) + 1.0; po_g = 1.4
+                    tong = sum(len(s) for s in cs); giay_ = [po_g] + [max(1.1, (dai - po_g) * len(s) / tong) for s in cs]
                 else:
                     ds = kq["chu"].get("cau_soc") or []
                     if not ds: raise RuntimeError("AI không chọn được câu thoại sốc có trong phụ đề")
                     c = ds[b % len(ds)]; moi = (f"Mira {ten} gratis." if lang == "es" else f"Watch {ten} for free.")
                     k, nen, chu = AT.khung_sach_mat(con, lambda k_: (k_.__setitem__("lang", lang), AT.anh(cid, ten, k_, tm, b)[0], lop_cau(c, tm, os.path.join(tm, f"chu-cau-{b}.png"), (k_["mat"][1] + k_["mat"][3]) * H, lang))[1:], uvk)   # cổng chữ che mặt: câu thoại to là dạng dễ che nhất
                     mp3, v = giong_cau(cid, lang, f"{c} ... {moi}", kg, tm)
-                vnd += v; out = os.path.join(tm, f"{BAN_PO[mau].lower().replace('.', '')}-{cid}-{b + 1}.mp4" if kk == "poster" else f"{ma.lower()}-{cid}-{b + 1}.mp4"); giay = AT.dung(nen, chu, mp3, out)
+                vnd += v; out = os.path.join(tm, f"{BAN_PO[mau].lower().replace('.', '')}-{cid}-{b + 1}.mp4" if kk == "poster" else f"{ma.lower()}-{cid}-{b + 1}.mp4"); giay = ghep_ss(anh_, giay_, mp3, out) if kk == "slideshow" else AT.dung(nen, chu, mp3, out)
                 x = {"kieu": ma, "dang": dang, "ban": b + 1, "file": out, "giay": giay, "giong": kg, "vnd": v, "tap": k["tap"], "khung_so": k["so"], "ten_poster": bool(k.get("ten_poster")), "free": AT.CO_FREE, **({"free_mau": AT.free_mau(b)} if AT.CO_FREE else {}),
-                     **({"chu_dau": chu_dau} if chu_dau else {}), **({"cau": c} if kk == "cau_soc" else {}), **({"mau": BAN_PO[mau]} if kk == "poster" else {})}
+                     **({"chu_dau": chu_dau} if chu_dau else {}), **({"cau": c} if kk == "cau_soc" else {}), **({"so_khung": len(anh_) - 1} if kk == "slideshow" else {}), **({"mau": BAN_PO[mau]} if kk == "poster" else {})}
                 if not xem:
                     ghi = f"{dang} ({ma}){' ' + BAN_PO[mau] if kk == 'poster' else ''} bản {b + 1}/{ban} · giọng {kg} · khung {k['tap']}#{k['so']} AI xếp hạng · tên {'từ poster' if k.get('ten_poster') or kk == 'poster' else 'chữ vàng'}" + (f" · lớp Free kiểu {AT.free_mau(b)} (All Episodes Released + Watch For Free)" if AT.CO_FREE else "")
                     x["tv"] = nap(cid, lang, out, dang, ghi, v, chu_dau); tv.append(x)

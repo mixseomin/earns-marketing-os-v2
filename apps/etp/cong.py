@@ -525,7 +525,13 @@ def phim_chi_sx(cts=(), q=None):
     try: so = ds_chi_sx(q)
     except Exception as e: return f"không đọc được sổ {KHOA_CHI_SX} ({str(e)[:80]}) — chặn cho an toàn"
     return next((LY_CHI_SX.format(c, so[c][:120]) for c in ct if c in so), None)
-def chan_cua(viec, ch, camp_id=None, thay=False, ve=False, lich=False, cts=(), goc=None, q=None, tt=False):
+def rd_hop_le(camp_id, ns_moi, ns_cu):
+    """LUẬT RĐ (anh 30/11/2026 "đảm bảo việc chạy RĐ ko có bất kỳ chặn hay lỗi nào"): đọc VẬT, không tin cờ người gọi — camp ★ ROAS (sổ etp.camp)
+    + mức mới ≤ ⌊mức đang chạy × 1,5⌋ ≤ $30. Đúng → kiem() / cửa API miễn mọi phanh / trần trừ phim cấm · phim không Âu-Mỹ · trần tuyệt đối $30 · dừng khẩn."""
+    try: return bool(camp_id) and ns_moi is not None and ns_cu is not None and float(ns_moi) <= min(int(float(ns_cu) * 1.5), TRAN_TUYET) and int(camp_id) in camp_roas()
+    except Exception: return False
+
+def chan_cua(viec, ch, camp_id=None, thay=False, ve=False, lich=False, cts=(), goc=None, q=None, tt=False, rd=False):
     """PHẦN CỔNG KHÔNG TIN LỜI NGƯỜI GỌI (anh 18/11/2026) — một hàm cho kiem() và cửa API (ethopex_api.api, đọc dữ kiện từ chính lệnh gửi đi):
     dừng khẩn · camp ít nước / lô team tắt không bật lại · Ethopex bảo trì lên camp · PHANH CHỢ. ch = etp.cau_hinh {khoá: giá trị}.
     ve = vé thao tác tay hợp lệ (ve_hop_le) — thứ DUY NHẤT miễn phanh / bảo trì. ANH CHỐT 18/11/2026: trong phanh chợ máy KHÔNG còn được miễn ở ★ ROAS
@@ -541,6 +547,7 @@ def chan_cua(viec, ch, camp_id=None, thay=False, ve=False, lich=False, cts=(), g
     if ch.get(KHOA_CHI_LENH) and luot2_dang(cts, q): ch = {**ch, KHOA_CHI_LENH: False}   # lượt 2 = luật anh lệnh đích danh 26/11/2026, chỉ cho phim có dòng sổ đang chờ
     if viec in ("tao_camp", "nhan_ban") and ch.get(KHOA_CHI_LENH) and not ve: return LY_CHI_LENH   # đứng trước miễn thay bài / lịch: máy không tự sinh camp mới
     if ch.get("dung_khan"): return LY_DUNG_KHAN
+    if rd and viec == "tang": return None   # LUẬT RĐ (rd_hop_le, anh 30/11/2026): không phanh chợ / báo sớm — chỉ phim cấm (trên) + dừng khẩn
     if lich: return None
     if viec == "tao_camp" and not ve and (ly_sx := phim_chi_sx(cts, q=q)): return ly_sx   # phim chỉ sản xuất: máy không tạo camp mới từ creative (vé tay / lệnh trực tiếp qua)
     if viec == "bat" and camp_id and str(int(camp_id)) in _q(SQL_IT_NUOC).split(): return LY_IT_NUOC
@@ -589,7 +596,8 @@ def kiem(viec, camp_id=None, ns_moi=None, ns_cu=0, bo=None, content_id=None, ngo
         if ly_cam: return ly_cam
         # CHỈ PHIM ÂU-MỸ đứng TRƯỚC vé trực tiếp (anh 28/11/2026 "Sao lại chọn phim châu Á? Cấm hoàn toàn cơ mà?"): camp 112587 phim 166081 nhóm trung lọt
         # vì vé trực tiếp miễn mọi phanh phía sau — lệnh anh không nêu phim, phim do máy / Claude chọn. Nhóm gốc là CẤM như sổ phim cấm, không phải phanh.
-        ng = _q(f"select coalesce(nhom_goc, '') from etp.phim where content_id = {int(ct)}") if ct else ''
+        # ÂU-MỸ CHỈ KIỂM KHI LÊN CAMP (anh 30/11/2026 "Âu Mỹ chỉ check khi lên camp thôi"): tạo camp / nhân bản — tăng / bật camp đang chạy không chấm nhóm gốc
+        ng = (_q(f"select coalesce(nhom_goc, '') from etp.phim where content_id = {int(ct)}") if ct else '') if viec in ("tao_camp", "nhan_ban") else 'au_my'
         if ct and not ng:   # KÍN (anh 29/10/2026 "làm cho kín"): phim chưa chấm → chấm poster NGAY (nhom_goc.py, ckey ~36₫/phim); không chấm được → CHẶN
             import importlib.util as _iu
             _s = _iu.spec_from_file_location("nhom_goc", os.path.join(os.path.dirname(os.path.abspath(__file__)), "nhom_goc.py")); NG = _iu.module_from_spec(_s); _s.loader.exec_module(NG)
@@ -609,8 +617,10 @@ def kiem(viec, camp_id=None, ns_moi=None, ns_cu=0, bo=None, content_id=None, ngo
         if ns_moi is not None and float(ns_moi) > TRAN_TUYET: return f"vượt trần tuyệt đối ${TRAN_TUYET:g}/camp (anh 14/11/2026: không bao giờ vượt $30) — đang gửi ${float(ns_moi):g}"
         # DỪNG KHẨN · ÍT NƯỚC · BẢO TRÌ · PHANH CHỢ — chan_cua (cùng hàm cửa API dùng). Miễn phanh CHỈ bằng vé (anh 18/11/2026); camp thay bài bị từ chối (thay) không bị phanh.
         # Lịch sử lọt: 17/11 00:01–00:12 dòng phim máy gọi nhan-ban --tay → 91 camp; 18/11 00:46–12:51 máy AT ghi ai "anh (chat 05/11/2026: …)" → 31 camp; ★ ROAS / ngoai / lenh_anh miễn bằng cờ.
-        ly_cua = chan_cua(viec, ch, camp_id, thay=thay, ve=ve, cts=[ct] if ct else ())
+        rd = viec == "tang" and roas and rd_hop_le(camp_id, ns_moi, ns_cu)   # LUẬT RĐ (anh 30/11/2026 "ko có cái gì được chặn")
+        ly_cua = chan_cua(viec, ch, camp_id, thay=thay, ve=ve, cts=[ct] if ct else (), rd=rd)
         if ly_cua: return ly_cua
+        if rd: return None   # RĐ qua: không trần $20/camp (tran_camp), trần ngày, trần bộ, nắp ROI, mùa lễ — chỉ phim cấm · Âu-Mỹ · $30 · dừng khẩn ở trên
         # HOÃN TĂNG THEO GIÁ ADSENSE: ĐÃ BỎ (anh 13/11/2026 "bỏ rule Hoãn đang áp dụng") — giá AdSense tụt không còn chặn tăng / nhân bản; máy đo giá
         # (apps/etp/gia_adsense.py) vẫn đo và vẫn bù giá cho luật cắt camp mới. Tham số thay= giữ cho người gọi cũ (nhan-ban.py --thay), không còn tác dụng.
         if viec == "tang" and not roas and (ch.get("mua_le") or {}).get("khoa_tang"):   # mùa lễ Mỹ (apps/etp/mua_le.py, anh 08/11/2026): Meta học lại đúng tuần giá cao là tốn nhất

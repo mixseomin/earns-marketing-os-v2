@@ -459,12 +459,13 @@ def cua(duong, body):
         if tt: l["truc_tiep"] = True
         thay = bool(l.get("thay_id")) and _bi_tu_choi(l["thay_id"])
         cts = [x for x in [ct] + list(l.get("cts") or []) if x]   # phim của lệnh + phim camp gốc → sổ phim cấm (cong.phim_cam, anh 19/11/2026)
-        ly = CG.chan_cua(v, ch, l.get("camp_id"), thay=thay, ve=bool(ve), lich=bool(l.get("lich")), cts=cts, goc=l.get("goc"), q=_q, tt=tt)
+        rd = v == "tang" and CG.rd_hop_le(l.get("camp_id"), l.get("ns"), l.get("ns_cu"))   # LUẬT RĐ (anh 30/11/2026): ★ ROAS + ≤ ⌊NS × 1,5⌋ ≤ $30 đọc từ lệnh → không phanh chợ
+        ly = CG.chan_cua(v, ch, l.get("camp_id"), thay=thay, ve=bool(ve), lich=bool(l.get("lich")), cts=cts, goc=l.get("goc"), q=_q, tt=tt, rd=rd)
         if ly:
             _ghi_cua(l, False, ly)
             raise ChanCua(f"cửa API chặn {v}{' #' + str(l['camp_id']) if l.get('camp_id') else ''}{' (gốc #' + str(l['goc']) + ')' if l.get('goc') else ''}: {ly}")
         if ve and not CG.ve_hop_le(v, ids, ct, dung=True, cho=f"{v} {ids or ct}"):   # vé vừa bị lệnh khác đốt → hết miễn: chấm lại như lệnh máy
-            ve, ly = None, CG.chan_cua(v, ch, l.get("camp_id"), thay=thay, ve=False, lich=bool(l.get("lich")), cts=cts, goc=l.get("goc"), q=_q)
+            ve, ly = None, CG.chan_cua(v, ch, l.get("camp_id"), rd=rd, thay=thay, ve=False, lich=bool(l.get("lich")), cts=cts, goc=l.get("goc"), q=_q)
             if ly: _ghi_cua(l, False, ly); raise ChanCua(f"cửa API chặn {v}: {ly} (vé đã dùng cho lệnh khác)")
         ra.append((l, ve))
     return ra

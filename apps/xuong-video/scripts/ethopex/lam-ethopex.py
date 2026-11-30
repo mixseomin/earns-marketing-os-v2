@@ -220,7 +220,7 @@ def main(a):
             elif du_luat and not bo_nhip: ly = NT.chan_tang(api, cid, du=True)   # cổng đã chấm ở máy luật (xem --du-luat)
             else: ly = None if bo_nhip else NT.chan_tang(api, cid)   # nhịp tăng thang phiên (22/11/2026): nghỉ 60 phút + lần trước chi ≥ 10% NS mới, ROI ≥ 50% (nút cũ bấm muộn cũng bị chặn)
             if ly: raise ChanLuat(ly)
-            ly = None if ep else chan_sau_giam(cid)   # đã giảm → tăng lại phải đủ quy trình, mọi đường tăng chung một cổng
+            ly = None if (ep or rd_ok) else chan_sau_giam(cid)   # RĐ (anh 30/11/2026 "ko có cái gì được chặn"): không khoá sau giảm   # đã giảm → tăng lại phải đủ quy trình, mọi đường tăng chung một cổng
             if ly: raise ChanLuat(ly)
             ly = CONG.kiem("tang", cid, ns, float(truoc["ns"] or 0), roas=rd_ok)   # luật RĐ (anh duyệt 30/11/2026) = camp ★ ROAS anh cho tăng: miễn khoá mùa lễ Mỹ; phim cấm / trần $30 vẫn chặn   # người bấm thật (etp2 / nút Telegram) mang VÉ ETP_VE → phanh chợ không chặn (anh 16/11 + 18/11/2026); chữ --ai không miễn gì
             if ly: raise ValueError(ly)

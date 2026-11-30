@@ -2441,7 +2441,7 @@ const MB_CHO = /đặt|dời|di chuyển|đi tới|đi sang|chạy tới|đứng
 const canhTrongCau = (hoi) => { const n = +((hoi.match(/(?:shot|cảnh)\s*#?(\d+)/i) || [])[1] || 0); return n > 0 && D.canh[n - 1] ? D.canh[n - 1] : null; };
 const laLenhMb = (hoi) => { const c = canhTrongCau(hoi) || canhMb(); return !!(D.that && c?.m3 && GOC[c.id] && (MB_CHAC.test(hoi) || (Date.now() - (E.mbLanCuoi || 0) < 180000 && MB_CHO.test(hoi)))); };
 /** áp danh sách thao tác AI trả về lên mặt bằng — qua đúng đường sửa tay nên ↶ hoàn tác được từng bước */
-async function apThaoTacMb(c, ops) { const thu = { chuyen_may: 0, quay_ve_may: 2, can_mat: 3 };   // chuyển động trước, chỗ đặt cụ thể sau (không bị đè); xoay người trước khi đặt máy trước mặt
+async function apThaoTacMb(c, ops) { const thu = { chuyen_may: 0, dung_canh: 1.5, quay_ve_may: 2, can_mat: 3, quanh: 3, qua_vai: 3, hai_nguoi: 3, theo_nguoi: 4 };   // chuyển động trước, chỗ đặt cụ thể sau (không bị đè); xoay người trước khi đặt máy trước mặt
   ops = [...(ops || [])].sort((a, b) => (thu[a.loai] ?? 1) - (thu[b.loai] ?? 1));
   const lam = [], so2 = (a) => Array.isArray(a) && a.length >= 2 && a.slice(0, 2).every(Number.isFinite), mau = (x) => /^#[0-9a-f]{6}$/i.test(x || ''); let doiSet = false;
   for (const op of ops || []) { if (!c.m3) break; const ket = op.luc === 'ket', m = c.m3;
@@ -2466,6 +2466,8 @@ async function apThaoTacMb(c, ops) { const thu = { chuyen_may: 0, quay_ve_may: 2
         const dat = [Math.round(p[0] + Math.sin(r) * L), Math.round(p[1] - Math.cos(r) * L), z], nhin = [Math.round(p[0]), Math.round(p[1]), Math.round(cao)];
         await luu3(c, ket ? { dat_den: dat, nhin_den: nhin, ...(op.ong_kinh > 0 ? { ong_kinh: Math.round(op.ong_kinh) } : {}) } : { dat, nhin, ...(op.ong_kinh > 0 ? { ong_kinh: Math.round(op.ong_kinh) } : {}) });
         lam.push(`máy lúc ${ket ? 'cuối' : 'đầu'} trước mặt ${v.ten}, cách ${L} cm, cao ${z} cm`); }
+      else if (['quanh', 'qua_vai', 'hai_nguoi', 'theo_nguoi', 'dung_canh'].includes(op.loai)) { const t = hinhHocMb(m, op, ket); if (!t) { lam.push(`(không làm được ${op.loai}: thiếu ${op.ten}${op.ten2 ? ' / ' + op.ten2 : ''} trên mặt bằng)`); continue; }
+        await luu3(c, t.patch); lam.push(t.ta); }
       else if (op.loai === 'chuyen_may') { await luu3(c, cdPatch(c.m3, op.kieu || '')); lam.push(`chuyển động máy: ${(MAY_CD.find((x) => x[0] === op.kieu) || ['', 'đứng yên'])[1]}`); }
       else if (op.loai === 'them' || op.loai === 'bo') { const a = mauTen(op.ten); if (!a) continue; await nvShot(c, `n${a.id}`, op.loai === 'them'); lam.push(`${op.loai === 'them' ? 'thêm' : 'bỏ'} ${a.ten}`); }
       else if (op.loai === 'boi_canh') { const a = op.ten ? mauTen(op.ten) : null; await doiBoiCanh(c, a ? `n${a.id}` : ''); lam.push(`bối cảnh ${a?.ten || 'chung của tập'}`); }
@@ -2476,6 +2478,28 @@ async function apThaoTacMb(c, ops) { const thu = { chuyen_may: 0, quay_ve_may: 2
           if (op.co?.length === 3 && v.co) v.co = op.co.map((x) => Math.max(1, Math.round(x))); if (op.xoay >= 0) v.xoay = Math.round(op.xoay); if (mau(op.mau)) v.mau = op.mau; doiSet = true; lam.push(`sửa ${op.ten}`); } }
     } catch (e) { lam.push(`(lỗi ở ${op.loai} ${op.ten || ''}: ${e.message})`); } }
   if (doiSet) await luuSet(c); return lam; }
+/** HÌNH HỌC GÓC MÁY (máy tự tính, AI chỉ chọn thao tác) — toạ độ cm, mặt người quay về (sin h, −cos h), tầm đầu = 0,9 × chiều cao khối */
+function hinhHocMb(m, op, ket) {
+  const r = Math.round, nv = (t) => m.vt.find((x) => x.ten === t), cho = (v) => (ket && v.den ? v.den : [v.x, v.y]), huong = (v) => (ket ? v.hd ?? v.h : v.h);
+  const dau = (t) => (D.b3?.khoi?.[t]?.co?.[2] || 170) * 0.9, kho = (t) => (ket ? 'dat_den' : 'dat'), nho = ket ? 'nhin_den' : 'nhin', dv = (g) => [Math.sin((g * Math.PI) / 180), -Math.cos((g * Math.PI) / 180)];
+  const datTai = (p, z) => [r(p[0]), r(p[1]), r(z)];
+  if (op.loai === 'quanh') { const v = nv(op.ten); if (!v) return null; const p = cho(v), g = huong(v) + (op.goc > -360 ? op.goc : 0), [dx, dy] = dv(g), L = op.khoang > 0 ? op.khoang : 200, z = op.cao > 0 ? op.cao : dau(v.ten);
+    return { patch: { [kho()]: datTai([p[0] + dx * L, p[1] + dy * L], z), [nho]: datTai(p, dau(v.ten)) }, ta: `máy quanh ${v.ten} góc ${r(op.goc || 0)}° so với mặt, cách ${r(L)} cm, cao ${r(z)} cm` }; }
+  if (op.loai === 'qua_vai') { const a = nv(op.ten), b = nv(op.ten2); if (!a || !b) return null; const pa = cho(a), pb = cho(b), ux = pa[0] - pb[0], uy = pa[1] - pb[1], L0 = Math.hypot(ux, uy) || 1, lui = op.khoang > 0 ? op.khoang : 60;
+    const x = pa[0] + (ux / L0) * lui + (-uy / L0) * 35, y = pa[1] + (uy / L0) * lui + (ux / L0) * 35;
+    return { patch: { [kho()]: datTai([x, y], op.cao > 0 ? op.cao : dau(a.ten)), [nho]: datTai(pb, dau(b.ten)) }, ta: `máy qua vai ${a.ten} nhìn ${b.ten}` }; }
+  if (op.loai === 'hai_nguoi') { const a = nv(op.ten), b = nv(op.ten2); if (!a || !b) return null; const pa = cho(a), pb = cho(b), mx = (pa[0] + pb[0]) / 2, my = (pa[1] + pb[1]) / 2, dx = pb[0] - pa[0], dy = pb[1] - pa[1], L0 = Math.hypot(dx, dy) || 1;
+    let nx = -dy / L0, ny = dx / L0; const cu = ket ? m.datDen || m.dat : m.dat; if ((cu[0] - mx) * nx + (cu[1] - my) * ny < 0) { nx = -nx; ny = -ny; }   // giữ phía máy đang đứng (không vượt trục)
+    const L = op.khoang > 0 ? op.khoang : Math.max(250, L0 * 1.8), zh = (dau(a.ten) + dau(b.ten)) / 2;
+    return { patch: { [kho()]: datTai([mx + nx * L, my + ny * L], op.cao > 0 ? op.cao : zh), [nho]: datTai([mx, my], zh) }, ta: `máy thu cả ${a.ten} và ${b.ten}, cách ${r(L)} cm` }; }
+  if (op.loai === 'theo_nguoi') { const v = nv(op.ten); if (!v?.den) return null; const dx = v.den[0] - v.x, dy = v.den[1] - v.y;
+    return { patch: { dat_den: [r(m.dat[0] + dx), r(m.dat[1] + dy), m.dat[2]], nhin_den: [r(v.den[0]), r(v.den[1]), r(dau(v.ten))], chuyen_may: 'theo', nham: v.ten }, ta: `máy đi theo ${v.ten} (${r(Math.hypot(dx, dy))} cm)` }; }
+  if (op.loai === 'dung_canh') { const v = nv(op.ten); if (!v) return null; const b = nv(op.ten2), s0 = !b && (setVat() || []).find((x) => x.ten === op.ten2); if (!b && !s0) return null;
+    const pb = b ? cho(b) : s0.tam, cam = ket ? m.datDen || m.dat : m.dat, vx = pb[0] - cam[0], vy = pb[1] - cam[1], L0 = Math.hypot(vx, vy) || 1, g = ((op.goc > -360 ? op.goc : 90) * Math.PI) / 180;
+    const fx = vx / L0, fy = vy / L0, px = fx * Math.cos(g) * -1 + -fy * Math.sin(g) * -1, py = fy * Math.cos(g) * -1 + fx * Math.sin(g) * -1, k = op.khoang > 0 ? op.khoang : 70;   // 0 = phía trước (về phía máy), 90 = bên phải nhìn từ máy
+    const p = [r(pb[0] + px * k), r(pb[1] + py * k)];
+    return { patch: { vi_tri: [{ ten: v.ten, [ket ? 'den' : 'tam']: p }] }, ta: `${v.ten} đứng cạnh ${op.ten2} (${r(k)} cm)` }; }
+  return null; }
 async function aiMb(hoi, d, ls, lich) { const c = canhTrongCau(hoi) || canhMb(), o = document.getElementById('aiO'), so = D.canh.indexOf(c) + 1;
   if (!c.m3) return bao(`Cảnh ${so} chưa có mặt bằng.`);
   ls.push(aiMoi({ ai: 'nguoi', chu: hoi, doi: `Mặt bằng cảnh ${so}`, t: d.t })); AI.tab = null; if (o) o.value = ''; aiNhap(''); AI.dang = true; aiLuu(); aiVe();

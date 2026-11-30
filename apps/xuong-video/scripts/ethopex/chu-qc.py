@@ -64,6 +64,15 @@ def qua_cong(c):   # cổng thoại + luật CTA Support Ads cho MỌI câu ch�
 _F = json.load(open(os.path.join(D, "..", "..", "..", "etp", "form-chu.json")))   # apps/etp/form-chu.json — sổ form duy nhất
 FORM_CHU = {"call_to_action": _F["call_to_action"], "link_url": _F["link_url"],
             "asset_spec": {"primaryTexts": _F["primaryTexts"], "headlines": _F["headlines"], "descriptions": _F["descriptions"]}}
+# FORM D THEO NGÔN NGỮ PHIM (góp ý #1987 "Phim Es mà lại dùng tiếng Anh ? Fix toàn bộ"): en/'' → FORM_CHU; ngôn ngữ khác → bộ chữ cùng ngôn ngữ
+# trong apps/etp/form-chu-ngon-ngu.json (nguyên văn creative đội); chưa có bộ → DỪNG, không lùi về chữ tiếng Anh. Cùng luật ethopex_api.form_cho.
+_FNN = json.load(open(os.path.join(D, "..", "..", "..", "etp", "form-chu-ngon-ngu.json")))
+def form_dol(lang, content_id=""):
+    l = (lang or "").strip().lower(); l = "es" if l.startswith("span") else l[:2]   # cùng ethopex_api.ma_nn / etp2 maNN
+    if l in ("", "en"): return FORM_CHU
+    b = _FNN.get(l)
+    if not isinstance(b, dict) or l.startswith("_"): raise SystemExit(f"phim {content_id}: ngôn ngữ {l!r} chưa có bộ chữ D (apps/etp/form-chu-ngon-ngu.json) — không tạo creative chữ tiếng Anh")
+    return {**FORM_CHU, "asset_spec": {k: b[k] for k in ("primaryTexts", "headlines", "descriptions")}}
 
 # KIỂU CHỮ (anh 27/11/2026 "Sinh kiểu Kiên là default và có option chọn sang Dol"): bản qua etp2 › Chờ lên mang x["kieu"] anh chọn lúc duyệt.
 #   kien → bộ chữ CÙNG phim trong apps/etp/chu-kieu.json + link "_link_url" của kiểu (search.com) — đúng chữ anh thấy trên thẻ; dol → FORM_CHU.
@@ -78,7 +87,7 @@ def chu_theo_kieu(x):
         return {"call_to_action": _F["call_to_action"], "link_url": ln if ln else (SK.link(x.get("kieu") or "kien") or _F["link_url"]),
                 "asset_spec": {"primaryTexts": p["pt"], "headlines": p["hl"], "descriptions": p.get("de") or []}}
     kieu = x.get("kieu") or "dol"
-    if kieu == "dol": return FORM_CHU
+    if kieu == "dol": return form_dol(x.get("lang"), x["content_id"])
     b = SK.bo(kieu, x["content_id"])
     if not b: raise SystemExit(f"phim {x['content_id']}: anh chọn kiểu {kieu} nhưng sổ chữ (apps/etp/chu-kieu.json ∪ etp.chu_kieu) chưa có chữ phim này — sinh: python3 apps/etp/sinh-chu-kien.py {x['content_id']} — không tạo creative")
     return {"call_to_action": _F["call_to_action"], "link_url": SK.link(kieu) or _F["link_url"],

@@ -19,8 +19,16 @@ D = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, D); import et
 F, ds_l, dung_form = EA.FORM, EA.ds_l, EA.dung_form   # một chuẩn form: ethopex_api.py (cửa CamLechForm cũng dùng)
 CHAY = "--chay" in sys.argv
 
-BODY = {"call_to_action": F["call_to_action"], "link_url": F["link_url"],
-        "asset_spec": {"primaryTexts": F["primaryTexts"], "headlines": F["headlines"], "descriptions": F["descriptions"]}}
+def than_form(f):
+    """form D (ethopex_api.form_cho) → thân PATCH / tạo creative"""
+    return {"call_to_action": f["call_to_action"], "link_url": f["link_url"], "asset_spec": {k: f[k] for k in EA._CHU3}}
+BODY = than_form(F)   # bộ tiếng Anh — phim ngôn ngữ khác: body_phim (góp ý #1987)
+DOL = {json.dumps(than_form(EA.form_cho(k) or F), sort_keys=True) for k in ["en", *EA.FORM_NN]}   # thân "về form Dol" mọi ngôn ngữ → ghi form_luc
+
+def body_phim(content_id):
+    """thân form D theo ngôn ngữ phim (#1987 "Phim Es mà lại dùng tiếng Anh"); ngôn ngữ chưa có bộ chữ D → None (không lùi về tiếng Anh)"""
+    f = EA.form_phim(content_id)
+    return than_form(f) if f else None
 
 def patch(cid, body=BODY):
     r = urllib.request.Request(f"https://api.ethopex.dev/api/v1/creatives/{cid}", data=json.dumps(body).encode(), method="PATCH",
@@ -28,7 +36,7 @@ def patch(cid, body=BODY):
     try:
         d = json.load(urllib.request.urlopen(r, timeout=60)); d = d.get("data", d)
         if not dung_form(d): return cid, "lệch sau PATCH"
-        if body is BODY: EA._q(f"update etp.bai_cr set form_luc = now() where creative_id = {cid} and form_luc is null")
+        if json.dumps(body, sort_keys=True) in DOL: EA._q(f"update etp.bai_cr set form_luc = now() where creative_id = {cid} and form_luc is null")
         else:   # kiểu khác Dol (chu-kieu.json): form_luc nghĩa là "về form Dol" (etp2 Thiết lập in chữ form khi thấy nó) → ghi CHỮ THẬT vừa PATCH vào bai_cr
             a = d.get("asset_spec") or {}; a = json.loads(a) if isinstance(a, str) else a
             j = lambda v: "'" + json.dumps(EA.ds_l(v), ensure_ascii=False).replace("'", "''") + "'::jsonb"
@@ -42,8 +50,10 @@ def ban_nha(cr, duoi=" - form nha", body=None):   # duoi: đuôi tên bản mớ
     c = EA.api(f"/api/v1/creatives/{int(cr)}"); c = c.get("data", c)
     v = c.get("video_url"); v = json.loads(v) if isinstance(v, str) and v.strip().startswith("[") else (v or [])
     if c.get("creative_type") != F["creative_type"] or not v: raise RuntimeError(f"creative {cr} không phải {F['creative_type']} có video — không sao")
+    body = body or body_phim(c["content_id"])   # form D đúng ngôn ngữ phim (#1987)
+    if not body: raise RuntimeError(f"phim {c['content_id']} ngôn ngữ {EA.lang_phim(c['content_id'])!r} chưa có bộ chữ D (apps/etp/form-chu-ngon-ngu.json) — không tạo bản")
     it = {"name": f"{c.get('name') or cr}{duoi}", "content_id": int(c["content_id"]), "creative_type": F["creative_type"], "traffic_source": "facebook",
-          "status": "active", "image_url": [], "video_url": v, **{k: (body or BODY)[k] for k in ("call_to_action", "link_url", "asset_spec")}}
+          "status": "active", "image_url": [], "video_url": v, **{k: body[k] for k in ("call_to_action", "link_url", "asset_spec")}}
     j = EA.api("/api/v1/creatives/bulk-jobs", [it])   # thân là MẢNG trần (len-creative.py), bọc {"items": …} thì 400 unmarshal
     import time
     for _ in range(40):
@@ -106,9 +116,14 @@ if __name__ == "__main__":
     tat = EA.doc_het("/api/v1/creatives?page_size=1000").get("data") or []
     nha = [c for c in tat if c.get("user_id") == toi]
     lech = [c for c in nha if not dung_form(c)]
-    print(json.dumps({"tat_ca": len(tat), "nha": len(nha), "lech_form": len(lech), "chay": CHAY}, ensure_ascii=False))
-    for c in lech[:3]: print(" mẫu", c["id"], c.get("call_to_action"), c.get("link_url"), str(c.get("asset_spec"))[:120])
+    chi = [x for x in sys.argv[1:] if x.isdigit()]   # creative chỉ định (vd phim ES mang chữ tiếng Anh, #1987) — rỗng = mọi creative nhà lệch
+    if chi: lech = [c for c in lech if str(c["id"]) in chi]
+    thieu = [c["id"] for c in lech if not body_phim(c.get("content_id"))]   # ngôn ngữ chưa có bộ chữ D → không PATCH
+    lech = [c for c in lech if c["id"] not in thieu]
+    print(json.dumps({"tat_ca": len(tat), "nha": len(nha), "lech_form": len(lech), "thieu_bo_ngon_ngu": thieu[:20],
+                      "theo_ngon_ngu": dict(__import__("collections").Counter(EA.lang_phim(c.get("content_id")) or "?" for c in lech)), "chay": CHAY}, ensure_ascii=False))
+    for c in lech[:3]: print(" mẫu", c["id"], EA.lang_phim(c.get("content_id")), c.get("call_to_action"), c.get("link_url"), str(c.get("asset_spec"))[:120])
     if CHAY and lech:
-        with cf.ThreadPoolExecutor(6) as ex: kq = list(ex.map(patch, [c["id"] for c in lech]))
+        with cf.ThreadPoolExecutor(6) as ex: kq = list(ex.map(lambda c: patch(c["id"], body_phim(c.get("content_id"))), lech))
         hong = [k for k in kq if k[1] != "ok"]
         print(json.dumps({"da_sua": len(kq) - len(hong), "hong": len(hong), "mau_hong": hong[:5]}, ensure_ascii=False))

@@ -22,6 +22,33 @@ class CamNgonNgu(NgoaiNha, ValueError): pass      # Ad Set nhắm ngôn ngữ (l
 
 # FORM CHỮ CỐ ĐỊNH (anh 24/11/2026 "Form đúng phải thế này !!") — MỘT nguồn apps/etp/form-chu.json; ap-form-chu.py + cửa CamLechForm dùng chung dung_form
 FORM = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "form-chu.json")))
+# FORM D THEO NGÔN NGỮ PHIM (góp ý #1987 anh 30/11/2026 "Phim Es mà lại dùng tiếng Anh ? Fix toàn bộ"): form-chu.json là bộ tiếng Anh; phim ngôn ngữ khác
+# dùng bộ trong form-chu-ngon-ngu.json (nguyên văn creative D của đội), CTA / link / loại theo form-chu.json. Ngôn ngữ chưa có bộ → None: người gọi DỪNG, không lùi về tiếng Anh.
+FORM_NN = {k: v for k, v in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "form-chu-ngon-ngu.json"))).items() if not k.startswith("_")}
+_CHU3 = ("primaryTexts", "headlines", "descriptions")
+def ma_nn(lang):
+    """mã ngôn ngữ phim: 2 chữ đầu thường hoá, 'span…' → es (cùng cách etp2 maNN / lcPhim)"""
+    l = (lang or "").strip().lower()
+    return "es" if l.startswith("span") else l[:2]
+def form_cho(lang):
+    """form D của phim ngôn ngữ `lang`: en / rỗng → FORM; có bộ trong form-chu-ngon-ngu.json → FORM với chữ ngôn ngữ đó; chưa có → None"""
+    l = ma_nn(lang)
+    if l in ("", "en"): return FORM
+    b = FORM_NN.get(l)
+    return {**FORM, **{k: b[k] for k in _CHU3}} if isinstance(b, dict) else None
+_LANG = {}
+def lang_phim(content_id):
+    """ngôn ngữ phim (etp.creative ∪ etp.cho_len ∪ etp.phieu_len) → 'es' / 'en' / '' (chưa biết, đọc lỗi). Nạp một lần mỗi tiến trình."""
+    if not _LANG:
+        try:
+            r = _q("select content_id || '|' || max(lang) from (select content_id, lang from etp.creative union all select content_id, lang from etp.cho_len "
+                   "union all select content_id, lang from etp.phieu_len) x where coalesce(lang, '') <> '' group by content_id")
+            _LANG.update((a, ma_nn(b)) for a, b in (x.split("|", 1) for x in r.splitlines() if "|" in x))
+        except Exception: _LANG["_loi"] = "1"
+    return _LANG.get(str(content_id or ""), "")
+def form_phim(content_id):
+    """form D của phim content_id (theo lang_phim) — None khi ngôn ngữ phim chưa có bộ chữ D"""
+    return form_cho(lang_phim(content_id))
 def ds_l(v):
     if isinstance(v, str):
         try: v = json.loads(v)
@@ -48,7 +75,11 @@ def dung_form(c):
     if c.get("call_to_action") != FORM["call_to_action"]: return False
     lk = c.get("link_url") or ""
     bo = (ds_l(a.get("primaryTexts")), ds_l(a.get("headlines")), ds_l(a.get("descriptions")))
-    if bo == (FORM["primaryTexts"], FORM["headlines"], FORM["descriptions"]): return lk == FORM["link_url"]
+    # form D theo ngôn ngữ phim (#1987): phim đã biết ngôn ngữ → chỉ bộ của ngôn ngữ đó (phim ES mang chữ tiếng Anh = lệch); chưa biết → bộ nào trong sổ form cũng được
+    nn = lang_phim(c.get("content_id")) if c.get("content_id") else ""
+    fd = [form_cho(nn)] if nn else [FORM] + [form_cho(k) for k in FORM_NN]
+    if any(f and bo == tuple(f[k] for k in _CHU3) for f in fd): return lk == FORM["link_url"]
+    if nn and any(f and bo == tuple(f[k] for k in _CHU3) for f in [FORM] + [form_cho(k) for k in FORM_NN]): return False   # chữ D của ngôn ngữ KHÁC (vd phiếu cũ ghi chữ tiếng Anh cho phim ES) → lệch, phiếu không cứu
     try:
         if bool(c.get("content_id")) and any(bo == x and lk == link_kieu(kieu) for kieu in KIEU_DOI for x in chu_doi(kieu, c["content_id"])): return True
         return bool(c.get("content_id")) and (tuple(tuple(x) for x in bo), lk) in chu_phieu(c["content_id"])

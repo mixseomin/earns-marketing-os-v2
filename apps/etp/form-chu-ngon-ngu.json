@@ -1,0 +1,9 @@
+{
+  "_": "FORM D THEO NGÔN NGỮ PHIM (góp ý #1987 anh 30/11/2026: 'Phim Es mà lại dùng tiếng Anh ? Fix toàn bộ'). Bộ chữ tiếng Anh vẫn là apps/etp/form-chu.json (anh khoá); phim ngôn ngữ khác dùng bộ dưới đây, CTA + link + creative_type theo form-chu.json. Chữ là NGUYÊN VĂN creative D của đội, không ai tự viết: es = creative 115100 (nguyenson191295, etp.chu_doi) — cùng bộ 40 creative nhà ES đang mang. Ngôn ngữ chưa có ở đây thì máy DỪNG (không lùi về chữ tiếng Anh). Người đọc: ethopex_api.form_cho (cửa CamLechForm, ap-form-chu, chu-qc, len-phieu) + etp2 lib/etp-chu-so.ts.",
+  "_nguon": {"es": 115100},
+  "es": {
+    "primaryTexts": ["Mira la serie completa - Mira más gratis"],
+    "headlines": ["¡Mira gratis ahora! Mira la serie completa"],
+    "descriptions": ["Mira la serie"]
+  }
+}

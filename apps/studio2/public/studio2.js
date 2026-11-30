@@ -282,14 +282,17 @@ async function goiDuong(duong, ham, args) {
   let r; try { r = await fetch(`/api/xv/${duong}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ham, args }) }); } catch { throw new Error('không gọi được máy chủ studio (có thể phiên đăng nhập đã hết, hãy tải lại trang)'); }
   const j = await r.json().catch(() => null);
   if (r.status === 524 || r.status === 504) throw Object.assign(new Error('studio chưa trả lời kịp; việc có thể vẫn đang chạy bên đó, chờ một phút rồi bấm ↻ đọc lại'), { chuaKip: true });
-  if (!r.ok || !j || j.loi) throw new Error(j?.loi || `máy chủ studio trả lỗi ${r.status}`); return j.kq;
+  if (!r.ok || !j || j.loi) throw new Error(j?.loi || `máy chủ studio trả lỗi ${r.status}`);
+  const kq = j.kq; // hàm trả { ok, data } hay { ok: false, loi } → bóc một lần ở đây cho cả đường đọc lẫn ghi
+  if (kq && typeof kq === 'object' && kq.ok === false) throw new Error(kq.loi || 'studio từ chối bước này');
+  return kq && typeof kq === 'object' && 'data' in kq && (kq.ok === true || duong === 'ghi') ? kq.data : kq;
 }
 const goi = (ham, ...args) => goiDuong('doc', ham, args);
 /** chạy một bước LÀM PHIM trên studio (sổ hàm ghi của studio: lib/ghi-ham.ts); studio từ chối (cổng quy trình, cổng tiền, thiếu quyền) → ném đúng câu studio nói */
 /** phim đang mở được người khác chia sẻ để XEM (toiS2().chi_xem — anh 24/11/2026): không sửa được, chỉ "Nhân bản để sửa" thành phim của mình */
 const chiXem = () => !!D.that && (E.nguoi?.chi_xem || []).includes(+D.that.phim);
 const CAU_CHI_XEM = 'Video này được chia sẻ để xem, không sửa được. Bấm "Nhân bản để sửa" trên thanh trên để có bản của bạn rồi sửa thoải mái.';
-async function ghiSv(ham, ...args) { if (chiXem() && ham !== 'nhanBanPhimS2') throw new Error(CAU_CHI_XEM); const kq = await goiDuong('ghi', ham, args); if (kq && kq.ok === false) throw new Error(kq.loi || 'studio từ chối bước này'); return kq && typeof kq === 'object' && 'data' in kq ? kq.data : kq; }
+async function ghiSv(ham, ...args) { if (chiXem() && ham !== 'nhanBanPhimS2') throw new Error(CAU_CHI_XEM); return goiDuong('ghi', ham, args); }
 /** ảnh trong kho studio → bản thu nhỏ (studio tự thu + nhớ); thứ khác giữ nguyên; không có ảnh → ô xám */
 const nho = (u, w = 640) => (!u ? TRONG : /^https:\/\/img\.on\.tc\/xuong-video\/(?!nho\/).+\.(jpe?g|png|webp)$/i.test(u) ? `/api/xv/nho?u=${encodeURIComponent(u)}&w=${w}` : u);
 const S_CO = { ws: 'Toàn', els: 'Toàn', ls: 'Toàn', ms: 'Trung', two: 'Trung', ots: 'Trung', pov: 'Trung', mcu: 'Trung cận', cu: 'Cận', ecu: 'Đặc tả', insert: 'Đặc tả' }, S_GOC = { ngang: 'Ngang', thap: 'Thấp', sat_dat: 'Thấp', cao: 'Cao' }, S_ONG = { rong: 'Rộng', chuan: 'Chuẩn', chan_dung: 'Chân dung', macro: 'Macro' };

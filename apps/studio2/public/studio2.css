@@ -595,13 +595,14 @@ body.ai-mo{padding-right:360px}
 /* thanh công cụ mặt bằng gọn (01/12/2026): một hàng; menu ＋ Thêm và ⋯ mở lên trên sàn; bảng đang chọn nổi góc trái dưới */
 .mb-hang { gap: 4px 6px }
 .mb-hang .bt { padding: 3px 9px; min-height: 26px; font-size: 12px }
-.mb-bc { display: inline-flex; align-items: center; gap: 4px; font-size: 12px } .mb-bc span { color: var(--chu-nhat, inherit); opacity: .75 } .mb-bc .mb-chon { max-width: 170px }
+.mb-bc { display: inline-flex; align-items: center; gap: 4px; font-size: 12px } .mb-bc span { color: var(--chu-nhat, inherit); opacity: .75 } .mb-bc .mb-chon { max-width: 140px }
 .mb-menu { position: relative } .mb-menu > summary { list-style: none; cursor: pointer } .mb-menu > summary::-webkit-details-marker { display: none }
 .mb-menu[open] > summary { background: #f2c770; color: #141a33; border-color: #f2c770 }
-.mb-menu-ds { position: absolute; z-index: 40; bottom: calc(100% + 6px); left: 0; width: 240px; max-height: 300px; overflow: auto; padding: 6px; background: var(--mat); border: 1px solid var(--line); border-radius: 6px; box-shadow: 0 6px 18px rgba(0,0,0,.4) }
-.mb-menu[data-mbm="khac"] .mb-menu-ds { left: auto; right: 0 }
+.mb-menu-ds { position: absolute; z-index: 40; bottom: calc(100% + 6px); right: 0; width: 230px; max-height: 190px; overflow: auto; padding: 6px; background: var(--mat); border: 1px solid var(--line); border-radius: 6px; box-shadow: 0 6px 18px rgba(0,0,0,.4) }
 .mb-menu-nhom { display: flex; flex-direction: column; gap: 1px; padding: 2px 0 6px } .mb-menu-nhom + .mb-menu-nhom { border-top: 1px solid var(--line); padding-top: 6px }
 .mb-menu-nhom b { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; opacity: .65; padding: 0 6px 3px }
 .mb-menu-nhom .bt { justify-content: space-between; display: flex; width: 100%; border: 0; background: none; text-align: left; padding: 4px 6px; font-size: 12.5px }
 .mb-menu-nhom .bt:hover { background: color-mix(in srgb, #f2c770 22%, transparent) } .mb-menu-nhom .bt i { font-style: normal; opacity: .6; font-size: 11px }
 .mb-set-sua { align-self: flex-start; max-width: min(520px, calc(100% - 16px)) }
+.mb-tieu { position: absolute; z-index: 5; left: 8px; top: 8px; max-width: calc(100% - 140px); padding: 2px 8px; border-radius: 3px; background: rgba(17,17,17,.7); color: #e8e8ee; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: auto } .mb-tieu.loi { color: #ff8a7a }
+.mb-bao { top: 34px }

@@ -1544,7 +1544,7 @@ function veHang(c, o) {
   const menu = (ten, chu, noiDung, tip) => `<details class="mb-menu" data-mbm="${ten}"><summary class="bt" title="${esc(tip)}">${chu}</summary><div class="mb-menu-ds">${noiDung}</div></details>`;
   let bcO = '';
   if (D.that) { const bcs = (D.that.mau || []).filter(laBc), k = khoaSet(c), dg = k === 'tap' ? '' : `n${k.slice(2)}`;
-    bcO = `<label class="mb-bc" title="Bối cảnh của shot — mỗi bối cảnh một bộ set"><span>Bối cảnh</span><select class="mb-chon" data-mbbc>${[['', '(chung của tập)'], ...bcs.map((x) => [`n${x.id}`, x.ten])].map(([g, t]) => `<option value="${g}"${g === dg ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label>`; }
+    bcO = `<label class="mb-bc" title="Bối cảnh của shot — mỗi bối cảnh một bộ set"><select aria-label="Bối cảnh của shot" class="mb-chon" data-mbbc>${[['', '(chung của tập)'], ...bcs.map((x) => [`n${x.id}`, x.ten])].map(([g, t]) => `<option value="${g}"${g === dg ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label>`; }
   const so = vat.length, k = khoaSet(c);
   const them = muc('Người / đồ vào cảnh', ung.map(([g, t, l]) => nut('mbThem', g, `${esc(t)} <i>${l}</i>`))) + muc('Đồ set (bộ set của bối cảnh)', MAU_SET.map(([t], j) => nut('mbThemSet', j, esc(t))));
   const khac = muc('Khung nhìn', [nut('mbVua', null, 'Vừa khung', 'Đưa cả tập vào khung; lăn chuột để phóng, kéo nền để dời')])
@@ -1558,9 +1558,8 @@ function veHang(c, o) {
     + nut('mbVe', 'tu_do', '✎ Vẽ', 'Vẽ tự do lên mặt bằng (ghi chú, lối đi, vùng)', ` aria-pressed="${E.mbVe === 'tu_do'}"`)
     + bcO
     + menu('them', '＋ Thêm', them, 'Thêm người, đồ vào cảnh hoặc đồ vào bộ set')
-    + nut('mbChonMay', null, 'Máy quay', 'Ống kính, độ cao, độ nghiêng, chuyển động máy', ` aria-pressed="${E.mbNv === '__may'}"`)
-    + menu('khac', '⋯', khac, 'Vừa khung, dựng bối cảnh, sửa đồ set, bỏ khỏi cảnh')
-    + `<span class="nho mb-ten${o.loi.length ? ' loi' : ''}"${o.loi.length ? ` title="${esc(o.loi.join(' · '))}"` : ''}>Cảnh ${o.i + 1}${o.loi.length ? ` · ${o.loi.length} điểm cần xem` : ''}</span>`;
+    +  nut('mbChonMay', null, '🎥 Máy', 'Ống kính, độ cao, độ nghiêng, chuyển động máy', ` aria-pressed="${E.mbNv === '__may'}"`)
+    + menu('khac', '⋯', khac, 'Vừa khung, dựng bối cảnh, sửa đồ set, bỏ khỏi cảnh');
 }
 /** bảng nổi trên sàn: người / máy đang chọn, đồ set đang chọn */
 function veNoi(c) { const vat = setVat(), s = vat && E.mbSet != null ? vat[E.mbSet] : null; let h = veChonMb(c);
@@ -1648,7 +1647,8 @@ function veMb() {
   const tr0 = truocMb(c), camT = (x, ten) => !!GOC[x.id]?.may_3d?.vi_tri?.find((v) => v.ten === ten)?.cam;
   const giu = tr0 ? m.vt.filter((v) => !camT(c, v.ten)).map((v) => [v, tr0.m3.vt.find((w) => w.ten === v.ten && !camT(tr0, w.ten))]).filter(([v, w]) => w && (Math.hypot(v.x - w.x, v.y - w.y) > 2 || Math.abs(v.h - w.h) > 2)) : [];
   const ngh = Math.round((Math.atan2(m.nhin[2] - m.dat[2], Math.hypot(m.nhin[0] - m.dat[0], m.nhin[1] - m.dat[1]) || 1) * 180) / Math.PI);
-  const chan = `<div class="mb-chan">${veNoi(c)}<div class="mb-hang">${veHang(c, { giu, tr0, loi, i })}</div>`
+  const tieu = `<div class="mb-tieu${loi.length ? ' loi' : ''}"${loi.length ? ` title="${esc(loi.join(' · '))}"` : ''}>Cảnh ${i + 1} · ${esc(setCua(c)?.ten || '')}${loi.length ? ` · ${loi.length} điểm cần xem` : ''}</div>`;
+  const chan = `${tieu}<div class="mb-chan">${veNoi(c)}<div class="mb-hang">${veHang(c, { giu, tr0, loi, i })}</div>`
     + (() => { const { thieu, chuaDat } = lechMb(c); if (!thieu.length && !chuaDat.length) return '';
       const nut = (x, co, chu, tip) => `<button type="button" class="bt" data-d="nvLech" data-g="n${x.id}" data-co="${co}" title="${esc(tip)}">${esc(chu)}</button>`;
       return `<div class="mb-lech" role="status" aria-label="Danh sách nhân vật lệch mặt bằng"><b>Lệch</b>${thieu.map((x) => `<span>${esc(x.ten)} trên mặt bằng, thiếu trong danh sách ${nut(x, 1, 'Thêm vào cảnh', `Ghi ${x.ten} vào danh sách nhân vật của cảnh`)}${nut(x, 0, 'Bỏ khỏi mặt bằng', `Gỡ ${x.ten} khỏi mặt bằng cảnh này`)}</span>`).join('')}`

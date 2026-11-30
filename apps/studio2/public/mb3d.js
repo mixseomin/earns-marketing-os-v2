@@ -38,6 +38,9 @@ function nguoiThree(H, da, ao, mo, ngoi = false) {
   e(0, zH - L.hong * 0.6, L.hong_rong * 1.05, 0.1 * H, L.hong, ao); e(0, zH, 0.085 * H, 0.06 * H, L.bung, ao); e(0, zH + L.bung, 0.11 * H, 0.068 * H, L.nguc, ao);
   e(0, zH + L.bung + L.nguc, 0.03 * H, 0.03 * H, L.co, da); e(0, zH + L.bung + L.nguc + L.co, 0.046 * H, 0.056 * H, L.dau, da);
   e(0, zH + L.bung + L.nguc + L.co + L.dau * 0.38, 0.008 * H, 0.012 * H, 0.02 * H, da, -0.05 * H);
+  // NÉT MẶT (anh 01/12/2026 "đoạn cuối không thấy mặt cô bé"): hai mắt + miệng sẫm ở mặt trước đầu (−y) — nhìn khung biết ngay đang thấy mặt hay gáy
+  { const zd = zH + L.bung + L.nguc + L.co, cm = '#2a1f1a'; for (const s0 of [-1, 1]) k(s0 * 0.019 * H, -0.05 * H, zd + L.dau * 0.52, 0.014 * H, 0.008 * H, 0.012 * H, cm);
+    k(0, -0.052 * H, zd + L.dau * 0.24, 0.022 * H, 0.006 * H, 0.006 * H, '#7a3b34'); }
   return g;
 }
 

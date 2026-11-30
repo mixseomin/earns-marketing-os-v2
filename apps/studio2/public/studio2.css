@@ -606,3 +606,4 @@ body.ai-mo{padding-right:360px}
 .mb-set-sua { align-self: flex-start; max-width: min(520px, calc(100% - 16px)) }
 .mb-tieu { position: absolute; z-index: 5; left: 8px; top: 8px; max-width: calc(100% - 140px); padding: 2px 8px; border-radius: 3px; background: rgba(17,17,17,.7); color: #e8e8ee; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: auto } .mb-tieu.loi { color: #ff8a7a }
 .mb-bao { top: 34px }
+.m3-goc span { position: absolute; left: 0; right: 0; bottom: 0; padding: 1px 4px; background: rgba(17,17,17,.7); color: #f2c770; font: 600 10px var(--f-than); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }

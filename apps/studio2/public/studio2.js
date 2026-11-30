@@ -1421,7 +1421,11 @@ function veLp() {
 let MB3 = null, MBC = null, B3_TAI = null;
 const huyMb3 = () => { if (!MB3) return; try { MB3.api?.huy(); } catch {} MB3 = null; };
 /** bối cảnh 3D cả tập (bộ set + khối nhân vật) + luật mặt bằng dùng chung (mb-chung.js): tải một lần khi mở mặt bằng */
-function taiB3() { const t = D.that?.tap; if (!t || (D.b3?.tap === t && MBC) || B3_TAI === t) return; B3_TAI = t;
+let MBC_TAI = null;
+function taiB3() { const t = D.that?.tap;
+  // phim mẫu không có tập trên studio: vẫn phải nạp trình mặt bằng 2D, không thì kẹt "Đang tải mặt bằng…" mãi (góp ý #1995)
+  if (!t) { if (!MBC && !MBC_TAI) MBC_TAI = import('./mb-chung.js').then((M) => { MBC = M; veMb(); }, (e) => { MBC = { loi: e.message }; veMb(); }); return; }
+  if ( (D.b3?.tap === t && MBC) || B3_TAI === t) return; B3_TAI = t;
   Promise.all([D.b3?.tap === t ? D.b3 : goi('boSet3dTap', t).then((b) => ({ ...b, tap: t }), (e) => ({ tap: t, loi: e.message, sets: [], shots: [], khoi: {} })), MBC || import('./mb-chung.js')])
     .then(([b, M]) => { MBC = M; if (D.that?.tap === t) D.b3 = b; if (b.loi) bao(`Studio không đọc được bối cảnh 3D: ${b.loi}`, false, 8000); },
       (e) => { MBC = { loi: e.message }; bao(`Không tải được trình mặt bằng: ${e.message}`, false, 8000); })

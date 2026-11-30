@@ -1497,7 +1497,8 @@ async function luu3(c, patch, tu3d) {
   let kq; try { kq = await ghiSv('luuMbS2', GOC[c.id].id, patch); } catch (e) { bao(`Không lưu được mặt bằng: ${e.message}`, false, 9000); return taiLai(true); }
   GOC[c.id].may_3d = kq.may_3d; c.m3 = m3Tu(kq.may_3d); c.loi3 = kq.canh || [];
   const k = D.canh.findIndex((x) => x.id === c.id), sau = D.canh.slice(k + 1).find((x) => x.m3); if (sau) sau.loi3 = kq.sau || [];
-  if (!tu3d) E.m3v = (E.m3v || 0) + 1;
+  // sửa từ 2D / bảng nút: khung 3D đang mở đúng shot này thì cập nhật tại chỗ; khác dạng (thêm đường đi, máy chạy…) mới dựng lại
+  if (!tu3d) { const raw = GOC[c.id].may_3d; if (!(MB3?.k?.startsWith(`${c.id}|`) && MB3.api?.capNhat?.({ ...raw, vi_tri: Array.isArray(raw.vi_tri) ? raw.vi_tri : [] }))) E.m3v = (E.m3v || 0) + 1; }
   const cb = [...c.loi3, ...(kq.sau || []).map((s) => `với cảnh sau: ${s}`)];
   bao(cb.length ? `Đã lưu mặt bằng. Cần xem: ${cb.join(' · ')}` : 'Đã lưu mặt bằng · trục 180° và hướng nhìn khớp cảnh liền kề.', false, cb.length ? 9000 : 4000);
   veD(); napMach().then(() => veD()); lam2d();
@@ -1657,8 +1658,9 @@ function veMb() {
   if (E.mb3) {
     const b3 = D.that ? D.b3 : { khoi: khoiMau() };
     if (!b3) return chu('Đang tải bộ set của tập…');
-    const k = `${c.id}|${E.m3v || 0}|${E.mbLuc || 'dau'}`;   // đổi Đầu / Cuối là dựng lại khung 3D ở đúng lúc đó
-    if (MB3?.k === k && MB3.than.isConnected) { const ch = el.querySelector('.mb-chan'); if (ch) ch.outerHTML = chan; return; }
+    const k = `${c.id}|${E.m3v || 0}`;
+    // cùng shot, cùng dạng: giữ khung 3D đang mở (không nháy) — đổi Đầu / Cuối chỉ dời người, máy ngay trong cảnh
+    if (MB3?.k === k && MB3.than.isConnected) { MB3.api?.doiLuc?.(E.mbLuc === 'ket'); const ch = el.querySelector('.mb-chan'); if (ch) ch.outerHTML = chan; return; }
     huyMb3(); el.innerHTML = `<div class="mb-than"></div>${chan}`;
     const tt = { k, than: el.querySelector('.mb-than'), api: null }; MB3 = tt;
     import('./mb3d.js?v=__BAN__').then((M) => { if (MB3 !== tt) return;

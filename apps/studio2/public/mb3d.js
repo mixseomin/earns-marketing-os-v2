@@ -90,7 +90,7 @@ const KHOI_MAC = { hinh: 'nguoi', co: [45, 30, 170], mau: '#c9a27e' };
  *  cb.doi(patch) gọi khi THẢ tay (patch cùng dạng luuMay3dS2). Trả { huy(), cheDo(m) }. */
 export function moMb3d(el, o, cb) {
   // o.ket: đang xem lúc CUỐI shot (nút Đầu / Cuối dùng chung với 2D) — máy, điểm ngắm, người đứng ở chỗ kết; kéo là đặt chỗ kết (dat_den, nhin_den, den, huong_den)
-  const ket = !!o.ket;
+  let ket = !!o.ket;
   el.innerHTML = '<div class="m3-khung"><canvas class="m3-ve"></canvas><div class="m3-goc" title="Khung máy quay của shot"><span>Máy quay · ' + (o.may.ong_kinh || 35) + ' mm · ' + (ket ? 'cuối' : 'đầu') + ' shot</span></div>'
     + '<div class="m3-nut"><button type="button" class="bt" data-m3="di" aria-pressed="true">Di chuyển</button><button type="button" class="bt" data-m3="xoay" aria-pressed="false">Xoay</button><button type="button" class="bt" data-m3="nhin" aria-pressed="false">Nhìn qua máy</button></div>'
     + '<div class="m3-goi nho">Bấm người / đồ set / máy quay / điểm ngắm để chọn, kéo mũi tên để dời. Thả tay là lưu.</div></div>';
@@ -106,10 +106,14 @@ export function moMb3d(el, o, cb) {
     if (o.suaSet && !v.nen) { g.userData.keo = `set:${k}`; keoDuoc.push(g); } canh.add(g); });
   if (!o.set) { const san = new THREE.GridHelper(2000, 20, '#6b6d7a', '#4a4c58'); canh.add(san); }
   const khoiCua = (t) => { const k = o.khoi?.[t] ?? Object.entries(o.khoi || {}).find(([x]) => x.toLowerCase() === String(t).toLowerCase())?.[1]; return k?.co ? k : KHOI_MAC; };
-  may.vi_tri.forEach((v, i) => { if (!Array.isArray(v.tam)) return; const cho = ket && Array.isArray(v.den) ? v.den : v.tam, h = ket ? v.huong_den ?? v.huong : v.huong;
-    const g = nhanVat(khoiCua(v.ten), { ...v, tam: [cho[0], cho[1], cho[2] ?? v.tam[2] ?? 0], huong: h }); g.userData.keo = `nv:${i}`; canh.add(g); keoDuoc.push(g);
-    // bóng mờ ở đầu kia của shot (người có đi)
-    if (Array.isArray(v.den)) { const kia = ket ? v.tam : v.den, b = nhanVat(khoiCua(v.ten), { ...v, tam: [kia[0], kia[1], kia[2] ?? 0], huong: ket ? v.huong : v.huong_den ?? v.huong }, 0.3); canh.add(b); } });
+  // người: khối chính ở lúc đang xem + bóng mờ ở đầu kia (người có đi) — đổi Đầu / Cuối chỉ dời hai khối này, không dựng lại cảnh (không nháy)
+  const nvG = [];
+  const choLuc = (v, k) => { const c = k && Array.isArray(v.den) ? v.den : v.tam; return [V([c[0], c[1], c[2] ?? v.tam[2] ?? 0]), (((k ? v.huong_den ?? v.huong : v.huong) ?? 0) * Math.PI) / 180]; };
+  may.vi_tri.forEach((v, i) => { if (!Array.isArray(v.tam)) return;
+    const g = nhanVat(khoiCua(v.ten), v); g.userData.keo = `nv:${i}`; canh.add(g); keoDuoc.push(g);
+    const b = Array.isArray(v.den) ? nhanVat(khoiCua(v.ten), v, 0.3) : null; if (b) canh.add(b); nvG.push({ g, b, i }); });
+  const datNguoi = () => { for (const x of nvG) { const v = may.vi_tri[x.i], [p, h] = choLuc(v, ket); x.g.position.copy(p); x.g.rotation.y = h; if (x.b) { const [p2, h2] = choLuc(v, !ket); x.b.position.copy(p2); x.b.rotation.y = h2; } } };
+  datNguoi();
   // đường đi trong shot (chỗ mở → điểm giữa → chỗ kết), đường máy di chuyển, nét vẽ tự do — vẽ sát sàn để thấy cả bố cục đầu / cuối
   const duongG = (pts, mau) => canh.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts.map((p) => V([p[0], p[1], 3]))), new THREE.LineBasicMaterial({ color: mau })));
   for (const v of may.vi_tri) if (Array.isArray(v.tam) && (v.den || v.nhip?.length)) duongG([v.tam, ...(v.nhip || []).map((q) => q.p), v.den || v.tam], '#f2a23a');
@@ -119,11 +123,14 @@ export function moMb3d(el, o, cb) {
   const camShot = new THREE.PerspectiveCamera(fovMay(+may.ong_kinh || 35, o.doc), o.doc ? 9 / 16 : 16 / 9, 1, 50000);
   const mayG = new THREE.Group(); mayG.userData.keo = 'may';
   mayG.add(new THREE.Mesh(new THREE.BoxGeometry(22, 16, 30), chat('#f2c770'))); const ong = new THREE.Mesh(new THREE.CylinderGeometry(6, 8, 14, 20), chat('#141a33')); ong.rotation.x = Math.PI / 2; ong.position.z = 22; mayG.add(ong);
-  const datL = ket ? may.dat_den || may.dat : may.dat, nhinL = ket ? may.nhin_den || may.nhin : may.nhin;
-  mayG.position.copy(V(datL)); canh.add(mayG); keoDuoc.push(mayG);
-  const nhinG = new THREE.Mesh(new THREE.SphereGeometry(8, 20, 12), chat('#f2c770', 2)); nhinG.userData.keo = 'nhin'; nhinG.position.copy(V(nhinL)); canh.add(nhinG); keoDuoc.push(nhinG);
+  canh.add(mayG); keoDuoc.push(mayG);
+  const nhinG = new THREE.Mesh(new THREE.SphereGeometry(8, 20, 12), chat('#f2c770', 2)); nhinG.userData.keo = 'nhin'; canh.add(nhinG); keoDuoc.push(nhinG);
+  let mayB = null;
+  const datMay = () => { mayG.position.copy(V(ket ? may.dat_den || may.dat : may.dat)); nhinG.position.copy(V(ket ? may.nhin_den || may.nhin : may.nhin));
+    if (mayB) { mayB.position.copy(V(ket ? may.dat : may.dat_den)); mayB.lookAt(V(ket ? may.nhin : may.nhin_den || may.nhin)); } };
   // máy di chuyển trong shot: bóng mờ của máy ở đầu kia
-  if (Array.isArray(may.dat_den)) { const b = new THREE.Mesh(new THREE.BoxGeometry(22, 16, 30), chat('#f2c770', 0, 0.3)); b.position.copy(V(ket ? may.dat : may.dat_den)); b.lookAt(V(ket ? may.nhin : may.nhin_den || may.nhin)); canh.add(b); }
+  if (Array.isArray(may.dat_den)) { mayB = new THREE.Mesh(new THREE.BoxGeometry(22, 16, 30), chat('#f2c770', 0, 0.3)); canh.add(mayB); }
+  datMay();
   const tia = new THREE.Line(new THREE.BufferGeometry().setFromPoints([mayG.position, nhinG.position]), new THREE.LineDashedMaterial({ color: '#f2c770', dashSize: 12, gapSize: 8 })); canh.add(tia);
   const camHelper = new THREE.CameraHelper(camShot); canh.add(camHelper);
   const dongMay = () => { mayG.lookAt(nhinG.position); camShot.position.copy(mayG.position); camShot.lookAt(nhinG.position); camShot.updateMatrixWorld(); camHelper.update(); tia.geometry.setFromPoints([mayG.position, nhinG.position]); tia.computeLineDistances(); };
@@ -168,7 +175,17 @@ export function moMb3d(el, o, cb) {
   }
   ql.addEventListener('change', ve);
   const ro = new ResizeObserver(() => ve()); ro.observe(el); ve();
-  return { huy() { ro.disconnect(); tc.detach(); tc.dispose(); ql.dispose(); canh.traverse((x) => { if (x.geometry) x.geometry.dispose(); }); r.dispose(); el.innerHTML = ''; }, ve };
+  // khung cảnh giữ nguyên, chỉ đổi chỗ người / máy: dạng mặt bằng (ai có mặt, ai có đường đi, máy có chạy) khác thì trả false để trang dựng lại
+  const dang = (m) => JSON.stringify([(m.vi_tri || []).map((v) => [v.ten, !!v.den, v.nhip || null, v.den || null, v.tam]), !!m.dat_den, m.dat_den || null, m.dat, m.ve || null]);
+  const datNhan = () => { const s0 = goc.querySelector('span'); if (s0) s0.textContent = `Máy quay · ${may.ong_kinh || 35} mm · ${ket ? 'cuối' : 'đầu'} shot`; };
+  return { huy() { ro.disconnect(); tc.detach(); tc.dispose(); ql.dispose(); canh.traverse((x) => { if (x.geometry) x.geometry.dispose(); }); r.dispose(); el.innerHTML = ''; }, ve,
+    doiLuc(k) { if (ket === !!k) return; ket = !!k; tc.detach(); chon = null; datNguoi(); datMay(); dongMay(); datNhan(); ve(); },
+    capNhat(m2) { const truoc = dang(may), sau = dang(m2); const cuDang = JSON.parse(truoc), moiDang = JSON.parse(sau);
+      // chỉ hướng / ống / điểm ngắm / chỗ đứng (không có đường đi) đổi → cập nhật tại chỗ; còn lại dựng lại
+      if (JSON.stringify(cuDang[0].map((x) => [x[0], x[1], x[2], x[3]])) !== JSON.stringify(moiDang[0].map((x) => [x[0], x[1], x[2], x[3]])) || cuDang[1] !== moiDang[1] || JSON.stringify(cuDang[2]) !== JSON.stringify(moiDang[2]) || JSON.stringify(cuDang[4]) !== JSON.stringify(moiDang[4]) || (cuDang[1] && JSON.stringify(cuDang[3]) !== JSON.stringify(moiDang[3]))
+        || cuDang[0].some((x, j) => (x[1] || x[2]) && JSON.stringify(x[4]) !== JSON.stringify(moiDang[0][j]?.[4]))) return false;   // người có đường đi mà dời chỗ đầu: vẽ lại đường
+      may.dat = m2.dat; may.nhin = m2.nhin; may.nhin_den = m2.nhin_den; may.ong_kinh = m2.ong_kinh; may.vi_tri = m2.vi_tri;
+      camShot.fov = fovMay(+may.ong_kinh || 35, o.doc); camShot.updateProjectionMatrix(); tc.detach(); chon = null; datNguoi(); datMay(); dongMay(); datNhan(); ve(); return true; } };
 }
 
 /** KHUNG ANIMATIC của một shot chụp từ CHÍNH cảnh 3D của mặt bằng (anh 30/11/2026: ô nhỏ trên mặt bằng và Khung xem là một — phải thấy bối cảnh):

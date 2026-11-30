@@ -123,7 +123,12 @@ def lop_ss(cau, k, lang, ra):
     for w_ in cau.split():   # (từ, có nhấn) — dấu * có thể ôm một cụm nhiều từ
         bat = w_.startswith("*"); nhan = nhan or bat; tu.append((w_.strip("*"), nhan))
         if w_.rstrip(".,!?…\"'").endswith("*"): nhan = False
-    if not any(n for _, n in tu) and tu: tu[-1] = (tu[-1][0], True)   # AI quên đánh dấu → nhấn từ cuối
+    if not any(n for _, n in tu) and tu:   # AI không đánh dấu → máy chọn: con số / tiền trước, rồi từ nặng nghĩa dài nhất (không nhấn hư từ cuối câu)
+        tro = {"the", "and", "for", "you", "your", "this", "that", "with", "have", "just", "all", "was", "wasn't", "were", "will", "been", "from", "what", "they", "them", "her", "his", "she", "him", "but", "are", "not", "our", "una", "para", "que", "con", "los", "las", "por", "esta", "este"}
+        tr = lambda w: w.strip(".,!?…\"'").lower()
+        ung = [i for i, (w, _) in enumerate(tu) if any(ch.isdigit() for ch in w) or "$" in w] or sorted((i for i, (w, _) in enumerate(tu) if tr(w) not in tro), key=lambda i: -len(tr(tu[i][0])))[:1] or [len(tu) - 1]
+        for i in ung[:2]: tu[i] = (tu[i][0], True)
+        if ung and any(ch.isdigit() for ch in tu[ung[0]][0]) and ung[0] + 1 < len(tu) and tr(tu[ung[0] + 1][0]) in ("dollars", "dólares", "million", "thousand"): tu[ung[0] + 1] = (tu[ung[0] + 1][0], True)
     c = 84
     while True:
         f = ImageFont.truetype("/System/Library/Fonts/Supplemental/Arial Bold.ttf", c); sp = f.getlength(" "); dong, cur = [], []
@@ -131,7 +136,7 @@ def lop_ss(cau, k, lang, ra):
             if cur and sum(f.getlength(a) for a, _ in cur + [x]) + sp * len(cur) > W - 150: dong.append(cur); cur = [x]
             else: cur.append(x)
         dong.append(cur)
-        if len(dong) <= 2 or c <= 52: break
+        if len(dong) <= (2 if c > 70 else 3) or c <= 64: break   # câu dài: xuống 3 dòng, không thu chữ nhỏ tới khó đọc
         c -= 6
     lh = int(c * 1.22); cao = lh * len(dong); m = k.get("mat") or [0, 0.2, 0, 0.3]
     y = int(min(max((m[1] + m[3]) * H + 40, H * 0.56), H * 0.70 - cao))

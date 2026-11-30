@@ -5,7 +5,8 @@
 import { sql } from 'drizzle-orm';
 import { getDb } from '@mos2/db';
 import { getCurrentUser } from './auth';
-import { suaPhim, goiYAIKinhThanh, thuNguoiXemTap, suaTheoNguoiXem, vietKichBanTap } from './actions';
+import { suaPhim, goiYAIKinhThanh, thuNguoiXemTap, suaTheoNguoiXem, vietKichBanTap, goiYAIBoAnchor } from './actions';
+import { thieuMau } from './xuong-video/quy-trinh';
 import { tachCanhTapDb } from './xuong-video/tach-canh-tap';
 import { chayViecNen, docViecNenDb } from './viec-nen';
 import { suaMucQt } from './xuong-video/sua-quy-trinh';
@@ -29,7 +30,7 @@ import { GOI_THE_LOAI, goiTheoKey } from './xuong-video/goi-the-loai';
 import { CAU_TRUC, khoaKhung } from './xuong-video/dien-anh';
 import { hieuUngKG } from './xuong-video/khan-gia';
 import { luatDung } from './xuong-video/luat-dung';
-import type { LoaiPhim } from './xuong-video/kieu';
+import type { LoaiPhim, LoaiNhanVat } from './xuong-video/kieu';
 import { quyTrinh, phimQt, type MucQt } from './xuong-video/quy-trinh';
 import { docKinhThanh, locNhanh } from './xuong-video/kieu';
 import { MAU_PHIM } from './xuong-video/mau';
@@ -129,6 +130,36 @@ const THU_TU_SUA = ['brief', 'phong_cach', 'truyen', 'tham_khao', 'kich_ban', 'p
 const thuSua = (k: string) => { const i = THU_TU_SUA.indexOf(k); return i < 0 ? 99 : i; };
 const VIEC_TU_SUA = 'tu_sua_qt';
 
+/** 🤖 Máy tự GẮN mẫu nhân vật / bối cảnh vào cảnh (anh 30/11/2026: "sao phải bấm lắm thế") — một lượt AI chữ rẻ: đọc các shot còn thiếu mẫu
+ *  (thieuMau — cùng luật với cổng Quy trình) + danh sách mẫu của phim, trả tên mẫu cho từng shot, máy cộng vào xv_canh.nhan_vat (không gỡ mẫu đã gắn). */
+async function ganMauTuDongDb(db: NonNullable<ReturnType<typeof getDb>>, pid: number, tid: number): Promise<{ ok: true; so: number } | { ok: false; loi: string }> {
+  const nv = ((await db.execute(sql`SELECT id, ten, loai, mo_ta FROM xv_nhan_vat WHERE phim_id = ${pid} AND loai IN ('nhan_vat', 'boi_canh', 'san_pham', 'dao_cu')`)) as unknown as Row[])
+    .map((r) => ({ id: Number(r.id), ten: String(r.ten ?? ''), loai: String(r.loai ?? '') as LoaiNhanVat, mo_ta: String(r.mo_ta ?? '') }));
+  if (!nv.length) return { ok: true, so: 0 };
+  const canh = ((await db.execute(sql`SELECT id, thu_tu, prompt_anh, hanh_dong, prompt_video, dan_dung, ky_thuat, nhan_vat FROM xv_canh WHERE tap_id = ${tid} ORDER BY thu_tu`)) as unknown as Row[])
+    .map((r) => ({ id: Number(r.id), thu_tu: Number(r.thu_tu), prompt_anh: String(r.prompt_anh ?? ''), hanh_dong: String(r.hanh_dong ?? ''), prompt_video: String(r.prompt_video ?? ''), dan_dung: r.dan_dung, ky_thuat: (r.ky_thuat ?? {}) as Canh['ky_thuat'], nhan_vat: Array.isArray(r.nhan_vat) ? (r.nhan_vat as unknown[]).map(Number) : [] }));
+  const thieu = canh.filter((c) => thieuMau(c as never, nv).some((x) => !x.startsWith('mô tả')));
+  if (!thieu.length) return { ok: true, so: 0 };
+  const KHUON = z.object({ gan: z.array(z.object({ shot: z.number(), mau: z.array(z.string()) })) });
+  const r = await sinhJson({ schema: KHUON, max_tokens: 1500, ten: 'gan-mau-s2',
+    system: 'Bạn là trợ lý đạo diễn. Với mỗi shot, chọn các MẪU (nhân vật / sản phẩm / bối cảnh) CÓ MẶT TRONG KHUNG HÌNH của shot đó, chỉ chọn tên có trong danh sách mẫu, chép đúng tên. Mỗi shot chọn đúng MỘT bối cảnh (nơi chốn) khớp nhất. Shot có người thì chọn nhân vật đang hiện trong hình. Không chọn người chỉ được nhắc mà không có mặt. Trả JSON {"gan":[{"shot":số thứ tự,"mau":[tên…]}]}.',
+    user: `MẪU CỦA PHIM:\n${nv.map((v) => `- ${v.ten} (${v.loai === 'boi_canh' ? 'bối cảnh' : v.loai === 'nhan_vat' ? 'nhân vật' : 'đồ vật'}): ${v.mo_ta.slice(0, 160)}`).join('\n')}\n\nSHOT:\n${thieu.map((c) => `#${c.thu_tu}: ${c.prompt_anh.slice(0, 500)} | hành động: ${c.hanh_dong.slice(0, 300)}`).join('\n')}` });
+  if (!r.ok) return { ok: false, loi: r.loi };
+  const theoTen = new Map(nv.map((v) => [v.ten.trim().toLowerCase(), v]));
+  let so = 0;
+  for (const g of r.data.gan) {
+    const c = thieu.find((x) => x.thu_tu === g.shot);
+    if (!c) continue;
+    const moi = g.mau.map((t) => theoTen.get(t.trim().toLowerCase())).filter((v): v is (typeof nv)[number] => !!v);
+    const coBoiCanh = nv.some((v) => v.loai === 'boi_canh' && c.nhan_vat.includes(v.id));
+    const them = moi.filter((v, i) => !c.nhan_vat.includes(v.id) && !(v.loai === 'boi_canh' && (coBoiCanh || moi.findIndex((x) => x.loai === 'boi_canh') !== i))).map((v) => v.id);
+    if (!them.length) continue;
+    await db.execute(sql`UPDATE xv_canh SET nhan_vat = ${JSON.stringify([...c.nhan_vat, ...them])}::jsonb, updated_at = now() WHERE id = ${c.id}`);
+    so++;
+  }
+  return { ok: true, so };
+}
+
 /** 🤖 MÁY TỰ SỬA nội dung nó vừa sinh (anh 30/11/2026: "nội dung mày sinh ra mà lỗi thì phải tự mà sửa") — chạy nền ngay sau viết kịch bản / tách cảnh:
  *  tối đa 3 vòng, mỗi vòng tính lại Quy trình, mọi mục chữ chưa đạt đi qua đúng hàm sửa của nó (suaMucQt), mục người xem thì máy thử người xem rồi sửa theo.
  *  Mục ảnh / giọng / nhạc / clip để nguyên cho bước sinh có giá. Bước cuối ghi bản tóm tắt vào dòng việc nền (docViecNen › buoc). */
@@ -159,17 +190,31 @@ export async function tuSuaTapS2(phimId: number, tapId: number): Promise<{ ok: t
       if (!c.ok) return { ok: false, loi: `tách cảnh: ${c.loi}` };
       daLam.push(`Tách ${c.data} cảnh`);
     }
-    for (let vong = 1; vong <= 3; vong++) {
+    // Mẫu nhân vật / bối cảnh: chưa có thì máy đề xuất (chữ, rẻ), rồi tự gắn vào cảnh — ảnh mẫu (tốn tiền) để cho bước sinh có báo giá
+    const soMau = Number(((await db.execute(sql`SELECT count(*)::int AS n FROM xv_nhan_vat WHERE phim_id = ${pid} AND loai IN ('nhan_vat', 'boi_canh')`)) as unknown as Row[])[0]?.n ?? 0);
+    if (!soMau) {
+      await buoc('Đang đề xuất nhân vật, bối cảnh…');
+      const a = await goiYAIBoAnchor(pid);
+      if (a.ok) daLam.push(`Đề xuất ${a.data} nhân vật / bối cảnh`); else hong.set('mau_doi_tuong', a.loi);
+    }
+    for (let lan = 1; lan <= 2; lan++) {
+      await buoc('Đang gắn nhân vật, bối cảnh vào từng cảnh…');
+      const g = await ganMauTuDongDb(db, pid, tid);
+      if (!g.ok) { hong.set('mau_boi_canh', g.loi); continue; }
+      if (!g.so) break;
+      daLam.push(`Gắn mẫu vào ${g.so} cảnh`);
+    }
+    for (let vong = 1; vong <= 4; vong++) {
       const qt = await quyTrinhTap(pid, tid);
       if (!qt) return { ok: false, loi: 'studio không tính được quy trình của tập' };
-      const can = qt.filter((m) => !m.ok && !KHONG_TU_SUA.has(m.key) && (lanSua.get(m.key) ?? 0) < 2)
+      const can = qt.filter((m) => !m.ok && !KHONG_TU_SUA.has(m.key) && (lanSua.get(m.key) ?? 0) < 3)
         .sort((a, b) => thuSua(a.key) - thuSua(b.key));
       if (!can.length) break;
       for (const m0 of can) {
         const m = (await quyTrinhTap(pid, tid))?.find((x) => x.key === m0.key);   // mục trước vừa sửa có thể đã kéo mục này đạt / đổi chỗ thiếu
         if (!m || m.ok) continue;
         lanSua.set(m.key, (lanSua.get(m.key) ?? 0) + 1);
-        await buoc(`Vòng ${vong}/3 · đang sửa: ${m.ten}`);
+        await buoc(`Vòng ${vong}/4 · đang sửa: ${m.ten}`);
         try {
           if (m.key === 'nguoi_xem') {
             // chưa thử / kịch bản đã đổi sau lần thử → máy thử lại; thử xong còn chỗ vấp → sửa theo người xem

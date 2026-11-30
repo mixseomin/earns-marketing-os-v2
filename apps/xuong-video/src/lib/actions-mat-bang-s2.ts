@@ -15,6 +15,9 @@ import { chupTruoc } from './xuong-video/hoan-tac';
 import { locNhanh } from './xuong-video/kieu';
 import type { Canh, KhoiSet, NhanVat } from './xuong-video/kieu';
 import { khoiS2, mbMoi, apPatch, sachSet, SET_TRONG, laNguoiNv, laDoNv, type MbS2, type SetS2, type PatchMb } from './xuong-video/mat-bang-s2';
+import { sinhJson } from './xuong-video/claude';
+import { ghiTienChu } from './xuong-video/doc-db';
+import { z } from 'zod/v4';
 
 type Row = Record<string, unknown>;
 type Db = NonNullable<ReturnType<typeof getDb>>;
@@ -65,13 +68,35 @@ export async function dsCanhS2(tapId: number): Promise<(Canh & { mb_nguon: 's2' 
 }
 
 /** BỘ SET + KHỐI cho trình mặt bằng Studio 2 (2D vẽ vết chân đồ set, 3D dựng khối): bộ set của tập, khối 3D mọi người / đồ của phim (thiếu thì mặc định) */
-export async function docMbS2(tapId: number): Promise<Kq<{ set: SetS2; setRieng: boolean; khoi: Record<string, Omit<KhoiSet, 'ten'>>; loai: Record<string, string> }>> {
+export async function docMbS2(tapId: number): Promise<Kq<{ set: SetS2; setRieng: boolean; sets: Record<string, { ten: string; vat: SetS2['vat']; rieng: boolean }>; khoi: Record<string, Omit<KhoiSet, 'ten'>>; loai: Record<string, string> }>> {
   const db = getDb(); if (!db || !(await laAdmin())) return { ok: false, loi: 'không có quyền' };
   const pid = await phimCuaTap(db, tapId); if (!pid) return { ok: false, loi: 'không thấy tập' };
   const nv = await nvPhim(db, pid), s = await setTap(db, tapId, pid, nv);
   const khoi: Record<string, Omit<KhoiSet, 'ten'>> = {}, loai: Record<string, string> = {};
   nv.forEach((n, i) => { const k = khoiS2(n, i); if (k) { khoi[n.ten] = k; loai[n.ten] = n.loai; } });
-  return { ok: true, data: { set: s.set, setRieng: s.rieng, khoi, loai } };
+  // MỖI BỐI CẢNH MỘT BỘ SET (anh 30/11/2026 "còn bối cảnh thì sao"): shot đứng trong bộ set của bối cảnh gắn ở shot; shot không gắn bối cảnh dùng bộ set chung của tập ('tap')
+  const sets: Record<string, { ten: string; vat: SetS2['vat']; rieng: boolean }> = { tap: { ten: 'Bộ set chung của tập', vat: s.set.vat, rieng: s.rieng } };
+  for (const b of await setBoiCanh(db, pid)) sets[`bc${b.id}`] = { ten: b.ten, vat: b.vat, rieng: b.rieng };
+  return { ok: true, data: { set: s.set, setRieng: s.rieng, sets, khoi, loai } };
+}
+/** bộ set Studio 2 của từng bối cảnh trong phim: xv_nhan_vat.mb_s2.vat; chưa có thì chép bộ set studio gắn bối cảnh đó; không có nữa thì một mặt sàn */
+async function setBoiCanh(db: Db, phimId: number, chi?: number): Promise<{ id: number; ten: string; mo_ta: string; vat: SetS2['vat']; rieng: boolean }[]> {
+  const r = (await db.execute(sql`SELECT v.id, v.ten, v.mo_ta, v.mb_s2, b.du_lieu FROM xv_nhan_vat v LEFT JOIN xv_bo_set b ON b.id = v.bo_set_id
+    WHERE v.phim_id = ${phimId} AND v.loai = 'boi_canh' ${chi ? sql`AND v.id = ${chi}` : sql``} ORDER BY v.id`)) as unknown as Row[];
+  return r.map((x) => { const m = x.mb_s2 as { vat?: SetS2['vat'] } | null, st = x.du_lieu as { vat?: SetS2['vat'] } | null;
+    return { id: Number(x.id), ten: String(x.ten), mo_ta: String(x.mo_ta ?? ''), rieng: Array.isArray(m?.vat), vat: JSON.parse(JSON.stringify(Array.isArray(m?.vat) ? m!.vat : Array.isArray(st?.vat) ? st!.vat : SET_TRONG.vat)) }; });
+}
+/** ghi bộ set theo khoá: 'tap' = bộ set chung của tập, 'bc<id>' = bộ set của bối cảnh đó (phải thuộc phim của tập) */
+async function ghiSet(db: Db, tapId: number, khoa: string, vat: SetS2['vat'], nguoi: string): Promise<{ ok: true } | { ok: false; loi: string }> {
+  if (khoa === 'tap') {
+    await chupTruoc(db, { bang: 'xv_tap', id: tapId, cot: ['mb_s2'], moTa: 'sửa bộ set Studio 2 của tập', nguoi });
+    await db.execute(sql`UPDATE xv_tap SET mb_s2 = coalesce(mb_s2, '{}'::jsonb) || jsonb_build_object('set', ${JSON.stringify({ vat })}::jsonb), updated_at = now() WHERE id = ${tapId}`); return { ok: true };
+  }
+  const id = Number(/^bc(\d+)$/.exec(khoa)?.[1]), pid = await phimCuaTap(db, tapId);
+  const ok = id && pid ? ((await db.execute(sql`SELECT 1 FROM xv_nhan_vat WHERE id = ${id} AND phim_id = ${pid} AND loai = 'boi_canh'`)) as unknown as Row[]).length : 0;
+  if (!ok) return { ok: false, loi: 'bối cảnh không thuộc phim này' };
+  await chupTruoc(db, { bang: 'xv_nhan_vat', id, cot: ['mb_s2'], moTa: 'sửa bộ set Studio 2 của bối cảnh', nguoi });
+  await db.execute(sql`UPDATE xv_nhan_vat SET mb_s2 = coalesce(mb_s2, '{}'::jsonb) || jsonb_build_object('vat', ${JSON.stringify(vat)}::jsonb) WHERE id = ${id}`); return { ok: true };
 }
 
 /** TẠO MẶT BẰNG cho các shot chưa có (canhIds rỗng = mọi shot của tập chưa có): người / đồ gắn ở shot, ai đã có chỗ ở shot gần nhất thì đứng y chỗ
@@ -148,11 +173,30 @@ export async function nvMbS2(canhId: number, nvId: number, co: boolean): Promise
 }
 
 /** LƯU BỘ SET của tập (thêm / dời / co giãn / xoay / đổi màu / xoá đồ cố định) — ghi xv_tap.mb_s2.set. 0đ. */
-export async function luuSetS2(tapId: number, vat: unknown): Promise<Kq<{ set: SetS2 }>> {
+export async function luuSetS2(tapId: number, vat: unknown, khoa = 'tap'): Promise<Kq<{ set: SetS2 }>> {
   const db = getDb(), me = await getCurrentUser(); if (!db || !me || !(await laAdmin())) return { ok: false, loi: 'không có quyền' };
   if (!(await phimCuaTap(db, tapId))) return { ok: false, loi: 'không thấy tập' };
   const s = sachSet(vat); if (!s.ok) return s;
-  await chupTruoc(db, { bang: 'xv_tap', id: tapId, cot: ['mb_s2'], moTa: 'sửa bộ set Studio 2', nguoi: me.email ?? '' });
-  await db.execute(sql`UPDATE xv_tap SET mb_s2 = coalesce(mb_s2, '{}'::jsonb) || jsonb_build_object('set', ${JSON.stringify({ vat: s.vat })}::jsonb), updated_at = now() WHERE id = ${tapId}`);
+  const g = await ghiSet(db, tapId, String(khoa || 'tap'), s.vat, me.email ?? ''); if (!g.ok) return g;
+  return { ok: true, data: { set: { vat: s.vat } } };
+}
+
+/** MÁY DỰNG BỘ SET từ tên + mô tả bối cảnh (anh 30/11/2026: khung animatic phải thấy bối cảnh): AI rẻ trả 8–24 khối (nền, tường, nhà, đồ lớn) theo cm quanh
+ *  chỗ nhân vật đứng (gốc 0,0; máy thường ở phía −y). Ghi vào bộ set của bối cảnh, sửa tiếp bằng tay trên mặt bằng. ~0,01¢ một lượt. */
+export async function goiYSetS2(tapId: number, khoa: string): Promise<Kq<{ set: SetS2 }>> {
+  const db = getDb(), me = await getCurrentUser(); if (!db || !me || !(await laAdmin())) return { ok: false, loi: 'không có quyền' };
+  const pid = await phimCuaTap(db, tapId); if (!pid) return { ok: false, loi: 'không thấy tập' };
+  const id = Number(/^bc(\d+)$/.exec(String(khoa))?.[1]), b = id ? (await setBoiCanh(db, pid, id))[0] : null;
+  const t = ((await db.execute(sql`SELECT kich_ban, brief FROM xv_tap WHERE id = ${tapId}`)) as unknown as Row[])[0];
+  const ten = b?.ten ?? 'bối cảnh chung của tập', mo = b?.mo_ta || String(t?.brief ?? '').slice(0, 600);
+  const VAT = z.object({ ten: z.string(), co: z.array(z.number()), tam: z.array(z.number()), mau: z.string(), xoay: z.number().optional(), nen: z.boolean().optional() });
+  const r = await sinhJson({ schema: z.object({ vat: z.array(VAT) }), max_tokens: 2500, ten: 'bo-set-s2',
+    system: 'Bạn dựng BỘ SET xám (khối hộp) cho một bối cảnh phim để dàn cảnh. Toạ độ cm: x sang phải, y đi sâu vào cảnh (máy quay thường đứng ở y âm nhìn về y dương), z hướng lên; tam = [x, y, z] là TÂM ĐÁY khối (z = 0 là mặt đất), co = [rộng x, sâu y, cao z]. Nhân vật đứng quanh gốc (0, 0) trong vùng ±300 cm — KHÔNG đặt khối đè lên vùng x ±150, y −150..+150. Trả 8–24 khối: một mặt nền (nen: true, cao 2) phủ ~2000×2000, rồi tường / mặt tiền nhà / vỉa hè / cột đèn / đồ lớn đặc trưng của bối cảnh, phía sau và hai bên nhân vật (y dương, x hai phía) để khung máy thấy bối cảnh. Màu hex #rrggbb đúng chất liệu (tuyết trắng xám, gạch nâu đỏ, gỗ…). Tên khối tiếng Việt có dấu, ngắn.',
+    user: `Bối cảnh: ${ten}\nMô tả: ${mo || '(không có — suy từ tên)'}\nĐoạn kịch bản có bối cảnh này:\n${String(t?.kich_ban ?? '').slice(0, 1500)}`,
+    kiem: (d) => (d.vat.length < 4 ? 'quá ít khối' : null) });
+  if (!r.ok) return r;
+  await ghiTienChu(db, pid, `Máy dựng bộ set · ${ten}`, r.model, r.tokens);
+  const s = sachSet(r.data.vat.map((v) => ({ ...v, hinh: 'hop' }))); if (!s.ok) return s;
+  const g = await ghiSet(db, tapId, id ? `bc${id}` : 'tap', s.vat, me.email ?? ''); if (!g.ok) return g;
   return { ok: true, data: { set: { vat: s.vat } } };
 }

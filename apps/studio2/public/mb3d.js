@@ -7,8 +7,8 @@ import { TransformControls } from './lib/three-0.169.0/TransformControls.js';
 
 export const V = (p) => new THREE.Vector3(p[0] ?? 0, p[2] ?? 0, -(p[1] ?? 0));
 const raV = (v) => [Math.round(v.x), Math.round(-v.z), Math.round(v.y)];
-export { laKinh, vatHien, fovMay } from './mb-chung.js';
-import { laKinh, vatHien, fovMay } from './mb-chung.js';
+export { laKinh, vatHien, fovMay } from './mb-chung.js?v=__BAN__';
+import { laKinh, vatHien, fovMay } from './mb-chung.js?v=__BAN__';
 
 const vl = new Map();
 function chat(mau, sang = 0, mo = 1) { const k = `${mau}|${sang}|${mo}`; if (!vl.has(k)) vl.set(k, new THREE.MeshStandardMaterial({ color: mau, roughness: 0.6, emissive: sang ? mau : '#000000', emissiveIntensity: sang ? Math.min(1, sang / 3) : 0, transparent: mo < 1, opacity: mo, depthWrite: mo >= 1 })); return vl.get(k); }
@@ -157,4 +157,36 @@ export function moMb3d(el, o, cb) {
   ql.addEventListener('change', ve);
   const ro = new ResizeObserver(() => ve()); ro.observe(el); ve();
   return { huy() { ro.disconnect(); tc.detach(); tc.dispose(); ql.dispose(); canh.traverse((x) => { if (x.geometry) x.geometry.dispose(); }); r.dispose(); el.innerHTML = ''; }, ve };
+}
+
+/** KHUNG ANIMATIC của một shot chụp từ CHÍNH cảnh 3D của mặt bằng (anh 30/11/2026: ô nhỏ trên mặt bằng và Khung xem là một — phải thấy bối cảnh):
+ *  bộ set của bối cảnh + người / đồ đứng ở chỗ đầu (luc 'dau') hoặc chỗ kết ('ket') + máy quay đúng ống kính, chỗ đặt, điểm ngắm lúc đó.
+ *  o = { set, khoi, may (may_3d thô), doc, luc, W, H, nhan }. Trả data URL JPEG. Một bộ vẽ dùng chung cho mọi lần chụp. */
+let BV = null;
+export function chupShot(o) {
+  const W = o.W || (o.doc ? 360 : 640), H = o.H || (o.doc ? 640 : 360), ket = o.luc === 'ket', may = o.may;
+  if (!BV) { const cv = document.createElement('canvas'); BV = { cv, r: new THREE.WebGLRenderer({ canvas: cv, antialias: true, preserveDrawingBuffer: true }) }; }
+  BV.r.setPixelRatio(1); BV.r.setSize(W, H, false);
+  const canh = new THREE.Scene(); canh.background = new THREE.Color('#aab4c0'); canh.fog = new THREE.Fog('#aab4c0', 3000, 9000);
+  canh.add(new THREE.HemisphereLight('#ffffff', '#5a4a3a', 1.7)); const den = new THREE.DirectionalLight('#ffffff', 1.3); den.position.set(80, 160, 60); canh.add(den);
+  const them = may.them || [], hien = o.set ? new Set(vatHien(o.set.du_lieu?.vat || [], them).map((v) => v.ten)) : null;
+  for (const v of o.set?.du_lieu?.vat || []) { if (!hien.has(v.ten)) continue; const g = new THREE.Group(), mo = laKinh(v) ? 0.25 : 1;
+    if ('phan' in v) for (const p of v.phan) g.add(khoi(p, v.goc, v.xoay ?? 0, mo)); else g.add(khoi(v, undefined, 0, mo)); canh.add(g); }
+  if (!o.set?.du_lieu?.vat?.length) canh.add(new THREE.GridHelper(4000, 40, '#7a7d8a', '#8d909c'));
+  const khoiCua = (t) => { const k = o.khoi?.[t] ?? Object.entries(o.khoi || {}).find(([x]) => x.toLowerCase() === String(t).toLowerCase())?.[1]; return k?.co ? k : KHOI_MAC; };
+  const nguoiDau = new Map();
+  for (const v of may.vi_tri || []) { if (!Array.isArray(v.tam)) continue; const cho = ket && Array.isArray(v.den) ? v.den : v.tam, h = ket ? v.huong_den ?? v.huong : v.huong;
+    nguoiDau.set(v.ten, [cho[0], cho[1], cho[2] ?? 0]); if (v.cam) continue; canh.add(nhanVat(khoiCua(v.ten), { ...v, tam: [cho[0], cho[1], cho[2] ?? 0], huong: h })); }
+  // đồ đang trong tay ai: đặt ở tầm tay người cầm
+  for (const v of may.vi_tri || []) { if (!v.cam || !nguoiDau.has(v.cam)) continue; const p = nguoiDau.get(v.cam), k = khoiCua(v.cam), c = k.co?.[2] ?? 170;
+    canh.add(nhanVat(khoiCua(v.ten), { ...v, tam: [p[0] + 18, p[1] - 15, (p[2] || 0) + c * 0.5], huong: 0 })); }
+  const dat = (ket && may.dat_den) || may.dat, nhin = (ket && may.nhin_den) || may.nhin;
+  const cam = new THREE.PerspectiveCamera(fovMay(+may.ong_kinh || 35, o.doc), W / H, 1, 50000); cam.position.copy(V([dat[0], dat[1], dat[2] ?? 150])); cam.lookAt(V([nhin[0], nhin[1], nhin[2] ?? 150])); cam.updateMatrixWorld();
+  catLop(canh, cam); BV.r.render(canh, cam);
+  // nhãn: số shot, bối cảnh, đầu / cuối — vẽ đè lên ảnh
+  const c2 = document.createElement('canvas'); c2.width = W; c2.height = H; const g2 = c2.getContext('2d'); g2.drawImage(BV.cv, 0, 0);
+  g2.fillStyle = 'rgba(17,17,17,.62)'; g2.fillRect(0, 0, W, 22); g2.fillStyle = '#f2c770'; g2.font = '600 12px system-ui, sans-serif'; g2.textBaseline = 'middle';
+  g2.fillText(`${ket ? 'CUỐI' : 'ĐẦU'} shot`, 6, 11); const t = String(o.nhan || ''); if (t) { g2.textAlign = 'right'; g2.fillText(t.length > 40 ? `${t.slice(0, 39)}…` : t, W - 6, 11); }
+  canh.traverse((x) => { if (x.geometry) x.geometry.dispose(); });
+  return c2.toDataURL('image/jpeg', 0.82);
 }

@@ -2987,55 +2987,144 @@
  "way/1573767740#12": {
   "hang": [
    {
-    "y0": 39.14,
-    "y1": 41.08,
+    "y0": 36.95,
+    "y1": 39.28,
     "cum": [
      [
-      0,
-      0.19,
+      2.95,
+      3.88,
       1
      ],
      [
-      3,
-      3.44,
-      1
-     ],
-     [
-      6.25,
-      6.81,
-      1
-     ],
-     [
-      8.06,
-      9.06,
+      6.18,
+      7.08,
       1
      ]
     ]
    },
    {
-    "y0": 36.58,
-    "y1": 37.89,
+    "y0": 33.65,
+    "y1": 35.98,
     "cum": [
      [
-      2.25,
-      2.94,
+      2.95,
+      3.88,
       1
      ],
      [
-      5.06,
-      5.38,
-      1
-     ],
-     [
-      9.19,
-      9.62,
+      6.18,
+      7.08,
       1
      ]
     ]
    }
   ],
   "mai": [],
-  "yHien": null
+  "yHien": null,
+  "go": [
+   {
+    "y": 36.55,
+    "cao": 0.24,
+    "nho": 0.22,
+    "s0": 0.05,
+    "s1": 9.57
+   },
+   {
+    "y": 40.55,
+    "cao": 0.24,
+    "nho": 0.22,
+    "s0": 0.05,
+    "s1": 9.57
+   }
+  ],
+  "chi_tiet": [
+   {
+    "loai": "tru_ap",
+    "s": 0.22,
+    "y0": 30.7,
+    "y1": 41.8,
+    "rong": 0.38,
+    "nho": 0.2,
+    "mau": "#aaa59a"
+   },
+   {
+    "loai": "dai_trang_tri",
+    "s0": 0.28,
+    "s1": 9.34,
+    "y": 36.55,
+    "cao": 0.28,
+    "nho": 0.22,
+    "mau": "#77736c"
+   },
+   {
+    "loai": "dai_trang_tri",
+    "s0": 0.28,
+    "s1": 9.34,
+    "y": 40.55,
+    "cao": 0.28,
+    "nho": 0.22,
+    "mau": "#77736c"
+   },
+   {
+    "loai": "mang_xoi",
+    "s0": 0.28,
+    "s1": 9.38,
+    "y": 41.72,
+    "cao": 0.15,
+    "nho": 0.2,
+    "mau": "#4f4b46"
+   },
+   {
+    "loai": "chan_tuong",
+    "s0": 0.16,
+    "s1": 9.46,
+    "y": 30.73,
+    "do": "2 ảnh, lệch 0.0 m"
+   },
+   {
+    "loai": "da_goc",
+    "s": 9.34,
+    "y0": 10.18,
+    "y1": 40.82,
+    "do": "2 ảnh, lệch 0.0 m"
+   },
+   {
+    "loai": "phao_mai",
+    "s0": 0.86,
+    "s1": 9.46,
+    "y": 40.45,
+    "do": "2 ảnh, lệch 1.4 m"
+   },
+   {
+    "loai": "con_xon",
+    "s": 8.9,
+    "y": 38.58,
+    "rong": 0.41,
+    "cao": 1.49,
+    "do": "2 ảnh, lệch 0.1 m"
+   },
+   {
+    "loai": "con_xon",
+    "s": 8.9,
+    "y": 35.22,
+    "rong": 0.41,
+    "cao": 1.49,
+    "do": "2 ảnh, lệch 0.1 m"
+   },
+   {
+    "loai": "ong_nuoc",
+    "s": 1.03,
+    "y0": 30.73,
+    "y1": 40.82,
+    "do": "2 ảnh, lệch 1.5 m"
+   }
+  ],
+  "mau": {
+   "duoi": "#5b5147",
+   "tren": "#d8d4c9",
+   "y": 30.5
+  },
+  "nguon_sua": "chay-vung.mjs 2026-11-30 · 54/100 (gốc 39) · donk:claude-opus-5-5: Giữ đúng 2 hàng, mỗi hàng 2 cửa vòm; nắn lại mép cụm theo ảnh thật và giữ cao độ bậu/đỉnh gần như hiện tại. Gờ ngang được làm thành khối đá nổi liên tục, bổ sung trụ biên đứng ở mép phải, diềm mái và máng xối. Phần dưới mặt tường được đổi thành vách đá lộ thiên liên tục, màu xám nâu, thay cho mảng n"
  },
  "way/1573767747#0": {
   "hang": [
@@ -4250,5 +4339,100 @@
   },
   "hang": [],
   "ly_do": "đoạn mặt bắc sát tháp tròn góc tây bắc Torbau: ảnh Mapillary 336577534524508 + 2852680028317489 (gpsvid, CC BY-SA 4.0, đã nắn méo; đọc bằng mắt 24/11/2026 — chưa định vị camera chắc, vị trí cửa ước theo khung) — đá vôi trắng, không cửa"
+ },
+ "way/221599098#2": {
+  "hang": [
+   {
+    "y0": 51.25,
+    "y1": 52.35,
+    "cum": [
+     [
+      7.9,
+      8.8,
+      2
+     ]
+    ]
+   },
+   {
+    "y0": 47,
+    "y1": 48.1,
+    "cum": [
+     [
+      6.3,
+      7.35,
+      2
+     ]
+    ]
+   },
+   {
+    "y0": 43.05,
+    "y1": 44.75,
+    "cum": [
+     [
+      6,
+      7.45,
+      2
+     ]
+    ]
+   }
+  ],
+  "go": [
+   {
+    "y": 40.95,
+    "cao": 0.22,
+    "nho": 0.2,
+    "s0": 0,
+    "s1": 9.1
+   }
+  ],
+  "chi_tiet": [
+   {
+    "loai": "chan_tuong",
+    "s0": 0,
+    "s1": 9.1,
+    "y": 40.95,
+    "cao": 0.5,
+    "nho": 0.2,
+    "mau": "#b9b2a0"
+   },
+   {
+    "loai": "lo_chau_mai",
+    "s": 8.68,
+    "y": 51.85,
+    "rong": 0.28,
+    "cao": 1.1,
+    "mau": "#242321"
+   },
+   {
+    "loai": "lo_chau_mai",
+    "s": 8.18,
+    "y": 51.85,
+    "rong": 0.28,
+    "cao": 1.1,
+    "mau": "#242321"
+   },
+   {
+    "loai": "lo_chau_mai",
+    "s": 7.18,
+    "y": 47.55,
+    "rong": 0.28,
+    "cao": 1.05,
+    "mau": "#242321"
+   },
+   {
+    "loai": "lo_chau_mai",
+    "s": 6.68,
+    "y": 47.55,
+    "rong": 0.28,
+    "cao": 1.05,
+    "mau": "#242321"
+   }
+  ],
+  "mau": {
+   "duoi": "#d8d1bd",
+   "tren": "#d8d1bd",
+   "y": 40
+  },
+  "nguon_sua": "chay-vung.mjs 2026-11-30 · 45/100 (gốc 33) · donk:claude-opus-5-5: Bỏ hai hàng cửa vòm đặt quá cao và thay bằng đúng bố cục ba cụm cửa theo ảnh: cặp khe hẹp sát mép trái ở khoảng y51–52, cặp khe đôi ở y47–48 và cặp cửa đôi vòm thấp hơn ở y43–45. Bổ sung 4 lỗ châu mai riêng lẻ, hạ gờ chân tường về dạng mảnh, đồng thời xóa các dải trang trí, diềm răng, phào mái và ne"
  }
 }

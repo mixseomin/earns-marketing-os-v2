@@ -110,6 +110,10 @@ async function chup(muc) {
         const cx = (h.a[0] + h.b[0]) / 2, cz = (h.a[1] + h.b[1]) / 2; let dx = n.camera.position.x - cx, dz = n.camera.position.z - cz; const dl = Math.hypot(dx, dz) || 1;
         let lx = h.n[0] * 0.65 + dx / dl * 0.35, lz = h.n[1] * 0.65 + dz / dl * 0.35; const ll = Math.hypot(lx, lz) || 1;
         for (const d of den) { d.target.position.set(cx, (h.y0 + h.y1) / 2, cz); d.target.updateMatrixWorld(); d.position.set(cx + lx / ll * 300, (h.y0 + h.y1) / 2 + 250, cz + lz / ll * 300); d.updateMatrixWorld(); if (d.shadow?.camera) d.shadow.needsUpdate = true; } }
+      // mái cũng vậy (30/11: mái đứng ngược đèn → trung vị 12,22,38 dù màu #4b5058 hay #000000 — màu không tác dụng): mặt trời phía máy ảnh, cao ~55°
+      if (loai === 'mai' && h.v) { const den = []; n.scene.traverse((o) => { if (o.isDirectionalLight && o.castShadow) den.push(o); });
+        const cx = h.v.reduce((t, p) => t + p[0], 0) / h.v.length, cz = h.v.reduce((t, p) => t + p[1], 0) / h.v.length, cy = (h.y0 + h.y1) / 2; let dx = n.camera.position.x - cx, dz = n.camera.position.z - cz; const dl = Math.hypot(dx, dz) || 1;
+        for (const d of den) { d.target.position.set(cx, cy, cz); d.target.updateMatrixWorld(); d.position.set(cx + dx / dl * 250, cy + 350, cz + dz / dl * 250); d.updateMatrixWorld(); if (d.shadow?.camera) d.shadow.needsUpdate = true; } }
       const r = n.renderer.domElement.getBoundingClientRect(), v = n.camera.position.clone();
       const chieu = ([x, y, z]) => { v.set(x, y, z).project(n.camera); return [(v.x + 1) / 2, (1 - v.y) / 2]; };
       const P = loai === 'mat' ? [[h.a[0], h.y0, h.a[1]], [h.b[0], h.y0, h.b[1]], [h.b[0], h.y1, h.b[1]], [h.a[0], h.y1, h.a[1]]] : h.v.map(([x, z]) => [x, h.y0, z]).concat(h.y1 > h.y0 + 0.5 ? [[h.v.reduce((s, p) => s + p[0], 0) / h.v.length, h.y1, h.v.reduce((s, p) => s + p[1], 0) / h.v.length]] : []);
@@ -181,7 +185,13 @@ async function chup(muc) {
           return c.toDataURL('image/jpeg', 0.8).split(',')[1]; };
         const bt = nen(that), bm = nen(mh);
         nanRa = { thatNan: ve(bt), thatNanLuoi: ve(bt, 'luoi'), thatNanThuoc: ve(bt, 'thuoc'), moNan: ve(bm), moNanHop: ve(bm, 'hop'), nanK: { sT: nan.sT, sP: nan.sP, yt: nan.yt, yb: nan.yb } }; }
-      return { that: ra(that), moHinh: ra(mh), thatLuoi: luoi ? ra(that, 'luoi') : null, thatThuoc: ra(that, 'thuoc'), moHinhHop: hop ? ra(mh, 'hop') : null, khung: [x0, y0, x1, y1].map((t) => +t.toFixed(3)), ...nanRa };
+      // MÀU ĐO THẲNG (anh 30/11/2026: "mục tiêu là sửa cho giống ảnh"): trung vị RGB các điểm ảnh trong viền đỏ, ảnh thật ↔ mô hình — máy chỉnh màu theo số này, không theo lời AI
+      const trung = (im) => { const W = 320, H = Math.round(W * im.naturalHeight / im.naturalWidth), c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); g.drawImage(im, 0, 0, W, H);
+        const d = g.getImageData(0, 0, W, H).data, P = poly.map(([u, v]) => [u * W, v * H]), r = [], gg = [], bb = [];
+        const trong = (x, y) => { let o = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [xi, yi] = P[i], [xj, yj] = P[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) o = !o; } return o; };
+        for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (trong(x + 0.5, y + 0.5)) { const o = (y * W + x) * 4; r.push(d[o]); gg.push(d[o + 1]); bb.push(d[o + 2]); }
+        const md = (a) => { a.sort((p, q) => p - q); return a.length ? a[a.length >> 1] : null; }; return r.length > 30 ? [md(r), md(gg), md(bb)] : null; };
+      return { mauThat: trung(that), mauMo: trung(mh), that: ra(that), moHinh: ra(mh), thatLuoi: luoi ? ra(that, 'luoi') : null, thatThuoc: ra(that, 'thuoc'), moHinhHop: hop ? ra(mh, 'hop') : null, khung: [x0, y0, x1, y1].map((t) => +t.toFixed(3)), ...nanRa };
     }, { tep: a.tep, poly: k.poly, luoi: k.luoi, hop: k.hop, moHinh, nan: k.nan, hopSy });
     CAT.push({ tep: a.tep, phu: a.phu, px: a.px, ...cat });
   }
@@ -522,6 +532,31 @@ async function soCap(catCu, catMoi) {
   return { moiThang: l1.gan_hon === 'B' && l2.gan_hon === 'A', cuThang: l1.gan_hon === 'A' && l2.gan_hon === 'B', ngang: l1.gan_hon === 'ngang' && l2.gan_hon === 'ngang', ly_do: `A=cũ: ${l1.gan_hon} (${l1.ly_do}) · A=mới: ${l2.gan_hon} (${l2.ly_do})` };
 }
 
+// 3c'. KHỚP MÀU MÁI BẰNG ĐO ($0): màu donk đoán ra ảnh đen (way/221599086 30/11: #4b5058 → mái gần đen, ảnh thật đá phiến xám sáng).
+// ns.js: màu hiển thị ≈ (0,45·màu + 0,55)·vân·đèn → chỉnh màu theo tỉ số trung vị ảnh thật / mô hình trong viền đỏ, lặp tới khi lệch < 6 %.
+const hex2 = (h) => { const x = parseInt(String(h || '#3a4150').replace('#', ''), 16); return [(x >> 16) & 255, (x >> 8) & 255, x & 255].map((t) => t / 255); };
+const ra2 = (c) => '#' + c.map((t) => Math.round(Math.max(0, Math.min(1, t)) * 255).toString(16).padStart(2, '0')).join('');
+async function khopMau(m) {
+  // điểm ảnh MÁI của khối = chỗ đổi màu khi dựng mái trắng ↔ đen (khung đỏ còn chứa tường / tháp khác → trung vị cả khung đo nhầm tường, 30/11)
+  const dung = async (mau) => { m['roof:colour'] = mau; SUA_J[KHOI_MAI] = m; await pg.reload(); await choTrang(); return chup(MUC_GOC); };
+  const cu = m['roof:colour'], T = await dung('#ffffff'), D = await dung('#000000');
+  const kq = await pg.evaluate(async (bo) => {
+    const nap = (b) => new Promise((ok) => { const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = 240; c.height = Math.round(240 * im.naturalHeight / im.naturalWidth); const g = c.getContext('2d'); g.drawImage(im, 0, 0, c.width, c.height); ok(g.getImageData(0, 0, c.width, c.height).data); }; im.src = 'data:image/jpeg;base64,' + b; });
+    const md = (a) => { a.sort((p, q) => p - q); return a[a.length >> 1]; }, ra = [];
+    for (const { t, d, r } of bo) { const [W, B, R] = await Promise.all([nap(t), nap(d), nap(r)]), c = [[], [], []], th = [[], [], []];
+      for (let o = 0; o < W.length; o += 4) { const dl = W[o] - B[o] + W[o + 1] - B[o + 1] + W[o + 2] - B[o + 2]; if (dl < 60) continue; if (Math.max(R[o], R[o + 1], R[o + 2]) - Math.min(R[o], R[o + 1], R[o + 2]) > 28) continue; // ảnh thật có màu rõ (cây xanh, cờ, trời) = vật che, đá phiến / ngói xám thì gần không màu
+        for (let k = 0; k < 3; k++) { c[k].push(Math.max(0, Math.min(1, (R[o + k] - B[o + k]) / Math.max(1, W[o + k] - B[o + k])))); th[k].push(R[o + k]); } }
+      ra.push(c[0].length > 150 ? { n: c[0].length, c: c.map(md), that: th.map(md) } : { n: c[0].length }); }
+    return ra; }, T.map((x, i) => ({ t: x.moHinh, d: D[i]?.moHinh, r: x.that })).filter((x) => x.d));
+  const tot = kq.filter((x) => x.c).sort((a, b) => b.n - a.n);
+  console.log(`    đo màu mái: ${kq.map((x) => x.c ? `${x.n} điểm mái, ảnh thật ${x.that}` : `${x.n} điểm (bỏ)`).join(' · ')}`);
+  if (!tot.length) { console.log('    không thấy điểm ảnh mái của khối trên ảnh nào → giữ màu'); return dung(cu); }
+  const c = [0, 1, 2].map((k) => { let s = 0, n = 0; for (const x of tot) { s += x.c[k] * x.n; n += x.n; } return s / n; }); // gộp các ảnh theo số điểm mái
+  const moi = '#' + c.map((t) => Math.round(t * 255).toString(16).padStart(2, '0')).join('');
+  console.log(`    màu mái ${cu || '(mặc định)'} → ${moi} (đo trên ảnh thật)`);
+  return dung(moi);
+}
+
 // 3d. SỬA MÁI: donk đọc ảnh thật ↔ mô hình, trả số đo mái của khối; máy ghi vào mục khối trong sua.json (bộ nhớ) rồi dựng lại
 const HINH_MAI = ['flat', 'gabled', 'hipped', 'pyramidal', 'cone', 'dome', 'skillion', 'gambrel', 'mansard'];
 const SCHEMA_MAI = { type: 'object', additionalProperties: false, required: ['roof_shape', 'roof_height', 'y_tren', 'roof_colour', 'bo_lod2', 'ly_do'], properties: {
@@ -598,7 +633,7 @@ try {
       if (!d) { loiCuoi = `đề xuất mái sai ràng buộc 2 lần: ${loiTruoc}`; break; }
       const m = { ...(MAI_GOC || {}), 'roof:shape': d.roof_shape, 'roof:height': +d.roof_height.toFixed(2), y_tren: +d.y_tren.toFixed(2), ...(d.roof_colour ? { 'roof:colour': d.roof_colour } : {}), ...(d.bo_lod2 ? { mai_lod2: 'khong' } : {}) };
       delete m.ly_do_mai_dom20; SUA_J[KHOI_MAI] = m; await pg.reload(); await choTrang();
-      CAT = await chup(MUC_GOC); kq = await cham(CAT);
+      CAT = await khopMau(m); kq = await cham(CAT);
       VONG.push({ vong: v, CAT, kq, muc: MUC_GOC, mai: m, ly_do: d.ly_do });
       console.log(`  vòng ${v} (mái ${d.roof_shape} · nóc ${m.y_tren} · cao mái ${m['roof:height']}${d.bo_lod2 ? ' · bỏ LoD2' : ''}): ${kq.diem}/100 (${kq.diem_hai?.join(' · ')}) · ${d.ly_do.slice(0, 140)}`);
       const sc = await soCap(nen.CAT, CAT); VONG.at(-1).so_cap = sc; const giu = sc.moiThang; // điểm tuyệt đối nhiễu ±10 (30/11: cùng một bộ số chấm 24 rồi 34) → mái chỉ giữ khi thắng so cặp cả hai lượt

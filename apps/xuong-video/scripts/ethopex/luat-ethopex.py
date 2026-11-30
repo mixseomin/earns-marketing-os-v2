@@ -1480,6 +1480,9 @@ def _xet_luat():
         # voi_toi = False: điều kiện còn thiếu KHÔNG BAO GIỜ đạt được với ngân sách hiện tại (anh 30/11/2026 #1988: #111384 ★ ROAS $3 hiện "RL Gần" chỉ thiếu
         # "chi 2 ngày > $20" — 2 ngày tối đa $6, RL không bao giờ chạm) → 'xa', không gọi là 'gần'
         if not voi_toi: lo = False
+        # LUẬT TĂNG, chiều ngược của 'lo' (anh 30/11/2026: #110910 ROI −20% / #114186 ROI −94% hiện "↑ ★ RN gần" chỉ vì thiếu đúng điều kiện ROI > 50%):
+        # camp đang LỖ trong khung của luật tăng (dòng ROI còn hỏng mà số ≤ 0%) KHÔNG BAO GIỜ là 'gần' tăng, chỉ 'xa' — áp mọi thẻ hướng 'tang' trong sổ luật chung
+        if ((BANG_LUAT["the"].get(ma) or [None] * 3) + [None] * 3)[2] == "tang" and any(not x[3] and str(x[0]).startswith("ROI") and (m_ := re.match(r"\s*([+\-−]?\d+(?:\.\d+)?)\s*%", str(x[1]))) and float(m_.group(1).replace("−", "-")) <= 0 for x in dk): lo = False
         ket = "khong_ap" if not ap else "dat" if thieu == 0 else "gan" if thieu == 1 and lo is not False else "xa"
         return {"ma": ma, "ten": ten, "mo_ta": mo_ta, "dk": dk, "ket": ket, "vao": vao_ds, "ghi": ghi}
     def L_g10(cid, ns):

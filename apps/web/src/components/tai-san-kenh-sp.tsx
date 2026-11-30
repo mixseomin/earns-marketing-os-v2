@@ -252,7 +252,7 @@ export function TaiSanKenhSp({ kenh, kySocial = 7 }: { kenh: KenhSp[]; kySocial?
       <style>{'.kenh-sp-bang th.dt-th{vertical-align:bottom}.kenh-sp-bang th.dt-th:has([data-kenh-tieu-de]),.kenh-sp-bang th.dt-th :has(> [data-kenh-tieu-de]){overflow:visible!important;z-index:6!important}'}</style>
       <div className="kenh-sp-bang"><DataTable rows={dong} columns={cot} groups={[nhomSocial(kySocial)]} getRowKey={(d) => (laK(d) ? d.k.ma : d.loai === 'ke' ? `${d.k.ma}/ke/${d.id}` : d.loai === 'trang' ? `${d.khoa}/trang` : d.loai === 'tt' ? `${d.k.ma}/tt/${d.t.link ?? d.t.chu}` : `${d.k.ma}/${d.v.slug}`)} persistKey="tai-san-kenh-sp" fixedLayout
         rowData={(d) => ({ 'kenh-ma': d.k.ma, 'kenh-dau': laK(d) ? 1 : 0, ...(d.loai === 'ke' && d.nhom ? { 'kenh-khoi': d.id } : {}) })}
-        fullRow={(d) => d.loai === 'ke' || d.loai === 'trang'}
+        fullRow={(d) => d.loai === 'ke' || d.loai === 'trang' || (d.loai === 'tt' && !!d.t.o)}
         minWidth={320 + 260 + 104 + 64 + 84 + 76 + 116 + 88 + 96 + 96 + 84 + 72} card /></div>
       <KenhNgan kenh={kenh} />
     </Panel>

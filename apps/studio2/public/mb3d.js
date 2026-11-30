@@ -141,7 +141,7 @@ export function moMb3d(el, o, cb) {
   const ql = new OrbitControls(camTd, cv); ql.target.copy(nhinGoc);
   // GIỮ GÓC NHÌN (anh 01/12/2026: đổi Đầu / Cuối không được đổi góc nhìn mặt bằng): trang truyền lại chỗ đứng + tâm xoay lần trước (o.xem), xoay / phóng xong thì báo lại (cb.xem)
   if (Array.isArray(o.xem?.p) && Array.isArray(o.xem?.t)) { camTd.position.fromArray(o.xem.p); ql.target.fromArray(o.xem.t); }
-  ql.update(); const baoXem = () => cb.xem?.({ p: camTd.position.toArray(), t: ql.target.toArray() }); ql.addEventListener('change', baoXem); if (!o.xem) baoXem();
+  ql.update(); const baoXem = (nguoi) => cb.xem?.({ p: camTd.position.toArray().map(Math.round), t: ql.target.toArray().map(Math.round) }, nguoi); ql.addEventListener('change', () => baoXem(true)); if (!o.xem) baoXem(false);
   const tc = new TransformControls(camTd, cv); tc.setSize(0.8); canh.add(tc.getHelper());
   let cheDo = 'di', quaMay = false, chon = null, truoc = null;
   // chế độ Xoay: người xoay quanh trục đứng; MÁY QUAY xoay mọi trục = đổi hướng nhìn (điểm ngắm chạy theo, giữ khoảng cách)
@@ -185,6 +185,8 @@ export function moMb3d(el, o, cb) {
   const dang = (m) => JSON.stringify([(m.vi_tri || []).map((v) => [v.ten, !!v.den, v.nhip || null, v.den || null, v.tam]), !!m.dat_den, m.dat_den || null, m.dat, m.ve || null]);
   const datNhan = () => { const s0 = goc.querySelector('span'); if (s0) s0.textContent = `Máy quay · ${may.ong_kinh || 35} mm · ${ket ? 'cuối' : 'đầu'} shot`; };
   return { huy() { ro.disconnect(); tc.detach(); tc.dispose(); ql.dispose(); canh.traverse((x) => { if (x.geometry) x.geometry.dispose(); }); r.dispose(); el.innerHTML = ''; }, ve,
+    // máy chủ vừa lưu lượt kéo trong chính khung này: nhận số mới (khối đã đứng đúng chỗ) — không thì đổi Đầu / Cuối đặt máy về chỗ cũ
+    nhan(m2) { may.dat = m2.dat; may.nhin = m2.nhin; may.dat_den = m2.dat_den; may.nhin_den = m2.nhin_den; may.ong_kinh = m2.ong_kinh; may.vi_tri = m2.vi_tri; },
     doiLuc(k) { if (ket === !!k) return; ket = !!k; tc.detach(); chon = null; datNguoi(); datMay(); dongMay(); datNhan(); ve(); },
     capNhat(m2) { const truoc = dang(may), sau = dang(m2); const cuDang = JSON.parse(truoc), moiDang = JSON.parse(sau);
       // chỉ hướng / ống / điểm ngắm / chỗ đứng (không có đường đi) đổi → cập nhật tại chỗ; còn lại dựng lại

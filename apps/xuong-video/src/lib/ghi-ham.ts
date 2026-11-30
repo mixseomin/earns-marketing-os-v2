@@ -5,9 +5,9 @@
 import { taoPhim, taoPhimMau, taoTap, suaPhim, suaTap, vietKichBanTap, tachCanhTap, batDauNguoiXem, suaTheoNguoiXem, duyetNguoiXemTayAction, goiYAIKinhThanh, goiYAIBoAnchor,
   sinhAnhThieuAction, sinhKeyframe, chonKeyframe, duyetCanh, sinhGiong, duyetAnimatic, sinhVideoCanh, sinhNhac, xuatTap, suaCanh, xepCanh, themCanh, luuKhuonChuoi, kiemKhungTapAction, duyetKhungTayAction, boQuaSoiClipAction, taoPhimTuTemplate } from './actions';
 import { taoPhimS2, datQuyenS2, phanTichAstrolasS2, moTraPhiS2, veLaiAnhMauS2, luuMauS2, taoNhanVatS2, sinhLaiCanhS2, sinhAmS2, lenhAiS2, suaQtS2, tuSuaTapS2, chonBanS2, chonNhacS2, luuAiS2, chonGiongS2, nhanBanPhimS2, luuMay3dS2, nvShotS2 } from './actions-studio2';
-import { taoMbS2, luuMbS2, nvMbS2, luuSetS2, goiYSetS2, datMbS2 } from './actions-mat-bang-s2';
+import { taoMbS2, luuMbS2, nvMbS2, luuSetS2, goiYSetS2, datMbS2, luuXemS2, lenhMbS2 } from './actions-mat-bang-s2';
 import { luuThietKe, luuTruThietKe, taoThuMucTK, chuyenThuMucTK, doiThuMucTK } from './actions-thiet-ke';
 
-export const HAM_GHI = { datMbS2, goiYSetS2, taoMbS2, luuMbS2, nvMbS2, luuSetS2, suaQtS2, tuSuaTapS2, luuMay3dS2, nvShotS2, nhanBanPhimS2, chonGiongS2, lenhAiS2, luuAiS2, taoPhim, taoPhimMau, taoTap, suaPhim, suaTap, vietKichBanTap, tachCanhTap, batDauNguoiXem, suaTheoNguoiXem, duyetNguoiXemTayAction, goiYAIKinhThanh, goiYAIBoAnchor,
+export const HAM_GHI = { luuXemS2, lenhMbS2, datMbS2, goiYSetS2, taoMbS2, luuMbS2, nvMbS2, luuSetS2, suaQtS2, tuSuaTapS2, luuMay3dS2, nvShotS2, nhanBanPhimS2, chonGiongS2, lenhAiS2, luuAiS2, taoPhim, taoPhimMau, taoTap, suaPhim, suaTap, vietKichBanTap, tachCanhTap, batDauNguoiXem, suaTheoNguoiXem, duyetNguoiXemTayAction, goiYAIKinhThanh, goiYAIBoAnchor,
   sinhAnhThieuAction, sinhKeyframe, chonKeyframe, duyetCanh, sinhGiong, duyetAnimatic, sinhVideoCanh, sinhNhac, xuatTap, suaCanh, xepCanh, themCanh, luuKhuonChuoi, kiemKhungTapAction, duyetKhungTayAction, boQuaSoiClipAction, taoPhimTuTemplate, taoPhimS2, datQuyenS2, phanTichAstrolasS2, moTraPhiS2, veLaiAnhMauS2, luuMauS2, taoNhanVatS2, sinhLaiCanhS2, sinhAmS2, chonBanS2, chonNhacS2, luuThietKe, luuTruThietKe, taoThuMucTK, chuyenThuMucTK, doiThuMucTK };
 export type HamGhi = typeof HAM_GHI;

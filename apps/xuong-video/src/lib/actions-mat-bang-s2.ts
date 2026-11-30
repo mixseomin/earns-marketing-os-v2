@@ -215,3 +215,49 @@ export async function datMbS2(canhId: number, mb: unknown, nhanVat?: unknown): P
   else await db.execute(sql`UPDATE xv_canh SET mb_s2 = ${chu}::jsonb, updated_at = now() WHERE id = ${canhId}`);
   return { ok: true, data: { may_3d: mb == null ? null : (JSON.parse(chu!) as MbS2), nhan_vat: nv ?? (Array.isArray(x.c.nhan_vat) ? x.c.nhan_vat : []) } };
 }
+
+/** GÓC NHÌN của shot (anh 01/12/2026: "view từng shot phải lưu theo phim, F5 hay mở lại không bị đổi"): ghi mb_s2.xem = { d3: { p, t } máy xem 3D, d2: { cx, cy, u } khung 2D }.
+ *  Chỉ là cách nhìn, không phải nội dung shot → không chụp sổ hoàn tác. 0đ. */
+export async function luuXemS2(canhId: number, xem: unknown): Promise<Kq<null>> {
+  const db = getDb(); if (!db || !(await laAdmin())) return { ok: false, loi: 'không có quyền' };
+  const x = (xem ?? {}) as { d3?: { p?: unknown; t?: unknown }; d2?: { cx?: unknown; cy?: unknown; u?: unknown } }, n = (v: unknown) => Number.isFinite(Number(v));
+  const d3 = x.d3 && Array.isArray(x.d3.p) && Array.isArray(x.d3.t) && x.d3.p.length === 3 && x.d3.t.length === 3 && [...x.d3.p, ...x.d3.t].every(n) ? { p: x.d3.p.map(Number), t: x.d3.t.map(Number) } : null;
+  const d2 = x.d2 && n(x.d2.cx) && n(x.d2.cy) && n(x.d2.u) && Number(x.d2.u) > 0 ? { cx: Number(x.d2.cx), cy: Number(x.d2.cy), u: Number(x.d2.u) } : null;
+  if (!d3 && !d2) return { ok: false, loi: 'góc nhìn gửi lên hỏng' };
+  await db.execute(sql`UPDATE xv_canh SET mb_s2 = jsonb_set(mb_s2, '{xem}', coalesce(mb_s2->'xem', '{}'::jsonb) || ${JSON.stringify({ ...(d3 ? { d3 } : {}), ...(d2 ? { d2 } : {}) })}::jsonb) WHERE id = ${canhId} AND mb_s2 IS NOT NULL`);
+  return { ok: true, data: null };
+}
+
+/** LỆNH AI ĐIỀU KHIỂN MẶT BẰNG (anh 01/12/2026 "phần chat AI hãy hỗ trợ việc điều khiển thiết lập trong 3D này"): câu tự nhiên → danh sách thao tác trên mặt bằng
+ *  của shot (máy, người, hướng, đích nhìn, đầu / cuối, chuyển động máy, thêm bớt người, bối cảnh, đồ set). Máy chủ chỉ HIỂU câu; trang áp từng thao tác qua đúng
+ *  đường sửa tay (luuMbS2 / nvMbS2 / luuSetS2) nên mọi việc AI làm đều có trong sổ hoàn tác ↶. AI rẻ, ~0,01¢ một câu. */
+export async function lenhMbS2(canhId: number, cau: string, luc: 'dau' | 'ket' = 'dau', lichSu: { ai: string; chu: string }[] = []): Promise<Kq<{ tra_loi: string; thao_tac: unknown[] }>> {
+  const db = getDb(), me = await getCurrentUser(); if (!db || !me || !(await laAdmin())) return { ok: false, loi: 'không có quyền' };
+  const hoi = String(cau ?? '').trim().slice(0, 1200); if (!hoi) return { ok: false, loi: 'chưa có câu lệnh' };
+  const x = await mbCua(db, canhId); if (!x) return { ok: false, loi: 'không thấy cảnh' };
+  const pid = await phimCuaTap(db, x.c.tap_id) ?? 0, nv = await nvPhim(db, pid), sets = await setBoiCanh(db, pid);
+  const bcShot = (x.c.nhan_vat ?? []).map((v) => nv.find((n) => n.id === Number(v) || n.ten === String(v))).find((n) => n?.loai === 'boi_canh');
+  const vat = bcShot ? sets.find((b) => b.id === bcShot.id)?.vat ?? [] : (await setTap(db, x.c.tap_id, pid, nv)).set.vat;
+  const m = x.m;
+  const ngCanh = { canh: { so: Math.round(Number(x.c.thu_tu)), ten: x.c.canh, hanh_dong: x.c.hanh_dong_vi || x.c.hanh_dong, co_canh: x.c.ky_thuat?.co_canh ?? '', goc: x.c.ky_thuat?.goc ?? '', bang_luc: luc },
+    mat_bang: m ? { may: { dat: m.dat, nhin: m.nhin, ong_kinh: m.ong_kinh, dat_den: (m as MbS2).dat_den ?? null, nhin_den: (m as MbS2).nhin_den ?? null, chuyen_may: (m as MbS2).chuyen_may ?? '' },
+      nguoi_do: (m.vi_tri ?? []).map((v) => ({ ten: v.ten, tam: v.tam, huong: v.huong ?? 0, den: v.den ?? null, huong_den: v.huong_den ?? null, nhin_ai: v.nhin_ai ?? '', nhin_ai_den: v.nhin_ai_den ?? '', cam: v.cam ?? '' })) } : null,
+    boi_canh: bcShot?.ten ?? '(chung của tập)', do_set: vat.slice(0, 80).map((v) => ({ ten: v.ten, tam: 'tam' in v ? v.tam : (v as { goc?: number[] }).goc, co: 'co' in v ? v.co : null })),
+    thanh_phan_cua_phim: nv.filter((n) => ['nhan_vat', 'dao_cu', 'san_pham', 'boi_canh'].includes(n.loai)).slice(0, 60).map((n) => ({ ten: n.ten, loai: n.loai })) };
+  const OP = z.object({ loai: z.enum(['may', 'nguoi', 'chuyen_may', 'them', 'bo', 'boi_canh', 'set_them', 'set_sua', 'set_xoa']), ten: z.string(), luc: z.enum(['dau', 'ket']),
+    tam: z.array(z.number()), cao: z.number(), nhin: z.array(z.number()), ong_kinh: z.number(), huong: z.number(), nhin_ai: z.string(), kieu: z.string(), co: z.array(z.number()), mau: z.string(), xoay: z.number() });
+  const r = await sinhJson({ schema: z.object({ tra_loi: z.string(), thao_tac: z.array(OP) }), max_tokens: 2500, ten: 'lenh-mat-bang-s2',
+    system: `Bạn điều khiển MẶT BẰNG dàn cảnh của một shot phim (Studio 2). Toạ độ cm: x sang phải, y đi sâu (máy thường ở y âm nhìn về y dương), z lên; mặt đất z = 0. Hướng người (huong, độ): 0 = quay mặt về phía y âm (về phía máy thường đứng), 90 = nhìn sang phải (+x), 180 = quay lưng, 270 = nhìn sang trái. Mỗi shot có lúc ĐẦU và lúc CUỐI: máy / người có thể ở chỗ khác lúc cuối (đi, chạy, máy dolly).
+Trả danh sách thao_tac, mỗi thao tác điền đủ mọi trường (không dùng thì: chuỗi rỗng, mảng rỗng, số -1; ong_kinh / cao = 0 là không đổi):
+- may: đặt máy quay — tam = [x, y] chỗ máy (cao = độ cao máy cm, 0 = giữ), nhin = [x, y, z] điểm ngắm, ong_kinh mm; luc = 'dau' hoặc 'ket' (lúc cuối = máy di chuyển tới đó).
+- nguoi: đặt người / đồ có trên mặt bằng — ten, tam = [x, y] chỗ đứng (rỗng = giữ), huong (độ, -1 = giữ), nhin_ai = tên người / đồ / đồ set mà người đó nhìn ('' = không đổi, '-' = thôi nhìn), luc.
+- chuyen_may: kieu ∈ day_vao, keo_ra, lia_trai, lia_phai, nghieng_len, nghieng_xuong, truot_trai, truot_phai, theo, vong, cau_len, cau_xuong, zoom_vao, zoom_ra, cam_tay, '' (đứng yên).
+- them / bo: thêm vào cảnh / bỏ khỏi cảnh một thành phần CÓ trong thanh_phan_cua_phim (ten đúng như danh sách).
+- boi_canh: đổi bối cảnh của shot — ten = tên bối cảnh trong thanh_phan_cua_phim ('' = chung của tập).
+- set_them: thêm khối vào bộ set — ten, co = [rộng, sâu, cao], tam = [x, y, z đáy], mau #rrggbb, xoay độ. set_sua: sửa khối có tên ten (trường nào -1 / rỗng thì giữ). set_xoa: xoá khối tên ten.
+Tính toạ độ từ mặt bằng hiện có (giữ khoảng cách hợp lý, máy cách chủ thể theo cỡ cảnh: cận ~120, trung ~260, toàn ~550). Câu chỉ HỎI (không yêu cầu đổi) thì trả thao_tac rỗng và trả lời. tra_loi: tiếng Việt có dấu, 1–3 câu, nói đã làm gì.`,
+    user: `Mặt bằng hiện tại (JSON):\n${JSON.stringify(ngCanh)}\n\n${lichSu.slice(-6).map((l) => `${l.ai === 'nguoi' ? 'Người dùng' : 'Máy'}: ${String(l.chu).slice(0, 300)}`).join('\n')}\nCâu lệnh: ${hoi}` });
+  if (!r.ok) return r;
+  await ghiTienChu(db, pid, `Lệnh AI mặt bằng · cảnh ${Math.round(Number(x.c.thu_tu))}`, r.model, r.tokens);
+  return { ok: true, data: { tra_loi: r.data.tra_loi, thao_tac: r.data.thao_tac } };
+}

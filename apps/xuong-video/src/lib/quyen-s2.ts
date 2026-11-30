@@ -30,7 +30,7 @@ const LUAT: Record<string, { doi: Doi; tien?: boolean }> = {
   goiYAIKinhThanh: { doi: 'phim', tien: true }, goiYAIBoAnchor: { doi: 'phim', tien: true }, sinhAnhThieuAction: { doi: 'phim', tien: true }, veLaiAnhMauS2: { doi: 'phim', tien: true }, taoNhanVatS2: { doi: 'canh', tien: true }, sinhKeyframe: { doi: 'canh', tien: true }, sinhLaiCanhS2: { doi: 'canh', tien: true },
   nhanBanPhimS2: { doi: 'phim' },
   luuMay3dS2: { doi: 'canh' }, nvShotS2: { doi: 'canh' }, boSet3dTap: { doi: 'tap' }, machTapS2: { doi: 'tap' },
-  sinhGiong: { doi: 'tap', tien: true }, sinhVideoCanh: { doi: 'canh', tien: true }, sinhNhac: { doi: 'tap', tien: true }, sinhAmS2: { doi: 'tap', tien: true }, lenhAiS2: { doi: 'phim', tien: true }, suaQtS2: { doi: 'phim', tien: true },
+  sinhGiong: { doi: 'tap', tien: true }, sinhVideoCanh: { doi: 'canh', tien: true }, sinhNhac: { doi: 'tap', tien: true }, sinhAmS2: { doi: 'tap', tien: true }, lenhAiS2: { doi: 'phim', tien: true }, suaQtS2: { doi: 'phim', tien: true }, tuSuaTapS2: { doi: 'phim', tien: true },
 };
 /** CHIA SẺ CHỈ XEM (anh 24/11/2026: "chia sẻ video cho tk doanhoe, không cho quyền edit, nhưng có thể clone để edit thoải mái"): phim có dòng
  *  xv_s2_chia_se cho người này thì người đó chạy được các hàm ĐỌC dưới đây + nhanBanPhimS2 (chép thành phim của mình); mọi hàm ghi khác bị từ chối. */

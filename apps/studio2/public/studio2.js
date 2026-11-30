@@ -363,7 +363,7 @@ function apBoCuc(k, L) { E.bc[L] = [...BC_MAU[k]]; (E.luoi.nhom ||= {})[L] = nho
 
 let D = duAnMau();
 const E = { man: 'dung', ban: 'pro', da: 'cn', nguon: 'anh', hop: true, tat: false, ttTab: 'may', bc: JSON.parse(JSON.stringify(BC_MAU)), menu: null,
-  t: 0, chon: null, pxs: 22, tab: 'Mẫu', chay: false, lui: [], toi: [], xuat: null, moDoi: false, moNv: false, moThem: false, dangGo: false, o: 'tv', vua: false, canhDang: null, solo: null, tap: null, tim: '', kq: undefined, kqLoi: '', nkBuoc: 'anh', nk: null, nkMo: null, nkCt: {}, qt: null, qtMo: '', gia: null, cho: '', dangBuoc: {}, loiBuoc: null, kb: { brief: '', giay: 45 }, goiY: null, viecNx: 0, xuatThat: null, tao: null, bcUrl: '', chuKy: '', nguoi: null, nhuMoi: false, doi: null, coSo: undefined, cs: { cauHoi: '', nguoi: [{}] }, dangLuu: false, luoi: { pb: 2, n: 48, day: 1, hien: false, vi: {}, ten: {} }, tlCao: 0 };
+  t: 0, chon: null, pxs: 22, tab: 'Mẫu', chay: false, lui: [], toi: [], xuat: null, moDoi: false, moNv: false, moThem: false, dangGo: false, o: 'tv', vua: false, canhDang: null, solo: null, tap: null, tim: '', kq: undefined, kqLoi: '', nkBuoc: 'anh', nk: null, nkMo: null, nkCt: {}, qt: null, qtMo: '', gia: null, cho: '', dangBuoc: {}, loiBuoc: null, kb: { brief: '', giay: 45 }, goiY: null, viecNx: 0, viecTs: 0, tuSua: null, xuatThat: null, tao: null, bcUrl: '', chuKy: '', nguoi: null, nhuMoi: false, doi: null, coSo: undefined, cs: { cauHoi: '', nguoi: [{}] }, dangLuu: false, luoi: { pb: 2, n: 48, day: 1, hien: false, vi: {}, ten: {} }, tlCao: 0 };
 try { const l = JSON.parse(localStorage.getItem('studio2') || 'null'); if (l) { if (l.ban === 'gon' || l.ban === 'pro') E.ban = l.ban; E.banChon = !!l.banChon; if (DU_AN[l.da] || /^\d+$/.test(l.da || '')) { E.da = l.da; E.tap = +l.tap || null; } for (const k in BC_MAU) if (Array.isArray(l.bc?.[k]) && l.bc[k].includes('xem') && l.bc[k].every((w) => WG[w])) E.bc[k] = l.bc[k]; if (!l.muDa) for (const k in E.bc) if (!E.bc[k].includes('mu')) E.bc[k].push('mu'); if ([6, 12, 24, 48].includes(l.luoi?.n) && l.luoi.day) E.luoi.n = l.luoi.n; E.luoi.hien = !!l.luoi?.hien; if (l.luoi?.pb === 2 && l.luoi.vi && typeof l.luoi.vi === 'object') for (const k in BC_MAU) { if (BO_CUC[l.luoi.ten?.[k]]) E.luoi.ten[k] = l.luoi.ten[k];   // pb: bản 1 tự ghi bố cục một hàng vào sổ, che mất bố cục đặt sẵn → bỏ
      if (l.luoi.vi[k]) E.luoi.vi[k] = l.luoi.vi[k];
      const nh = (Array.isArray(l.luoi.nhom?.[k]) ? l.luoi.nhom[k] : []).filter((x) => Array.isArray(x?.ds) && x.ds.length > 1 && x.ds.every((w) => WG[w])); if (nh.length) (E.luoi.nhom ||= {})[k] = nh.map((x) => ({ ds: [...new Set(x.ds)], mo: x.mo })); }   // nhóm tab trong ô
@@ -663,13 +663,17 @@ const BUOC_SV = {
 };
 const veBuoc = () => { if (!E.sl && document.activeElement?.id === 'slYc') document.activeElement.blur();   // hộp giá vừa đóng (Thôi / Sinh lại) mà con trỏ còn kẹt trong ô yêu cầu thì các khung chặn vẽ-lại-khi-đang-gõ sẽ giữ hộp cũ
   veAm(); if (co('qt')) veQt(); if (co('tt')) veTt(); if (co('mu')) veMu(); if (E.muMo != null) veNgan(); if (E.xuat === 'that') vePhu(); };   // nút trả tiền trong khung mẫu + ngăn chi tiết cũng đổi trạng thái (hộp giá, "bấm lần nữa")
+/** nội dung máy vừa sinh (kịch bản, cảnh, sửa theo người xem) còn lỗi thì MÁY TỰ SỬA, không bắt người dùng bấm từng mục (anh 30/11/2026):
+ *  studio chạy vòng sửa ở việc nền (tuSuaTapS2), ở đây chỉ theo dõi rồi hiện MỘT dòng kết quả */
+const TU_SUA_SAU = new Set(['viet', 'tach', 'nxSua']);
+async function tuSuaNoiDung(t) { if (!t?.phim || !t?.tap || chiXem()) return; try { const r = await ghiSv('tuSuaTapS2', t.phim, t.tap); E.viecTs = +r?.viec || 0; E.tuSua = { tap: t.tap, bao: '' }; theoDoi(); veBuoc(); } catch (e) { E.loiBuoc = { k: 'tuSua', loi: e.message }; } }
 async function chayBuoc(k) {
   const t = D.that, b = k.split(':')[0]; if (!t || E.dangBuoc[k] || !BUOC_SV[b]) return; const gia = giaBuoc(k);
   if (coSua()) return bao('Có chỗ sửa chưa lưu. Bấm “Lưu về studio” trên thanh trên trước, rồi chạy bước này (chạy bước sẽ đọc lại phim từ studio).', false, 9000);
   if (gia !== 0 && E.cho !== k) { E.cho = k; E.loiBuoc = null; veBuoc(); setTimeout(() => { if (E.cho === k) { E.cho = ''; veBuoc(); } }, 8000); return bao(`${TEN_BUOC[b]}: ${gia == null ? (xemQt() ? 'bước này có tốn tiền' : 'bước này có tốn credits') : `khoảng ${tienDo(gia)}`}. Bấm lần nữa để chạy.`); }
   E.cho = ''; E.dangBuoc[k] = true; E.loiBuoc = null; veBuoc();
   const truoc = E.chuKy;
-  try { await BUOC_SV[b](t, k.split(':')[1]); delete E.dangBuoc[k]; await taiLai(true); napHd(true); theoDoi(); }
+  try { await BUOC_SV[b](t, k.split(':')[1]); delete E.dangBuoc[k]; await taiLai(true); napHd(true); theoDoi(); if (TU_SUA_SAU.has(b)) await tuSuaNoiDung(t); }
   catch (e) { if (b === 'xuat' && /lỗi soi/.test(e.message)) E.loiXuat = e.message;
     if (e.chuaKip) { E.dangBuoc[k] = 'lau'; veBuoc(); return choBuoc(k, truoc, t.tap); } delete E.dangBuoc[k]; E.loiBuoc = { k, loi: e.message }; await taiLai(true).catch(() => {}); }
   veBuoc();
@@ -678,7 +682,7 @@ async function chayBuoc(k) {
 function choBuoc(k, truoc, tap, lan = 0) { setTimeout(async () => { if (D.that?.tap !== tap || E.dangBuoc[k] !== 'lau') return;
   try { await taiLai(false); } catch {}
   if (D.that?.tap !== tap) return;
-  if (E.chuKy !== truoc) { delete E.dangBuoc[k]; await taiLai(true).catch(() => {}); theoDoi(); return veBuoc(); }
+  if (E.chuKy !== truoc) { delete E.dangBuoc[k]; await taiLai(true).catch(() => {}); theoDoi(); if (TU_SUA_SAU.has(k.split(':')[0])) await tuSuaNoiDung(D.that); return veBuoc(); }
   if (lan >= 72) { delete E.dangBuoc[k]; E.loiBuoc = { k, loi: 'đã chờ 12 phút mà phim chưa có gì mới. Bấm ↻ đọc lại; vẫn chưa có thì chạy lại bước này.' }; return veBuoc(); }
   choBuoc(k, truoc, tap, lan + 1); }, 10000); }
 /** SINH LẠI có ô yêu cầu riêng (anh 20/11/2026: "ảnh, clip, voice luôn có kèm 1 nút để sinh lại; bấm vào thì hiện 1 input để thêm yêu cầu riêng (optional)…
@@ -700,7 +704,7 @@ function nutBuoc(k) { const b = k.split(':')[0], sid = k.split(':')[1], gia = gi
   return `<button type="button" class="bt${cho ? ' chinh' : ''}" data-d="buoc" data-g="${k}" ${tat ? 'disabled' : ''}${b === 'clip1' && !['duyet', 'xong'].includes(c?.trang_thai) ? ' title="Duyệt ảnh của cảnh trước, studio mới cho dựng clip"' : ''}>${ban === 'lau' ? 'Vẫn đang chạy bên studio… xong sẽ tự hiện (có bước mất 5 phút)' : ban ? 'Đang chạy…' : cho ? `Bấm lần nữa để chạy${gia ? ` · khoảng ${tienDo(gia)}` : ''}` : `${ten}${n > 0 ? ` (${n})` : ''}${gia === 0 ? '' : gia == null ? ' · có tốn tiền' : ` · khoảng ${tienDo(gia)}`}`}</button>`
     + (E.loiBuoc?.k === k ? `<div class="bao">Studio không chạy bước này: ${esc(E.loiBuoc.loi)}</div>` : ''); }
 /** thứ studio đang giữ về phim này sau mỗi lần đọc: ô ý tưởng, chữ ký dữ liệu (để vòng theo dõi biết có gì đổi) */
-function datPhimThat(ds, tap) { E.cho = ''; E.dangBuoc = {}; E.loiBuoc = null; E.goiY = null; E.nxSua = null; E.daSua = null; E.xuatThat = null; E.viecNx = 0; E.qtMo = ''; dungTheo(); E.kb = { brief: tachBrief(tap.brief), giay: +tap.thoi_luong_s || 45 }; E.coSo = undefined; E.cs = { cauHoi: '', nguoi: [{}] }; E.chuKy = chuKy(ds, tap); E.qt = null; }
+function datPhimThat(ds, tap) { E.cho = ''; E.dangBuoc = {}; E.loiBuoc = null; E.goiY = null; E.nxSua = null; E.daSua = null; E.xuatThat = null; E.viecNx = 0; E.viecTs = 0; E.tuSua = null; E.qtMo = ''; dungTheo(); E.kb = { brief: tachBrief(tap.brief), giay: +tap.thoi_luong_s || 45 }; E.coSo = undefined; E.cs = { cauHoi: '', nguoi: [{}] }; E.chuKy = chuKy(ds, tap); E.qt = null; }
 const chuKy = (ds, tap) => JSON.stringify([tap.kich_ban?.length, tap.video_url, tap.brief, tap.thu_nguoi_xem?.luc || tap.thu_nguoi_xem?.ma || '', ds.map((c) => [c.id, c.keyframe_url, c.video_url, c.video_cuoi_url, c.trang_thai, !!c.dang_sinh_anh, !!c.dang_sinh_giong, !!c.video_dang, c.thoai_url, (Array.isArray(c.thoai) ? c.thoai : []).map((x) => (x.url || '') + (x.loi || '').length).join(), c.phat_s, (c.hanh_dong || '').length, c.kiem_khung ? JSON.stringify(c.kiem_khung).length : 0, c.ky_thuat?.tra_phi ? 1 : 0, Array.isArray(c.keyframe_uv) ? c.keyframe_uv.length : 0])]);
 /** đọc lại phim đang mở từ studio; `ep` = vẽ lại dù dữ liệu không đổi. Giữ kim, cảnh đang chọn, bố cục. */
 async function taiLai(ep) { const t = D.that; if (!t) return;
@@ -724,10 +728,11 @@ function theoDoi() { if (hTheo || !D.that) return; demTheo = 0; hTheo = setInter
   if (!D.that) return dungTheo(); const a = document.activeElement; if (E.chay || coSua() || (a && /TEXTAREA|INPUT/.test(a.tagName) && a.closest('#dung'))) return;   // đang phát / đang gõ: không vẽ lại dưới tay người dùng
   demTheo++;
   try { if (E.viecNx) { const v = await goi('docViecNen', { id: E.viecNx }); if (!v || v.trang_thai !== 'chay') { if (v?.trang_thai === 'loi') E.loiBuoc = { k: 'nx', loi: v.loi }; E.viecNx = 0; await taiLai(true); } }
+    if (E.viecTs) { const v = await goi('docViecNen', { id: E.viecTs }); if (E.tuSua) E.tuSua.bao = v?.buoc || E.tuSua.bao; if (!v || v.trang_thai !== 'chay') { if (v?.trang_thai === 'loi') E.loiBuoc = { k: 'tuSua', loi: v.loi }; E.viecTs = 0; await taiLai(true); } else veBuoc(); }
     if (E.xuatThat?.tt === 'chay') { const x = await goi('trangThaiXuat', E.xuatThat.job); E.xuatThat = { ...E.xuatThat, tt: x.trang_thai === 'xong' ? 'xong' : x.trang_thai === 'loi' ? 'loi' : 'chay', url: x.url, loi: x.loi }; if (E.xuatThat.tt !== 'chay') { await taiLai(true); if (E.xuat === 'that') vePhu(); } }
     await taiLai(false); } catch {}
   if (co('hd')) await napHd(true).catch(() => {});
-  const con = (E.hd?.tong && (E.hd.tong.cho || E.hd.tong.chay)) || E.viecNx || E.xuatThat?.tt === 'chay' || canhThat().some((c) => c.dang_sinh_anh || c.dang_sinh_giong || c.dang_sinh_sfx || c.video_dang);
+  const con = (E.hd?.tong && (E.hd.tong.cho || E.hd.tong.chay)) || E.viecNx || E.viecTs || E.xuatThat?.tt === 'chay' || canhThat().some((c) => c.dang_sinh_anh || c.dang_sinh_giong || c.dang_sinh_sfx || c.video_dang);
   if ((!con && demTheo >= 3) || demTheo > 260) dungTheo(); window.aiChon?.(); }, 7000); }
 const veMauTao = () => { const o = E.tao; if (!o) return ''; if (!o.mau) return '<span class="nho">Đang đọc danh sách mẫu…</span>'; if (!o.mau.length) return '<span class="nho">Studio không trả mẫu nào.</span>';
   return o.mau.map((m) => `<button type="button" class="bt${o.mauCho === m.key ? ' chinh' : ''}" data-d="taoMau" data-g="${esc(m.key)}" ${o.dang ? 'disabled' : ''} title="${esc(m.mo_ta)}">${o.mauCho === m.key ? `Bấm lần nữa để tạo · máy tách cảnh ngay, khoảng ${tienDo(GIA_CHU.tach * m.so_tap)}` : esc(m.nhan)}</button>`).join(''); };
@@ -737,7 +742,7 @@ async function taoVideo(mau) { const o = E.tao; if (!o || o.dang) return; if (!m
     if (mau) { id = await ghiSv('taoPhimMau', mau); tap = (await goi('docPhim', id))?.tap[0]?.id; }
     else { ({ phim: id, tap } = await ghiSv('taoPhimS2', { ten: o.ten.trim() || tenTuY(o.y), loai: o.loai, goi: o.goi, brief: o.y.trim(), giay: E.kb.giay })); if (o.y.trim()) E.kb = { brief: o.y.trim(), giay: E.kb.giay }; }
     if (!tap) throw new Error(`đã tạo phim #${id} nhưng chưa có tập; mở phim trong menu tên phim`);
-    E.tao = null; E.bcUrl = 'lam'; E.kq = undefined; vePhu(); await moPhimThat(id, tap); }
+    E.tao = null; E.bcUrl = 'lam'; E.kq = undefined; vePhu(); await moPhimThat(id, tap); if (mau || o.y.trim()) await tuSuaNoiDung(D.that); }   // có ý tưởng là máy tự làm liền phần chữ: kịch bản → cảnh → tự sửa (anh 30/11/2026)
   catch (e) { o.dang = false; o.loi = e.message; vePhu(); } }
 async function taoTuTemplate() { const o = E.tao, t = o?.tpl; if (!t || !t.o || o.dang) return; if (!t.tenPhim.trim()) { o.loi = 'chưa đặt tên phim mới'; return vePhu(); } o.dang = true; o.loi = ''; vePhu();
   try { const r = await ghiSv('taoPhimTuTemplate', t.id, t.tenPhim.trim(), t.gt), tap = (await goi('docPhim', r.phimId))?.tap[0]?.id; if (!tap) throw new Error(`đã tạo phim #${r.phimId} nhưng chưa có tập`);
@@ -897,6 +902,7 @@ function veQt() {
   const yTuong = `<textarea id="qtBrief" rows="4" placeholder="${laChiemTinh(t) ? 'Bạn muốn chia sẻ điều gì về chiêm tinh, bạn nghĩ gì về nó? Kể theo trải nghiệm và quan điểm của chính bạn' : 'Video nói về gì, cho ai xem, xem xong người ta nhớ điều gì. Viết bằng lời thường, vài dòng là đủ'}">${esc(E.kb.brief)}</textarea>${hg('Dài', `<div class="day-bt">${[30, 45, 60, 90, 120].map((s) => `<button type="button" class="bt" data-d="qtGiay" data-g="${s}" aria-pressed="${E.kb.giay === s}">${s}s</button>`).join('')}</div>`)}`;
   let h = `<div class="qt-dau"><b>${t.trong ? 'Bắt đầu video mới' : 'Quy trình của tập'}</b><span class="nho">${t.trong || !E.qt?.ds ? '' : `${E.qt.ds.filter((m) => m.ok).length}/${E.qt.ds.length} mục đạt`}</span><button type="button" class="bt hd-mo" data-d="cnBat" title="Mở widget Cẩm nang: quy trình sản xuất theo từng loại video, từng bước bấm ở đâu, tốn bao nhiêu">Cẩm nang</button>${t.trong ? '' : `<button type="button" class="bt hd-mo" data-d="hdBat" id="qtHd" title="Mở widget Hàng đợi: mọi việc sinh ảnh, clip, tiếng của phim, lỗi và tiền">${nhanHd()}</button>`}<button type="button" class="bt ic-bt" data-d="qtTai" title="Đọc lại từ studio" aria-label="Đọc lại từ studio">↻</button></div>`;
   if (E.viecNx) h += '<div class="qt-chay"><i></i>Máy đang thử làm người xem…</div>';
+  if (E.tuSua?.tap === D.that?.tap) h += E.viecTs ? `<div class="qt-chay"><i></i>Máy đang tự sửa nội dung vừa sinh${E.tuSua.bao ? ` · ${esc(E.tuSua.bao)}` : '…'}</div>` : (E.tuSua.bao ? `<p class="qt-da-sua">${esc(E.tuSua.bao)}</p>` : '');
   if (E.qt?.loi) h += `<div class="bao">Không đọc được quy trình: ${esc(E.qt.loi)}</div>`;
   const ct = laChiemTinh(t), astro = ct ? '' : `<details class="nk-ct"><summary>Video về chiêm tinh? Thêm căn cứ từ Astrolas (không bắt buộc)</summary>${veCoSo()}</details>`;
   if (nguoiMoi()) h += veTienDo(t);

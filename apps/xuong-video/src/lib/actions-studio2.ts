@@ -5,7 +5,9 @@
 import { sql } from 'drizzle-orm';
 import { getDb } from '@mos2/db';
 import { getCurrentUser } from './auth';
-import { suaPhim, goiYAIKinhThanh } from './actions';
+import { suaPhim, goiYAIKinhThanh, thuNguoiXemTap, suaTheoNguoiXem, vietKichBanTap } from './actions';
+import { tachCanhTapDb } from './xuong-video/tach-canh-tap';
+import { chayViecNen, docViecNenDb } from './viec-nen';
 import { suaMucQt } from './xuong-video/sua-quy-trinh';
 import { docPhim, dsCanh, taoPhim, taoTap, xoaAnhGoc, luuNhanVat, sinhAnhMau, sinhGiong, sinhVideoCanh, sinhNhac, sinhAmThanh, suaCanh, suaTap, chonKeyframe, chonPhienBan, chonGiong } from './actions';
 import { giongCua } from './xuong-video/giong';
@@ -92,6 +94,20 @@ export async function quyTrinhTap(phimId: number, tapId: number): Promise<MucQt[
   catch (e) { console.error('[studio2 quy trình]', e); return null; }
 }
 
+/** hai đường sửa cần hàm có cookie người dùng (nhạc nền, phong cách hình) — dùng chung cho nút sửa một mục và vòng tự sửa */
+const hamSuaQt = (pid: number, tid: number) => ({
+  goiNhac: async () => { const r = await sinhNhac(tid); return r.ok ? { ok: true as const, bao: 'Đã gửi lượt sinh nhạc nền cho tập' } : r; },
+  goiPhongCach: async () => {
+    const g = await goiYAIKinhThanh(pid);
+    if (!g.ok) return g;
+    const pd = await docPhim(pid);
+    if (!pd) return { ok: false as const, loi: 'không thấy phim' };
+    const kt = docKinhThanh(pd.phim.kinh_thanh);
+    const r = await suaPhim(pid, { kinh_thanh: { ...kt, phong_cach: g.data.phong_cach } as KinhThanh });
+    return r.ok ? { ok: true as const, bao: `Đã chốt phong cách hình: ${g.data.phong_cach.slice(0, 120)}` } : r;
+  },
+});
+
 /** 🛠 Máy sửa MỘT mục Quy trình chưa đạt (anh 30/11/2026: mọi cảnh báo phải có giải pháp AI đi kèm) — chọn đúng hàm sửa theo khoá mục (sua-quy-trinh.ts). */
 export async function suaQtS2(phimId: number, tapId: number, key: string): Promise<{ ok: true; bao: string; qt: MucQt[] | null } | { ok: false; loi: string }> {
   const db = getDb(), me = await getCurrentUser();
@@ -101,20 +117,87 @@ export async function suaQtS2(phimId: number, tapId: number, key: string): Promi
   const m = qt?.find((x) => x.key === key);
   if (!m) return { ok: false, loi: `không thấy mục "${key}" trong quy trình tập này` };
   try {
-    const kq = await suaMucQt(db, tid, me.email ?? '', m, {
-      goiNhac: async () => { const r = await sinhNhac(tid); return r.ok ? { ok: true, bao: 'Đã gửi lượt sinh nhạc nền cho tập' } : r; },
-      goiPhongCach: async () => {
-        const g = await goiYAIKinhThanh(pid);
-        if (!g.ok) return g;
-        const pd = await docPhim(pid);
-        if (!pd) return { ok: false, loi: 'không thấy phim' };
-        const kt = docKinhThanh(pd.phim.kinh_thanh);
-        const r = await suaPhim(pid, { kinh_thanh: { ...kt, phong_cach: g.data.phong_cach } as KinhThanh });
-        return r.ok ? { ok: true, bao: `Đã chốt phong cách hình: ${g.data.phong_cach.slice(0, 120)}` } : r;
-      },
-    });
+    const kq = await suaMucQt(db, tid, me.email ?? '', m, hamSuaQt(pid, tid));
     return kq.ok ? { ...kq, qt: await quyTrinhTap(pid, tid) } : kq;
   } catch (e) { console.error('[studio2 máy sửa quy trình]', e); return { ok: false, loi: `lỗi máy chủ: ${e instanceof Error ? e.message : String(e)}` }; }
+}
+
+/** Mục để cho bước sinh của nó (ảnh, giọng, nhạc, clip: tốn tiền media, người dùng bấm có giá) — vòng tự sửa không đụng. */
+const KHONG_TU_SUA = new Set(['keyframe', 'giong', 'mau_doi_tuong', 'mau_boi_canh', 'nhac', 'clip', 'xuat']);
+/** thứ tự sửa: nền trước (ý tưởng, phong cách, kịch bản), người xem sau kịch bản, kỹ thuật cắt dựng cuối */
+const THU_TU_SUA = ['brief', 'phong_cach', 'truyen', 'tham_khao', 'kich_ban', 'phan_canh', 'nguoi_xem', 'shot_list', 'sfx', 'chuyen_canh', 'tieng', 'logo'];
+const thuSua = (k: string) => { const i = THU_TU_SUA.indexOf(k); return i < 0 ? 99 : i; };
+const VIEC_TU_SUA = 'tu_sua_qt';
+
+/** 🤖 MÁY TỰ SỬA nội dung nó vừa sinh (anh 30/11/2026: "nội dung mày sinh ra mà lỗi thì phải tự mà sửa") — chạy nền ngay sau viết kịch bản / tách cảnh:
+ *  tối đa 3 vòng, mỗi vòng tính lại Quy trình, mọi mục chữ chưa đạt đi qua đúng hàm sửa của nó (suaMucQt), mục người xem thì máy thử người xem rồi sửa theo.
+ *  Mục ảnh / giọng / nhạc / clip để nguyên cho bước sinh có giá. Bước cuối ghi bản tóm tắt vào dòng việc nền (docViecNen › buoc). */
+export async function tuSuaTapS2(phimId: number, tapId: number): Promise<{ ok: true; viec: number } | { ok: false; loi: string }> {
+  const db = getDb(), me = await getCurrentUser();
+  if (!db || !me || !(await laAdmin())) return { ok: false, loi: 'không có quyền' };
+  const pid = Number(phimId), tid = Number(tapId);
+  const cu = await docViecNenDb(db, { tapId: tid, viec: VIEC_TU_SUA });
+  if (cu?.trang_thai === 'chay') return { ok: true, viec: cu.id };
+  const viec = await chayViecNen(db, { phimId: pid, tapId: tid, viec: VIEC_TU_SUA, nhan: 'Máy tự làm phần chữ của tập' }, async (buoc) => {
+    const daLam: string[] = [], hong = new Map<string, string>(), lanSua = new Map<string, number>();
+    // anh 30/11/2026: "sau khi nhập tên phim thì phải nhìn thấy mọi phần của phim, không bấm từng nút như công nhân" → phần chữ chạy liền một mạch:
+    // có ý tưởng mà chưa có kịch bản → máy viết; có kịch bản mà chưa có cảnh → máy tách; rồi vòng tự sửa bên dưới. Phần chữ rẻ (vài trăm đồng / tập).
+    const t0 = ((await db.execute(sql`SELECT t.brief, t.kich_ban, t.thoi_luong_s, (SELECT count(*) FROM xv_canh c WHERE c.tap_id = t.id)::int AS so_canh FROM xv_tap t WHERE t.id = ${tid}`)) as unknown as Row[])[0];
+    if (!t0) return { ok: false, loi: 'không thấy tập' };
+    const giay = Number(t0.thoi_luong_s) || 45;
+    if (!String(t0.kich_ban ?? '').trim()) {
+      if (!String(t0.brief ?? '').trim()) return { ok: false, loi: 'tập chưa có ý tưởng: gõ video nói về gì rồi máy làm tiếp' };
+      await buoc('Đang viết kịch bản…');
+      const v = await vietKichBanTap(tid, String(t0.brief), giay);
+      if (!v.ok) return { ok: false, loi: `viết kịch bản: ${v.loi}` };
+      daLam.push('Viết kịch bản');
+    }
+    if (!Number(t0.so_canh) || daLam.length) {
+      await buoc('Đang tách kịch bản thành cảnh…');
+      const c = await tachCanhTapDb(db, tid, 0, me.email ?? '', giay);
+      if (!c.ok) return { ok: false, loi: `tách cảnh: ${c.loi}` };
+      daLam.push(`Tách ${c.data} cảnh`);
+    }
+    for (let vong = 1; vong <= 3; vong++) {
+      const qt = await quyTrinhTap(pid, tid);
+      if (!qt) return { ok: false, loi: 'studio không tính được quy trình của tập' };
+      const can = qt.filter((m) => !m.ok && !KHONG_TU_SUA.has(m.key) && (lanSua.get(m.key) ?? 0) < 2)
+        .sort((a, b) => thuSua(a.key) - thuSua(b.key));
+      if (!can.length) break;
+      for (const m0 of can) {
+        const m = (await quyTrinhTap(pid, tid))?.find((x) => x.key === m0.key);   // mục trước vừa sửa có thể đã kéo mục này đạt / đổi chỗ thiếu
+        if (!m || m.ok) continue;
+        lanSua.set(m.key, (lanSua.get(m.key) ?? 0) + 1);
+        await buoc(`Vòng ${vong}/3 · đang sửa: ${m.ten}`);
+        try {
+          if (m.key === 'nguoi_xem') {
+            // chưa thử / kịch bản đã đổi sau lần thử → máy thử lại; thử xong còn chỗ vấp → sửa theo người xem
+            const t = await thuNguoiXemTap(tid);
+            if (!t.ok) { hong.set(m.key, t.loi); continue; }
+            const lai = (await quyTrinhTap(pid, tid))?.find((x) => x.key === 'nguoi_xem');
+            if (lai && !lai.ok) {
+              const s = await suaTheoNguoiXem(tid);
+              if (!s.ok) { hong.set(m.key, s.loi); continue; }
+              daLam.push(`Người xem: sửa ${s.data.sua} shot, thêm ${s.data.them}`);
+            } else daLam.push(`Người xem: máy thử lại, đạt (${t.data.diem}/10)`);
+          } else {
+            const r = await suaMucQt(db, tid, me.email ?? '', m, hamSuaQt(pid, tid));
+            if (r.ok) { daLam.push(`${m.ten}: ${r.bao}`); hong.delete(m.key); } else hong.set(m.key, r.loi);
+          }
+        } catch (e) { hong.set(m.key, e instanceof Error ? e.message : String(e)); }
+      }
+    }
+    const cuoi = (await quyTrinhTap(pid, tid)) ?? [];
+    const conChu = cuoi.filter((m) => !m.ok && !KHONG_TU_SUA.has(m.key));
+    const conMedia = cuoi.filter((m) => !m.ok && KHONG_TU_SUA.has(m.key)).map((m) => m.ten);
+    const tom = [`Máy tự sửa xong: ${daLam.length} lượt sửa, ${cuoi.filter((m) => m.ok).length}/${cuoi.length} mục đạt.`,
+      conChu.length ? `Còn ${conChu.length} mục máy chưa tự sửa được: ${conChu.map((m) => `${m.ten}${hong.get(m.key) ? ` (${hong.get(m.key)!.slice(0, 140)})` : ''}`).join('; ')}.` : '',
+      conMedia.length ? `Bước kế là sinh: ${conMedia.join(', ')}.` : ''].filter(Boolean).join(' ');
+    await buoc(tom);
+    console.log(`[tự sửa tập ${tid}]`, tom, daLam);
+    return { ok: true };
+  });
+  return { ok: true, viec };
 }
 
 /** Các mẫu phim dựng sẵn (mau.ts) cho hộp "Tạo video mới" của Studio 2: tạo từ mẫu = taoPhimMau(key). */

@@ -10,8 +10,9 @@ import { giongCua } from './xuong-video/giong';
 import { MODEL_GIONG_MAC_DINH } from './xuong-video/sinh-giong';
 import { z } from 'zod/v4';
 import { sinhKeyframeCanh, lyChanKeyframe, chuanBiKeyframe } from './xuong-video/sinh-anh';
-import { boiCanhCanh, mapCanh, mapNhanVat } from './xuong-video/doc-db';
-import { boSetCuaShot, shotSoTruc, loiNoiMay } from './xuong-video/bo-set-3d';
+import { boiCanhCanh, mapCanh, mapNhanVat, mapTap } from './xuong-video/doc-db';
+import { boSetCuaShot, shotSoTruc, loiNoiMay, loiMachTap, canhBaoMachTap } from './xuong-video/bo-set-3d';
+import { mapBoSet } from './xuong-video/bo-set-3d-may';
 import { chupTruoc } from './xuong-video/hoan-tac';
 import type { May3d, Canh } from './xuong-video/kieu';
 import { promptVideoCanh } from './xuong-video/sinh-video';
@@ -687,6 +688,24 @@ export async function luuMay3dS2(canhId: number, patch: { dat?: number[]; nhin?:
   await chupTruoc(db, { bang: 'xv_canh', id: canhId, cot: ['may_3d'], moTa: 'sửa mặt bằng / khung 3D (Studio 2)', nguoi: me.email });
   await db.execute(sql`UPDATE xv_canh SET may_3d = ${JSON.stringify(m)}::jsonb, updated_at = now() WHERE id = ${canhId}`);
   return { ok: true, data: { ...(await loiMayQuanh(db, c.tap_id, canhId, { may_3d: m })), may_3d: m } };
+}
+/** LIỀN MẠCH CẢ TẬP cho Studio 2 (anh 30/11/2026 "sự liền mạch giữa các shot … làm đi"): CHÍNH hai hàm studio.on.tc dùng ở Lưới / cổng keyframe —
+ *  loiMachTap (đỏ: đứt chỗ đứng, chuỗi chú ý, trục, hướng đi…) + canhBaoMachTap (vàng: 30°, eye trace, khoảng nhìn…) — không luật riêng.
+ *  Kèm soTruc (shot so trục 180° của từng shot, bỏ qua shot cố ý vượt trục), danh sách tên nhân vật (đầu trục) và cỡ cảnh (luật trao đồ cần cận tay). 0đ. */
+export async function machTapS2(tapId: number): Promise<{ ok: true; data: { loi: Record<number, string[]>; canhBao: Record<number, string[]>; soTruc: Record<number, number | null>; nhanVat: string[]; co: Record<number, string> } } | { ok: false; loi: string }> {
+  const db = getDb();
+  if (!db || !(await laAdmin())) return { ok: false, loi: 'không có quyền' };
+  const tr = (await db.execute(sql`SELECT * FROM xv_tap WHERE id = ${tapId}`)) as unknown as Row[];
+  if (!tr[0]) return { ok: false, loi: 'không thấy tập' };
+  const tap = mapTap(tr[0]);
+  const nv = ((await db.execute(sql`SELECT * FROM xv_nhan_vat WHERE phim_id = ${tap.phim_id} ORDER BY id`)) as unknown as Row[]).map(mapNhanVat);
+  const ds = locNhanh(((await db.execute(sql`SELECT * FROM xv_canh WHERE tap_id = ${tapId} ORDER BY thu_tu, id`)) as unknown as Row[]).map(mapCanh), 'A');
+  const ids = [...new Set(ds.map((c) => boSetCuaShot(c, nv)).filter((x): x is number => !!x))];
+  const sets = ids.length ? ((await db.execute(sql`SELECT * FROM xv_bo_set WHERE id IN (${sql.join(ids.map((i) => sql`${i}`), sql`, `)})`)) as unknown as Row[]).map(mapBoSet) : [];
+  const ten = nv.filter((x) => x.loai === 'nhan_vat').map((x) => x.ten), laNv = (t: string) => ten.includes(t);
+  const soTruc: Record<number, number | null> = {}, co: Record<number, string> = {};
+  ds.forEach((c, i) => { const tr = c.may_3d && !c.may_3d.qua_truc ? shotSoTruc(ds, i) : null; soTruc[c.id] = tr?.may_3d && boSetCuaShot(tr, nv) === boSetCuaShot(c, nv) ? tr.id : null; co[c.id] = c.ky_thuat?.co_canh ?? ''; });   // cùng điều kiện loiNoiMay: cùng set, shot không khai cố ý vượt trục
+  return { ok: true, data: { loi: loiMachTap(ds, nv, sets, tap.phan_canh, tap.khong_gian), canhBao: canhBaoMachTap(ds, laNv, tap.phan_canh, tap.khong_gian), soTruc, nhanVat: ten, co } };
 }
 /** cảnh báo nối máy (trục 180°, hướng nhìn) của shot vừa sửa + shot 3D kế sau nó, đọc theo bản mới chưa kịp đọc lại */
 async function loiMayQuanh(db: NonNullable<ReturnType<typeof getDb>>, tapId: number, canhId: number, moi: Partial<Canh>): Promise<{ canh: string[]; sau: string[] }> {

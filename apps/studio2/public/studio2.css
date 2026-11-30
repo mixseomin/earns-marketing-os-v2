@@ -316,6 +316,11 @@ html.dung-mo body { padding-block: 10px }
 .mb-lech { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 3px 8px; border-left: 3px solid var(--cho); background: var(--cho-nhat); font-size: 12px; max-height: 64px; overflow: auto }
 .mb-lech b { color: var(--cho) } .mb-lech span { display: flex; flex-wrap: wrap; align-items: center; gap: 6px } .mb-lech .bt { padding: 2px 8px; font-size: 12px }
 .mb-ten.loi { color: #ff8a7a; font-weight: 600 }
+.clip.canh u.do { background: var(--loi) }
+.mb-bong { opacity: .32; pointer-events: none } .mb-bong circle, .mb-bong rect { stroke: #fff } .mb-bong line { stroke: #fff; stroke-linecap: round }
+.mb-truc { stroke: #8fd3ff; opacity: .8; pointer-events: none } .mb-truc.vuot { stroke: #ff6b5e; opacity: 1 }
+.mb-may-ma { opacity: .4; pointer-events: none } .mb-may-ma circle { fill: none; stroke: #f2c770; stroke-width: 1.500px } .mb-may-ma path { fill: #f2c770 }
+.mb-bao { position: absolute; left: 8px; top: 8px; max-width: calc(100% - 200px); padding: 3px 8px; border-radius: 3px; font-size: 12px; background: rgba(17,17,17,.78); color: #8fd3ff; pointer-events: none } .mb-bao.vuot { color: #fff; background: #b3261e; font-weight: 600 }
 .m3-khung { position: relative; width: 100%; height: 100% } .m3-ve { display: block; width: 100%; height: 100%; touch-action: none }
 .m3-goc { position: absolute; top: 8px; right: 8px; border: 1px solid #f2c770; border-radius: 3px; pointer-events: none }
 .m3-nut { position: absolute; left: 8px; top: 8px; display: flex; gap: 4px } .m3-nut .bt[aria-pressed="true"] { background: #f2c770; color: #141a33 }

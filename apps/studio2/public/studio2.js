@@ -378,7 +378,24 @@ const gio = (s) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math
 const docS = (c) => c.loi.trim().split(/\s+/).filter(Boolean).length / (2.6 * TOC[D.toc]);
 /** lời dài hơn cảnh: cảnh từ phim thật so với độ dài đã khớp tiếng, cảnh tự viết thì ước theo số từ */
 const dai = (c) => (c.khop != null ? c.tg < c.khop - 0.05 : docS(c) > c.tg + 0.3), canDai = (c) => (c.khop != null ? c.khop : Math.ceil(docS(c) * 2) / 2);
-const soLoi = (c) => (dai(c) ? 1 : 0) + (c.loi3?.length || 0) + (c.soi?.length || 0) + (c.kiem?.filter((k) => !k.ok).length || 0);
+/** LIỀN MẠCH cả tập của một shot (studio machTapS2 = loiMachTap đỏ + canhBaoMachTap vàng, cùng luật Lưới studio): bỏ câu đã có ở loi3 (mặt bằng) */
+const machCua = (c) => { const id = GOC[c.id]?.id, l3 = new Set(c.loi3 || []); return { do: ((id && D.mach?.loi?.[id]) || []).filter((s) => !l3.has(s)), vang: ((id && D.mach?.canhBao?.[id]) || []).filter((s) => !l3.has(s)) }; };
+/** cảnh liền trước có mặt bằng (bóng mờ + "Giữ chỗ như shot trước") */
+const truocMb = (c) => { const k = D.canh.indexOf(c); for (let j = k - 1; j >= 0; j--) if (D.canh[j].m3) return D.canh[j]; return null; };
+/** ĐỒ Ở TAY AI (docs/blocking-3d.md: "Động tác quan trọng (trao đồ) phải có cận tay nối hành động"): đồ vật của shot → người cầm (may_3d.vi_tri[].cam);
+ *  đồ đổi từ tay người này sang tay người kia so với shot gần nhất trước có đồ đó mà cả hai shot không phải cỡ cận (cu/ecu/insert/mcu) → báo */
+const CO_CAN = new Set(['cu', 'ecu', 'insert', 'mcu']);
+const doCua = (c) => (GOC[c.id]?.may_3d?.vi_tri || []).filter((v) => v.cam || mauTen(v.ten)?.loai === 'dao_cu').map((v) => ({ ten: v.ten, ai: v.cam || '' }));
+function tayCua(c) { const k = D.canh.indexOf(c), ds = doCua(c), loi = [];
+  for (const d of ds) { if (!d.ai) continue; let tr = null, trc = null; for (let j = k - 1; j >= 0 && !tr; j--) { const x = doCua(D.canh[j]).find((y) => y.ten === d.ten); if (x) { tr = x; trc = D.canh[j]; } }
+    if (!tr?.ai || tr.ai === d.ai) continue; const can = (x) => CO_CAN.has(D.mach?.co?.[GOC[x.id]?.id] || '');
+    if (!can(c) && !can(trc)) loi.push(`${d.ten} đổi tay ${tr.ai} → ${d.ai} so với cảnh ${D.canh.indexOf(trc) + 1} mà không có shot cận tay nối động tác trao`); }
+  return { ds, loi }; }
+const soLoi = (c) => { const mc = machCua(c); return (dai(c) ? 1 : 0) + (c.loi3?.length || 0) + (c.soi?.length || 0) + (c.kiem?.filter((k) => !k.ok).length || 0) + mc.do.length + mc.vang.length + (D.that ? tayCua(c).loi.length : 0); };
+/** nạp kiểm liền mạch cả tập từ studio (0đ); lỗi thì báo to, giữ trang chạy */
+async function napMach() { const t = D.that; if (!t?.tap) return;
+  try { const kq = await goi('machTapS2', t.tap); if (D.that?.tap === t.tap) D.mach = kq; }
+  catch (e) { if (D.that?.tap === t.tap) { D.mach = null; bao(`Không đọc được kiểm liền mạch của tập: ${e.message}`, false, 9000); } } }
 function canhTai(t) { let s = 0; for (let i = 0; i < D.canh.length; i++) { const c = D.canh[i]; if (t < s + c.tg || i === D.canh.length - 1) return { c, i, s }; s += c.tg; } }
 const canhChon = () => (E.chon && E.chon.id !== 'nhac' ? canh(E.chon.id) : null);
 const anhNv = (n) => n.anh || NV(n.id), nguoiNoi = () => [...new Set(D.canh.flatMap((c) => c.thoai.map((t) => t.ai)))];
@@ -410,7 +427,7 @@ async function moPhimThat(pid, tid, khoiDong) {
     const tap = pd.tap.find((t) => t.id === +tid) || pd.tap.find((t) => t.so_canh > 0) || pd.tap[0]; if (!tap) throw new Error('phim này chưa có tập nào (mở trong studio để thêm tập)');
     const ds = ds0 && tap.id === +tid ? ds0 : await goi('dsCanh', tap.id); if (so !== soMo) return;
     D = tuStudio(pd, tap, ds); E.nk = null; E.nkCt = {}; E.nkMo = null; datPhimThat(ds, tap); if (D.that.trong && !BO_CUC[E.bcUrl] && !E.bc[D.loai].includes('qt')) E.bcUrl = 'lam';   // phim chưa có cảnh: luôn mở bố cục Làm video mới (có widget Quy trình)
-    if (BO_CUC[E.bcUrl]) apBoCuc(E.bcUrl, D.loai); E.bcUrl = ''; E.da = String(pd.phim.id); E.tap = tap.id; E.lui = []; E.toi = []; E.chon = null; E.t = 0; E.canhDang = null; E.nguon = nguonDau(); E.solo = null; E.tab = 'Mẫu'; E.vua = false; E.dangMo = false; apVt(); luu(); man('dung');
+    if (BO_CUC[E.bcUrl]) apBoCuc(E.bcUrl, D.loai); E.bcUrl = ''; E.da = String(pd.phim.id); E.tap = tap.id; E.lui = []; E.toi = []; E.chon = null; E.t = 0; E.canhDang = null; E.nguon = nguonDau(); E.solo = null; E.tab = 'Mẫu'; E.vua = false; E.dangMo = false; apVt(); luu(); man('dung'); napMach().then(() => veD());
   } catch (e) { if (so !== soMo) return; E.dangMo = false; if (khoiDong || D.cho) { if (nguoiMoi()) { D = duAnTrong(); E.da = null; E.tap = null; } else moDuAn('cn'); } veD(); bao(`Không mở được phim #${pid}: ${e.message}`, false, 15000); }
 }
 /** danh sách phim của studio trong menu chọn phim: gõ là tìm (studio lọc theo tên), chưa gõ = phim sửa gần đây */
@@ -686,7 +703,7 @@ async function taiLai(ep) { const t = D.that; if (!t) return;
   E.t = Math.min(kim, Math.max(0, tong() - 0.01)); E.chon = chonCu && chonCu.id !== 'nhac' && canh(chonCu.id) ? chonCu : null; E.canhDang = null; if (!nguonCo().includes(E.nguon)) E.nguon = nguonDau();
   if (await apUvMoi()) return taiLai(true);
   if (xemQt()) napHd(true);
-  await napQt(true); veD(); }
+  await Promise.all([napQt(true), napMach()]); veD(); }
 async function napQt(ep) { const t = D.that; if (!t) return; if (!ep && E.qt?.tap === t.tap && !E.qt.cu) return; const cu = E.qt?.tap === t.tap ? E.qt.ds : null; E.qt = { tap: t.tap, ds: cu, loi: '' };
   try { const [ds, g1, g2, cs] = await Promise.all([goi('quyTrinhTap', t.phim, t.tap), goi('uocTien', t.tap), goi('uocAm', t.tap), goi('docCoSoS2', t.tap).catch(() => null)]); if (D.that?.tap !== t.tap) return;
     E.coSo = cs || null; if (cs && !E.cs.cauHoi && !E.cs.nguoi.some((n) => n.ten || n.ngay)) E.cs = { cauHoi: cs.cau_hoi, nguoi: cs.nguoi.length ? cs.nguoi.map((n) => ({ ...n })) : [{}] };
@@ -1236,7 +1253,7 @@ const veCb = (c) => (dai(c) ? `<div class="bao">${c.khop != null ? `Cảnh đang
   : c.loi.trim() ? `<span class="nho">${c.khop != null ? 'Lời đã thu, vừa với cảnh' : `Đọc hết khoảng ${docS(c).toFixed(1)} giây · cảnh dài ${c.tg} giây`}</span>` : '');
 function canhBao() {
   const o = D.canh.map((c, i) => (dai(c) ? `Cảnh ${i + 1} (${c.nhan}): lời dài hơn cảnh` : !c.loi.trim() && ['hinh', 'tailieu', 'may'].includes(D.loai) ? `Cảnh ${i + 1} (${c.nhan}): chưa có lời đọc` : null)).filter(Boolean);
-  if (pro()) { const n = D.canh.filter((c) => c.soi?.length || c.loi3?.length).length; if (n) o.push(`${n} cảnh còn điểm cần xem ở thẻ Soát`); }
+  if (pro()) { const n = D.canh.filter((c) => c.soi?.length || c.loi3?.length || machCua(c).do.length || machCua(c).vang.length || tayCua(c).loi.length).length; if (n) o.push(`${n} cảnh còn điểm cần xem ở thẻ Soát`); }
   if (D.tile === '9:16' && tong() > 60) o.push(`Video dài ${Math.round(tong())} giây: Shorts và Reels chỉ nhận tới 60 giây`);
   return o;
 }
@@ -1309,6 +1326,8 @@ function veTtPro(c) {
     if (c.kiem?.length) { const th = c.kiem.filter((k) => !k.ok).map((k) => k.n); if (th.length) d('loi', `Thiếu trong khung 3D: ${esc(th.join(', '))}`); else d('ok', 'Đủ nhân vật trong khung 3D'); }
     if (dai(c)) d('loi', 'Lời dài hơn cảnh', '<button type="button" class="bt" data-d="vuaLoi">Kéo dài</button>'); else if (c.loi.trim()) d('ok', 'Lời vừa thời lượng');
     for (const s of c.loi3 || []) d('canh', `Mặt bằng: ${esc(s)}`);
+    { const mc = machCua(c); mc.do.forEach((s) => d('loi', `Liền mạch: ${esc(s)}`)); mc.vang.forEach((s) => d('canh', `Liền mạch: ${esc(s)}`)); }
+    if (D.that) for (const s of tayCua(c).loi) d('canh', `Đồ ở tay: ${esc(s)}`);
     (c.soi || []).forEach((s, k) => d('canh', `Clip: ${esc(s.toLowerCase())}`, `<button type="button" class="bt" data-d="boSoi" data-g="${k}">Đã xem</button>`));
     if (i) d('ok', 'Nối với cảnh trước');
     h = (r.join('') || '<span class="nho">Chưa có gì để soát.</span>') + (D.that && !co('nk') ? '<div><button type="button" class="bt" data-d="nkBat">Xem từng bước sinh của cảnh</button></div>' : ''); }
@@ -1356,7 +1375,7 @@ async function luu3(c, patch, tu3d) {
   if (!tu3d) E.m3v = (E.m3v || 0) + 1;
   const cb = [...c.loi3, ...(kq.sau || []).map((s) => `với cảnh sau: ${s}`)];
   bao(cb.length ? `Đã lưu mặt bằng. Cần xem: ${cb.join(' · ')}` : 'Đã lưu mặt bằng · trục 180° và hướng nhìn khớp cảnh liền kề.', false, cb.length ? 9000 : 4000);
-  veD();
+  veD(); napMach().then(() => veD());
 }
 /** anchor của phim theo mã chip `n<id>` / theo tên trên mặt bằng */
 const mauNv = (g) => (D.that?.mau || []).find((m) => `n${m.id}` === g), mauTen = (ten) => (D.that?.mau || []).find((m) => m.ten === ten);
@@ -1379,19 +1398,23 @@ async function nvShot(c, g, co) {
   if (NEN[c.id]) { try { const a = JSON.parse(NEN[c.id].khac); a[5] = c.nv; NEN[c.id].khac = JSON.stringify(a); } catch { NEN[c.id] = nenCanh(c); } }
   const cb = [...(c.loi3 || []), ...(kq.sau || []).map((s) => `với cảnh sau: ${s}`)], ten = x?.ten || 'nhân vật', len = x && LEN_MB.has(x.loai) && m;
   bao(`${co ? 'Đã thêm' : 'Đã bỏ'} ${ten} ${co ? 'vào' : 'khỏi'} cảnh${len ? ' · danh sách và mặt bằng cùng đổi' : ''}${cb.length ? `. Cần xem: ${cb.join(' · ')}` : ''}`, false, cb.length ? 9000 : 4000);
-  veD();
+  veD(); napMach().then(() => veD());
 }
 function veMb() {
   const { c, i } = canhTai(Math.min(E.t, tong() - 0.001)), el = $('#dMb');
   if (!D.set || !c.m3) { huyMb3(); el.innerHTML = `<div class="trong-w">${D.set ? 'Cảnh này chưa có mặt bằng 3D.' : 'Video này không dựng 3D.<br>Mặt bằng dùng cho phim có nhân vật di chuyển trong bối cảnh.'}</div>`; return; }
   const a0 = document.activeElement; if (a0?.matches?.('input[data-mb]') && el.contains(a0) && E.mbK?.id === c.id) return;   // đang gõ số ở chân: không vẽ đè ô
   taiB3();
-  const m = c.m3, doc = D.tile === '9:16', raw = GOC[c.id]?.may_3d, loi = c.loi3 || [];
+  const m = c.m3, doc = D.tile === '9:16', raw = GOC[c.id]?.may_3d, mc = machCua(c), loi = [...(c.loi3 || []), ...mc.do, ...mc.vang, ...(D.that ? tayCua(c).loi : [])];
+  // bóng shot trước + nút giữ chỗ: người / đồ chung với cảnh liền trước có mặt bằng, chưa đứng y chỗ cũ (đồ đang trong tay ai thì đi theo tay, bỏ qua)
+  const tr0 = truocMb(c), camT = (x, ten) => !!GOC[x.id]?.may_3d?.vi_tri?.find((v) => v.ten === ten)?.cam;
+  const giu = tr0 ? m.vt.filter((v) => !camT(c, v.ten)).map((v) => [v, tr0.m3.vt.find((w) => w.ten === v.ten && !camT(tr0, w.ten))]).filter(([v, w]) => w && (Math.hypot(v.x - w.x, v.y - w.y) > 2 || Math.abs(v.h - w.h) > 2)) : [];
   const ngh = Math.round((Math.atan2(m.nhin[2] - m.dat[2], Math.hypot(m.nhin[0] - m.dat[0], m.nhin[1] - m.dat[1]) || 1) * 180) / Math.PI);
   const chan = `<div class="mb-chan"><div class="mb-che" role="group" aria-label="Kiểu xem mặt bằng"><button type="button" class="bt" data-d="mbChe" data-g="2" aria-pressed="${!E.mb3}">2D</button><button type="button" class="bt" data-d="mbChe" data-g="3" aria-pressed="${!!E.mb3}">3D</button></div>`
     + `<label class="mb-so" title="Tiêu cự ống kính">Ống <input type="number" data-mb="mm" min="12" max="135" step="1" value="${m.mm}"> mm</label>`
     + `<label class="mb-so" title="Độ cao máy quay so với sàn">Cao <input type="number" data-mb="cao" min="10" max="600" step="5" value="${m.dat[2]}"> cm</label>`
     + `<label class="mb-so" title="Âm là máy chúc xuống, dương là ngửa lên">Nghiêng <input type="number" data-mb="ng" min="-80" max="80" step="1" value="${ngh}">°</label>`
+    + (giu.length ? `<button type="button" class="bt" data-d="giuCho" title="Đặt ${esc(giu.map(([v]) => v.ten).join(', '))} đúng chỗ và hướng như cảnh ${D.canh.indexOf(tr0) + 1}">Giữ chỗ như shot trước</button>` : '')
     + `<span class="nho mb-ten${loi.length ? ' loi' : ''}"${loi.length ? ` title="${esc(loi.join(' · '))}"` : ''}>Cảnh ${i + 1}${loi.length ? ` · ${loi.length} điểm cần xem` : ''}</span>`
     + (() => { const { thieu, chuaDat } = lechMb(c); if (!thieu.length && !chuaDat.length) return '';
       const nut = (x, co, chu, tip) => `<button type="button" class="bt" data-d="nvLech" data-g="n${x.id}" data-co="${co}" title="${esc(tip)}">${esc(chu)}</button>`;
@@ -1413,12 +1436,26 @@ function veMb() {
   if (!MBC?.chieu) return chu(MBC?.loi ? `Không tải được trình mặt bằng: ${esc(MBC.loi)}` : 'Đang tải mặt bằng…');
   huyMb3();
   const kh = D.set.khoi, Y = (y) => -y, nguoi = m.vt.filter((v) => kh[v.ten]?.nguoi);
-  if (!keoMb || E.mbK?.id !== c.id) { const xs = [m.dat[0], m.nhin[0], ...nguoi.map((v) => v.x)], ys = [m.dat[1], m.nhin[1], ...nguoi.map((v) => v.y)], le = 230, r = (el.clientWidth || 300) / Math.max(120, (el.clientHeight || 340) - 38);
+  // TRỤC 180°: shot so trục do studio chọn (machTapS2.soTruc: cùng set, bỏ shot cố ý vượt trục); hai nhân vật đầu chung với shot đó = đầu trục (cùng vuotTruc)
+  const truc = (() => { const sid = D.mach?.soTruc?.[GOC[c.id]?.id]; const tr = sid && D.canh.find((x) => GOC[x.id]?.id === sid && x.m3); if (!tr) return null;
+    const laNv = (t) => (D.mach.nhanVat || []).some((n) => n.trim().toLowerCase() === t.trim().toLowerCase());
+    const hai = m.vt.filter((v) => laNv(v.ten) && tr.m3.vt.some((w) => w.ten === v.ten)).slice(0, 2); if (hai.length < 2) return null;
+    const phia = (d, A, B) => { const x = (B.x - A.x) * (d[1] - A.y) - (B.y - A.y) * (d[0] - A.x); return Math.abs(x) < 1e-6 ? 0 : Math.sign(x); };
+    const s0 = phia(tr.m3.dat, ...hai.map((v) => tr.m3.vt.find((w) => w.ten === v.ten))), s1 = phia(m.dat, hai[0], hai[1]);
+    return { tr, a: hai[0], b: hai[1], vuot: !!(s0 && s1 && s0 !== s1), so: D.canh.indexOf(tr) + 1 }; })();
+  if (!keoMb || E.mbK?.id !== c.id) { const ma = [...(truc ? [truc.tr.m3.dat] : []), ...(tr0 ? tr0.m3.vt.filter((w) => kh[w.ten]?.nguoi).map((w) => [w.x, w.y]) : [])];
+    const xs = [m.dat[0], m.nhin[0], ...nguoi.map((v) => v.x), ...ma.map((q) => q[0])], ys = [m.dat[1], m.nhin[1], ...nguoi.map((v) => v.y), ...ma.map((q) => q[1])], le = 230, r = (el.clientWidth || 300) / Math.max(120, (el.clientHeight || 340) - 38);
     let w = Math.max(760, Math.max(...xs) - Math.min(...xs) + 2 * le), h = Math.max(760, Math.max(...ys) - Math.min(...ys) + 2 * le); if (w / h < r) w = h * r; else h = w / r;
     E.mbK = { id: c.id, x: (Math.max(...xs) + Math.min(...xs)) / 2 - w / 2, y: (Math.max(...ys) + Math.min(...ys)) / 2 + h / 2, w, h, u: w / (el.clientWidth || 300) }; }
   const K = E.mbK, u = K.u, set = setCua(c);
   // bộ set: vết chân từng khối (bỏ đồ treo cao > 2 m), tấm nền mờ hơn, kính mờ nhất
   const nen = set ? MBC.vatHien(set.du_lieu?.vat || [], raw?.them).flatMap((v) => MBC.vetChan(v).map((p) => `<polygon points="${p.q.map(([x, y]) => `${Math.round(x)},${Math.round(Y(y))}`).join(' ')}" fill="${esc(p.mau)}" opacity="${MBC.laKinh(v) ? 0.2 : v.nen ? 0.35 : 0.8}"><title>${esc(v.ten)}</title></polygon>`)).join('') : '';
+  // bóng mờ cảnh trước: chỗ đứng + hướng người, chỗ đồ (không bắt chuột)
+  const bong = tr0 ? tr0.m3.vt.map((w) => { const o = kh[w.ten]; if (!o || camT(tr0, w.ten)) return ''; if (!o.nguoi) { const s = 16 * u; return `<rect class="mb-bong" x="${w.x - s / 2}" y="${Y(w.y) - s / 2}" width="${s}" height="${s}" rx="${3 * u}" fill="${o.mau}" stroke-width="${1.2 * u}"/>`; }
+    const g = (w.h * Math.PI) / 180, L = 26 * u; return `<g class="mb-bong"><line x1="${w.x}" y1="${Y(w.y)}" x2="${w.x + Math.sin(g) * L}" y2="${Y(w.y - Math.cos(g) * L)}" stroke-width="${2 * u}"/><circle cx="${w.x}" cy="${Y(w.y)}" r="${11 * u}" fill="${o.mau}" stroke-width="${1.2 * u}" stroke-dasharray="${3 * u} ${2 * u}"/></g>`; }).join('') : '';
+  const trucSvg = truc ? (() => { const { a, b, tr } = truc, dl = Math.hypot(b.x - a.x, b.y - a.y) || 1, ex = ((b.x - a.x) / dl) * 2000, ey = ((b.y - a.y) / dl) * 2000, [mx, my] = tr.m3.dat, [qx, qy] = tr.m3.nhin, ga = Math.atan2(qy - my, qx - mx);
+    return `<line class="mb-truc${truc.vuot ? ' vuot' : ''}" x1="${a.x - ex}" y1="${Y(a.y - ey)}" x2="${b.x + ex}" y2="${Y(b.y + ey)}" stroke-width="${1.6 * u}" stroke-dasharray="${8 * u} ${5 * u}"/>`
+      + `<g class="mb-may-ma" transform="translate(${mx} ${Y(my)}) rotate(${(-ga * 180) / Math.PI}) scale(${u})"><circle r="11"/><path d="M-7 -4.500h9v9h-9zM2 0l6 -4v8z"/><title>Máy cảnh ${truc.so} (shot so trục)</title></g>`; })() : '';
   const vat = m.vt.map((v, k) => { const o = kh[v.ten]; if (!o) return '';
     if (!o.nguoi) { const s = 16 * u, cam = GOC[c.id]?.may_3d?.vi_tri?.find((x) => x.ten === v.ten)?.cam;
       return `<g class="mb-do${cam ? ' cam' : ''}"${cam ? '' : ` data-keo="nv:${k}"`}><rect x="${v.x - s / 2}" y="${Y(v.y) - s / 2}" width="${s}" height="${s}" rx="${3 * u}" fill="${o.mau}" stroke-width="${1.5 * u}"/><text x="${v.x}" y="${Y(v.y) + 3.5 * u}" font-size="${9 * u}">${esc(v.ten[0])}</text><title>${esc(v.ten)}${cam ? ` · đang trong tay ${esc(cam)}` : ''} · kéo để dời</title></g>`; }
@@ -1435,8 +1472,8 @@ function veMb() {
     return { z: q[0][2], s: `<line x1="${ch0[0].toFixed(1)}" y1="${ch0[1].toFixed(1)}" x2="${vai[0].toFixed(1)}" y2="${vai[1].toFixed(1)}" stroke="${mau}" stroke-width="${(rr * 3.4).toFixed(1)}" stroke-linecap="round" opacity=".9"/><circle cx="${((cam[0] + dinh[0]) / 2).toFixed(1)}" cy="${((cam[1] + dinh[1]) / 2).toFixed(1)}" r="${rr.toFixed(1)}" fill="${mau}"/>` }; })
     .filter(Boolean).sort((x, y) => y.z - x.z).map((x) => x.s).join('');
   const o = `<svg class="mb-o" viewBox="0 0 ${OW} ${OH}" width="${OW}" height="${OH}" role="img" aria-label="Khung máy quay cảnh ${i + 1}">${hinh || `<text x="${OW / 2}" y="${OH / 2}" text-anchor="middle" class="mb-o-chu">Không ai trong khung</text>`}<text x="4" y="${OH - 4}" class="mb-o-chu">${m.mm} mm · ${m.dat[2]} cm</text></svg>`;
-  el.innerHTML = `<div class="mb-than"><svg class="mb-ban" viewBox="${K.x} ${-K.y} ${K.w} ${K.h}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Mặt bằng cảnh ${i + 1}">${nen}${vat}<polygon class="mb-thay" points="${dx},${Y(dy)} ${p(a - f)} ${p(a + f)}" stroke-width="${1.2 * u}"/><line class="mb-ngam" x1="${dx}" y1="${Y(dy)}" x2="${nx}" y2="${Y(ny)}" stroke-width="${1.2 * u}" stroke-dasharray="${5 * u} ${4 * u}"/>
-    <circle class="mb-diem" data-keo="nhin" cx="${nx}" cy="${Y(ny)}" r="${7 * u}" stroke-width="${2 * u}"><title>Điểm ngắm · kéo để đổi hướng máy</title></circle><g class="mb-may" data-keo="may" transform="translate(${dx} ${Y(dy)}) rotate(${(-a * 180) / Math.PI}) scale(${u})"><circle r="12"/><path d="M-7 -4.500h9v9h-9zM2 0l6 -4v8z"/><title>Máy quay · kéo để dời</title></g></svg>${o}</div>${chan}`;
+  el.innerHTML = `<div class="mb-than"><svg class="mb-ban" viewBox="${K.x} ${-K.y} ${K.w} ${K.h}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Mặt bằng cảnh ${i + 1}">${nen}${bong}${trucSvg}${vat}<polygon class="mb-thay" points="${dx},${Y(dy)} ${p(a - f)} ${p(a + f)}" stroke-width="${1.2 * u}"/><line class="mb-ngam" x1="${dx}" y1="${Y(dy)}" x2="${nx}" y2="${Y(ny)}" stroke-width="${1.2 * u}" stroke-dasharray="${5 * u} ${4 * u}"/>
+    <circle class="mb-diem" data-keo="nhin" cx="${nx}" cy="${Y(ny)}" r="${7 * u}" stroke-width="${2 * u}"><title>Điểm ngắm · kéo để đổi hướng máy</title></circle><g class="mb-may" data-keo="may" transform="translate(${dx} ${Y(dy)}) rotate(${(-a * 180) / Math.PI}) scale(${u})"><circle r="12"/><path d="M-7 -4.500h9v9h-9zM2 0l6 -4v8z"/><title>Máy quay · kéo để dời</title></g></svg>${o}${truc ? `<div class="mb-bao${truc.vuot ? ' vuot' : ''}" role="status">${truc.vuot ? `Máy đã sang bên kia trục ${esc(truc.a.ten)}–${esc(truc.b.ten)} so với cảnh ${truc.so} — hướng trên màn sẽ đảo` : `Trục ${esc(truc.a.ten)}–${esc(truc.b.ten)} · cùng phía cảnh ${truc.so}`}</div>` : ''}</div>${chan}`;
 }
 /** nhân vật (nguoi) / đồ vật (do) có mặt trong shot — lấy từ danh sách của shot */
 const nvO = (c, k) => c.nv.map(mauNv).filter((x) => x && (k === 'nguoi' ? x.loai === 'nhan_vat' : x.loai === 'dao_cu'));
@@ -1450,6 +1487,7 @@ function hangTl() {
   const ng = nguoiNoi(); if (p && ng.length) ng.forEach((n) => r.push([`noi:${n}`, 22, n])); else r.push(['giong', p ? 22 : 30, 'Lời đọc']);
   if (p && D.canh.some((c) => nvO(c, 'nguoi').length)) r.push(['nvg', 22, 'Nhân vật']);
   if (p && D.canh.some((c) => nvO(c, 'do').length)) r.push(['nvd', 22, 'Đồ vật']);
+  if (p && D.that && D.canh.some((c) => doCua(c).some((d) => d.ai))) r.push(['tay', 22, 'Đồ ở tay ai']);
   if (p && D.canh.some((c) => c.td)) r.push(['td', 22, 'Tiếng động']);
   r.push(['nhac', p ? 22 : 30, 'Nhạc']);
   if (p && D.canh.some((c) => c.cx)) r.push(['cx', 26, 'Cảm xúc']);
@@ -1464,13 +1502,14 @@ function veTlClip() {
   D.canh.forEach((c, i) => { const w = c.tg * E.pxs, st = `left:${x}px;width:${Math.max(4, w - 2)}px`, a = `role="button" tabindex="0" data-clip="${c.id}"`;
     if (doan && doan.k === (c.pd || '')) { doan.w += w; doan.ids.push(c.id); } else { dongDoan(); doan = { k: c.pd || '', x, w, i, ids: [c.id] }; }
     if (D.kieuChu !== 'Tắt chữ' && (c.chu || !p)) them('chu', `<div class="clip chu${la(c.id, 'chu')}" ${a} data-loai="chu" style="${st}"><span>${esc(c.chu) || '＋ chữ'}</span></div>`);
-    them('hinh', `<div class="clip canh${la(c.id, 'canh')}${c.vid ? ' co-clip' : ''}" ${a} data-loai="canh" aria-label="Cảnh ${i + 1} ${esc(c.nhan)}, ${c.tg} giây${c.vid ? ', đã có clip' : ', chưa có clip'}" title="${i + 1} · ${esc(c.nhan)}${c.vid ? ' · đã có clip' : ' · chưa có clip (đang dùng ảnh)'}"${GOC[c.id] ? tqAttr(`Cảnh ${i + 1} · ${c.nhan}`, ['anh', c.id], ...(c.vid ? [['clip', c.id]] : [])) : ''} style="${st};background-image:url('${c.anh}')"><b>${w < 76 ? i + 1 : `${i + 1} · ${esc(c.nhan)}`}</b>${w >= 44 ? `<i>${c.tg}s</i>` : ''}${c.vid ? '<em class="nhan-clip" aria-hidden="true">▶ clip</em>' : ''}${p && soLoi(c) ? '<u></u>' : ''}<span class="tay" data-tay="${c.id}"></span></div>`);
+    them('hinh', `<div class="clip canh${la(c.id, 'canh')}${c.vid ? ' co-clip' : ''}" ${a} data-loai="canh" aria-label="Cảnh ${i + 1} ${esc(c.nhan)}, ${c.tg} giây${c.vid ? ', đã có clip' : ', chưa có clip'}" title="${i + 1} · ${esc(c.nhan)}${c.vid ? ' · đã có clip' : ' · chưa có clip (đang dùng ảnh)'}"${GOC[c.id] ? tqAttr(`Cảnh ${i + 1} · ${c.nhan}`, ['anh', c.id], ...(c.vid ? [['clip', c.id]] : [])) : ''} style="${st};background-image:url('${c.anh}')"><b>${w < 76 ? i + 1 : `${i + 1} · ${esc(c.nhan)}`}</b>${w >= 44 ? `<i>${c.tg}s</i>` : ''}${c.vid ? '<em class="nhan-clip" aria-hidden="true">▶ clip</em>' : ''}${p && soLoi(c) ? `<u class="${machCua(c).do.length ? 'do' : ''}" title="${esc([...machCua(c).do, ...machCua(c).vang, ...(c.loi3 || [])].join(' · ') || 'Còn điểm cần xem ở thẻ Soát')}"></u>` : ''}<span class="tay" data-tay="${c.id}"></span></div>`);
     if (c.k3) them('k3', `<div class="clip k3${c.loi3?.length ? ' loi' : ''}" ${a} data-loai="k3" title="Khung 3D cảnh ${i + 1}" style="${st};background-image:url('${c.k3}')"></div>`);
     if (c.lop) them('lp', `<div class="clip lp${la(c.id, 'lp')}" ${a} data-loai="lp" title="${c.lop.filter((l) => !['nam', 'tem', 'tu'].includes(l.k)).map((l) => l.ten).join(', ') || 'Chỉ có bản đồ'}" style="${st}">${c.lop.filter((l) => !['nam', 'tem', 'tu'].includes(l.k)).map((l) => ic(l.bt)).join('')}</div>`);
     if (coNoi) c.thoai.forEach((l) => them(`noi:${l.ai}`, `<div class="clip giong${la(c.id, 'giong')}${dai(c) ? ' loi' : ''}" ${a} data-loai="giong" style="${st}"${GOC[c.id] ? tqAttr(`Lời đọc cảnh ${i + 1}`, ['giong', c.id]) : ''}><span>${esc(l.cau)}</span></div>`));
     else if (c.loi || !p) them('giong', `<div class="clip giong${la(c.id, 'giong')}${dai(c) ? ' loi' : ''}" ${a} data-loai="giong" style="${st}"${GOC[c.id] ? tqAttr(`Lời đọc cảnh ${i + 1}`, ['giong', c.id]) : ''}><span>${esc(c.loi) || '＋ lời đọc'}</span></div>`);
     if (p) for (const [h, k] of [['nvg', 'nguoi'], ['nvd', 'do']]) { const ds = nvO(c, k); if (!ds.length) continue; const lc = lechMb(c), le = [...lc.thieu, ...lc.chuaDat].filter((x) => (k === 'nguoi') === (x.loai === 'nhan_vat'));
       them(h, `<div class="clip nvt${le.length ? ' loi' : ''}" ${a} data-loai="canh" style="${st}" title="${esc(ds.map((x) => x.ten).join(', '))}${le.length ? ` · lệch mặt bằng: ${esc(le.map((x) => x.ten).join(', '))}` : ''}"><span>${esc(ds.map((x) => x.ten).join(' · '))}</span></div>`); }
+    if (p && D.that) { const tc = tayCua(c), cam = tc.ds.filter((d) => d.ai); if (cam.length || tc.loi.length) them('tay', `<div class="clip nvt${tc.loi.length ? ' loi' : ''}" ${a} data-loai="canh" style="${st}" title="${esc(cam.map((d) => `${d.ten} trong tay ${d.ai}`).join(', ') || 'Không ai cầm đồ')}${tc.loi.length ? ` · ${esc(tc.loi.join(' · '))}` : ''}"><span>${esc(cam.map((d) => `${d.ten} → ${d.ai}`).join(' · ') || '—')}</span></div>`); }
     if (c.td) them('td', `<div class="clip td" ${a} data-loai="td" style="${st}"><span>${esc(c.td)}</span></div>`);
     diem.push([Math.round(x + w / 2), 21 - (c.cx / 3) * 16]); x += w; });
   dongDoan();
@@ -1700,6 +1739,9 @@ function lamD(a, d = {}, nut) {
       return void p.then(() => { delete E.bs[nhac ? `t${D.that.tap}` : c.id]; bao('Đã đổi sang bản đã chọn.'); return taiLai(true); }, (e) => bao(`Studio không đổi được bản: ${e.message}`, false, 8000)); }
     case 'banPb': return bao('Bản thật đổi cảnh sang bản dựng đó, các cảnh khác giữ nguyên.');
     case 'mbChe': E.mb3 = g === '3'; luu(); return veMb();
+    case 'giuCho': { const c = canhTai(Math.min(E.t, tong() - 0.001)).c, tr = truocMb(c); if (!tr || !c.m3) return;   // đặt người / đồ chung y chỗ + hướng cảnh trước
+      const cam = (x, t) => !!GOC[x.id]?.may_3d?.vi_tri?.find((v) => v.ten === t)?.cam, vt = c.m3.vt.filter((v) => !cam(c, v.ten)).map((v) => tr.m3.vt.find((w) => w.ten === v.ten && !cam(tr, w.ten))).filter(Boolean);
+      return vt.length ? luu3(c, { vi_tri: vt.map((w) => ({ ten: w.ten, tam: [w.x, w.y, w.z], huong: w.h })) }) : bao('Cảnh trước không có người hay đồ chung với cảnh này để giữ chỗ.'); }
     case 'boSoi': return doi(() => { c.soi.splice(+g, 1); });
     case 'chuThoai': return doi(() => { c.chu = giongThoai(c) ? '' : c.loi.trim(); });
     case 'amDong': E.amL = null; if (!AM_NGHE.a.paused) AM_NGHE.a.pause(); AM_NGHE.url = ''; return veAm();

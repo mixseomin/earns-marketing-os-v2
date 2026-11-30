@@ -1832,6 +1832,7 @@ export const LUAT = [
   { card: 'roas-nuoi-2211', tep: 'apps/xuong-video/scripts/ethopex/luat-ethopex.py', co: '"tang_roas": m(tang_roas)', vi: 'danh sách RN ra worker' },
   { card: 'roas-nuoi-2211', tep: 'apps/xuong-video/scripts/ethopex/luat-ethopex.py', co: 'tang_roas = _bo_phanh(tang_roas)', vi: 'RN cũng phanh khi chợ xấu (anh 18/11/2026)' },
   { card: 'roas-nuoi-2211', tep: 'apps/xuong-video/scripts/ethopex/lam-ethopex.py', co: 'if ns not in MUC and not (ns in RN_BAC and cid in CONG.camp_roas())', vi: 'lệnh tăng nhận $10 / $15 chỉ với camp ★ ROAS' },
+  { card: 'rn-moc-3011', tep: 'apps/xuong-video/scripts/ethopex/luat-ethopex.py', co: "where n.ten = 'ethopex_nhat_ky' and x->>'ok' = 'true' and x->>'viec' in ('tang', 'giam') and x->>'id' = v.c::text", vi: 'mốc RN đọc cả nhật ký gốc studio (etp.nhat_ky chép trễ) — 30/11/2026 #114907 vừa tăng mà RN đòi tăng tiếp' },
   { card: 'rn-moi-khung-3011', tep: 'apps/xuong-video/scripts/ethopex/lam-ethopex.py', co: 'roas=rd_ok or rn_ok)', vi: 'lệnh RN miễn khoá mùa lễ như RĐ (★ ROAS) — 30/11/2026 22 lệnh RN bị mùa lễ chặn' },
   { card: 'rn-the-3011', tep: 'apps/xuong-video/scripts/ethopex/luat-ethopex.py', co: 'f"≥ ${_rn_ng_:.2f} ({_rn_ph})"', vi: 'thẻ RN ghi ngưỡng chi kèm phép tính 20% × ngân sách (anh 30/11/2026: trình bày phải hiểu được)' },
   { card: 'rn-the-3011', tep: 'apps/xuong-video/scripts/ethopex/luat-ethopex.py', co: 'f"đạt → máy tăng ${ns:g} → ${_rn[\'ke\']} ở nhịp kế (~35 phút)"', vi: 'thẻ RN nói máy sẽ làm gì khi đạt' },

@@ -1168,7 +1168,7 @@ try:
     if _rn_ds:
         _v = ",".join(f"({int(c)}, " + (f"'{_rn_tao[c].isoformat()}'" if _rn_tao.get(c) else "NULL") + "::timestamptz)" for c in _rn_ds)
         for l in q(f"""with v(c, t0) as (values {_v}),
-              m as (select c, greatest(coalesce(t0, now() - interval '30 days'), coalesce((select max(k.luc) from etp.nhat_ky k where k.ok and k.viec in ('tang', 'giam') and k.camp_id = v.c), '-infinity')) t from v)
+              m as (select c, greatest(coalesce(t0, now() - interval '30 days'), coalesce((select max(k.luc) from etp.nhat_ky k where k.ok and k.viec in ('tang', 'giam') and k.camp_id = v.c), '-infinity'), coalesce((select max(to_timestamp(x->>'luc', 'HH24:MI DD/MM/YYYY')::timestamp at time zone 'Asia/Ho_Chi_Minh') from xv_khoa_ngoai n, jsonb_array_elements(n.gia_tri) x where n.ten = 'ethopex_nhat_ky' and x->>'ok' = 'true' and x->>'viec' in ('tang', 'giam') and x->>'id' = v.c::text and x->>'luc' ~ '^\\d\\d:\\d\\d \\d\\d/\\d\\d/\\d{{4}}$'), '-infinity')) t from v)   -- + nhật ký gốc studio (etp.nhat_ky chép trễ 10–20 phút qua dong-bo: 30/11/2026 #114907 vừa tăng $5→$10 lúc 15:43 mà RN vẫn tính từ 29/11 → đòi $10→$15)
             select m.c, to_char(m.t at time zone 'Asia/Ho_Chi_Minh', 'HH24:MI DD/MM'), coalesce(sum(s.chi), 0), coalesce(sum(s.thu / {_HS_S}), 0)
             from m left join etp.so_gio_camp s on s.camp_id = m.c and s.ngay::timestamp + make_interval(hours => s.gio::int) >= date_trunc('hour', m.t at time zone 'UTC')
             group by 1, 2""").splitlines():

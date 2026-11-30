@@ -103,8 +103,8 @@ export async function docKenhSp(hom: string, loai: 'sp' | 'social' = 'sp'): Prom
     { may: string; kenh_id: string; ten: string; handle: string | null; nguoi_dk: number | null; chu_de: string | null; video: number; dat: number; hien: number; do_hien: number; l24: number | null; l72: number | null; tl: number | null; nhap: number; dau: string | null }[];
   // tương tác từng kênh mục tiêu (bấm ô số trên dòng seeding): mọi bình luận / trả lời đã qua bước nháp, mới nhất trước — link &lc= dựng từ video + bl_id
   const seedBl = seedK.length ? (await d.execute(sql`SELECT may, kenh_id, video_id, bl_id, chu, trang_thai, tra_loi_cho IS NOT NULL AS tl, coalesce(like_nay, like_72h, like_24h) AS lk,
-      coalesce(dang_luc, created_at)::text AS luc FROM xv_seeding_bl WHERE may IN ${may.map((m) => m.ma)} AND trang_thai NOT IN ('bo') ORDER BY coalesce(dang_luc, created_at) DESC`)) as unknown as
-    { may: string; kenh_id: string; video_id: string; bl_id: string | null; chu: string; trang_thai: string; tl: boolean; lk: number | null; luc: string | null }[] : [];
+      con_hien, like_24h AS l24, like_72h AS l72, tra_loi AS so_tl, coalesce(dang_luc, created_at)::text AS luc FROM xv_seeding_bl WHERE may IN ${may.map((m) => m.ma)} AND trang_thai NOT IN ('bo') ORDER BY coalesce(dang_luc, created_at) DESC`)) as unknown as
+    { may: string; kenh_id: string; video_id: string; bl_id: string | null; chu: string; trang_thai: string; tl: boolean; lk: number | null; luc: string | null; con_hien: boolean | null; l24: number | null; l72: number | null; so_tl: number | null }[] : [];
   const lich = ((await d.execute(sql`SELECT ds FROM xv_lich_du_kien`)) as unknown as { ds: { may: string; ngay: string; gio?: string; nen: string; title?: string; slug?: string | null }[] }[]).flatMap((r) => r.ds ?? []);
   // góp ý #1951: EMAIL quản lý từng nền — acct của nơi đăng → platform_accounts.email; Page không có email thì lấy tài khoản đại diện / liên kết đầu tiên có email
   const accts = [...new Set(may.flatMap((m) => (m.dang ?? []).map((x) => Number(x.br?.acct)).filter((n) => Number.isInteger(n) && n > 0)))];
@@ -153,7 +153,9 @@ export async function docKenhSp(hom: string, loai: 'sp' | 'social' = 'sp'): Prom
         const dau = r.map((x) => x.dau).filter((x): x is string => !!x).sort()[0], truoc = dau ? ds.filter((x) => x.ngay < dau && x.nguoiDk != null).at(-1) : undefined, nay = ds.filter((x) => x.nguoiDk != null).at(-1);
         return { subMoi: truoc && nay ? nay.nguoiDk! - truoc.nguoiDk! : null, kenh: r.map((x) => ({ kenhId: x.kenh_id, ten: x.ten, handle: x.handle, nguoiDk: x.nguoi_dk, chuDe: x.chu_de, video: Number(x.video),
           dat: x.dat, hien: x.hien, doHien: x.do_hien, like24: x.l24, like72: x.l72, traLoi: x.tl, nhap: x.nhap,
-          tt: seedBl.filter((b) => b.may === m.ma && b.kenh_id === x.kenh_id).map((b) => ({ link: b.bl_id ? `https://www.youtube.com/watch?v=${b.video_id}&lc=${b.bl_id}` : null, chu: b.chu, ngay: b.luc, trangThai: b.trang_thai, traLoi: b.tl, like: b.lk })) })) }; })(),
+          tt: seedBl.filter((b) => b.may === m.ma && b.kenh_id === x.kenh_id).map((b) => ({ link: b.bl_id ? `https://www.youtube.com/watch?v=${b.video_id}&lc=${b.bl_id}` : null, chu: b.chu, ngay: b.luc, trangThai: b.trang_thai, traLoi: b.tl, like: b.lk,
+            // góp ý #1990: số của TỪNG tương tác theo đúng cột dòng kênh (cùng luật SQL seedK) → mở ra cộng lại khớp dòng cha
+            o: [b.trang_thai === 'da_dang' ? 1 : 0, b.con_hien == null ? null : b.con_hien ? 1 : 0, b.con_hien == null ? null : b.con_hien ? 0 : 1, b.l24, b.l72, b.so_tl] })) })) }; })(),
       videos, nen: tomNenDang(m.dang ?? [], cua, hom, SO_NEN), ...xa };
   });
 }

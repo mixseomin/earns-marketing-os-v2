@@ -8,7 +8,7 @@ import { useShallowParam } from '@/lib/url-shallow';
 import { DataTable, Pager, Panel, type DataColumn } from '@/components/ui';
 import { MenuBaCham } from '@/components/ui/menu-ba-cham';
 import { DongHo, nutTuanTu } from '@/components/ui/dong-ho';
-import { cayHangCho, cayKeHoach, cayMauSocial, cayNenDang, caySeeding, cayNguonTien, laDemo, cayLoTrinh, cayMau, cayNguoi, caySoKenh, cayPlaylist, cayPlaylistThat, lichKenh, locGap, phanTrangNhom, thongKeMau, tomLoTrinh, COT_MAU, type DongKe, type KenhSp, type TuongTac, type VideoKenh } from '@/lib/tai-san/kenh-sp-tinh';
+import { cayHangCho, cayKeHoach, cayMauSocial, cayNenDang, caySeeding, cayNguonTien, laDemo, cayLoTrinh, cayMau, cayNguoi, caySoKenh, cayPlaylist, cayPlaylistThat, lichKenh, locGap, phanTrangNhom, thongKeMau, tomLoTrinh, COT_MAU, COT_SEED, type DongKe, type KenhSp, type TuongTac, type VideoKenh } from '@/lib/tai-san/kenh-sp-tinh';
 import { CHANG_VIDEO as CHANG, KenhNgan, useNganKenh } from './kenh-ngan';
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -147,13 +147,16 @@ export function TaiSanKenhSp({ kenh, kySocial = 7 }: { kenh: KenhSp[]; kySocial?
         if (d.loai === 'trang') return <span style={{ display: 'inline-block', marginLeft: THUT_MUC, marginTop: -12 }}>
           <Pager page={d.trang} pageCount={d.soTrang} total={d.tong} pageSize={d.co ?? CO_TRANG} onPage={(t) => datTrang(d.khoa, t)} /></span>;
         if (d.loai === 'tt') { const t = d.t;
-          return <span style={{ display: 'flex', alignItems: 'baseline', gap: 8, paddingLeft: THUT_MUC + 18, fontFamily: 'var(--font-sans)', minWidth: 0, whiteSpace: 'nowrap', fontSize: 11 }}>
+          return <span style={{ display: 'flex', alignItems: 'baseline', gap: 8, paddingLeft: THUT_MUC + 18, fontFamily: 'var(--font-sans)', minWidth: 0, width: '100%', whiteSpace: 'nowrap', fontSize: 11 }}>
             <span style={{ color: 'var(--fg-4)' }}>└</span>
             <span style={{ color: 'var(--fg-3)', flex: 'none' }}>{t.ngay ? new Date(t.ngay).toLocaleString('en-GB', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' }) : '–'}</span>
             <span style={{ flex: 'none', color: t.traLoi ? 'var(--accent)' : 'var(--fg-2)' }}>{t.traLoi ? '↩ trả lời' : '💬 bình luận'}</span>
             {t.link ? <a {...extLinkProps(t.link)} onClick={(e) => e.stopPropagation()} title={t.chu} style={{ color: 'inherit', textDecoration: 'underline dotted var(--fg-4)', overflow: 'hidden', textOverflow: 'ellipsis', flex: '1 1 0', minWidth: 0 }}>{t.chu} ↗</a>
               : <span title={t.chu} style={{ color: 'var(--fg-3)', overflow: 'hidden', textOverflow: 'ellipsis', flex: '1 1 0', minWidth: 0 }}>{t.chu}</span>}
-            <span style={{ flex: 'none', color: 'var(--fg-3)' }}>{({ da_dang: 'đã đăng', nhap: 'nháp', cho_cham: 'chờ duyệt', duyet: 'đã duyệt', sua_lai: 'sửa lại' } as Record<string, string>)[t.trangThai] ?? t.trangThai}{t.like != null ? ` · ${t.like} like` : ''}</span></span>; }
+            <span style={{ flex: 'none', color: 'var(--fg-3)' }}>{({ da_dang: 'đã đăng', nhap: 'nháp', cho_cham: 'chờ duyệt', duyet: 'đã duyệt', sua_lai: 'sửa lại' } as Record<string, string>)[t.trangThai] ?? t.trangThai}{t.like != null ? ` · ${t.like} like` : ''}</span>
+            {/* góp ý #1990: cùng các cột số của dòng kênh, thẳng hàng bên dưới */}
+            {t.o && <span style={{ display: 'flex', flex: 'none', alignSelf: 'center' }}>{t.o.map((x, i) => <span key={i} data-cot={`mau-${i}`} data-cot-can="phai" title={COT_SEED[i]}
+              style={{ width: O_RONG, textAlign: 'right', fontVariantNumeric: 'tabular-nums', fontSize: 11, color: x ? 'var(--fg-2)' : 'var(--fg-4)' }}>{so(x)}</span>)}</span>}</span>; }
         if (d.loai === 'ke') return <span style={{ display: 'flex', alignItems: 'baseline', gap: 8, paddingLeft: d.nhom ? THUT_NHOM : THUT_MUC, fontFamily: 'var(--font-sans)', minWidth: 0, whiteSpace: 'nowrap' }}>
           <span style={{ display: 'flex', alignItems: 'baseline', gap: 8, minWidth: 0, ...(d.o ? { width: O_CHU - (d.nhom ? THUT_NHOM : THUT_MUC), flex: 'none', overflow: 'hidden' } : { flex: 1 }) }}>
           {!d.nhom && <span style={{ color: 'var(--fg-4)' }}>└</span>}

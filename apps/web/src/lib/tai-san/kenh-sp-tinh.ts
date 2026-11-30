@@ -448,7 +448,7 @@ export function cayNguonTien(nguon: NguonTien[] | undefined, tien: KenhSp['tien'
 export type SeedKenh = { kenhId: string; ten: string; handle: string | null; nguoiDk: number | null; chuDe: string | null; video: number;
   dat: number; hien: number; doHien: number; like24: number | null; like72: number | null; traLoi: number | null; nhap: number; tt?: TuongTac[] };
 /** một tương tác seeding: bình luận gốc / trả lời người xem của kênh nhà dưới video kênh mục tiêu, mới nhất trước */
-export type TuongTac = { link: string | null; chu: string; ngay: string | null; trangThai: string; traLoi: boolean; like: number | null };
+export type TuongTac = { link: string | null; chu: string; ngay: string | null; trangThai: string; traLoi: boolean; like: number | null; o?: (number | null)[] };
 export const COT_SEED = ['BL đã đặt', 'Còn hiện', 'Bị ẩn', 'Like 24h', 'Like 72h', 'Trả lời'];
 const tong = (xs: (number | null)[]) => (xs.some((x) => x != null) ? xs.reduce<number>((a, x) => a + (x ?? 0), 0) : null);
 const oSeed = (ds: SeedKenh[]): (number | null)[] => { const dat = ds.reduce((a, k) => a + k.dat, 0), doH = ds.reduce((a, k) => a + k.doHien, 0);

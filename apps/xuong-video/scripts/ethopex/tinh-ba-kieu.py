@@ -117,21 +117,29 @@ def khung_ss(uvk, n, b=0):
     return [tot[min(len(tot) - 1, int(i * buoc + (b % 2) * buoc / 2))] for i in range(n)]
 
 def lop_ss(cau, k, lang, ra):
-    """một câu kể: chữ trắng đậm viền đen ≤ 2 dòng, đặt dưới mặt — thân không nút, CTA là thẻ cuối AD (cta-logo.py)"""
-    c = 80
+    """một câu thoại: chữ trắng đậm viền đen ≤ 2 dòng, đặt dưới mặt; *từ đắt* (AI đánh dấu) tô vàng = điểm nhấn
+    (anh 30/11/2026: "chữ kiểu text không liên quan, không có điểm nhấn"). Thân không nút, CTA là thẻ cuối AD (cta-logo.py)"""
+    tu, nhan = [], False
+    for w_ in cau.split():   # (từ, có nhấn) — dấu * có thể ôm một cụm nhiều từ
+        bat = w_.startswith("*"); nhan = nhan or bat; tu.append((w_.strip("*"), nhan))
+        if w_.rstrip(".,!?…\"'").endswith("*"): nhan = False
+    if not any(n for _, n in tu) and tu: tu[-1] = (tu[-1][0], True)   # AI quên đánh dấu → nhấn từ cuối
+    c = 84
     while True:
-        f = ImageFont.truetype("/System/Library/Fonts/Supplemental/Arial Bold.ttf", c); dong, cur = [], ""
-        for w_ in cau.split():
-            thu = f"{cur} {w_}".strip()
-            if cur and f.getlength(thu) > W - 160: dong.append(cur); cur = w_
-            else: cur = thu
+        f = ImageFont.truetype("/System/Library/Fonts/Supplemental/Arial Bold.ttf", c); sp = f.getlength(" "); dong, cur = [], []
+        for x in tu:
+            if cur and sum(f.getlength(a) for a, _ in cur + [x]) + sp * len(cur) > W - 150: dong.append(cur); cur = [x]
+            else: cur.append(x)
         dong.append(cur)
         if len(dong) <= 2 or c <= 52: break
         c -= 6
-    lh = int(c * 1.2); cao = lh * len(dong); m = k.get("mat") or [0, 0.2, 0, 0.3]
+    lh = int(c * 1.22); cao = lh * len(dong); m = k.get("mat") or [0, 0.2, 0, 0.3]
     y = int(min(max((m[1] + m[3]) * H + 40, H * 0.56), H * 0.70 - cao))
     lop = Image.new("RGBA", (W, H)); d = ImageDraw.Draw(lop)
-    for i, x in enumerate(dong): d.text(((W - f.getlength(x)) / 2, y + i * lh), x, font=f, fill=(255, 255, 255, 255), stroke_width=7, stroke_fill=(0, 0, 0, 255))
+    for i, dg in enumerate(dong):
+        x = (W - (sum(f.getlength(a) for a, _ in dg) + sp * (len(dg) - 1))) / 2
+        for a, n in dg:
+            d.text((x, y + i * lh), a, font=f, fill=(255, 214, 0, 255) if n else (255, 255, 255, 255), stroke_width=7, stroke_fill=(0, 0, 0, 255)); x += f.getlength(a) + sp
     lop.save(ra); return ra
 
 def bo_mep_ss(nen):
@@ -285,7 +293,7 @@ def main(cid, kieu, ban=1, xem=False, mau_ep=None):
                             if AT.che_mat(ch, kx) > AT.CHE_MAT_TOI_DA: print(f"⚠ slideshow khung {i} chữ phủ {AT.che_mat(ch, kx):.0%} mặt", file=sys.stderr, flush=True)
                             sach = bo_mep_ss(nen_i); sach.save(sach_p := os.path.join(tm, f"ss-sach-{b}-{i}.png")); sach_ds.insert(0, sach_p)
                             Image.alpha_composite(sach.convert("RGBA"), Image.open(ch)).convert("RGB").save(p_ := os.path.join(tm, f"ss-{b}-{i}.png")); anh_.append(p_)
-                            f_, v_ = giong_cau(cid, lang, s, kg, tm); v += v_
+                            f_, v_ = giong_cau(cid, lang, s.replace('*', ''), kg, tm); v += v_
                             d_ = float(AT.sh("ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f_).stdout)
                             am.append((f_, t + 0.1)); g = max(1.0, d_ + 0.25); giay_.append(g); t += g
                         mp3 = am

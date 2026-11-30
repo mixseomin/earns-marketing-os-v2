@@ -397,7 +397,7 @@ function apBoCuc(k, L) { E.bc[L] = [...BC_MAU[k]]; (E.luoi.nhom ||= {})[L] = nho
 let D = duAnMau();
 const E = { man: 'dung', ban: 'pro', da: 'cn', nguon: 'anh', hop: true, tat: false, ttTab: 'may', bc: JSON.parse(JSON.stringify(BC_MAU)), menu: null,
   t: 0, chon: null, pxs: 22, tab: 'Mẫu', chay: false, lui: [], toi: [], xuat: null, moDoi: false, moNv: false, moThem: false, dangGo: false, o: 'tv', vua: false, canhDang: null, solo: null, tap: null, tim: '', kq: undefined, kqLoi: '', nkBuoc: 'anh', nk: null, nkMo: null, nkCt: {}, qt: null, qtMo: '', gia: null, cho: '', dangBuoc: {}, loiBuoc: null, kb: { brief: '', giay: 45 }, goiY: null, viecNx: 0, viecTs: 0, tuSua: null, xuatThat: null, tao: null, bcUrl: '', chuKy: '', nguoi: null, nhuMoi: false, doi: null, coSo: undefined, cs: { cauHoi: '', nguoi: [{}] }, dangLuu: false, luoi: { pb: 2, n: 48, day: 1, hien: false, vi: {}, ten: {} }, tlCao: 0 };
-try { const l = JSON.parse(localStorage.getItem('studio2') || 'null'); if (l) { if (l.ban === 'gon' || l.ban === 'pro') E.ban = l.ban; E.banChon = !!l.banChon; if (DU_AN[l.da] || /^\d+$/.test(l.da || '')) { E.da = l.da; E.tap = +l.tap || null; } for (const k in BC_MAU) if (Array.isArray(l.bc?.[k]) && l.bc[k].includes('xem') && l.bc[k].every((w) => WG[w])) E.bc[k] = l.bc[k]; if (!l.muDa) for (const k in E.bc) if (!E.bc[k].includes('mu')) E.bc[k].push('mu'); if ([6, 12, 24, 48].includes(l.luoi?.n) && l.luoi.day) E.luoi.n = l.luoi.n; E.luoi.hien = !!l.luoi?.hien; if (l.luoi?.pb === 2 && l.luoi.vi && typeof l.luoi.vi === 'object') for (const k in BC_MAU) { if (BO_CUC[l.luoi.ten?.[k]]) E.luoi.ten[k] = l.luoi.ten[k];   // pb: bản 1 tự ghi bố cục một hàng vào sổ, che mất bố cục đặt sẵn → bỏ
+try { const l = JSON.parse(localStorage.getItem('studio2') || 'null'); if (l) { if (Array.isArray(l.anHang)) E.anHang = l.anHang.map(String); if (l.ban === 'gon' || l.ban === 'pro') E.ban = l.ban; E.banChon = !!l.banChon; if (DU_AN[l.da] || /^\d+$/.test(l.da || '')) { E.da = l.da; E.tap = +l.tap || null; } for (const k in BC_MAU) if (Array.isArray(l.bc?.[k]) && l.bc[k].includes('xem') && l.bc[k].every((w) => WG[w])) E.bc[k] = l.bc[k]; if (!l.muDa) for (const k in E.bc) if (!E.bc[k].includes('mu')) E.bc[k].push('mu'); if ([6, 12, 24, 48].includes(l.luoi?.n) && l.luoi.day) E.luoi.n = l.luoi.n; E.luoi.hien = !!l.luoi?.hien; if (l.luoi?.pb === 2 && l.luoi.vi && typeof l.luoi.vi === 'object') for (const k in BC_MAU) { if (BO_CUC[l.luoi.ten?.[k]]) E.luoi.ten[k] = l.luoi.ten[k];   // pb: bản 1 tự ghi bố cục một hàng vào sổ, che mất bố cục đặt sẵn → bỏ
      if (l.luoi.vi[k]) E.luoi.vi[k] = l.luoi.vi[k];
      const nh = (Array.isArray(l.luoi.nhom?.[k]) ? l.luoi.nhom[k] : []).filter((x) => Array.isArray(x?.ds) && x.ds.length > 1 && x.ds.every((w) => WG[w])); if (nh.length) (E.luoi.nhom ||= {})[k] = nh.map((x) => ({ ds: [...new Set(x.ds)], mo: x.mo })); }   // nhóm tab trong ô
    if (!l.tlWg) for (const k in E.bc) if (!E.bc[k].includes('tl')) { E.bc[k].push('tl'); if (E.luoi.vi[k]) tlDuoi(E.luoi.vi[k]); }   // sổ cũ: Timeline vào lưới ở dải dưới (#1752)
@@ -406,7 +406,7 @@ for (const k in BC_MAU) if (!E.luoi.nhom?.[k] && BC_MAU[k].length === E.bc[k].le
 try { const q = new URLSearchParams(location.search); if (q.get('ban') === 'gon' || q.get('ban') === 'pro') E.ban = q.get('ban'); if (DU_AN[q.get('phim')] || /^\d+$/.test(q.get('phim') || '')) { E.da = q.get('phim'); E.tap = +q.get('tap') || null; } } catch {}
 const VT_K = () => (E.da && E.tap ? `s2-vt-${E.da}-${E.tap}` : '');   // vị trí đang đứng theo từng phim + tập: cảnh chọn, tab, khung, kim — F5 về đúng chỗ (#1743)
 function apVt() { const k = VT_K(); if (!k) return; let v = null; try { v = JSON.parse(localStorage.getItem(k) || 'null'); } catch {} const q = +new URLSearchParams(location.search).get('canh'); const cq = q > 0 && D.canh[q - 1] ? { id: D.canh[q - 1].id, loai: 'canh' } : null; const c = cq || (v?.c && (v.c.id === 'nhac' || canh(v.c.id)) ? v.c : null); if (v) { if (typeof v.tab === 'string') E.tab = v.tab; if (typeof v.tt === 'string') E.ttTab = v.tt; if (typeof v.o === 'string') E.o = v.o; if (v.ng && nguonCo().includes(v.ng)) E.nguon = v.ng; if (v.t >= 0) E.t = Math.min(v.t, Math.max(0, tong() - 0.01)); } if (c) { E.chon = c; if (c.id !== 'nhac') { const i = vt(c.id), s = batDau(i); if (E.t < s || E.t >= s + D.canh[i].tg) E.t = s + 0.001; } } }
-const luu = () => { try { localStorage.setItem('studio2', JSON.stringify({ ban: E.ban, banChon: E.banChon, da: E.da, tap: E.tap, bc: E.bc, luoi: E.luoi, tlCao: E.tlCao, nhuMoi: E.nhuMoi, qtXem: E.qtXem, muDa: 1, tlWg: 1 })); } catch {} try { const k = VT_K(); if (k && !E.dangMo && !D.cho) localStorage.setItem(k, JSON.stringify({ c: E.chon, tab: E.tab, tt: E.ttTab, o: E.o, ng: E.nguon, t: E.t })); } catch {} const iC = E.chon && E.chon.id !== 'nhac' && !E.dangMo ? vt(E.chon.id) : -1; try { history.replaceState(null, '', `?${E.da ? `phim=${E.da}` : 'trang=moi'}${E.tap ? `&tap=${E.tap}` : ''}${iC >= 0 ? `&canh=${iC + 1}` : ''}&ban=${E.ban}${pro() && D.that && co('nk') ? `&nk=${E.nkBuoc}` : ''}${E.luoi.ten[D.loai] && E.luoi.vi[D.loai] ? `&bc=${E.luoi.ten[D.loai]}` : ''}`); } catch {} };
+const luu = () => { try { localStorage.setItem('studio2', JSON.stringify({ ban: E.ban, banChon: E.banChon, da: E.da, tap: E.tap, bc: E.bc, luoi: E.luoi, tlCao: E.tlCao, nhuMoi: E.nhuMoi, qtXem: E.qtXem, anHang: E.anHang || [], muDa: 1, tlWg: 1 })); } catch {} try { const k = VT_K(); if (k && !E.dangMo && !D.cho) localStorage.setItem(k, JSON.stringify({ c: E.chon, tab: E.tab, tt: E.ttTab, o: E.o, ng: E.nguon, t: E.t })); } catch {} const iC = E.chon && E.chon.id !== 'nhac' && !E.dangMo ? vt(E.chon.id) : -1; try { history.replaceState(null, '', `?${E.da ? `phim=${E.da}` : 'trang=moi'}${E.tap ? `&tap=${E.tap}` : ''}${iC >= 0 ? `&canh=${iC + 1}` : ''}&ban=${E.ban}${pro() && D.that && co('nk') ? `&nk=${E.nkBuoc}` : ''}${E.luoi.ten[D.loai] && E.luoi.vi[D.loai] ? `&bc=${E.luoi.ten[D.loai]}` : ''}`); } catch {} };
 const pro = () => E.ban === 'pro', boCuc = () => (D.trongTrang ? ['qt', 'xem'] : pro() ? E.bc[D.loai].filter((w) => ((w !== 'nk' && w !== 'qt' && w !== 'hd') || !!D.that) && (!D.that || ((w !== 'lp' || coLop()) && (w !== 'mb' || !!D.set)))) : D.that ? ['qt', 'xem', 'tt'] : BC_MAU.hinh), co = (w) => boCuc().includes(w),
   // widget boCuc() giấu vì phim này không có dữ liệu cho nó → lý do để menu Bố cục nói ra thay vì bấm không có gì xảy ra (góp ý #1996)
   wgKhongCo = (w) => (!pro() || !D.that || D.trongTrang ? '' : w === 'mb' && !D.set ? 'video này không dựng cảnh 3D nên chưa có mặt bằng. Mặt bằng chỉ có với phim dựng nhân vật đi lại trong bối cảnh 3D.' : w === 'lp' && !coLop() ? 'video này dựng từ ảnh và clip nên không tách lớp.' : '');
@@ -1717,7 +1717,8 @@ function veMb() {
 /** nhân vật (nguoi) / đồ vật (do) có mặt trong shot — lấy từ danh sách của shot */
 const nvO = (c, k) => c.nv.map(mauNv).filter((x) => x && (k === 'nguoi' ? x.loai === 'nhan_vat' : x.loai === 'dao_cu'));
 /** các hàng của timeline: bản Gọn có 4 hàng cố định; Pro thêm hàng theo dữ liệu dự án có (đoạn, 3D, từng người nói, tiếng động, cảm xúc) */
-function hangTl() {
+/** các hàng của timeline; tatCa = cả hàng người dùng đã ẩn (menu Hàng) */
+function hangTl(tatCa) {
   const p = pro(), r = [['thuoc', p ? 20 : 22, '']];
   if (p) r.push(['doan', 18, 'Phân cảnh']);
   if (!p || D.canh.some((c) => c.chu)) r.push(['chu', p ? 22 : 30, 'Chữ']); r.push(['hinh', p ? 46 : 58, 'Hình']);
@@ -1730,7 +1731,8 @@ function hangTl() {
   if (p && D.canh.some((c) => c.td)) r.push(['td', 22, 'Tiếng động']);
   r.push(['nhac', p ? 22 : 30, 'Nhạc']);
   if (p && D.canh.some((c) => c.cx)) r.push(['cx', 26, 'Cảm xúc']);
-  return r;
+  // ẨN HÀNG (anh 01/12/2026: "có option cho các thành phần này không hiện lên nếu muốn"): menu Hàng trên thanh timeline, nhớ trong trình duyệt (E.anHang)
+  return tatCa ? r : r.filter(([k]) => k === 'thuoc' || !(E.anHang || []).includes(k));
 }
 function veTl() { veTlCong(); veTlClip(); }
 function veTlClip() {
@@ -1765,7 +1767,7 @@ function veTlClip() {
 function veTlCong() {
   const p = pro(), c = canhChon(), n = (t, d, them = '') => (p ? `<button type="button" class="bt ic-bt" data-d="${d}" title="${t}" aria-label="${t}" ${them}>${ic(t)}</button>` : `<button type="button" class="bt" data-d="${d}" ${them}>${t === 'Tách' ? '✂ Tách tại kim' : t}</button>`);
   $('#tlCong').innerHTML = `${n('Tách', 'tach')}${n('Nhân đôi', 'nhanDoi', c ? '' : 'disabled')}${n('Xoá', 'xoa', c ? '' : 'disabled')}${p ? `<button type="button" class="bt" data-d="pcMoi" ${c ? '' : 'disabled'} title="Mở phân cảnh mới bắt đầu từ shot đang chọn (các shot sau nó trong cùng phân cảnh đi theo)">＋ Phân cảnh</button><button type="button" class="bt" data-d="pcBo" ${c ? '' : 'disabled'} title="Bỏ phân cảnh chứa shot đang chọn: các shot của nó gộp vào phân cảnh liền trước">－ Phân cảnh</button>` : ''}
-    <span class="gian"></span><span class="so" id="tlGio"></span><button type="button" class="bt" data-d="vua">Vừa khung</button><input type="range" id="tlZoom" min="6" max="70" value="${Math.round(E.pxs)}" aria-label="Phóng to timeline">`;
+    <span class="gian"></span><details class="tl-hang" id="tlHang"${E.moHang ? ' open' : ''}><summary class="bt" title="Chọn hàng hiện trên timeline">Hàng${(E.anHang || []).length ? ` (ẩn ${(E.anHang || []).filter((k) => hangTl(true).some(([x]) => x === k)).length})` : ''} ▾</summary><div class="tl-hang-ds" role="group" aria-label="Hàng hiện trên timeline">${hangTl(true).filter(([k]) => k !== 'thuoc').map(([k, , t]) => `<label><input type="checkbox" data-an-hang="${esc(k)}"${(E.anHang || []).includes(k) ? '' : ' checked'}> ${esc(t)}</label>`).join('')}</div></details><span class="so" id="tlGio"></span><button type="button" class="bt" data-d="vua">Vừa khung</button><input type="range" id="tlZoom" min="6" max="70" value="${Math.round(E.pxs)}" aria-label="Phóng to timeline">`;
 }
 function veKim(theo) {
   const k = $('#kim'); if (!k) return; k.style.left = `${E.t * E.pxs}px`;
@@ -2187,7 +2189,7 @@ document.addEventListener('keydown', (e) => {
   if ((e.key === 'Delete' || e.key === 'Backspace') && canhChon()) { e.preventDefault(); return lamD('xoa'); }
   if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); dungChay(); tua(E.t + (e.key === 'ArrowLeft' ? -1 : 1)); }
 });
-document.addEventListener('toggle', (e) => { if (e.target.id === 'iThem') E.moThem = e.target.open; }, true);
+document.addEventListener('toggle', (e) => { if (e.target.id === 'iThem') E.moThem = e.target.open; if (e.target.id === 'tlHang') E.moHang = e.target.open; }, true);
 document.addEventListener('focusin', (e) => { if (e.target.dataset?.f) E.dangGo = false; });
 window.addEventListener('resize', () => { if (E.menu) { E.menu = null; veTren(); veMenu(); } if (E.man === 'dung') { veBoCuc(); if (GS) GS.cellHeight(caoO()); } });
 /** đang bật Giống hệt thoại mà sửa lời → chữ màn đổi theo, ô Chữ (nếu đang mở) hiện chữ mới */
@@ -2220,7 +2222,8 @@ window.__nguCanhTrang = () => { const t = D.that, c = E.chon && E.chon.id !== 'n
     E.loiBuoc ? `studio vừa từ chối bước ${E.loiBuoc.k}: ${E.loiBuoc.loi}` : '',
     AI.gopY && Date.now() - AI.gopY.ts < 60000 ? `từ Lệnh AI: ${AI.gopY.cau}` : ''].filter(Boolean).join(' · ').slice(0, 1000); };
 
-document.addEventListener('change', (e) => { if (e.target.dataset?.f === 'nhoLai') goD(e.target); });
+document.addEventListener('change', (e) => { if (e.target.dataset?.f === 'nhoLai') goD(e.target);
+  const k = e.target.dataset?.anHang; if (k != null) { const a = new Set(E.anHang || []); if (e.target.checked) a.delete(k); else a.add(k); E.anHang = [...a]; luu(); veTl(); } });
 man('dung');
 
 // ── LỆNH AI (anh 20/11/2026): ô chat cố định bên phải. Chọn clip trên timeline → chip "Đang sửa: …" + gợi ý theo loại; gõ lệnh → máy chủ lenhAiS2.

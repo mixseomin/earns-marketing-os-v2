@@ -332,7 +332,7 @@ html.dung-mo body { padding-block: 10px }
 /* chân nổi trên sàn: sàn luôn chiếm cả khung (anh 30/11/2026: chân nhiều nút ép sàn còn 0px, không kéo được gì) — hàng nút một dòng cuộn ngang, bảng sửa nổi phía trên */
 .mb-chan { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; gap: 4px; max-height: 70%; pointer-events: none }
 .mb-chan > * { pointer-events: auto }
-.mb-hang { display: flex; flex-wrap: nowrap; align-items: center; gap: 6px; padding: 4px 8px; overflow-x: auto; background: color-mix(in srgb, var(--mat) 92%, transparent); border-top: 1px solid var(--line); scrollbar-width: thin }
+.mb-hang { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; padding: 4px 8px; background: color-mix(in srgb, var(--mat) 92%, transparent); border-top: 1px solid var(--line); scrollbar-width: thin }
 .mb-hang > * { flex: none }
 .trong-w { display: grid; place-items: center; text-align: center; padding: 20px; color: var(--man-chu); opacity: .75; font-size: 13px; grid-row: 1 / -1 }
 
@@ -588,3 +588,7 @@ body.ai-mo{padding-right:360px}
 .mb-nv.chon circle, .mb-do.chon rect, .mb-may.chon circle { stroke: #ffd84a }
 .mb-anim { margin: 0; padding: 0; overflow: hidden; border-color: #f2c770 } .mb-anim img { display: block; width: 100%; height: auto } .mb-anim figcaption { font: 600 10px var(--f-than); color: #f2c770; padding: 2px 4px; background: #111 }
 .mb-non { fill: #8fd3ff; fill-opacity: .14; stroke: none; pointer-events: none }
+/* menu Hàng của timeline: ẩn / hiện từng hàng */
+.tl-hang { position: relative } .tl-hang > summary { list-style: none; cursor: pointer } .tl-hang > summary::-webkit-details-marker { display: none }
+.tl-hang-ds { position: absolute; z-index: 30; top: calc(100% + 4px); right: 0; min-width: 180px; max-height: 320px; overflow: auto; display: flex; flex-direction: column; gap: 2px; padding: 6px 8px; background: var(--mat); border: 1px solid var(--line); border-radius: 6px; box-shadow: 0 4px 14px rgba(0,0,0,.35); font-size: 12px }
+.tl-hang-ds label { display: flex; align-items: center; gap: 6px; padding: 2px 0; white-space: nowrap; cursor: pointer }

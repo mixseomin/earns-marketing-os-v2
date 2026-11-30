@@ -16,7 +16,7 @@
 //   và trên mô hình → máy trừ ra danh sách THIẾU bắt buộc đưa vào lượt sửa (chi_tiet[]); vật đứng TRƯỚC mặt (vat_truoc) → hai ảnh khớp camera, tia giao nhau → chóp thêm vào neuschwanstein-chop.json.
 // tra-repo-ok: keo nội bộ — gọi hàm có sẵn của trang (__ns.moSo) + cổng AI nhà + hàng đợi /mp/vung.
 import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { join } from 'node:path';
 import { GOC, LAU, moTrang, du } from './chung.mjs';
 import { goiAi } from '../../../packages/cong-ai/index.mjs';
@@ -55,6 +55,20 @@ if (!vung) { console.log(ID ? `✗ không lấy được vùng ${ID} (không có
 const anhKhop = (vung.anh || []).filter((a) => a.nguon === 'anh_khop');
 console.log(`■ vùng ${vung.id} (${vung.loai}${vung.ten ? ' · ' + vung.ten : ''}) · bước ${vung.buoc} · ${anhKhop.length} ảnh khớp camera`);
 const traLai = (o) => { if (!XEM) hangDoi({ lam: 'ghi', id: vung.id, ...o }); };
+// TIẾN ĐỘ TRỰC TIẾP (anh 30/11/2026: "nhìn được thời gian thực vùng đang sửa và tiến độ"): mỗi dòng in ra → POST /mp/vung lam:'tien' (bộ nhớ castle-kenh, không DB)
+// → lớp 🧭 Hàng đợi vùng vẽ nhãn ngay trên vùng đang chạy. Gửi nền, không chặn lượt chạy; đang gửi thì gộp, chỉ gửi bản mới nhất.
+if (!XEM) { const NHAT = [], bd = Date.now(), log0 = console.log.bind(console), TOM = { goi: 0 }; let dangGui = false, con = false;
+  const gui = () => { if (dangGui) { con = true; return; } dangGui = true;
+    const p = spawn('ssh', ['root@167.233.241.16', "curl -s -X POST -H 'Content-Type: application/json' --data-binary @- http://127.0.0.1:3891/mp/vung"], { stdio: ['pipe', 'ignore', 'ignore'] });
+    p.on('error', () => {}); p.on('close', () => { dangGui = false; if (con) { con = false; gui(); } });
+    p.stdin.on('error', () => {}); p.stdin.end(JSON.stringify({ lau: LAU, lam: 'tien', id: vung.id, may: MAY, bat_dau: bd, tom: TOM, dong: NHAT.slice(-10) })); };
+  console.log = (...a) => { log0(...a); const s = a.join(' ').trim(); if (!s) return; NHAT.push({ luc: Date.now(), s: s.slice(0, 240) });
+    let m = s.match(/^· gọi ([a-z_]+)/); if (m) { TOM.buoc = m[1]; TOM.goi++; }
+    if ((m = s.match(/^vòng 0 \(bản gốc\): (\d+)\/100/))) TOM.diem0 = TOM.diem = +m[1];
+    else if ((m = s.match(/^vòng (\d+)[^:]*: (\d+)\/100/))) { TOM.vong = +m[1]; TOM.diem_vong = +m[2]; }
+    if ((m = s.match(/^so cặp với vòng \d+: .*→ giữ/)) && TOM.diem_vong != null) TOM.diem = Math.max(TOM.diem ?? 0, TOM.diem_vong);
+    if ((m = s.match(/^✓ (\d+) → (\d+)\/100/))) { TOM.diem = +m[2]; TOM.xong = true; } else if (/^✗/.test(s)) TOM.hong = s.slice(0, 160);
+    gui(); }; }
 if (!anhKhop.length) { traLai({ trang_thai: 'chuan_bi', ghi_chu: 'không còn ảnh khớp camera — khớp camera ảnh thật rồi chia lại' }); console.log('✗ không có ảnh khớp camera'); process.exit(0); }
 
 

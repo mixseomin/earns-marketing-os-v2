@@ -68,8 +68,36 @@ export function ganDanhGia({ THREE, scene, camera, dom, nut, dsKhoi, CUA, KIEM_K
   const HD = { thieu_anh: ['#555555', 'thiếu ảnh'], chua: ['#cccccc', 'chưa làm'], chuan_bi: ['#3a7bff', 'đang chuẩn bị'], cho: ['#ffd400', 'chờ máy'], dang: ['#b36bff', 'đang chạy'],
     tam_dung: ['#ff9a2e', 'tạm dừng (hết quota)'], dat: ['#3ee07a', 'đạt'], can_nguoi: ['#ff3b30', 'cần người'] };
   const VUNG = new Map(); let hdLoi = null, hdLuc = 0, hdHen = null;
+  // TRỰC TIẾP (anh 30/11/2026 "nhìn được thời gian thực vùng đang sửa và tiến độ"): chay-vung gửi từng dòng qua /mp/vung lam:'tien' → vùng 'dang' có v.tien
+  //   { bat_dau, tom: { buoc, goi, diem0, vong, diem_vong, diem }, dong: [{luc, s}] }. Vùng đang chạy nhấp nháy + nhãn nổi ngay trên vùng; có vùng đang chạy thì đọc lại mỗi 3 s.
+  const BUOC_TEN = { danh_gia: 'chấm điểm', kiem_ke: 'kiểm kê', dinh_vi: 'định vị chi tiết', do_cua: 'đo cửa', dem_o: 'đếm ô', sua: 'donk sửa', so_cap: 'so cặp cũ/mới' };
+  const escH = (x) => String(x ?? '').replace(/[<>&]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' })[c]);
+  const giayChay = (ms) => { const g = Math.max(0, Math.round(ms / 1000)); return g < 60 ? `${g}s` : `${Math.floor(g / 60)}m${String(g % 60).padStart(2, '0')}s`; };
+  const diemTxt = (m) => (m.diem0 != null ? `điểm gốc <b>${m.diem0}</b>${m.vong ? ` → vòng ${m.vong}: <b>${m.diem_vong}</b>` : ''}${m.diem != null && m.diem !== m.diem0 ? ` · giữ <b>${m.diem}</b>` : ''}` : '');
+  const DANG = []; let matDang = null, rafChay = false;
+  const lopNhan = document.createElement('div'); lopNhan.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden'; document.body.append(lopNhan);
+  function noiNhan(v) { const t = v.tien, m = t?.tom || {}, cuoi = (t?.dong || []).slice(-2);
+    return `<div style="font-weight:600">▶ ${escH(v.id)}</div>` +
+      (t ? `<div>${m.buoc ? `đang: <b>${escH(BUOC_TEN[m.buoc] || m.buoc)}</b> · ` : ''}${m.goi || 0} lượt gọi AI · chạy ${giayChay(Date.now() - t.bat_dau)}</div>` + (diemTxt(m) ? `<div>${diemTxt(m)}</div>` : '') +
+        cuoi.map((d) => `<div style="opacity:.75;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escH(d.s)}</div>`).join('')
+        : `<div style="opacity:.75">đang chạy — chưa nhận tiến độ</div>`); }
+  const _v = new THREE.Vector3();
+  function chayNhan() { if (!goc.visible || !hien.hd || !DANG.length) { rafChay = false; lopNhan.style.display = 'none'; return; }
+    lopNhan.style.display = 'block'; const r = dom.getBoundingClientRect(); if (matDang) matDang.opacity = 0.35 + 0.5 * (0.5 + 0.5 * Math.sin(performance.now() / 250));
+    for (const x of DANG) { _v.set(x.tam[0], x.tam[1], x.tam[2]).project(camera); const an = _v.z > 1 || Math.abs(_v.x) > 1.05 || Math.abs(_v.y) > 1.05;
+      x.el.style.display = an ? 'none' : 'block'; if (!an) x.el.style.transform = `translate(${r.left + (_v.x + 1) / 2 * r.width}px,${r.top + (1 - _v.y) / 2 * r.height}px) translate(-50%,-115%)`; }
+    requestAnimationFrame(chayNhan); }
+  const batNhan = () => { if (!rafChay && DANG.length) { rafChay = true; requestAnimationFrame(chayNhan); } };
+  function dungNhan() { DANG.length = 0; lopNhan.replaceChildren();
+    for (const v of VUNG.values()) { if (v.trang_thai !== 'dang') continue; const h = v.hinh || {}; let tam = null;
+      if (h.a && h.b) { const y0 = v.loai === 'dai' ? h.d0 : h.y0, y1 = v.loai === 'dai' ? h.d1 : h.y1; tam = [(h.a[0] + h.b[0]) / 2 + (h.n?.[0] || 0) * 0.5, (y0 + y1) / 2, (h.a[1] + h.b[1]) / 2 + (h.n?.[1] || 0) * 0.5]; }
+      else if (h.v?.length) tam = [h.v.reduce((s, p) => s + p[0], 0) / h.v.length, (h.y1 ?? h.y0) + 1, h.v.reduce((s, p) => s + p[1], 0) / h.v.length];
+      if (!tam || tam.some((x) => !Number.isFinite(x))) continue; const el = document.createElement('div');
+      el.style.cssText = 'position:absolute;left:0;top:0;max-width:340px;padding:6px 9px;border-radius:8px;background:rgba(30,10,50,.9);border:2px solid #b36bff;color:#fff;font:12px/1.4 system-ui;box-shadow:0 2px 10px rgba(0,0,0,.45)';
+      el.innerHTML = noiNhan(v); lopNhan.append(el); DANG.push({ v, tam, el }); }
+    batNhan(); }
   function veHd() {
-    for (const c of [...tang.hd.children]) { tang.hd.remove(c); c.geometry?.dispose(); }
+    for (const c of [...tang.hd.children]) { tang.hd.remove(c); c.geometry?.dispose(); c.material?.dispose?.(); } matDang = null;
     const vien = {}, mat = {}, coDai = new Set([...VUNG.values()].map((v) => v.hinh?.cha).filter(Boolean)); // mặt đã chia dải (chia-dai.mjs) → chỉ vẽ các dải, không phủ cả mặt
     for (const v of VUNG.values()) { const h = v.hinh || {}, L = (vien[v.trang_thai] ??= []), F = (mat[v.trang_thai] ??= []);
       if ((v.loai === 'mat' || v.loai === 'dai') && h.a && h.b && h.n && !coDai.has(v.id)) { const o = 0.25, A = [h.a[0] + h.n[0] * o, h.a[1] + h.n[1] * o], B = [h.b[0] + h.n[0] * o, h.b[1] + h.n[1] * o];
@@ -80,14 +108,15 @@ export function ganDanhGia({ THREE, scene, camera, dom, nut, dsKhoi, CUA, KIEM_K
         try { for (const [i, j, k] of THREE.ShapeUtils.triangulateShape(h.v.map(([x, z]) => new THREE.Vector2(x, z)), [])) F.push(h.v[i][0], y, h.v[i][1], h.v[j][0], y, h.v[j][1], h.v[k][0], y, h.v[k][1]); } catch {} } }
     for (const [t, p] of Object.entries(vien)) { const l = net(p, HD[t]?.[0] || '#fff', true, 1); if (l) tang.hd.add(l); }
     for (const [t, p] of Object.entries(mat)) { if (!p.length) continue; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
-      const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: HD[t]?.[0] || '#fff', transparent: true, opacity: t === 'dang' ? 0.75 : 0.55, side: THREE.DoubleSide, depthWrite: false })); m.renderOrder = 997; tang.hd.add(m); }
+      const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: HD[t]?.[0] || '#fff', transparent: true, opacity: t === 'dang' ? 0.75 : 0.55, side: THREE.DoubleSide, depthWrite: false })); m.renderOrder = 997; tang.hd.add(m); if (t === 'dang') matDang = m.material; }
+    dungNhan();
   }
   async function napHd() {
     clearTimeout(hdHen); if (!goc.visible || !hien.hd) return;
     try { const r = await fetch(`/mp/vung?lau=${encodeURIComponent(lau)}`, { cache: 'no-store', credentials: 'same-origin' }); if (!r.ok) throw new Error('HTTP ' + r.status);
       const j = await r.json(); VUNG.clear(); for (const v of j.vung || []) VUNG.set(v.id, v); hdLoi = null; hdLuc = Date.now(); veHd(); }
     catch (e) { hdLoi = e.message; }
-    veBang(); hdHen = setTimeout(napHd, 10000);
+    veBang(); hdHen = setTimeout(napHd, [...VUNG.values()].some((v) => v.trang_thai === 'dang') ? 3000 : 10000);
   }
   // ---- bảng điều khiển + bảng chọn
   const bang = document.createElement('div');
@@ -107,10 +136,19 @@ export function ganDanhGia({ THREE, scene, camera, dom, nut, dsKhoi, CUA, KIEM_K
       (daCT ? ` &nbsp;|&nbsp; Chi tiết: <span style="color:${MAU.ct_do}">■</span> đo từ ảnh ${demCT.do} · <span style="color:${MAU.ct_luat}">■</span> luật chung ${demCT.luat} · <span style="color:${MAU.ct_sai}">■</span> sai ${demCT.sai}` : '') + '</div>' +
       (hien.hd ? `<div style="font-size:12px;margin-top:4px">${hdLoi ? `<span style="color:${MAU.mat_sai}">Hàng đợi: chưa nối được (${hdLoi})</span>` : !hdLuc ? 'Hàng đợi: đang tải…'
         : !VUNG.size ? 'Hàng đợi: chưa chia vùng nào (chạy scripts/chia-vung.mjs)' : (() => { const d = {}; let chi = 0; for (const v of VUNG.values()) { d[v.trang_thai] = (d[v.trang_thai] || 0) + 1; chi += +v.chi_usd || 0; }
-          return `Hàng đợi ${VUNG.size} vùng: ` + Object.keys(HD).filter((t) => d[t]).map((t) => `<span style="color:${HD[t][0]}">■</span> ${HD[t][1]} ${d[t]}`).join(' · ') + ` · đã chi $${chi.toFixed(3)}`; })()}</div>` : '');
+          return `Hàng đợi ${VUNG.size} vùng: ` + Object.keys(HD).filter((t) => d[t]).map((t) => `<span style="color:${HD[t][0]}">■</span> ${HD[t][1]} ${d[t]}`).join(' · ') + ` · đã chi $${chi.toFixed(3)}` + tienDo(); })()}</div>` : '');
     bang.querySelectorAll('input[data-t]').forEach((c) => { c.onchange = () => { hien[c.dataset.t] = c.checked; if (c.dataset.t === 'ct' && c.checked && !daCT) dungCT();
       if (c.dataset.t === 'hd') { if (c.checked) { hien.mat = false; hien.khoi = false; napHd(); } else clearTimeout(hdHen); } apHien(); veBang(); }; });
   }
+  // tiến độ trên bảng đầu: dòng "đang chạy" (bước + điểm + giây) + mỗi mặt đã chia dải một hàng ô (dải dưới → trên, màu theo trạng thái, ô viền trắng = đang chạy)
+  function tienDo() { const cha = new Map(); for (const v of VUNG.values()) if (v.loai === 'dai' && v.hinh?.cha) { if (!cha.has(v.hinh.cha)) cha.set(v.hinh.cha, []); cha.get(v.hinh.cha).push(v); }
+    const dang = [...VUNG.values()].filter((v) => v.trang_thai === 'dang').map((v) => { const m = v.tien?.tom || {};
+      return `<div style="margin-top:4px;color:#d9b8ff">▶ đang chạy <b>${escH(v.id)}</b>${m.buoc ? ` — ${escH(BUOC_TEN[m.buoc] || m.buoc)}` : ''}${diemTxt(m) ? ` · ${diemTxt(m)}` : ''}${v.tien ? ` · ${m.goi || 0} lượt AI · ${giayChay(Date.now() - v.tien.bat_dau)}` : ''}</div>`; });
+    const hang = [...cha].map(([mat, ds]) => { ds.sort((a, b) => (a.hinh.d0 ?? 0) - (b.hinh.d0 ?? 0)); const dat = ds.filter((v) => v.trang_thai === 'dat').length, lam = ds.filter((v) => v.so_luot > 0).length;
+      return `<div style="display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:3px"><span>${escH(mat)}</span><span style="display:inline-flex;gap:2px">` +
+        ds.map((v, i) => `<span title="dải ${i + 1}: ${escH(v.id)} · ${escH(HD[v.trang_thai]?.[1] || v.trang_thai)} · ${v.so_luot || 0} lượt AI" style="width:16px;height:12px;border-radius:2px;background:${HD[v.trang_thai]?.[0] || '#fff'};${v.trang_thai === 'dang' ? 'outline:2px solid #fff;' : v.so_luot ? '' : 'opacity:.4;'}"></span>`).join('') +
+        `</span><span style="color:var(--mo)">${lam}/${ds.length} dải đã chạy · ${dat} đạt</span></div>`; });
+    return dang.join('') + hang.join(''); }
   const apHien = () => { tang.khoi.visible = hien.khoi; tang.mat.visible = hien.mat; tang.ct.visible = hien.ct; tang.hd.visible = hien.hd; };
   function batTat(b) { goc.visible = b; bang.style.display = b ? 'block' : 'none'; if (!b) chon.style.display = 'none'; nut?.classList.toggle('chinh', b); if (b) { veBang(); apHien(); if (hien.hd) napHd(); } else clearTimeout(hdHen); try { localStorage.setItem('ns-kiem', b ? '1' : '0'); } catch {} }
   // bấm chọn: nhấp (không kéo) lên khung vẽ khi lớp đang bật
@@ -140,8 +178,11 @@ export function ganDanhGia({ THREE, scene, camera, dom, nut, dsKhoi, CUA, KIEM_K
     const esc = (x) => String(x).replace(/[<>&]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' })[c]);
     return ds.map((v) => `<div style="margin-top:6px"><b>4 · Hàng đợi</b> ${v.id} — <b style="color:${HD[v.trang_thai]?.[0]}">${HD[v.trang_thai]?.[1] || v.trang_thai}</b>${v.buoc ? ` · bước ${esc(v.buoc)}` : ''}` +
       `<br>đã xong: ${Object.keys(v.buoc_xong || {}).map(esc).join(', ') || 'chưa bước nào'} · ${(v.anh || []).length} ảnh thấy vùng · ${v.so_luot} lượt AI · $${(+v.chi_usd || 0).toFixed(4)}` +
-      (v.ghi_chu ? `<br><span style="color:var(--mo)">${esc(v.ghi_chu)}</span>` : '') + '</div>').join(''); }
+      (v.ghi_chu ? `<br><span style="color:var(--mo)">${esc(v.ghi_chu)}</span>` : '') +
+      (v.tien ? `<div style="margin-top:4px;padding:4px 6px;border-left:3px solid #b36bff;font-size:12px">▶ trực tiếp: ${diemTxt(v.tien.tom || {}) || 'chưa có điểm'} · ${(v.tien.tom || {}).goi || 0} lượt AI · chạy ${giayChay(Date.now() - v.tien.bat_dau)}` +
+        (v.tien.dong || []).map((d) => `<br><span style="color:var(--mo)">${esc(d.s)}</span>`).join('') + '</div>' : '') + '</div>').join(''); }
   if (nut) nut.onclick = (e) => { e.stopPropagation(); batTat(!goc.visible); };
   let nho = '0'; try { nho = localStorage.getItem('ns-kiem') || '0'; } catch {}
+  if (new URLSearchParams(location.search).get('hd') === '1') { nho = '1'; hien.hd = true; hien.mat = false; hien.khoi = false; } // ?hd=1 = mở thẳng lớp hàng đợi vùng trực tiếp
   return { batTat, dangBat: () => goc.visible, nho: nho === '1', MAT, dsK };
 }

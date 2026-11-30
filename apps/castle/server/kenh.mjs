@@ -103,15 +103,21 @@ async function xuLyTaiAnh(u, res) {
 //   lay:  { lau, may, id? } — giữ vùng kế ('cho' rồi 'tam_dung', thu_tu nhỏ trước; vùng 'dang' bị giữ > 30 phút coi như máy sập, lấy lại) → { vung } | { vung: null }
 //   ghi:  { lau, id, trang_thai?, buoc?, xong_buoc?: {ten, ...}, diem?, ghi_chu?, chi_usd?, luot?: {buoc, model, vao, ra, chi_usd, ket_qua, chi_tiet} } — cộng dồn chi + số lượt
 const VUNG_NHO = new Map();
+//   tien: { lau, id, may, bat_dau, dong: [{luc, s}] } — TIẾN ĐỘ TRỰC TIẾP của vùng đang chạy (chay-vung gửi mỗi dòng in ra); chỉ giữ trong bộ nhớ, GET gắn vào vùng 'dang' (cũ > 15 phút bỏ)
+const TIEN = new Map();
+const ganTien = (kq) => ({ ...kq, luc: Date.now(), vung: kq.vung.map((v) => { const t = v.trang_thai === 'dang' && TIEN.get(`${kq.lau}|${v.id}`); return t && Date.now() - t.luc < 15 * 60e3 ? { ...v, tien: t } : v; }) });
 async function xuLyVung(req, u, res) {
   const tra = (ma, j) => res.writeHead(ma, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...(THU ? { 'Access-Control-Allow-Origin': '*' } : {}) }).end(JSON.stringify(j));
   if (!sql) return tra(503, { loi: 'chạy thử không có DB' });
-  if (req.method === 'GET') { const lau = String(u.searchParams.get('lau') || '').slice(0, 40); const nho = VUNG_NHO.get(lau); if (nho && Date.now() - nho.luc < 4000) return tra(200, nho.kq);
+  if (req.method === 'GET') { const lau = String(u.searchParams.get('lau') || '').slice(0, 40); const nho = VUNG_NHO.get(lau); if (nho && Date.now() - nho.luc < 4000) return tra(200, ganTien(nho.kq));
     try { const ds = await sql`SELECT id, loai, khoi, ten, thu_tu, hinh, anh, trang_thai, buoc, buoc_xong, diem, ghi_chu, so_luot, chi_usd::float AS chi_usd, cap_nhat FROM castle.vung WHERE lau = ${lau} ORDER BY thu_tu`;
-      const kq = { lau, luc: Date.now(), vung: ds }; VUNG_NHO.set(lau, { luc: Date.now(), kq }); return tra(200, kq); } catch (e) { return tra(500, { loi: e.message }); } }
+      const kq = { lau, luc: Date.now(), vung: ds }; VUNG_NHO.set(lau, { luc: Date.now(), kq }); return tra(200, ganTien(kq)); } catch (e) { return tra(500, { loi: e.message }); } }
   const ip = req.socket.remoteAddress || ''; if (req.headers['x-forwarded-for'] || !/^(::ffff:)?127\.0\.0\.1$|^::1$/.test(ip)) return tra(403, {});
   let b = ''; req.on('data', (c) => { b += c; if (b.length > 8e6) req.destroy(); });
   req.on('end', async () => { try { const j = JSON.parse(b), lau = String(j.lau || '').slice(0, 40); if (!lau) throw new Error('thiếu lau'); VUNG_NHO.delete(lau);
+    if (j.lam === 'tien') { const id = String(j.id || '').slice(0, 120); if (!id) throw new Error('thiếu id');
+      TIEN.set(`${lau}|${id}`, { may: String(j.may || '?').slice(0, 80), bat_dau: +j.bat_dau || Date.now(), tom: JSON.stringify(j.tom || {}).length < 600 ? j.tom || {} : {}, dong: (Array.isArray(j.dong) ? j.dong : []).slice(-10).map((d) => ({ luc: +d.luc || 0, s: String(d.s || '').slice(0, 240) })), luc: Date.now() });
+      return tra(200, { ok: true }); }
     if (j.lam === 'chia') { let n = 0;
       for (const v of j.vung || []) { await sql`INSERT INTO castle.vung (lau, id, loai, khoi, ten, thu_tu, hinh, anh, trang_thai, buoc, buoc_xong, diem, ghi_chu)
           VALUES (${lau}, ${v.id}, ${v.loai}, ${v.khoi}, ${v.ten || null}, ${v.thu_tu | 0}, ${sql.json(v.hinh)}, ${sql.json(v.anh || [])}, ${v.trang_thai}, ${v.buoc || null}, ${sql.json(v.buoc_xong || {})}, ${sql.json(v.diem || {})}, ${v.ghi_chu || null})
@@ -135,7 +141,7 @@ async function xuLyVung(req, u, res) {
       if (!v) throw new Error('không có vùng ' + id);
       if (j.luot) { const l = j.luot; await sql`INSERT INTO castle.vung_luot (lau, vung, buoc, model, vao, ra, chi_usd, ket_qua, chi_tiet) VALUES (${lau}, ${id}, ${String(l.buoc || j.buoc || '?')}, ${l.model || null}, ${l.vao ?? null}, ${l.ra ?? null}, ${+l.chi_usd || 0}, ${String(l.ket_qua || '?')}, ${sql.json(l.chi_tiet || {})})`; }
       return tra(200, { ok: true, vung: v }); }
-    throw new Error('lam phải là chia | lay | ghi');
+    throw new Error('lam phải là chia | lay | ghi | tien');
   } catch (e) { tra(400, { ok: false, loi: e.message }); } });
 }
 const may = http.createServer((req, res) => {

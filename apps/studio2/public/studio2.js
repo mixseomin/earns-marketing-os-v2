@@ -1527,9 +1527,9 @@ async function luu3(c, patch, tu3d) {
   if (tu3d && MB3?.k?.startsWith(`${c.id}|`)) { const raw = GOC[c.id].may_3d; MB3.api?.nhan?.({ ...raw, vi_tri: Array.isArray(raw.vi_tri) ? raw.vi_tri : [] }); }
   if (!tu3d) { const raw = GOC[c.id].may_3d; if (!(MB3?.k?.startsWith(`${c.id}|`) && MB3.api?.capNhat?.({ ...raw, vi_tri: Array.isArray(raw.vi_tri) ? raw.vi_tri : [] }))) E.m3v = (E.m3v || 0) + 1; }
   const cb = [...c.loi3, ...(kq.sau || []).map((s) => `với cảnh sau: ${s}`)], gh = kq.gioi_han || [];
-  if (gh.length) bao(`Đã lưu, nhưng vượt giới hạn thật nên máy kéo về: ${gh.join(' · ')}`, false, 10000);
+  GOC[c.id].mb_canh_bao = gh;
+  if (gh.length) bao(`Đã lưu. Cảnh báo (không chặn): ${gh.join(' · ')} — cố ý (viễn tưởng) thì để nguyên, không thì bấm "✦ Nhờ AI sửa" ở góc mặt bằng.`, false, 10000);
   else bao(cb.length ? `Đã lưu mặt bằng. Cần xem: ${cb.join(' · ')}` : 'Đã lưu mặt bằng · trục 180° và hướng nhìn khớp cảnh liền kề.', false, cb.length ? 9000 : 4000);
-  if (gh.length && tu3d && MB3?.k?.startsWith(`${c.id}|`)) E.m3v = (E.m3v || 0) + 1;   // kéo trong 3D bị kéo về: dựng lại để khối đứng đúng chỗ đã lưu
   veD(); napMach().then(() => veD()); lam2d();
 }
 /** anchor của phim theo mã chip `n<id>` / theo tên trên mặt bằng */
@@ -1680,7 +1680,9 @@ function veMb() {
   const tr0 = truocMb(c), camT = (x, ten) => !!GOC[x.id]?.may_3d?.vi_tri?.find((v) => v.ten === ten)?.cam;
   const giu = tr0 ? m.vt.filter((v) => !camT(c, v.ten)).map((v) => [v, tr0.m3.vt.find((w) => w.ten === v.ten && !camT(tr0, w.ten))]).filter(([v, w]) => w && (Math.hypot(v.x - w.x, v.y - w.y) > 2 || Math.abs(v.h - w.h) > 2)) : [];
   const ngh = Math.round((Math.atan2(m.nhin[2] - m.dat[2], Math.hypot(m.nhin[0] - m.dat[0], m.nhin[1] - m.dat[1]) || 1) * 180) / Math.PI);
-  const tieu = `<div class="mb-tieu${loi.length ? ' loi' : ''}"${loi.length ? ` title="${esc(loi.join(' · '))}"` : ''}>Cảnh ${i + 1} · ${esc(setCua(c)?.ten || '')}${loi.length ? ` · ${loi.length} điểm cần xem` : ''}</div>`;
+  const cbm = GOC[c.id]?.mb_canh_bao || [], loiT = [...loi, ...cbm];
+  const tieu = `<div class="mb-tieu${loiT.length ? ' loi' : ''}"${loiT.length ? ` title="${esc(loiT.join(' · '))}"` : ''}>Cảnh ${i + 1} · ${esc(setCua(c)?.ten || '')}${loiT.length ? ` · ${loiT.length} điểm cần xem` : ''}`
+    + `${cbm.length && D.that ? ' <button type="button" class="bt mb-ai-sua" data-d="mbAiSua" title="Gửi các điểm bất thường cho Lệnh AI để đưa về hợp lý (↶ hoàn tác được)">✦ Nhờ AI sửa</button>' : ''}</div>`;
   const chan = `${E.mb3 ? '' : tieu}<div class="mb-chan">${veNoi(c)}<div class="mb-hang">${veHang(c, { giu, tr0, loi, i })}</div>`
     + (() => { const { thieu, chuaDat } = lechMb(c); if (!thieu.length && !chuaDat.length) return '';
       const nut = (x, co, chu, tip) => `<button type="button" class="bt" data-d="nvLech" data-g="n${x.id}" data-co="${co}" title="${esc(tip)}">${esc(chu)}</button>`;
@@ -2037,6 +2039,8 @@ function lamD(a, d = {}, nut) {
     case 'banPb': return bao('Bản thật đổi cảnh sang bản dựng đó, các cảnh khác giữ nguyên.');
     case 'mbChe': E.mb3 = g === '3'; luu(); return veMb();
     case 'mbLuc': E.mbLuc = g; return veMb();
+    case 'mbAiSua': { const c0 = canhMb(), cb0 = GOC[c0.id]?.mb_canh_bao || []; if (!cb0.length) return; if (!AI.mo) document.getElementById('aiMoNut')?.click();
+      return void aiGui(`Sửa các điểm bất thường trên mặt bằng cảnh ${D.canh.indexOf(c0) + 1}: ${cb0.join('; ')}. Đưa về mức hợp lý, giữ ý chuyển động.`); }
     case 'mbLui': return void apLs(-1);
     case 'mbToi': return void apLs(1);
     case 'mbVua': E.mbV = null; E.m3Xem = null; E.m3v = (E.m3v || 0) + 1; return veMb();

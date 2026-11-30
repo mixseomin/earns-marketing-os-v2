@@ -1,6 +1,6 @@
 // node_modules/.bin/tsx apps/xuong-video/src/lib/xuong-video/mat-bang-s2.test.mts
 import assert from 'node:assert';
-import { mbMoi, veShotTuMb, sachSet, apPatch, khoiS2, gioiHan } from './mat-bang-s2';
+import { mbMoi, veShotTuMb, sachSet, apPatch, khoiS2, canhBaoMb } from './mat-bang-s2';
 const nv = [{ id: 1, ten: 'Mai', loai: 'nhan_vat' }, { id: 2, ten: 'Bà', loai: 'nhan_vat' }, { id: 3, ten: 'Que diêm', loai: 'dao_cu' }, { id: 4, ten: 'Phố', loai: 'boi_canh' }];
 // shot chưa có ai đứng ở đâu: hai người quay vào nhau, đồ trước người đầu, máy trước nhóm theo cỡ cảnh
 const m = mbMoi({ nhan_vat: [1, 2, 3, 4], ky_thuat: { co_canh: 'ms' } }, nv, () => null);
@@ -35,11 +35,8 @@ const d2 = d1.ok ? apPatch(d1.m, { vi_tri: [{ ten: 'Mai', den: null, nhip: null,
 assert.ok(d2?.ok && d2.m.vi_tri[0]!.den === undefined && d2.m.vi_tri[0]!.nhip === undefined && d2.m.vi_tri[0]!.nhin_ai === undefined && d2.m.dat_den === undefined && d2.m.chuyen_may === undefined);
 assert.ok(!apPatch(m, { vi_tri: [{ ten: 'Mai', nhin_ai: 'Mai' }] }).ok);
 const v1 = apPatch(m, { ve: [{ d: [[0, 0], [10, 10], ['x', 1] as unknown as number[]], mau: '#ff0000' }, { d: [[1, 1]] }] }); assert.ok(v1.ok && v1.m.ve!.length === 1 && v1.m.ve![0]!.d.length === 2);
-// giới hạn: máy lúc cuối 9 m xa + cao 7,4 m trong shot 4 giây (shot 1 tập 8673) → kéo về ≤ 600 cm đường đi, cao ≤ 600; trong giới hạn thì giữ nguyên
-const g1 = gioiHan({ dat: [-691, -327, 155], nhin: [0, 0, 140], ong_kinh: 35, vi_tri: [], dat_den: [-415, -1144, 739] } as never, 4);
-const dd = g1.m.dat_den!; assert.ok(dd[2]! <= 600 && Math.hypot(dd[0]! + 691, dd[1]! + 327, dd[2]! - 155) <= 601, `máy cuối ${dd}`); assert.ok(g1.sua.length >= 1);
-const g2 = gioiHan({ dat: [0, -300, 150], nhin: [0, 0, 140], ong_kinh: 35, vi_tri: [{ ten: 'A', tam: [0, 0, 0], den: [100, 0, 0] }], dat_den: [0, -200, 150] } as never, 4);
-assert.deepStrictEqual(g2.sua, []); assert.deepStrictEqual(g2.m.dat_den, [0, -200, 150]);
-const g3 = gioiHan({ dat: [0, -300, -40], nhin: [0, 0, 140], ong_kinh: 35, vi_tri: [{ ten: 'A', tam: [0, 0, 0], den: [5000, 0, 0] }] } as never, 2);
-assert.strictEqual(g3.m.dat[2], 10); assert.strictEqual(g3.m.vi_tri[0]!.den![0], 600);
+// cảnh báo (không sửa): máy lúc cuối 9 m xa + cao 7,4 m trong shot 4 giây (shot 1 tập 8673) → 2 cảnh báo; trong mức thường → không báo
+const m1 = { dat: [-691, -327, 155], nhin: [0, 0, 140], ong_kinh: 35, vi_tri: [], dat_den: [-415, -1144, 739] } as never;
+const b1 = canhBaoMb(m1, 4); assert.strictEqual(b1.length, 2, b1.join(' | ')); assert.deepStrictEqual((m1 as { dat_den: number[] }).dat_den, [-415, -1144, 739]);
+assert.deepStrictEqual(canhBaoMb({ dat: [0, -300, 150], nhin: [0, 0, 140], ong_kinh: 35, vi_tri: [{ ten: 'A', tam: [0, 0, 0], den: [100, 0, 0] }], dat_den: [0, -200, 150] } as never, 4), []);
 console.log('mat-bang-s2: đạt');

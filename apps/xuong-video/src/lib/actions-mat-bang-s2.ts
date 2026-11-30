@@ -14,7 +14,7 @@ import { boSetCuaShot, vuotTruc } from './xuong-video/bo-set-3d';
 import { chupTruoc } from './xuong-video/hoan-tac';
 import { locNhanh } from './xuong-video/kieu';
 import type { Canh, KhoiSet, NhanVat } from './xuong-video/kieu';
-import { khoiS2, mbMoi, apPatch, gioiHan, sachSet, SET_TRONG, laNguoiNv, laDoNv, type MbS2, type SetS2, type PatchMb } from './xuong-video/mat-bang-s2';
+import { khoiS2, mbMoi, apPatch, canhBaoMb, sachSet, SET_TRONG, laNguoiNv, laDoNv, type MbS2, type SetS2, type PatchMb } from './xuong-video/mat-bang-s2';
 import { sinhJson } from './xuong-video/claude';
 import { ghiTienChu } from './xuong-video/doc-db';
 import { z } from 'zod/v4';
@@ -59,12 +59,12 @@ function canhBaoTruc(ds: { c: Canh; mb: MbS2 | null }[], id: number, nv: NhanVat
 
 /** DANH SÁCH SHOT cho Studio 2: đúng dsCanh của studio, chỉ thay may_3d bằng mặt bằng Studio 2 (mb_nguon: 's2' đã sửa riêng · 'studio' đang đọc từ
  *  studio · null chưa có) — trình 2D / 3D / liền mạch của Studio 2 đọc một chỗ, không phải biết studio có dựng 3D hay không. */
-export async function dsCanhS2(tapId: number): Promise<(Canh & { mb_nguon: 's2' | 'studio' | null })[]> {
+export async function dsCanhS2(tapId: number): Promise<(Canh & { mb_nguon: 's2' | 'studio' | null; mb_canh_bao?: string[] })[]> {
   const db = getDb(); if (!db || !(await laAdmin())) return [];
   const ds = await dsCanh(tapId);
   const r = (await db.execute(sql`SELECT id, mb_s2 FROM xv_canh WHERE tap_id = ${tapId}`)) as unknown as Row[];
   const mb = new Map(r.map((x) => [Number(x.id), x.mb_s2]));
-  return ds.map((c) => { const m = mb.get(c.id); return coMb(m) ? { ...c, may_3d: m, mb_nguon: 's2' as const } : { ...c, may_3d: coMb(c.may_3d) ? c.may_3d : null, mb_nguon: coMb(c.may_3d) ? 'studio' as const : null }; });
+  return ds.map((c) => { const m = mb.get(c.id); return coMb(m) ? { ...c, may_3d: m, mb_nguon: 's2' as const, mb_canh_bao: canhBaoMb(m, Number(c.phat_s ?? c.thoi_luong_s ?? 4)) } : { ...c, may_3d: coMb(c.may_3d) ? c.may_3d : null, mb_nguon: coMb(c.may_3d) ? 'studio' as const : null }; });
 }
 
 /** BỘ SET + KHỐI cho trình mặt bằng Studio 2 (2D vẽ vết chân đồ set, 3D dựng khối): bộ set của tập, khối 3D mọi người / đồ của phim (thiếu thì mặc định) */
@@ -134,11 +134,11 @@ export async function luuMbS2(canhId: number, patch: PatchMb): Promise<Kq<{ may_
   const x = await mbCua(db, canhId); if (!x) return { ok: false, loi: 'không thấy cảnh' };
   if (!x.m) return { ok: false, loi: 'cảnh này chưa có mặt bằng — bấm "Tạo mặt bằng" ở widget Mặt bằng' };
   const p = apPatch(x.m, patch); if (!p.ok) return p;
-  const g = gioiHan(p.m, Number(x.c.phat_s ?? x.c.thoi_luong_s ?? 4));   // máy / người không đi quá sức trong thời lượng shot
   await chupTruoc(db, { bang: 'xv_canh', id: canhId, cot: ['mb_s2'], moTa: 'sửa mặt bằng Studio 2', nguoi: me.email ?? '' });
-  await db.execute(sql`UPDATE xv_canh SET mb_s2 = ${JSON.stringify(g.m)}::jsonb, updated_at = now() WHERE id = ${canhId}`);
+  await db.execute(sql`UPDATE xv_canh SET mb_s2 = ${JSON.stringify(p.m)}::jsonb, updated_at = now() WHERE id = ${canhId}`);
   const pid = await phimCuaTap(db, x.c.tap_id), nv = await nvPhim(db, pid ?? 0);
-  return { ok: true, data: { may_3d: g.m, gioi_han: g.sua, ...canhBaoTruc(await shotTap(db, x.c.tap_id), canhId, nv) } };
+  // chỉ CẢNH BÁO chỗ lệch xa mức thường, không chặn (phim viễn tưởng)
+  return { ok: true, data: { may_3d: p.m, gioi_han: canhBaoMb(p.m, Number(x.c.phat_s ?? x.c.thoi_luong_s ?? 4)), ...canhBaoTruc(await shotTap(db, x.c.tap_id), canhId, nv) } };
 }
 
 /** THÊM / BỎ một người hoặc đồ của shot: một lần ghi cho danh sách của shot (xv_canh.nhan_vat) và mặt bằng Studio 2 (mb_s2.vi_tri). Thêm: đứng
@@ -243,6 +243,7 @@ export async function lenhMbS2(canhId: number, cau: string, luc: 'dau' | 'ket' =
   const ngCanh = { canh: { so: Math.round(Number(x.c.thu_tu)), ten: x.c.canh, hanh_dong: x.c.hanh_dong_vi || x.c.hanh_dong, co_canh: x.c.ky_thuat?.co_canh ?? '', goc: x.c.ky_thuat?.goc ?? '', bang_luc: luc },
     mat_bang: m ? { may: { dat: m.dat, nhin: m.nhin, ong_kinh: m.ong_kinh, dat_den: (m as MbS2).dat_den ?? null, nhin_den: (m as MbS2).nhin_den ?? null, chuyen_may: (m as MbS2).chuyen_may ?? '' },
       nguoi_do: (m.vi_tri ?? []).map((v) => ({ ten: v.ten, tam: v.tam, huong: v.huong ?? 0, den: v.den ?? null, huong_den: v.huong_den ?? null, nhin_ai: v.nhin_ai ?? '', nhin_ai_den: v.nhin_ai_den ?? '', cam: v.cam ?? '' })) } : null,
+    canh_bao_bat_thuong: m ? canhBaoMb(m as MbS2, Number(x.c.phat_s ?? x.c.thoi_luong_s ?? 4)) : [], thoi_luong_s: Number(x.c.phat_s ?? x.c.thoi_luong_s ?? 4),
     boi_canh: bcShot?.ten ?? '(chung của tập)', do_set: vat.slice(0, 80).map((v) => ({ ten: v.ten, tam: 'tam' in v ? v.tam : (v as { goc?: number[] }).goc, co: 'co' in v ? v.co : null })),
     thanh_phan_cua_phim: nv.filter((n) => ['nhan_vat', 'dao_cu', 'san_pham', 'boi_canh'].includes(n.loai)).slice(0, 60).map((n) => ({ ten: n.ten, loai: n.loai })) };
   const OP = z.object({ loai: z.enum(['may', 'nguoi', 'chuyen_may', 'them', 'bo', 'boi_canh', 'set_them', 'set_sua', 'set_xoa']), ten: z.string(), luc: z.enum(['dau', 'ket']),
@@ -256,7 +257,7 @@ Trả danh sách thao_tac, mỗi thao tác điền đủ mọi trường (không
 - them / bo: thêm vào cảnh / bỏ khỏi cảnh một thành phần CÓ trong thanh_phan_cua_phim (ten đúng như danh sách).
 - boi_canh: đổi bối cảnh của shot — ten = tên bối cảnh trong thanh_phan_cua_phim ('' = chung của tập).
 - set_them: thêm khối vào bộ set — ten, co = [rộng, sâu, cao], tam = [x, y, z đáy], mau #rrggbb, xoay độ. set_sua: sửa khối có tên ten (trường nào -1 / rỗng thì giữ). set_xoa: xoá khối tên ten.
-Tính toạ độ từ mặt bằng hiện có (giữ khoảng cách hợp lý, máy cách chủ thể theo cỡ cảnh: cận ~120, trung ~260, toàn ~550). Câu chỉ HỎI (không yêu cầu đổi) thì trả thao_tac rỗng và trả lời. tra_loi: tiếng Việt có dấu, 1–3 câu, nói đã làm gì.`,
+Tính toạ độ từ mặt bằng hiện có (giữ khoảng cách hợp lý, máy cách chủ thể theo cỡ cảnh: cận ~120, trung ~260, toàn ~550). canh_bao_bat_thuong = các chỗ lệch xa mức phim người thật: người dùng bảo "sửa / fix cảnh báo", "đưa về bình thường" thì trả thao tác đưa máy / người về hợp lý (máy đi ≤ 150 cm mỗi giây shot, cao 10–600 cm), giữ ý chuyển động (hướng đi) nếu có; người dùng nói phim viễn tưởng / cố ý thì để nguyên. Câu chỉ HỎI (không yêu cầu đổi) thì trả thao_tac rỗng và trả lời. tra_loi: tiếng Việt có dấu, 1–3 câu, nói đã làm gì.`,
     user: `Mặt bằng hiện tại (JSON):\n${JSON.stringify(ngCanh)}\n\n${lichSu.slice(-6).map((l) => `${l.ai === 'nguoi' ? 'Người dùng' : 'Máy'}: ${String(l.chu).slice(0, 300)}`).join('\n')}\nCâu lệnh: ${hoi}` });
   if (!r.ok) return r;
   await ghiTienChu(db, pid, `Lệnh AI mặt bằng · cảnh ${Math.round(Number(x.c.thu_tu))}`, r.model, r.tokens);

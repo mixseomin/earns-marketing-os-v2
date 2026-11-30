@@ -120,6 +120,8 @@ export type DongKe = { id: string; nhom?: boolean; chu: string; phu?: string; ma
   /** XEM TRƯỚC (góp ý #1596 "mẫu thì cần có preview"): slug một bài mẫu của dòng → nút ▶ mở ngăn video */ xemTruoc?: string };
 const gioVn = (iso: string) => new Date(iso).toLocaleTimeString('en-GB', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit' });
 const thuNgay = (ymd: string) => `${THU[new Date(`${ymd}T00:00:00Z`).getUTCDay() || 7]} ${ymd.slice(8, 10)}/${ymd.slice(5, 7)}`;
+/** góp ý #1993: tập đứng > 3 giờ là tiến trình đã chết (bước dài nhất ~15 phút) → ghi thẳng "đã chết" + thời gian đọc được (ngày/giờ) thay vì "14187 phút" */
+const lauBao = (p: number) => p >= 1440 ? `${Math.floor(p / 1440)} ngày ${Math.floor((p % 1440) / 60)} giờ` : `${Math.floor(p / 60)} giờ ${p % 60} phút`;
 export function cayKeHoach(k: Pick<KenhSp, 'videos' | 'ke'>, bayGio = Date.now()): DongKe[] {
   const ra: DongKe[] = [], ds = k.ke.dangLam.filter((d) => !laDemo(d)), demo = k.ke.dangLam.filter(laDemo);
   // ▶ Đang sản xuất: một dòng / tập (đồng hồ bước ở đầu dòng, tên tập là chữ chính, bước + phút + chi tiết + mã ở phần phụ) — N tập song song là N dòng
@@ -127,7 +129,7 @@ export function cayKeHoach(k: Pick<KenhSp, 'videos' | 'ke'>, bayGio = Date.now()
   const dong = (d: DangLam): DongKe => {
     const phut = Math.max(0, Math.round((bayGio - Date.parse(d.buoc_luc ?? d.luc)) / 60_000)), dung = !d.loi && phut > 30;
     return { id: `sx/${d.id}`, chu: d.ten ?? d.id, mau: d.loi || dung ? 'var(--bad)' : 'var(--warn)', dongHo: { so: d.so ?? 0, tong: d.tong ?? 8, loi: !!d.loi || dung },
-      phu: [d.loi ? `✗ ${d.loi}` : d.buoc ? `bước ${d.so}/${d.tong} · ${d.buoc} · ${dung ? `⚠ đứng ${phut} phút` : `${phut} phút`}` : 'đang khởi động', d.chi_tiet, d.id].filter(Boolean).join(' · ') };
+      phu: [d.loi ? `✗ ${d.loi}` : d.buoc ? `bước ${d.so}/${d.tong} · ${d.buoc} · ${phut > 180 && !d.loi ? `☠ ĐÃ CHẾT · đứng ${lauBao(phut)} · chưa ai sửa (máy chưa tự dọn tập chết)` : dung ? `⚠ đứng ${phut} phút` : `${phut} phút`}` : 'đang khởi động', d.chi_tiet, d.id].filter(Boolean).join(' · ') };
   }, dongSx = ds.map(dong);
   // tập đang dở (chưa nạp máy đăng, không phải tập đang chạy): hiện để không "biến mất" giữa hai lượt
   const cho = (k.ke.tapCho ?? []).filter((t) => !laDemo(t) && !k.ke.dangLam.some((d) => d.id === t.id));   // tập demo dở không phải tập của lịch

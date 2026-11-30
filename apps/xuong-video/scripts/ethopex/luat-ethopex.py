@@ -1195,6 +1195,7 @@ except Exception as e:
 # Đi chung đường tang_roas của worker (08–12h nằm khung sáng → cờ qua_cong để worker nạp). RL / R0 / RS / sắp tắt thắng RĐ.
 RD_ROI, RD_SP, RD_TRAN, RD_HS = 10, 80, 30, 1.5
 RD_KHUNG = ((22, 24), (0, 7), (8, 12))
+_rd_so = {}   # camp → ngân sách đích của RĐ (tang_roas chung đường RN / RĐ: thẻ phải biết lệnh tăng đến từ luật nào)
 try:
     _rd_gio = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=7)).hour
     if any(a <= _rd_gio < b for a, b in RD_KHUNG):
@@ -1212,6 +1213,7 @@ try:
             if r_ <= RD_ROI: continue
             moi = int(min(math.floor(ns_ * RD_HS), RD_TRAN))
             if moi <= ns_: continue
+            _rd_so[c] = moi   # thẻ RN đọc bậc đích RĐ từ đây — camp RĐ có thể không có _rn_so (vd $20 ngoài thang RN → KeyError 'ke' #112099, 01/12/2026)
             tang_roas.append((c, f"#{((_rd_cm.get(c) or {}).get('name') or '')[:80]} · hôm nay {_rd_gio:02d}h VN: chi ${chi_:.2f} ({chi_ / ns_ * 100:.0f}% ngân sách) · thu ${thu_:.2f} · ROI {r_:+.0f}% · ${ns_:g} → ${moi} (luật RĐ: ★ ROAS lãi khung 22–07h / 08–12h, ROI > {RD_ROI}% + chi > {RD_SP}% → ×1,5 làm tròn xuống, trần ${RD_TRAN})", {"qua_cong": True}))
 except Exception as e:
     loi_may.append((0, f"luật RĐ (★ ROAS lãi khung đêm / sáng) lỗi: {str(e)[:80]}"))
@@ -1557,7 +1559,7 @@ def _xet_luat():
                      ["ROI cùng khoảng", f(_rn.get("roi"), "%"), f"> {RN_ROI:g}%", _rn.get("roi") is not None and _rn["roi"] > RN_ROI]]
                     + ([["Phanh chợ", f"đang phanh — {_LY_PHANH[:200]}", "không phanh (★ ROAS cũng bị phanh, anh 18/11/2026)", False]] if _LY_PHANH else []),
                     "tang_roas" if int(cid) in vao["tang_roas"] else None,
-                    (f"đạt → máy tăng ${ns:g} → ${_rn['ke']} ở nhịp kế (~35 phút)" if int(cid) in vao["tang_roas"] else f"đang khung RĐ — RĐ xét thay RN" if _rn_kd and _rn.get("ke") else f"bậc kế ${_rn['ke']}" if _rn.get("ke") else None), tien=1))
+                    (f"đạt luật RĐ (×1,5) → máy tăng ${ns:g} → ${_rd_so[int(cid)]} ở nhịp kế (~35 phút)" if int(cid) in vao["tang_roas"] and int(cid) in _rd_so else f"đạt → máy tăng ${ns:g} → ${_rn['ke']} ở nhịp kế (~35 phút)" if int(cid) in vao["tang_roas"] and _rn.get("ke") else "máy tăng ở nhịp kế (~35 phút)" if int(cid) in vao["tang_roas"] else f"đang khung RĐ — RĐ xét thay RN" if _rn_kd and _rn.get("ke") else f"bậc kế ${_rn['ke']}" if _rn.get("ke") else None), tien=1))
                 ls.append(L("t30", "★ ROAS thắng · $20 → $30", ("Đang tạm dừng — máy không tăng. " if T30_ROAS_DUNG else "Đang theo dõi (02/11/2026: mới 3 lần đo, +$1.80/ngày so với đối chứng; sổ luật dòng t30_roas). ") + f"Camp ROAS đang $20, ≥ {T30_NGAY}/3 ngày đã khép tiêu > {T30_SP}% ngân sách ($16), ROI các ngày đó > {T30_ROI}% → máy tự tăng $30.",
                     [["Ngân sách", f"${ns:g}", "= $20", round(ns) == 20], ["Ngày tiêu > $16", f"{len(du30)}/3", f"≥ {T30_NGAY}", len(du30) >= T30_NGAY], ["ROI các ngày đó", f(r30, "%"), f"> {T30_ROI}%", r30 is not None and r30 > T30_ROI]]
                     + ([["Phanh chợ", f"đang phanh — {_LY_PHANH[:200]}", "không phanh (★ ROAS cũng bị phanh, anh 18/11/2026)", False]] if _LY_PHANH else []),

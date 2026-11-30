@@ -2249,7 +2249,7 @@ man('dung');
 
 // ── LỆNH AI (anh 20/11/2026): ô chat cố định bên phải. Chọn clip trên timeline → chip "Đang sửa: …" + gợi ý theo loại; gõ lệnh → máy chủ lenhAiS2.
 // Sửa chữ chạy ngay (nút Hoàn tác); sinh lại tốn credit hiện thẻ xác nhận, bấm Chạy mới gọi đường ghi. Lịch sử chat lưu trên máy chủ theo tập (xv_s2_ai), mọi máy thấy như nhau; bản trong trình duyệt chỉ để hiện ngay.
-const AI = { mo: (() => { try { return localStorage.getItem('s2-ai-mo') === '1'; } catch { return false; } })(), dang: false, ls: {}, xem: {}, tai: {}, ban: {}, dau: {}, cho: {}, loiDay: {}, tab: null,
+const AI = { mo: false /* góp ý #1999: không tự mở khi vào trang, chỉ mở khi bấm ✦ Lệnh AI */, dang: false, ls: {}, xem: {}, tai: {}, ban: {}, dau: {}, cho: {}, loiDay: {}, tab: null,
   may: (() => { try { let m = localStorage.getItem('s2-ai-may'); if (!m) { m = Math.random().toString(36).slice(2, 10); localStorage.setItem('s2-ai-may', m); } return m; } catch { return 'x' + Math.random().toString(36).slice(2, 8); } })() };
 const aiNhap = (v) => { const k = aiKhoa(); if (!k) return ''; try { if (v === undefined) return localStorage.getItem(`${k}-nhap`) || ''; if (v) localStorage.setItem(`${k}-nhap`, v); else localStorage.removeItem(`${k}-nhap`); } catch { /* bỏ qua */ } return v; };
 const aiKhoa = () => (D.that ? `s2-ai-${D.that.tap}` : '');
@@ -2399,7 +2399,7 @@ async function aiGui(cau) {
 }
 async function aiBam(e) {
   const b = e.target.closest('[data-ai]'); if (!b) return; const k = b.dataset.ai, ls = aiLs();
-  if (k === 'dong') { AI.mo = false; aiVe(); return; }
+  if (k === 'dong') { AI.mo = false; try { localStorage.setItem('s2-ai-mo', '0'); } catch { /* bỏ qua */ } aiVe(); return; }
   if (k === 'bo') { if (E.aiMau != null) E.aiMau = null; else E.chon = null; veD(); aiVe(); return; }
   if (k === 'tab') { const t = b.dataset.t; if (t === 'tat') { AI.tab = 'tat'; aiVe(); return; } AI.tab = null;
     if (t === 'tap') { E.aiMau = null; E.chon = null; veD(); aiVe(); return; } if (t === 'nhac') { E.aiMau = null; chon('nhac', 'nhac'); return; }

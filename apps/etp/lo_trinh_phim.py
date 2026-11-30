@@ -115,6 +115,7 @@ def chon_phim_cuu(q, ch, da):
           and coalesce(p.thu_vong, '') not in ('cat', 'sap_cat') and coalesce(p.nhom_goc, 'au_my') = 'au_my' and coalesce(p.url, '') <> ''
           and not exists (select 1 from etp.phim_bao_hoa b where b.content_id = p.content_id and coalesce(b.bao_hoa, '') <> '')
           and not coalesce((select gia_tri ? p.content_id::text from xv_khoa_ngoai where ten = 'ethopex_phim_cam'), false)
+          and not {CG.sql_phim_lo_chan('p.content_id')}   -- phim lỗ 3 ngày / dò đường hết lượt (sổ luật phim_lo, anh 30/11/2026): cổng chặn camp mới → không dựng
           and exists (select 1 from etp.thu_vien_phim t where t.content_id = p.content_id and t.anh is not null)
           and not exists (select 1 from etp.dong_phim x where x.content_id = p.content_id and (x.trang_thai = 'chay' or x.tao_luc > now() - interval '3 days'))
           and {CG.sql_trang_hong('p.content_id')} is null
@@ -180,6 +181,7 @@ def xep_at(q, ma="AT", toi_da=None):
           and not exists (select 1 from etp.dong_phim d where d.content_id = c.content_id and d.loai = '{ma}' and (d.trang_thai = 'chay' or d.tao_luc > now() - interval '2 days'
                           or (d.trang_thai = 'dung' and d.tao_luc > now() - interval '3 days' and d.loai = any({SQL_CHO_CONG.format(cid='c.content_id')}))))
           and not coalesce((select k.gia_tri ? c.content_id::text from xv_khoa_ngoai k where k.ten = 'ethopex_phim_cam'), false)
+          and not {CG.sql_phim_lo_chan('c.content_id')}   -- phim lỗ 3 ngày / dò đường hết lượt (sổ luật phim_lo, anh 30/11/2026)
         group by c.content_id order by (select coalesce(sum(s.thu - s.chi), 0) from (select k.content_id, s.ngay, s.chi, s.thu from etp.so_ngay s join etp.camp k using (camp_id) union all select k.content_id, s.ngay, s.chi, s.thu from etp.so_ngay_ngoai s join etp.camp_ngoai k using (camp_id)) s where s.content_id = c.content_id and s.ngay >= current_date - 3) desc, count(*) desc limit {min(HANG.get(ma, AT_HANG) - con, toi_da if toi_da is not None else 10 ** 6)} on conflict do nothing returning id""")
     return len([l for l in (r or "").splitlines() if l.strip()])
 

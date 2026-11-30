@@ -45,7 +45,8 @@ SQL_BO_PHIM = ("select coalesce((select thu_bo from etp.phim where content_id = 
 # + PHANH CHỢ / BẢO TRÌ / RÚT (18/11/2026): dòng dừng ở bước camp vì phanh cũng là dừng đúng luật — trước đếm là hỏng, 3 lần thì lộ trình bỏ hẳn dạng đó của phim
 SQL_DONG_HONG = ("(trang_thai = 'loi' or (trang_thai = 'dung' and coalesce(ly_do, '') not like 'tạm gác dòng%' and strpos(coalesce(ly_do, ''), 'chạm trần') = 0"
                  " and strpos(coalesce(ly_do, ''), 'DỪNG LÊN CAMP MỚI') = 0 and strpos(coalesce(ly_do, ''), 'PHANH') = 0 and strpos(coalesce(ly_do, ''), 'BẢO TRÌ') = 0"
-                 " and strpos(coalesce(ly_do, ''), 'RÚT KHỎI CHỢ') = 0 and strpos(coalesce(ly_do, ''), 'CHỈ SẢN XUẤT') = 0 and coalesce(ly_do, '') not like 'ws: trang phim Nhà%' and coalesce(ly_do, '') not like 'nhan: nhóm gốc%'))")
+                 " and strpos(coalesce(ly_do, ''), 'RÚT KHỎI CHỢ') = 0 and strpos(coalesce(ly_do, ''), 'CHỈ SẢN XUẤT') = 0"
+                 " and strpos(coalesce(ly_do, ''), 'PHIM LỖ 3 NGÀY') = 0 and strpos(coalesce(ly_do, ''), 'PHIM DÒ ĐƯỜNG') = 0 and coalesce(ly_do, '') not like 'ws: trang phim Nhà%' and coalesce(ly_do, '') not like 'nhan: nhóm gốc%'))")
 # CAMP ÍT NƯỚC KHÔNG BẬT LẠI (anh 09/11/2026 theo Dol / Ethopex: "phải target đúng cả list quốc gia" — team tắt camp ít nước, "Ko bật lại", bỏ A/B nước):
 # camp nhánh THỬ của mọi lần A/B kiểu 'nuoc' (AB01 "4 nước") → mọi đường bật (lam-ethopex bat, lịch giờ, máy thay creative bị từ chối) đều chặn.
 # + LÔ TEAM ETHOPEX TẮT (anh 09/11/2026 "1 lô vừa tắt từ bên team etho thì ko tự bật lại"): etp.cau_hinh.team_tat = mảng camp_id (201 camp tắt 15:46 09/11) — thêm lô mới = nối vào mảng
@@ -219,6 +220,39 @@ def ngay_xau(q=None, so_ngay=21):
         if roi[i][1] <= nen - NGAY_XAU_DIEM: ra[roi[i][0]] = (round(roi[i][1]), round(nen))
     return ra
 
+# PHIM LỖ / PHIM DÒ ĐƯỜNG KHÔNG LÊN CAMP MỚI (anh 30/11/2026 "1. OK  2. Đổi thành 5 camp đi", sổ luật chung phim_lo). Đo tuần 23–29/11: 45% tiền camp mới của nhà
+# rơi vào phim đang lỗ 3 ngày trước đó, ROI −10%; đội Kiên / Sơn gần như không lên camp mới cho phim lỗ. Hai luật, chỉ tạo camp / nhân bản (tăng / RĐ / giảm / tắt không đụng):
+#   1. phim lỗ ngay ngày đã khép gần nhất (camp nhà, chi > 0, thu < chi) → không lên camp mới. Miễn nhân bản từ camp gốc đã đạt nấc NB (scale camp đang lãi).
+#   2. phim có so_camp camp tiêu ≥ $chi_camp mà chưa camp nào lãi (thu > chi cộng dồn) → phim dò đường hết lượt, không lên camp mới.
+# Miễn cả hai: vé trực tiếp / vé nút anh / lệnh đích danh (lenh_anh) · camp đội (ngoai) · camp thay bài bị từ chối (thay). MỘT câu SQL cho cổng, phim_chan_len, lộ trình.
+PL = _BL["phim_lo"]; PL_NGAY, PL_SO, PL_CHI = int(PL["ngay"]), int(PL["so_camp"]), float(PL["chi_camp"])
+LY_PHIM_LO3 = ("PHIM LỖ {n} NGÀY: phim #{0} lỗ {n} ngày đã khép gần nhất (chi ${1:.2f} · thu ${2:.2f}) — không lên camp mới / nhân bản cho phim này (anh 30/11/2026, sổ luật phim_lo);"
+               " nhân bản từ camp gốc đã đạt nấc, tăng / RĐ, lệnh anh vẫn chạy; mở lại khi {n} ngày khép gần nhất hết lỗ")
+LY_PHIM_DO = ("PHIM DÒ ĐƯỜNG HẾT LƯỢT: phim #{0} đã có {1} camp tiêu ≥ ${2:g} mà chưa camp nào lãi (mốc {3} camp, anh 30/11/2026, sổ luật phim_lo)"
+              " — không lên camp mới / nhân bản cho phim này; lệnh anh vẫn lên được")
+def _sql_phim_lo(cid):
+    """bảng một dòng (lo3, so_do, co_lai, co_nac, chi3, thu3) của phim — cid: số hoặc biểu thức SQL. Camp nhà, số etp.so_ngay (ngày UTC)."""
+    d = "(now() at time zone 'utc')::date"; ky = f"n.ngay between {d} - {PL_NGAY} and {d} - 1"
+    return f"""(select coalesce(sum(s.c3), 0) > 0 and coalesce(sum(s.t3), 0) < sum(s.c3) lo3, count(*) filter (where s.chi >= {PL_CHI}) so_do,
+            coalesce(bool_or(s.chi > 0 and (s.thu > s.chi or (s.chi >= {_NB_MIN[0]} and (s.thu - s.chi) / s.chi * 100 >= {_NB_MIN[1]}))), false) co_lai,
+            coalesce(bool_or(s.chi >= {_NB_MIN[0]} and (s.thu - s.chi) / s.chi * 100 >= {_NB_MIN[1]}), false) co_nac, coalesce(sum(s.c3), 0) chi3, coalesce(sum(s.t3), 0) thu3
+        from (select k.camp_id, sum(n.chi) chi, sum(n.thu) thu, sum(n.chi) filter (where {ky}) c3, sum(n.thu) filter (where {ky}) t3
+              from etp.camp k join etp.tai_khoan a using (ad_account_id) join etp.so_ngay n using (camp_id) where a.nha and k.content_id = {cid} group by 1) s)"""
+def sql_phim_lo_chan(cid):
+    """biểu thức SQL boolean: cổng CHẮC CHẮN chặn camp mới của phim theo phim_lo (luật 1 chỉ khi phim không có camp đạt nấc — có thì nhân bản gốc đó vẫn được)"""
+    return f"(select (t.so_do >= {PL_SO} and not t.co_lai) or (t.lo3 and not t.co_nac) from {_sql_phim_lo(cid)} t)"
+def ly_phim_lo(ct, lo3, so_do, co_lai, mien_lo3=False, chi3=0, thu3=0):
+    """lý do chặn theo phim_lo hoặc None — hàm thuần (kiem + phim_chan_len cùng gọi)"""
+    if int(so_do or 0) >= PL_SO and not co_lai: return LY_PHIM_DO.format(ct, int(so_do), PL_CHI, PL_SO)
+    if lo3 and not mien_lo3: return LY_PHIM_LO3.format(ct, float(chi3 or 0), float(thu3 or 0), n=PL_NGAY)
+    return None
+def _dong_pl(l):
+    lo3, so, lai, nac, c3, t3 = l.split("|")[-6:]
+    return lo3 == "t", int(so or 0), lai == "t", nac == "t", float(c3 or 0), float(t3 or 0)
+def phim_lo(ct, q=None):
+    """(lo3, so_do, co_lai, co_nac, chi3, thu3) của một phim"""
+    return _dong_pl((q or _q)(f"select t.* from {_sql_phim_lo(int(ct))} t").strip().splitlines()[-1])
+
 def phim_chan_len():
     """{content_id: lý do} — phim cổng CHẮC CHẮN chặn tạo camp / nhân bản, không phụ thuộc creative hay ngân sách (đã chấm nhóm ngoài Âu-Mỹ · đã cất).
     Máy chọn việc (thay-the.py) lọc trước bằng hàm này: 31/10/2026 máy thay camp thử 450 lần thì 445 lần bị chặn Âu-Mỹ — mỗi lần một lượt gọi Ethopex + một dòng nhật ký.
@@ -231,6 +265,12 @@ def phim_chan_len():
     for l in _q(f"select k.key || '|' || coalesce(k.value->>'ly_do', 'cấm') from xv_khoa_ngoai x, jsonb_each(x.gia_tri) k where x.ten = '{KHOA_PHIM_CAM}'"
                 f" and jsonb_typeof(x.gia_tri) = 'object' and k.key ~ '^[0-9]+$'").splitlines():
         cid, ly = l.split("|", 1); ra[int(cid)] = LY_PHIM_CAM.format(cid, KHOA_PHIM_CAM, ly[:160])
+    # PHIM LỖ / DÒ ĐƯỜNG (sổ luật phim_lo, anh 30/11/2026): phim chắc bị chặn (luật 1 chỉ khi không có camp đạt nấc để nhân bản) — máy thay / anh-tinh / hồi chợ không dựng cho phim này
+    for l in _q(f"select p.content_id, t.* from (select distinct content_id from etp.camp where content_id is not null) p cross join lateral {_sql_phim_lo('p.content_id')} t").splitlines():
+        if l.count("|") < 6: continue
+        cid = int(l.split("|", 1)[0]); lo3, so, lai, nac, c3, t3 = _dong_pl(l)
+        ly = ly_phim_lo(cid, lo3, so, lai, nac, c3, t3)
+        if ly and cid not in ra: ra[cid] = ly
     return ra
 
 # NHÂN BẢN BÀI CŨ (anh 11/11/2026, Dol: "chạy lại post cũ để $2 luôn cũng được" — anh chốt "$2 cho camp dùng bài cũ thắng"): bản nhân bản camp thắng thường
@@ -621,6 +661,11 @@ def kiem(viec, camp_id=None, ns_moi=None, ns_cu=0, bo=None, content_id=None, ngo
         ly_cua = chan_cua(viec, ch, camp_id, thay=thay, ve=ve, cts=[ct] if ct else (), rd=rd)
         if ly_cua: return ly_cua
         if rd: return None   # RĐ qua: không trần $20/camp (tran_camp), trần ngày, trần bộ, nắp ROI, mùa lễ — chỉ phim cấm · Âu-Mỹ · $30 · dừng khẩn ở trên
+        # PHIM LỖ 3 NGÀY / PHIM DÒ ĐƯỜNG HẾT LƯỢT (sổ luật phim_lo, anh 30/11/2026) — chỉ lên camp mới; ★ ROAS cũng áp (98% tiền camp mới nhà là ★ ROAS, số đo trên chính chúng)
+        if viec in ("tao_camp", "nhan_ban") and ct and not ngoai and not ve and not lenh_anh and not thay:
+            lo3, so_d, lai, _nac, c3, t3 = phim_lo(int(ct))
+            ly_pl = ly_phim_lo(ct, lo3, so_d, lai, lo3 and viec == "nhan_ban" and bool(goc or camp_id) and mien_tran_goc(goc or camp_id), c3, t3)
+            if ly_pl: return ly_pl
         # HOÃN TĂNG THEO GIÁ ADSENSE: ĐÃ BỎ (anh 13/11/2026 "bỏ rule Hoãn đang áp dụng") — giá AdSense tụt không còn chặn tăng / nhân bản; máy đo giá
         # (apps/etp/gia_adsense.py) vẫn đo và vẫn bù giá cho luật cắt camp mới. Tham số thay= giữ cho người gọi cũ (nhan-ban.py --thay), không còn tác dụng.
         if viec == "tang" and not roas and (ch.get("mua_le") or {}).get("khoa_tang"):   # mùa lễ Mỹ (apps/etp/mua_le.py, anh 08/11/2026): Meta học lại đúng tuần giá cao là tốn nhất
@@ -812,6 +857,13 @@ def _tu_kiem():
     assert phanh_sx({"phanh_cho": {"gia6": {"ti": 0.6, "den": _x(1)}}}).startswith("chờ phanh nhả: PHANH CHỢ (báo sớm)") and phanh_sx({"phanh_cho": {"roi_sang": {"roi": -14, "kem": -34, "den": _x(3)}}}).startswith("chờ phanh nhả: PHANH MỞ RỘNG"), "báo sớm gia6 / roi_sang cũng ngừng"
     assert phanh_sx({"phanh_cho": {"rut": {"den": "2026-11-18T00:00:00+00:00"}}}, _u("2026-11-17T04:00:00")).startswith("chờ phanh nhả: RÚT KHỎI CHỢ") and phanh_sx({}, _u("2026-11-17T04:00:00")) is None and phanh_sx(None) is None
     assert phanh_sx({"bao_tri_len": {"bat": True}}, _u("2026-11-17T04:00:00")).startswith("chờ phanh nhả: ETHOPEX BẢO TRÌ") and phanh_sx({"dung_khan": True}).startswith("chờ phanh nhả: ĐANG DỪNG KHẨN")
+    # PHIM LỖ / DÒ ĐƯỜNG (anh 30/11/2026): mốc 5 camp, lỗ 3 ngày; nhân bản gốc đạt nấc miễn luật 1, không miễn luật 2
+    assert (PL_NGAY, PL_SO, PL_CHI) == (3, 5, 1.0), "sổ phim_lo: 3 ngày · 5 camp · $1 (anh 30/11/2026 'Đổi thành 5 camp đi')"
+    assert ly_phim_lo(7, False, 4, False) is None and ly_phim_lo(7, False, 5, True) is None and ly_phim_lo(7, False, 0, False) is None
+    assert ly_phim_lo(7, False, 5, False).startswith("PHIM DÒ ĐƯỜNG") and ly_phim_lo(7, False, 6, False, mien_lo3=True).startswith("PHIM DÒ ĐƯỜNG"), "5 camp ≥ $1 chưa lãi → chặn, gốc đạt nấc không miễn"
+    assert ly_phim_lo(7, True, 1, True, chi3=12, thu3=9).startswith("PHIM LỖ 3 NGÀY") and ly_phim_lo(7, True, 1, True, mien_lo3=True) is None, "lỗ 3 ngày → chặn; nhân bản gốc đạt nấc → qua"
+    assert _dong_pl("12|t|5|f|f|3.5|2.0") == (True, 5, False, False, 3.5, 2.0) and _dong_pl("f|0|f|f|0|0") == (False, 0, False, False, 0.0, 0.0)
+    assert all(m in SQL_DONG_HONG for m in ("PHIM LỖ 3 NGÀY", "PHIM DÒ ĐƯỜNG")) and LY_PHIM_DO.startswith("PHIM DÒ ĐƯỜNG") and LY_PHIM_LO3.startswith("PHIM LỖ {n} NGÀY"), "dòng dừng vì phim_lo không đếm là dòng hỏng"
     assert TT["so"] is None and not CO_TRAN_TEST and sql_test_con(1) == "(select null::int)" and _NB_MIN == (3.0, 50.0), "anh 25/11/2026 bỏ trần camp test / phim: sổ tran_test_phim.so = null, sql_test_con không trần"
     assert la_lai(5, 6) and la_lai(3, 4.5) and la_lai(0.5, 0.6) and not la_lai(3, 3) and not la_lai(0, 0) and not la_lai(10, 4) and not la_lai(None, None), "camp lãi = thu > chi (chi > 0)"
     # xung đột 5 (anh 19/11/2026): camp gốc nấc 45 / 100 (tiêu $45, thu $100) → bản nhân không tính trần; gốc chưa đạt nấc ($2 / $10, $10 / $12) → vẫn tính, trần giữ nguyên

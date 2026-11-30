@@ -2093,4 +2093,8 @@ export const LUAT = [
   { card: 1987, tep: 'apps/xuong-video/scripts/ethopex/chu-qc.py', co: 'if kieu == "dol": return form_dol(x.get("lang"), x["content_id"])', vi: 'kiểu D đi qua form_dol' },
   { card: 1989, tep: 'packages/db/migrations/0508_etp_phieu_gio_xa.sql', co: "new.gio::timestamp >= (now() at time zone 'Asia/Ho_Chi_Minh') + interval '24 hours 10 minutes'", vi: 'sổ phiếu lên camp từ chối giờ khung xa hơn hai khung gần nhất khi không tu_do — không lặng lẽ dời camp một ngày' },
   { card: 1989, tep: 'packages/db/migrations/0508_etp_phieu_gio_xa.sql', co: 'create trigger phieu_gio_xa before insert on etp.phieu_len', vi: 'trigger gác mọi đường ghi phiếu, kể cả ghi thẳng ngoài nút Gửi' },
+  { card: 'phim-lo-3011', tep: 'apps/web/src/lib/etp-bang-luat.json', co: '"phim_lo": {"ngay": 3, "so_camp": 5, "chi_camp": 1}', vi: 'phim lỗ 3 ngày / phim 5 camp ≥ $1 chưa lãi → không lên camp mới (anh 30/11/2026 "1. OK  2. Đổi thành 5 camp đi")' },
+  { card: 'phim-lo-3011', tep: 'apps/etp/cong.py', co: 'ly_pl = ly_phim_lo(ct, lo3, so_d, lai,', vi: 'cổng kiem chặn tạo camp / nhân bản theo phim_lo' },
+  { card: 'phim-lo-3011', tep: 'apps/etp/cong.py', co: "ly = ly_phim_lo(cid, lo3, so, lai, nac, c3, t3)", vi: 'phim_chan_len gồm phim bị phim_lo chặn (máy thay / anh-tinh / hồi chợ)' },
+  { card: 'phim-lo-3011', tep: 'apps/etp/lo_trinh_phim.py', co: "and not {CG.sql_phim_lo_chan('p.content_id')}", vi: 'lộ trình không xếp dòng sản xuất cho phim bị chặn' },
 ];

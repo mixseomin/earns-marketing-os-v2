@@ -15,7 +15,7 @@ import { giongCua } from './xuong-video/giong';
 import { MODEL_GIONG_MAC_DINH } from './xuong-video/sinh-giong';
 import { z } from 'zod/v4';
 import { sinhKeyframeCanh, lyChanKeyframe, chuanBiKeyframe } from './xuong-video/sinh-anh';
-import { boiCanhCanh, mapCanh, mapNhanVat, mapTap } from './xuong-video/doc-db';
+import { boiCanhCanh, mapCanh, mapNhanVat, mapTap, ghiTienChu } from './xuong-video/doc-db';
 import { boSetCuaShot, shotSoTruc, loiNoiMay, loiMachTap, canhBaoMachTap } from './xuong-video/bo-set-3d';
 import { mapBoSet } from './xuong-video/bo-set-3d-may';
 import { chupTruoc } from './xuong-video/hoan-tac';
@@ -113,19 +113,31 @@ const hamSuaQt = (pid: number, tid: number) => ({
   /** logline (mục 1 Kinh thánh) — chấm kịch bản đòi mà máy viết lại shot không bao giờ điền (anh 30/11/2026: "Logline: chưa có logline" đứng đỏ sau khi máy báo xong).
    *  Series có động cơ → ghi logline của đúng tập; phim lẻ → logline phim. Chủ đề còn trống thì điền luôn; không đụng thể loại (đổi bộ chấm). */
   goiLogline: async () => {
-    const g = await goiYAIKinhThanh(pid);
-    if (!g.ok) return g;
-    const ll = (g.data.logline ?? '').trim();
-    if (ll.length < 25) return { ok: false as const, loi: 'AI không trả được logline đủ một câu' };
+    // Logline TÓM TỪ chính kịch bản đang có (anh 30/11/2026): logline là "ý tác giả" mà bài thử người xem so khớp — để AI nghĩ chuyện mới
+    // (goiYAIKinhThanh) thì nó bịa tình tiết không có trong cảnh → người xem "lệch ý" → máy viết lại hàng loạt shot, phá Phân cảnh / Shot list.
+    const pd0 = await docPhim(pid);
+    const tap0 = pd0?.tap.find((t) => t.id === tid);
+    if (!pd0 || !tap0) return { ok: false as const, loi: 'không thấy tập' };
+    const canh = locNhanh(await dsCanh(tid), 'A');
+    const dien = canh.map((c, i) => `${i + 1}. ${[c.canh, moTaVi(c) || c.hanh_dong].filter(Boolean).join(' — ').slice(0, 260)}${c.loi_thoai?.trim() ? ` · lời: ${c.loi_thoai.slice(0, 140)}` : ''}${c.chu_man?.trim() ? ` · chữ màn: ${c.chu_man.slice(0, 80)}` : ''}`).join('\n').slice(0, 9000);
+    const nguon = [tap0.brief && `Brief: ${tap0.brief}`, tap0.tom_tat && `Tóm tắt: ${tap0.tom_tat}`, !dien && tap0.kich_ban && `Kịch bản:\n${tap0.kich_ban.slice(0, 9000)}`, dien && `Các shot theo thứ tự:\n${dien}`].filter(Boolean).join('\n\n');
+    if (!nguon.trim()) return { ok: false as const, loi: 'tập chưa có brief / kịch bản để tóm logline' };
+    const r = await sinhJson({ schema: z.object({ logline: z.string() }), max_tokens: 400, ten: 'logline-tom-s2',
+      system: 'Bạn tóm logline cho một tập phim. Logline = MỘT câu tiếng Việt có dấu (25–220 ký tự): ai (nhân vật chính) muốn gì, vướng gì, và chuyện kết thế nào — CHỈ dùng đúng những gì có trong các shot / kịch bản được đưa. CẤM thêm nhân vật, tình tiết, kết cục không có trong đó.',
+      user: nguon, kiem: (d) => (d.logline.trim().length < 25 ? 'logline quá ngắn' : null) });
+    if (!r.ok) return r;
+    const db0 = getDb();
+    if (db0) await ghiTienChu(db0, pid, `Tóm logline từ kịch bản · tập ${tap0.so}`, r.model, r.tokens);
+    const ll = r.data.logline.trim();
     const pd = await docPhim(pid);
     if (!pd) return { ok: false as const, loi: 'không thấy phim' };
     const kt = docKinhThanh(pd.phim.kinh_thanh);
     const so = pd.tap.find((t) => t.id === tid)?.so;
     const series = kt.series?.dong_co && kt.series.tap.some((t) => t.so === so)
       ? { ...kt.series, tap: kt.series.tap.map((t) => (t.so === so ? { ...t, logline: ll } : t)) } : null;
-    const moi = { ...kt, ...(series ? { series } : { logline: ll }), ...(!kt.chu_de?.trim() && g.data.chu_de ? { chu_de: g.data.chu_de } : {}) } as KinhThanh;
-    const r = await suaPhim(pid, { kinh_thanh: moi });
-    return r.ok ? { ok: true as const, bao: `Đã viết logline: ${ll.slice(0, 140)}` } : r;
+    const moi = { ...kt, ...(series ? { series } : { logline: ll }) } as KinhThanh;
+    const kq = await suaPhim(pid, { kinh_thanh: moi });
+    return kq.ok ? { ok: true as const, bao: `Đã tóm logline từ kịch bản: ${ll.slice(0, 140)}` } : kq;
   },
 });
 
@@ -251,10 +263,21 @@ export async function tuSuaTapS2(phimId: number, tapId: number): Promise<{ ok: t
             } else daLam.push(`Người xem: máy thử lại, đạt (${t.data.diem}/10)`);
           } else {
             const r = await suaMucQt(db, tid, me.email ?? '', m, hamSuaQt(pid, tid));
-            if (r.ok) { daLam.push(`${m.ten}: ${r.bao}`); hong.delete(m.key); } else hong.set(m.key, r.loi);
+            if (!r.ok) { hong.set(m.key, r.loi); continue; }
+            daLam.push(`${m.ten}: ${r.bao}`);
+            // báo thật: hàm sửa trả ok chưa chắc mục đã xanh — tính lại, còn đỏ thì ghi đúng chỗ còn thiếu (vòng sau thử tiếp)
+            const sau = (await quyTrinhTap(pid, tid))?.find((x) => x.key === m.key);
+            if (sau && !sau.ok) hong.set(m.key, `sửa xong vẫn chưa đạt: ${sau.thieu[0] ?? sau.ten}`); else hong.delete(m.key);
           }
         } catch (e) { hong.set(m.key, e instanceof Error ? e.message : String(e)); }
       }
+    }
+    // sửa phân cảnh / shot ở cuối vòng làm lần thử người xem cũ lỗi thời → thử lại một lượt trên bản cuối (chữ, rẻ)
+    const nxCuoi = (await quyTrinhTap(pid, tid))?.find((x) => x.key === 'nguoi_xem');
+    if (nxCuoi && !nxCuoi.ok) {
+      await buoc('Đang cho người xem thử bản cuối…');
+      try { const t = await thuNguoiXemTap(tid); if (!t.ok) hong.set('nguoi_xem', t.loi); else if (t.data.dat) { hong.delete('nguoi_xem'); daLam.push(`Người xem thử bản cuối: đạt (${t.data.diem}/10)`); } }
+      catch (e) { hong.set('nguoi_xem', e instanceof Error ? e.message : String(e)); }
     }
     const cuoi = (await quyTrinhTap(pid, tid)) ?? [];
     const conChu = cuoi.filter((m) => !m.ok && !KHONG_TU_SUA.has(m.key));

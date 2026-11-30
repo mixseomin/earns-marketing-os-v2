@@ -16,6 +16,9 @@ import { sinhJson } from './claude';
 import { dsTheoNhom, kyThuat, type NhomKyThuat, type TheLoai } from './dien-anh';
 import { khopGiongTap, nhipHanhDongTap, daDangMayTapDb } from './hau-ky';
 import { suaTapTheoLoi } from './kiem-nguoi-xem';
+import { nhayHinh, TIEN_TO_VAI_KE } from './nhip-hinh';
+import { chuThe } from './bo-set-3d';
+import type { KyThuatShot } from './dien-anh';
 
 export type KqSuaQt = { ok: true; bao: string } | { ok: false; loi: string };
 
@@ -175,6 +178,59 @@ async function chiaNhip(db: Db, tapId: number, nguoi: string): Promise<KqSuaQt> 
   return { ok: true, bao: bao.join(' · ') };
 }
 
+
+/** SỬA 0đ THẺ SHOT (vai kể + luật 30°) — đổi ĐÚNG ô thẻ của shot phạm luật, không viết lại chữ shot (viết lại là AI, đắt, và đổi cả câu chuyện):
+ *  - phân cảnh ≥ 3 shot chưa có tổng thể / thiết lập → shot rộng nhất (ưu tiên shot mà chữ đã nói "toàn cảnh / reveal / master") nhận vai tổng thể, cỡ gần thì đưa về ws;
+ *  - 3 shot đầu chưa có thiết lập / dấu thời gian → shot đầu nhận vai thiết lập;
+ *  - cả tập thiếu phản ứng / tâm trạng → một shot hành động có vai trùng nhận vai đó;
+ *  - hai shot liền cùng người · cùng cỡ · cùng góc (nhayHinh — cùng điều kiện với cổng) → shot sau đổi cỡ 2 bậc (người) hoặc đổi góc máy (đồ vật / cỡ đặc biệt).
+ *  Shot giữ vai mà cả tập chỉ có một lần thì không bị lấy. Trả số shot đã đổi. */
+const THANG_CO = ['ews', 'ws', 'ms', 'mcu', 'cu', 'ecu'];
+const RONG_THU = ['ews', 'ws', 'two', 'ms', 'ots', 'mcu', 'pov', 'cu', 'insert', 'ecu'];
+const CHU_TONG_THE = /toàn cảnh|tổng thể|cả căn|cả khu|wide|establish|reveal|spatial|master/i;
+export async function suaTheShot(db: Db, tapId: number, nguoi: string): Promise<{ ok: true; n: number; bao: string[] } | { ok: false; loi: string }> {
+  const canh = locNhanh(((await db.execute(sql`SELECT * FROM xv_canh WHERE tap_id = ${tapId} ORDER BY thu_tu, id`)) as unknown as Row[]).map(mapCanh), 'A');
+  if (!canh.length) return { ok: false, loi: 'tập chưa tách cảnh' };
+  const kt: KyThuatShot[] = canh.map((c) => ({ ...(c.ky_thuat ?? {}) }));
+  const doi = new Set<number>(); const bao: string[] = [];
+  const dem = (v: string) => kt.filter((k) => k.vai === v).length;
+  const layDuoc = (i: number) => !kt[i]!.vai || dem(kt[i]!.vai!) > 1 || !['phan_ung', 'tam_trang', 'nguoi_thu_ba', 'chu_quan', 'thiet_lap', 'thoi_gian', 'tong_the'].includes(kt[i]!.vai!);
+  const chu = (i: number) => `${canh[i]!.canh ?? ''} ${canh[i]!.hanh_dong ?? ''}`;
+  if (canh.length >= 6) {
+    if (![0, 1, 2].some((i) => ['thiet_lap', 'thoi_gian'].includes(kt[i]?.vai ?? ''))) { kt[0]!.vai = 'thiet_lap'; doi.add(0); bao.push(`#${canh[0]!.thu_tu} → vai thiết lập`); }
+    const pc = new Map<string, number[]>(); canh.forEach((c, i) => { if (c.phan_doan) pc.set(c.phan_doan, [...(pc.get(c.phan_doan) ?? []), i]); });
+    for (const [ten, is] of pc) {
+      if (is.length < 3 || is.some((i) => ['tong_the', 'thiet_lap'].includes(kt[i]!.vai ?? ''))) continue;
+      const ung = is.filter(layDuoc); if (!ung.length) continue;
+      const diem = (i: number) => (CHU_TONG_THE.test(chu(i)) ? -100 : 0) + Math.max(0, RONG_THU.indexOf(kt[i]!.co_canh ?? 'ms'));
+      const i = [...ung].sort((a, b) => diem(a) - diem(b) || a - b)[0]!;
+      kt[i]!.vai = 'tong_the'; if (!['ews', 'ws', 'two'].includes(kt[i]!.co_canh ?? '')) kt[i]!.co_canh = 'ws';
+      doi.add(i); bao.push(`#${canh[i]!.thu_tu} → tổng thể của "${ten}"`);
+    }
+    for (const v of ['phan_ung', 'tam_trang'] as const) {
+      if (dem(v) || !kt.some((k) => k.vai === 'hanh_dong')) continue;
+      const i = kt.findIndex((k, j) => k.vai === 'hanh_dong' && dem('hanh_dong') > 1 && (v === 'phan_ung' ? ['cu', 'mcu', 'ecu'] : ['ws', 'ews', 'ms']).includes(k.co_canh ?? '') && !doi.has(j));
+      if (i < 0) continue; kt[i]!.vai = v; doi.add(i); bao.push(`#${canh[i]!.thu_tu} → vai ${v === 'phan_ung' ? 'phản ứng' : 'tâm trạng'}`);
+    }
+  }
+  const cu = (i: number) => (canh[i]!.may_3d ? chuThe(canh[i]!.may_3d!) : null);
+  const cungNguoi = (a: number, b: number) => { const x = cu(a), y = cu(b); return !x?.length || !y?.length || x.some((z) => y.includes(z)); };
+  for (let i = 1; i < canh.length; i++) {
+    if (!nhayHinh(kt[i - 1]!, kt[i]!, cungNguoi(i - 1, i))) continue;
+    const b = kt[i]!; const sau = kt[i + 1]; const vt = THANG_CO.indexOf(b.co_canh ?? '');
+    const coMoi = vt >= 0 ? [vt - 2, vt + 2].map((j) => THANG_CO[j]).filter((x): x is string => !!x && x !== sau?.co_canh && !(x === 'ews' && b.vai !== 'thiet_lap'))[0] : undefined;
+    if (coMoi && !['ecu'].includes(b.co_canh ?? '')) { bao.push(`#${canh[i]!.thu_tu} cỡ ${b.co_canh} → ${coMoi} (luật 30°)`); b.co_canh = coMoi; }
+    else { const g = ['ngang', 'cao', 'thap', 'tren_xuong'].find((x) => x !== (b.goc ?? 'ngang') && x !== (sau?.goc ?? '')) ?? 'cao'; bao.push(`#${canh[i]!.thu_tu} góc ${b.goc ?? 'ngang'} → ${g} (luật 30°)`); b.goc = g; }
+    doi.add(i);
+  }
+  let nhom: string | undefined;
+  for (const i of doi) {
+    nhom = await chupTruoc(db, { bang: 'xv_canh', id: canh[i]!.id, cot: ['ky_thuat'], moTa: 'máy sửa quy trình — thẻ shot (vai kể · luật 30°)', nguoi, nhom });
+    await db.execute(sql`UPDATE xv_canh SET ky_thuat = ${JSON.stringify(kt[i])}::jsonb, updated_at = now() WHERE id = ${canh[i]!.id}`);
+  }
+  return { ok: true, n: doi.size, bao };
+}
+
 /** Sửa một mục theo khoá. `goiNhac` / `goiPhongCach` do server action truyền vào (đi qua đường có sẵn, tính tiền đúng chỗ). */
 export async function suaMucQt(db: Db, tapId: number, nguoi: string, m: MucQt, o: { goiNhac: () => Promise<KqSuaQt>; goiPhongCach: () => Promise<KqSuaQt>; goiLogline: () => Promise<KqSuaQt> }): Promise<KqSuaQt> {
   if (m.ok) return { ok: true, bao: 'Mục này đã đạt' };
@@ -196,8 +252,19 @@ export async function suaMucQt(db: Db, tapId: number, nguoi: string, m: MucQt, o
     case 'shot_list': {
       const r = await chonKyThuatThieu(db, tapId, nguoi, ['co_canh']);
       if (!r.ok) return r;
+      const the = await suaTheShot(db, tapId, nguoi);
       const may = await daDangMayTapDb(db, tapId, nguoi);
-      return { ok: true, bao: `AI chọn cỡ cảnh cho ${r.n} shot · đổi chuyển động máy ${may} shot cho khỏi trùng nhịp` };
+      const n = r.n + (the.ok ? the.n : 0) + may;
+      if (!n) return { ok: false, loi: 'máy chưa có cách 0đ cho lỗi này (không đổi được shot nào)' };
+      return { ok: true, bao: [r.n && `AI chọn cỡ cảnh ${r.n} shot`, the.ok && the.n && the.bao.join(' · '), may && `đổi chuyển động máy ${may} shot`].filter(Boolean).join(' · ') };
+    }
+    case 'phan_canh': {
+      // lỗi vai kể là lỗi THẺ shot → đổi thẻ 0đ trước; chỉ phần còn lại (không phải vai kể) mới viết lại shot
+      const the = await suaTheShot(db, tapId, nguoi);
+      const con = m.thieu.filter((x) => !x.startsWith(TIEN_TO_VAI_KE));
+      if (!con.length) return the.ok && the.n ? { ok: true, bao: the.bao.join(' · ') } : { ok: false, loi: the.ok ? 'máy chưa có cách 0đ cho lỗi vai kể này' : the.loi };
+      const k = await vietLaiTheoMuc(db, tapId, nguoi, { ...m, thieu: con });
+      return the.ok && the.n ? (k.ok ? { ok: true, bao: `${the.bao.join(' · ')} · ${k.bao}` } : k) : k;
     }
     case 'logo': {
       const cta = m.thieu.filter((x) => x.includes('CTA'));

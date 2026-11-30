@@ -100,7 +100,7 @@ function canhVuotCaTap(t: ThuNguoiXem, canh: ShotXem[]): boolean {
 export function chanNguoiXem(t: ThuNguoiXem | null | undefined, canh: ShotXem[]): string[] {
   if (!canh.length) return [];
   const tien = TIEN_TO_NGUOI_XEM;
-  if (!t) return [`${tien}chưa kiểm — bấm ${TEN_NUT_NGUOI_XEM}`];
+  if (!t) return [`${tien}chưa kiểm — chờ máy thử người xem (${TEN_NUT_NGUOI_XEM})`];
   // người nhận tay đúng bản kịch bản hiện tại → qua (máy chấm chưa đo, không được là lời cuối — docs/chuan-cham-diem.md)
   if (t.duyet_tay && t.duyet_tay.ma === maKichBan(canh)) return [];
   if (t.ma !== maKichBan(canh)) {
@@ -108,8 +108,8 @@ export function chanNguoiXem(t: ThuNguoiXem | null | undefined, canh: ShotXem[])
     const ds = phuTheoCanh(t, canh);
     if (canh.some((c) => c.phan_doan != null) && ds.every((x) => x.phu)) return [];
     const thieu = ds.filter((x) => !x.phu);
-    if (canh.some((c) => c.phan_doan != null) && t.ma_canh) return thieu.map((x) => `${tien}cảnh “${x.ten}”: ${x.ly_do} — bấm ${TEN_NUT_NGUOI_XEM_CANH}`);
-    return [`${tien}kịch bản đã sửa sau lần kiểm — bấm ${TEN_NUT_NGUOI_XEM} lần nữa`];
+    if (canh.some((c) => c.phan_doan != null) && t.ma_canh) return thieu.map((x) => `${tien}cảnh “${x.ten}”: ${x.ly_do} — chờ máy kiểm lại cảnh (${TEN_NUT_NGUOI_XEM_CANH})`);
+    return [`${tien}kịch bản đã sửa sau lần kiểm — chờ máy thử người xem lại (${TEN_NUT_NGUOI_XEM})`];
   }
   if (t.dat) return [];
   if (canhVuotCaTap(t, canh)) return [];

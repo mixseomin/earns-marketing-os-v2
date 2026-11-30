@@ -1916,7 +1916,7 @@ let rf = 0, moc = 0;
 function nutChay() { const n = $('#kChay'); n.textContent = E.chay ? '❚❚ Dừng' : '▶ Phát'; n.setAttribute('aria-pressed', String(E.chay)); }
 function dungChay() { E.chay = false; cancelAnimationFrame(rf); nutChay(); veKhung(); luuSau(); }
 /** PHÁT ĐÚNG SHOT VỪA SỬA (anh 01/12/2026: "sau mỗi lần làm xong, sẽ play đúng đoạn vừa sửa"): chờ khung nháp vẽ lại xong, tua về đầu shot, phát hết shot rồi dừng */
-function phatDoan(c) { const i = D.canh.indexOf(c); if (i < 0) return; setTimeout(() => { if (E.chay) dungChay(); const s0 = batDau(i); tua(s0 + 0.001); E.dungTai = s0 + c.tg; chay(); }, 1200); }
+function phatDoan(c) { setTimeout(() => { const i = D.canh.indexOf(c); if (i < 0) return; if (E.chay) dungChay(); const s0 = batDau(i); tua(s0 + 0.001); E.dungTai = s0 + c.tg - 0.05; chay(); }, 1200); }   // dừng ngay trước cuối shot: mặt bằng vẫn ở shot vừa sửa
 function chay() {
   if (E.chay) return dungChay(); if (E.t >= tong() - 0.05) E.t = 0; E.chay = true; moc = performance.now() - E.t * 1000; nutChay(); veKhung();
   const vong = (n) => { if (!E.chay) return; E.t = (n - moc) / 1000; const het = E.dungTai ?? tong(); if (E.t >= het) { E.t = Math.min(het, tong() - 0.001); E.dungTai = null; veKim(true); return dungChay(); } veKhung(); veKim(true); rf = requestAnimationFrame(vong); };
@@ -2441,7 +2441,8 @@ const MB_CHO = /đặt|dời|di chuyển|đi tới|đi sang|chạy tới|đứng
 const canhTrongCau = (hoi) => { const n = +((hoi.match(/(?:shot|cảnh)\s*#?(\d+)/i) || [])[1] || 0); return n > 0 && D.canh[n - 1] ? D.canh[n - 1] : null; };
 const laLenhMb = (hoi) => { const c = canhTrongCau(hoi) || canhMb(); return !!(D.that && c?.m3 && GOC[c.id] && (MB_CHAC.test(hoi) || (Date.now() - (E.mbLanCuoi || 0) < 180000 && MB_CHO.test(hoi)))); };
 /** áp danh sách thao tác AI trả về lên mặt bằng — qua đúng đường sửa tay nên ↶ hoàn tác được từng bước */
-async function apThaoTacMb(c, ops) { ops = [...(ops || [])].sort((a, b) => (a.loai === 'chuyen_may' ? 0 : 1) - (b.loai === 'chuyen_may' ? 0 : 1));   // chuyển động trước, chỗ đặt máy cụ thể sau (không bị đè)
+async function apThaoTacMb(c, ops) { const thu = { chuyen_may: 0, quay_ve_may: 2, can_mat: 3 };   // chuyển động trước, chỗ đặt cụ thể sau (không bị đè); xoay người trước khi đặt máy trước mặt
+  ops = [...(ops || [])].sort((a, b) => (thu[a.loai] ?? 1) - (thu[b.loai] ?? 1));
   const lam = [], so2 = (a) => Array.isArray(a) && a.length >= 2 && a.slice(0, 2).every(Number.isFinite), mau = (x) => /^#[0-9a-f]{6}$/i.test(x || ''); let doiSet = false;
   for (const op of ops || []) { if (!c.m3) break; const ket = op.luc === 'ket', m = c.m3;
     try {
@@ -2456,6 +2457,15 @@ async function apThaoTacMb(c, ops) { ops = [...(ops || [])].sort((a, b) => (a.lo
         if (op.huong >= 0) q[ket ? 'huong_den' : 'huong'] = Math.round(op.huong);
         if (op.nhin_ai) q[ket ? 'nhin_ai_den' : 'nhin_ai'] = op.nhin_ai === '-' ? null : op.nhin_ai;
         if (Object.keys(q).length > 1) { await luu3(c, { vi_tri: [q] }); lam.push(`${v.ten} lúc ${ket ? 'cuối' : 'đầu'}`); } }
+      // HÌNH HỌC MÁY TỰ TÍNH (AI chỉ chọn thao tác): chỗ người + hướng mặt lúc đó → máy trước mặt / người quay về máy
+      else if (op.loai === 'can_mat' || op.loai === 'quay_ve_may') { const v = m.vt.find((x) => x.ten === op.ten); if (!v) continue;
+        const p = ket && v.den ? v.den : [v.x, v.y], h = ket ? v.hd ?? v.h : v.h, cao = (D.b3?.khoi?.[v.ten]?.co?.[2] || 170) * 0.9;
+        if (op.loai === 'quay_ve_may') { const d = ket ? m.datDen || m.dat : m.dat, hn = Math.round(((Math.atan2(d[0] - p[0], -(d[1] - p[1])) * 180) / Math.PI + 360) % 360);
+          await luu3(c, { vi_tri: [{ ten: v.ten, [ket ? 'huong_den' : 'huong']: hn }] }); lam.push(`${v.ten} quay về phía máy lúc ${ket ? 'cuối' : 'đầu'} (${hn}°)`); continue; }
+        const r = (h * Math.PI) / 180, L = op.khoang > 0 ? op.khoang : 110, z = op.cao > 0 ? Math.round(op.cao) : Math.round(cao);
+        const dat = [Math.round(p[0] + Math.sin(r) * L), Math.round(p[1] - Math.cos(r) * L), z], nhin = [Math.round(p[0]), Math.round(p[1]), Math.round(cao)];
+        await luu3(c, ket ? { dat_den: dat, nhin_den: nhin, ...(op.ong_kinh > 0 ? { ong_kinh: Math.round(op.ong_kinh) } : {}) } : { dat, nhin, ...(op.ong_kinh > 0 ? { ong_kinh: Math.round(op.ong_kinh) } : {}) });
+        lam.push(`máy lúc ${ket ? 'cuối' : 'đầu'} trước mặt ${v.ten}, cách ${L} cm, cao ${z} cm`); }
       else if (op.loai === 'chuyen_may') { await luu3(c, cdPatch(c.m3, op.kieu || '')); lam.push(`chuyển động máy: ${(MAY_CD.find((x) => x[0] === op.kieu) || ['', 'đứng yên'])[1]}`); }
       else if (op.loai === 'them' || op.loai === 'bo') { const a = mauTen(op.ten); if (!a) continue; await nvShot(c, `n${a.id}`, op.loai === 'them'); lam.push(`${op.loai === 'them' ? 'thêm' : 'bỏ'} ${a.ten}`); }
       else if (op.loai === 'boi_canh') { const a = op.ten ? mauTen(op.ten) : null; await doiBoiCanh(c, a ? `n${a.id}` : ''); lam.push(`bối cảnh ${a?.ten || 'chung của tập'}`); }

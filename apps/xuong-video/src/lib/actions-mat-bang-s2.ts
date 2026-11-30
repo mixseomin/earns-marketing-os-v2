@@ -246,12 +246,14 @@ export async function lenhMbS2(canhId: number, cau: string, luc: 'dau' | 'ket' =
     canh_bao_bat_thuong: m ? canhBaoMb(m as MbS2, Number(x.c.phat_s ?? x.c.thoi_luong_s ?? 4)) : [], thoi_luong_s: Number(x.c.phat_s ?? x.c.thoi_luong_s ?? 4),
     boi_canh: bcShot?.ten ?? '(chung của tập)', do_set: vat.slice(0, 80).map((v) => ({ ten: v.ten, tam: 'tam' in v ? v.tam : (v as { goc?: number[] }).goc, co: 'co' in v ? v.co : null })),
     thanh_phan_cua_phim: nv.filter((n) => ['nhan_vat', 'dao_cu', 'san_pham', 'boi_canh'].includes(n.loai)).slice(0, 60).map((n) => ({ ten: n.ten, loai: n.loai })) };
-  const OP = z.object({ loai: z.enum(['may', 'nguoi', 'chuyen_may', 'them', 'bo', 'boi_canh', 'set_them', 'set_sua', 'set_xoa']), ten: z.string(), luc: z.enum(['dau', 'ket']),
+  const OP = z.object({ loai: z.enum(['can_mat', 'quay_ve_may', 'may', 'nguoi', 'chuyen_may', 'them', 'bo', 'boi_canh', 'set_them', 'set_sua', 'set_xoa']), ten: z.string(), luc: z.enum(['dau', 'ket']), khoang: z.number(),
     tam: z.array(z.number()), cao: z.number(), nhin: z.array(z.number()), ong_kinh: z.number(), huong: z.number(), nhin_ai: z.string(), kieu: z.string(), co: z.array(z.number()), mau: z.string(), xoay: z.number() });
   const r = await sinhJson({ schema: z.object({ tra_loi: z.string(), thao_tac: z.array(OP) }), max_tokens: 6000, ten: 'lenh-mat-bang-s2', model: 'claude-sonnet-5-5',   // haiku đọc sai không gian ("từ trên cao" ra máy 33 cm, 01/12/2026)
 
     system: `Bạn điều khiển MẶT BẰNG dàn cảnh của một shot phim (Studio 2). Toạ độ cm: x sang phải, y đi sâu (máy thường ở y âm nhìn về y dương), z lên; mặt đất z = 0. Hướng người (huong, độ): 0 = quay mặt về phía y âm (về phía máy thường đứng), 90 = nhìn sang phải (+x), 180 = quay lưng, 270 = nhìn sang trái. Mỗi shot có lúc ĐẦU và lúc CUỐI: máy / người có thể ở chỗ khác lúc cuối (đi, chạy, máy dolly).
-Trả danh sách thao_tac, mỗi thao tác điền đủ mọi trường (không dùng thì: chuỗi rỗng, mảng rỗng, số -1; ong_kinh / cao = 0 là không đổi):
+Trả danh sách thao_tac, mỗi thao tác điền đủ mọi trường (không dùng thì: chuỗi rỗng, mảng rỗng, số -1; ong_kinh / cao / khoang = 0 là không đổi / mặc định):
+- can_mat: MÁY NHÌN THẲNG MẶT một người (trang tự tính bằng hình học: máy đứng trước mặt người theo hướng mặt, ngang tầm đầu, điểm ngắm vào đầu) — ten = người, khoang = khoảng cách cm (đặc tả 60, cận 110, trung cận 170, trung 260), cao = độ cao máy (0 = ngang tầm mắt; muốn nhìn từ trên xuống thì cao > tầm đầu), luc. LUÔN dùng can_mat cho "thấy mặt / cận mặt / tiến tới mặt / chiếu vào mặt ai", KHÔNG tự tính toạ độ máy bằng thao tác may.
+- quay_ve_may: xoay người ten quay mặt về phía máy quay ở lúc luc (trang tự tính góc). Dùng khi câu bảo người quay về phía máy / nhìn vào máy.
 - may: đặt máy quay — tam = [x, y] chỗ máy (cao = độ cao máy cm, 0 = giữ), nhin = [x, y, z] điểm ngắm, ong_kinh mm; luc = 'dau' hoặc 'ket' (lúc cuối = máy di chuyển tới đó).
 - nguoi: đặt người / đồ có trên mặt bằng — ten, tam = [x, y] chỗ đứng (rỗng = giữ), huong (độ, -1 = giữ), nhin_ai = tên người / đồ / đồ set mà người đó nhìn ('' = không đổi, '-' = thôi nhìn), luc.
 - chuyen_may: kieu ∈ day_vao, keo_ra, lia_trai, lia_phai, nghieng_len, nghieng_xuong, truot_trai, truot_phai, theo, vong, cau_len, cau_xuong, zoom_vao, zoom_ra, cam_tay, '' (đứng yên).

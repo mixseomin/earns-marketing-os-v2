@@ -1442,10 +1442,13 @@ function veMb() {
   // TRỤC 180°: shot so trục do studio chọn (machTapS2.soTruc: cùng set, bỏ shot cố ý vượt trục); hai nhân vật đầu chung với shot đó = đầu trục (cùng vuotTruc)
   const truc = (() => { const sid = D.mach?.soTruc?.[GOC[c.id]?.id]; const tr = sid && D.canh.find((x) => GOC[x.id]?.id === sid && x.m3); if (!tr) return null;
     const laNv = (t) => (D.mach.nhanVat || []).some((n) => n.trim().toLowerCase() === t.trim().toLowerCase());
-    const hai = m.vt.filter((v) => laNv(v.ten) && tr.m3.vt.some((w) => w.ten === v.ten)).slice(0, 2); if (hai.length < 2) return null;
+    // shot đơn (người kia ngoài khung) vẫn cần trục: ai vắng ở shot này lấy chỗ của họ ở shot so trục, và ngược lại
+    const ten = [...new Set([...m.vt, ...tr.m3.vt].map((v) => v.ten).filter(laNv))].slice(0, 2); if (ten.length < 2) return null;
+    const o = (ds1, ds2, t) => ds1.find((w) => w.ten === t) || ds2.find((w) => w.ten === t);
+    const [a, b] = ten.map((t) => o(m.vt, tr.m3.vt, t)), [a0, b0] = ten.map((t) => o(tr.m3.vt, m.vt, t));
     const phia = (d, A, B) => { const x = (B.x - A.x) * (d[1] - A.y) - (B.y - A.y) * (d[0] - A.x); return Math.abs(x) < 1e-6 ? 0 : Math.sign(x); };
-    const s0 = phia(tr.m3.dat, ...hai.map((v) => tr.m3.vt.find((w) => w.ten === v.ten))), s1 = phia(m.dat, hai[0], hai[1]);
-    return { tr, a: hai[0], b: hai[1], vuot: !!(s0 && s1 && s0 !== s1), so: D.canh.indexOf(tr) + 1 }; })();
+    const s0 = phia(tr.m3.dat, a0, b0), s1 = phia(m.dat, a, b);
+    return { tr, a, b, vuot: !!(s0 && s1 && s0 !== s1), so: D.canh.indexOf(tr) + 1 }; })();
   if (!keoMb || E.mbK?.id !== c.id) { const ma = [...(truc ? [truc.tr.m3.dat] : []), ...(tr0 ? tr0.m3.vt.filter((w) => kh[w.ten]?.nguoi).map((w) => [w.x, w.y]) : [])];
     const xs = [m.dat[0], m.nhin[0], ...nguoi.map((v) => v.x), ...ma.map((q) => q[0])], ys = [m.dat[1], m.nhin[1], ...nguoi.map((v) => v.y), ...ma.map((q) => q[1])], le = 230, r = (el.clientWidth || 300) / Math.max(120, (el.clientHeight || 340) - 38);
     let w = Math.max(760, Math.max(...xs) - Math.min(...xs) + 2 * le), h = Math.max(760, Math.max(...ys) - Math.min(...ys) + 2 * le); if (w / h < r) w = h * r; else h = w / r;

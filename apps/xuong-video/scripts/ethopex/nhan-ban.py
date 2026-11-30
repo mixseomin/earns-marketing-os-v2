@@ -642,7 +642,7 @@ class ChanLuat(ValueError):
 def ghi_nhat_ky(kq, luat, ai):
     import nhat_ky   # apps/etp/nhat_ky.py — một đường ghi, chặn dòng lỗi lặp (nhịp gọi lại mỗi phút khi cổng chặn)
     nhat_ky.ghi(q, {"viec": kq.get("viec") or "nhan_ban", "id": kq.get("moi") or kq.get("goc"), "goc": kq.get("goc"),
-                    "truoc": None, "sau": (kq.get("ns") or 1) if kq.get("ok") else None, "ok": kq.get("ok"), "loi": kq.get("loi"), "luat": luat or "(không ghi luật)", "ai": ai or "?", "content": kq.get("content"), "creative": kq.get("creative"), **({"bai_cu": kq["bai_cu"]} if kq.get("bai_cu") else {}),
+                    "truoc": None, "sau": kq.get("ns") if kq.get("ok") else None, "ok": kq.get("ok"), "loi": kq.get("loi"), "luat": luat or "(không ghi luật)", "ai": ai or "?", "content": kq.get("content"), "creative": kq.get("creative"), **({"bai_cu": kq["bai_cu"]} if kq.get("bai_cu") else {}),
                     **({"nguoi": EA.SUA or EA.XEM} if NGOAI else {})})   # team cũng ghi (anh 02/11/2026: sổ luật đo được việc máy làm cho Sơn / Kiên); nguoi tách khỏi đếm Nhà
 
 def main(a):
@@ -916,7 +916,7 @@ def roas_main(goc, roas, ns, lich, that, tam_dung, luat, ai, nhan=None, mien_cha
     if isinstance(gio, GioTuDo) and not truc: raise ValueError("--gio-tu-do chỉ đi cùng --gio và vé TRỰC TIẾP")   # #1869
     gio = None if ngay else gio_len(gio); ro = None   # --ngay: lệnh trực tiếp của anh "lên luôn bây giờ" (24/11/2026) — chạy ngay, không hẹn khung
     lich = "today" if ngay or (dt.datetime.strptime(gio, "%Y-%m-%d %H:%M") - dt.timedelta(hours=7)).date() == dt.datetime.now(dt.timezone.utc).date() else "tomorrow"
-    kq = {"ok": False, "viec": "roas", "goc": goc, "moi": None, "ten": None, "roas": roas, "loi": None, "chay": lich}
+    kq = {"ok": False, "viec": "roas", "goc": goc, "moi": None, "ten": None, "roas": roas, "loi": None, "chay": lich, "ns": ns}   # ns anh / phiếu đặt — nhật ký ghi đúng số khi Ethopex chưa trả budget_daily (30/11/2026: 30 dòng ghi $1 cho camp $5)
     try:
         if moi:
             lo_, hi_ = HOI_CHO["ns_khoang"]
@@ -971,7 +971,7 @@ def roas_main(goc, roas, ns, lich, that, tam_dung, luat, ai, nhan=None, mien_cha
             if c.get("sync_status") in ("done", "error") or c.get("error"): break
         if c.get("error"): raise ValueError("Ethopex báo lỗi: " + str(c.get("error"))[:200])
         if c.get("sync_status") != "done":   # MÁY PHỤ TRÁCH ĐỌC LẠI (anh 10/11/2026 "lỗi này ai phụ trách"): sổ chờ đã ghi ngay lúc tạo, apps/etp/doc_lai_roas.py đọc lại mỗi nhịp worker — không báo "kiểm tay"
-            kq.update(ok=True, cho_dong_bo=True, dong_bo=c.get("sync_status")); raise ChanLuat(f"đã tạo #{moi}, Ethopex / Meta chưa đồng bộ xong sau 20 phút ({c.get('sync_status')}) — máy tự đọc lại mỗi nhịp")
+            kq.update(ok=True, cho_dong_bo=True, dong_bo=c.get("sync_status"), ns=c.get("budget_daily") or ns); raise ChanLuat(f"đã tạo #{moi}, Ethopex / Meta chưa đồng bộ xong sau 20 phút ({c.get('sync_status')}) — máy tự đọc lại mỗi nhịp")
         q(f"update xv_khoa_ngoai set gia_tri = gia_tri - '{int(moi)}' where ten = 'ethopex_roas_cho_doc'")   # đồng bộ xong trong lượt → lượt này tự đọc lại, gỡ sổ chờ
         if float(c.get("budget_daily") or 0) != ns:   # Ethopex có lúc không nhận ngân sách lúc tạo → đặt lại
             api("/api/v1/campaigns/update", {"campaign": {"campaign_id": moi, "source_payload": {"daily_budget": ns}}}); time.sleep(8)

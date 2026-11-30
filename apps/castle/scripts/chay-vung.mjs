@@ -36,8 +36,8 @@ if (process.argv.includes('--het')) {
     const r = spawnSync(process.execPath, [process.argv[1], ...con], { encoding: 'utf8', maxBuffer: 256e6, stdio: ['ignore', 'pipe', 'inherit'] });
     const ra = r.stdout || ''; process.stdout.write(ra);
     if (/■ hết vùng chờ máy/.test(ra)) break;
-    // một vùng quay lại ngay lượt sau = trạng thái không tiến (30/11/2026: vùng mái chưa có bước sửa bị lấy lại 44 lần) → dừng, không đốt tiền vòng lặp
-    const idNay = ra.match(/^■ vùng (\S+)/m)?.[1]; if (idNay && idNay === idTruoc) { console.log(`■ dừng: vùng ${idNay} quay lại liền hai lượt — trạng thái không tiến, xem ghi_chu vùng`); break; } idTruoc = idNay;
+    // một vùng quay lại ngay lượt sau MÀ lượt này không ghi gì = trạng thái không tiến (quay lại có ghi = đang tiến, 30/11 way/1573692065#2 18→29→35) (30/11/2026: vùng mái chưa có bước sửa bị lấy lại 44 lần) → dừng, không đốt tiền vòng lặp
+    const idNay = ra.match(/^■ vùng (\S+)/m)?.[1]; if (idNay && idNay === idTruoc && !/đã ghi/.test(ra)) { console.log(`■ dừng: vùng ${idNay} quay lại liền hai lượt — trạng thái không tiến, xem ghi_chu vùng`); break; } idTruoc = idNay;
     so++; const vnd = +(ra.match(/≈ ([\d.]+)₫/)?.[1]?.replace(/\./g, '') || 0); tong += vnd;
     if (/HẾT QUOTA/.test(ra)) { console.log('■ dừng: cổng AI hết quota / tiền — nạp rồi chạy lại, vùng tam_dung được lấy trước'); break; }
     hongLien = r.status === 0 ? 0 : hongLien + 1; if (hongLien >= 3) { console.log('■ dừng: 3 vùng hỏng liền — xem lỗi ở trên'); break; }

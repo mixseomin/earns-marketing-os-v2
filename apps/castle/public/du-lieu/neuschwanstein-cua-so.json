@@ -4434,5 +4434,87 @@
    "y": 40
   },
   "nguon_sua": "chay-vung.mjs 2026-11-30 · 45/100 (gốc 33) · donk:claude-opus-5-5: Bỏ hai hàng cửa vòm đặt quá cao và thay bằng đúng bố cục ba cụm cửa theo ảnh: cặp khe hẹp sát mép trái ở khoảng y51–52, cặp khe đôi ở y47–48 và cặp cửa đôi vòm thấp hơn ở y43–45. Bổ sung 4 lỗ châu mai riêng lẻ, hạ gờ chân tường về dạng mảnh, đồng thời xóa các dải trang trí, diềm răng, phào mái và ne"
+ },
+ "way/1573692065#3": {
+  "hang": [
+   {
+    "y0": 36.65,
+    "y1": 38.8,
+    "cum": [
+     [
+      3.18,
+      3.82,
+      1
+     ]
+    ]
+   },
+   {
+    "y0": 31.05,
+    "y1": 33.05,
+    "cum": [
+     [
+      3.2,
+      3.82,
+      1
+     ]
+    ]
+   },
+   {
+    "y0": 26.15,
+    "y1": 28.3,
+    "cum": [
+     [
+      3.18,
+      3.84,
+      1
+     ]
+    ]
+   },
+   {
+    "y0": 20.95,
+    "y1": 22.7,
+    "cum": [
+     [
+      3.2,
+      3.82,
+      1
+     ]
+    ]
+   }
+  ],
+  "go": [
+   {
+    "y": 25,
+    "cao": 0.22,
+    "nho": 0.2,
+    "s0": 0.15,
+    "s1": 4.41
+   }
+  ],
+  "chi_tiet": [
+   {
+    "loai": "neo_tuong",
+    "s": 3.05,
+    "y": 34.45,
+    "rong": 0.45,
+    "cao": 0.35,
+    "mau": "#4a4d4b"
+   },
+   {
+    "loai": "den_tuong",
+    "s": 2.25,
+    "y": 19.25,
+    "rong": 0.32,
+    "cao": 0.5,
+    "nho": 0.12,
+    "mau": "#343735"
+   }
+  ],
+  "mau": {
+   "duoi": "#9fa8a7",
+   "tren": "#b5bdbb",
+   "y": 14.21
+  },
+  "nguon_sua": "chay-vung.mjs 2026-11-30 · 30/100 (gốc 25) · donk:claude-opus-5-5: Bổ sung và căn lại đủ 4 hàng cửa sổ đơn theo ảnh thật, thu cửa về khoảng 0,62–0,64 m và dùng cao độ các tầng quan sát được. Hạ gờ ngang xuống y=25 m để không cắt giữa mặt đứng; loại bỏ dải trang trí thừa. Giữ một neo tường và bổ sung đèn tường ở phần thấp bên phải. Điều chỉnh màu tường xuống xám kem"
  }
 }

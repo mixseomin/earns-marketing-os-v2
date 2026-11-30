@@ -9,6 +9,8 @@
 // TẦNG 4 — HÀNG ĐỢI VÙNG (30/11/2026): mỗi mặt tường "khối#cạnh" + mỗi mái "khối#mai" là một vùng trong bảng castle.vung (scripts/chia-vung.mjs chia, kèm ảnh thấy vùng đó;
 //   scripts/chay-vung.mjs cho AI ngoài làm từng vùng, từng bước). Lớp này đọc /mp/vung mỗi 10 s và tô MÀU THEO TRẠNG THÁI: xám đậm thiếu ảnh · trắng chưa làm · lam đang chuẩn bị ·
 //   vàng chờ máy · tím đang chạy · cam tạm dừng (hết quota — mua thêm rồi chạy tiếp, không làm lại) · xanh đạt · đỏ cần người.
+import { moSlide } from './slideanh.js';
+// TẦNG 5 — ẢNH THẬT CỦA MẶT (30/11/2026): bảng bấm mặt liệt kê mọi ảnh thấy mặt đó (cột anh của các vùng castle.vung: mặt, các dải, mái khối), dải ảnh nhỏ → bấm mở slide (slideanh.js).
 export function ganDanhGia({ THREE, scene, camera, dom, nut, dsKhoi, CUA, KIEM_KE, CUA_SO, TT, KQ, trongDa, datThat, diemTaiAnh, lau = 'neuschwanstein' }) {
   const MAU = { doi: '#ffd400', do_tay: '#3ee07a', khop: '#ffffff', chua_do: '#ff4a3a', ngoai: '#888888', that: '#39b6ff', mat_khop: '#3ee07a', mat_sai: '#ff3b30', mat_so: '#ffd400', mat_luat: '#ff9a2e', ct_do: '#3ee07a', ct_luat: '#ff9a2e', ct_sai: '#ff3b30' };
   const TEN = { doi: 'cách 3 đổi theo bản đồ', do_tay: 'đã đo tay bằng tia', khop: 'đo khớp sẵn', chua_do: 'chưa đo được', ngoai: 'ngoài lâu đài' };
@@ -171,9 +173,33 @@ export function ganDanhGia({ THREE, scene, camera, dom, nut, dsKhoi, CUA, KIEM_K
       `<div><b>1 · Khối</b> ${kid} — <span style="color:${MAU[d?.tt] || '#fff'}">${TEN[d?.tt] || 'chưa có trạng thái'}</span><br>đỉnh mô hình ${k?.yTren?.toFixed(1)} m · ${d?.dinh != null ? (d.chong ? `đỉnh thật đo lẫn khối chồng trên (${d.dinh} m)` : `đỉnh thật ${d.dinh} m → <b style="color:${Math.abs(lech) > 1.5 ? MAU.mat_sai : MAU.mat_khop}">${lech > 0 ? 'cao hơn' : 'thấp hơn'} ${Math.abs(lech)} m</b>`) : 'chưa đo được đỉnh thật'}</div>` +
       `<div style="margin-top:6px"><b>2 · Mặt tường</b> ${t.mat} — ${m ? `<span style="color:${MAU[m.loai]}">${{ mat_khop: 'kiểm kê khớp ảnh', mat_sai: 'kiểm kê ra lỗi', mat_so: 'có số đo từ ảnh, chưa kiểm kê', mat_luat: 'dựng theo luật chung, CHƯA ĐO' }[m.loai]}</span>` : 'mặt khuất / trong nhà'}` +
       (kq ? `<br>${kq.ten ? `kiểm kê "${kq.ten}"` : ''}${kq.anh ? ` · ảnh: ${kq.anh}` : ''} · ${kq.khop} mục khớp${kq.loi?.length ? `<br><span style="color:${MAU.mat_sai}">✗ ${kq.loi.join('<br>✗ ')}</span>` : ''}` : '') + '</div>' +
-      `<div style="margin-top:6px"><b>3 · Chi tiết trên mặt</b> ${Object.entries(ctTren).map(([a, n]) => `${a} ${n}`).join(' · ') || 'chưa có chi tiết ghi sổ'}</div>` + oHd(VUNG.get(t.mat), VUNG.get(`${kid}#mai`));
-    chon.style.display = 'block'; chon.querySelector('button').onclick = () => { chon.style.display = 'none'; for (const c of [...tang.chon.children]) tang.chon.remove(c); };
+      `<div style="margin-top:6px"><b>3 · Chi tiết trên mặt</b> ${Object.entries(ctTren).map(([a, n]) => `${a} ${n}`).join(' · ') || 'chưa có chi tiết ghi sổ'}</div>` + oHd(VUNG.get(t.mat), VUNG.get(`${kid}#mai`)) + `<div style="margin-top:6px" class="dg-anh"><b>5 · Ảnh thật của mặt</b> đang tải…</div>`;
+    chon.style.display = 'block'; veAnhMat(t.mat, kid, k?.tags?.name || kid); chon.querySelector('button').onclick = () => { chon.style.display = 'none'; for (const c of [...tang.chon.children]) tang.chon.remove(c); };
   });
+  // ---- tầng 5: ảnh thật của mặt — gom cột anh của mọi vùng thuộc mặt (mặt, dải "<mặt>/dN", mái khối), trùng tệp thì gộp; ảnh chụp thật trước, ảnh nắn từ 3D Google sau
+  const NGUON = { anh_khop: [0, 'ảnh thật, camera khớp viền'], anh_uoc: [1, 'ảnh thật, camera ước'], kiem_ke: [2, 'ảnh kiểm kê'], google_nan: [3, 'ảnh 3D Google nắn thẳng mặt (không phải ảnh chụp)'] };
+  let META = null, vungMot = null;
+  const napMeta = () => (META ??= Promise.all([`${lau}-anh`, `${lau}-anh-web`].map((f) => fetch(`./du-lieu/${f}.json`, { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : [])).catch(() => [])))
+    .then((ds) => { const m = new Map(); for (const d of ds) for (const a of Array.isArray(d) ? d : Object.values(d)) if (a?.tep) m.set(a.tep, a); return m; }));
+  // hàng đợi chưa nạp (lớp Hàng đợi tắt) → đọc /mp/vung một lần, không bật vòng 10 s
+  const napVung = async () => { if (hdLuc) return VUNG; return (vungMot ??= fetch(`/mp/vung?lau=${encodeURIComponent(lau)}`, { cache: 'no-store', credentials: 'same-origin' })
+    .then((r) => (r.ok ? r.json() : { vung: [] })).then((j) => new Map((j.vung || []).map((v) => [v.id, v]))).catch(() => new Map())); };
+  async function veAnhMat(mat, kid, ten) {
+    const [vg, meta] = await Promise.all([napVung(), napMeta()]), o = chon.querySelector('.dg-anh'); if (!o) return;
+    const gom = new Map();
+    for (const v of vg.values()) { if (!(v.id === mat || v.id.startsWith(mat + '/') || v.id === `${kid}#mai`)) continue;
+      const noi = v.id === mat ? 'cả mặt' : v.id.endsWith('#mai') ? 'mái' : v.id.slice(mat.length + 1);
+      for (const a of v.anh || []) { if (!a?.tep) continue; const g = gom.get(a.tep) || { ...a, noi: [] }; if (!g.noi.includes(noi)) g.noi.push(noi); gom.set(a.tep, g); } }
+    const ds = [...gom.values()].sort((a, b) => (NGUON[a.nguon]?.[0] ?? 9) - (NGUON[b.nguon]?.[0] ?? 9)).map((a) => { const m = meta.get(a.tep) || {}, src = `./du-lieu/${a.tep}`;
+      const chu = `<b>${escH(NGUON[a.nguon]?.[1] || a.nguon || 'ảnh')}</b> · thấy: ${a.noi.map(escH).join(', ')}${a.lech_px != null ? ` · viền lệch ${a.lech_px} px` : ''}` +
+        `<br>${m.trang ? `<a href="${escH(m.trang)}" target="_blank" rel="noopener noreferrer">${escH(m.tieuDe || m.id || a.tep)}</a>` : escH(a.tep)}${m.tacGia ? ` · ${escH(m.tacGia)}` : ''}${m.giayPhep ? ` · ${escH(m.giayPhep)}` : ''}${m.luc ? ` · ${escH(m.luc)}` : ''}`;
+      return { src, chu, that: a.nguon !== 'google_nan' }; });
+    const that = ds.filter((a) => a.that).length;
+    if (!ds.length) { o.innerHTML = `<b>5 · Ảnh thật của mặt</b> chưa có ảnh nào thấy mặt này (mặt chưa thành vùng hoặc thiếu ảnh) — dùng 📷 Ảnh thật quanh đây để tìm thêm`; return; }
+    o.innerHTML = `<b>5 · Ảnh thật của mặt</b> ${that} ảnh chụp${ds.length > that ? ` + ${ds.length - that} ảnh 3D nắn` : ''} — bấm ảnh để xem dạng slide` +
+      `<div style="display:flex;gap:4px;overflow-x:auto;margin-top:4px;padding-bottom:3px">${ds.map((a, i) => `<img data-i="${i}" loading="lazy" src="${escH(a.src)}" alt="" style="height:54px;aspect-ratio:4/3;object-fit:cover;border-radius:5px;cursor:pointer;flex:none;border:2px solid ${a.that ? '#3ee07a' : '#888'}">`).join('')}</div>`;
+    o.querySelectorAll('img[data-i]').forEach((im) => { im.onclick = () => moSlide({ tieuDe: `📷 Ảnh thật của mặt ${mat} — ${ten}`, ds, dang: +im.dataset.i }); });
+  }
   function oHd(...ds) { if (!hien.hd) return ''; ds = ds.filter(Boolean); if (!ds.length) return `<div style="margin-top:6px"><b>4 · Hàng đợi</b> mặt này chưa thành vùng (quá ngắn / khuất / chưa chia)</div>`;
     const esc = (x) => String(x).replace(/[<>&]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' })[c]);
     return ds.map((v) => `<div style="margin-top:6px"><b>4 · Hàng đợi</b> ${v.id} — <b style="color:${HD[v.trang_thai]?.[0]}">${HD[v.trang_thai]?.[1] || v.trang_thai}</b>${v.buoc ? ` · bước ${esc(v.buoc)}` : ''}` +

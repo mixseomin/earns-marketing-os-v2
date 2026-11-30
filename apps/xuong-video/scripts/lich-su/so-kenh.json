@@ -2013,7 +2013,8 @@
       "cho_ai": "người xem toàn cầu thích video vật lý / đua bi / bóng đá, không cần biết tiếng",
       "dich": "lượt xem + người đăng ký kênh YouTube @orbiballfc (kênh UC-Optna7QtvASbXG-B68B5Q, tạo 28/11/2026 trên Gmail militarycalc, vault #727; @orbiball đã có người giữ); tên miền orbiball.net còn trống",
       "ngon_ngu": "không lời (chữ EN tối thiểu: tên đội, tên cầu thủ, GOAL)",
-      "giong": "âm thanh va chạm tổng hợp + tiếng đám đông, không giọng đọc"
+      "giong": "âm thanh va chạm tổng hợp + tiếng đám đông, không giọng đọc",
+      "cau_ket": "Orbiball · Physics, simulated."
     },
     "luat": [
       "Tiêu đề luôn có chữ Marble / Physics / Simulation để rõ là mô phỏng, không phải trận thật",
@@ -2038,6 +2039,28 @@
         "ngay": "chưa xếp lịch",
         "noi_dung": "bóng màu thoát vòng xoay, đếm ngược, bảng xếp hạng kiểu F1",
         "vi_du": []
+      }
+    ],
+    "mau": [
+      {
+        "ma": "marble-football",
+        "ten": "Marble Football",
+        "loai": "dai",
+        "playlist": "tran-dau",
+        "nhip": "theo lịch thi đấu thật",
+        "kho": "các trận hot ở 6 giải trong sổ lịch; mỗi trận một mô phỏng có hạt giống riêng",
+        "sinh": "vat-ly/lam.mjs --luat tran --doi <đội-hình.json> --seed <hạt-giống> --ra <thư-mục> — 0đ, mô phỏng 11 đấu 11 sân tròn; dựng video ngang + highlight dọc dưới 59,5 giây",
+        "tu_sinh": "^tran-[a-z0-9-]+$"
+      },
+      {
+        "ma": "escape-the-ring",
+        "ten": "Escape the Ring",
+        "loai": "dai",
+        "playlist": "thoat-vong",
+        "nhip": "sau khi duyệt video mẫu",
+        "kho": "vô hạn · bóng màu thoát vòng xoay, đếm ngược và bảng xếp hạng kiểu F1",
+        "sinh": "vat-ly/lam.mjs --seed <hạt-giống> --ra <thư-mục> — 0đ, mô phỏng bóng thoát vòng bằng matter-js; chấm độ kịch tính để chọn hạt giống",
+        "tu_sinh": "^er-[0-9]+$"
       }
     ],
     "giai_doan": [

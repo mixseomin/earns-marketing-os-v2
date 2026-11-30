@@ -12,7 +12,9 @@ export const LOAI_VIEC_NEN = 'viec_nen';
 /** lúc tiến trình này khởi động — mỗi lần deploy một giá trị */
 const BOOT = new Date(Date.now() - process.uptime() * 1000).toISOString();
 
-export type ViecNen = { id: number; viec: string; nhan: string; buoc: string; trang_thai: 'chay' | 'xong' | 'loi'; loi: string; giay: number; uoc_giay: number | null };
+/** bi_ngat: lượt chết vì studio khởi động lại (deploy), không phải lỗi của việc — việc chạy lại an toàn (vd tu_sua_qt bỏ qua phần đã có) thì trang tự gọi lại */
+export type ViecNen = { id: number; viec: string; nhan: string; buoc: string; trang_thai: 'chay' | 'xong' | 'loi'; loi: string; giay: number; uoc_giay: number | null; bi_ngat: boolean };
+const NGAT = 'studio vừa khởi động lại';
 
 export async function chayViecNen(db: Db, o: { phimId: number | null; tapId: number | null; viec: string; nhan: string },
   lam: (buoc: (s: string) => Promise<void>) => Promise<{ ok: true } | { ok: false; loi: string }>): Promise<number> {
@@ -39,10 +41,10 @@ export async function docViecNenDb(db: Db, q: { id: number } | { tapId: number; 
   const req = (r.request ?? {}) as { viec?: string; buoc?: string; boot?: string };
   let tt = String(r.trang_thai) as ViecNen['trang_thai']; let loi = r.loi == null ? '' : String(r.loi);
   if (tt === 'chay' && req.boot !== BOOT) {
-    loi = `studio vừa khởi động lại (cập nhật bản mới) khi việc đang ở bước "${req.buoc ?? '?'}" — lượt bị ngắt, bấm chạy lại`;
+    loi = `${NGAT} (cập nhật bản mới) khi việc đang ở bước "${req.buoc ?? '?'}" — lượt bị ngắt, bấm chạy lại`;
     await db.execute(sql`UPDATE xv_job SET trang_thai = 'loi', loi = ${loi}, updated_at = now() WHERE id = ${Number(r.id)} AND trang_thai = 'chay'`);
     tt = 'loi';
   }
   const u = (await db.execute(sql`SELECT avg(extract(epoch FROM updated_at - created_at)) AS g FROM (SELECT * FROM xv_job WHERE loai = ${LOAI_VIEC_NEN} AND model = ${String(r.model)} AND trang_thai = 'xong' ORDER BY id DESC LIMIT 5) x`)) as unknown as Row[];
-  return { id: Number(r.id), viec: String(r.model), nhan: String(r.nhan ?? ''), buoc: req.buoc ?? '', trang_thai: tt, loi, giay: Math.round(Number(r.giay)), uoc_giay: u[0]?.g == null ? null : Math.round(Number(u[0].g)) };
+  return { id: Number(r.id), viec: String(r.model), nhan: String(r.nhan ?? ''), buoc: req.buoc ?? '', trang_thai: tt, loi, giay: Math.round(Number(r.giay)), uoc_giay: u[0]?.g == null ? null : Math.round(Number(u[0].g)), bi_ngat: tt === 'loi' && loi.startsWith(NGAT) };
 }

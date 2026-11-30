@@ -743,7 +743,10 @@ function theoDoi() { if (hTheo || !D.that) return; demTheo = 0; hTheo = setInter
   if (!D.that) return dungTheo(); const a = document.activeElement; if (E.chay || coSua() || (a && /TEXTAREA|INPUT/.test(a.tagName) && a.closest('#dung'))) return;   // đang phát / đang gõ: không vẽ lại dưới tay người dùng
   demTheo++;
   try { if (E.viecNx) { const v = await goi('docViecNen', { id: E.viecNx }); if (!v || v.trang_thai !== 'chay') { if (v?.trang_thai === 'loi') E.loiBuoc = { k: 'nx', loi: v.loi }; E.viecNx = 0; await taiLai(true); } }
-    if (E.viecTs) { const v = await goi('docViecNen', { id: E.viecTs }); if (E.tuSua) E.tuSua.bao = v?.buoc || E.tuSua.bao; if (!v || v.trang_thai !== 'chay') { if (v?.trang_thai === 'loi') E.loiBuoc = { k: 'tuSua', loi: v.loi }; E.viecTs = 0; await taiLai(true); } else veBuoc(); }
+    if (E.viecTs) { const v = await goi('docViecNen', { id: E.viecTs }); if (E.tuSua) E.tuSua.bao = v?.buoc || E.tuSua.bao;
+      // studio khởi động lại giữa lượt (deploy) → máy tự chạy lại phần chữ (bỏ qua phần đã có), không bắt người dùng bấm; quá 3 lần mới báo lỗi
+      if (v?.bi_ngat && E.tuSua && (E.tuSua.lanLai || 0) < 3) { const lan = (E.tuSua.lanLai || 0) + 1; E.viecTs = 0; await taiLai(true).catch(() => {}); await tuSuaNoiDung(D.that); if (E.tuSua) { E.tuSua.lanLai = lan; E.tuSua.bao = 'Studio vừa cập nhật bản mới giữa chừng, máy tự chạy tiếp…'; } }
+      else if (!v || v.trang_thai !== 'chay') { if (v?.trang_thai === 'loi') E.loiBuoc = { k: 'tuSua', loi: v.loi }; E.viecTs = 0; await taiLai(true); } else veBuoc(); }
     if (E.xuatThat?.tt === 'chay') { const x = await goi('trangThaiXuat', E.xuatThat.job); E.xuatThat = { ...E.xuatThat, tt: x.trang_thai === 'xong' ? 'xong' : x.trang_thai === 'loi' ? 'loi' : 'chay', url: x.url, loi: x.loi }; if (E.xuatThat.tt !== 'chay') { await taiLai(true); if (E.xuat === 'that') vePhu(); } }
     await taiLai(false); } catch {}
   if (co('hd')) await napHd(true).catch(() => {});

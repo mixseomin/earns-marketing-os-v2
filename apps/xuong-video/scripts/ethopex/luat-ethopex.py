@@ -1156,7 +1156,7 @@ _rl |= {int(x[0] or 0) for x in tat_r15}; tang30 = [x for x in tang30 if int(x[0
 # ngân sách gần nhất (tăng / giảm thành công trong etp.nhat_ky; chưa đổi thì từ lúc lên camp) chi > roas_nuoi.chi và ROI > roas_nuoi.roi% → máy tăng bậc kế trong
 # roas_nuoi.bac ($5 → $10 → $15 → $20, sổ luật chung). Từ $20 đi tiếp qua T30. Một camp một quyết định: RL / R0 / sắp tắt thắng RN. Khung giờ / nhịp / rào chắn ở worker + lam-ethopex + cong.kiem.
 RN = BANG_LUAT["roas_nuoi"]; RN_CHI, RN_ROI, RN_BAC = float(RN["chi"]), float(RN["roi"]), sorted(int(x) for x in RN["bac"])
-# NGƯỠNG CHI THEO NGÂN SÁCH (anh 26/11/2026 "sửa hết chỗ hở": camp $5 phải tiêu 2 ngày mới qua $10 → tăng muộn): chi ≥ min($RN_CHI, chi_ns × ngân sách).
+# NGƯỠNG CHI THEO NGÂN SÁCH (anh 30/11/2026 chi_ns 0.2: "trong ngày roi > 50% và chi > 20% là tăng luôn"; trước đó 26/11/2026 "sửa hết chỗ hở": camp $5 phải tiêu 2 ngày mới qua $10 → tăng muộn): chi ≥ min($RN_CHI, chi_ns × ngân sách).
 # Đo cả đội ★ ROAS $5 lên từ 18/11: ngày đầu chi ≥ $4 & ROI > 50% → các ngày sau ROI +42% (8 camp, chi $28.69); đối chứng ngày đầu ROI 0–50% → +19% (18 camp).
 RN_NS = float(RN.get("chi_ns") or 0); _rn_ng = lambda ns: min(RN_CHI, RN_NS * ns) if RN_NS and ns > 0 else RN_CHI
 tang_roas, _rn_so = [], {}

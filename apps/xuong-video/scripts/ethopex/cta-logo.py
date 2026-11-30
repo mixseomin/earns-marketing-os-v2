@@ -76,8 +76,8 @@ def main(than, cid, khung, ra, so_cau=0):
 
 
 if __name__ == "__main__":
-    a = [x for x in sys.argv[1:] if not x.startswith("--")]
+    v = sys.argv[1:]; so = 0
+    if "--so-cau" in v: i = v.index("--so-cau"); so = int(v[i + 1]); del v[i:i + 2]   # bỏ cả cờ lẫn giá trị trước khi đếm (giá trị trùng content_id cũng không nuốt nhầm)
+    a = [x for x in v if not x.startswith("--")]
     if len(a) != 4: raise SystemExit(__doc__)
-    so = int(sys.argv[sys.argv.index("--so-cau") + 1]) if "--so-cau" in sys.argv else 0
-    if "--so-cau" in sys.argv: a = [x for x in a if x != str(so)]
     main(a[0], int(a[1]), a[2], a[3], so)

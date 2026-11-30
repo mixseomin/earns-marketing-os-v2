@@ -3,7 +3,7 @@
 stdin: {"ten": tên phim, "lang": "en"|"es", "mo_ta": mô tả trang phim, "thoai": [câu phụ đề đọc từ tập miễn phí]}
 stdout: {"tom_tat": [3 bản] chữ QC tóm tắt 3–4 câu có mốc xoay chuyển (kiểu Dramawave chạy 46 ngày), "cau_soc": [≤ 3] câu thoại nguyên văn gắt nhất,
          "ly_do": …, "vnd": chi phí}. Câu sốc phải lấy nguyên văn trong "thoai" — máy kiểm, không có thì trả rỗng."""
-import json, os, sys, urllib.request
+import json, os, re, sys, urllib.request
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "etp"))
 import ai_chu as AI   # MỘT đường gọi AI (donk → ckey)
 
@@ -25,9 +25,10 @@ def viet(j):
             "properties": {"tom_tat": {"type": "array", "items": {"type": "string"}}, "cau_soc": {"type": "array", "items": {"type": "string"}}, "chuoi_ss": {"type": "array", "items": {"type": "string"}}, "ly_do": {"type": "string"}}}))   # donk → ckey: apps/etp/ai_chu.py
     if not a: return {"tom_tat": [], "cau_soc": [], "chuoi_ss": [], "ly_do": loi, "vnd": round(chi)}
     ds = lambda v: [str(x).strip() for x in (v if isinstance(v, list) else [v]) if str(x or "").strip()]
-    tu = lambda x: set(x.lower().split())
+    tu = lambda x: set(re.findall(r"[\w']+", x.lower().replace('’', "'")))   # bỏ dấu câu: 'condo.' = 'condo'
     # câu không nằm trong phụ đề = bịa → bỏ
-    that = lambda v: [c.strip('"“”') for c in ds(v) if any(len(tu(c.strip('"“”')) & tu(t)) >= 0.7 * len(tu(c.strip('"“”'))) for t in j.get("thoai") or [])]
+    th = j.get("thoai") or []; cua = th + [" ".join(th[i:i + 2]) for i in range(len(th) - 1)] + [" ".join(th[i:i + 3]) for i in range(len(th) - 2)]   # câu thoại hay vắt qua 2–3 dòng phụ đề
+    that = lambda v: [c.strip('"“”') for c in ds(v) if any(len(tu(c.strip('"“”')) & tu(t)) >= 0.7 * len(tu(c.strip('"“”'))) for t in cua)]
     cs = that(a.get("cau_soc")); ss = that(a.get("chuoi_ss"))   # chuỗi thoại slideshow (anh 30/11/2026: chữ slide phải là thoại có điểm nhấn, không phải mẩu tóm tắt)
     return {"tom_tat": ds(a.get("tom_tat"))[:3], "cau_soc": list(dict.fromkeys(cs))[:3], "chuoi_ss": list(dict.fromkeys(ss))[:11], "ly_do": str(a.get("ly_do"))[:300], "vnd": round(chi), "mo_hinh": model}
 

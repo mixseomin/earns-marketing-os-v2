@@ -228,7 +228,7 @@ export async function dsPhim(): Promise<Phim[]> {
           'ethopex', CASE WHEN p.kinh_thanh ? 'ethopex' THEN jsonb_build_object('creative_id', p.kinh_thanh->'ethopex'->'creative_id', 'camp_id', p.kinh_thanh->'ethopex'->'camp_id',
             'camp_nhan_ban', p.kinh_thanh->'ethopex'->'camp_nhan_ban', 'so_lieu', p.kinh_thanh->'ethopex'->'so_lieu') END,
           'the_loai', p.kinh_thanh->'the_loai', 'ngon_ngu', p.kinh_thanh->'ngon_ngu')) AS kt_tom,
-        CASE WHEN p.kinh_thanh ? 'template' THEN p.mo_ta ELSE '' END AS mo_ta_tom
+        CASE WHEN jsonb_typeof(p.kinh_thanh->'template') = 'object' THEN p.mo_ta ELSE '' END AS mo_ta_tom
       FROM xv_phim p WHERE p.loai <> 'may_dung' ORDER BY p.updated_at DESC`);   // video máy ở cửa ⚙ Tự động (xv_may_video); phim Máy Dựng cũ mở qua mId vẫn được
     return (r as unknown as Row[]).map((x) => mapPhim({ ...x, kinh_thanh: x.kt_tom, mo_ta: x.mo_ta_tom }));
   } catch { return []; }
@@ -447,7 +447,8 @@ export async function suaPhim(id: number, d: { ten?: string; loai?: LoaiPhim; mo
   await chupTruoc(db, { bang: 'xv_phim', id, cot: Object.keys(d), moTa: `sửa phim: ${Object.keys(d).join(', ')}`, nguoi: await ai() });
   await db.execute(sql`UPDATE xv_phim SET
     ten = coalesce(${d.ten ?? null}, ten), loai = coalesce(${d.loai ?? null}, loai), mo_ta = coalesce(${d.mo_ta ?? null}, mo_ta),
-    kinh_thanh = coalesce(${d.kinh_thanh ? JSON.stringify(d.kinh_thanh) : null}::jsonb
+    -- jsonb_strip_nulls: form đọc về đủ mọi khoá (khoá trống = null) rồi gửi trả cả cục → không lưu khoá null (template: null từng làm phim thường bị coi là template, mất khỏi danh sách)
+    kinh_thanh = coalesce(jsonb_strip_nulls(${d.kinh_thanh ? JSON.stringify(d.kinh_thanh) : null}::jsonb)
       -- giọng lời dẫn đã khoá (sinh-giong ghi) không bị form kinh thánh đang mở từ trước ghi đè thành rỗng
       || CASE WHEN coalesce(${d.kinh_thanh ? JSON.stringify(d.kinh_thanh) : null}::jsonb->'giong_dan', 'null'::jsonb) = 'null'::jsonb AND coalesce(kinh_thanh->'giong_dan', 'null'::jsonb) <> 'null'::jsonb
          THEN jsonb_build_object('giong_dan', kinh_thanh->'giong_dan') ELSE '{}'::jsonb END

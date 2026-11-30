@@ -789,7 +789,7 @@ function suaDs() { const ra = []; if (!D.that) return ra;
 /** thứ tự cảnh đổi (cùng tập cảnh như studio đang giữ) → danh sách id theo thứ tự mới; có thêm / mất cảnh thì không xếp */
 function thuTuDoi() { const that = D.canh.filter((c) => GOC[c.id]).map((c) => c.id); if (that.length !== THU_TU0.length || that.length !== D.canh.length || that.every((id, i) => id === THU_TU0[i])) return null; return that.map((id) => GOC[id].id); }
 function khongLuuDuoc() { const r = new Set(); if (!D.that) return ''; if (D.canh.some((c) => !GOC[c.id]) && !D.that.trong) r.add('cảnh mới thêm / tách'); if (THU_TU0.some((id) => !canh(id))) r.add('cảnh đã xoá');
-  for (const c of D.canh) { const n = NEN[c.id]; if (n && JSON.stringify([c.mota, c.nhan, c.td, c.cx, c.viTri, c.nv, c.chuyen]) !== n.khac) r.add('mô tả, tên cảnh, tiếng động, cảm xúc, nhân vật, vào cảnh'); if (n && Math.abs(c.tg - n.tg) > 0.01 && D.that.laMoc) r.add('độ dài cảnh của video máy dựng'); }
+  for (const c of D.canh) { const n = NEN[c.id]; if (n && JSON.stringify([c.mota, c.nhan, c.td, c.cx, c.viTri, c.nv, c.chuyen]) !== n.khac) r.add('mô tả, tên cảnh, tiếng động, cảm xúc, vào cảnh'); if (n && Math.abs(c.tg - n.tg) > 0.01 && D.that.laMoc) r.add('độ dài cảnh của video máy dựng'); }
   return [...r].join('; '); }
 const coSua = () => !!D.that && !D.that.trong && (suaDs().length > 0 || !!thuTuDoi() || !!khongLuuDuoc());
 function veLuuNut() { if (!D.that || D.that.trong) return ''; const n = suaDs().length + (thuTuDoi() ? 1 : 0), kl = khongLuuDuoc(); if (!n && !kl) return '';
@@ -1358,6 +1358,29 @@ async function luu3(c, patch, tu3d) {
   bao(cb.length ? `Đã lưu mặt bằng. Cần xem: ${cb.join(' · ')}` : 'Đã lưu mặt bằng · trục 180° và hướng nhìn khớp cảnh liền kề.', false, cb.length ? 9000 : 4000);
   veD();
 }
+/** anchor của phim theo mã chip `n<id>` / theo tên trên mặt bằng */
+const mauNv = (g) => (D.that?.mau || []).find((m) => `n${m.id}` === g), mauTen = (ten) => (D.that?.mau || []).find((m) => m.ten === ten);
+const LEN_MB = new Set(['nhan_vat', 'dao_cu']);   // bối cảnh chỉ nằm trong danh sách, không đặt lên mặt bằng
+/** chỗ danh sách nhân vật / đồ vật của shot lệch mặt bằng: thiếu = có trên mặt bằng mà không có trong danh sách; chuaDat = có trong danh sách mà chưa đặt */
+function lechMb(c) { if (!c.m3) return { thieu: [], chuaDat: [] }; const ten = new Set(c.m3.vt.map((v) => v.ten));
+  return { thieu: c.m3.vt.map((v) => mauTen(v.ten)).filter((x) => x && !c.nv.includes(`n${x.id}`)),
+    chuaDat: c.nv.map(mauNv).filter((x) => x && LEN_MB.has(x.loai) && !ten.has(x.ten)) }; }
+/** thêm / bỏ một nhân vật hay đồ vật khỏi shot: studio ghi cùng lúc danh sách (nhan_vat) và mặt bằng (may_3d.vi_tri) */
+async function nvShot(c, g, co) {
+  if (!D.that || !GOC[c.id]) { const i = c.nv.indexOf(g); if (co && i < 0) c.nv.push(g); else if (!co && i >= 0) c.nv.splice(i, 1); return veD(); }
+  const x = mauNv(g); let kq; try { kq = await ghiSv('nvShotS2', GOC[c.id].id, +g.slice(1), co); } catch (e) { return bao(`Studio không lưu được ${x?.ten || 'nhân vật'} của cảnh: ${e.message}`, false, 9000); }
+  const r = GOC[c.id]; r.nhan_vat = kq.nhan_vat; r.may_3d = kq.may_3d;
+  c.nv = [...new Set(kq.nhan_vat.map((v) => { const a = typeof v === 'number' ? (D.that.mau || []).find((m) => m.id === v) : mauTen(v); return a ? `n${a.id}` : null; }).filter(Boolean))];
+  for (const id of c.nv) if (!D.nvs.some((n) => n.id === id)) { const a = mauNv(id); if (a) D.nvs.push({ id, ten: a.ten, vai: S_VAI[a.loai] || 'Nhân vật', anh: nho(a.anh_ref?.[0] || a.anh, 320), mo: (a.mo_ta || '').slice(0, 140) }); }
+  const m = kq.may_3d; if (m && Array.isArray(m.dat) && Array.isArray(m.nhin)) { c.m3 = m3Tu(m); c.loi3 = kq.canh || [];
+    if (D.set) for (const v of c.m3.vt) D.set.khoi[v.ten] ??= { w: 45, h: 45, nguoi: mauTen(v.ten)?.loai === 'nhan_vat', mau: MAU_NV[Object.keys(D.set.khoi).length % MAU_NV.length] };
+    const k = D.canh.findIndex((y) => y.id === c.id), sau = D.canh.slice(k + 1).find((y) => y.m3); if (sau) sau.loi3 = kq.sau || []; E.m3v = (E.m3v || 0) + 1; }
+  // đã ghi lên studio: mốc "chưa lưu" của cảnh nhận danh sách mới, không báo nút Lưu
+  if (NEN[c.id]) { try { const a = JSON.parse(NEN[c.id].khac); a[5] = c.nv; NEN[c.id].khac = JSON.stringify(a); } catch { NEN[c.id] = nenCanh(c); } }
+  const cb = [...(c.loi3 || []), ...(kq.sau || []).map((s) => `với cảnh sau: ${s}`)], ten = x?.ten || 'nhân vật', len = x && LEN_MB.has(x.loai) && m;
+  bao(`${co ? 'Đã thêm' : 'Đã bỏ'} ${ten} ${co ? 'vào' : 'khỏi'} cảnh${len ? ' · danh sách và mặt bằng cùng đổi' : ''}${cb.length ? `. Cần xem: ${cb.join(' · ')}` : ''}`, false, cb.length ? 9000 : 4000);
+  veD();
+}
 function veMb() {
   const { c, i } = canhTai(Math.min(E.t, tong() - 0.001)), el = $('#dMb');
   if (!D.set || !c.m3) { huyMb3(); el.innerHTML = `<div class="trong-w">${D.set ? 'Cảnh này chưa có mặt bằng 3D.' : 'Video này không dựng 3D.<br>Mặt bằng dùng cho phim có nhân vật di chuyển trong bối cảnh.'}</div>`; return; }
@@ -1369,7 +1392,11 @@ function veMb() {
     + `<label class="mb-so" title="Tiêu cự ống kính">Ống <input type="number" data-mb="mm" min="12" max="135" step="1" value="${m.mm}"> mm</label>`
     + `<label class="mb-so" title="Độ cao máy quay so với sàn">Cao <input type="number" data-mb="cao" min="10" max="600" step="5" value="${m.dat[2]}"> cm</label>`
     + `<label class="mb-so" title="Âm là máy chúc xuống, dương là ngửa lên">Nghiêng <input type="number" data-mb="ng" min="-80" max="80" step="1" value="${ngh}">°</label>`
-    + `<span class="nho mb-ten${loi.length ? ' loi' : ''}"${loi.length ? ` title="${esc(loi.join(' · '))}"` : ''}>Cảnh ${i + 1}${loi.length ? ` · ${loi.length} điểm cần xem` : ''}</span></div>`;
+    + `<span class="nho mb-ten${loi.length ? ' loi' : ''}"${loi.length ? ` title="${esc(loi.join(' · '))}"` : ''}>Cảnh ${i + 1}${loi.length ? ` · ${loi.length} điểm cần xem` : ''}</span>`
+    + (() => { const { thieu, chuaDat } = lechMb(c); if (!thieu.length && !chuaDat.length) return '';
+      const nut = (x, co, chu, tip) => `<button type="button" class="bt" data-d="nvLech" data-g="n${x.id}" data-co="${co}" title="${esc(tip)}">${esc(chu)}</button>`;
+      return `<div class="mb-lech" role="status"><b>Lệch danh sách</b>${thieu.map((x) => `<span>${esc(x.ten)} có trên mặt bằng, chưa có trong danh sách ${nut(x, 1, 'Thêm vào cảnh', `Ghi ${x.ten} vào danh sách nhân vật của cảnh`)}${nut(x, 0, 'Bỏ khỏi mặt bằng', `Gỡ ${x.ten} khỏi mặt bằng cảnh này`)}</span>`).join('')}`
+        + `${chuaDat.map((x) => `<span>${esc(x.ten)} có trong danh sách, chưa đặt lên mặt bằng ${nut(x, 1, 'Đặt lên mặt bằng', `Đặt ${x.ten} theo chỗ ở cảnh gần nhất, chưa có thì cạnh điểm ngắm`)}${nut(x, 0, 'Bỏ khỏi cảnh', `Gỡ ${x.ten} khỏi danh sách cảnh này`)}</span>`).join('')}</div>`; })() + '</div>';
   const chu = (t) => { huyMb3(); el.innerHTML = `<div class="mb-than"><div class="trong-w">${t}</div></div>${chan}`; };
   if (E.mb3) {
     if (!D.that || !raw) return chu('Mặt bằng 3D chỉ có với phim thật trên studio.');
@@ -1393,7 +1420,8 @@ function veMb() {
   // bộ set: vết chân từng khối (bỏ đồ treo cao > 2 m), tấm nền mờ hơn, kính mờ nhất
   const nen = set ? MBC.vatHien(set.du_lieu?.vat || [], raw?.them).flatMap((v) => MBC.vetChan(v).map((p) => `<polygon points="${p.q.map(([x, y]) => `${Math.round(x)},${Math.round(Y(y))}`).join(' ')}" fill="${esc(p.mau)}" opacity="${MBC.laKinh(v) ? 0.2 : v.nen ? 0.35 : 0.8}"><title>${esc(v.ten)}</title></polygon>`)).join('') : '';
   const vat = m.vt.map((v, k) => { const o = kh[v.ten]; if (!o) return '';
-    if (!o.nguoi) return o.h > 200 ? `<rect x="${v.x - o.w / 2}" y="${Y(v.y + o.h / 2)}" width="${o.w}" height="${o.h}" fill="#2f7d4a" opacity=".85"><title>${esc(v.ten)}</title></rect>` : '';
+    if (!o.nguoi) { const s = 16 * u, cam = GOC[c.id]?.may_3d?.vi_tri?.find((x) => x.ten === v.ten)?.cam;
+      return `<g class="mb-do${cam ? ' cam' : ''}"${cam ? '' : ` data-keo="nv:${k}"`}><rect x="${v.x - s / 2}" y="${Y(v.y) - s / 2}" width="${s}" height="${s}" rx="${3 * u}" fill="${o.mau}" stroke-width="${1.5 * u}"/><text x="${v.x}" y="${Y(v.y) + 3.5 * u}" font-size="${9 * u}">${esc(v.ten[0])}</text><title>${esc(v.ten)}${cam ? ` · đang trong tay ${esc(cam)}` : ''} · kéo để dời</title></g>`; }
     const g = (v.h * Math.PI) / 180, L = 26 * u, tx = v.x + Math.sin(g) * L, ty = v.y - Math.cos(g) * L;   // mặt nhìn (sin h, −cos h)
     return `<g class="mb-nv" data-keo="nv:${k}"><line x1="${v.x}" y1="${Y(v.y)}" x2="${tx}" y2="${Y(ty)}" stroke-width="${2.5 * u}"/><circle cx="${v.x}" cy="${Y(v.y)}" r="${11 * u}" fill="${o.mau}" stroke-width="${1.5 * u}"/><text x="${v.x}" y="${Y(v.y) + 4 * u}" font-size="${11 * u}">${esc(v.ten[0])}</text><title>${esc(v.ten)} · kéo để dời</title></g>`
       + `<circle class="mb-xoay" data-keo="hu:${k}" cx="${tx}" cy="${Y(ty)}" r="${5 * u}" stroke-width="${1.5 * u}"><title>Kéo để xoay hướng ${esc(v.ten)} (${v.h}°)</title></circle>`; }).join('');
@@ -1410,6 +1438,8 @@ function veMb() {
   el.innerHTML = `<div class="mb-than"><svg class="mb-ban" viewBox="${K.x} ${-K.y} ${K.w} ${K.h}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Mặt bằng cảnh ${i + 1}">${nen}${vat}<polygon class="mb-thay" points="${dx},${Y(dy)} ${p(a - f)} ${p(a + f)}" stroke-width="${1.2 * u}"/><line class="mb-ngam" x1="${dx}" y1="${Y(dy)}" x2="${nx}" y2="${Y(ny)}" stroke-width="${1.2 * u}" stroke-dasharray="${5 * u} ${4 * u}"/>
     <circle class="mb-diem" data-keo="nhin" cx="${nx}" cy="${Y(ny)}" r="${7 * u}" stroke-width="${2 * u}"><title>Điểm ngắm · kéo để đổi hướng máy</title></circle><g class="mb-may" data-keo="may" transform="translate(${dx} ${Y(dy)}) rotate(${(-a * 180) / Math.PI}) scale(${u})"><circle r="12"/><path d="M-7 -4.500h9v9h-9zM2 0l6 -4v8z"/><title>Máy quay · kéo để dời</title></g></svg>${o}</div>${chan}`;
 }
+/** nhân vật (nguoi) / đồ vật (do) có mặt trong shot — lấy từ danh sách của shot */
+const nvO = (c, k) => c.nv.map(mauNv).filter((x) => x && (k === 'nguoi' ? x.loai === 'nhan_vat' : x.loai === 'dao_cu'));
 /** các hàng của timeline: bản Gọn có 4 hàng cố định; Pro thêm hàng theo dữ liệu dự án có (đoạn, 3D, từng người nói, tiếng động, cảm xúc) */
 function hangTl() {
   const p = pro(), r = [['thuoc', p ? 20 : 22, '']];
@@ -1418,6 +1448,8 @@ function hangTl() {
   if (p && D.canh.some((c) => c.k3)) r.push(['k3', 22, '3D']);
   if (p && coLop()) r.push(['lp', 22, 'Lớp']);
   const ng = nguoiNoi(); if (p && ng.length) ng.forEach((n) => r.push([`noi:${n}`, 22, n])); else r.push(['giong', p ? 22 : 30, 'Lời đọc']);
+  if (p && D.canh.some((c) => nvO(c, 'nguoi').length)) r.push(['nvg', 22, 'Nhân vật']);
+  if (p && D.canh.some((c) => nvO(c, 'do').length)) r.push(['nvd', 22, 'Đồ vật']);
   if (p && D.canh.some((c) => c.td)) r.push(['td', 22, 'Tiếng động']);
   r.push(['nhac', p ? 22 : 30, 'Nhạc']);
   if (p && D.canh.some((c) => c.cx)) r.push(['cx', 26, 'Cảm xúc']);
@@ -1437,6 +1469,8 @@ function veTlClip() {
     if (c.lop) them('lp', `<div class="clip lp${la(c.id, 'lp')}" ${a} data-loai="lp" title="${c.lop.filter((l) => !['nam', 'tem', 'tu'].includes(l.k)).map((l) => l.ten).join(', ') || 'Chỉ có bản đồ'}" style="${st}">${c.lop.filter((l) => !['nam', 'tem', 'tu'].includes(l.k)).map((l) => ic(l.bt)).join('')}</div>`);
     if (coNoi) c.thoai.forEach((l) => them(`noi:${l.ai}`, `<div class="clip giong${la(c.id, 'giong')}${dai(c) ? ' loi' : ''}" ${a} data-loai="giong" style="${st}"${GOC[c.id] ? tqAttr(`Lời đọc cảnh ${i + 1}`, ['giong', c.id]) : ''}><span>${esc(l.cau)}</span></div>`));
     else if (c.loi || !p) them('giong', `<div class="clip giong${la(c.id, 'giong')}${dai(c) ? ' loi' : ''}" ${a} data-loai="giong" style="${st}"${GOC[c.id] ? tqAttr(`Lời đọc cảnh ${i + 1}`, ['giong', c.id]) : ''}><span>${esc(c.loi) || '＋ lời đọc'}</span></div>`);
+    if (p) for (const [h, k] of [['nvg', 'nguoi'], ['nvd', 'do']]) { const ds = nvO(c, k); if (!ds.length) continue; const lc = lechMb(c), le = [...lc.thieu, ...lc.chuaDat].filter((x) => (k === 'nguoi') === (x.loai === 'nhan_vat'));
+      them(h, `<div class="clip nvt${le.length ? ' loi' : ''}" ${a} data-loai="canh" style="${st}" title="${esc(ds.map((x) => x.ten).join(', '))}${le.length ? ` · lệch mặt bằng: ${esc(le.map((x) => x.ten).join(', '))}` : ''}"><span>${esc(ds.map((x) => x.ten).join(' · '))}</span></div>`); }
     if (c.td) them('td', `<div class="clip td" ${a} data-loai="td" style="${st}"><span>${esc(c.td)}</span></div>`);
     diem.push([Math.round(x + w / 2), 21 - (c.cx / 3) * 16]); x += w; });
   dongDoan();
@@ -1683,7 +1717,8 @@ function lamD(a, d = {}, nut) {
     case 'cd': return doi(() => { c.cd = g; });
     case 'chuyen': return doi(() => { c.chuyen = g; });
     case 'viTri': return doi(() => { c.viTri = g; });
-    case 'nvCanh': return doi(() => { const i = c.nv.indexOf(g); if (i >= 0) c.nv.splice(i, 1); else c.nv.push(g); });
+    case 'nvCanh': return nvShot(c, g, !c.nv.includes(g));
+    case 'nvLech': return nvShot(canhTai(Math.min(E.t, tong() - 0.001)).c, g, d.co === '1');   // dải lệch ở mặt bằng: shot đang hiện trên mặt bằng
     case 'tg': return doi(() => { c.tg = Math.max(1, Math.min(30, lam2(c.tg + +g))); });
     case 'doiCho': return doi(() => { const i = vt(c.id); D.canh.splice(i, 1); D.canh.splice(i + +g, 0, c); });
     case 'vuaLoi': return doi(() => { c.tg = canDai(c); });

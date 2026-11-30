@@ -312,6 +312,9 @@ html.dung-mo body { padding-block: 10px }
 .mb-xoay { fill: #fff; stroke: var(--man); cursor: grab; pointer-events: all }
 .mb-che { display: inline-flex; gap: 2px } .mb-che .bt { padding: 2px 8px; min-height: 26px } .mb-che .bt[aria-pressed="true"] { background: #f2c770; color: #141a33; border-color: #f2c770 }
 .mb-so { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; white-space: nowrap } .mb-so input { width: 52px; padding: 2px 4px; font: inherit }
+.mb-do { cursor: grab } .mb-do.cam { cursor: default; opacity: .7 } .mb-do rect { stroke: var(--man-chu) } .mb-do text { fill: #fff; font-family: var(--f-than); font-weight: 700; text-anchor: middle; pointer-events: none }
+.mb-lech { flex-basis: 100%; display: flex; flex-direction: column; gap: 4px; padding: 6px 8px; border: 1px solid var(--cho); border-radius: 6px; font-size: 12px }
+.mb-lech b { color: var(--cho) } .mb-lech span { display: flex; flex-wrap: wrap; align-items: center; gap: 6px } .mb-lech .bt { padding: 2px 8px; font-size: 12px }
 .mb-ten.loi { color: #ff8a7a; font-weight: 600 }
 .m3-khung { position: relative; width: 100%; height: 100% } .m3-ve { display: block; width: 100%; height: 100%; touch-action: none }
 .m3-goc { position: absolute; top: 8px; right: 8px; border: 1px solid #f2c770; border-radius: 3px; pointer-events: none }
@@ -335,6 +338,7 @@ html.dung-mo body { padding-block: 10px }
 .dn.dang-keo { opacity: .75; z-index: 5; cursor: grabbing }
 .clip.k3 { background-color: var(--man); background-size: auto 100%; background-repeat: repeat-x; padding: 0; opacity: .9 } .clip.k3.loi { border-color: var(--cho); box-shadow: inset 0 -3px 0 var(--cho) }
 .clip.td { background: var(--bg); color: var(--ink-2) }
+.clip.nvt { background: var(--bg); color: var(--ink-2) } .clip.nvt.loi { border-color: var(--cho); box-shadow: inset 0 -3px 0 var(--cho) }
 .cx-ve { position: absolute; left: 0; top: 0 } .cx-ve polyline { fill: none; stroke: var(--brass); stroke-width: 1.500 } .cx-ve circle { fill: var(--brass) }
 
 @media (max-width: 900px) {

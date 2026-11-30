@@ -13,7 +13,7 @@ import { sinhKeyframeCanh, lyChanKeyframe, chuanBiKeyframe } from './xuong-video
 import { boiCanhCanh, mapCanh, mapNhanVat } from './xuong-video/doc-db';
 import { boSetCuaShot, shotSoTruc, loiNoiMay } from './xuong-video/bo-set-3d';
 import { chupTruoc } from './xuong-video/hoan-tac';
-import type { May3d } from './xuong-video/kieu';
+import type { May3d, Canh } from './xuong-video/kieu';
 import { promptVideoCanh } from './xuong-video/sinh-video';
 import { laDungLop, cauDoMang } from './xuong-video/dung-lop';
 import { dichChuoi, sinhJson } from './xuong-video/claude';
@@ -686,13 +686,60 @@ export async function luuMay3dS2(canhId: number, patch: { dat?: number[]; nhin?:
   }
   await chupTruoc(db, { bang: 'xv_canh', id: canhId, cot: ['may_3d'], moTa: 'sửa mặt bằng / khung 3D (Studio 2)', nguoi: me.email });
   await db.execute(sql`UPDATE xv_canh SET may_3d = ${JSON.stringify(m)}::jsonb, updated_at = now() WHERE id = ${canhId}`);
-  const t = (await db.execute(sql`SELECT phim_id FROM xv_tap WHERE id = ${c.tap_id}`)) as unknown as Row[];
+  return { ok: true, data: { ...(await loiMayQuanh(db, c.tap_id, canhId, { may_3d: m })), may_3d: m } };
+}
+/** cảnh báo nối máy (trục 180°, hướng nhìn) của shot vừa sửa + shot 3D kế sau nó, đọc theo bản mới chưa kịp đọc lại */
+async function loiMayQuanh(db: NonNullable<ReturnType<typeof getDb>>, tapId: number, canhId: number, moi: Partial<Canh>): Promise<{ canh: string[]; sau: string[] }> {
+  const t = (await db.execute(sql`SELECT phim_id FROM xv_tap WHERE id = ${tapId}`)) as unknown as Row[];
   const nv = ((await db.execute(sql`SELECT * FROM xv_nhan_vat WHERE phim_id = ${Number(t[0]?.phim_id ?? 0)} ORDER BY id`)) as unknown as Row[]).map(mapNhanVat);
-  const ds = locNhanh(((await db.execute(sql`SELECT * FROM xv_canh WHERE tap_id = ${c.tap_id} ORDER BY thu_tu, id`)) as unknown as Row[]).map(mapCanh), 'A');
-  const i = ds.findIndex((x) => x.id === canhId); if (i >= 0) ds[i] = { ...ds[i]!, may_3d: m };
+  const ds = locNhanh(((await db.execute(sql`SELECT * FROM xv_canh WHERE tap_id = ${tapId} ORDER BY thu_tu, id`)) as unknown as Row[]).map(mapCanh), 'A');
+  const i = ds.findIndex((x) => x.id === canhId); if (i >= 0) ds[i] = { ...ds[i]!, ...moi };
   const loiCua = (j: number) => { const x = ds[j]; if (!x?.may_3d) return []; const sid = boSetCuaShot(x, nv); return sid ? loiNoiMay(x, nv, { id: sid }, shotSoTruc(ds, j)) : []; };
   const sau = i >= 0 ? ds.findIndex((x, j) => j > i && x.may_3d) : -1;
-  return { ok: true, data: { canh: i >= 0 ? loiCua(i) : [], sau: sau >= 0 && !ds[sau]!.may_3d?.qua_truc && shotSoTruc(ds, sau)?.id === canhId ? loiCua(sau) : [], may_3d: m } };
+  return { canh: i >= 0 ? loiCua(i) : [], sau: sau >= 0 && !ds[sau]!.may_3d?.qua_truc && shotSoTruc(ds, sau)?.id === canhId ? loiCua(sau) : [] };
+}
+
+/** THÊM / BỎ một nhân vật hoặc đồ vật khỏi shot — MỘT lần ghi cho cả danh sách của shot (xv_canh.nhan_vat) lẫn mặt bằng (may_3d.vi_tri), để hai nơi không bao giờ lệch.
+ *  Thêm: chép chỗ đứng + trang phục + chỗ ở từ shot gần nhất có người / vật đó (ưu tiên shot trước), bỏ phần chỉ riêng shot kia (nhịp, động tác, chỗ kết);
+ *  chưa shot nào có thì đặt cạnh điểm ngắm của máy. Bỏ: gỡ khỏi vi_tri, gỡ luôn mọi chỗ trỏ tên đó (khung, nham, cầm, nhìn). Bối cảnh / phong cách chỉ ghi danh sách. */
+export async function nvShotS2(canhId: number, nvId: number, co: boolean): Promise<{ ok: true; data: { nhan_vat: (number | string)[]; may_3d: May3d | null; canh: string[]; sau: string[] } } | { ok: false; loi: string }> {
+  const db = getDb(); const me = await getCurrentUser();
+  if (!db || !me || !(await laAdmin())) return { ok: false, loi: 'không có quyền' };
+  const r = (await db.execute(sql`SELECT * FROM xv_canh WHERE id = ${canhId}`)) as unknown as Row[];
+  if (!r[0]) return { ok: false, loi: 'không thấy cảnh' };
+  const c = mapCanh(r[0]);
+  const t = (await db.execute(sql`SELECT phim_id FROM xv_tap WHERE id = ${c.tap_id}`)) as unknown as Row[];
+  const nr = (await db.execute(sql`SELECT * FROM xv_nhan_vat WHERE id = ${Number(nvId)} AND phim_id = ${Number(t[0]?.phim_id ?? 0)}`)) as unknown as Row[];
+  if (!nr[0]) return { ok: false, loi: 'nhân vật / đồ vật không thuộc phim này' };
+  const n = mapNhanVat(nr[0]), laCua = (x: unknown) => Number(x) === n.id || x === n.ten;
+  const cu = Array.isArray(c.nhan_vat) ? c.nhan_vat : [], nvMoi = co ? (cu.some(laCua) ? cu : [...cu, n.id]) : cu.filter((x) => !laCua(x));
+  let m: May3d | null = c.may_3d ? JSON.parse(JSON.stringify(c.may_3d)) : null;
+  if (m && (n.loai === 'nhan_vat' || n.loai === 'dao_cu')) {
+    m.vi_tri = Array.isArray(m.vi_tri) ? m.vi_tri : [];
+    const coSan = m.vi_tri.some((v) => v.ten === n.ten);
+    if (co && !coSan) {
+      const ds = locNhanh(((await db.execute(sql`SELECT * FROM xv_canh WHERE tap_id = ${c.tap_id} ORDER BY thu_tu, id`)) as unknown as Row[]).map(mapCanh), 'A');
+      const k = ds.findIndex((x) => x.id === canhId), gan = ds.map((x, j) => ({ x, d: j < k ? k - j - 0.5 : j - k })).filter(({ x }) => x.id !== canhId && x.may_3d?.vi_tri?.some((v) => v.ten === n.ten)).sort((a, b) => a.d - b.d)[0];
+      const mau = gan ? gan.x.may_3d!.vi_tri.find((v) => v.ten === n.ten)! : null;
+      // giữ thứ bám người / vật suốt cảnh (chỗ đứng, hướng, trang phục, chỗ ở); bỏ thứ chỉ riêng shot kia (nhịp, động tác, tay, chỗ / trạng thái lúc kết, rời set)
+      const giu = Object.fromEntries(Object.entries(mau ?? {}).filter(([k]) => !/_den$/.test(k) && !['nhip', 'dien', 'den', 'het', 'tay'].includes(k))) as May3d['vi_tri'][number];
+      const cam = giu.cam && m.vi_tri.some((v) => v.ten === giu.cam) ? giu.cam : undefined;
+      const [nx = 0, ny = 0] = m.nhin, [dx = 0, dy = 0] = m.dat, L = Math.hypot(nx - dx, ny - dy) || 1, lech = 60 * m.vi_tri.length;
+      m.vi_tri.push(mau ? { ...giu, ten: n.ten, ...(cam ? { cam } : { cam: undefined }) } : { ten: n.ten, tam: [Math.round(nx - ((ny - dy) / L) * lech), Math.round(ny + ((nx - dx) / L) * lech), 0], huong: Math.round((Math.atan2(dx - nx, -(dy - ny)) * 180) / Math.PI + 360) % 360 });
+      m.vi_tri = JSON.parse(JSON.stringify(m.vi_tri));
+    } else if (!co && coSan) {
+      const tam = m.vi_tri.find((v) => v.ten === n.ten)!.tam;
+      m.vi_tri = m.vi_tri.filter((v) => v.ten !== n.ten).map((v) => { const o = { ...v }; if (o.cam === n.ten) { delete o.cam; o.tam = [tam[0]!, tam[1]!, 0]; } if (o.nhin_ai === n.ten) delete o.nhin_ai; if (o.nhin_ai_den === n.ten) delete o.nhin_ai_den; return o; });
+      if (Array.isArray(m.khung)) { m.khung = m.khung.filter((x) => x !== n.ten); if (!m.khung.length) delete m.khung; }
+      if (m.nham === n.ten) delete m.nham; if (m.chuyen_toi === n.ten) delete m.chuyen_toi;
+    }
+  }
+  const doiM = JSON.stringify(m) !== JSON.stringify(c.may_3d ?? null), doiN = JSON.stringify(nvMoi) !== JSON.stringify(cu);
+  if (!doiM && !doiN) return { ok: true, data: { nhan_vat: cu, may_3d: c.may_3d ?? null, canh: [], sau: [] } };
+  await chupTruoc(db, { bang: 'xv_canh', id: canhId, cot: ['nhan_vat', 'may_3d'], moTa: `${co ? 'thêm' : 'bỏ'} ${n.ten} ${co ? 'vào' : 'khỏi'} shot — danh sách + mặt bằng (Studio 2)`, nguoi: me.email });
+  await db.execute(sql`UPDATE xv_canh SET nhan_vat = ${JSON.stringify(nvMoi)}::jsonb, may_3d = ${m ? JSON.stringify(m) : null}::jsonb, updated_at = now() WHERE id = ${canhId}`);
+  const loi = m ? await loiMayQuanh(db, c.tap_id, canhId, { may_3d: m, nhan_vat: nvMoi }) : { canh: [], sau: [] };
+  return { ok: true, data: { nhan_vat: nvMoi, may_3d: m, ...loi } };
 }
 
 /** chọn lại một bản đã sinh của shot — chỉ nhận URL thuộc đúng shot đó (không cho trỏ sang tệp lạ) */

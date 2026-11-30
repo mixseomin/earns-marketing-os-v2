@@ -3,9 +3,10 @@ import assert from 'node:assert';
 import { kiemDe, kiemBaiViet, vietBinhLuan, tieuDeBinhLuan, boGachDai, rapDe, slugDe, MAU_CUA_DANG, vanHeThong, vanNguoiDung, giuHook, GIU_HOOK_TOI_THIEU, timHook, maHookKhop, ghepHook, ghepTieuDe, tachTieuDe, loiTruyHinh } from './may-de';
 import { khuonTrung } from './hook-qc.mjs';
 
-assert.strictEqual(tieuDeBinhLuan('Free entry at Museumplein makes the Christmas Village an easy stop. What would you try?', ['Comment: Free entry at Museumplein makes the Christmas Village an easy stop.']), 'Comment: Free entry at Museumplein makes the Christmas Village an easy stop.', 'tiêu đề lấy từ lời bình và khác tiêu đề bài nguồn');
-assert.notStrictEqual(tieuDeBinhLuan('Free entry at Museumplein makes the Christmas Village an easy stop.', ['Comment: Free entry at Museumplein makes the Christmas Village an easy stop.']), 'Comment: Free entry at Museumplein makes the Christmas Village an easy stop.', 'tiêu đề lời bình lặp phải tự khác');
-assert.strictEqual(tieuDeBinhLuan('Free entry at Museumplein makes the Christmas Village an easy stop.', ['Comment: Free entry at Museumplein makes the Christmas Village an easy stop.']).length <= 110, true, 'tiêu đề nằm trong giới hạn');
+assert.strictEqual(tieuDeBinhLuan('Comment: Prague visitors often miss this useful bakery tip. The local bakery has fresh pastries near the station.', ['Comment: Prague visitors often miss this useful metro tip. The metro entrance is beside the station.']), 'Comment: The local bakery has fresh pastries near the station.', 'bỏ câu đầu có cùng khuôn và chọn chi tiết khác');
+assert.strictEqual(tieuDeBinhLuan('Free entry at Museumplein makes the Christmas Village an easy stop. What would you try?', ['Comment: Free entry at Museumplein makes the Christmas Village an easy stop.']), 'Comment: What would you try?', 'khi câu có chi tiết trùng, chọn câu tiếp theo hợp lệ');
+assert.strictEqual(tieuDeBinhLuan('Free entry at Museumplein makes the Christmas Village an easy stop.', ['Comment: Free entry at Museumplein makes the Christmas Village an easy stop.']), null, 'hết câu khác biệt thì báo không có tiêu đề hợp lệ');
+assert.ok((tieuDeBinhLuan('Free entry at Museumplein makes the Christmas Village an easy stop. What would you try?', ['Comment: Free entry at Museumplein makes the Christmas Village an easy stop.']) ?? '').length <= 110, 'tiêu đề nằm trong giới hạn');
 
 assert.strictEqual(boGachDai('Aer wins 2–4 tests — does the newer pack fit?'), 'Aer wins 2-4 tests, does the newer pack fit?', 'chuẩn hoá gạch dài trước khi kiểm câu social');
 

@@ -615,17 +615,31 @@ export const BinhLuanSchema = z.object({
   chu: z.string().describe('Facebook comment, English, 1-2 short sentences, 40-220 characters, reacting to one specific fact or detail in the post'),
   ly: z.string().describe('the specific post detail this comment responds to, short Vietnamese note'),
 });
-/** Tiêu đề bình luận lấy từ chính lời bình, không giữ lại tiêu đề bài nguồn đã có thể trùng ở máy. */
-export function tieuDeBinhLuan(chu: string, daDung: string[]): string {
-  const dau = (chu.match(/[^.!?]+[.!?]?/)?.[0] ?? chu).replace(/\\s+/g, ' ').trim();
-  const co = new Set(daDung.map((x) => x.toLowerCase().replace(/[^\\p{L}\\p{N}]+/gu, ' ').trim()));
-  const coBan = `Comment: ${dau}`.slice(0, 110).trim();
-  const chuan = (x: string) => x.toLowerCase().replace(/[^\\p{L}\\p{N}]+/gu, ' ').trim();
-  if (!co.has(chuan(coBan))) return coBan;
-  for (let n = 2; ; n++) {
-    const hau = ` (${n})`, ung = `${coBan.slice(0, 110 - hau.length).trimEnd()}${hau}`;
-    if (!co.has(chuan(ung))) return ung;
+/** Tiêu đề bình luận: không trả tiêu đề đã biết là trùng; nếu mọi câu trùng thì báo hết phương án. */
+export function tieuDeBinhLuan(chu: string, daDung: string[]): string | null {
+  const chuan = (x: string) => x.replace(/^\s*comment\s*:\s*/i, '').toLowerCase().replace(/#\w+/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  const daDungChuan = daDung.map(chuan);
+  const hopLe = (t: string) => {
+    const k = chuan(t);
+    const giongMo = daDungChuan.slice(0, 80).some((cu) => {
+      const tu = k.split(/\s+/).filter((x) => x.length > 1), cuTu = cu.split(/\s+/).filter((x) => x.length > 1);
+      return tu.length >= 5 && cuTu.length >= 5 && tu.slice(0, 5).join(' ') === cuTu.slice(0, 5).join(' ');
+    });
+    return !daDungChuan.some((cu) => cu === k) && !giongMo;
+  };
+  const noiDung = chu.replace(/^\s*comment\s*:\s*/i, '').trim();
+  // Thử mọi câu theo thứ tự; chi tiết đầu thường hữu ích hơn câu hỏi kết chung chung.
+  const cau = noiDung.split(/(?<=[.!?])\s+/u).map((x) => x.replace(/\s+/g, ' ').trim()).filter(Boolean);
+  for (const c of cau) {
+    const ung = `Comment: ${c}`.slice(0, 110).trim();
+    if (hopLe(ung)) return ung;
   }
+  // Lời bình đôi khi chỉ có một câu dài: quét các câu con theo dấu phẩy để tránh giữ nguyên khuôn câu mở.
+  for (const c of noiDung.split(/[,;:]/u).map((x) => x.replace(/\s+/g, ' ').trim()).filter((x) => x.length >= 20)) {
+    const ung = `Comment: ${c}`.slice(0, 110).trim();
+    if (hopLe(ung)) return ung;
+  }
+  return null;
 }
 /** Viết lại bình luận xã hội text-only. Không phải mẫu video: giữ đúng bài gốc, không link / hashtag / mention / quảng cáo. */
 export async function vietBinhLuan(o: { sp: SanPhamDe; bai: string; baiCu: string; gopY?: string | null }): Promise<{ ok: true; chu: string; vnd: number; model: string } | { ok: false; loi: string; vnd: number }> {

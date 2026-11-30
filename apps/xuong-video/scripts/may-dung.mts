@@ -425,6 +425,7 @@ if (a.includes('--nap')) {
       const slug = `${v.slug}-lam-lai-${lan + 1}`;
       const { tieuDeBinhLuan } = await import('../src/lib/xuong-video/may-de');
       const title = tieuDeBinhLuan(kq.chu, daDung);
+      if (!title || khuonTrung(title, daDung.slice(0, 80))) { ra.push(`✗ ${v.slug}: tiêu đề vẫn trùng hoặc cùng khuôn với bài đã dùng — giữ bài cũ`); continue; }
       const dangMoi = { ...dangGoc, description: kq.chu, title, dang_bai: 'binh-luan', loai: 'bai', nen_bl: dangGoc.nen_bl ?? 'fb_binh_luan', lam_lai: lan + 1, lam_lai_tu: v.slug };
       const nap = await napVideo(db, ma, [{ slug, chu_de: title.slice(0, 200), de: { loai: 'bai-viet' } as never, dang: dangMoi }]);
       daDung.push(title);

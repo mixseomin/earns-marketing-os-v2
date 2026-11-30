@@ -259,7 +259,7 @@ def main(cid, kieu, ban=1, xem=False, mau_ep=None):
                         ch = lop_ss(s, kx, lang, os.path.join(tm, f"ss-chu-{b}-{i}.png"))
                         if AT.che_mat(ch, kx) > AT.CHE_MAT_TOI_DA: print(f"⚠ slideshow khung {i} chữ phủ {AT.che_mat(ch, kx):.0%} mặt", file=sys.stderr, flush=True)
                         Image.alpha_composite(Image.open(nen_i).convert("RGBA").resize((W, H)), Image.open(ch)).convert("RGB").save(p_ := os.path.join(tm, f"ss-{b}-{i}.png")); anh_.append(p_)
-                    moi = (f"¡Mira {ten} gratis ahora!" if lang == "es" else f"Watch {ten} for free now!")
+                    moi = (f"Mira {ten} gratis." if lang == "es" else f"Watch {ten} for free.")   # cùng câu đã duyệt của cau_soc — cấm … now / ahora (cam-now-2911)
                     mp3, v = giong_cau(cid, lang, " ".join(cs) + f" ... {moi}", kg, tm)
                     dai = float(AT.sh("ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", mp3).stdout) + 1.0; po_g = 1.4
                     tong = sum(len(s) for s in cs); giay_ = [po_g] + [max(1.1, (dai - po_g) * len(s) / tong) for s in cs]

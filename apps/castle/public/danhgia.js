@@ -80,7 +80,7 @@ export function ganDanhGia({ THREE, scene, camera, dom, nut, dsKhoi, CUA, KIEM_K
         try { for (const [i, j, k] of THREE.ShapeUtils.triangulateShape(h.v.map(([x, z]) => new THREE.Vector2(x, z)), [])) F.push(h.v[i][0], y, h.v[i][1], h.v[j][0], y, h.v[j][1], h.v[k][0], y, h.v[k][1]); } catch {} } }
     for (const [t, p] of Object.entries(vien)) { const l = net(p, HD[t]?.[0] || '#fff', true, 1); if (l) tang.hd.add(l); }
     for (const [t, p] of Object.entries(mat)) { if (!p.length) continue; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
-      const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: HD[t]?.[0] || '#fff', transparent: true, opacity: t === 'dang' ? 0.45 : 0.22, side: THREE.DoubleSide, depthWrite: false })); m.renderOrder = 997; tang.hd.add(m); }
+      const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: HD[t]?.[0] || '#fff', transparent: true, opacity: t === 'dang' ? 0.75 : 0.55, side: THREE.DoubleSide, depthWrite: false })); m.renderOrder = 997; tang.hd.add(m); }
   }
   async function napHd() {
     clearTimeout(hdHen); if (!goc.visible || !hien.hd) return;
@@ -109,7 +109,7 @@ export function ganDanhGia({ THREE, scene, camera, dom, nut, dsKhoi, CUA, KIEM_K
         : !VUNG.size ? 'Hàng đợi: chưa chia vùng nào (chạy scripts/chia-vung.mjs)' : (() => { const d = {}; let chi = 0; for (const v of VUNG.values()) { d[v.trang_thai] = (d[v.trang_thai] || 0) + 1; chi += +v.chi_usd || 0; }
           return `Hàng đợi ${VUNG.size} vùng: ` + Object.keys(HD).filter((t) => d[t]).map((t) => `<span style="color:${HD[t][0]}">■</span> ${HD[t][1]} ${d[t]}`).join(' · ') + ` · đã chi $${chi.toFixed(3)}`; })()}</div>` : '');
     bang.querySelectorAll('input[data-t]').forEach((c) => { c.onchange = () => { hien[c.dataset.t] = c.checked; if (c.dataset.t === 'ct' && c.checked && !daCT) dungCT();
-      if (c.dataset.t === 'hd') { if (c.checked) { hien.mat = false; napHd(); } else clearTimeout(hdHen); } apHien(); veBang(); }; });
+      if (c.dataset.t === 'hd') { if (c.checked) { hien.mat = false; hien.khoi = false; napHd(); } else clearTimeout(hdHen); } apHien(); veBang(); }; });
   }
   const apHien = () => { tang.khoi.visible = hien.khoi; tang.mat.visible = hien.mat; tang.ct.visible = hien.ct; tang.hd.visible = hien.hd; };
   function batTat(b) { goc.visible = b; bang.style.display = b ? 'block' : 'none'; if (!b) chon.style.display = 'none'; nut?.classList.toggle('chinh', b); if (b) { veBang(); apHien(); if (hien.hd) napHd(); } else clearTimeout(hdHen); try { localStorage.setItem('ns-kiem', b ? '1' : '0'); } catch {} }

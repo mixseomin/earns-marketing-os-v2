@@ -88,6 +88,21 @@ for (const [k, K] of Object.entries(KENH)) {
   const ngoaiKhung = !trongKhungSx(K, gioSx) && !process.argv.includes('--ep');
   if (ngoaiKhung) bao.push(`⏸ ngoài khung sản xuất ${K.khung_sx.join('–')} — lượt này chỉ đo số`);
   const dangLamTiep = (() => { try { process.kill(Number(readFileSync(join(homedir(), '.cache', `lich-su-${k}.khoa`), 'utf8')), 0); return true; } catch { return false; } })();
+  // DẤU "ĐANG LÀM" CHẾT (góp ý #1993, 30/11/2026: hai tập yesterdays-news-tonight đứng bước 2/8 suốt 9–10 ngày): lam-tap chết cứng (máy tắt, bị giết ngoài chay-kenh) không kịp gỡ dấu,
+  // còn tệp tập quá 10 ngày thì vòng làm lại bỏ qua → dấu treo mãi. Khoá kênh không còn pid sống + bước cuối cũ hơn 3 giờ (lam-tap tự hết giờ ở 100 phút) = tiến trình đã chết:
+  // gỡ dấu, ghi lỗi + chạm tệp tập để vòng dưới tự làm lại (trần 3 lần như tập báo lỗi — quá thì BỎ, lượt kế làm đề khác)
+  if (!dangLamTiep) { try {
+    const q1 = (x) => `'${String(x).replace(/'/g, "''")}'`;
+    const ds = JSON.parse(sqlBox(`SELECT coalesce(nguon->'dang_lam_ds', '{}')::text FROM xv_may WHERE ma = ${q1(K.may)};`) || '{}');
+    for (const [id, d] of Object.entries(ds)) {
+      const moc = Date.parse(d?.buoc_luc ?? d?.luc ?? ''); if (!(Date.now() - moc > 3 * 3_600_000)) continue;
+      danhDau(K.may, id, null);
+      const tep = join(DIR, 'tap', `${String(id).replace(/[^\w.-]/g, '')}.json`);
+      if (existsSync(tep)) { const t = JSON.parse(readFileSync(tep, 'utf8')), td = t.tu_dong ?? { lan: 0 };
+        if (!td.bo) { t.tu_dong = { ...td, lan: td.lan ?? 0, loi: `tập có lỗi: tiến trình chết ở bước ${d?.so ?? '?'}/${d?.tong ?? '?'} (${d?.buoc ?? '?'}), dấu đứng từ ${new Date(moc).toISOString()}` }; writeFileSync(tep, JSON.stringify(t, null, 1) + '\n'); } }
+      bao.push(`🧹 gỡ dấu đang làm của tập ${id} (tiến trình đã chết, đứng ${Math.round((Date.now() - moc) / 3_600_000)} giờ) → đưa vào hàng tự làm lại`);
+    }
+  } catch { /* phụ */ } }
   if (!dangLamTiep && !ngoaiKhung) for (const f of readdirSync(join(DIR, 'tap')).filter((x) => x.endsWith('.json'))) {
     const tep = join(DIR, 'tap', f); if (Date.now() - statSync(tep).mtimeMs > 10 * 86_400_000) continue;
     const t = JSON.parse(readFileSync(tep, 'utf8')); if ((t.kenh ?? 'saga') !== k || t.id === undefined) continue;

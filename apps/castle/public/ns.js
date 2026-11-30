@@ -1874,6 +1874,6 @@ ve();
 if (NHUNG) parent.postMessage({ loai: 'c3:san-sang' }, location.origin); // khung cách 3 dựng xong hẳn mới báo trang chính
 { // 🧭 KIỂM: dữ liệu đánh giá (trạng thái khối + kết quả kiểm kê từng mặt) — có ở cả hai cách; cách 3 tự bật
   const [TT, KQ] = await Promise.all([`${ten}-cach3-trang-thai`, `${ten}-kiem-ke-kq`].map((f) => fetch(`./du-lieu/${f}.json`, { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : {})).catch(() => ({}))));
-  const dg = ganDanhGia({ THREE, scene, camera, dom: renderer.domElement, nut: $('b-kiem'), dsKhoi, CUA, KIEM_KE, CUA_SO, TT, KQ: KQ.mat || {}, trongDa, datThat, diemTaiAnh });
+  const dg = ganDanhGia({ THREE, scene, camera, dom: renderer.domElement, nut: $('b-kiem'), dsKhoi, CUA, KIEM_KE, CUA_SO, TT, KQ: KQ.mat || {}, trongDa, datThat, diemTaiAnh, lau: ten });
   if (CACH === '3' || dg.nho) dg.batTat(true); window.__ns.danhGia = dg;
 }

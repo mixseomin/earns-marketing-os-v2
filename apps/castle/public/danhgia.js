@@ -6,11 +6,14 @@
 // Bấm một chỗ trên lâu đài (khi lớp đang bật) → bảng: khối nào, đỉnh mô hình / đỉnh thật / lệch, mặt nào, kiểm kê nói gì, chi tiết trên mặt.
 // Lớp ẢNH THẬT 3D bật thì khung vẫn vẽ trên ảnh thật → thấy ngay khung mô hình lệch ảnh ở đâu (đó chính là chỗ sai cần sửa).
 // tra-repo-ok: lớp phủ đường kẻ three.js nhỏ của cảnh, dữ liệu từ các công cụ đo trong repo.
-export function ganDanhGia({ THREE, scene, camera, dom, nut, dsKhoi, CUA, KIEM_KE, CUA_SO, TT, KQ, trongDa, datThat, diemTaiAnh }) {
+// TẦNG 4 — HÀNG ĐỢI VÙNG (30/11/2026): mỗi mặt tường "khối#cạnh" + mỗi mái "khối#mai" là một vùng trong bảng castle.vung (scripts/chia-vung.mjs chia, kèm ảnh thấy vùng đó;
+//   scripts/chay-vung.mjs cho AI ngoài làm từng vùng, từng bước). Lớp này đọc /mp/vung mỗi 10 s và tô MÀU THEO TRẠNG THÁI: xám đậm thiếu ảnh · trắng chưa làm · lam đang chuẩn bị ·
+//   vàng chờ máy · tím đang chạy · cam tạm dừng (hết quota — mua thêm rồi chạy tiếp, không làm lại) · xanh đạt · đỏ cần người.
+export function ganDanhGia({ THREE, scene, camera, dom, nut, dsKhoi, CUA, KIEM_KE, CUA_SO, TT, KQ, trongDa, datThat, diemTaiAnh, lau = 'neuschwanstein' }) {
   const MAU = { doi: '#ffd400', do_tay: '#3ee07a', khop: '#ffffff', chua_do: '#ff4a3a', ngoai: '#888888', that: '#39b6ff', mat_khop: '#3ee07a', mat_sai: '#ff3b30', mat_so: '#ffd400', mat_luat: '#ff9a2e', ct_do: '#3ee07a', ct_luat: '#ff9a2e', ct_sai: '#ff3b30' };
   const TEN = { doi: 'cách 3 đổi theo bản đồ', do_tay: 'đã đo tay bằng tia', khop: 'đo khớp sẵn', chua_do: 'chưa đo được', ngoai: 'ngoài lâu đài' };
   const goc = new THREE.Group(); goc.visible = false; scene.add(goc);
-  const tang = { khoi: new THREE.Group(), mat: new THREE.Group(), ct: new THREE.Group(), chon: new THREE.Group() }; for (const g of Object.values(tang)) goc.add(g);
+  const tang = { khoi: new THREE.Group(), mat: new THREE.Group(), ct: new THREE.Group(), hd: new THREE.Group(), chon: new THREE.Group() }; for (const g of Object.values(tang)) goc.add(g);
   const tt = (id) => (typeof TT[id] === 'string' ? { tt: TT[id] } : TT[id] || null);
   const gan = (k) => Math.hypot(...k.v.reduce((s, p) => [s[0] + p[0] / k.v.length, s[1] + p[1] / k.v.length], [0, 0])) < 110;
   const dsK = dsKhoi.filter((k) => k.yTren != null && !(k.vo && k.coPart) && gan(k));
@@ -61,26 +64,55 @@ export function ganDanhGia({ THREE, scene, camera, dom, nut, dsKhoi, CUA, KIEM_K
       chuNhat(p[loai], [e.x - r, e.y - r, e.z], [e.x + r, e.y - r, e.z], [e.x + r, e.y + r, e.z], [e.x - r, e.y + r, e.z]); chuNhat(p[loai], [e.x, e.y - r, e.z - r], [e.x, e.y - r, e.z + r], [e.x, e.y + r, e.z + r], [e.x, e.y + r, e.z - r]); demCT[loai.slice(3)]++; }
     for (const [t, q] of Object.entries(p)) { const l = net(q, MAU[t]); if (l) tang.ct.add(l); }
   }
+  // ---- tầng 4: HÀNG ĐỢI VÙNG (đọc castle.vung qua /mp/vung)
+  const HD = { thieu_anh: ['#555555', 'thiếu ảnh'], chua: ['#cccccc', 'chưa làm'], chuan_bi: ['#3a7bff', 'đang chuẩn bị'], cho: ['#ffd400', 'chờ máy'], dang: ['#b36bff', 'đang chạy'],
+    tam_dung: ['#ff9a2e', 'tạm dừng (hết quota)'], dat: ['#3ee07a', 'đạt'], can_nguoi: ['#ff3b30', 'cần người'] };
+  const VUNG = new Map(); let hdLoi = null, hdLuc = 0, hdHen = null;
+  function veHd() {
+    for (const c of [...tang.hd.children]) { tang.hd.remove(c); c.geometry?.dispose(); }
+    const vien = {}, mat = {};
+    for (const v of VUNG.values()) { const h = v.hinh || {}, L = (vien[v.trang_thai] ??= []), F = (mat[v.trang_thai] ??= []);
+      if (v.loai === 'mat' && h.a && h.b && h.n) { const o = 0.25, A = [h.a[0] + h.n[0] * o, h.a[1] + h.n[1] * o], B = [h.b[0] + h.n[0] * o, h.b[1] + h.n[1] * o];
+        const P = [[A[0], h.y0, A[1]], [B[0], h.y0, B[1]], [B[0], h.y1, B[1]], [A[0], h.y1, A[1]]]; chuNhat(L, ...P); F.push(...P[0], ...P[1], ...P[2], ...P[0], ...P[2], ...P[3]); }
+      else if (v.loai === 'mai' && h.v?.length >= 3) { const y = h.y0 + 0.3, n = h.v.length;
+        for (let i = 0; i < n; i++) { const a = h.v[i], b = h.v[(i + 1) % n]; L.push(a[0], y, a[1], b[0], y, b[1]); }
+        if (h.y1 > y + 0.5) { const cx = h.v.reduce((s, p) => s + p[0], 0) / n, cz = h.v.reduce((s, p) => s + p[1], 0) / n; L.push(cx, y, cz, cx, h.y1, cz); }
+        try { for (const [i, j, k] of THREE.ShapeUtils.triangulateShape(h.v.map(([x, z]) => new THREE.Vector2(x, z)), [])) F.push(h.v[i][0], y, h.v[i][1], h.v[j][0], y, h.v[j][1], h.v[k][0], y, h.v[k][1]); } catch {} } }
+    for (const [t, p] of Object.entries(vien)) { const l = net(p, HD[t]?.[0] || '#fff', true, 1); if (l) tang.hd.add(l); }
+    for (const [t, p] of Object.entries(mat)) { if (!p.length) continue; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
+      const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: HD[t]?.[0] || '#fff', transparent: true, opacity: t === 'dang' ? 0.45 : 0.22, side: THREE.DoubleSide, depthWrite: false })); m.renderOrder = 997; tang.hd.add(m); }
+  }
+  async function napHd() {
+    clearTimeout(hdHen); if (!goc.visible || !hien.hd) return;
+    try { const r = await fetch(`/mp/vung?lau=${encodeURIComponent(lau)}`, { cache: 'no-store', credentials: 'same-origin' }); if (!r.ok) throw new Error('HTTP ' + r.status);
+      const j = await r.json(); VUNG.clear(); for (const v of j.vung || []) VUNG.set(v.id, v); hdLoi = null; hdLuc = Date.now(); veHd(); }
+    catch (e) { hdLoi = e.message; }
+    veBang(); hdHen = setTimeout(napHd, 10000);
+  }
   // ---- bảng điều khiển + bảng chọn
   const bang = document.createElement('div');
   bang.style.cssText = 'position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:6;display:none;padding:8px 12px;border-radius:10px;background:var(--o);border:1px solid #39b6ff;color:var(--chu);font:13px system-ui;max-width:calc(100vw - 32px);text-align:center';
   const chon = document.createElement('div');
   chon.style.cssText = 'position:fixed;left:16px;top:70px;z-index:6;display:none;width:min(360px,calc(100vw - 32px));max-height:60vh;overflow:auto;padding:10px 12px;border-radius:10px;background:var(--o);border:1px solid var(--vien);color:var(--chu);font:13px system-ui';
   document.body.append(bang, chon);
-  const hien = { khoi: true, mat: true, ct: false };
+  const hien = { khoi: true, mat: true, ct: false, hd: false };
   const sw = (k, ten) => `<label style="margin:0 6px;cursor:pointer"><input type="checkbox" data-t="${k}" ${hien[k] ? 'checked' : ''}> ${ten}</label>`;
   const dem = (o) => Object.entries(o).filter(([, n]) => n).map(([t, n]) => `<span style="color:${MAU[t]}">■</span> ${n}`).join(' ');
   const demK = {}; for (const k of dsK) { const t = tt(k.id)?.tt || 'khop'; demK[t] = (demK[t] || 0) + 1; }
   const demM = {}; for (const m of MAT) demM[m.loai] = (demM[m.loai] || 0) + 1;
   function veBang() {
-    bang.innerHTML = `<b>🧭 Kiểm từ tổng thể → chi tiết</b> — bấm vào lâu đài để xem chỗ đó đúng / sai gì<br>` + sw('khoi', 'Khối') + sw('mat', 'Mặt tường') + sw('ct', 'Chi tiết') +
+    bang.innerHTML = `<b>🧭 Kiểm từ tổng thể → chi tiết</b> — bấm vào lâu đài để xem chỗ đó đúng / sai gì<br>` + sw('khoi', 'Khối') + sw('mat', 'Mặt tường') + sw('ct', 'Chi tiết') + sw('hd', 'Hàng đợi vùng') +
       `<div style="font-size:12px;margin-top:4px;color:var(--mo)">Khối: ${dem(demK)} · <span style="color:${MAU.that}">━</span> đỉnh thật (ảnh 3D)` +
       ` &nbsp;|&nbsp; Mặt: <span style="color:${MAU.mat_khop}">■</span> khớp ảnh ${demM.mat_khop || 0} · <span style="color:${MAU.mat_sai}">■</span> sai ${demM.mat_sai || 0} · <span style="color:${MAU.mat_so}">■</span> có số đo, chưa kiểm ${demM.mat_so || 0} · <span style="color:${MAU.mat_luat}">■</span> chưa đo ${demM.mat_luat || 0}` +
-      (daCT ? ` &nbsp;|&nbsp; Chi tiết: <span style="color:${MAU.ct_do}">■</span> đo từ ảnh ${demCT.do} · <span style="color:${MAU.ct_luat}">■</span> luật chung ${demCT.luat} · <span style="color:${MAU.ct_sai}">■</span> sai ${demCT.sai}` : '') + '</div>';
-    bang.querySelectorAll('input[data-t]').forEach((c) => { c.onchange = () => { hien[c.dataset.t] = c.checked; if (c.dataset.t === 'ct' && c.checked && !daCT) dungCT(); apHien(); veBang(); }; });
+      (daCT ? ` &nbsp;|&nbsp; Chi tiết: <span style="color:${MAU.ct_do}">■</span> đo từ ảnh ${demCT.do} · <span style="color:${MAU.ct_luat}">■</span> luật chung ${demCT.luat} · <span style="color:${MAU.ct_sai}">■</span> sai ${demCT.sai}` : '') + '</div>' +
+      (hien.hd ? `<div style="font-size:12px;margin-top:4px">${hdLoi ? `<span style="color:${MAU.mat_sai}">Hàng đợi: chưa nối được (${hdLoi})</span>` : !hdLuc ? 'Hàng đợi: đang tải…'
+        : !VUNG.size ? 'Hàng đợi: chưa chia vùng nào (chạy scripts/chia-vung.mjs)' : (() => { const d = {}; let chi = 0; for (const v of VUNG.values()) { d[v.trang_thai] = (d[v.trang_thai] || 0) + 1; chi += +v.chi_usd || 0; }
+          return `Hàng đợi ${VUNG.size} vùng: ` + Object.keys(HD).filter((t) => d[t]).map((t) => `<span style="color:${HD[t][0]}">■</span> ${HD[t][1]} ${d[t]}`).join(' · ') + ` · đã chi $${chi.toFixed(3)}`; })()}</div>` : '');
+    bang.querySelectorAll('input[data-t]').forEach((c) => { c.onchange = () => { hien[c.dataset.t] = c.checked; if (c.dataset.t === 'ct' && c.checked && !daCT) dungCT();
+      if (c.dataset.t === 'hd') { if (c.checked) { hien.mat = false; napHd(); } else clearTimeout(hdHen); } apHien(); veBang(); }; });
   }
-  const apHien = () => { tang.khoi.visible = hien.khoi; tang.mat.visible = hien.mat; tang.ct.visible = hien.ct; };
-  function batTat(b) { goc.visible = b; bang.style.display = b ? 'block' : 'none'; if (!b) chon.style.display = 'none'; nut?.classList.toggle('chinh', b); if (b) { veBang(); apHien(); } try { localStorage.setItem('ns-kiem', b ? '1' : '0'); } catch {} }
+  const apHien = () => { tang.khoi.visible = hien.khoi; tang.mat.visible = hien.mat; tang.ct.visible = hien.ct; tang.hd.visible = hien.hd; };
+  function batTat(b) { goc.visible = b; bang.style.display = b ? 'block' : 'none'; if (!b) chon.style.display = 'none'; nut?.classList.toggle('chinh', b); if (b) { veBang(); apHien(); if (hien.hd) napHd(); } else clearTimeout(hdHen); try { localStorage.setItem('ns-kiem', b ? '1' : '0'); } catch {} }
   // bấm chọn: nhấp (không kéo) lên khung vẽ khi lớp đang bật
   let xuong = null;
   dom.addEventListener('pointerdown', (e) => { xuong = goc.visible ? [e.clientX, e.clientY] : null; });
@@ -101,10 +133,15 @@ export function ganDanhGia({ THREE, scene, camera, dom, nut, dsKhoi, CUA, KIEM_K
       `<div><b>1 · Khối</b> ${kid} — <span style="color:${MAU[d?.tt] || '#fff'}">${TEN[d?.tt] || 'chưa có trạng thái'}</span><br>đỉnh mô hình ${k?.yTren?.toFixed(1)} m · ${d?.dinh != null ? (d.chong ? `đỉnh thật đo lẫn khối chồng trên (${d.dinh} m)` : `đỉnh thật ${d.dinh} m → <b style="color:${Math.abs(lech) > 1.5 ? MAU.mat_sai : MAU.mat_khop}">${lech > 0 ? 'cao hơn' : 'thấp hơn'} ${Math.abs(lech)} m</b>`) : 'chưa đo được đỉnh thật'}</div>` +
       `<div style="margin-top:6px"><b>2 · Mặt tường</b> ${t.mat} — ${m ? `<span style="color:${MAU[m.loai]}">${{ mat_khop: 'kiểm kê khớp ảnh', mat_sai: 'kiểm kê ra lỗi', mat_so: 'có số đo từ ảnh, chưa kiểm kê', mat_luat: 'dựng theo luật chung, CHƯA ĐO' }[m.loai]}</span>` : 'mặt khuất / trong nhà'}` +
       (kq ? `<br>${kq.ten ? `kiểm kê "${kq.ten}"` : ''}${kq.anh ? ` · ảnh: ${kq.anh}` : ''} · ${kq.khop} mục khớp${kq.loi?.length ? `<br><span style="color:${MAU.mat_sai}">✗ ${kq.loi.join('<br>✗ ')}</span>` : ''}` : '') + '</div>' +
-      `<div style="margin-top:6px"><b>3 · Chi tiết trên mặt</b> ${Object.entries(ctTren).map(([a, n]) => `${a} ${n}`).join(' · ') || 'chưa có chi tiết ghi sổ'}</div>`;
+      `<div style="margin-top:6px"><b>3 · Chi tiết trên mặt</b> ${Object.entries(ctTren).map(([a, n]) => `${a} ${n}`).join(' · ') || 'chưa có chi tiết ghi sổ'}</div>` + oHd(VUNG.get(t.mat), VUNG.get(`${kid}#mai`));
     chon.style.display = 'block'; chon.querySelector('button').onclick = () => { chon.style.display = 'none'; for (const c of [...tang.chon.children]) tang.chon.remove(c); };
   });
+  function oHd(...ds) { if (!hien.hd) return ''; ds = ds.filter(Boolean); if (!ds.length) return `<div style="margin-top:6px"><b>4 · Hàng đợi</b> mặt này chưa thành vùng (quá ngắn / khuất / chưa chia)</div>`;
+    const esc = (x) => String(x).replace(/[<>&]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' })[c]);
+    return ds.map((v) => `<div style="margin-top:6px"><b>4 · Hàng đợi</b> ${v.id} — <b style="color:${HD[v.trang_thai]?.[0]}">${HD[v.trang_thai]?.[1] || v.trang_thai}</b>${v.buoc ? ` · bước ${esc(v.buoc)}` : ''}` +
+      `<br>đã xong: ${Object.keys(v.buoc_xong || {}).map(esc).join(', ') || 'chưa bước nào'} · ${(v.anh || []).length} ảnh thấy vùng · ${v.so_luot} lượt AI · $${(+v.chi_usd || 0).toFixed(4)}` +
+      (v.ghi_chu ? `<br><span style="color:var(--mo)">${esc(v.ghi_chu)}</span>` : '') + '</div>').join(''); }
   if (nut) nut.onclick = (e) => { e.stopPropagation(); batTat(!goc.visible); };
   let nho = '0'; try { nho = localStorage.getItem('ns-kiem') || '0'; } catch {}
-  return { batTat, dangBat: () => goc.visible, nho: nho === '1' };
+  return { batTat, dangBat: () => goc.visible, nho: nho === '1', MAT, dsK };
 }

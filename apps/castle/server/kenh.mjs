@@ -97,11 +97,53 @@ async function xuLyTaiAnh(u, res) {
     const b = Buffer.from(await r.arrayBuffer()); if (b.length > 8e6) { res.writeHead(413).end(); return; }
     res.writeHead(200, { 'Content-Type': loai, 'Cache-Control': 'private, max-age=3600' }).end(b); } catch (e) { console.warn('[anh-tai]', dich.hostname, e.message); res.writeHead(502).end(); }
 }
+// 🧭 HÀNG ĐỢI VÙNG (30/11/2026): bảng castle.vung (migration 0507). GET /mp/vung?lau= → mọi vùng + trạng thái cho lớp "Hàng đợi" trên trang (sau SSO, chỉ đọc).
+// POST /mp/vung CHỈ từ chính máy chủ (CLI qua ssh … curl 127.0.0.1:3891), như /mp/lech: { lam: 'chia' | 'lay' | 'ghi' | 'nha', … }
+//   chia: { lau, vung: [...] } — scripts/chia-vung.mjs ghi vùng + ảnh; KHÔNG đè tiến độ: vùng đã qua bước nào / đang chạy / tạm dừng / đạt giữ nguyên trạng thái + buoc_xong
+//   lay:  { lau, may, id? } — giữ vùng kế ('cho' rồi 'tam_dung', thu_tu nhỏ trước; vùng 'dang' bị giữ > 30 phút coi như máy sập, lấy lại) → { vung } | { vung: null }
+//   ghi:  { lau, id, trang_thai?, buoc?, xong_buoc?: {ten, ...}, diem?, ghi_chu?, chi_usd?, luot?: {buoc, model, vao, ra, chi_usd, ket_qua, chi_tiet} } — cộng dồn chi + số lượt
+const VUNG_NHO = new Map();
+async function xuLyVung(req, u, res) {
+  const tra = (ma, j) => res.writeHead(ma, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...(THU ? { 'Access-Control-Allow-Origin': '*' } : {}) }).end(JSON.stringify(j));
+  if (!sql) return tra(503, { loi: 'chạy thử không có DB' });
+  if (req.method === 'GET') { const lau = String(u.searchParams.get('lau') || '').slice(0, 40); const nho = VUNG_NHO.get(lau); if (nho && Date.now() - nho.luc < 4000) return tra(200, nho.kq);
+    try { const ds = await sql`SELECT id, loai, khoi, ten, thu_tu, hinh, anh, trang_thai, buoc, buoc_xong, diem, ghi_chu, so_luot, chi_usd::float AS chi_usd, cap_nhat FROM castle.vung WHERE lau = ${lau} ORDER BY thu_tu`;
+      const kq = { lau, luc: Date.now(), vung: ds }; VUNG_NHO.set(lau, { luc: Date.now(), kq }); return tra(200, kq); } catch (e) { return tra(500, { loi: e.message }); } }
+  const ip = req.socket.remoteAddress || ''; if (req.headers['x-forwarded-for'] || !/^(::ffff:)?127\.0\.0\.1$|^::1$/.test(ip)) return tra(403, {});
+  let b = ''; req.on('data', (c) => { b += c; if (b.length > 8e6) req.destroy(); });
+  req.on('end', async () => { try { const j = JSON.parse(b), lau = String(j.lau || '').slice(0, 40); if (!lau) throw new Error('thiếu lau'); VUNG_NHO.delete(lau);
+    if (j.lam === 'chia') { let n = 0;
+      for (const v of j.vung || []) { await sql`INSERT INTO castle.vung (lau, id, loai, khoi, ten, thu_tu, hinh, anh, trang_thai, buoc, buoc_xong, diem, ghi_chu)
+          VALUES (${lau}, ${v.id}, ${v.loai}, ${v.khoi}, ${v.ten || null}, ${v.thu_tu | 0}, ${sql.json(v.hinh)}, ${sql.json(v.anh || [])}, ${v.trang_thai}, ${v.buoc || null}, ${sql.json(v.buoc_xong || {})}, ${sql.json(v.diem || {})}, ${v.ghi_chu || null})
+          ON CONFLICT (lau, id) DO UPDATE SET loai = EXCLUDED.loai, khoi = EXCLUDED.khoi, ten = EXCLUDED.ten, thu_tu = EXCLUDED.thu_tu, hinh = EXCLUDED.hinh, anh = EXCLUDED.anh,
+            diem = castle.vung.diem || EXCLUDED.diem, buoc_xong = EXCLUDED.buoc_xong || castle.vung.buoc_xong,
+            trang_thai = CASE WHEN castle.vung.trang_thai IN ('thieu_anh', 'chua', 'chuan_bi', 'cho') AND castle.vung.so_luot = 0 THEN EXCLUDED.trang_thai ELSE castle.vung.trang_thai END,
+            buoc = CASE WHEN castle.vung.so_luot = 0 THEN EXCLUDED.buoc ELSE castle.vung.buoc END,
+            ghi_chu = CASE WHEN castle.vung.so_luot = 0 THEN EXCLUDED.ghi_chu ELSE castle.vung.ghi_chu END, cap_nhat = now()`; n++; }
+      const bo = (j.vung || []).map((v) => v.id); const [{ c }] = await sql`SELECT count(*)::int AS c FROM castle.vung WHERE lau = ${lau} AND NOT (id = ANY(${bo}))`;
+      return tra(200, { ok: true, ghi: n, ngoai_lan_chia: c }); } // vùng cũ không còn trong lần chia này: KHÔNG xoá (giữ tiến độ), chỉ báo số
+    if (j.lam === 'lay') { const may = String(j.may || '?').slice(0, 80);
+      const [v] = await sql`UPDATE castle.vung SET trang_thai = 'dang', giu_boi = ${may}, cap_nhat = now() WHERE (lau, id) = (
+          SELECT lau, id FROM castle.vung WHERE lau = ${lau} AND ${j.id ? sql`id = ${String(j.id)}` : sql`(trang_thai IN ('cho', 'tam_dung') OR (trang_thai = 'dang' AND cap_nhat < now() - interval '30 minutes'))`}
+          ORDER BY (trang_thai = 'tam_dung') DESC, thu_tu LIMIT 1 FOR UPDATE SKIP LOCKED) RETURNING *`;
+      return tra(200, { vung: v || null }); }
+    if (j.lam === 'ghi') { const id = String(j.id || ''); if (!id) throw new Error('thiếu id');
+      const xb = j.xong_buoc?.ten ? { [j.xong_buoc.ten]: { ...j.xong_buoc, luc: new Date().toISOString() } } : {}, chi = +j.chi_usd || 0;
+      const [v] = await sql`UPDATE castle.vung SET trang_thai = COALESCE(${j.trang_thai || null}, trang_thai), buoc = COALESCE(${j.buoc || null}, buoc), buoc_xong = buoc_xong || ${sql.json(xb)},
+          diem = diem || ${sql.json(j.diem || {})}, ghi_chu = COALESCE(${j.ghi_chu ?? null}, ghi_chu), chi_usd = chi_usd + ${chi}, so_luot = so_luot + ${j.luot ? 1 : 0},
+          giu_boi = CASE WHEN ${j.trang_thai || 'dang'} = 'dang' THEN giu_boi ELSE NULL END, cap_nhat = now() WHERE lau = ${lau} AND id = ${id} RETURNING id, trang_thai, buoc`;
+      if (!v) throw new Error('không có vùng ' + id);
+      if (j.luot) { const l = j.luot; await sql`INSERT INTO castle.vung_luot (lau, vung, buoc, model, vao, ra, chi_usd, ket_qua, chi_tiet) VALUES (${lau}, ${id}, ${String(l.buoc || j.buoc || '?')}, ${l.model || null}, ${l.vao ?? null}, ${l.ra ?? null}, ${+l.chi_usd || 0}, ${String(l.ket_qua || '?')}, ${sql.json(l.chi_tiet || {})})`; }
+      return tra(200, { ok: true, vung: v }); }
+    throw new Error('lam phải là chia | lay | ghi');
+  } catch (e) { tra(400, { ok: false, loi: e.message }); } });
+}
 const may = http.createServer((req, res) => {
   const u = new URL(req.url, 'http://x');
   if (u.pathname === '/mp/anh-quanh') { void xuLyAnhQuanh(u, res); return; }
   if (u.pathname === '/mp/anh-tai') { void xuLyTaiAnh(u, res); return; }
   if (u.pathname === '/mp/lech') { xuLyLech(req, res); return; }
+  if (u.pathname === '/mp/vung') { void xuLyVung(req, u, res); return; }
   if (u.pathname === '/mp/kenh') { const lau = u.searchParams.get('lau'); if (!LAU.has(lau)) { res.writeHead(400).end('{}'); return; }
     res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...(THU ? { 'Access-Control-Allow-Origin': '*' } : {}) }).end(JSON.stringify(demKenh(lau))); return; }
   res.writeHead(404).end();

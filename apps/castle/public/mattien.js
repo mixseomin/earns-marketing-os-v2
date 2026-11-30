@@ -49,7 +49,7 @@ export function boTriDo(hang, yTran = Infinity, yChan = null, L = Infinity) {   
     const hh = { ...h, y0: b0 + 0.1, y1: b1 - 0.15, hMax: b1 - b0 - 0.25 }; // ô nằm gọn trong dải của hàng (hMax: oCum không nới quá dải)
     const tran = Math.min(yTran, i + 1 < H.length ? khoang[i + 1][0] : Infinity);
     for (const c of h.cum) {
-      const d = oCum(c, hh), W = d.n * d.w + (d.n - 1) * d.k, vom = !h.that && d.n === 2 && tran - (d.y + d.h) >= 0.9, x0 = d.s - W / 2 - (vom ? 0.5 : 0.3), x1 = d.s + W / 2 + (vom ? 0.5 : 0.3), y0 = d.y - 0.15, y1 = d.y + d.h + (vom ? 0.6 : 0.15);
+      const d = oCum(c, hh), W = d.n * d.w + (d.n - 1) * d.k, vom = (h.that ? !!c[3]?.vom : d.n === 2) && tran - (d.y + d.h) >= 0.9, x0 = d.s - W / 2 - (vom ? 0.5 : 0.3), x1 = d.s + W / 2 + (vom ? 0.5 : 0.3), y0 = d.y - 0.15, y1 = d.y + d.h + (vom ? 0.6 : 0.15);
       if (yChan != null && (d.s - W / 2 < -0.1 || d.s + W / 2 > L + 0.1)) continue;   // chỉ khi bật lọc (số đo tự động) — mặt đo tay cố ý cho cụm vắt qua đầu cạnh, kể cả s âm
       if (dat.some((b) => x0 < b[1] - 0.1 && b[0] + 0.1 < x1 && y0 < b[3] && b[2] < y1)) continue; // chạm khung < 0,1 m vẫn giữ (hai cửa đơn sát nhau, d1 30/11: cửa thứ hai bị bỏ vì chạm 3 cm)
       dat.push([x0, x1, y0, y1]); ra.push({ c, h: hh, d, vom });
@@ -145,7 +145,7 @@ export function datMatTien({ THREE, mergeGeometries, tuong, biChe, nhe = false, 
             if (moi.some(deLen)) continue;
             if (!doTu.khung && moi.some((o) => nhuongSo(o, doSo, nguongDo))) continue; // số đo TỰ ĐỘNG trên ảnh Google nhường lỗ đo trên ảnh thật; mặt đo tay (khung) giữ
             // cửa đôi: vòm đá lớn bao ngoài (ảnh 360° cánh Torbau; kiểu Roman) — chỉ khi boTriDo thấy còn chỗ phía trên
-            const g = nhomCua(THREE, { n: d.n, w: d.w, h: d.h, k: d.k, cot: h.that ? (h.cot ?? 0.1) : 0.06, coCot: !(h.that && d.n === 1), lomLien: !!h.that, vom, nhe }); // hàng đo ảnh thật: cột mập có đầu cột (ảnh d1 30/11), cửa đơn trơn không cột
+            const g = nhomCua(THREE, { n: d.n, w: d.w, h: d.h, k: d.k, cot: h.that ? (h.cot ?? 0.1) : 0.06, coCot: h.that ? (c[3]?.cot ?? d.n > 1) : true, lomLien: !!h.that, vom, nhe }); // hàng đo ảnh thật: cột mập có đầu cột (ảnh d1 30/11), cửa đơn trơn không cột
             const dat = (gg) => { gg.rotateY(goc); gg.translate(x1 + ux * d.s, d.y, z1 + uz * d.s); return gg; };
             if (!coAnh || coLo.some(Boolean)) { for (const gg of g.da) doDa.push(dat(gg)); for (const gg of g.bong) doBong.push(dat(gg)); g.toi.forEach((gg, j) => { if (!coLo[j]) doToi.push(dat(gg)); }); } // mặt có ảnh dán: ảnh đã có cửa thật — chỉ dựng khung cho cụm có ô mở được
             cua.push(...moi);
@@ -200,7 +200,7 @@ export function nhomCua(THREE, { n = 3, w = 0.5, h = 2, vom = true, nhe = false,
     HV.dat(B, 'toi', new THREE.ShapeGeometry(sh, nhe ? 4 : 8), cx, 0, 0.015);
     HV.vomCuon(B, { R: w / 2 + cot * 0.1, day: cot * 1.6, nho: 0.13, n: 1, x: cx, y: yV, ten: 'da' }); // vành đá liền có vát quanh đầu ô
   }
-  if (lomLien && n > 1) HV.dat(B, 'toi', new THREE.PlaneGeometry(W, yV), 0, yV / 2, 0.01);
+  if (lomLien && coCot && n > 1) HV.dat(B, 'toi', new THREE.PlaneGeometry(W, yV), 0, yV / 2, 0.01);
   const zc = lomLien ? 0.32 : 0.14; // lòng cửa sâu (ảnh thật): cột đứng hẳn ra trước khoảng tối → nhìn xiên thấy cột trắng đè lên lòng tối
   for (let i = 0; i <= (coCot ? n : -1); i++) { // cột nhỏ giữa / hai bên các ô: chân cột + thân + đầu cột
     const x = i === 0 ? -W / 2 - cot : i === n ? W / 2 + cot : -W / 2 + i * (w + k) - k / 2;

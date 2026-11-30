@@ -251,6 +251,10 @@ export async function tuSuaTapS2(phimId: number, tapId: number): Promise<{ ok: t
       if (!c.ok) c = await tachCanhTapDb(db, id, 0, me.email ?? '', s);
       if (!c.ok) return { ok: false, loi: `tách cảnh bản viết lại: ${c.loi}` };
       for (let k = 0; k < 2; k++) { const g = await ganMauTuDongDb(db, pid, id); if (!g.ok || !g.so) break; }
+      // logline = "ý tác giả" người xem so khớp; để logline của bản cũ thì bản mới bị chấm "lệch ý" dù kể rõ (tập 8672 viết lại lần 1: 5/10 vì so với logline cũ)
+      await buoc('Đang tóm lại logline theo kịch bản mới…');
+      const ll = await hamSuaQt(pid, id).goiLogline();
+      if (!ll.ok) return { ok: false, loi: `tóm logline bản viết lại: ${ll.loi}` };
       return { ok: true, so: c.data };
     };
     for (let vong = 1; vong <= 6; vong++) {

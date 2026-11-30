@@ -876,7 +876,12 @@ L7_CHI, L7_NGAY, L7_ROI = 5.0, 5, -30
 tat_l7 = []
 # L4 — LỖ ĐỀU ≥ 4 NGÀY → TẮT (anh 29/10/2026 "L4 bật đi", sau #68970 lọt L7 ở −29%): 7 ngày đã khép, ≥ L4_NGAY ngày có chi, chi ≥ L4_CHI, ROI < L4_ROI% → tắt hẳn.
 # Đo camp $1: 130 camp lỗ < −20% sau 4 ngày có chi, phần chạy tiếp chi $149 lãi −$38 (ROI −25%), 12 camp gỡ được cộng chỉ +$9.5, không camp nào thành camp thắng.
-L4_CHI, L4_NGAY, L4_ROI = 5.0, 4, -20
+# ĐỔI 30/11/2026 (anh, etp2 #1998 "phải là cả 4 ngày gần nhất đều có ROI âm chứ ko phải ROI tổng"): bỏ ROI cộng 7 ngày < −20%; nay 4 ngày có chi GẦN NHẤT
+# trong 7 ngày đã khép phải TỪNG ngày ROI < L4_ROI% (âm). Một ngày lãi trong 4 ngày đó = không chạm. Giữ ≥ L4_NGAY ngày có chi + chi 7 ngày ≥ L4_CHI.
+L4_CHI, L4_NGAY, L4_ROI = 5.0, 4, 0
+def _l4_gan(ds, d7):   # 4 ngày có chi gần nhất trong 7 ngày đã khép — DÙNG CHUNG luật tắt + thẻ xét luật (không lệch hai đầu)
+    return sorted(x for x in ds if x[0] in d7)[-L4_NGAY:]
+def _l4_lo(x): return x[1] > 0 and (x[2] - x[1]) / x[1] * 100 < L4_ROI
 try: _ROAS = (CONG.camp_roas() | {int(c["id"]) for c in ds_camp if CONG.la_roas(c)}) - CONG.camp_clone_doi()   # clone camp đội = camp thường (anh 23/11/2026, cong.sql_clone_doi)
 except Exception as e: _ROAS = {int(c["id"]) for c in ds_camp if CONG.la_roas(c)}; loi_may.append((0, f"không đọc được danh sách camp ROAS trong kho: {str(e)[:80]}"))
 # L4 ÁP CẢ ★ ROAS (anh 03/11/2026 "set rule thế nào để nó tự xử lý": 11 camp ROAS Number One tiêu $3–9/ngày, lỗ dồn −13%, lọt RL / R0 / G10 — RL đòi
@@ -889,8 +894,9 @@ try:
         if _c not in _dc or _c in _D24 or (_c in _l3id and _c not in _ROAS): continue   # camp ROAS: L3 / D24 không áp (_bo_roas) → L4 xét luôn
         _x = [x for x in _ds if x[0] in _d7]
         _ca, _ta = sum(x[1] for x in _x), sum(x[2] for x in _x)
-        if len(_x) < L4_NGAY or _ca < L4_CHI or (_ta - _ca) / _ca * 100 >= L4_ROI: continue
-        tat_l4.append((_c, f"#{_ten[:70]} · 7 ngày đã khép: {len(_x)} ngày có chi, {sum(1 for x in _x if x[2] < x[1])} ngày lỗ · chi ${_ca:.2f} · lãi ${_ta - _ca:+.2f} · ROI {(_ta - _ca) / _ca * 100:+.0f}% → TẮT (luật L4: ROI 7 ngày < {L4_ROI}%, chi ≥ ${L4_CHI:g}, ≥ {L4_NGAY} ngày có chi)"))
+        _g4 = _l4_gan(_ds, _d7)
+        if len(_x) < L4_NGAY or _ca < L4_CHI or not all(_l4_lo(x) for x in _g4): continue
+        tat_l4.append((_c, f"#{_ten[:70]} · 4 ngày có chi gần nhất ĐỀU lỗ: {', '.join(f'{x[0]:%d/%m} {(x[2] - x[1]) / x[1] * 100:+.0f}%' for x in _g4)} · 7 ngày đã khép: {len(_x)} ngày có chi · chi ${_ca:.2f} · lãi ${_ta - _ca:+.2f} · ROI {(_ta - _ca) / _ca * 100:+.0f}% → TẮT (luật L4: cả {L4_NGAY} ngày có chi gần nhất ROI < {L4_ROI}%, chi 7 ngày ≥ ${L4_CHI:g})"))
     tat_l4.sort(key=lambda x: float(x[1].split("lãi $")[1].split(" ")[0]))
 except Exception as e:
     loi_may.append((0, f"luật L4 lỗi: {str(e)[:80]}"))
@@ -1509,9 +1515,12 @@ def _xet_luat():
             def _the_l4(cid):   # thẻ L4 dùng chung camp thường + ★ ROAS (anh 03/11/2026: L4 áp cả ROAS — "chưa thấy L4 lên à ?": nhánh ROAS trước chỉ dựng RL / R0 / T30 / G10)
                 _gl = _ng.get(int(cid), [None, []])[1] if "_ng" in globals() else []
                 _x7 = [x for x in _gl if x[0] in _d7] if "_d7" in globals() else []; _c7, _t7_ = sum(x[1] for x in _x7), sum(x[2] for x in _x7); _r7 = (_t7_ - _c7) / _c7 * 100 if _c7 >= 0.3 else None
-                return L("l4", "L4 · lỗ đều ≥ 4 ngày", f"7 ngày đã khép: chi ≥ ${L4_CHI:g}, ≥ {L4_NGAY} ngày có chi, ROI < {L4_ROI}% → máy tắt hẳn (bắt camp $1 lỗ đều mà L3 / T2 / OFF bỏ lọt — anh 29/10/2026, thay L7; áp cả ★ ROAS từ 03/11/2026).",
-                    [["Ngày có chi (7 ngày đã khép)", f"{len(_x7)} ngày", f"≥ {L4_NGAY}", len(_x7) >= L4_NGAY], ["Chi 7 ngày", f(_c7, "$"), f"≥ ${L4_CHI:g}", _c7 >= L4_CHI], ["ROI 7 ngày", f(_r7, "%"), f"< {L4_ROI}%", _r7 is not None and _r7 < L4_ROI]],
-                    "tat_l4" if int(cid) in vao["tat_l4"] else None, lo=_r7 is not None and _r7 < 0)
+                _g4 = _l4_gan(_gl, _d7) if "_d7" in globals() else []; _n4 = sum(1 for x in _g4 if _l4_lo(x))
+                return L("l4", "L4 · lỗ đều ≥ 4 ngày", f"7 ngày đã khép: ≥ {L4_NGAY} ngày có chi, chi ≥ ${L4_CHI:g}, và CẢ {L4_NGAY} ngày có chi gần nhất đều ROI < {L4_ROI}% (một ngày lãi là không chạm) → máy tắt hẳn (anh 29/10/2026, thay L7; áp cả ★ ROAS từ 03/11/2026; đổi từ ROI cộng 7 ngày sang từng ngày 30/11/2026 #1998).",
+                    # mỗi ngày trong 4 ngày gần nhất là MỘT dòng điều kiện → thẻ 'gần' = thiếu đúng một (3/4 ngày lỗ, hoặc đủ 4 ngày lỗ mà chỉ thiếu ngày / chi)
+                    [["Ngày có chi (7 ngày đã khép)", f"{len(_x7)} ngày", f"≥ {L4_NGAY}", len(_x7) >= L4_NGAY], ["Chi 7 ngày", f(_c7, "$"), f"≥ ${L4_CHI:g}", _c7 >= L4_CHI]]
+                    + [[f"ROI ngày {x[0]:%d/%m}", f((x[2] - x[1]) / x[1] * 100, "%"), f"< {L4_ROI}%", _l4_lo(x)] for x in reversed(_g4)],
+                    "tat_l4" if int(cid) in vao["tat_l4"] else None, lo=_n4 > 0)
             if int(cid) in _ROAS:
                 # RL — điều kiện hiện đủ trên thẻ xét luật (trước đây dk rỗng → thẻ ghi "Đạt" mà không nói đạt cái gì)
                 _g = lambda t: (globals().get(t) or {}).get(cid) or (globals().get(t) or {}).get(str(cid))

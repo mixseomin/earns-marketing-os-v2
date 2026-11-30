@@ -212,7 +212,8 @@ def main(a):
             if rd and not rd_ok: raise ValueError(f"luật RĐ: ${ns} vượt ⌊${truoc['ns']} × 1,5⌋ / trần $30 hoặc camp không phải ★ ROAS")
             if ns not in MUC and not (ns in RN_BAC and cid in CONG.camp_roas()) and not tay and not rd_ok: raise ValueError(f"${ns} không phải mức hợp lệ {sorted(MUC)}" + (f" (★ ROAS thêm {sorted(RN_BAC)})" if ns in RN_BAC else ""))
             if truoc["tt"] != "ACTIVE": raise ValueError(f"camp đang {truoc['tt']}, không tăng")
-            if ns <= float(truoc["ns"] or 0): raise ValueError(f"camp đã ${truoc['ns']} ≥ ${ns}")
+            # camp ĐÃ ở / trên mức đích (người khác vừa tăng trước, lệnh cũ tới muộn, lệnh thử) = không còn việc, KHÔNG phải lỗi lệnh → ok NULL (30/11/2026 #114014: anh tay $8→$12 rồi lệnh $12 tới sau, ⛔ Lỗi lệnh "camp đã $12 ≥ $12")
+            if ns <= float(truoc["ns"] or 0): raise ChanLuat(f"camp đã ${truoc['ns']} ≥ ${ns}")
             # LỆNH TRỰC TIẾP của anh (vé truc_tiep, cong.py --ve-truc-tiep — anh 20/11/2026 09:35): miễn nhịp 24 giờ + khoá sau giảm; cổng kiem vẫn chặn phim cấm
             if CONG.truc_tiep("tang", [cid]): bo_nhip = ep = True
             if rd_ok and not bo_nhip: ly = None   # luật RĐ đã chấm cổng riêng (ROI > 10% + chi > 80% hôm nay)
@@ -231,7 +232,7 @@ def main(a):
             if ns < 1 or (not tay and ns not in MUC_GIAM): raise ValueError(f"${ns} không phải mức hợp lệ {sorted(MUC_GIAM)}")
             # camp tạm dừng chỉ được hạ về SÀN $1 (08/11/2026: 2 bản dup bộ 4 PAUSED kẹt ở $3 của AB01 vì lệnh giảm từ chối camp tạm dừng — bật lại sẽ chạy $3)
             if truoc["tt"] != "ACTIVE" and ns != 1: raise ValueError(f"camp đang {truoc['tt']}, chỉ hạ về $1")
-            if ns >= float(truoc["ns"] or 0): raise ValueError(f"camp đang ${truoc['ns']} ≤ ${ns}, không phải giảm")
+            if ns >= float(truoc["ns"] or 0): raise ChanLuat(f"camp đang ${truoc['ns']} ≤ ${ns}, không phải giảm")   # đã ở / dưới mức đích = không còn việc, ok NULL (cùng lớp với tăng)
             ly = None if ep else NT.chan_giam(lambda p: api(p), cid)
             if ly: raise ValueError(ly)
             api("/api/v1/campaigns/update", {"campaign": {"campaign_id": cid, "source_payload": {"daily_budget": ns}}})

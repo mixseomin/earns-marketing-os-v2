@@ -278,8 +278,23 @@ function tuDL(k) { const p = JSON.parse(JSON.stringify(DL[k])); return { giong: 
 // ── phim THẬT của studio.on.tc: đọc qua đường đọc song song của studio (POST /api/xv/doc — vhost studio2 chuyển /api/xv/ sang cổng studio, cùng phiên SSO mos2)
 //    rồi ghép về mô hình dự án ở đây. Bản gốc từng cảnh giữ ở GOC (theo id cảnh) cho việc soi bước / nhật ký — không nằm trong D vì sổ hoàn tác chép cả D.
 const TRONG = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 16"><rect width="9" height="16" fill="#2a2d3a"/></svg>');
+// máy chủ đang khởi động lại (deploy studio hay mos2 — mọi lệnh qua cổng kiểm đăng nhập của mos2): nginx trả 500/502/503 hoặc mất kết nối vài chục giây.
+// Đường ĐỌC thử lại tự động (đọc lại không hại gì); đường GHI không thử lại để khỏi chạy một bước hai lần.
+const CHO_THU_LAI = [2000, 5000, 10000, 15000];
 async function goiDuong(duong, ham, args) {
-  let r; try { r = await fetch(`/api/xv/${duong}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ham, args }) }); } catch { throw new Error('không gọi được máy chủ studio (có thể phiên đăng nhập đã hết, hãy tải lại trang)'); }
+  const thuLai = duong === 'doc';
+  let r;
+  for (let lan = 0; ; lan++) {
+    let hong = false;
+    try { r = await fetch(`/api/xv/${duong}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ham, args }) }); hong = [500, 502, 503].includes(r.status) && !(r.headers.get('content-type') || '').includes('json'); }
+    catch { hong = true; r = null; }
+    if (!hong) break;
+    if (!thuLai || lan >= CHO_THU_LAI.length) {
+      if (!r) throw new Error('không gọi được máy chủ studio (có thể phiên đăng nhập đã hết, hãy tải lại trang)');
+      throw new Error(`máy chủ studio đang khởi động lại (lỗi ${r.status}); chờ một phút rồi tải lại trang`);
+    }
+    await new Promise((x) => setTimeout(x, CHO_THU_LAI[lan]));
+  }
   const j = await r.json().catch(() => null);
   if (r.status === 524 || r.status === 504) throw Object.assign(new Error('studio chưa trả lời kịp; việc có thể vẫn đang chạy bên đó, chờ một phút rồi bấm ↻ đọc lại'), { chuaKip: true });
   if (!r.ok || !j || j.loi) throw new Error(j?.loi || `máy chủ studio trả lỗi ${r.status}`);

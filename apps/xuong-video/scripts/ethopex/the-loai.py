@@ -9,7 +9,8 @@ và có báo cáo"). Chạy trên box3.
 Dùng: the-loai.py [--tg] · the-loai.py --gan 94344=vo_danh 92980=vo_danh"""
 import datetime as dt, json, os, re, subprocess, sys, urllib.request
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "etp")); import ethopex_api as EA   # cổng chung: chỉ tài khoản nhà (anh 28/10/2026)
-q = lambda s: subprocess.run(["psql", os.environ["DATABASE_URL"], "-tAc", s], capture_output=True, text=True).stdout.strip()
+# câu SQL đi qua stdin, không qua tham số: bảng JSON thể loại × phim vượt trần 128 KB một tham số của Linux → OSError Argument list too long (30/11/2026)
+q = lambda s: subprocess.run(["psql", os.environ["DATABASE_URL"], "-tA"], input=s, capture_output=True, text=True).stdout.strip()
 TL = {"ty_phu": "Tỷ phú / CEO / thừa kế", "vo_danh": "Kẻ vô danh lật ngược", "hoi_han": "Gia đình hối hận / phản bội", "me_con": "Mẹ – con / em bé / bảo mẫu",
       "soi": "Alpha / sói / Luna", "fantasy": "Rồng / phép thuật / thần", "vien_tuong": "Viễn tưởng / siêu anh hùng", "he_thong": "Hệ thống / trùng sinh / dị năng",
       "mafia": "Mafia", "hoc_duong": "Học đường / thể thao", "co_trang": "Cổ trang / hoàng gia / lịch sử", "tinh_cam": "Tình cảm", "doi_thuong": "Đời thường / ẩm thực / công sở"}

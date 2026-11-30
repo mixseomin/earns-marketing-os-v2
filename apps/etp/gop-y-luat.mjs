@@ -2064,4 +2064,7 @@ export const LUAT = [
   { card: 'roas-dem-3011', tep: 'apps/xuong-video/scripts/ethopex/luat-ethopex.py', co: 'RD_ROI, RD_SP, RD_TRAN, RD_HS = 10, 80, 30, 1.5', vi: 'RĐ: ★ ROAS lãi khung 22–07h / 08–12h, ROI > 10% + chi > 80% ngân sách → bậc kế, ≤ ⌊×1,5⌋, trần $30 (anh 30/11/2026)' },
   { card: 'roas-dem-3011', tep: 'apps/xuong-video/scripts/ethopex/luat-ethopex.py', co: 'RD_KHUNG = ((22, 24), (0, 7), (8, 12))', vi: 'RĐ chạy 22–07h và 08–12h VN' },
   { card: 'phieu-chet-3011', tep: 'packages/db/migrations/0506_etp_phieu_chet_mat_so.sql', co: "and coalesce(m.tuy_chon ->> 'phieu', ph.id::text) = ph.id::text and m.trang_thai in ('loi', 'dung')", vi: 'quét phiếu chết AD đóng cả khi việc dựng mất số phiếu (phiếu #166 treo 8 giờ, 30/11/2026)' },
+  { card: 'the-loai-3011', tep: 'apps/xuong-video/scripts/ethopex/the-loai.py', co: '"-tA"], input=s, capture_output=True', vi: 'the-loai gửi SQL qua stdin — bảng JSON vượt trần 128 KB một tham số (OSError Argument list too long, 30/11/2026)' },
+  { card: 'the-loai-3011', tep: 'apps/xuong-video/scripts/ethopex/the-loai.py', cam: '"-tAc", s]', vi: 'không đưa lại SQL qua tham số argv' },
+  { card: 'mat-3011', tep: 'apps/xuong-video/scripts/ethopex/dung-mau.py', co: 'chữ vẫn phủ {tot[0]:.1%} hộp mặt', vi: 'báo phủ mặt một số lẻ — 4,3% không còn in thành "4% (chuẩn ≤ 4%)"' },
 ];

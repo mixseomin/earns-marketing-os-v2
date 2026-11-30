@@ -1020,8 +1020,8 @@ def mot(ma, cid, xem=False, ban=1, tc_xem=None, thu=False, lat=False):
                 print(f"✗ khung {k['tap']}#{k['so']}: chữ phủ {cm:.0%} hộp mặt {CHE_MAT_HOP[0]} — thử khung kế", file=sys.stderr, flush=True)
             if tot is None and k_ghim: raise RuntimeError(f"khung anh ghim {khoa(k_ghim)} không đủ chỗ dưới mặt cho khối chữ của mẫu — ghim khung khác (mặt cao hơn / ít người hơn)")
             if tot is None: raise RuntimeError(f"{min(len(uv), KHUNG_THU)} khung xếp hạng đầu đều không đủ chỗ dưới mặt cho khối chữ của mẫu (chữ không che mặt)")
-            if tot[0] > CHE_MAT_TOI_DA and XT: CANH.append(f"chữ phủ {tot[0]:.0%} hộp mặt (chuẩn ≤ {CHE_MAT_TOI_DA:.0%}) — bản thật sẽ bị chặn, ghim khung khác")
-            elif tot[0] > CHE_MAT_TOI_DA: raise RuntimeError(f"{min(len(uv), KHUNG_THU)} khung xếp hạng đầu, khung tốt nhất chữ vẫn phủ {tot[0]:.0%} hộp mặt (chuẩn ≤ {CHE_MAT_TOI_DA:.0%}) — chữ không che mặt")
+            if tot[0] > CHE_MAT_TOI_DA and XT: CANH.append(f"chữ phủ {tot[0]:.1%} hộp mặt (chuẩn ≤ {CHE_MAT_TOI_DA:.0%}) — bản thật sẽ bị chặn, ghim khung khác")
+            elif tot[0] > CHE_MAT_TOI_DA: raise RuntimeError(f"{min(len(uv), KHUNG_THU)} khung xếp hạng đầu, khung tốt nhất chữ vẫn phủ {tot[0]:.1%} hộp mặt (chuẩn ≤ {CHE_MAT_TOI_DA:.0%}) — chữ không che mặt")
             _, k, nen, lop, c = tot
             chu = os.path.join(tm, f"chu-{ma}-{b}{'-xem' if XT else ''}.png"); lop.save(chu)
             out = os.path.join(tm, f"{ma}-{cid}-{b + 1}{'-xem' if XT else ''}.mp4")

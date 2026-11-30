@@ -2112,4 +2112,6 @@ export const LUAT = [
   { card: 'phim-lo-3011', tep: 'apps/etp/cong.py', co: 'ly_pl = ly_phim_lo(ct, lo3, so_d, lai,', vi: 'cổng kiem chặn tạo camp / nhân bản theo phim_lo' },
   { card: 'phim-lo-3011', tep: 'apps/etp/cong.py', co: "ly = ly_phim_lo(cid, lo3, so, lai, nac, c3, t3)", vi: 'phim_chan_len gồm phim bị phim_lo chặn (máy thay / anh-tinh / hồi chợ)' },
   { card: 'phim-lo-3011', tep: 'apps/etp/lo_trinh_phim.py', co: "and not {CG.sql_phim_lo_chan('p.content_id')}", vi: 'lộ trình không xếp dòng sản xuất cho phim bị chặn' },
+  { card: 'tang-paused-3011', tep: 'apps/xuong-video/scripts/ethopex/lam-ethopex.py', co: `if truoc["tt"] != "ACTIVE": raise ChanLuat(f"camp đang {truoc['tt']}, không tăng")`, vi: 'camp đã tắt trước khi lệnh tăng tới (#114788 30/11/2026) = chốt luật ok NULL, không đếm lệnh lỗi / không xếp Huy' },
+  { card: 'tang-paused-3011', tep: 'apps/xuong-video/scripts/ethopex/lam-ethopex.py', co: `if truoc["tt"] != "ACTIVE" and ns != 1: raise ChanLuat(f"camp đang {truoc['tt']}, chỉ hạ về $1")`, vi: 'camp đã tắt trước khi lệnh giảm tới = chốt luật ok NULL' },
 ];

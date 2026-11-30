@@ -215,7 +215,9 @@ def main(a):
             rd_ok = rd and cid in CONG.camp_roas() and ns <= min(int(float(truoc["ns"] or 0) * 1.5), 30)   # mức RĐ = ⌊NS × 1,5⌋ ≤ $30
             if rd and not rd_ok: raise ValueError(f"luật RĐ: ${ns} vượt ⌊${truoc['ns']} × 1,5⌋ / trần $30 hoặc camp không phải ★ ROAS")
             if ns not in MUC and not (ns in RN_BAC and cid in CONG.camp_roas()) and not tay and not rd_ok: raise ValueError(f"${ns} không phải mức hợp lệ {sorted(MUC)}" + (f" (★ ROAS thêm {sorted(RN_BAC)})" if ns in RN_BAC else ""))
-            if truoc["tt"] != "ACTIVE": raise ValueError(f"camp đang {truoc['tt']}, không tăng")
+            # camp KHÔNG CÒN CHẠY lúc lệnh tới (máy luật xếp lúc camp còn ACTIVE, rồi anh / luật tắt trước khi lệnh chạy — 30/11/2026 #114788: tắt 14:47, lệnh RN 14:48)
+            # = chốt đúng luật, không còn việc → ChanLuat (nhật ký ok NULL), không đếm lệnh lỗi / không xếp Huy
+            if truoc["tt"] != "ACTIVE": raise ChanLuat(f"camp đang {truoc['tt']}, không tăng")
             # camp ĐÃ ở / trên mức đích (người khác vừa tăng trước, lệnh cũ tới muộn, lệnh thử) = không còn việc, KHÔNG phải lỗi lệnh → ok NULL (30/11/2026 #114014: anh tay $8→$12 rồi lệnh $12 tới sau, ⛔ Lỗi lệnh "camp đã $12 ≥ $12")
             if ns <= float(truoc["ns"] or 0): raise ChanLuat(f"camp đã ${truoc['ns']} ≥ ${ns}")
             # LỆNH TRỰC TIẾP của anh (vé truc_tiep, cong.py --ve-truc-tiep — anh 20/11/2026 09:35): miễn nhịp 24 giờ + khoá sau giảm; cổng kiem vẫn chặn phim cấm
@@ -238,7 +240,7 @@ def main(a):
             # anh bấm tay: mọi mức $ nguyên ≥ 1 (#1925, thang tay etp2 ÷1,5 ra $5 / $4 / $2…); máy luật vẫn chỉ xuống trên thang
             if ns < 1 or (not tay and ns not in MUC_GIAM): raise ValueError(f"${ns} không phải mức hợp lệ {sorted(MUC_GIAM)}")
             # camp tạm dừng chỉ được hạ về SÀN $1 (08/11/2026: 2 bản dup bộ 4 PAUSED kẹt ở $3 của AB01 vì lệnh giảm từ chối camp tạm dừng — bật lại sẽ chạy $3)
-            if truoc["tt"] != "ACTIVE" and ns != 1: raise ValueError(f"camp đang {truoc['tt']}, chỉ hạ về $1")
+            if truoc["tt"] != "ACTIVE" and ns != 1: raise ChanLuat(f"camp đang {truoc['tt']}, chỉ hạ về $1")   # camp đã tắt trước khi lệnh giảm tới = chốt luật, ok NULL (cùng lớp #114788)
             if ns >= float(truoc["ns"] or 0): raise ChanLuat(f"camp đang ${truoc['ns']} ≤ ${ns}, không phải giảm")   # đã ở / dưới mức đích = không còn việc, ok NULL (cùng lớp với tăng)
             ly = None if ep else NT.chan_giam(lambda p: api(p), cid)
             if ly: raise ValueError(ly)

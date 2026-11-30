@@ -1,4 +1,5 @@
 import { boHoaVan, vlBong, danTuong } from './hoavan.js';
+import { CHI_TIET } from './chitiet-mat.js';
 // MẶT TIỀN CHI TIẾT (bước 2 "lâu đài chi tiết"): cửa sổ 3D thật thay cửa sổ vẽ trên vân — khung đá nhô ra, đầu vòm bán nguyệt, bậu, lòng cửa tối;
 // Palas dùng cửa vòm BA Ô có hai cột nhỏ (như mặt sân trên, ảnh anh gửi 15/11/2026); gờ đá ngang chạy theo từng tầng. Vẽ hàng loạt (InstancedMesh + một lưới gờ).
 // tra-repo-ok: anh chọn "cách 2 — tự dựng mặt tiền" sau bảng tra Google tiles / Sketchfab / CGTrader (15/11/2026); đây là mã dán keo riêng của cảnh, không có thư viện tương ứng.
@@ -75,6 +76,32 @@ export function datMatTien({ THREE, mergeGeometries, tuong, biChe, nhe = false, 
     hop(0.2, 2.3, 0.26, -1.42, 1.15, 0.13, DA), hop(0.2, 2.3, 0.26, 1.42, 1.15, 0.13, DA), ...khungVom(1.36, 0, 2.3, 0.13, 0.2, 0.26, DA, 13), hop(3.2, 0.16, 0.32, 0, -0.08, 0.16, DA)]);
   const ba = taoBa(false), baMo = taoBa(true);
   const viTri = { mot: [], ba: [], baMo: [] }, go = [], cua = [], doDa = [], doToi = [], doBong = [], dem = { do: 0 };
+  // dựng MỘT chi tiết trong khung cục bộ của cạnh: x = −s (rotateY(goc) đưa trục x cục bộ về −u), y tuyệt đối, z ra ngoài mặt tường
+  const ctGeo = [], soT = (v, d) => (Number.isFinite(+v) && v !== null && v !== '' ? +v : d);
+  const dungChiTiet = (c, L) => { const D = CHI_TIET[c?.loai]; if (!D || D.dang === 'ngoai') return [];
+    const M = new THREE.Color(/^#[0-9a-f]{6}$/i.test(c.mau || '') ? c.mau : D.mau), rong = soT(c.rong, D.rong ?? 0.4), nho = soT(c.nho, D.nho ?? 0.1), ra = [];
+    const tru = (r, h, x, y, z, seg = 8) => { const g = new THREE.CylinderGeometry(r, r, h, nhe ? 5 : seg).toNonIndexed(); g.translate(x, y, z); return mau_(g, M); };
+    if (D.dang === 'doc') { const y0 = soT(c.y0, null), y1 = soT(c.y1, null), s = soT(c.s, null); if (y0 == null || y1 == null || s == null || y1 - y0 < 0.2) return [];
+      const h = y1 - y0, z = (D.cach ?? 0) + nho / 2;
+      ra.push(D.tron ? tru(rong / 2, h, -s, (y0 + y1) / 2, z) : hop(rong, h, nho, -s, (y0 + y1) / 2, z, M));
+      if (c.loai === 'ong_nuoc') for (let y = y0 + 1; y < y1; y += 2) ra.push(hop(rong + 0.08, 0.05, z + rong / 2, -s, y, (z + rong / 2) / 2, M)); // đai giữ ống
+      return ra; }
+    if (D.dang === 'ngang') { const s0 = Math.max(0, soT(c.s0, 0)), s1 = Math.min(L, soT(c.s1, L)), y = soT(c.y, null), cao = soT(c.cao, D.cao ?? 0.3); if (y == null || s1 - s0 < 0.2) return [];
+      if (D.rang) { ra.push(hop(s1 - s0, cao / 2, nho, -(s0 + s1) / 2, y - cao / 4, nho / 2, M)); for (let s = s0 + 0.3; s + 0.3 <= s1; s += 1.1) ra.push(hop(0.6, cao / 2, nho, -(s + 0.3), y + cao / 4, nho / 2, M)); }
+      else ra.push(hop(s1 - s0, cao, nho, -(s0 + s1) / 2, y, nho / 2, M));
+      return ra; }
+    const s = soT(c.s, null), y = soT(c.y, null), cao = soT(c.cao, D.cao ?? rong); if (s == null || y == null) return [];
+    if (D.dang === 'khoi') { ra.push(hop(rong, cao, nho, -s, y, nho / 2, M)); if (c.loai === 'cua_di') ra.push(hop(rong + 0.4, 0.25, 0.15, -s, y + cao / 2 + 0.12, 0.08, DA)); return ra; }
+    if (D.dang === 'dan') {
+      if (D.tron) { const g = new THREE.CylinderGeometry(rong / 2, rong / 2, 0.05, nhe ? 8 : 16).toNonIndexed(); g.rotateX(Math.PI / 2); g.translate(-s, y, 0.04); ra.push(mau_(g, M)); }
+      else if (D.sat) { ra.push(hop(0.06, cao, 0.05, -s, y, 0.04, M), hop(rong, 0.06, 0.05, -s, y + cao * 0.2, 0.04, M), hop(rong * 0.6, 0.05, 0.05, -s, y - cao * 0.3, 0.04, M)); } // móc neo: thanh đứng + tay ngang (kiểu chữ thập / hoa sắt)
+      else ra.push(hop(rong, cao, 0.05, -s, y, 0.04, M));
+      return ra; }
+    if (D.dang === 'vom') { const r = Math.min(rong / 2, cao * 0.6), cot = Math.max(0, cao - r);
+      ra.push(hop(0.18, cot, 0.1, -s - rong / 2 + 0.09, y + cot / 2, 0.05, M), hop(0.18, cot, 0.1, -s + rong / 2 - 0.09, y + cot / 2, 0.05, M), ...khungVom(r - 0.09, -s, y + cot, 0.05, 0.18, 0.1, M, 9)); return ra; }
+    if (D.dang === 'chop') { const y1 = soT(c.y1, y + 3), h = y1 - y; if (h < 0.3) return [];
+      const g = new THREE.ConeGeometry(rong / 2, h * 0.6, nhe ? 6 : 8).toNonIndexed(); g.translate(-s, y + h * 0.7, rong / 2 + 0.05); ra.push(mau_(g, M), hop(rong, h * 0.4, rong, -s, y + h * 0.2, rong / 2 + 0.05, M)); return ra; }
+    return []; };
   // ô cửa của KHỐI KHÁC cùng một mặt phẳng (hai đường viền OSM chồng nhau của một toà, ví dụ Viereckturm way/221599098 · way/223069515): ô mới đè khung ô đã đặt
   // thì bỏ — cùng luật với window.__ns.chongLan (khung ngoài = nửa bề ngang + viền, đỉnh + viền trên); trong một mặt boTriDo đã lo
   const VIEN0 = { ngang: 0.25, tren: 0.4 };
@@ -97,6 +124,9 @@ export function datMatTien({ THREE, mergeGeometries, tuong, biChe, nhe = false, 
       // gờ đá ĐO TỪ ẢNH ghi thẳng trong mục cua-so.json: go: [{ y, cao?, nho?, s0?, s1? }] (bước sửa của hàng đợi vùng — donk đề xuất, chay-vung.mjs áp) — đặt cả khi mặt có ảnh dán
       for (const g of Array.isArray(doTu?.go) ? doTu.go : []) { const y = +g.y, s0 = Math.max(0, +g.s0 || 0), s1 = Math.min(L, Number.isFinite(+g.s1) && g.s1 != null ? +g.s1 : L);
         if (Number.isFinite(y) && s1 - s0 > 0.3) go.push([x1 + ux * s0, z1 + uz * s0, ux, uz, nx, nz, s1 - s0, y, +g.cao || 0.22, +g.nho || 0.2]); }
+      // CHI TIẾT MẶT TIỀN theo danh mục chitiet-mat.js (ống nước, móc neo, con-xon, huy hiệu, chóp…): mục cua-so.json `chi_tiet: [{ loai, s | s0,s1, y | y0,y1, rong?, cao?, nho?, mau? }]`
+      // — donk kiểm kê ảnh thật ↔ mô hình theo danh mục rồi đề xuất (chay-vung.mjs); đặt cả khi mặt có ảnh dán
+      for (const c of Array.isArray(doTu?.chi_tiet) ? doTu.chi_tiet : []) for (const g of dungChiTiet(c, L)) { g.rotateY(goc); g.translate(x1, 0, z1); ctGeo.push(g); }
       if (doTu?.hang?.length) { // MẶT CÓ SỐ ĐO TỪ ẢNH: hàng / cụm / số ô đúng ảnh, ô trong dải phòng có lỗ thật thì không kính (mở được)
         // lọc ngoài tường chỉ cho số đo TỰ ĐỘNG trên ảnh Google; mặt đo tay trên ảnh rõ (khung: true) có thể cố ý cho cụm vắt qua đầu cạnh OSM ngắn (Torbau mặt tây)
         const boTri = doTu.khung ? boTriDo(doTu.hang, t.y1) : boTriDo(doTu.hang, t.y1, Number.isFinite(t.k?.yDuoi) ? t.k.yDuoi : -1e9, L);
@@ -142,12 +172,13 @@ export function datMatTien({ THREE, mergeGeometries, tuong, biChe, nhe = false, 
   const XA = { mot: [1.15, 2.4], ba: [2.65, 2.7], baMo: [2.65, 2.7] };
   for (const [ten, g] of [['mot', mot], ['ba', ba], ['baMo', baMo]]) { const ds = viTri[ten]; if (!ds.length) continue; const im = new THREE.InstancedMesh(g, vl, ds.length); ds.forEach((m, i) => im.setMatrixAt(i, m)); im.receiveShadow = true; ra.push(im);
     if (nhe) { im.userData.lod = 'gan'; const [w, h] = XA[ten], gx = mergeGeometries([hop(w + 0.4, h + 0.3, 0.12, 0, h / 2, 0.06, DA), hop(w, h, 0.02, 0, h / 2 + 0.05, 0.13, TOI)]), ix = new THREE.InstancedMesh(gx, vl, ds.length); ds.forEach((m, i) => ix.setMatrixAt(i, m)); ix.userData.lod = 'xa'; ix.visible = false; ra.push(ix); } } // chi tiết nhỏ không đổ bóng: lượt vẽ bóng tốn gấp đôi mà bóng khung cửa gần như không thấy
+  if (ctGeo.length) { const m = new THREE.Mesh(mergeGeometries(ctGeo), vl); m.receiveShadow = true; ra.push(m); }
   if (go.length) { const gs = go.map(([x1, z1, ux, uz, nx, nz, L, y, cao = 0.22, nho = 0.2]) => { const g = hop(L, cao, nho, 0, 0, 0, _c.copy(DA)); g.rotateY(Math.atan2(nx, nz)); g.translate(x1 + ux * L / 2 + nx * nho / 2, y, z1 + uz * L / 2 + nz * nho / 2); return g; });
     const m = new THREE.Mesh(mergeGeometries(gs), vl); m.receiveShadow = true; ra.push(m); }
   if (doDa.length) { const m = new THREE.Mesh(mergeGeometries(doDa), new THREE.MeshStandardMaterial({ color: '#ece6da', roughness: 0.8 })); m.receiveShadow = true; if (nhe) m.userData.lod = 'gan'; ra.push(m); } // ở xa: còn tấm kính tối (doToi) + gờ, đủ đọc ra cửa
   if (doBong.length) { const m = new THREE.Mesh(mergeGeometries(doBong), vlBong(THREE)); m.renderOrder = 1; if (nhe) m.userData.lod = 'gan'; ra.push(m); } // bóng vẽ sẵn dưới vòm / bậu (bộ hoa văn)
   if (doToi.length) { const m = new THREE.Mesh(mergeGeometries(doToi), danTuong(new THREE.MeshStandardMaterial({ color: '#2a3038', roughness: 0.35, metalness: 0.2 }))); ra.push(m); }
-  return { ra, cua, dem: { oDo: dem.do, cua: viTri.mot.length, cuaBa: viTri.ba.length, cuaMo: viTri.baMo.length, go: go.length } };
+  return { ra, cua, dem: { oDo: dem.do, cua: viTri.mot.length, cuaBa: viTri.ba.length, cuaMo: viTri.baMo.length, go: go.length, chiTiet: ctGeo.length } };
 }
 
 // CỤM CỬA kiểu Roman như ảnh sân trên: n ô vòm nhỏ đứng sát nhau, giữa các ô là cột nhỏ có đầu cột, mỗi ô một vòm đá mảnh;

@@ -46,4 +46,15 @@ assert.notEqual(tocGlyph('sleek low bun'), 'duoi_ngua', 'búi không được su
 const vToc = veShotTuCanh(c(5, 'ms'), kg, [{ id: 9, ten: 'Hạ', loai: 'nhan_vat', mo_ta: 'long straight black hair' }, { id: 10, ten: 'Vivian', loai: 'nhan_vat', mo_ta: 'sleek low bun' }])!;
 assert.equal(vToc.nguoi.find((n) => n.ten === 'Hạ')!.toc, 'dai', 'sơ đồ DB: Hạ tóc dài');
 assert.equal(vToc.nguoi.find((n) => n.ten === 'Vivian')!.toc, 'bui', 'sơ đồ DB: Vivian tóc búi');
+// BẢN 2D Studio 2: phim chưa có sổ không gian → không gắn tuGan thì null (studio cũ y nguyên), gắn thì dựng từ người gắn vào shot
+const nvG = [{ id: 9, ten: 'Hạ', loai: 'nhan_vat' as const, mo_ta: 'long hair' }, { id: 10, ten: 'Vivian', loai: 'nhan_vat' as const }, { id: 11, ten: 'Thẻ', loai: 'dao_cu' as const }];
+const cG = { ...c(7, 'ms'), nhan_vat: [9, 10, 11] } as Canh;
+assert.equal(veShotTuCanh(cG, null, nvG), null, 'không sổ không gian, không tuGan → null');
+const gG = veShotTuCanh(cG, null, nvG, { tuGan: true })!;
+assert.deepEqual(gG.nguoi.map((n) => n.ten), ['Hạ', 'Vivian'], 'dựng đủ hai người gắn');
+assert.ok(gG.nguoi[0]!.x < gG.nguoi[1]!.x && gG.nguoi[0]!.nhin_vao === 'Vivian', 'Hạ trái nhìn Vivian');
+assert.deepEqual(gG.khai, ['Thẻ'], 'đạo cụ gắn vào khai');
+const svgG = svgSoDoShot({ ...gG, bang: true, boi_canh: 'Sảnh khách sạn', dien: 'Hạ đưa thẻ cho Vivian rồi quay đi', thoai: 'Hạ: Cầm lấy.' });
+assert.ok(svgG.includes('>Hạ<') && svgG.includes('Sảnh khách sạn') && svgG.includes('Cầm lấy') && svgG.includes('#7'), 'bản 2D có tên, bối cảnh, lời, số shot');
+assert.ok(!svgSoDoShot(gG).includes('Sảnh khách sạn'), 'không bật bang → sơ đồ cũ không chữ');
 console.log('so-do-shot.test: ok');

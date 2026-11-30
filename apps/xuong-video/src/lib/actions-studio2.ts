@@ -32,7 +32,10 @@ import { hieuUngKG } from './xuong-video/khan-gia';
 import { luatDung } from './xuong-video/luat-dung';
 import type { LoaiPhim, LoaiNhanVat } from './xuong-video/kieu';
 import { quyTrinh, phimQt, type MucQt } from './xuong-video/quy-trinh';
-import { docKinhThanh, locNhanh } from './xuong-video/kieu';
+import { docKinhThanh, locNhanh, moTaVi } from './xuong-video/kieu';
+import { svgSoDoShot, veShotTuCanh } from './xuong-video/so-do-shot';
+import { kgCua } from './xuong-video/khong-gian';
+import { dongThoai } from './xuong-video/am-thanh';
 import { MAU_PHIM } from './xuong-video/mau';
 import { HUONG_DAN_S2, CHO_MAN_S2, type ChoManS2 } from './huong-dan-s2';
 
@@ -848,6 +851,30 @@ export async function luuMay3dS2(canhId: number, patch: { dat?: number[]; nhin?:
 /** LIỀN MẠCH CẢ TẬP cho Studio 2 (anh 30/11/2026 "sự liền mạch giữa các shot … làm đi"): CHÍNH hai hàm studio.on.tc dùng ở Lưới / cổng keyframe —
  *  loiMachTap (đỏ: đứt chỗ đứng, chuỗi chú ý, trục, hướng đi…) + canhBaoMachTap (vàng: 30°, eye trace, khoảng nhìn…) — không luật riêng.
  *  Kèm soTruc (shot so trục 180° của từng shot, bỏ qua shot cố ý vượt trục), danh sách tên nhân vật (đầu trục) và cỡ cảnh (luật trao đồ cần cận tay). 0đ. */
+/** BẢN 2D + ANIMATIC 0₫ (anh 30/11/2026: "chưa sinh keyframe vẫn phải tạo được bản 2D và animatic để nhìn rõ từng khung hình diễn ra thế nào"):
+ *  mỗi shot hai khung vẽ máy — ĐẦU và CUỐI shot — từ sổ không gian (có) hoặc từ người gắn vào shot (chưa có), kèm tên, bối cảnh, hành động, lời.
+ *  Studio 2 đặt hai khung này vào chỗ ảnh khi shot chưa có keyframe → lưới + trình phát (animatic) chạy ngay. Không gọi AI. */
+export async function bang2dTapS2(tapId: number): Promise<{ ok: true; data: Record<number, { dau: string; ket: string }> } | { ok: false; loi: string }> {
+  const db = getDb();
+  if (!db || !(await laAdmin())) return { ok: false, loi: 'không có quyền' };
+  const tr = (await db.execute(sql`SELECT * FROM xv_tap WHERE id = ${tapId}`)) as unknown as Row[];
+  if (!tr[0]) return { ok: false, loi: 'không thấy tập' };
+  const tap = mapTap(tr[0]);
+  const pr = (await db.execute(sql`SELECT kinh_thanh->>'ti_le' AS ti_le FROM xv_phim WHERE id = ${tap.phim_id}`)) as unknown as Row[];
+  const ngang = String(pr[0]?.ti_le ?? '9:16') === '16:9', W = ngang ? 640 : 360, H = ngang ? 360 : 640;
+  const nv = ((await db.execute(sql`SELECT * FROM xv_nhan_vat WHERE phim_id = ${tap.phim_id} ORDER BY id`)) as unknown as Row[]).map(mapNhanVat);
+  const ds = locNhanh(((await db.execute(sql`SELECT * FROM xv_canh WHERE tap_id = ${tapId} ORDER BY thu_tu, id`)) as unknown as Row[]).map(mapCanh), 'A');
+  const out: Record<number, { dau: string; ket: string }> = {};
+  ds.forEach((c, i) => {
+    const bc = (c.nhan_vat ?? []).map((id) => nv.find((x) => x.id === id)).find((x) => x?.loai === 'boi_canh')?.ten ?? c.canh ?? '';
+    const loi = dongThoai(c, nv).map((d) => (d.nhan_vat ? `${d.nhan_vat}: ` : '') + d.loi).join(' / ');
+    const ve = (luc: 'dau' | 'ket') => { const s = veShotTuCanh(c, kgCua(tap.khong_gian, c), nv, { luc, sau: ds[i + 1] ?? null, tuGan: true });
+      return s ? svgSoDoShot({ ...s, bang: true, boi_canh: bc, dien: moTaVi(c) || c.hanh_dong || '', thoai: luc === 'dau' ? loi : '' }, { W, H }) : ''; };
+    out[c.id] = { dau: ve('dau'), ket: ve('ket') };
+  });
+  return { ok: true, data: out };
+}
+
 export async function machTapS2(tapId: number): Promise<{ ok: true; data: { loi: Record<number, string[]>; canhBao: Record<number, string[]>; soTruc: Record<number, number | null>; nhanVat: string[]; co: Record<number, string> } } | { ok: false; loi: string }> {
   const db = getDb();
   if (!db || !(await laAdmin())) return { ok: false, loi: 'không có quyền' };

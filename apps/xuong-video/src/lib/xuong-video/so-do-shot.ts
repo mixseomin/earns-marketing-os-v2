@@ -11,7 +11,10 @@ import type { Canh, NhanVat } from './kieu';
 export type VeNguoi = { ten: string; x: number; lung?: boolean; quay?: number; nhin_vao?: string | null; nhin_huong?: -1 | 0 | 1 | 'len' | 'xuong' | null;
   mat?: [string, string]; ao: string; toc?: 'dai' | 'ngan' | 'duoi_ngua' | 'bui'; do?: { mon: string; cam: boolean }[];
   /** cuối shot nối động tác sang shot sau: đầu đã bắt đầu quay về phía này (−1 trái màn, +1 phải màn) — vẽ mũi tên cong */ bat_dau_quay?: -1 | 1 };
-export type VeShot = { so?: number | string; co: string; goc?: string; nguoi: VeNguoi[]; khai?: string[]; dien?: string; thoai?: string; /** khung nào của shot */ luc?: 'dau' | 'ket' };
+export type VeShot = { so?: number | string; co: string; goc?: string; nguoi: VeNguoi[]; khai?: string[]; dien?: string; thoai?: string; /** khung nào của shot */ luc?: 'dau' | 'ket';
+  /** BẢN 2D / ANIMATIC (Studio 2, anh 30/11/2026: "chưa sinh keyframe vẫn phải xem được từng khung hình diễn ra thế nào"): ghi tên trên đầu từng người,
+   *  tên bối cảnh, dải chữ hành động (dien) + lời (thoai) ở đáy khung. Không bật = sơ đồ cũ y nguyên (studio canh.tsx). */
+  bang?: boolean; boi_canh?: string };
 
 const DA = '#e8c4a8', TOC = '#121010', DEN = '#141414';
 // cỡ cảnh → bán kính đầu (phần bề ngang khung); null = toàn (thân đủ, chân ở 0,86 khung). Mã co_canh studio (dien-anh.ts).
@@ -28,6 +31,12 @@ const NET: Record<string, [number, number, 'to' | 'hip' | 'sup' | 'thuong', stri
 const MAU_AO = ['#f2f2f0', '#7a1325', '#16181d', '#2f5d8a', '#6b4f2a', '#4d6b3a'];
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const f = (n: number) => Math.round(n * 10) / 10;
+/** cắt câu thành dòng ≤ n ký tự, tối đa m dòng (dòng cuối thêm … khi còn chữ) — SVG không tự xuống dòng */
+function catDong(s: string, n: number, m: number): string[] {
+  const tu = s.replace(/\s+/g, ' ').trim().split(' '), ra: string[] = []; let d = '';
+  for (const w of tu) { if ((d + ' ' + w).trim().length > n && d) { ra.push(d); d = w; } else d = (d + ' ' + w).trim(); }
+  if (d) ra.push(d); if (ra.length > m) { ra.length = m; ra[m - 1] = ra[m - 1]!.slice(0, n - 1) + '…'; } return ra;
+}
 
 /** Mặt: lông mày · mắt (con ngươi lệch theo hướng nhìn) · mũi · miệng theo mã nét; quay đầu dời cụm nét, nghiêng hẳn thì khuất mắt xa. */
 function mat(cx: number, ey: number, r: number, ma: string, quay = 0, nhinX = 0, nhinY = 0): string {
@@ -86,6 +95,8 @@ export function svgSoDoShot(s: VeShot, o: { W?: number; H?: number; sach?: boole
         + `<text x="${f(cx)}" y="${f(y0 - 0.45 * r)}" font-size="12" font-weight="700" text-anchor="middle" fill="#ff8a5c" stroke="#1e1e1e" stroke-width="3" paint-order="stroke">bắt đầu quay ${b > 0 ? '→' : '←'}</text>`;
     }
     dau[n.ten] = { x: cx, y: ey, r, lung: n.lung };
+    if (s.bang && !o.sach) { const ty = Math.max(40, cy - 1.25 * r - 6);
+      g += `<text x="${f(Math.max(30, Math.min(W - 30, cx)))}" y="${f(ty)}" font-size="${toan ? 12 : 14}" font-weight="700" text-anchor="middle" fill="#fff" stroke="#1e1e1e" stroke-width="3" paint-order="stroke">${esc(n.ten)}${n.lung ? ' (lưng)' : ''}</text>`; }
   }
   if (s.co === 'insert') for (const [i, m] of (s.khai ?? []).entries()) g += `<rect x="${f(W * 0.2)}" y="${f(H * (0.3 + i * 0.25))}" width="${f(W * 0.6)}" height="${f(H * 0.2)}" rx="8" fill="#f5f2ea" stroke="#b08a3a" stroke-width="3"/>${o.sach ? '' : `<text x="${f(W / 2)}" y="${f(H * (0.41 + i * 0.25))}" font-size="18" text-anchor="middle" fill="#5a4410">${esc(m)}</text>`}`;
   if (!o.sach) {
@@ -103,6 +114,17 @@ export function svgSoDoShot(s: VeShot, o: { W?: number; H?: number; sach?: boole
       const ox = W - 46 - i * 86, oy = 62, r = 28;
       g += `<rect x="${ox - 42}" y="${oy - 46}" width="84" height="98" rx="8" fill="#f5f5f0" stroke="#ffd228" stroke-width="2"/><ellipse cx="${ox}" cy="${oy}" rx="${r}" ry="${f(1.1 * r)}" fill="${DA}"/><path d="M${f(ox - 1.05 * r)} ${f(oy - 0.5 * r)}A${f(1.05 * r)} ${f(0.7 * r)} 0 0 1 ${f(ox + 1.05 * r)} ${f(oy - 0.5 * r)}Z" fill="${TOC}"/>`
         + mat(ox, oy - 0.15 * r, r, n.mat![1], n.quay ?? 0) + `<text x="${ox}" y="${oy + 46}" font-size="10" text-anchor="middle" fill="#785a00">${esc(`cuối · ${n.ten}`)}</text>`;
+    }
+    if (s.bang) {   // bản 2D: bối cảnh ở trên, hành động + lời ở dải đáy — đọc khung là biết chuyện gì xảy ra
+      if (s.boi_canh) g += `<text x="${W / 2}" y="${f(H * 0.58)}" font-size="13" text-anchor="middle" fill="#8f96b8" font-style="italic">${esc(s.boi_canh.slice(0, 60))}</text>`;
+      if (!s.nguoi.length && s.co !== 'insert' && !s.khai?.length) g += `<text x="${W / 2}" y="${f(H * 0.42)}" font-size="16" text-anchor="middle" fill="#c9cde0">(khung cảnh, không người)</text>`;
+      else if (!s.nguoi.length && s.co !== 'insert') for (const [i, m] of (s.khai ?? []).entries()) g += `<rect x="${f(W * 0.2)}" y="${f(H * (0.3 + i * 0.12))}" width="${f(W * 0.6)}" height="${f(H * 0.09)}" rx="8" fill="#f5f2ea" stroke="#b08a3a" stroke-width="2"/><text x="${f(W / 2)}" y="${f(H * (0.355 + i * 0.12))}" font-size="15" text-anchor="middle" fill="#5a4410">${esc(m)}</text>`;
+      const cot = Math.max(20, Math.floor(W / 7.6)), dd = s.dien ? catDong(s.dien, cot, 3) : [], dt = s.thoai ? catDong(`“${s.thoai}”`, cot, 2) : [];
+      const n = dd.length + dt.length; if (n) { const h = 12 + n * 17, y0 = H - h;
+        g += `<rect y="${f(y0)}" width="${W}" height="${f(h)}" fill="#0c0d12" fill-opacity="0.82"/>`;
+        [...dd.map((t) => [t, '#e6e8f2', '']), ...dt.map((t) => [t, '#ffd98a', ' font-style="italic"'])].forEach(([t, mau, them], i) => {
+          g += `<text x="10" y="${f(y0 + 20 + i * 17)}" font-size="13" fill="${mau}"${them}>${esc(t!)}</text>`; }); }
+      if (s.so != null) g += `<text x="${W - 8}" y="${s.goc === 'thap' || s.goc === 'cao' ? 36 : 18}" font-size="12" font-weight="700" text-anchor="end" fill="#9fe0ff" stroke="#1e1e1e" stroke-width="3" paint-order="stroke">#${esc(String(s.so))}</text>`;
     }
     if (s.luc) g += `<text x="8" y="18" font-size="12" font-weight="700" fill="#9fe0ff" stroke="#1e1e1e" stroke-width="3" paint-order="stroke">${s.luc === 'ket' ? 'CUỐI shot' : 'ĐẦU shot'}</text>`;
     if (s.goc === 'thap' || s.goc === 'cao') g += `<text x="${W - 8}" y="18" font-size="12" font-weight="700" text-anchor="end" fill="#ffdc50">${s.goc === 'thap' ? 'MÁY THẤP ↑' : 'MÁY CAO ↓'}</text>`;
@@ -124,10 +146,22 @@ export function tocGlyph(moTa: string | null | undefined): VeNguoi['toc'] {
   return undefined;
 }
 
-export function veShotTuCanh(c: Canh, kg: KhongGian | null | undefined, nhanVat: (Pick<NhanVat, 'id' | 'ten' | 'loai'> & { mo_ta?: string | null })[] = [], o: { luc?: 'dau' | 'ket'; sau?: Canh | null } = {}): VeShot | null {
+export function veShotTuCanh(c: Canh, kg: KhongGian | null | undefined, nhanVat: (Pick<NhanVat, 'id' | 'ten' | 'loai'> & { mo_ta?: string | null })[] = [], o: { luc?: 'dau' | 'ket'; sau?: Canh | null; /** không có sổ không gian → dựng từ người gắn vào shot (bản 2D Studio 2) thay vì null */ tuGan?: boolean } = {}): VeShot | null {
   const luc = o.luc ?? 'dau';
-  if (!kg) return null; const ai = nguoiKhung(kg, c, luc); if (!ai) return null;
   const bc = (c.bieu_cam ?? []) as { nv: string; dau: string; cuoi: string }[];
+  const khai = (c.nhan_vat ?? []).map((id) => nhanVat.find((x) => x.id === id)).filter((x) => x && (x.loai === 'dao_cu' || x.loai === 'san_pham')).map((x) => x!.ten);   // đạo cụ gắn vào shot
+  const ai = kg ? nguoiKhung(kg, c, luc) : null;
+  if (!kg || !ai) {
+    if (!o.tuGan) return null;
+    // KHÔNG có sổ không gian (phim chưa dựng mặt bằng): dựng từ người GẮN vào shot — đứng đều trái → phải theo thứ tự gắn, nét mặt theo kế hoạch biểu cảm
+    const ds = (c.nhan_vat ?? []).map((id) => nhanVat.find((x) => x.id === id)).filter((x) => x && x.loai === 'nhan_vat') as typeof nhanVat;
+    const tatCa = nhanVat.filter((x) => x.loai === 'nhan_vat').map((x) => x.ten);
+    const nguoi: VeNguoi[] = ds.map((nv, i) => { const b = bc.find((x) => x.nv === nv.ten); const x = ds.length === 1 ? 0.5 : 0.2 + (0.6 * i) / (ds.length - 1);
+      const ben = ds.length > 1 ? (i === 0 ? 1 : i === ds.length - 1 ? -1 : 0) : 0;   // hai người đứng đối nhau: người trái nhìn sang phải, người phải nhìn sang trái
+      return { ten: nv.ten, x, quay: ben * 25, nhin_huong: ben || null, nhin_vao: ds.length === 2 ? ds[1 - i]!.ten : null,
+        mat: b ? (luc === 'ket' ? [b.cuoi, b.cuoi] : [b.dau, b.cuoi]) : undefined, ao: MAU_AO[Math.max(0, tatCa.indexOf(nv.ten)) % MAU_AO.length]!, toc: tocGlyph(nv.mo_ta) }; });
+    return { so: c.thu_tu, co: String(c.ky_thuat?.co_canh ?? (nguoi.length ? 'ms' : 'ws')), goc: c.ky_thuat?.goc as string | undefined, nguoi, khai, luc };
+  }
   const noiSau = luc === 'ket' && c.dan_dung?.noi === 'dong_tac' && !!o.sau && o.sau.phan_doan === c.phan_doan;
   const nguoi: VeNguoi[] = ai.map((ten) => {
     const v = viTri(kg, c, ten, luc); const lung = thayMat(kg, c, ten, luc) === false; const h = nhinCan(kg, c, ten, luc); const b = bc.find((x) => x.nv === ten);
@@ -144,7 +178,6 @@ export function veShotTuCanh(c: Canh, kg: KhongGian | null | undefined, nhanVat:
       toc: tocGlyph(nhanVat.find((x) => x.ten === ten)?.mo_ta),   // tóc theo DB (một nguồn) — không còn gõ tay trên bảng/sơ đồ
       do: doCam(kg, phat(c), ten, luc).map((d) => ({ mon: d.mon, cam: !!d.tay })), bat_dau_quay: bat };
   });
-  const khai = (c.nhan_vat ?? []).map((id) => nhanVat.find((x) => x.id === id)).filter((x) => x && (x.loai === 'dao_cu' || x.loai === 'san_pham')).map((x) => x!.ten);   // đạo cụ gắn vào shot
   return { so: c.thu_tu, co: String(c.ky_thuat?.co_canh ?? 'ms'), nguoi, khai, luc };
 }
 

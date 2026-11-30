@@ -412,8 +412,19 @@ function tayCua(c) { const k = D.canh.indexOf(c), ds = doCua(c), loi = [];
 const soLoi = (c) => { const mc = machCua(c); return (dai(c) ? 1 : 0) + (c.loi3?.length || 0) + (c.soi?.length || 0) + (c.kiem?.filter((k) => !k.ok).length || 0) + mc.do.length + mc.vang.length + (D.that ? tayCua(c).loi.length : 0); };
 /** nạp kiểm liền mạch cả tập từ studio (0đ); lỗi thì báo to, giữ trang chạy */
 async function napMach() { const t = D.that; if (!t?.tap) return;
+  const b2 = nap2d(t.tap);
   try { const kq = await goi('machTapS2', t.tap); if (D.that?.tap === t.tap) D.mach = kq; }
-  catch (e) { if (D.that?.tap === t.tap) { D.mach = null; bao(`Không đọc được kiểm liền mạch của tập: ${e.message}`, false, 9000); } } }
+  catch (e) { if (D.that?.tap === t.tap) { D.mach = null; bao(`Không đọc được kiểm liền mạch của tập: ${e.message}`, false, 9000); } }
+  await b2; }
+/** BẢN 2D + ANIMATIC 0đ (anh 30/11/2026): shot chưa có keyframe vẫn có hình — hai khung vẽ máy ĐẦU / CUỐI shot (người, tên, bối cảnh, hành động, lời)
+ *  từ studio (bang2dTapS2, không gọi AI). Nằm NGOÀI D (sổ hoàn tác chép cả D). Lưới + trình phát dùng qua hinh(c, p): nửa đầu shot = khung đầu, nửa sau = khung cuối. */
+let B2D = {}, B2D_TAP = null;
+async function nap2d(tap) {
+  try { const kq = await goi('bang2dTapS2', tap); if (D.that?.tap !== tap) return; const uri = (x) => (x ? 'data:image/svg+xml,' + encodeURIComponent(x) : '');
+    B2D = Object.fromEntries(Object.entries(kq || {}).map(([id, v]) => [`s${id}`, { dau: uri(v.dau), ket: uri(v.ket) || uri(v.dau) }])); B2D_TAP = tap; }
+  catch (e) { if (D.that?.tap === tap) { B2D = {}; bao(`Không dựng được bản 2D của tập: ${e.message}`, false, 9000); } } }
+const la2d = (c) => (!c.anh || c.anh === TRONG) && B2D_TAP === D.that?.tap && !!B2D[c.id]?.dau;
+const hinh = (c, p = 0) => (la2d(c) ? (p > 0.5 ? B2D[c.id].ket : B2D[c.id].dau) : c.anh);
 function canhTai(t) { let s = 0; for (let i = 0; i < D.canh.length; i++) { const c = D.canh[i]; if (t < s + c.tg || i === D.canh.length - 1) return { c, i, s }; s += c.tg; } }
 const canhChon = () => (E.chon && E.chon.id !== 'nhac' ? canh(E.chon.id) : null);
 const anhNv = (n) => n.anh || NV(n.id), nguoiNoi = () => [...new Set(D.canh.flatMap((c) => c.thoai.map((t) => t.ai)))];
@@ -1314,7 +1325,7 @@ function veTt() {
   } else { const i = vt(c.id); dau = `Cảnh ${i + 1} · ${esc(c.nhan)}`;
     o.push(`<div class="day-bt" role="group" aria-label="Phần đang sửa">${[['canh', 'Hình'], ['chu', 'Chữ'], ['giong', 'Lời đọc']].map(([l, t]) => `<button type="button" class="bt" data-d="loai" data-g="${l}" aria-pressed="${ch.loai === l}">${t}</button>`).join('')}</div>`);
     if (ch.loai === 'canh') o.push(
-      `<div class="tt-anh"><img src="${c.anh}" alt=""><div class="day-bt"><button type="button" class="bt" data-d="moDoi" aria-pressed="${E.moDoi}">Đổi hình</button><button type="button" class="bt" data-d="veLai">${c.ve ? 'Đang vẽ…' : 'Vẽ lại cảnh'}</button></div></div>`, luoiDoi(c), banSinh(c, 'av'),
+      `<div class="tt-anh"><img src="${hinh(c)}" alt=""><div class="day-bt"><button type="button" class="bt" data-d="moDoi" aria-pressed="${E.moDoi}">Đổi hình</button><button type="button" class="bt" data-d="veLai">${c.ve ? 'Đang vẽ…' : 'Vẽ lại cảnh'}</button></div></div>`, luoiDoi(c), banSinh(c, 'av'),
       muc('Tả cảnh bạn muốn thấy', `<input type="text" id="iMoTa" data-f="mota" placeholder="vd: Heracles ôm cổ sư tử trong hang tối" value="${esc(c.mota)}">`), chipNv(c, true),
       muc('Chuyển động', chipD(CD, c.cd, 'cd')), muc('Thời lượng', nutTg(c)),
       `<details id="iThem" ${E.moThem ? 'open' : ''}><summary>Thêm: cách vào cảnh, thứ tự, tên cảnh</summary>${[muc('Vào cảnh bằng', chipD(CHUYEN, c.chuyen, 'chuyen')), muc('Thứ tự', nutThuTu(i)), muc('Tên cảnh', `<input type="text" id="iNhan" data-f="nhan" value="${esc(c.nhan)}">`)].join('')}</details>`);
@@ -1382,7 +1393,7 @@ function vePc() {
   const g = []; D.canh.forEach((c, i) => { const k = c.pd || ''; if (!g.length || g.at(-1).k !== k) g.push({ k, ds: [] }); g.at(-1).ds.push([c, i]); });
   const { c: dang } = canhTai(Math.min(E.t, tong() - 0.001));
   $('#dPc').innerHTML = g.map(({ k, ds }) => `${k ? `<h3>${esc(k)}<span class="so">${gio(ds.reduce((a, [c]) => a + c.tg, 0))}</span></h3>` : ''}<div class="pc-luoi" style="--cot:${D.tile === '16:9' ? 104 : 66}px">${ds.map(([c, i]) => `<button type="button" class="pc-o${E.chon?.id === c.id ? ' chon' : ''}${dang.id === c.id ? ' dang' : ''}" data-d="chonCanh" data-g="${c.id}" title="${esc(c.nhan)}" style="aspect-ratio:${TILE[D.tile]}">
-    <img src="${E.nguon === '3d' && c.k3 ? c.k3 : c.anh}" alt="" loading="lazy"><b>${i + 1}</b><i>${c.tg}s</i>${soLoi(c) ? '<u title="Có điểm cần xem"></u>' : ''}</button>`).join('')}</div>`).join('');
+    <img src="${E.nguon === '3d' && c.k3 ? c.k3 : hinh(c)}" alt="" loading="lazy"><b>${i + 1}</b>${la2d(c) ? '<em class="pc-2d" title="Bản 2D vẽ máy — chưa có keyframe">2D</em>' : ''}<i>${c.tg}s</i>${soLoi(c) ? '<u title="Có điểm cần xem"></u>' : ''}</button>`).join('')}</div>`).join('');
 }
 function veKb() {
   $('#dKb').innerHTML = D.canh.map((c, i) => `<button type="button" class="kb-d${E.chon?.id === c.id ? ' chon' : ''}" data-d="chonLoi" data-g="${c.id}"><b class="so">${i + 1}</b><span class="kb-than">${c.mota ? `<small class="kb-hd">${esc(c.mota)}</small>` : ''}<span class="kb-loi">${c.thoai.length ? c.thoai.map((l) => `<em>${esc(l.ai)}</em> ${esc(l.cau)}`).join(' ') : esc(c.loi) || '<span class="nho">Không lời</span>'}</span>${c.td ? `<small class="kb-td">♪ ${esc(c.td)}</small>` : ''}</span><i class="so">${c.tg}s</i></button>`).join('');
@@ -1581,7 +1592,7 @@ function veKim(theo) {
 }
 function veKhung() {
   const T = tong(), { c, s } = canhTai(Math.min(E.t, T - 0.001)), p = Math.min(1, Math.max(0, (E.t - s) / c.tg)), a = $('#kA'), v = $('#kV');
-  const ng = pro() && nguonCo().includes(E.nguon) ? E.nguon : 'anh', rieng = ng === 'clip' ? c.vid : ng === '3d' ? c.vid3 : null, src = rieng || (ng === 'clip' ? vidTap(c) : ng === '3d' ? D.vid3 : null), tu0 = rieng ? (ng === 'clip' ? c.tuV : c.tu3) : c.tu, hopBat = pro() && E.hop && ng === '3d' && !E.chay && !!c.hop && Math.abs(E.t - s) < 0.05, coVid = !!src && tu0 != null && !hopBat, laLop = ng === 'lop' && !!c.lop, anh = laLop ? c.nen : ng === '3d' && c.k3 ? c.k3 : c.anh;
+  const ng = pro() && nguonCo().includes(E.nguon) ? E.nguon : 'anh', rieng = ng === 'clip' ? c.vid : ng === '3d' ? c.vid3 : null, src = rieng || (ng === 'clip' ? vidTap(c) : ng === '3d' ? D.vid3 : null), tu0 = rieng ? (ng === 'clip' ? c.tuV : c.tu3) : c.tu, hopBat = pro() && E.hop && ng === '3d' && !E.chay && !!c.hop && Math.abs(E.t - s) < 0.05, coVid = !!src && tu0 != null && !hopBat, laLop = ng === 'lop' && !!c.lop, anh = laLop ? c.nen : ng === '3d' && c.k3 ? c.k3 : hinh(c, p);
   $('#w-xem').style.setProperty('--r', TILE[D.tile]);
   if (a.dataset.src !== anh) { a.dataset.src = anh; a.src = anh; }
   a.style.transform = ng !== 'anh' && !(ng === 'lop' && !laLop) ? 'none' : { 'Phóng gần': `scale(${1 + 0.14 * p})`, 'Lùi xa': `scale(${1.14 - 0.14 * p})`, 'Lia ngang': `scale(1.12) translateX(${(p - 0.5) * 7}%)`, 'Đứng yên': 'none' }[c.cd];
@@ -1608,7 +1619,7 @@ function veSs(c, s, ng) {
     ds.forEach((n) => vg.insertAdjacentHTML('beforeend', `<div class="k k-ss" data-ng="${n}" data-ten="${TEN_NG[n]}"><img alt=""><video playsinline muted preload="metadata" hidden></video></div>`)); }
   vg.querySelectorAll('.k-ss').forEach((o) => { const n = o.dataset.ng, a = o.querySelector('img'), v = o.querySelector('video');
     const rieng = n === 'clip' ? c.vid : n === '3d' ? c.vid3 : null, src = rieng || (n === 'clip' ? vidTap(c) : n === '3d' ? D.vid3 : null), tu0 = rieng ? (n === 'clip' ? c.tuV : c.tu3) : c.tu, coVid = !!src && tu0 != null;
-    const anh = n === 'lop' && c.nen ? c.nen : n === '3d' && c.k3 ? c.k3 : c.anh; if (a.dataset.src !== anh) { a.dataset.src = anh; a.src = anh; }
+    const anh = n === 'lop' && c.nen ? c.nen : n === '3d' && c.k3 ? c.k3 : hinh(c, Math.min(1, Math.max(0, (E.t - s) / c.tg))); if (a.dataset.src !== anh) { a.dataset.src = anh; a.src = anh; }
     v.hidden = !coVid; if (!coVid) { if (!v.paused) v.pause(); return; }
     if (v.dataset.src !== src) { v.dataset.src = src; v.src = src; } const d = tu0 + Math.min(E.t - s, c.tg);
     if (E.chay) { if (v.paused) { try { v.currentTime = d; } catch {} v.play().catch(() => {}); } else if (Math.abs(v.currentTime - d) > 0.35) v.currentTime = d; }

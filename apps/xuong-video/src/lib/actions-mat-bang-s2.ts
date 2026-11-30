@@ -200,3 +200,18 @@ export async function goiYSetS2(tapId: number, khoa: string): Promise<Kq<{ set: 
   const g = await ghiSet(db, tapId, id ? `bc${id}` : 'tap', s.vat, me.email ?? ''); if (!g.ok) return g;
   return { ok: true, data: { set: { vat: s.vat } } };
 }
+
+/** HOÀN TÁC / LÀM LẠI trên mặt bằng (anh 01/12/2026 "thêm undo, redo nếu thay đổi gì trong đó"): ghi lại NGUYÊN mặt bằng Studio 2 của shot (và danh sách
+ *  người / đồ / bối cảnh của shot khi lượt đó thêm bớt) về bản trang đã giữ trước / sau lượt sửa. Không đụng may_3d của studio. 0đ. */
+export async function datMbS2(canhId: number, mb: unknown, nhanVat?: unknown): Promise<Kq<{ may_3d: MbS2 | null; nhan_vat: (number | string)[] }>> {
+  const db = getDb(), me = await getCurrentUser(); if (!db || !me || !(await laAdmin())) return { ok: false, loi: 'không có quyền' };
+  const x = await mbCua(db, canhId); if (!x) return { ok: false, loi: 'không thấy cảnh' };
+  if (mb != null && !coMb(mb)) return { ok: false, loi: 'mặt bằng gửi lên hỏng (thiếu máy / điểm ngắm)' };
+  const chu = mb == null ? null : JSON.stringify(mb); if (chu && chu.length > 300000) return { ok: false, loi: 'mặt bằng quá lớn' };
+  const nv = nhanVat === undefined ? null : Array.isArray(nhanVat) && nhanVat.length <= 200 && nhanVat.every((v) => typeof v === 'number' || typeof v === 'string') ? nhanVat as (number | string)[] : undefined;
+  if (nv === undefined) return { ok: false, loi: 'danh sách người / đồ gửi lên hỏng' };
+  await chupTruoc(db, { bang: 'xv_canh', id: canhId, cot: nv ? ['mb_s2', 'nhan_vat'] : ['mb_s2'], moTa: 'hoàn tác / làm lại mặt bằng Studio 2', nguoi: me.email ?? '' });
+  if (nv) await db.execute(sql`UPDATE xv_canh SET mb_s2 = ${chu}::jsonb, nhan_vat = ${JSON.stringify(nv)}::jsonb, updated_at = now() WHERE id = ${canhId}`);
+  else await db.execute(sql`UPDATE xv_canh SET mb_s2 = ${chu}::jsonb, updated_at = now() WHERE id = ${canhId}`);
+  return { ok: true, data: { may_3d: mb == null ? null : (JSON.parse(chu!) as MbS2), nhan_vat: nv ?? (Array.isArray(x.c.nhan_vat) ? x.c.nhan_vat : []) } };
+}

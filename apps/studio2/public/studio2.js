@@ -1453,7 +1453,7 @@ function taiB3() { const t = D.that?.tap;
   // phim mẫu không có tập trên studio: vẫn phải nạp trình mặt bằng 2D, không thì kẹt "Đang tải mặt bằng…" mãi (góp ý #1995)
   if (!t) { if (!MBC && !MBC_TAI) MBC_TAI = import('./mb-chung.js?v=__BAN__').then((M) => { MBC = M; veMb(); }, (e) => { MBC = { loi: e.message }; veMb(); }); return; }
   if ( (D.b3?.tap === t && MBC) || B3_TAI === t) return; B3_TAI = t;
-  const tuS2 = (b) => ({ tap: t, sets: Object.fromEntries(Object.entries(b?.sets || { tap: { ten: 'Bộ set chung của tập', vat: b?.set?.vat || [] } }).map(([k, v]) => [k, { id: k, ten: v.ten, du_lieu: { vat: v.vat || [] } }])), khoi: b?.khoi || {}, loai: b?.loai || {} });
+  const tuS2 = (b) => ({ tap: t, sets: Object.fromEntries(Object.entries(b?.sets || { tap: { ten: 'Bộ set chung của tập', vat: b?.set?.vat || [] } }).map(([k, v]) => [k, { id: k, ten: v.ten, du_lieu: { vat: v.vat || [] }, luu: JSON.stringify(v.vat || []) }])), khoi: b?.khoi || {}, loai: b?.loai || {} });
   Promise.all([D.b3?.tap === t ? D.b3 : goi('docMbS2', t).then(tuS2, (e) => ({ ...tuS2(null), loi: e.message })), MBC || import('./mb-chung.js?v=__BAN__')])
     .then(([b, M]) => { MBC = M; if (D.that?.tap === t) D.b3 = b; if (b.loi) bao(`Không đọc được bộ set của tập: ${b.loi}`, false, 8000); },
       (e) => { MBC = { loi: e.message }; bao(`Không tải được trình mặt bằng: ${e.message}`, false, 8000); })
@@ -1485,16 +1485,38 @@ const lam2d = () => anim3d();
 function apM3(c, p) { if (c.m3) c.m3 = m3Tu(apRaw(m3Raw(c.m3), p)); }
 /** lưu bộ set của tập (phim mẫu: chỉ trong trang) */
 async function luuSet() { const vat = setVat(); if (!vat) return; E.m3v = (E.m3v || 0) + 1;
-  if (D.that) { const k = khoaSet(canhMb()); try { const kq = await ghiSv('luuSetS2', D.that.tap, vat, k); if (D.b3?.sets?.[k]) D.b3.sets[k].du_lieu.vat = kq.set.vat; } catch (e) { bao(`Không lưu được bộ set: ${e.message}`, false, 9000); D.b3 = null; } }
+  if (D.that) { const k = khoaSet(canhMb()), s0 = D.b3?.sets?.[k]; try { const kq = await ghiSv('luuSetS2', D.that.tap, vat, k); if (s0) datSetMoi(k, kq.set.vat, 'sửa bộ set'); } catch (e) { bao(`Không lưu được bộ set: ${e.message}`, false, 9000); D.b3 = null; } }
   veMb(); anim3d(); }
+/** bộ set của khoá k vừa đổi trên máy chủ: ghi sổ hoàn tác (bản đã lưu trước → bản mới) rồi nhận làm bản đã lưu */
+function datSetMoi(k, vat, ten) { const s0 = D.b3?.sets?.[k]; if (!s0) return; const truoc = s0.luu ? JSON.parse(s0.luu) : null;
+  if (truoc) ghiLs({ k: 'set', khoa: k, ten: `${ten} ${s0.ten}`, truoc, sau: sach(vat) }); s0.du_lieu.vat = vat; s0.luu = JSON.stringify(vat); }
 /** MẶT BẰNG MỚI cho phim mẫu: người / đồ của shot đứng thành hàng trước máy (phim thật do máy chủ dựng — taoMbS2) */
 function taoMbMau(c) { if (c.m3) return; D.set ||= { vat: [], khoi: {} }; const ds = c.nv.map((id) => D.nvs.find((n) => n.id === id)).filter(Boolean);
   ds.forEach((n) => { D.set.khoi[n.ten] ??= { w: 45, h: 45, nguoi: !/đồ|vật|đạo cụ|sản phẩm/i.test(n.vai || ''), mau: MAU_NV[Object.keys(D.set.khoi).length % MAU_NV.length] }; });
   c.m3 = { dat: [0, -300, 150], nhin: [0, 0, 140], mm: 35, vt: ds.map((n, k) => ({ ten: n.ten, x: Math.round((k - (ds.length - 1) / 2) * 90), y: 0, z: 0, h: ds.length === 2 ? (k ? 300 : 60) : 0 })) }; }
 /** ghi một thay đổi mặt bằng lên studio; studio trả may_3d mới + cảnh báo trục 180° / hướng nhìn của shot này và shot sau */
+/** HOÀN TÁC / LÀM LẠI MẶT BẰNG (anh 01/12/2026): mỗi lượt lưu ghi bản trước + bản sau (mặt bằng shot, danh sách người của shot, bộ set) vào sổ của tập.
+ *  ↶ / ↷ ở thanh mặt bằng, hoặc Ctrl/⌘ + Z / Shift + Z khi đang làm trong khung Mặt bằng. Áp lại = ghi nguyên bản đó lên máy chủ (datMbS2, luuSetS2). */
+const sach = (x) => (x == null ? x : JSON.parse(JSON.stringify(x)));
+function soMb() { const t = D.that?.tap; if (!E.mbLs || E.mbLs.tap !== t) E.mbLs = { tap: t, lui: [], toi: [] }; return E.mbLs; }
+function ghiLs(muc) { if (!D.that || E.mbApLs) return; const so = soMb(); so.lui.push(muc); if (so.lui.length > 100) so.lui.shift(); so.toi = []; }
+/** danh sách người / đồ / bối cảnh của shot theo dữ liệu máy chủ → chip n<id> của trang */
+const nvTu = (ds) => [...new Set((ds || []).map((v) => { const a = typeof v === 'number' ? (D.that.mau || []).find((m) => m.id === v) : mauTen(v); return a ? `n${a.id}` : null; }).filter(Boolean))];
+async function apLs(huong) { const so = soMb(), muc = (huong < 0 ? so.lui : so.toi).pop(); if (!muc) return bao(huong < 0 ? 'Không còn gì để hoàn tác trên mặt bằng.' : 'Không còn gì để làm lại.');
+  const ban = huong < 0 ? muc.truoc : muc.sau; E.mbApLs = true;
+  try {
+    if (muc.k === 'set') { const kq = await ghiSv('luuSetS2', D.that.tap, ban, muc.khoa); const s0 = D.b3?.sets?.[muc.khoa]; if (s0) { s0.du_lieu.vat = kq.set.vat; s0.luu = JSON.stringify(kq.set.vat); } }
+    else { const kq = await ghiSv('datMbS2', muc.id, ban.mb, ban.nv); const c = D.canh.find((x) => GOC[x.id]?.id === muc.id); const r = c && GOC[c.id];
+      if (r) { r.may_3d = kq.may_3d; r.nhan_vat = kq.nhan_vat; c.m3 = kq.may_3d ? m3Tu(kq.may_3d) : null; if (ban.nv) c.nv = nvTu(kq.nhan_vat);
+        if (D.set && c.m3) for (const v of c.m3.vt) D.set.khoi[v.ten] ??= { w: 45, h: 45, nguoi: mauTen(v.ten)?.loai === 'nhan_vat', mau: MAU_NV[Object.keys(D.set.khoi).length % MAU_NV.length] }; } }
+    (huong < 0 ? so.toi : so.lui).push(muc); bao(`${huong < 0 ? 'Đã hoàn tác' : 'Đã làm lại'}: ${muc.ten}`, false, 3500);
+  } catch (e) { (huong < 0 ? so.lui : so.toi).push(muc); bao(`Không ${huong < 0 ? 'hoàn tác' : 'làm lại'} được: ${e.message}`, false, 9000); }
+  E.mbApLs = false; E.m3v = (E.m3v || 0) + 1; veD(); veMb(); napMach().then(() => veD()); lam2d(); }
 async function luu3(c, patch, tu3d) {
   if (!D.that || !GOC[c.id]) { apM3(c, patch); if (!tu3d) E.m3v = (E.m3v || 0) + 1; return veMb(); }
+  const truoc = sach(GOC[c.id].may_3d);
   let kq; try { kq = await ghiSv('luuMbS2', GOC[c.id].id, patch); } catch (e) { bao(`Không lưu được mặt bằng: ${e.message}`, false, 9000); return taiLai(true); }
+  ghiLs({ k: 'shot', id: GOC[c.id].id, ten: `mặt bằng cảnh ${D.canh.indexOf(c) + 1}`, truoc: { mb: truoc }, sau: { mb: sach(kq.may_3d) } });
   GOC[c.id].may_3d = kq.may_3d; c.m3 = m3Tu(kq.may_3d); c.loi3 = kq.canh || [];
   const k = D.canh.findIndex((x) => x.id === c.id), sau = D.canh.slice(k + 1).find((x) => x.m3); if (sau) sau.loi3 = kq.sau || [];
   // sửa từ 2D / bảng nút: khung 3D đang mở đúng shot này thì cập nhật tại chỗ; khác dạng (thêm đường đi, máy chạy…) mới dựng lại
@@ -1517,9 +1539,10 @@ async function nvShot(c, g, co) {
       if (co && k < 0) { D.set ||= { vat: [], khoi: {} }; D.set.khoi[n.ten] ??= { w: 45, h: 45, nguoi: true, mau: MAU_NV[Object.keys(D.set.khoi).length % MAU_NV.length] }; c.m3.vt.push({ ten: n.ten, x: c.m3.nhin[0] + 60 * c.m3.vt.length, y: c.m3.nhin[1], z: 0, h: 0 }); }
       else if (!co && k >= 0) c.m3.vt.splice(k, 1); E.m3v = (E.m3v || 0) + 1; }
     return veD(); }
-  const x = mauNv(g); let kq; try { kq = await ghiSv('nvMbS2', GOC[c.id].id, +g.slice(1), co); } catch (e) { return bao(`Studio không lưu được ${x?.ten || 'nhân vật'} của cảnh: ${e.message}`, false, 9000); }
+  const x = mauNv(g), truoc = { mb: sach(GOC[c.id].may_3d), nv: sach(GOC[c.id].nhan_vat || []) }; let kq; try { kq = await ghiSv('nvMbS2', GOC[c.id].id, +g.slice(1), co); } catch (e) { return bao(`Studio không lưu được ${x?.ten || 'nhân vật'} của cảnh: ${e.message}`, false, 9000); }
+  ghiLs({ k: 'shot', id: GOC[c.id].id, ten: `${co ? 'thêm' : 'bỏ'} ${x?.ten || 'nhân vật'} ở cảnh ${D.canh.indexOf(c) + 1}`, truoc, sau: { mb: sach(kq.may_3d), nv: sach(kq.nhan_vat) } });
   const r = GOC[c.id]; r.nhan_vat = kq.nhan_vat; r.may_3d = kq.may_3d;
-  c.nv = [...new Set(kq.nhan_vat.map((v) => { const a = typeof v === 'number' ? (D.that.mau || []).find((m) => m.id === v) : mauTen(v); return a ? `n${a.id}` : null; }).filter(Boolean))];
+  c.nv = nvTu(kq.nhan_vat);
   for (const id of c.nv) if (!D.nvs.some((n) => n.id === id)) { const a = mauNv(id); if (a) D.nvs.push({ id, ten: a.ten, vai: S_VAI[a.loai] || 'Nhân vật', anh: nho(a.anh_ref?.[0] || a.anh, 320), mo: (a.mo_ta || '').slice(0, 140) }); }
   const m = kq.may_3d; if (m && Array.isArray(m.dat) && Array.isArray(m.nhin)) { c.m3 = m3Tu(m); c.loi3 = kq.canh || [];
     if (D.set) for (const v of c.m3.vt) D.set.khoi[v.ten] ??= { w: 45, h: 45, nguoi: mauTen(v.ten)?.loai === 'nhan_vat', mau: MAU_NV[Object.keys(D.set.khoi).length % MAU_NV.length] };
@@ -1554,7 +1577,9 @@ function veHang(c, o) {
       ...(c.m3.ve?.length ? [nut('mbXoaVe', null, '↶ Xoá nét vẽ cuối')] : [])])
     + muc('Sửa đồ set', vat.map((v, j) => nut('mbChonSet', j, `${esc(v.ten)}${v.nen ? ' <i>nền</i>' : ''}`)))
     + muc('Bỏ khỏi cảnh', dang.map(([g, t]) => nut('mbBo', g, esc(t))));
-  return `<div class="mb-che" role="group" aria-label="Kiểu xem">${nut('mbChe', 2, '2D', 'Nhìn từ trên xuống', ` aria-pressed="${!E.mb3}"`)}${nut('mbChe', 3, '3D', 'Xoay xem tự do', ` aria-pressed="${!!E.mb3}"`)}</div>`
+  const ls = D.that ? soMb() : null;
+  return (ls ? `<div class="mb-che" role="group" aria-label="Hoàn tác">${nut('mbLui', null, '↶', ls.lui.length ? `Hoàn tác: ${ls.lui[ls.lui.length - 1].ten} (Ctrl/⌘ + Z)` : 'Chưa có gì để hoàn tác', ls.lui.length ? '' : ' disabled')}${nut('mbToi', null, '↷', ls.toi.length ? `Làm lại: ${ls.toi[ls.toi.length - 1].ten} (Ctrl/⌘ + Shift + Z)` : 'Chưa có gì để làm lại', ls.toi.length ? '' : ' disabled')}</div>` : '')
+    + `<div class="mb-che" role="group" aria-label="Kiểu xem">${nut('mbChe', 2, '2D', 'Nhìn từ trên xuống', ` aria-pressed="${!E.mb3}"`)}${nut('mbChe', 3, '3D', 'Xoay xem tự do', ` aria-pressed="${!!E.mb3}"`)}</div>`
     + `<div class="mb-che" role="group" aria-label="Lúc trong shot">${nut('mbLuc', 'dau', 'Đầu', 'Chỗ đứng, hướng, máy lúc MỞ shot', ` aria-pressed="${!LK}"`)}${nut('mbLuc', 'ket', 'Cuối', 'Kéo người / máy tới chỗ KẾT shot — tạo đường đi', ` aria-pressed="${LK}"`)}</div>`
     + nut('mbVe', 'tu_do', '✎ Vẽ', 'Vẽ tự do lên mặt bằng (ghi chú, lối đi, vùng)', ` aria-pressed="${E.mbVe === 'tu_do'}"`)
     + bcO
@@ -1576,7 +1601,7 @@ function veNoi(c) { const vat = setVat(), s = vat && E.mbSet != null ? vat[E.mbS
 async function doiBoiCanh(c, g) { const cu = c.nv.filter((id) => mauNv(id)?.loai === 'boi_canh' && id !== g); if (g) await nvShot(c, g, true); for (const id of cu) await nvShot(c, id, false); E.m3v = (E.m3v || 0) + 1; veMb(); anim3d(); }
 /** máy dựng bộ set cho các bối cảnh mà shot có mặt bằng đang đứng trên bộ set trống (≤ 1 khối) — gọi sau khi tạo mặt bằng */
 async function dungBcTrong() { const t = D.that?.tap; if (!t || !D.b3) return; const ks = [...new Set(D.canh.filter((c) => c.m3).map(khoaSet))].filter((k) => (D.b3.sets?.[k]?.du_lieu?.vat || []).length <= 1);
-  for (const k of ks) { bao(`Máy đang dựng bối cảnh ${D.b3.sets[k]?.ten || ''}…`); try { const kq = await ghiSv('goiYSetS2', t, k); if (D.b3?.sets?.[k]) D.b3.sets[k].du_lieu.vat = kq.set.vat; } catch (e) { bao(`Máy không dựng được bối cảnh ${D.b3?.sets?.[k]?.ten || ''}: ${e.message}`, false, 9000); } }
+  for (const k of ks) { bao(`Máy đang dựng bối cảnh ${D.b3.sets[k]?.ten || ''}…`); try { const kq = await ghiSv('goiYSetS2', t, k); datSetMoi(k, kq.set.vat, 'máy dựng'); } catch (e) { bao(`Máy không dựng được bối cảnh ${D.b3?.sets?.[k]?.ten || ''}: ${e.message}`, false, 9000); } }
   if (ks.length) { E.m3v = (E.m3v || 0) + 1; bao(`Đã dựng ${ks.length} bối cảnh — sửa tiếp bằng "Sửa đồ set…" hoặc kéo khối trên mặt bằng.`, false, 6000); veMb(); anim3d(); } }
 /** dời một đồ set theo độ dời (cm) — từ khung 3D thả tay */
 function doiSet(k, d) { const v = setVat()?.[k]; if (!v) return; const key = 'phan' in v ? 'goc' : 'tam', o = v[key] || [0, 0, 0];
@@ -2004,6 +2029,8 @@ function lamD(a, d = {}, nut) {
     case 'banPb': return bao('Bản thật đổi cảnh sang bản dựng đó, các cảnh khác giữ nguyên.');
     case 'mbChe': E.mb3 = g === '3'; luu(); return veMb();
     case 'mbLuc': E.mbLuc = g; return veMb();
+    case 'mbLui': return void apLs(-1);
+    case 'mbToi': return void apLs(1);
     case 'mbVua': E.mbV = null; E.m3Xem = null; E.m3v = (E.m3v || 0) + 1; return veMb();
     case 'mbThem': return void nvShot(canhMb(), g, true);
     case 'mbBo': if (E.mbNv && mauNv(g)?.ten === E.mbNv) E.mbNv = null; return void nvShot(canhMb(), g, false);
@@ -2012,7 +2039,7 @@ function lamD(a, d = {}, nut) {
     case 'mbDungBc': { if (!D.that) return; const k = khoaSet(canhMb()), so = (setVat() || []).length;
       if (so > 1 && E.mbDung !== k) { E.mbDung = k; setTimeout(() => { if (E.mbDung === k) { E.mbDung = null; veMb(); } }, 6000); return veMb(); }   // bộ set đã có đồ: bấm lần hai mới thay
       E.mbDung = null; bao('Máy đang dựng bối cảnh…');
-      return void ghiSv('goiYSetS2', D.that.tap, k).then((kq) => { if (D.b3?.sets?.[k]) D.b3.sets[k].du_lieu.vat = kq.set.vat; E.m3v = (E.m3v || 0) + 1; bao(`Đã dựng bối cảnh ${D.b3?.sets?.[k]?.ten || ''} (${kq.set.vat.length} khối).`, false, 5000); veMb(); anim3d(); },
+      return void ghiSv('goiYSetS2', D.that.tap, k).then((kq) => { datSetMoi(k, kq.set.vat, 'máy dựng'); E.m3v = (E.m3v || 0) + 1; bao(`Đã dựng bối cảnh ${D.b3?.sets?.[k]?.ten || ''} (${kq.set.vat.length} khối).`, false, 5000); veMb(); anim3d(); },
         (e) => bao(`Máy không dựng được bối cảnh: ${e.message}`, false, 9000)); }
     case 'mbVe': E.mbVe = E.mbVe === g ? null : g; return veMb();
     case 'mbChonMay': E.mbNv = E.mbNv === '__may' ? null : '__may'; E.mbSet = null; return veMb();
@@ -2207,11 +2234,13 @@ document.addEventListener('keydown', (e) => {
   if (go || E.xuat) return;
   if (e.key === 'Enter' && a?.dataset.clip) { e.preventDefault(); return chon(a.dataset.clip, a.dataset.loai); }
   if (e.key === ' ' && a?.tagName !== 'BUTTON') { e.preventDefault(); return chay(); }
+  if (m && e.key.toLowerCase() === 'z' && E.oMb && D.that) { e.preventDefault(); return void apLs(e.shiftKey ? 1 : -1); }   // đang làm trong khung Mặt bằng: phím tắt thuộc mặt bằng
   if (m && e.key.toLowerCase() === 'z') { e.preventDefault(); return lamD(e.shiftKey ? 'toi' : 'lui'); }
   if (m && e.key.toLowerCase() === 'b') { e.preventDefault(); return lamD('tach'); }
   if ((e.key === 'Delete' || e.key === 'Backspace') && canhChon()) { e.preventDefault(); return lamD('xoa'); }
   if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); dungChay(); tua(E.t + (e.key === 'ArrowLeft' ? -1 : 1)); }
 });
+document.addEventListener('pointerdown', (e) => { E.oMb = !!e.target.closest?.('#w-mb'); }, true);
 document.addEventListener('toggle', (e) => { if (e.target.id === 'iThem') E.moThem = e.target.open; if (e.target.id === 'tlHang') E.moHang = e.target.open; }, true);
 document.addEventListener('focusin', (e) => { if (e.target.dataset?.f) E.dangGo = false; });
 window.addEventListener('resize', () => { if (E.menu) { E.menu = null; veTren(); veMenu(); } if (E.man === 'dung') { veBoCuc(); if (GS) GS.cellHeight(caoO()); } });

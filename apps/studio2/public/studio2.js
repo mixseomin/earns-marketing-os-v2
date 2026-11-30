@@ -1657,12 +1657,12 @@ function veMb() {
   if (E.mb3) {
     const b3 = D.that ? D.b3 : { khoi: khoiMau() };
     if (!b3) return chu('Đang tải bộ set của tập…');
-    const k = `${c.id}|${E.m3v || 0}`;
+    const k = `${c.id}|${E.m3v || 0}|${E.mbLuc || 'dau'}`;   // đổi Đầu / Cuối là dựng lại khung 3D ở đúng lúc đó
     if (MB3?.k === k && MB3.than.isConnected) { const ch = el.querySelector('.mb-chan'); if (ch) ch.outerHTML = chan; return; }
     huyMb3(); el.innerHTML = `<div class="mb-than"></div>${chan}`;
     const tt = { k, than: el.querySelector('.mb-than'), api: null }; MB3 = tt;
     import('./mb3d.js?v=__BAN__').then((M) => { if (MB3 !== tt) return;
-      tt.api = M.moMb3d(tt.than, { set: setCua(c), suaSet: true, khoi: b3.khoi, may: { ...raw, vi_tri: Array.isArray(raw.vi_tri) ? raw.vi_tri : [] }, doc },
+      tt.api = M.moMb3d(tt.than, { set: setCua(c), suaSet: true, ket: E.mbLuc === 'ket', khoi: b3.khoi, may: { ...raw, vi_tri: Array.isArray(raw.vi_tri) ? raw.vi_tri : [] }, doc },
         { doi: (p) => (p.set != null ? doiSet(p.set, p.doi) : luu3(D.canh.find((x) => x.id === c.id) || c, p, true)) }); },
     (e) => { if (MB3 === tt) tt.than.innerHTML = `<div class="trong-w">Không mở được trình 3D: ${esc(e.message)}</div>`; });
     return;

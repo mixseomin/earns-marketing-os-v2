@@ -390,14 +390,12 @@ if (a.includes('--nap')) {
   // "hình: chữ … đè / undefined" do MẪU dựng (đã sửa ở mau-dung.ts) — đề mới dựng lại bằng mẫu hiện hành xử luôn; vẫn hỏng thì sau 3 lần in ✗ cho người (saidly #1008, 11/11/2026)
   // "tiêu đề cùng khung" (cham-dang 6b, 28/11/2026) là lỗi ĐỀ như "tiêu đề trùng" nhưng câu chặn không có chữ "trùng" → 15 bài 5 máy (militarycalc 8, front-porch 3,
   // ratesbyroom 3, astrolas 1, examweight 1) nằm kẹt quá 1 giờ vì vòng tự làm lại KHÔNG nhận bài (examweight lam-tuong-60913). Thêm vào đây.
-  const SUA_DUOC = /hook|câu móc|tiêu đề trùng|tiêu đề cùng khung|chưa gắn góc|sửa quá xa|đuôi nhãn|^hình:|^hình lệch chủ đề tiêu đề|đã \d+\/\d+ lượt chấm chưa DUYỆT|^Phòng Nội dung \(kiem-bai\) chưa DUYỆT bản này: SUA_LAI$/;
-  // Kết quả kiem-bai SUA_LAI là lỗi có thể sửa: bài bình luận cũng phải được vòng này nhận.
-  // Trước đây lọc cả SUA_LAI ở đây rồi lại cho nó vào SUA_DUOC ở dòng trên, khiến bài dài
-  // và bình luận chỉ có lỗi kiem-bai bị loại trước khi xét định dạng. KHONG_DUYET vẫn đi ngoài.
-  const LOI_KHONG_DUYET = /^Phòng Nội dung \(kiem-bai\) chưa DUYỆT bản này: KHONG_DUYET$/;
+  const SUA_DUOC = /hook|câu móc|tiêu đề trùng|tiêu đề cùng khung|chưa gắn góc|sửa quá xa|đuôi nhãn|^hình:|^hình lệch chủ đề tiêu đề|đã \d+\/\d+ lượt chấm chưa DUYỆT/;
+  // Kết quả kiem-bai (SUA_LAI / KHONG_DUYET) giữ ở luồng duyệt bài dài; không được hiểu thành lỗi đề social để tự sinh bản thay thế.
+  const LOI_KIEM_BAI = /^Phòng Nội dung \(kiem-bai\) chưa DUYỆT bản này: (?:SUA_LAI|KHONG_DUYET)$/;
   const ds0 = ((await db.execute(sql`SELECT v.id, v.slug, v.mau, v.dang, v.cham->'chan_cung' AS chan, v.cham->'canh_bao' AS canh FROM xv_may_video v WHERE v.may_id = ${m.id} AND NOT coalesce(v.luu_tru, false)
     AND v.cham->>'ket' = 'SUA_LAI' AND coalesce(v.da_dang, '{}'::jsonb) = '{}'::jsonb ORDER BY v.id`)) as unknown as { id: number; slug: string; mau: string | null; dang: Record<string, unknown> | null; chan: string[] | null; canh: string[] | null }[])
-    .filter((v) => [...(v.chan ?? []), ...(v.canh ?? [])].filter((c) => !LOI_KHONG_DUYET.test(c)).length > 0 && [...(v.chan ?? []), ...(v.canh ?? [])].filter((c) => !LOI_KHONG_DUYET.test(c)).every((c) => SUA_DUOC.test(c)));
+    .filter((v) => [...(v.chan ?? []), ...(v.canh ?? [])].filter((c) => !LOI_KIEM_BAI.test(c)).length > 0 && [...(v.chan ?? []), ...(v.canh ?? [])].filter((c) => !LOI_KIEM_BAI.test(c)).every((c) => SUA_DUOC.test(c)));
   // Chỉ xét các bài đã tồn tại khi bắt đầu lượt. Bài thay thế mới tạo có thể lập tức bị chấm lại,
   // nhưng không được quay vào cùng vòng làm lại lần nữa; lượt chấm kế tiếp sẽ quyết định bước sau.
   const idsLucDau = new Set(ds0.map((v) => Number(v.id)));
@@ -449,6 +447,7 @@ if (a.includes('--nap')) {
       const moiRow = ((await db.execute(sql`SELECT id, slug FROM xv_may_video WHERE may_id = ${m.id} AND slug = ${slug}`)) as unknown as { id: number; slug: string }[])[0];
       if (!moiRow || nap.moi + nap.doi + nap.giu < 1) { ra.push(`✗ ${v.slug}: không thấy dòng bình luận mới`); continue; }
       await db.execute(sql`UPDATE xv_may_video SET video_url = NULL, khung = '[]'::jsonb, anh = '[]'::jsonb, giay = NULL, xuat_luc = now(), updated_at = now() WHERE id = ${Number(moiRow.id)}`);
+      await db.execute(sql`UPDATE xv_may_video SET luu_tru = true, dang = coalesce(dang, '{}'::jsonb) || jsonb_build_object('thay_bang', ${slug}::text), updated_at = now() WHERE id = ${v.id}`);
       ra.push(`✓ ${v.slug} → ${moiRow.slug} (lần ${lan + 1}, ${Math.round(kq.vnd)}₫) · chờ Phòng Nội dung chấm`); n++; continue;
     }
     const kq = await sinhDe({ sp, goc: g, dang_bai: dangCu, daDung, hooks: hk, xetHook, bo: [...hookChan] }); vnd += kq.vnd;

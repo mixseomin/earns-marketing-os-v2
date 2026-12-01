@@ -1727,7 +1727,11 @@ function veMb() {
     import('./mb3d.js?v=__BAN__').then((M) => { if (MB3 !== tt) return;
       const kx = D.that?.tap || D.ten; tt.api = M.moMb3d(tt.than, { set: setCua(c), suaSet: true, ket: E.mbLuc === 'ket', xem: GOC[c.id]?.may_3d?.xem?.d3 || (E.m3Xem?.tap === kx ? E.m3Xem : null), khoi: b3.khoi, may: { ...raw, vi_tri: Array.isArray(raw.vi_tri) ? raw.vi_tri : [] }, doc, mauCd: MAY_CD, cm: raw.chuyen_may || '' },
         { doi: (p) => (p.set != null ? doiSet(p.set, p.doi) : luu3(D.canh.find((x) => x.id === c.id) || c, p, true)),
-          mau: (kieu) => { const c2 = D.canh.find((x) => x.id === c.id) || c; if (c2.m3) luu3(c2, cdPatch(c2.m3, kieu)); }, xem: (v, nguoi) => { E.m3Xem = { ...v, tap: kx }; if (nguoi) luuXem(c, 'd3', v); }, luc: () => { E.mbLuc = E.mbLuc === 'ket' ? 'dau' : 'ket'; veMb(); } }); kim3d(); },
+          mau: (kieu) => { const c2 = D.canh.find((x) => x.id === c.id) || c; if (c2.m3) luu3(c2, cdPatch(c2.m3, kieu)); }, xem: (v, nguoi) => { E.m3Xem = { ...v, tap: kx }; if (nguoi) luuXem(c, 'd3', v); }, luc: () => { E.mbLuc = E.mbLuc === 'ket' ? 'dau' : 'ket'; veMb(); },
+          // góp ý #2006: bấm chọn người / đồ / máy trong khung 3D → hiện bảng chi tiết ở chân + Thuộc tính nhảy theo, như mặt bằng 2D
+          chon: (key) => { const k = key || ''; E.mbNv = null; E.mbSet = null;
+            if (k.startsWith('nv:')) E.mbNv = raw.vi_tri?.[+k.slice(3)]?.ten || null; else if (k === 'may' || k === 'mayKia' || k === 'nhin') E.mbNv = '__may'; else if (k.startsWith('set:')) E.mbSet = +k.slice(4);
+            veMb(); } }); kim3d(); },
     (e) => { if (MB3 === tt) tt.than.innerHTML = `<div class="trong-w">Không mở được trình 3D: ${esc(e.message)}</div>`; });
     return;
   }

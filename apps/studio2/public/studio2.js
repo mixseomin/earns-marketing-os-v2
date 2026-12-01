@@ -1713,7 +1713,7 @@ let mbDaChon = '';
 const benBat = () => (typeof E.mbBen === 'boolean' ? E.mbBen : (mbEl?.clientWidth || 0) >= 760);
 /** khoá đối tượng đang chọn theo cách khung 3D gọi (nv:i theo thứ tự vi_tri của bản thô, may, set:i) */
 // máy: nhớ đúng phần đang cầm (thân máy / quả cầu ngắm / khoá)
-const khoaChon3 = () => { const c = canhMb(); if (E.mbNv === '__may') return /^(may|mayKia|nhin|kh:)/.test(E.mb3Khoa || '') ? E.mb3Khoa : 'may'; if (E.mbNv) { const i = (rawCua(c)?.vi_tri || []).findIndex((v) => v.ten === E.mbNv); return i >= 0 ? `nv:${i}` : null; } return E.mbSet != null ? `set:${E.mbSet}` : null; };
+const khoaChon3 = () => { const c = canhMb(); if (E.mbNv === '__may') return /^(may|nhin|kh:|kd:)/.test(E.mb3Khoa || '') ? E.mb3Khoa : 'may'; if (E.mbNv) { const i = (rawCua(c)?.vi_tri || []).findIndex((v) => v.ten === E.mbNv); return i >= 0 ? `nv:${i}` : null; } return E.mbSet != null ? `set:${E.mbSet}` : null; };
 function veMb() { const r = veMb0(); try { MB3?.api?.chon?.(khoaChon3()); } catch { /* khung 3D đang dựng — moMb3d xong sẽ tự gắn */ } try { datBen(); } catch (e) { console.warn('cột chi tiết mặt bằng', e); const a = mbEl?.querySelector(':scope > .mb-ben'); if (a) a.innerHTML = `<div class="bao loi">Cột chi tiết lỗi: ${esc(e?.message || String(e))}</div>`; } return r; }
 // kim sát đầu / cuối shot (≤ 2%) coi là ĐÚNG mốc 0 / 1 — số đọc và số ghi cùng một mốc, không lệch vài cm
 const uKim = (c) => { const u = Math.min(1, Math.max(0, (E.t - batDau(D.canh.indexOf(c))) / (c.tg || 1))); return u < 0.02 ? 0 : u > 0.98 ? 1 : u; };
@@ -1781,16 +1781,16 @@ function veMb0() {
     if (!b3) return chu('Đang tải bộ set của tập…');
     const k = `${c.id}|${E.m3v || 0}`;
     // cùng shot, cùng dạng: giữ khung 3D đang mở (không nháy) — đổi Đầu / Cuối chỉ dời người, máy ngay trong cảnh
-    if (MB3?.k === k && MB3.than.isConnected) { MB3.api?.doiLuc?.(E.mbLuc === 'ket'); const ch = el.querySelector('.mb-chan'); if (ch) ch.outerHTML = chan; return; }
+    if (MB3?.k === k && MB3.than.isConnected) { const ch = el.querySelector('.mb-chan'); if (ch) ch.outerHTML = chan; kim3d(); return; }
     huyMb3(); el.innerHTML = `<div class="mb-than"></div>${chan}`;
     const tt = { k, than: el.querySelector('.mb-than'), api: null }; MB3 = tt;
     import('./mb3d.js?v=__BAN__').then((M) => { if (MB3 !== tt) return;
-      const kx = D.that?.tap || D.ten; tt.api = M.moMb3d(tt.than, { set: setCua(c), suaSet: true, ket: E.mbLuc === 'ket', xem: GOC[c.id]?.may_3d?.xem?.d3 || (E.m3Xem?.tap === kx ? E.m3Xem : null), khoi: b3.khoi, may: { ...raw, vi_tri: Array.isArray(raw.vi_tri) ? raw.vi_tri : [] }, doc, mauCd: MAY_CD, cm: raw.chuyen_may || '' },
+      const kx = D.that?.tap || D.ten; tt.api = M.moMb3d(tt.than, { set: setCua(c), suaSet: true, ket: E.mbLuc === 'ket', u: uKim(c), xem: GOC[c.id]?.may_3d?.xem?.d3 || (E.m3Xem?.tap === kx ? E.m3Xem : null), khoi: b3.khoi, may: { ...raw, vi_tri: Array.isArray(raw.vi_tri) ? raw.vi_tri : [] }, doc, mauCd: MAY_CD, cm: raw.chuyen_may || '' },
         { doi: (p) => (p.set != null ? doiSet(p.set, p.doi) : luu3(D.canh.find((x) => x.id === c.id) || c, p, true)),
           mau: (kieu) => { const c2 = D.canh.find((x) => x.id === c.id) || c; if (c2.m3) luu3(c2, cdPatch(c2.m3, kieu)); }, xem: (v, nguoi) => { E.m3Xem = { ...v, tap: kx }; if (nguoi) luuXem(c, 'd3', v); }, luc: () => { E.mbLuc = E.mbLuc === 'ket' ? 'dau' : 'ket'; veMb(); },
           // góp ý #2006: bấm chọn người / đồ / máy trong khung 3D → hiện bảng chi tiết ở chân + Thuộc tính nhảy theo, như mặt bằng 2D
           chon: (key) => { const k = key || ''; E.mbNv = null; E.mbSet = null; E.mb3Khoa = k;
-            if (k.startsWith('nv:')) E.mbNv = raw.vi_tri?.[+k.slice(3)]?.ten || null; else if (k === 'may' || k === 'mayKia' || k === 'nhin' || k.startsWith('kh:')) E.mbNv = '__may'; else if (k.startsWith('set:')) E.mbSet = +k.slice(4);
+            if (k.startsWith('nv:')) E.mbNv = raw.vi_tri?.[+k.slice(3)]?.ten || null; else if (k === 'may' || k === 'nhin' || k.startsWith('kh:') || k.startsWith('kd:')) E.mbNv = '__may'; else if (k.startsWith('set:')) E.mbSet = +k.slice(4);
             // ô widget có Thuộc tính đang mở thẻ khác (Nhật ký…) → lật sang Thuộc tính; bỏ qua ô đang chứa chính Mặt bằng để khung 3D không bị che
             const gs = k ? (E.luoi?.nhom?.[D.loai] || []).filter((x) => x.ds.includes('tt') && !x.ds.includes('mb') && x.mo !== 'tt') : [];
             if (gs.length) { gs.forEach((x) => { x.mo = 'tt'; }); luu(); return veD(); } veMb(); } }); tt.api.chon?.(khoaChon3()); kim3d(); },
@@ -2164,7 +2164,8 @@ function lamD(a, d = {}, nut) {
       return void p.then(() => { delete E.bs[nhac ? `t${D.that.tap}` : c.id]; bao('Đã đổi sang bản đã chọn.'); return taiLai(true); }, (e) => bao(`Studio không đổi được bản: ${e.message}`, false, 8000)); }
     case 'banPb': return bao('Bản thật đổi cảnh sang bản dựng đó, các cảnh khác giữ nguyên.');
     case 'mbChe': E.mb3 = g === '3'; luu(); return veMb();
-    case 'mbLuc': E.mbLuc = g; luuSau(); return veMb();
+    // Đầu / Cuối = đưa kim về đầu / cuối shot (khung 3D luôn đứng đúng mốc kim, như Blender)
+    case 'mbLuc': { E.mbLuc = g; const c0 = canhMb(), s0 = batDau(D.canh.indexOf(c0)); tua(g === 'ket' ? s0 + c0.tg - 0.05 : s0 + 0.001); luuSau(); return veMb(); }
     // KHOÁ MÁY (anh 01/12/2026, keyframe kiểu Blender): khoá ở mốc kim; dừng máy từ kim; bỏ khoá; bấm ◆ timeline = kim tới khoá
     case 'mbKhoa': case 'mbGiu': { const c0 = canhMb(); if (!c0?.m3 || !MBC?.mayTai) return; const u0 = Math.round(((E.t - batDau(D.canh.indexOf(c0))) / c0.tg) * 1000) / 1000, m = c0.m3;
       if (a === 'mbKhoa' && !(u0 > 0.02 && u0 < 0.98)) return bao('Đưa kim timeline vào GIỮA shot rồi bấm ◆ (đầu / cuối shot dùng nút Đầu / Cuối).');

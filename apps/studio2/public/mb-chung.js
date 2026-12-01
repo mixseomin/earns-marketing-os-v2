@@ -24,3 +24,27 @@ export function vetChan(v) {
   return ra;
 }
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], chuan = (a) => { const l = Math.hypot(...a) || 1; return a.map((x) => x / l); };
+/** ĐƯỜNG CONG QUA CÁC KHOÁ (anh 01/12/2026, kiểu keyframe Blender): ds = [[u, [x, y, z]], …] sắp theo u (0 mở shot → 1 kết).
+ *  Nội suy Hermite với tiếp tuyến Catmull-Rom theo u → đường đi cong mượt qua mọi khoá; hai khoá liền nhau trùng chỗ = ĐỨNG YÊN (tiếp tuyến 0, không trôi lố).
+ *  Hai điểm thì là đường thẳng như cũ. */
+export function duongTai(ds, u) {
+  const n = ds.length; if (!n) return null; if (n === 1 || u <= ds[0][0]) return [...ds[0][1]]; if (u >= ds[n - 1][0]) return [...ds[n - 1][1]];
+  let i = 1; while (i < n - 1 && u > ds[i][0]) i++;
+  const [u0, p0] = ds[i - 1], [u1, p1] = ds[i], h = u1 - u0 || 1e-6, t = (u - u0) / h, t2 = t * t, t3 = t2 * t;
+  const trung = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], (a[2] ?? 0) - (b[2] ?? 0)) < 1;
+  const tiep = (j) => { const a = ds[Math.max(0, j - 1)], b = ds[Math.min(n - 1, j + 1)]; if (j > 0 && trung(ds[j - 1][1], ds[j][1])) return [0, 0, 0]; if (j < n - 1 && trung(ds[j + 1][1], ds[j][1])) return [0, 0, 0];
+    const du = b[0] - a[0] || 1e-6; return [0, 1, 2].map((k) => ((b[1][k] ?? 0) - (a[1][k] ?? 0)) / du); };
+  const m0 = tiep(i - 1), m1 = tiep(i), h00 = 2 * t3 - 3 * t2 + 1, h10 = t3 - 2 * t2 + t, h01 = -2 * t3 + 3 * t2, h11 = t3 - t2;
+  return [0, 1, 2].map((k) => h00 * (p0[k] ?? 0) + h10 * h * m0[k] + h01 * (p1[k] ?? 0) + h11 * h * m1[k]);
+}
+/** các khoá máy của một shot (may_3d thô): chỗ máy / điểm ngắm ở 0, các khoá giữa, 1 */
+export function khoaDs(may, loai) { const a = loai === 'nhin' ? may.nhin : may.dat, b = loai === 'nhin' ? may.nhin_den || may.nhin : may.dat_den || may.dat;
+  const giua = (may.khoa || []).filter((k) => k.u > 0 && k.u < 1).map((k) => [k.u, loai === 'nhin' ? k.nhin || null : k.dat]);
+  // khoá không ghi điểm ngắm: ngắm theo đường nối hai khoá ngắm hai bên
+  const co = [[0, a], ...giua.filter((x) => x[1]), [1, b]]; return [[0, a], ...giua.map(([u, p]) => [u, p || duongTai(co, u)]), [1, b]]; }
+export const mayTai = (may, u) => ({ dat: duongTai(khoaDs(may, 'dat'), u), nhin: duongTai(khoaDs(may, 'nhin'), u) });
+/** chỗ của người / đồ ở mốc u: chỗ mở → điểm giữa (nhip.u) → chỗ kết, cong qua các điểm */
+export function choTai(v, u) { const z = v.tam[2] ?? 0, p3 = (p) => [p[0], p[1], p[2] ?? z];
+  return duongTai([[0, p3(v.tam)], ...(v.nhip || []).filter((q) => Array.isArray(q.p)).map((q) => [+q.u || 0, p3(q.p)]).sort((a, b) => a[0] - b[0]), [1, p3(Array.isArray(v.den) ? v.den : v.tam)]], u); }
+/** n điểm dọc đường (vẽ đường cong trên 2D / 3D) */
+export const mauDuong = (ds, n = 40) => (ds.length < 3 ? ds.map((x) => x[1]) : [...Array(n + 1)].map((_, j) => duongTai(ds, j / n)));

@@ -624,3 +624,9 @@ body.ai-mo{padding-right:360px}
 .mb-tieu .mb-ai-sua { margin-left: 6px; padding: 1px 8px; min-height: 0; font-size: 11px; background: #f2c770; color: #141a33; border-color: #f2c770 }
 .mb-tieu { white-space: normal; max-width: calc(100% - 140px) }
 .mb-tieu.o3 { top: 48px }   /* 3D: dưới hàng nút Di chuyển / Xoay / Nhìn qua máy */
+/* KHOÁ (keyframe) — ◆ trên track hình của timeline: đầu / cuối shot mờ, khoá máy giữa shot vàng đậm; bấm = kim tới khoá */
+.track .kf { position: absolute; bottom: 3px; z-index: 3; width: 10px; height: 10px; padding: 0; transform: rotate(45deg); background: rgba(242, 199, 112, .45); border: 1px solid #141a33; border-radius: 2px; cursor: pointer }
+.track .kf.giua { background: #f2c770; width: 12px; height: 12px; bottom: 2px; box-shadow: 0 0 0 1px #f2c770 }
+.track .kf:hover, .track .kf:focus-visible { background: #ffd98a; outline: none; box-shadow: 0 0 0 2px var(--brass, #f2c770) }
+.mb-khoa { fill: #f2c770; stroke: #141a33; cursor: grab } .mb-khoa:hover { fill: #ffd98a }
+.mb-khoa-ds { display: inline-flex; flex-wrap: wrap; gap: 3px; align-items: center; font-size: 12px }

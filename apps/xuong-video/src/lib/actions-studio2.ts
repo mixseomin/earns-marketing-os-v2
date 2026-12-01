@@ -28,7 +28,8 @@ import { duocS2, quyenCua, phimChiaSeCho, type QuyenS2 } from './quyen-s2';
 import { chepPhim } from './xuong-video/template-db';
 import { GOI_THE_LOAI, goiTheoKey } from './xuong-video/goi-the-loai';
 import { CAU_TRUC, khoaKhung } from './xuong-video/dien-anh';
-import { hieuUngKG } from './xuong-video/khan-gia';
+import { hieuUngKG, HIEU_UNG_KHAN_GIA } from './xuong-video/khan-gia';
+import { nguonShot } from './xuong-video/nguon-shot';
 import { luatDung } from './xuong-video/luat-dung';
 import type { LoaiPhim, LoaiNhanVat } from './xuong-video/kieu';
 import { quyTrinh, phimQt, type MucQt } from './xuong-video/quy-trinh';
@@ -795,6 +796,46 @@ export async function hangDoiS2(phimId: number): Promise<{ viec: ViecHangDoi[]; 
   return { viec: r.map((x) => ({ id: Number(x.id), canh_id: x.canh_id == null ? null : Number(x.canh_id), nhan_vat_id: x.nhan_vat_id == null ? null : Number(x.nhan_vat_id), loai: String(x.loai ?? ''), nhan: String(x.nhan ?? ''), doi_tuong: x.thu_tu != null ? `Cảnh ${Math.round(Number(x.thu_tu))}` : x.mau_ten ? `Mẫu ${String(x.mau_ten)}` : '',
       provider: String(x.provider ?? ''), model: String(x.model ?? ''), trang_thai: String(x.trang_thai ?? ''), loi: String(x.loi ?? ''), cents: Number(x.chi_phi_cents ?? 0), luc: gio(x.created_at), xong_luc: gio(x.updated_at) })),
     tong: { cho: Number(t.cho ?? 0), chay: Number(t.chay ?? 0), loi: Number(t.loi ?? 0), xong: Number(t.xong ?? 0), cents: Number(t.cents ?? 0) } };
+}
+
+export type ThanhPhanLenh = {
+  /** thành phần CÓ ảnh đi kèm câu lệnh (đúng danh sách ảnh tham chiếu lúc sinh thật) */ anh: { url: string; nhan: string }[];
+  /** thành phần của shot: trong khung (có ảnh gửi) / ngoài khung (không có ảnh nhưng vẫn chi phối câu lệnh) */ mon: { ten: string; loai: string; trong: boolean; mo_ta: string }[];
+  /** thứ VÔ HÌNH: không nằm trong khung nhưng ảnh hưởng tới ảnh / clip ra */ vo_hinh: { ten: string; chu: string; url?: string | null }[];
+  /** đã đổi sau lần vẽ / sinh clip đang dùng (sơ đồ nguồn của studio.on.tc) */ doi: string[];
+  prompt_anh: string; prompt_video: string;
+};
+/** THÀNH PHẦN CÂU LỆNH GỬI AI của một shot (Studio 2 › Nhật ký › Ảnh / Clip — góp ý #2003, anh 01/12/2026: "add thêm các thành phần sẽ thực sự
+ *  gửi… nếu trên mặt bằng thêm bớt thì điều chỉnh theo… show thêm các thứ vô hình như tình huống"). Dùng lại đúng đường studio.on.tc: chuanBiKeyframe /
+ *  promptVideoCanh / nguonShot (sơ đồ nguồn shot) — đọc dữ liệu hiện tại mỗi lần, nên thêm bớt trên mặt bằng là danh sách đổi theo. 0đ, chỉ đọc. */
+export async function thanhPhanLenhS2(canhId: number): Promise<ThanhPhanLenh | null> {
+  const db = getDb(); if (!db) return null;
+  const id = Number(canhId), bc = await boiCanhCanh(db, id); if (!bc) return null;
+  const c = bc.canh as Canh & { hanh_dong_vi?: string };
+  const k = chuanBiKeyframe(bc), pv = promptVideoCanh(bc), dm = cauDoMang(bc.nhanVat.filter((v) => c.nhan_vat.includes(v.id)));
+  const coAnh = (ten: string) => k.vai.some((a) => a.nhan.includes(ten));
+  const mon = bc.nhanVat.map((v) => ({ ten: v.ten, loai: v.loai === 'nhan_vat' ? 'nhân vật' : TEN_LOAI[v.loai] ?? v.loai, trong: coAnh(v.ten), mo_ta: String(v.mo_ta ?? '').slice(0, 200) }));
+  const ngoai = bc.nvPhim.filter((v) => v.loai === 'nhan_vat' && !bc.nhanVat.some((x) => x.id === v.id) && new RegExp(`\\b${v.ten.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(`${c.hanh_dong} ${c.prompt_anh}`));
+  for (const v of ngoai) mon.push({ ten: v.ten, loai: 'nhân vật', trong: false, mo_ta: 'được nhắc trong tình huống nhưng không gắn vào shot' });
+  const dd = (c.dan_dung ?? {}) as Record<string, unknown>, kt = bc.kt, kg = bc.khanGia ?? [];
+  const chu = (x: unknown) => (typeof x === 'string' ? x.trim() : '');
+  const vo: ThanhPhanLenh['vo_hinh'] = [];
+  const them = (ten: string, gt: string, url?: string | null) => { if (gt || url) vo.push({ ten, chu: gt, url: url ?? null }); };
+  them('Tình huống', chu(c.hanh_dong_vi) || chu(c.hanh_dong));
+  them('Phong cách phim', chu(kt.phong_cach));
+  them('Góc máy', chu(c.goc_may));
+  them('Hướng dàn dựng', [chu(dd.huong), chu(dd.bo_cuc)].filter(Boolean).join(' · '));
+  them('Cảm xúc người xem', kg.map((m) => HIEU_UNG_KHAN_GIA.find((h) => h.key === m)?.ten ?? m).join(', '));
+  them('Đồ luôn mang theo', dm);
+  if (bc.truoc) them(`Shot liền trước (#${bc.truoc.thu_tu})`, 'nối mạch từ shot trước', bc.truoc.keyframe_ket || bc.truoc.keyframe_url);
+  if (bc.master) them(`Shot mở cảnh (#${bc.master.thu_tu})`, 'giữ bố trí bối cảnh', bc.master.keyframe_url);
+  if (bc.anhSet) them(`Ảnh chuẩn bối cảnh (#${bc.anhSet.thu_tu}, tập ${bc.anhSet.tap_so})`, 'giữ màu, chất liệu phòng', bc.anhSet.url);
+  const g = await lyChanKeyframe(db, id, false).catch(() => null); if (g?.chan.length) them('Máy đang chặn', g.chan.join(' · '));
+  const ns = await nguonShot(db, id).catch(() => null);
+  const doi = [...(ns?.keyframe?.doi ?? []).map((x) => `Ảnh: ${x}`), ...(ns?.video?.doi ?? []).map((x) => `Clip: ${x}`)];
+  if (ns?.keyframe?.cauLenh) doi.push('Ảnh: câu lệnh giờ khác câu lệnh lúc vẽ ảnh đang dùng');
+  if (ns?.video?.cauLenh) doi.push('Clip: câu lệnh giờ khác câu lệnh lúc sinh clip đang dùng');
+  return { anh: k.vai, mon, vo_hinh: vo, doi, prompt_anh: [k.prompt, dm].filter(Boolean).join(' '), prompt_video: pv };
 }
 
 /** CHẾ ĐỘ CHO PHÉP VIDEO TRẢ PHÍ của một tập (anh 20/11/2026: "B9 bật chế độ cho phép chạy trả phí") — chỉ quản trị thật. Bật = ghi ky_thuat.tra_phi cho mọi shot

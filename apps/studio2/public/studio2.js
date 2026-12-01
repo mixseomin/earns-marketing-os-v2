@@ -1205,6 +1205,13 @@ function veHd() { const el = $('#dHd'), t = D.that; if (!t) { el.innerHTML = '<d
     + `<div class="day-bt hd-loc">${LOC.map(([k, ten]) => `<button type="button" class="bt" data-d="hdLoc" data-g="${k}" aria-pressed="${loc === k}">${ten}</button>`).join('')}</div>`
     + (ds.length ? ds.map((v) => `<div class="hd-v ${v.trang_thai}"><b>${HD_LOAI[v.loai] || esc(v.loai)}</b><span class="hd-ten">${esc(v.doi_tuong || v.nhan || '')}${v.doi_tuong && v.nhan ? `<small>${esc(v.nhan)}</small>` : ''}</span><u>${HD_TT[v.trang_thai] || esc(v.trang_thai)}</u>`
       + `<small class="hd-phu">#${v.id} · ${gioN(v.luc)}${giay(v)} · ${esc((v.model || v.provider || '').replace(/^.*[:/]/, ''))}${v.cents ? ` · ${tienDo(v.cents)}` : ''}</small>${v.loi ? `<div class="bao">${esc(v.loi)}</div>` : ''}</div>`).join('') : '<span class="nho">Không có việc nào ở mục này.</span>'); }
+/** thành phần câu lệnh của một shot; đọc lại sau 5 giây để thêm bớt trên mặt bằng hiện ra (góp ý #2003) */
+function napTpl(id) {
+  const o = E.tpl?.[id]; if (o && (o.d === 'dang' || Date.now() - o.luc < 5000)) return o.d;
+  E.tpl = { ...(E.tpl || {}), [id]: { d: o?.d && o.d !== 'dang' ? o.d : 'dang', luc: Date.now() } }; if (!o) E.tpl[id].d = 'dang';
+  goi('thanhPhanLenhS2', id).then((d) => d || { loi: 'không có dữ liệu' }, (e) => ({ loi: String(e?.message || e) })).then((d) => { const cu = o?.d; E.tpl[id] = { d, luc: Date.now() }; if (JSON.stringify(cu) !== JSON.stringify(d) && $('#dNk')?.offsetParent) veNk(); });
+  return E.tpl[id].d;
+}
 function veNk() {
   const el = $('#dNk'); if (!D.that) { el.innerHTML = '<div class="trong-w sang">Nhật ký chỉ có ở phim của studio.<br>Mở một phim thật trong menu tên phim.</div>'; return; }
   if (E.nk?.tap !== D.that.tap) napNk();
@@ -1215,8 +1222,19 @@ function veNk() {
   let than = '';
   if (b === 'kb') than = `<p class="nk-chu">${esc(g.hanh_dong_vi || g.hanh_dong || 'Chưa có mô tả hành động.')}</p>${g.goc_may ? `<p class="nho">Máy: ${esc(g.goc_may)}</p>` : ''}${c.loi ? `<p class="nk-chu">“${esc(c.loi)}”</p>` : ''}`;
   if (b === '3d') than = anh(g.khung_xam?.mau, 'Khung 3D máy đang thấy') + (Array.isArray(g.khung_xam?.kiem) ? g.khung_xam.kiem.filter((k) => k.bat_buoc).map((k) => `<div class="soat ${k.trong_khung ? 'ok' : 'loi'}"><i></i><span>${esc(k.nhan_vat)} ${k.trong_khung ? 'có trong khung' : 'KHÔNG thấy trong khung'}</span></div>`).join('') : '');
-  if (b === 'anh') than = anh(g.keyframe_url, `Ảnh đang dùng${g.keyframe_luc ? ` · vẽ ${gioVn(g.keyframe_luc)}` : ''} ${nguon(g.keyframe_url)}`) + ((g.keyframe_uv || []).length > 1 ? `<span class="nho">Đã vẽ ${g.keyframe_uv.length} bản, đang dùng một.</span>` : '') + pre('Câu lệnh vẽ ảnh hiện tại', g.prompt_anh);
-  if (b === 'clip') than = ((g.video_phien_ban || []).length ? `<div class="nk-pb">${g.video_phien_ban.map((v, k) => { const dung = v.url === g.video_cuoi_url || v.url === g.video_url; return `<span class="${dung ? 'pb-dung' : ''}" title="${esc([v.model, v.luc ? gioVn(v.luc) : '', dung ? 'đang dùng' : ''].filter(Boolean).join(' · '))}">${k + 1}${v.nhan ? ` ${esc(v.nhan)}` : ''}</span>`; }).join('')}</div><span class="nho">${g.video_phien_ban.length} bản clip, bản tô đậm đang dùng. ${nguon(g.video_cuoi_url || g.video_url)}</span>` : '') + pre('Câu lệnh dựng clip hiện tại', g.prompt_video);
+  // góp ý #2003: thành phần THẬT gửi AI (đọc lại từ dữ liệu hiện tại → thêm bớt trên mặt bằng là đổi theo) + thứ vô hình chi phối kết quả
+  const tp = (b === 'anh' || b === 'clip') ? napTpl(g.id) : null;
+  const veTp = (laAnh) => { if (!tp || tp === 'dang') return '<span class="nho">Đang đọc thành phần gửi AI…</span>'; if (tp.loi) return `<div class="bao">Không đọc được thành phần gửi AI: ${esc(tp.loi)}</div>`;
+    const doi = tp.doi.filter((x) => x.startsWith(laAnh ? 'Ảnh' : 'Clip')), trong = tp.mon.filter((m) => m.trong), ngoai = tp.mon.filter((m) => !m.trong);
+    const mon = (m) => `<li><b>${esc(m.ten)}</b> <span class="nho">${esc(m.loai)}${m.mo_ta ? ` · ${esc(m.mo_ta)}` : ''}</span></li>`;
+    return `<div class="nk-tp">${doi.length ? `<div class="bao"><b>Đã đổi sau lần ${laAnh ? 'vẽ ảnh' : 'sinh clip'} đang dùng</b> (sinh lại mới theo):<br>${doi.map((x) => esc(x.replace(/^(Ảnh|Clip): /, ''))).join('<br>')}</div>` : ''}`
+      + `<details class="nk-ct"><summary>Thành phần gửi AI · ${tp.anh.length} ảnh kèm · ${tp.mon.length} thành phần · ${tp.vo_hinh.length} thứ vô hình</summary><h3>Ảnh gửi kèm câu lệnh (${tp.anh.length})</h3>${tp.anh.length ? `<div class="nk-tp-anh">${tp.anh.map((a) => `<figure><img src="${nho(a.url, 160)}" alt=""><figcaption>${esc(a.nhan)}</figcaption></figure>`).join('')}</div>` : '<span class="nho">Không có ảnh tham chiếu nào.</span>'}`
+      + (trong.length ? `<h3>Trong shot</h3><ul>${trong.map(mon).join('')}</ul>` : '')
+      + (ngoai.length ? `<h3>Ngoài khung, vẫn chi phối kết quả</h3><ul>${ngoai.map(mon).join('')}</ul>` : '')
+      + (tp.vo_hinh.length ? `<h3>Vô hình — không thấy trong khung nhưng ảnh hưởng ảnh ra</h3><dl>${tp.vo_hinh.map((v) => `<dt>${esc(v.ten)}</dt><dd>${v.url ? `<img src="${nho(v.url, 120)}" alt=""> ` : ''}${esc(v.chu)}</dd>`).join('')}</dl>` : '') + '</details>'
+      + pre(laAnh ? 'Câu lệnh vẽ ảnh nếu bấm vẽ lại bây giờ' : 'Câu lệnh dựng clip nếu bấm sinh lại bây giờ', laAnh ? tp.prompt_anh : tp.prompt_video) + '</div>'; };
+  if (b === 'anh') than = anh(g.keyframe_url, `Ảnh đang dùng${g.keyframe_luc ? ` · vẽ ${gioVn(g.keyframe_luc)}` : ''} ${nguon(g.keyframe_url)}`) + ((g.keyframe_uv || []).length > 1 ? `<span class="nho">Đã vẽ ${g.keyframe_uv.length} bản, đang dùng một.</span>` : '') + veTp(true) + pre('Câu lệnh đã vẽ ảnh đang dùng', g.prompt_anh);
+  if (b === 'clip') than = ((g.video_phien_ban || []).length ? `<div class="nk-pb">${g.video_phien_ban.map((v, k) => { const dung = v.url === g.video_cuoi_url || v.url === g.video_url; return `<span class="${dung ? 'pb-dung' : ''}" title="${esc([v.model, v.luc ? gioVn(v.luc) : '', dung ? 'đang dùng' : ''].filter(Boolean).join(' · '))}">${k + 1}${v.nhan ? ` ${esc(v.nhan)}` : ''}</span>`; }).join('')}</div><span class="nho">${g.video_phien_ban.length} bản clip, bản tô đậm đang dùng. ${nguon(g.video_cuoi_url || g.video_url)}</span>` : '') + veTp(false) + pre('Câu lệnh đã dựng clip đang dùng', g.prompt_video);
   if (b === 'giong') than = (Array.isArray(g.thoai) ? g.thoai : []).filter((t) => t.loi).map((t) => `<div class="soat ${t.url ? 'ok' : 'canh'}"><i></i><span><b>${esc(t.nhan_vat || 'Lời dẫn')}:</b> ${esc(t.loi)}</span></div>`).join('');
   if (b === 'soat') than = (g.soi_clip && !g.soi_clip.bo_qua ? (g.soi_clip.loi || []).map((s) => `<div class="soat canh"><i></i><span>${esc(s)}</span></div>`).join('') : '') + (g.loi ? `<div class="soat loi"><i></i><span>${esc(g.loi)}</span></div>` : '');
   const dongLuot = (j) => { const [k, ten] = ttLuot(j), mo = E.nkMo === j.id, d = mo && ct && ct !== 'dang' ? ct[j.id] : null;

@@ -18,7 +18,7 @@ type Doi = 'phim' | 'tap' | 'canh' | 'job' | 'viec' | 'khong';
 const LUAT: Record<string, { doi: Doi; tien?: boolean }> = {
   // đọc
   toiS2: { doi: 'khong' }, creditS2: { doi: 'khong' }, camNangS2: { doi: 'khong' }, dsPhimS2: { doi: 'khong' }, dsGoiTheLoai: { doi: 'khong' }, dsTemplateS2: { doi: 'khong' }, dsMauPhim: { doi: 'khong' }, docTemplate: { doi: 'khong' },
-  docPhim: { doi: 'phim' }, quyTrinhTap: { doi: 'phim' }, dsCanh: { doi: 'tap' }, uocTien: { doi: 'tap' }, uocAm: { doi: 'tap' }, nhatKyTap: { doi: 'tap' }, nhatKyCanh: { doi: 'canh' }, docCoSoS2: { doi: 'tap' }, hangDoiS2: { doi: 'phim' }, xemLenhS2: { doi: 'canh' }, docAiS2: { doi: 'tap' },
+  docPhim: { doi: 'phim' }, quyTrinhTap: { doi: 'phim' }, dsCanh: { doi: 'tap' }, uocTien: { doi: 'tap' }, uocAm: { doi: 'tap' }, nhatKyTap: { doi: 'tap' }, nhatKyCanh: { doi: 'canh' }, docCoSoS2: { doi: 'tap' }, hangDoiS2: { doi: 'phim' }, xemLenhS2: { doi: 'canh' }, thanhPhanLenhS2: { doi: 'canh' }, docAiS2: { doi: 'tap' },
   docViecNen: { doi: 'viec' }, trangThaiXuat: { doi: 'job' },
   // công cụ thiết kế (actions-thiet-ke.ts)
   dsThietKe: { doi: 'khong' }, docThietKe: { doi: 'khong' }, dsMauCrS2: { doi: 'khong' }, anhMauCrS2: { doi: 'khong' }, dsPhimThuS2: { doi: 'khong' }, anhPhimS2: { doi: 'khong' }, luuThietKe: { doi: 'khong' }, luuTruThietKe: { doi: 'khong' }, dsThuMucTK: { doi: 'khong' }, taoThuMucTK: { doi: 'khong' }, chuyenThuMucTK: { doi: 'khong' }, doiThuMucTK: { doi: 'khong' },
@@ -34,7 +34,7 @@ const LUAT: Record<string, { doi: Doi; tien?: boolean }> = {
 };
 /** CHIA SẺ CHỈ XEM (anh 24/11/2026: "chia sẻ video cho tk doanhoe, không cho quyền edit, nhưng có thể clone để edit thoải mái"): phim có dòng
  *  xv_s2_chia_se cho người này thì người đó chạy được các hàm ĐỌC dưới đây + nhanBanPhimS2 (chép thành phim của mình); mọi hàm ghi khác bị từ chối. */
-const XEM = new Set(['docPhim', 'quyTrinhTap', 'dsCanh', 'uocTien', 'uocAm', 'nhatKyTap', 'nhatKyCanh', 'docCoSoS2', 'hangDoiS2', 'xemLenhS2', 'docAiS2', 'docViecNen', 'trangThaiXuat', 'giongNvS2', 'banDaSinhS2', 'banNhacS2', 'nhanBanPhimS2', 'boSet3dTap', 'machTapS2', 'bang2dTapS2', 'dsCanhS2', 'docMbS2']);
+const XEM = new Set(['docPhim', 'quyTrinhTap', 'dsCanh', 'uocTien', 'uocAm', 'nhatKyTap', 'nhatKyCanh', 'docCoSoS2', 'hangDoiS2', 'xemLenhS2', 'thanhPhanLenhS2', 'docAiS2', 'docViecNen', 'trangThaiXuat', 'giongNvS2', 'banDaSinhS2', 'banNhacS2', 'nhanBanPhimS2', 'boSet3dTap', 'machTapS2', 'bang2dTapS2', 'dsCanhS2', 'docMbS2']);
 /** id các phim người khác chia sẻ để xem cho userId (không gồm phim của chính người đó) */
 export async function phimChiaSeCho(userId: number): Promise<number[]> {
   const db = getDb();

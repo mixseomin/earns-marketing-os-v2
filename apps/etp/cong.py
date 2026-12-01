@@ -3,7 +3,7 @@ kiem(viec, camp_id=None, ns_moi=None, ns_cu=0, bo=None, content_id=None, ngoai=F
   ngoai=True: camp trong tài khoản QC của người trong team (Luật tự động, apps/cty/worker/etp-tu-dong.mjs) — vẫn qua dừng khẩn / Âu-Mỹ / phim cất / trần camp,
   bỏ trần NGÀY + trần BỘ (hai trần đó cộng ngân sách camp NHÀ trong etp.camp — tiền của người đó không tính vào, cũng không bị trần nhà chặn).
   CHỈ PHIM ÂU-MỸ (anh 29/10/2026 "dừng các phim ngoài âu mỹ … chặn thể loại này khi lên camp target US"): phim có etp.phim.nhom_goc khác au_my
-  (trung / an / latin / hoat_hinh / dong_a / da_mau) → chặn mọi việc tăng chi (tạo camp, nhân bản kể cả ROAS, bật lại, tăng). Phim chưa chấm nhóm → chấm poster ngay, thiếu poster thì 4 khung video creative đã chấm (apps/etp/nhom_goc.py, ckey ~13–36₫), không chấm được → chặn (anh 29/10/2026 "làm cho kín").
+  (trung / an / latin / hoat_hinh / dong_a / da_mau) → chặn mọi việc tăng chi (tạo camp, nhân bản kể cả ROAS, bật lại, tăng). Phim ĐỘI THẮNG (camp_ngoai 7 ngày khép chi ≥ $100, ROI ≥ +20%) miễn luật này (anh 01/12/2026). Phim chưa chấm nhóm → chấm poster ngay, thiếu poster thì 4 khung video creative đã chấm (apps/etp/nhom_goc.py, ckey ~13–36₫), không chấm được → chặn (anh 29/10/2026 "làm cho kín").
   TRÙNG PHIM VỚI ĐỘI: BỎ (anh 06/11/2026 "Bỏ tiêu chí ko lên camp cùng người trong đội") — luật 02/11/2026 chặn camp mới phim người khác trong đội đang chạy; nay lên bình thường.
   PHIM ĐÃ CẤT: điều kiện đã BỎ (anh 23/11/2026 "Bỏ điều kiện 'Cất phim' đi") — cổng không còn chặn tạo camp / nhân bản theo etp.phim.thu_vong.
   viec: tang | bat | nhan_ban | tao_camp (làm tăng chi) · giam | tat (luôn cho qua — dừng khẩn vẫn phải hạ được chi)
@@ -202,6 +202,17 @@ def at_sai_dang(creative_ids, q=None):
     rows = [(int(a), b, h, m or None, l, t == "t") for a, b, h, m, l, t in (x.split("|") for x in r.splitlines() if x.count("|") == 5)]
     return ly_at(rows)
 
+# PHIM ĐỘI THẮNG MIỄN ÂU-MỸ (anh 01/12/2026 "Nếu phim Đội thắng thì ko quan trọng Âu-Mỹ nữa"): phim mà camp ĐỘI (etp.camp_ngoai) 7 ngày đã khép
+# chi ≥ DT_CHI và ROI ≥ DT_ROI% → không chặn nhóm gốc. Phim cấm (sổ ethopex_phim_cam) vẫn chặn như cũ.
+DT_NGAY, DT_CHI, DT_ROI = 7, 100.0, 20.0
+def la_doi_thang(chi, thu): return chi is not None and float(chi) >= DT_CHI and float(thu or 0) >= float(chi) * (1 + DT_ROI / 100)
+SQL_DOI_THANG = ("select c.content_id from etp.so_ngay_ngoai s join etp.camp_ngoai c using (camp_id) where c.content_id is not null"
+                 f" and s.ngay between (now() at time zone 'utc')::date - {DT_NGAY} and (now() at time zone 'utc')::date - 1"
+                 f" group by 1 having sum(s.chi) >= {DT_CHI} and sum(s.thu) >= sum(s.chi) * {1 + DT_ROI / 100}")
+def phim_doi_thang():
+    """{content_id} phim Đội đang thắng (7 ngày khép) — lỗi đọc → rỗng (an toàn: quay về luật Âu-Mỹ)"""
+    try: return {int(x) for x in _q(SQL_DOI_THANG).split() if x.strip().isdigit()}
+    except Exception: return set()
 LY_AU_MY = "phim nhóm gốc '{}' — chỉ chạy phim Âu-Mỹ (anh 29/10/2026: dừng các phim ngoài Âu-Mỹ, chặn khi lên camp; nhóm chấm trên poster, etp.phim.nhom_goc)"
 
 # NGÀY THỊ TRƯỜNG XẤU (anh 09/11/2026 "Như hnay là ngày cả đội giảm sâu. Plan nên là gì" → "Làm đi"): ngày đã khép mà ROI CẢ ĐỘI (nhà + đội) thấp hơn
@@ -258,8 +269,10 @@ def phim_chan_len():
     Máy chọn việc (thay-the.py) lọc trước bằng hàm này: 31/10/2026 máy thay camp thử 450 lần thì 445 lần bị chặn Âu-Mỹ — mỗi lần một lượt gọi Ethopex + một dòng nhật ký.
     Phim chưa chấm nhóm không có ở đây (kiem() chấm ngay lúc lên)."""
     ra = {}
+    dt_ = phim_doi_thang()
     for l in _q("select content_id, coalesce(nhom_goc, ''), coalesce(thu_vong, ''), coalesce(thu_ly, '') from etp.phim where (nhom_goc is not null and nhom_goc <> 'au_my')").splitlines():   # phim đã cất không còn chặn (anh 23/11/2026 bỏ điều kiện cất phim)
         cid, ng, tv, tl = l.split("|", 3)
+        if int(cid) in dt_: continue   # phim Đội thắng miễn Âu-Mỹ (anh 01/12/2026)
         ra[int(cid)] = LY_AU_MY.format(ng)
     # PHIM CẤM (etp:phim-cam-cho-3-2011): sổ ethopex_phim_cam cũng là chặn chắc — anh-tinh / thay-the lọc trước bằng hàm này nên không dựng / thay creative phim cấm
     for l in _q(f"select k.key || '|' || coalesce(k.value->>'ly_do', 'cấm') from xv_khoa_ngoai x, jsonb_each(x.gia_tri) k where x.ten = '{KHOA_PHIM_CAM}'"
@@ -643,6 +656,7 @@ def kiem(viec, camp_id=None, ns_moi=None, ns_cu=0, bo=None, content_id=None, ngo
         # vì vé trực tiếp miễn mọi phanh phía sau — lệnh anh không nêu phim, phim do máy / Claude chọn. Nhóm gốc là CẤM như sổ phim cấm, không phải phanh.
         # ÂU-MỸ CHỈ KIỂM KHI LÊN CAMP (anh 30/11/2026 "Âu Mỹ chỉ check khi lên camp thôi"): tạo camp / nhân bản — tăng / bật camp đang chạy không chấm nhóm gốc
         ng = (_q(f"select coalesce(nhom_goc, '') from etp.phim where content_id = {int(ct)}") if ct else '') if viec in ("tao_camp", "nhan_ban") else 'au_my'
+        if ng != 'au_my' and ct and int(ct) in phim_doi_thang(): ng = 'au_my'   # PHIM ĐỘI THẮNG miễn Âu-Mỹ (anh 01/12/2026) — không chấm nhóm, không chặn; phim cấm đã chặn ở trên
         if ct and not ng:   # KÍN (anh 29/10/2026 "làm cho kín"): phim chưa chấm → chấm poster NGAY (nhom_goc.py, ckey ~36₫/phim); không chấm được → CHẶN
             import importlib.util as _iu
             _s = _iu.spec_from_file_location("nhom_goc", os.path.join(os.path.dirname(os.path.abspath(__file__)), "nhom_goc.py")); NG = _iu.module_from_spec(_s); _s.loader.exec_module(NG)
@@ -942,9 +956,11 @@ def _tu_kiem():
     assert sql_don_camp().count("etp.camp_ngoai") == 1 and "not in (select camp_id from etp.camp_ngoai" in sql_don_camp() and " from etp.camp c " in sql_don_camp(), "máy quét chỉ đọc camp NHÀ, trừ camp đội"
     print("✓ cong.py tự kiểm (nhận camp ROAS mọi kiểu tên + gốc đã có ROAS + camp mới $1 trên payload + phim cấm chặn cả vé / lịch / ROAS)")
 
+def _tu_kiem_doi_thang():
+    assert la_doi_thang(268, 268 * 1.34) and la_doi_thang(100, 120) and not la_doi_thang(99, 500) and not la_doi_thang(500, 590) and not la_doi_thang(None, 0), "phim đội thắng: chi ≥ $100 và ROI ≥ +20%"
 if __name__ == "__main__":
     import sys; a = sys.argv[1:]
-    if a[:1] == ["--tu-kiem"]: _tu_kiem(); sys.exit(0)
+    if a[:1] == ["--tu-kiem"]: _tu_kiem(); _tu_kiem_doi_thang(); sys.exit(0)
     if a[:1] == ["--xin-ve"]:   # --xin-ve <tang|bat|nhan_ban|tao_camp> <camp_id|-> <content_id|-> <người bấm> — CHỈ đường nút (VE_XIN) gọi; in mã vé
         print(xin_ve(a[1], a[2], a[3], " ".join(a[4:]))); sys.exit(0)
     if a[:1] == ["--ve-truc-tiep"]:   # --ve-truc-tiep <tang|bat|nhan_ban|tao_camp> --camp <id> | --phim <id> --lenh "<nguyên văn câu anh>" [--ns N] — CHỈ Claude gõ theo câu anh trong chat

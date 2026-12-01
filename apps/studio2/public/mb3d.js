@@ -136,10 +136,11 @@ export function moMb3d(el, o, cb) {
   // máy di chuyển trong shot: bóng mờ của máy ở đầu kia — KÉO ĐƯỢC ngay (góp ý #2004: sửa đường máy không phải đổi Đầu / Cuối)
   if (Array.isArray(may.dat_den)) { mayB = new THREE.Mesh(new THREE.BoxGeometry(22, 16, 30), chat('#f2c770', 0, 0.45)); mayB.userData.keo = 'mayKia'; canh.add(mayB); keoDuoc.push(mayB); }
   // KHOÁ MÁY giữa shot (anh 01/12/2026, kiểu keyframe Blender): hộp vàng nhỏ ở từng khoá, kéo được — đường máy cong qua mọi khoá
-  const khoaG = (may.khoa || []).map((k, j) => { const g = new THREE.Mesh(new THREE.BoxGeometry(16, 12, 22), chat('#f2c770', 0.6, 0.8)); g.userData.keo = `kh:${j}`; g.position.copy(V(k.dat)); canh.add(g); keoDuoc.push(g); return g; });
+  // điểm khoá: hình thoi nhỏ như keyframe Blender
+  const khoaG = (may.khoa || []).map((k, j) => { const g = new THREE.Mesh(new THREE.OctahedronGeometry(7), chat('#f2c770', 1.2)); g.userData.keo = `kh:${j}`; g.position.copy(V(k.dat)); canh.add(g); keoDuoc.push(g); return g; });
   datMay();
   // ĐƯỜNG MÁY (góp ý #2004): ống vàng từ chỗ máy mở shot tới chỗ kết, mũi tên giữa đường chỉ chiều đi; điểm ngắm đổi trong shot (lia / ngửa) có nét đứt riêng
-  const duongMat = chat('#f2c770', 1.2), duongM = new THREE.Mesh(new THREE.BufferGeometry(), duongMat), muiM = new THREE.Mesh(new THREE.ConeGeometry(14, 34, 16), duongMat);
+  const duongMat = chat('#f2c770', 1.2), duongM = new THREE.Mesh(new THREE.BufferGeometry(), duongMat), muiM = new THREE.Mesh(new THREE.ConeGeometry(5, 14, 12), duongMat);
   const nhinDuong = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineDashedMaterial({ color: '#f2c770', dashSize: 10, gapSize: 8 })); canh.add(duongM, muiM, nhinDuong);
   const haiDau = () => [ket ? mayB?.position ?? V(may.dat) : mayG.position, ket ? mayG.position : mayB?.position ?? (Array.isArray(may.dat_den) ? V(may.dat_den) : mayG.position)];
   const haiNhin = () => [ket ? V(may.nhin) : nhinG.position, ket ? nhinG.position : Array.isArray(may.nhin_den) ? V(may.nhin_den) : nhinG.position];
@@ -149,7 +150,7 @@ export function moMb3d(el, o, cb) {
     return ket ? { ...v, den: p, huong_den: h } : { ...v, tam: p, huong: h }; });
   const mayDang = () => { const [a, b] = haiDau(), [na, nb] = haiNhin(); return { nham: may.nham, vi_tri: vtDang(), noi: may.noi, dat: raV(a), dat_den: raV(b), nhin: raV(na), nhin_den: raV(nb), khoa: (may.khoa || []).map((k, j) => ({ ...k, dat: khoaG[j] ? raV(khoaG[j].position) : k.dat })) }; };
   const veDuong = () => { const m = mayDang(), pts = mauDuong(khoaDs(m, 'dat'), 60).map((p) => V(p)), co = pts.some((p) => p.distanceTo(pts[0]) > 1); duongM.visible = muiM.visible = co;
-    if (co) { duongM.geometry.dispose(); duongM.geometry = new THREE.TubeGeometry(pts.length > 2 ? new THREE.CatmullRomCurve3(pts) : new THREE.LineCurve3(pts[0].clone(), pts[1].clone()), Math.max(1, pts.length * 2), 6, 10, false);
+    if (co) { duongM.geometry.dispose(); duongM.geometry = new THREE.TubeGeometry(pts.length > 2 ? new THREE.CatmullRomCurve3(pts) : new THREE.LineCurve3(pts[0].clone(), pts[1].clone()), Math.max(1, pts.length * 2), 1.8, 6, false);
       const a = V(mayTai(m, 0.45).dat), b = V(mayTai(m, 0.55).dat), d = b.clone().sub(a); if (d.lengthSq() > 0.01) { muiM.position.copy(a).lerp(b, 0.5); muiM.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); } else muiM.visible = false; }
     const [na, nb] = haiNhin(); nhinDuong.visible = na.distanceTo(nb) > 1; if (nhinDuong.visible) { nhinDuong.geometry.setFromPoints([na, nb]); nhinDuong.computeLineDistances(); } };
   // MÁY TẠI KIM (góp ý #2005): máy đỏ đứng đúng chỗ của máy quay ở thời điểm kim timeline đang chỉ, nhìn đúng hướng lúc đó
@@ -204,7 +205,15 @@ export function moMb3d(el, o, cb) {
   const vatDuoiChuot = (e) => { datTia(e);
     const goc = (o) => { let g = o; while (g && !g.userData.keo && !g.userData.doiLuc) g = g.parent; return g; }, hang = (g) => { const k = String(g.userData.keo); return k.startsWith('nv:') ? 0 : g.userData.doiLuc ? 2 : k.startsWith('set:') ? 3 : 1; };   // người trước hết, rồi máy / khoá / điểm ngắm, bóng mờ, đồ set
     // điểm ngắm đang BÁM người (may.nham): quả cầu nằm trên đầu người đó và chỗ nó do người quyết định → không bắt bấm, bấm vào là trúng người
-    return bat.intersectObjects([...keoDuoc.filter((x) => !(may.nham && x === nhinG)), ...bamLuc], true).filter((h) => hienThat(h.object)).map((h) => goc(h.object)).filter(Boolean).sort((x, y) => hang(x) - hang(y))[0] || null; };
+    const trung = bat.intersectObjects([...keoDuoc.filter((x) => !(may.nham && x === nhinG)), ...bamLuc], true).filter((h) => hienThat(h.object)).map((h) => goc(h.object)).filter(Boolean).sort((x, y) => hang(x) - hang(y))[0];
+    if (trung) return trung;
+    // bấm hụt sát bên (ma-nơ-canh mảnh, máy / khoá nhỏ): lấy người / máy / khoá gần con trỏ nhất trong 24 px trên màn hình
+    let gan = null, dMin = 24; const b2 = cv.getBoundingClientRect();
+    for (const g of keoDuoc) { const k = String(g.userData.keo); if (k.startsWith('set:') || (may.nham && g === nhinG) || !hienThat(g)) continue;
+      const hop = new THREE.Box3().setFromObject(g); if (hop.isEmpty()) continue; const c = hop.getCenter(new THREE.Vector3()), h = hop.max.y - hop.min.y;
+      for (const y of [hop.min.y + h * 0.15, c.y, hop.max.y - h * 0.1]) { const q = new THREE.Vector3(c.x, y, c.z).project(camTd); if (q.z > 1) continue;
+        const d = Math.hypot(b2.left + ((q.x + 1) / 2) * b2.width - e.clientX, b2.top + ((1 - q.y) / 2) * b2.height - e.clientY); if (d < dMin - (k.startsWith('nv:') ? 6 : 0)) { dMin = d + (k.startsWith('nv:') ? 6 : 0); gan = g; } } }
+    return gan; };
   // nghe ở pha BẮT (chạy trước OrbitControls / TransformControls): trúng đối tượng thì giữ luôn cú nhấn — bộ xoay góc nhìn không nhận nên không kẹt xoay sau khi nhả
   cv.addEventListener('pointerdown', (e) => { xuong = [e.clientX, e.clientY]; xuongTrung = null; if (e.button !== 0 || quaMay || tc.dragging || (tc.object && tc.axis)) return;
     const g = vatDuoiChuot(e); xuongTrung = g; if (g && !g.userData.doiLuc && g !== chon) { chonVat(g); cb.chon?.(g.userData.keo); ve(); }

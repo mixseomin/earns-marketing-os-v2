@@ -208,11 +208,12 @@ export function moMb3d(el, o, cb) {
     const trung = bat.intersectObjects([...keoDuoc.filter((x) => !(may.nham && x === nhinG)), ...bamLuc], true).filter((h) => hienThat(h.object)).map((h) => goc(h.object)).filter(Boolean).sort((x, y) => hang(x) - hang(y))[0];
     if (trung) return trung;
     // bấm hụt sát bên (ma-nơ-canh mảnh, máy / khoá nhỏ): lấy người / máy / khoá gần con trỏ nhất trong 24 px trên màn hình
-    let gan = null, dMin = 24; const b2 = cv.getBoundingClientRect();
+    let gan = null, dMin = 12; const b2 = cv.getBoundingClientRect();
     for (const g of keoDuoc) { const k = String(g.userData.keo); if (k.startsWith('set:') || (may.nham && g === nhinG) || !hienThat(g)) continue;
       const hop = new THREE.Box3().setFromObject(g); if (hop.isEmpty()) continue; const c = hop.getCenter(new THREE.Vector3()), h = hop.max.y - hop.min.y;
       for (const y of [hop.min.y + h * 0.15, c.y, hop.max.y - h * 0.1]) { const q = new THREE.Vector3(c.x, y, c.z).project(camTd); if (q.z > 1) continue;
-        const d = Math.hypot(b2.left + ((q.x + 1) / 2) * b2.width - e.clientX, b2.top + ((1 - q.y) / 2) * b2.height - e.clientY); if (d < dMin - (k.startsWith('nv:') ? 6 : 0)) { dMin = d + (k.startsWith('nv:') ? 6 : 0); gan = g; } } }
+        const d = Math.hypot(b2.left + ((q.x + 1) / 2) * b2.width - e.clientX, b2.top + ((1 - q.y) / 2) * b2.height - e.clientY); const diem = k.startsWith('nv:') ? d - 14 : d > 12 ? Infinity : d;   // người được ưu tiên 14 px; máy / khoá / điểm ngắm chỉ bắt khi trỏ sát (≤ 12 px)
+        if (diem < dMin) { dMin = diem; gan = g; } } }
     return gan; };
   // nghe ở pha BẮT (chạy trước OrbitControls / TransformControls): trúng đối tượng thì giữ luôn cú nhấn — bộ xoay góc nhìn không nhận nên không kẹt xoay sau khi nhả
   cv.addEventListener('pointerdown', (e) => { xuong = [e.clientX, e.clientY]; xuongTrung = null; if (e.button !== 0 || quaMay || tc.dragging || (tc.object && tc.axis)) return;

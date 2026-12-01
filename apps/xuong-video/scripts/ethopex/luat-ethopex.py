@@ -1239,6 +1239,10 @@ G10_HOI = 30
 # (worker ghi sổ 'g10' khi hạ xong). Sổ etp.cau_hinh 'g25' {camp: ngày xét} đánh dấu camp vào bằng cửa này → bước theo dõi chỉ G25_THEO ngày đã khép, ROI vẫn < G25_ROI% thì tắt
 # (G10 hồi giữ nguyên: ROI ≥ G10_HOI% thì lên lại theo thang). Áp mọi camp đang bật như G10, kể cả ★ ROAS.
 G25_NS, G25_ROI, G25_CHI, G25_THEO = 25, 10, 1.0, 1
+# G20 (anh 01/12/2026: "Thêm G20 với ngân sách >= 20 mà ROI < 5 thì phải giảm để theo dõi"): cùng cửa G25, bậc dưới — ngân sách ≥ G20_NS, ROI hôm qua < G20_ROI% → về $G10_DICH,
+# theo dõi G25_THEO ngày đã khép, ROI vẫn < G20_ROI% thì tắt. Xét SAU G25 (camp > $25 theo ngưỡng 10% của G25). Sổ 'g25' ghi "ngày G20" cho camp vào bằng cửa này.
+G20_NS, G20_ROI = 20, 5
+CUA_LON = [("G25", lambda n: n > G25_NS, G25_ROI, f"> ${G25_NS}"), ("G20", lambda n: n >= G20_NS, G20_ROI, f"≥ ${G20_NS}")]
 g10, tat_g10, _g10_theo, hoi_g10 = [], [], {}, []
 # A/B G10 hồi (AB02, migration 0429): lần A/B kieu g10_hoi đang chạy hôm nay → (mã, nhánh, tên nhánh) của camp; camp đã mang mã A/B khác (etp.camp_ab một camp một mã) → None = theo thang
 _ab_g10 = _ab_lan("g10_hoi")   # chia nhánh dùng chung _ab_lan (khai trước vòng xét camp)
@@ -1267,7 +1271,8 @@ try:
                 hoi_g10.append((cid, f"#{ten_} · lộ trình G10 hồi tới ${lt_['dich']:g}, {G10_THEO} ngày đã khép sau bước trước: chi ${cs:.2f} · lãi ${ts - cs:+.2f} · ROI {(ts - cs) / cs * 100:+.0f}% ≥ {G10_HOI}% · ${ns:.0f} → ${ve} (luật G10 hồi: bậc kế trên thang)", {"dich": lt_["dich"]})); continue
         ngay_ha = _g10.get(int(cid)) if ns <= G10_DICH else None   # sổ ghi theo lệnh đã gửi — ngân sách thật chưa về $10 thì coi như chưa hạ, xét hạ lại
         _la25 = int(cid) in _g25   # vào bằng cửa G25: theo dõi G25_THEO ngày, ngưỡng tắt G25_ROI
-        _theo, _ngt, _ten_l = (G25_THEO, G25_ROI, "G25") if _la25 else (G10_THEO, G10_ROI, "G10")
+        _la20 = _la25 and "G20" in str(_g25[int(cid)])
+        _theo, _ngt, _ten_l = (G25_THEO, G20_ROI, "G20") if _la20 else (G25_THEO, G25_ROI, "G25") if _la25 else (G10_THEO, G10_ROI, "G10")
         if ngay_ha:
             sau = sorted(x for x in _ds if x[0] > ngay_ha)[:_theo]
             if len(sau) < _theo: _g10_theo[int(cid)] = ngay_ha; continue
@@ -1286,16 +1291,17 @@ try:
             if cs > 0 and (ts - cs) / cs * 100 < _ngt and duoi(int(cid), ns, _ngt, ten_, _ten_l):
                 tat_g10.append((cid, f"#{ten_} · hạ về ${G10_DICH} ngày {ngay_ha:%d/%m}, {_theo} ngày đã khép sau đó: chi ${cs:.2f} · lãi ${ts - cs:+.2f} · ROI {(ts - cs) / cs * 100:+.0f}% → TẮT (luật {_ten_l}: vẫn < {_ngt}%)"))
                 continue
-        if ns > G25_NS:
+        _cua = next((c for c in CUA_LON if c[1](ns)), None)
+        if _cua:
             _h25 = (q(f"select chi, thu from {K_SO} where camp_id = {int(cid)} and ngay = '{d(1)}'") or "").split("|")
             if len(_h25) == 2 and float(_h25[0] or 0) >= G25_CHI:
                 c1_, t1_ = float(_h25[0]), float(_h25[1] or 0); r1_ = (t1_ - c1_) / c1_ * 100
-                if r1_ < G25_ROI:
+                if r1_ < _cua[2]:
                     try: ly = NT.chan_giam(api, cid)
                     except Exception: ly = None
                     if not ly:
-                        g10.append((cid, f"#{ten_} · ${ns:g} → ${G10_DICH} · hôm qua chi ${c1_:.2f} · lãi ${t1_ - c1_:+.2f} · ROI {r1_:+.1f}% < {G25_ROI}% (luật G25: ngân sách > ${G25_NS}, theo dõi {G25_THEO} ngày rồi tắt)"))
-                        _g25_moi[str(int(cid))] = d(1)
+                        g10.append((cid, f"#{ten_} · ${ns:g} → ${G10_DICH} · hôm qua chi ${c1_:.2f} · lãi ${t1_ - c1_:+.2f} · ROI {r1_:+.1f}% < {_cua[2]}% (luật {_cua[0]}: ngân sách {_cua[3]}, theo dõi {G25_THEO} ngày rồi tắt)"))
+                        _g25_moi[str(int(cid))] = d(1) if _cua[0] == "G25" else f"{d(1)} {_cua[0]}"
                     continue
         if ns <= G10_NS: continue
         x3 = [x for x in _ds if x[0] in _d3s]; c3, t3 = sum(x[1] for x in x3), sum(x[2] for x in x3)
@@ -1311,7 +1317,7 @@ try:
     _g25_giu = {str(k): v for k, v in _g25.items() if k in _g10 or str(k) in _g25_moi}
     _g25_giu.update(_g25_moi)
     if _g25_giu != {str(k): v for k, v in _g25.items()} and not EA.XEM:
-        q(f"insert into etp.cau_hinh (khoa, gia_tri, ghi, ai) values ('g25', '{json.dumps(_g25_giu)}'::jsonb, 'camp vào G10 bằng cửa G25 (ngân sách > $25, ROI hôm qua < 10%): theo dõi 1 ngày rồi tắt — anh 01/12/2026', 'luat-ethopex.py') on conflict (khoa) do update set gia_tri = excluded.gia_tri")
+        q(f"insert into etp.cau_hinh (khoa, gia_tri, ghi, ai) values ('g25', '{json.dumps(_g25_giu)}'::jsonb, 'camp vào G10 bằng cửa G25 (ngân sách > $25, ROI hôm qua < 10%) / G20 (≥ $20, < 5%): theo dõi 1 ngày rồi tắt — anh 01/12/2026', 'luat-ethopex.py') on conflict (khoa) do update set gia_tri = excluded.gia_tri")
 except Exception as e:
     loi_may.append((0, f"luật G10 lỗi: {str(e)[:80]}"))
 # AB08 GIỮ $10 HAY TẮT (anh 16/11/2026 "làm cả 2" — review luật tắt ★ ROAS: RL / G10 bước 2 chưa từng có đối chứng, mọi camp chạm điều kiện đều bị tắt; 30 ngày tới 16/11

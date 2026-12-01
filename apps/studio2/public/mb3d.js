@@ -166,7 +166,8 @@ export function moMb3d(el, o, cb) {
   // GIỮ GÓC NHÌN (anh 01/12/2026: đổi Đầu / Cuối không được đổi góc nhìn mặt bằng): trang truyền lại chỗ đứng + tâm xoay lần trước (o.xem), xoay / phóng xong thì báo lại (cb.xem)
   if (Array.isArray(o.xem?.p) && Array.isArray(o.xem?.t)) { camTd.position.fromArray(o.xem.p); ql.target.fromArray(o.xem.t); }
   ql.update(); const baoXem = (nguoi) => cb.xem?.({ p: camTd.position.toArray().map(Math.round), t: ql.target.toArray().map(Math.round) }, nguoi); ql.addEventListener('change', () => baoXem(true)); if (!o.xem) baoXem(false);
-  const tc = new TransformControls(camTd, cv); tc.setSize(1.3);   // mũi tên kéo đủ to để bấm trúng canh.add(tc.getHelper());
+  // trục kéo X / Y / Z (TransformControls) — cỡ 1,3 cho đủ to để bấm trúng
+  const tc = new TransformControls(camTd, cv); tc.setSize(1.3); canh.add(tc.getHelper());
   let cheDo = 'di', quaMay = false, chon = null, truoc = null;
   // ĐANG CHỌN thấy rõ (anh 01/12/2026 "không thấy cái gì thể hiện là đang chọn"): khung vàng bao đối tượng + mũi tên kéo gắn vào nó — chọn ở 3D, ở 2D hay ở cột chi tiết đều vậy
   const vien = new THREE.BoxHelper(new THREE.Object3D(), 0xf2c770); vien.visible = false; canh.add(vien);

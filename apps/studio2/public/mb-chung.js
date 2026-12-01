@@ -44,7 +44,9 @@ export function khoaDs(may, loai) { const a = loai === 'nhin' ? may.nhin : may.d
   const giua = (may.khoa || []).filter((k) => k.u > 0 && k.u < 1).map((k) => [k.u, loai === 'nhin' ? k.nhin || null : k.dat, k.noi || 'cong']);
   // khoá không ghi điểm ngắm: ngắm theo đường nối hai khoá ngắm hai bên. Mỗi điểm mang cách đi của đoạn SAU nó (may.noi = đoạn từ đầu shot)
   const co = [[0, a, may.noi || 'cong'], ...giua.filter((x) => x[1]), [1, b]]; return [[0, a, may.noi || 'cong'], ...giua.map(([u, p, n]) => [u, p || duongTai(co, u), n]), [1, b]]; }
-export const mayTai = (may, u) => ({ dat: duongTai(khoaDs(may, 'dat'), u), nhin: duongTai(khoaDs(may, 'nhin'), u) });
+/** máy tại mốc u. may.nham = tên người / đồ → ĐIỂM NGẮM BÁM vào đó suốt shot (như Track To của Blender): x, y theo chỗ người đó ở mốc u, độ cao ngắm vẫn theo khoá */
+export function mayTai(may, u) { const dat = duongTai(khoaDs(may, 'dat'), u), nhin = duongTai(khoaDs(may, 'nhin'), u), v = may.nham && (may.vi_tri || []).find((x) => x.ten === may.nham && Array.isArray(x.tam));
+  if (v) { const p = choTai(v, u); nhin[0] = p[0]; nhin[1] = p[1]; } return { dat, nhin }; }
 /** chỗ của người / đồ ở mốc u: chỗ mở → điểm giữa (nhip.u) → chỗ kết, cong qua các điểm */
 export function choTai(v, u) { const z = v.tam[2] ?? 0, p3 = (p) => [p[0], p[1], p[2] ?? z];
   return duongTai([[0, p3(v.tam), v.noi || 'cong'], ...(v.nhip || []).filter((q) => Array.isArray(q.p)).map((q) => [+q.u || 0, p3(q.p), q.noi || 'cong']).sort((a, b) => a[0] - b[0]), [1, p3(Array.isArray(v.den) ? v.den : v.tam)]], u); }

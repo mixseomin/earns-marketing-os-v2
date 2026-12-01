@@ -131,7 +131,7 @@ export function moMb3d(el, o, cb) {
   canh.add(mayG); keoDuoc.push(mayG);
   const nhinG = new THREE.Mesh(new THREE.SphereGeometry(14, 20, 12), chat('#f2c770', 2)); nhinG.userData.keo = 'nhin'; canh.add(nhinG); keoDuoc.push(nhinG);
   let mayB = null;
-  const datMay = () => { mayG.position.copy(V(ket ? may.dat_den || may.dat : may.dat)); nhinG.position.copy(V(ket ? may.nhin_den || may.nhin : may.nhin));
+  const datMay = () => { mayG.position.copy(V(ket ? may.dat_den || may.dat : may.dat)); nhinG.position.copy(V(may.nham ? mayTai(may, ket ? 1 : 0).nhin : ket ? may.nhin_den || may.nhin : may.nhin));
     if (mayB) { mayB.position.copy(V(ket ? may.dat : may.dat_den)); mayB.lookAt(V(ket ? may.nhin : may.nhin_den || may.nhin)); } };
   // máy di chuyển trong shot: bóng mờ của máy ở đầu kia — KÉO ĐƯỢC ngay (góp ý #2004: sửa đường máy không phải đổi Đầu / Cuối)
   if (Array.isArray(may.dat_den)) { mayB = new THREE.Mesh(new THREE.BoxGeometry(22, 16, 30), chat('#f2c770', 0, 0.45)); mayB.userData.keo = 'mayKia'; canh.add(mayB); keoDuoc.push(mayB); }
@@ -144,7 +144,7 @@ export function moMb3d(el, o, cb) {
   const haiDau = () => [ket ? mayB?.position ?? V(may.dat) : mayG.position, ket ? mayG.position : mayB?.position ?? (Array.isArray(may.dat_den) ? V(may.dat_den) : mayG.position)];
   const haiNhin = () => [ket ? V(may.nhin) : nhinG.position, ket ? nhinG.position : Array.isArray(may.nhin_den) ? V(may.nhin_den) : nhinG.position];
   // máy thô đang sống (kể cả lúc đang kéo): đầu / cuối / khoá lấy từ chính các khối trên cảnh
-  const mayDang = () => { const [a, b] = haiDau(), [na, nb] = haiNhin(); return { dat: raV(a), dat_den: raV(b), nhin: raV(na), nhin_den: raV(nb), khoa: (may.khoa || []).map((k, j) => ({ ...k, dat: khoaG[j] ? raV(khoaG[j].position) : k.dat })) }; };
+  const mayDang = () => { const [a, b] = haiDau(), [na, nb] = haiNhin(); return { nham: may.nham, vi_tri: may.vi_tri, noi: may.noi, dat: raV(a), dat_den: raV(b), nhin: raV(na), nhin_den: raV(nb), khoa: (may.khoa || []).map((k, j) => ({ ...k, dat: khoaG[j] ? raV(khoaG[j].position) : k.dat })) }; };
   const veDuong = () => { const m = mayDang(), pts = mauDuong(khoaDs(m, 'dat'), 60).map((p) => V(p)), co = pts.some((p) => p.distanceTo(pts[0]) > 1); duongM.visible = muiM.visible = co;
     if (co) { duongM.geometry.dispose(); duongM.geometry = new THREE.TubeGeometry(pts.length > 2 ? new THREE.CatmullRomCurve3(pts) : new THREE.LineCurve3(pts[0].clone(), pts[1].clone()), Math.max(1, pts.length * 2), 6, 10, false);
       const a = V(mayTai(m, 0.45).dat), b = V(mayTai(m, 0.55).dat), d = b.clone().sub(a); if (d.lengthSq() > 0.01) { muiM.position.copy(a).lerp(b, 0.5); muiM.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); } else muiM.visible = false; }
@@ -221,7 +221,7 @@ export function moMb3d(el, o, cb) {
   const datNhan = () => { const s0 = goc.querySelector('span'); if (s0) s0.textContent = `Máy quay · ${may.ong_kinh || 35} mm · ${ket ? 'cuối' : 'đầu'} shot`; };
   return { huy() { ro.disconnect(); tc.detach(); tc.dispose(); ql.dispose(); canh.traverse((x) => { if (x.geometry) x.geometry.dispose(); }); r.dispose(); el.innerHTML = ''; }, ve,
     // máy chủ vừa lưu lượt kéo trong chính khung này: nhận số mới (khối đã đứng đúng chỗ) — không thì đổi Đầu / Cuối đặt máy về chỗ cũ
-    nhan(m2) { may.dat = m2.dat; may.nhin = m2.nhin; may.dat_den = m2.dat_den; may.nhin_den = m2.nhin_den; may.ong_kinh = m2.ong_kinh; may.vi_tri = m2.vi_tri; may.khoa = m2.khoa; },
+    nhan(m2) { may.nham = m2.nham; may.dat = m2.dat; may.nhin = m2.nhin; may.dat_den = m2.dat_den; may.nhin_den = m2.nhin_den; may.ong_kinh = m2.ong_kinh; may.vi_tri = m2.vi_tri; may.khoa = m2.khoa; },
     // kim timeline: u = mốc trong shot (0 mở, 1 kết), null = kim ở shot khác → giấu máy đỏ; gio = chữ giờ ghi cạnh
     kim(u, gio) { const u2 = u == null || !isFinite(u) ? null : Math.min(1, Math.max(0, u)); if (u2 === kimU && gio === kimGio) return; kimU = u2; kimGio = gio || ''; ve(); },
     doiLuc(k) { if (ket === !!k) return; ket = !!k; tc.detach(); chon = null; datNguoi(); datMay(); dongMay(); datNhan(); ve(); },
@@ -229,7 +229,7 @@ export function moMb3d(el, o, cb) {
       // chỉ hướng / ống / điểm ngắm / chỗ đứng (không có đường đi) đổi → cập nhật tại chỗ; còn lại dựng lại
       if (JSON.stringify(cuDang[0].map((x) => [x[0], x[1], x[2], x[3]])) !== JSON.stringify(moiDang[0].map((x) => [x[0], x[1], x[2], x[3]])) || cuDang[1] !== moiDang[1] || JSON.stringify(cuDang[2]) !== JSON.stringify(moiDang[2]) || JSON.stringify(cuDang[4]) !== JSON.stringify(moiDang[4]) || cuDang[5] !== moiDang[5] || (cuDang[1] && JSON.stringify(cuDang[3]) !== JSON.stringify(moiDang[3]))
         || cuDang[0].some((x, j) => (x[1] || x[2]) && JSON.stringify(x[4]) !== JSON.stringify(moiDang[0][j]?.[4]))) return false;   // người có đường đi mà dời chỗ đầu: vẽ lại đường
-      may.dat = m2.dat; may.nhin = m2.nhin; may.nhin_den = m2.nhin_den; may.ong_kinh = m2.ong_kinh; may.vi_tri = m2.vi_tri; may.khoa = m2.khoa; (may.khoa || []).forEach((k, j) => khoaG[j]?.position.copy(V(k.dat)));
+      may.nham = m2.nham; may.dat = m2.dat; may.nhin = m2.nhin; may.nhin_den = m2.nhin_den; may.ong_kinh = m2.ong_kinh; may.vi_tri = m2.vi_tri; may.khoa = m2.khoa; (may.khoa || []).forEach((k, j) => khoaG[j]?.position.copy(V(k.dat)));
       camShot.fov = fovMay(+may.ong_kinh || 35, o.doc); camShot.updateProjectionMatrix(); tc.detach(); chon = null; datNguoi(); datMay(); dongMay(); datNhan(); ve(); return true; } };
 }
 

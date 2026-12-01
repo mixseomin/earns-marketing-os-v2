@@ -652,3 +652,4 @@ body.ai-mo{padding-right:360px}
 .mb-ben .bt { padding: 2px 8px; font-size: 12px }
 .mb-ben .bt[aria-pressed="true"] { background: #f2c770; color: #141a33; border-color: #f2c770 }
 .mb-ben .mb-set-sua { margin: 0; box-shadow: none; max-width: none; background: none; border: 0; padding: 0 }
+.mb-ben .ben-bam { display: flex; gap: 6px; align-items: center; font-size: 12px } .mb-ben .ben-bam select { flex: 1; min-width: 0; font: inherit }

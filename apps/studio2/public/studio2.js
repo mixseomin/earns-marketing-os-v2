@@ -1678,7 +1678,7 @@ function cdPatch(m, cd) { const [ax, ay, az] = m.dat, [bx, by, bz] = m.nhin, dx 
 const nhipP = (v) => (v.nhip.length ? v.nhip.map((q, j) => ({ u: v.nhipU?.length === v.nhip.length && v.nhipU[j] > 0 && v.nhipU[j] < 1 ? v.nhipU[j] : (j + 1) / (v.nhip.length + 1), p: q, ...(v.nhipN?.[j] ? { noi: v.nhipN[j] } : {}), ...(v.nhipH?.[j] != null ? { h: v.nhipH[j] } : {}) })) : null);
 const nvTho = (v) => ({ tam: [v.x, v.y, 0], den: v.den, nhip: nhipP(v), noi: v.noi || '', huong: v.h, huong_den: v.hd ?? v.h });
 /** may_3d thô tối thiểu của c.m3 cho luật đường máy dùng chung (MBC.khoaDs / mayTai) */
-const mayTho = (m) => ({ dat: m.dat, nhin: m.nhin, ...(m.datDen ? { dat_den: m.datDen } : {}), ...(m.nhinDen ? { nhin_den: m.nhinDen } : {}), khoa: m.kh || [], noi: m.noi || '' });
+const mayTho = (m) => ({ dat: m.dat, nhin: m.nhin, ...(m.datDen ? { dat_den: m.datDen } : {}), ...(m.nhinDen ? { nhin_den: m.nhinDen } : {}), khoa: m.kh || [], noi: m.noi || '', nham: m.nham || '', vi_tri: m.vt.map((v) => ({ ten: v.ten, ...nvTho(v) })) });
 /** NGƯỜI / MÁY đang chọn trên mặt bằng: hướng đầu / cuối, nhìn ai lúc đầu / cuối, người cầm (đồ), đi trong shot / đứng yên, điểm giữa đường, vẽ đường đi; máy: chuyển động, nhắm theo, máy di chuyển */
 function veChonMb(c) { const m = c.m3, kh = D.set?.khoi || {}, vs = setVat() || [];
   const chon = (thuoc, gt, ds, lab) => `<label class="mb-so">${lab} <select class="mb-chon" ${thuoc}>${ds.map(([g, t]) => `<option value="${esc(String(g))}"${String(g) === String(gt ?? '') ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label>`;
@@ -1687,7 +1687,7 @@ function veChonMb(c) { const m = c.m3, kh = D.set?.khoi || {}, vs = setVat() || 
     + `<label class="mb-so" title="Tiêu cự ống kính">Ống <input type="number" data-mb="mm" min="12" max="135" step="1" value="${m.mm}"> mm</label>`
     + `<label class="mb-so" title="Độ cao máy quay so với sàn">Cao <input type="number" data-mb="cao" min="10" max="600" step="5" value="${m.dat[2]}"> cm</label>`
     + `<label class="mb-so" title="Âm là máy chúc xuống, dương là ngửa lên">Nghiêng <input type="number" data-mb="ng" min="-80" max="80" step="1" value="${ngh}">°</label>`
-    + `${chon('data-mm="cm"', m.cm, MAY_CD, 'Chuyển động')}${chon('data-mm="nham"', m.nham, [['', '(chủ thể đầu)'], ...m.vt.map((v) => [v.ten, v.ten])], 'Nhắm theo')}`
+    + `${chon('data-mm="cm"', m.cm, MAY_CD, 'Chuyển động')}${chon('data-mm="nham"', m.nham, [['', 'Tự đặt (theo khoá)'], ...m.vt.map((v) => [v.ten, `Bám theo ${v.ten}`])], 'Điểm ngắm')}`
     + (m.datDen || m.nhinDen ? '<button type="button" class="bt" data-d="mmYen">Máy đứng yên</button>' : '<button type="button" class="bt" data-d="mmDi">Máy di chuyển</button>')
     + `<span class="nho">${m.datDen || m.nhinDen ? 'bấm "Cuối shot" rồi kéo máy / điểm ngắm tới chỗ kết' : 'máy giữ nguyên chỗ suốt shot'}</span>`
     + `<div class="mb-kim-cfg">${cfgKim()}</div>`
@@ -1718,7 +1718,9 @@ function benKim(c) { const m = c.m3, u = uKim(c), r = Math.round, so = (k, v, t)
   if (E.mbNv === '__may') { const t = MBC.mayTai(mayTho(m), u), ki = (m.kh || []).findIndex((k) => Math.abs(k.u - u) < 0.02), dau = u < 0.02, cuoi = u > 0.98, P = diemMay(m), di = doanTai(m, u), noi = di >= 0 ? P[di].noi : '';
     const nhan = dau ? '◆ Đầu shot' : cuoi ? '◆ Cuối shot' : ki >= 0 ? `◆ Khoá ${r(m.kh[ki].u * 100)}%` : `${r(u * 100)}% shot · chưa có khoá`;
     return `<h4>Tại kim ${gio(E.t)} <span class="${dau || cuoi || ki >= 0 ? 'ben-khoa' : 'nho'}">${nhan}</span></h4>`
-      + `<div class="ben-luoi"><span class="nho">Máy</span>${so('dx', t.dat[0], 'X')}${so('dy', t.dat[1], 'Y')}${so('dz', t.dat[2], 'Cao')}<span class="nho">Ngắm</span>${so('nx', t.nhin[0], 'X')}${so('ny', t.nhin[1], 'Y')}${so('nz', t.nhin[2], 'Z')}</div>`
+      + `<div class="ben-luoi"><span class="nho">Máy</span>${so('dx', t.dat[0], 'X')}${so('dy', t.dat[1], 'Y')}${so('dz', t.dat[2], 'Cao')}<span class="nho">Ngắm</span>${m.nham ? `<label class="ben-so">X<input type="number" value="${r(t.nhin[0])}" disabled></label><label class="ben-so">Y<input type="number" value="${r(t.nhin[1])}" disabled></label>` : `${so('nx', t.nhin[0], 'X')}${so('ny', t.nhin[1], 'Y')}`}${so('nz', t.nhin[2], 'Z')}</div>`
+      // điểm ngắm BÁM một người / đồ (Track To): người vẫn đi, máy đứng đâu cũng nhìn theo
+      + `<label class="ben-bam">Điểm ngắm <select data-mm="nham"><option value="">Tự đặt (theo khoá)</option>${m.vt.map((v) => `<option value="${esc(v.ten)}"${m.nham === v.ten ? ' selected' : ''}>Bám theo ${esc(v.ten)}</option>`).join('')}</select></label>`
       + (dau || cuoi || ki >= 0 ? '' : '<p class="nho">Sửa số ở đây là tự đặt khoá tại kim (như Auto Keying của Blender).</p>')
       + (di >= 0 ? `<div class="ben-noi" role="group" aria-label="Máy đi từ ${di ? 'khoá' : 'đầu shot'} tới điểm kế"><span class="nho">${di ? `Từ khoá ${r(P[di].u * 100)}%` : 'Từ đầu shot'} tới ${di + 1 < P.length - 1 ? `khoá ${r(P[di + 1].u * 100)}%` : 'cuối shot'}</span>`
         + [['cong', 'Cong', 'Đi cong mượt qua các khoá (Bézier)'], ['thang', 'Thẳng', 'Đi thẳng, tốc độ đều (Linear)'], ['dung', 'Đứng', 'Máy đứng im ở điểm này, không đi theo đường (Constant)']].map(([k, t2, tip]) => `<button type="button" class="bt" data-d="mbNoi" data-g="${k}" title="${tip}" aria-pressed="${noi === k}">${t2}</button>`).join('') + '</div>' : '')
@@ -2614,7 +2616,7 @@ async function apThaoTacMb(c, ops) { const thu = { chuyen_may: 0, dung_canh: 1.5
       if (op.loai === 'may') { const p = {}, cu = ket ? m.datDen || m.dat : m.dat, z = op.cao > 0 ? Math.round(op.cao) : cu[2];
         if (so2(op.tam)) p[ket ? 'dat_den' : 'dat'] = [Math.round(op.tam[0]), Math.round(op.tam[1]), z]; else if (op.cao > 0) p[ket ? 'dat_den' : 'dat'] = [cu[0], cu[1], z];
         if (so2(op.nhin)) p[ket ? 'nhin_den' : 'nhin'] = [Math.round(op.nhin[0]), Math.round(op.nhin[1]), Math.round(Number.isFinite(op.nhin[2]) ? op.nhin[2] : m.nhin[2])];
-        if (op.ong_kinh > 0) p.ong_kinh = Math.round(op.ong_kinh);
+        if (op.ong_kinh > 0) p.ong_kinh = Math.round(op.ong_kinh); if (op.nhin_ai) p.nham = op.nhin_ai === '-' ? null : op.nhin_ai;   // điểm ngắm bám người / đồ
         if (Object.keys(p).length) { await luuMay(p); const d0 = p[ket ? 'dat_den' : 'dat'], n0 = p[ket ? 'nhin_den' : 'nhin'];
           lam.push(`máy lúc ${ket ? 'cuối' : 'đầu'}${d0 ? ` đặt ở (${d0[0]}, ${d0[1]}) cao ${d0[2]} cm` : ''}${n0 ? `, ngắm (${n0[0]}, ${n0[1]}, ${n0[2]})` : ''}${p.ong_kinh ? `, ống ${p.ong_kinh} mm` : ''}`); } }
       else if (op.loai === 'nguoi') { const v = m.vt.find((x) => x.ten === op.ten); if (!v) continue; const q = { ten: v.ten };

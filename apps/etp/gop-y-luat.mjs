@@ -2013,6 +2013,7 @@ export const LUAT = [
   { card: 'vuot-chan-0112', tep: 'apps/xuong-video/scripts/ethopex/cta-logo.py', co: 'vuot_au_my_luc', vi: 'bước dựng logo/CTA cũng tính phim anh vượt là Âu-Mỹ' },
   { card: 'vuot-chan-0112', tep: 'apps/etp2/src/lib/actions/etp-cho-len.ts', co: 'export async function vuotChanChoLen(', vi: 'action Vượt chặn: sổ cấm → vuotPhimCam, Âu-Mỹ → vuot_au_my_luc, rồi lên camp theo phiếu' },
   { card: 'vuot-chan-0112', tep: 'apps/etp2/src/components/etp-cho-len.tsx', co: 'data-vuot-chan={x.id}', vi: 'nút ⚡ Vượt chặn trong ô cấm cứng của thẻ Chờ lên' },
+  { card: 'bac-tay-0112', tep: 'apps/etp2/src/components/etp-view.tsx', co: 'v = Math.min(TRAN_BAC_TAY, Math.max(Math.floor(v) + 1, Math.floor(v * HE_SO_BAC_TAY)))', cam: 'Math.round(ns * HE_SO_BAC_TAY ** k)', vi: 'bậc tăng tay = ⌊bậc trước × 1,5⌋, làm tròn xuống — $5 → $7 không phải $8 (anh 01/12/2026)' },
   { card: 'kieu-duyet-2711', tep: 'apps/etp/dong_phim.py', co: 'kieu_cl.get(c, "kien" if CG.la_k(i, len(ids)) else "dol") == "kien"', vi: 'khối creative giữ đúng kiểu chữ anh chọn ở Chờ lên (etp.cho_len.kieu), mặc định K — không áp K lên bản anh chọn D (anh 27/11/2026 "Sinh kiểu Kiên là default và có option chọn sang Dol")' },
   { card: 'kieu-duyet-2711', tep: 'apps/etp/cong.py', co: 'def la_k(i, n): return True', vi: 'mặc định mọi creative kiểu Kiên, D chỉ khi anh chọn' },
   { card: 'kieu-duyet-2711', tep: 'apps/xuong-video/scripts/ethopex/chu-qc.py', co: '**chu_theo_kieu(x)', vi: 'creative tạo đúng chữ kiểu anh chọn lúc duyệt (K = chu-kieu.json, D = form-chu.json)' },

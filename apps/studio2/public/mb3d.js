@@ -182,7 +182,10 @@ export function moMb3d(el, o, cb) {
     if (!chon || truoc === raV(chon.position).join() + '|' + Math.round(chon.rotation.y * 1e3)) return; cb.doi(vaPatch(chon)); });
   const nhinTheoMay = () => { const d = mayG.position.distanceTo(nhinG.position) || 300; nhinG.position.copy(mayG.position).add(new THREE.Vector3(0, 0, 1).applyQuaternion(mayG.quaternion).multiplyScalar(d)); };
   tc.addEventListener('objectChange', () => { if (chon && chon.userData.keo.startsWith('nv:')) { chon.rotation.x = chon.rotation.z = 0; if (chon.position.y < 0) chon.position.y = 0; }
-    if (laMay() && tc.mode === 'rotate') nhinTheoMay(); if (vien.visible && chon) vien.setFromObject(chon); dongMay(); ve(); });
+    if (laMay() && tc.mode === 'rotate') nhinTheoMay(); if (vien.visible && chon) vien.setFromObject(chon);
+    // điểm ngắm đang BÁM người này (may.nham): kéo người thì điểm ngắm đi theo NGAY lúc kéo → khung máy dịch theo trực tiếp, không đợi thả tay
+    if (chon?.userData.keo?.startsWith('nv:') && may.nham && may.vi_tri[+chon.userData.keo.slice(3)]?.ten === may.nham) { nhinG.position.x = chon.position.x; nhinG.position.z = chon.position.z; }
+    dongMay(); ve(); });
   const vaPatch = (g) => { const k = g.userData.keo;
     if (k === 'may' && tc.mode === 'rotate') return ket ? { nhin_den: raV(nhinG.position) } : { nhin: raV(nhinG.position) };
     if (k === 'may') return ket ? { dat_den: raV(g.position) } : { dat: raV(g.position) }; if (k === 'mayKia') return ket ? { dat: raV(g.position) } : { dat_den: raV(g.position) }; if (k.startsWith('kh:')) return { khoa: mayDang().khoa }; if (k === 'nhin') return ket ? { nhin_den: raV(g.position) } : { nhin: raV(g.position) }; if (k.startsWith('set:')) return { set: +k.slice(4), doi: raV(g.position) };

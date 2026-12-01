@@ -896,6 +896,7 @@ try:
         _ca, _ta = sum(x[1] for x in _x), sum(x[2] for x in _x)
         _g4 = _l4_gan(_ds, _d7)
         if len(_x) < L4_NGAY or _ca < L4_CHI or not all(_l4_lo(x) for x in _g4): continue
+        if not duoi(_c, max(_ds)[3], L4_ROI, _ten, "L4"): continue   # chờ đuôi ngày đang chạy (anh 01/12/2026 #110797: "đang chuẩn bị cắt thì lại dựng ngược lên")
         tat_l4.append((_c, f"#{_ten[:70]} · 4 ngày có chi gần nhất ĐỀU lỗ: {', '.join(f'{x[0]:%d/%m} {(x[2] - x[1]) / x[1] * 100:+.0f}%' for x in _g4)} · 7 ngày đã khép: {len(_x)} ngày có chi · chi ${_ca:.2f} · lãi ${_ta - _ca:+.2f} · ROI {(_ta - _ca) / _ca * 100:+.0f}% → TẮT (luật L4: cả {L4_NGAY} ngày có chi gần nhất ROI < {L4_ROI}%, chi 7 ngày ≥ ${L4_CHI:g})"))
     tat_l4.sort(key=lambda x: float(x[1].split("lãi $")[1].split(" ")[0]))
 except Exception as e:
@@ -906,7 +907,7 @@ try:
     for _c, (_ten, _ds) in _ng.items():
         if _c not in _dc or _c in _ROAS or _c in _da_l: continue
         _k, _w = _dol_ket(_c)
-        if _k == "l0": tat_l0.append((_c, f"#{_ten[:70]} · {_w[0]} ngày đã khép: chi ${_w[1]:.2f} · lãi ${_w[2]:+.2f} · ROI {_w[3]:+.0f}% → TẮT (luật L0: 3 hoặc 7 ngày đã khép chi > ${DOL_CHI:g} mà ROI < {L0_ROI}%)"))
+        if _k == "l0" and duoi(_c, max(_ds)[3] if _ds else 0, L0_ROI, _ten, "L0"): tat_l0.append((_c, f"#{_ten[:70]} · {_w[0]} ngày đã khép: chi ${_w[1]:.2f} · lãi ${_w[2]:+.2f} · ROI {_w[3]:+.0f}% → TẮT (luật L0: 3 hoặc 7 ngày đã khép chi > ${DOL_CHI:g} mà ROI < {L0_ROI}%)"))
     tat_l0.sort(key=lambda x: float(x[1].split("lãi $")[1].split(" ")[0]))
 except Exception as e:
     loi_may.append((0, f"luật L0 lỗi: {str(e)[:80]}"))
@@ -1085,7 +1086,10 @@ try:
         for k, v in _r2.items(): _rg.setdefault(k, dict(v))
         for cid in sorted(_ROAS & _bat):
             a1, a2, a = (x.get(cid) or x.get(str(cid)) for x in (_r1, _r2, _rg))
-            if a and a1 and a2 and a1["chi"] > 0 and a2["chi"] > 0 and a["chi"] > rl_chi(a["budget"]) and roi(a) < ROAS_ROI and roi(a1) < 0 and roi(a2) < 0:
+            # CHỜ ĐUÔI NGÀY ĐANG CHẠY (anh 01/12/2026 #110797 ★ ROAS: 2 ngày đã khép lỗ −12% / −2% → RL xếp tắt, hôm nay đang +66% "đang chuẩn bị cắt thì lại dựng ngược lên"):
+            # RL / L4 / L0 cùng đường duoi() với L3 / G10 — trước 15h VN mà chi hôm nay < 50% ngân sách thì chờ; ngày đang chạy ROI ≥ ngưỡng thì GIỮ, ngày mai xét lại
+            # bằng ngày đã khép mới (ngày lãi đó làm RL / L4 tự rơi).
+            if a and a1 and a2 and a1["chi"] > 0 and a2["chi"] > 0 and a["chi"] > rl_chi(a["budget"]) and roi(a) < ROAS_ROI and roi(a1) < 0 and roi(a2) < 0 and duoi(int(cid), a["budget"], ROAS_ROI, a["ten"], "RL"):
                 tat_roas.append((cid, f"#{a['ten'][:80]} · 2 ngày đã khép không xấu ({_rl2[8:10]}/{_rl2[5:7]} {roi(a2):+.0f}% · {_rl1[8:10]}/{_rl1[5:7]} {roi(a1):+.0f}%): chi ${a['chi']:.2f} · thu ${a['thu']:.2f} · lãi ${a['thu'] - a['chi']:+.2f} · ROI {roi(a):+.0f}% → TẮT (luật RL)"))
 except Exception as e:
     loi_may.append((0, f"luật RL (ROAS lỗ) không đọc được Report: {str(e)[:80]}"))

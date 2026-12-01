@@ -1733,7 +1733,7 @@ function benKim(c) { const m = c.m3, u = uKim(c), r = Math.round, so = (k, v, t)
   const vr = nvTho(v), p = MBC.choTai(vr, u), h = ((r(gocU(v, u)) % 360) + 360) % 360, dau = u < 0.02, cuoi = u > 0.98, ni = (nhipP(v) || []).findIndex((q) => Math.abs(q.u - u) < 0.02);
   const nhan = dau ? '◆ Đầu shot' : cuoi ? '◆ Cuối shot' : ni >= 0 ? `◆ Khoá ${r(nhipP(v)[ni].u * 100)}%` : `${r(u * 100)}% shot · chưa có khoá`;
   const soN = (k, val, t, ro) => `<label class="ben-so">${t}<input type="number" data-kn="${k}" step="5" value="${r(val)}"${ro ? ' disabled' : ''}></label>`;
-  return `<h4>Tại kim ${gio(E.t)} <span class="${dau || cuoi || ni >= 0 ? 'ben-khoa' : 'nho'}">${nhan}</span></h4><div class="ben-luoi">${soN('x', p[0], 'X')}${soN('y', p[1], 'Y')}${soN('h', h, 'Hướng°', !dau && !cuoi)}</div>`
+  return `<h4>Tại kim ${gio(E.t)} <span class="${dau || cuoi || ni >= 0 ? 'ben-khoa' : 'nho'}">${nhan}</span></h4><div class="ben-luoi ba">${soN('x', p[0], 'X')}${soN('y', p[1], 'Y')}${soN('h', h, 'Hướng°', !dau && !cuoi)}</div>`
     + (dau || cuoi || ni >= 0 ? '' : '<p class="nho">Sửa X / Y ở đây là tự đặt khoá chỗ đứng tại kim.</p>')
     + (() => { const P = diemNv(v), di = cuoi ? -1 : P.reduce((a, q, j) => (j < P.length - 1 && q.u <= u + 0.02 ? j : a), 0); if (di < 0 || !(v.den || v.nhip.length)) return '';
       return `<div class="ben-noi" role="group" aria-label="${esc(v.ten)} đi tới điểm kế"><span class="nho">${di ? `Từ khoá ${Math.round(P[di].u * 100)}%` : 'Từ đầu shot'} tới ${di + 1 < P.length - 1 ? `khoá ${Math.round(P[di + 1].u * 100)}%` : 'cuối shot'}</span>`

@@ -1706,7 +1706,7 @@ function veChonMb(c) { const m = c.m3, kh = D.set?.khoi || {}, vs = setVat() || 
 let mbDaChon = '';
 /** CỘT CHI TIẾT bên phải Mặt bằng (anh 01/12/2026 — khuôn Sidebar › Item của Blender, phím N bật / tắt): đối tượng đang chọn →
  *  TẠI KIM (giá trị đúng mốc kim, sửa số = tự đặt khoá như Auto Keying; cách đi tới điểm kế = Interpolation Cong / Thẳng / Đứng) → SHOT NÀY (các chỉnh cũ) */
-function veMb() { const r = veMb0(); try { datBen(); } catch (e) { console.warn('cột chi tiết mặt bằng', e); } return r; }
+function veMb() { const r = veMb0(); try { datBen(); } catch (e) { console.warn('cột chi tiết mặt bằng', e); const a = mbEl?.querySelector(':scope > .mb-ben'); if (a) a.innerHTML = `<div class="bao loi">Cột chi tiết lỗi: ${esc(e?.message || String(e))}</div>`; } return r; }
 const uKim = (c) => Math.min(1, Math.max(0, (E.t - batDau(D.canh.indexOf(c))) / (c.tg || 1)));
 /** các điểm của đường máy: đầu (0) · khoá giữa · cuối (1), mỗi điểm mang cách đi của đoạn sau nó */
 const diemMay = (m) => [{ u: 0, dat: m.dat, nhin: m.nhin, noi: m.noi || 'cong' }, ...(m.kh || []).map((k, j) => ({ ...k, j, noi: k.noi || 'cong' })), { u: 1, dat: m.datDen || m.dat, nhin: m.nhinDen || m.nhin }];

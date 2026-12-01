@@ -239,8 +239,8 @@ export const LUAT = [
   { card: 1485, tep: 'packages/bang/src/data-table.tsx', co: '{nhDinh ? <tbody>{dongNhomTr(nhDinh, true)}</tbody> : null}', vi: 'dòng phim (dòng nhóm) dính trong khối tiêu đề khi cuộn qua' },
   { card: 1485, tep: 'packages/bang/src/data-table.tsx', mot: "className={dinh ? 'dt-nhom dt-nhom-dinh' : 'dt-nhom'}", vi: 'dòng nhóm vẽ một chỗ (dongNhomTr), không chép tay thêm bản thứ hai' },
   // anh 29/10/2026: cờ nước giao trên camp + nhóm gốc phim (Trung / Ấn / hoạt hình…) — hoạt hình chỉ khi nhìn ra tranh vẽ
-  { card: 0, tep: 'apps/etp/cong.py', co: "if ng and ng != 'au_my': return", vi: 'cổng chung chặn tăng chi / lên camp cho phim ngoài Âu-Mỹ (anh 29/10/2026)' },
-  { card: 0, tep: 'apps/etp/cong.py', co: 'if ct and not ng:', vi: 'phim chưa chấm nhóm gốc thì cổng chấm ngay, không chấm được thì chặn (làm cho kín)' },
+  { card: 0, tep: 'apps/etp/cong.py', co: "return LY_AU_MY.format(ng) if ng != 'au_my' else None", vi: 'cổng chung chặn tăng chi / lên camp cho phim ngoài Âu-Mỹ (anh 29/10/2026)' },
+  { card: 0, tep: 'apps/etp/cong.py', co: "ng, _chi, _ly = NG.cham(int(ct))\n        if not ng: return f\"phim #{ct} chưa chấm được nhóm gốc", vi: 'phim chưa chấm nhóm gốc thì cổng chấm ngay, không chấm được thì chặn (làm cho kín)' },
   { card: 0, tep: 'apps/etp/nhom_goc.py', co: 'if a.get("kieu_anh") == "tranh_ve": a["nhom"] = "hoat_hinh"', vi: 'tranh vẽ → hoạt hình (Haiku đọc tranh fantasy thành ảnh chụp nếu không hỏi riêng)' },
   { card: 0, tep: 'apps/xuong-video/scripts/ethopex/nhan-ban.py', co: 'str(bo) if bo else None, content_id=cid', vi: 'nhân bản / tạo camp truyền phim vào cổng chặn nhóm gốc' },
   { card: 0, tep: 'apps/web/src/components/etp-view.tsx', co: '<CoNuoc nuoc={c.nuoc ?? []} />', vi: 'camp hiện cờ nước giao nhiều chi nhất' },
@@ -1503,7 +1503,7 @@ export const LUAT = [
   { card: 'rd-khong-chan-3011', tep: 'apps/etp/ethopex_api.py', co: 'rd = v == "tang" and CG.rd_hop_le(l.get("camp_id"), l.get("ns"), l.get("ns_cu"))', vi: 'cửa API cũng miễn phanh cho RĐ' },
   { card: 'rd-khong-chan-3011', tep: 'apps/xuong-video/scripts/ethopex/lam-ethopex.py', co: 'ly = None if (ep or rd_ok) else chan_sau_giam(cid)', vi: 'RĐ không khoá sau giảm' },
   // ÂU-MỸ CHỈ KIỂM KHI LÊN CAMP (anh 30/11/2026 "Âu Mỹ chỉ check khi lên camp thôi")
-  { card: 'au-my-chi-len-3011', tep: 'apps/etp/cong.py', co: 'if viec in ("tao_camp", "nhan_ban") else \'au_my\'', vi: 'kiem: nhóm gốc chỉ chấm khi tạo camp / nhân bản' },
+  { card: 'au-my-chi-len-3011', tep: 'apps/etp/cong.py', co: 'if viec in ("tao_camp", "nhan_ban"):\n            ly_am = ly_au_my(ct)', vi: 'kiem: nhóm gốc chỉ chấm khi tạo camp / nhân bản' },
   // PHIẾU KHÔNG KẸT VÌ RỚT MẠNG (30/11/2026 phiếu #162: kex_exchange tới box3 lúc tải creative)
   { card: 'phieu-thu-mang-3011', tep: 'apps/xuong-video/scripts/ethopex/dung-mau.py', co: 'if lan_tv == 3 or not re.search(LOI_MANG, r_tv.stderr + r_tv.stdout)', vi: 'bước tải creative tự thử lại 3 lần khi lỗi mạng ssh' },
   { card: 'kiem-soat-cong-1811', tep: 'apps/etp/cong.py', mot: 'def chan_cua(viec, ch, camp_id=None, thay=False, ve=False, lich=False, cts=(), goc=None, q=None, tt=False, rd=False):', vi: 'một hàm chấm dừng khẩn / phim cấm / ít nước / bảo trì / phanh cho cả kiem() lẫn cửa API' },
@@ -1612,10 +1612,10 @@ export const LUAT = [
   { card: 'phim-cam-cong-1911', tep: 'apps/etp2/src/lib/etp-bang-luat.json', co: '"phim_cam": {"so": "ethopex_phim_cam", "chan": ["tao_camp", "nhan_ban", "bat", "tang", "len_creative"], "mien": []}', vi: 'sổ luật etp2 có mục phim_cam (chặn cả lên creative)' },
   // PHIM CẤM — LÊN CREATIVE + TAB PHIM (anh 19/11/2026 "các phim bị cấm thì trong này cũng phải show chi tiết. Và ko cho mở camp mới, lên creative dưới mọi hình thức")
   { card: 'phim-cam-hien-1911', tep: 'apps/etp/cong.py', co: 'if a[:1] == ["--phim-cam"]:', vi: 'cổng chung trả sổ phim cấm cho Mac (xuong.phim_cam qua ssh) — một hàm phim_cam' },
-  { card: 'phim-cam-hien-1911', tep: 'apps/xuong-video/scripts/ethopex/xuong.py', co: 'ra = {c: CG.phim_cam(cts=[c]) for c in ids}', vi: 'xưởng đọc phim cấm bằng cong.phim_cam, không bản đọc thứ hai' },
+  { card: 'phim-cam-hien-1911', tep: 'apps/xuong-video/scripts/ethopex/xuong.py', co: 'ra = {c: CG.phim_cam(cts=[c]) or (CG.ly_au_my(c) if au_my else None) for c in ids}', vi: 'xưởng đọc phim cấm bằng cong.phim_cam, không bản đọc thứ hai' },
   { card: 'phim-cam-hien-1911', tep: 'apps/xuong-video/scripts/ethopex/xuong.py', co: 'cong.py --phim-cam', vi: 'trên Mac đọc sổ cấm qua box3, lỗi đọc → ném (dừng)' },
   { card: 'phim-cam-hien-1911', tep: 'apps/xuong-video/scripts/ethopex/len-creative.py', co: 'cam = XG.phim_cam([x.get("content_id") for x in lo])', vi: 'len-creative loại bản phim cấm trước kho / chữ QC / bulk-jobs' },
-  { card: 'phim-cam-hien-1911', tep: 'apps/xuong-video/scripts/ethopex/dung-mau.py', co: '_cam = _XG.phim_cam([cid]).get(int(cid))', vi: 'dựng mẫu dừng phim cấm trước bước tốn AI' },
+  { card: 'phim-cam-hien-1911', tep: 'apps/xuong-video/scripts/ethopex/dung-mau.py', co: '_cam = _XG.phim_cam([cid], au_my=_co_phieu).get(int(cid))', vi: 'dựng mẫu dừng phim cấm trước bước tốn AI' },
   { card: 'phim-cam-hien-1911', tep: 'apps/etp/ethopex_api.py', co: 'ly_pc = phim_cam_lenh(duong, body)\n    if ly_pc: raise ChanCua(', vi: 'cửa API chặn lệnh tạo creative + gắn / đổi creative vào ad của phim cấm' },
   { card: 'phim-cam-hien-1911', tep: 'apps/etp/ethopex_api.py', co: 'return f"không đọc được phim của lệnh creative ({str(e)[:80]}) — chặn cho an toàn"', vi: 'lỗi đọc phim của lệnh creative → chặn' },
   { card: 'phim-cam-hien-1911', tep: 'apps/etp/ethopex_api.py', co: '_P = 167292', vi: 'phá thử sổ thật: lên creative / gắn creative / tạo camp / nhân bản phim 167292 đều bị chặn' },
@@ -2121,5 +2121,12 @@ export const LUAT = [
   { card: 'phim-lo-3011', tep: 'apps/etp/lo_trinh_phim.py', co: "and not {CG.sql_phim_lo_chan('p.content_id')}", vi: 'lộ trình không xếp dòng sản xuất cho phim bị chặn' },
   { card: 'tang-paused-3011', tep: 'apps/xuong-video/scripts/ethopex/lam-ethopex.py', co: `if truoc["tt"] != "ACTIVE": raise ChanLuat(f"camp đang {truoc['tt']}, không tăng")`, vi: 'camp đã tắt trước khi lệnh tăng tới (#114788 30/11/2026) = chốt luật ok NULL, không đếm lệnh lỗi / không xếp Huy' },
   { card: 'rn-ke-0112', tep: 'apps/xuong-video/scripts/ethopex/luat-ethopex.py', co: `if int(cid) in vao["tang_roas"] and int(cid) in _rd_so else`, vi: 'thẻ RN: lệnh tăng đến từ RĐ (camp ngoài thang RN, không có bậc kế) không đọc _rn["ke"] — KeyError #112099' },
+  { card: 2008, tep: 'apps/etp/cong.py', mot: 'def ly_au_my(ct):', vi: 'luật Âu-Mỹ lúc lên camp là MỘT hàm — cổng kiem và bước dựng phiếu cùng gọi' },
+  { card: 2008, tep: 'apps/etp/cong.py', co: 'if not ly and am:\n                try: ly = ly_au_my(c)', vi: 'cong.py --phim-cam --au-my trả cả lý do Âu-Mỹ cho máy dựng trên Mac' },
+  { card: 2008, tep: 'apps/xuong-video/scripts/ethopex/xuong.py', co: 'def phim_cam(ids, au_my=False):', vi: 'xưởng đọc được luật Âu-Mỹ cùng sổ phim cấm' },
+  { card: 2008, tep: 'apps/xuong-video/scripts/ethopex/dung-mau.py', co: '_XG.phim_cam([cid], au_my=_co_phieu)', vi: 'phiếu lên camp phim ngoài Âu-Mỹ dừng TRƯỚC khi tốn AI, không dựng trọn rồi mới bị chặn ở bước lên camp' },
+  { card: 2008, tep: 'apps/xuong-video/scripts/ethopex/logo-goc.py', co: 'LOI_TAM = (502, 503, 504, 520, 521, 522, 523, 524)', vi: 'cổng ảnh nghẽn tạm (524…) thử lại, không làm phiếu rơi "sản xuất lỗi"' },
+  { card: 2008, tep: 'apps/xuong-video/scripts/ethopex/dung-mau.py', co: '.goi_cong_anh(k, {"loai": "anh", "viec": "etp-dung-mau"', vi: 'nền sạch AI đi cùng đường thử lại của cổng ảnh' },
+  { card: 2008, tep: 'apps/xuong-video/scripts/ethopex/logo-goc.py', cam: 'except urllib.error.HTTPError as e: raise RuntimeError(f"cổng ảnh từ chối:', vi: 'không còn chỗ gọi cổng ảnh không thử lại' },
   { card: 'tang-paused-3011', tep: 'apps/xuong-video/scripts/ethopex/lam-ethopex.py', co: `if truoc["tt"] != "ACTIVE" and ns != 1: raise ChanLuat(f"camp đang {truoc['tt']}, chỉ hạ về $1")`, vi: 'camp đã tắt trước khi lệnh giảm tới = chốt luật ok NULL' },
 ];

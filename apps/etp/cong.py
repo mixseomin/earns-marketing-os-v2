@@ -501,6 +501,19 @@ def phim_cam(camp_ids=(), cts=(), q=None):
     if not r or "|" not in r[0]: return None
     c, ly = r[0].split("|", 1)
     return LY_PHIM_CAM.format(c, KHOA_PHIM_CAM, ly[:160])
+def ly_au_my(ct):
+    """lý do chặn LÊN CAMP vì nhóm gốc | None. MỘT nguồn cho cổng kiem (tạo / nhân bản) và cho bước dựng TRƯỚC khi tốn AI (dung-mau qua --phim-cam --au-my):
+    góp ý #2008 — phiếu AD phim 110973 (hoat_hinh) dựng trọn rồi mới bị kiem chặn ở bước lên camp → thẻ Chờ lên đỏ "Lên camp lỗi" kèm nút lên lại vô vọng.
+    Phim đội thắng miễn (anh 01/12/2026). Chưa chấm → chấm poster NGAY (nhom_goc.py, ~36₫/phim); không chấm được → CHẶN (anh 29/10/2026 'làm cho kín')."""
+    if not ct: return None
+    ng = _q(f"select coalesce(nhom_goc, '') from etp.phim where content_id = {int(ct)}")
+    if ng != 'au_my' and int(ct) in phim_doi_thang(): return None
+    if not ng:
+        import importlib.util as _iu
+        _s = _iu.spec_from_file_location("nhom_goc", os.path.join(os.path.dirname(os.path.abspath(__file__)), "nhom_goc.py")); NG = _iu.module_from_spec(_s); _s.loader.exec_module(NG)
+        ng, _chi, _ly = NG.cham(int(ct))
+        if not ng: return f"phim #{ct} chưa chấm được nhóm gốc ({_ly}) — chỉ lên camp phim Âu-Mỹ đã chấm (anh 29/10/2026 'làm cho kín')"
+    return LY_AU_MY.format(ng) if ng != 'au_my' else None
 def cam_cung(ly):
     """lý do CẤM CỨNG — phim cấm · phim ngoài Âu-Mỹ / chưa chấm nhóm gốc: vé trực tiếp của anh KHÔNG hạ thành cảnh báo (anh "phim Cấm + Ko phải ÂU MỸ VẪN CẤM";
     30/11/2026 nhan-ban --thay-cho đổi giờ camp phim 216076 nhóm da_mau vẫn lên camp 116459 vì bao_hay_chan hạ mọi lý do xuống cảnh báo)"""
@@ -655,14 +668,9 @@ def kiem(viec, camp_id=None, ns_moi=None, ns_cu=0, bo=None, content_id=None, ngo
         # CHỈ PHIM ÂU-MỸ đứng TRƯỚC vé trực tiếp (anh 28/11/2026 "Sao lại chọn phim châu Á? Cấm hoàn toàn cơ mà?"): camp 112587 phim 166081 nhóm trung lọt
         # vì vé trực tiếp miễn mọi phanh phía sau — lệnh anh không nêu phim, phim do máy / Claude chọn. Nhóm gốc là CẤM như sổ phim cấm, không phải phanh.
         # ÂU-MỸ CHỈ KIỂM KHI LÊN CAMP (anh 30/11/2026 "Âu Mỹ chỉ check khi lên camp thôi"): tạo camp / nhân bản — tăng / bật camp đang chạy không chấm nhóm gốc
-        ng = (_q(f"select coalesce(nhom_goc, '') from etp.phim where content_id = {int(ct)}") if ct else '') if viec in ("tao_camp", "nhan_ban") else 'au_my'
-        if ng != 'au_my' and ct and int(ct) in phim_doi_thang(): ng = 'au_my'   # PHIM ĐỘI THẮNG miễn Âu-Mỹ (anh 01/12/2026) — không chấm nhóm, không chặn; phim cấm đã chặn ở trên
-        if ct and not ng:   # KÍN (anh 29/10/2026 "làm cho kín"): phim chưa chấm → chấm poster NGAY (nhom_goc.py, ckey ~36₫/phim); không chấm được → CHẶN
-            import importlib.util as _iu
-            _s = _iu.spec_from_file_location("nhom_goc", os.path.join(os.path.dirname(os.path.abspath(__file__)), "nhom_goc.py")); NG = _iu.module_from_spec(_s); _s.loader.exec_module(NG)
-            ng, _chi, _ly = NG.cham(int(ct))
-            if not ng: return f"phim #{ct} chưa chấm được nhóm gốc ({_ly}) — chỉ lên camp phim Âu-Mỹ đã chấm (anh 29/10/2026 'làm cho kín')"
-        if ng and ng != 'au_my': return LY_AU_MY.format(ng)
+        if viec in ("tao_camp", "nhan_ban"):
+            ly_am = ly_au_my(ct)
+            if ly_am: return ly_am
         # LỆNH TRỰC TIẾP CỦA ANH (anh 20/11/2026 09:35): vé loai 'truc_tiep' (CLI --ve-truc-tiep, đã cảnh báo một lần lúc cấp) miễn MỌI phanh phía sau — chỉ phim cấm (trên) và camp đội chặn
         # nhân bản truyền camp_id=None + goc=<camp gốc>: vé trực tiếp của nút etp2 gắn camp GỐC → khớp cả goc (25/11/2026: trước chỉ khớp camp_id → vé nhân bản tay không miễn phanh)
         if not ngoai and truc_tiep(viec, [x for x in (camp_id, goc) if x], ct): return None
@@ -981,9 +989,12 @@ if __name__ == "__main__":
         _q(f"update etp.ve_tay set het_han = now() - interval '1 second' where ma = '{m2}'"); assert not ve_hop_le("nhan_ban", [], 999999992, ma=m2), "vé hết hạn"
         print("✓ vé thao tác tay: đúng việc / camp / phim, một lần, hết hạn"); sys.exit(0)
     if a[:1] == ["--phim-cam"]:   # python3 cong.py --phim-cam <content_id…> → mỗi phim cấm một dòng "cid|lý do" (len-creative.py gọi từ Mac qua ssh box3). Lỗi đọc → mã 2.
-        ds = [x for x in a[1:] if x.strip().isdigit()]
+        ds = [x for x in a[1:] if x.strip().isdigit()]; am = "--au-my" in a   # --au-my: kèm luật Âu-Mỹ của lúc LÊN CAMP (dựng phiếu chặn trước khi tốn AI, góp ý #2008)
         for c in ds:
             ly = phim_cam(cts=[c])
+            if not ly and am:
+                try: ly = ly_au_my(c)
+                except Exception as e: print(f"không đọc được nhóm gốc phim #{c} ({str(e)[:80]}) — chặn cho an toàn", file=sys.stderr); sys.exit(2)
             if ly and "chặn cho an toàn" in ly: print(ly, file=sys.stderr); sys.exit(2)
             if ly: print(f"{int(c)}|{ly}")
         sys.exit(0)

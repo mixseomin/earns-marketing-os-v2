@@ -238,11 +238,7 @@ def nen_sach_ai(c):
         TT = _nap("tai_tap", "tai-tap.py"); link = TT.og_anh(TT.mo_rong(c["p"]["url"])) if c.get("p", {}).get("url") else None
         if not link: raise RuntimeError("không có link poster công khai để gửi mô hình ảnh")
         k = dict(l.strip().split("=", 1) for l in open(os.path.expanduser("~/.secrets/cong-ai.env")) if "=" in l)["CONG_AI_KEY"].strip().strip('"')
-        try:
-            r = urllib.request.urlopen(urllib.request.Request("https://spy.on.tc/api/ai", method="POST", headers={"authorization": f"Bearer {k}", "content-type": "application/json", "user-agent": "Mozilla/5.0 dung-mau"},
-                data=json.dumps({"loai": "anh", "viec": "etp-dung-mau", "ma": str(c.get("cid") or ""), "prompt": DE_NEN_SACH, "ti_le": "3:4", "tham_chieu": [link], "bo_chinh_hang": True}).encode()), timeout=400)
-            j = json.loads(r.read())
-        except urllib.error.HTTPError as e: raise RuntimeError(f"cổng ảnh từ chối: {e.read()[:200].decode('utf8', 'replace')}")
+        j = _nap("logo_goc", "logo-goc.py").goi_cong_anh(k, {"loai": "anh", "viec": "etp-dung-mau", "ma": str(c.get("cid") or ""), "prompt": DE_NEN_SACH, "ti_le": "3:4", "tham_chieu": [link], "bo_chinh_hang": True}, "dung-mau")   # lỗi tạm 524/502… thử lại (góp ý #2008)
         if not j.get("anh_b64"): raise RuntimeError(f"cổng ảnh không trả ảnh: {str(j.get('loi'))[:160]}")
         open(ra, "wb").write(base64.b64decode(j["anh_b64"])); v = round((j.get("chi_usd") or 0) * 26000); _CHI_LOGO[0] += v
         print(f"logo gốc: nền sạch AI {j.get('model')} {v}₫ → {ra}", flush=True); return ra
@@ -883,7 +879,10 @@ def mot(ma, cid, xem=False, ban=1, tc_xem=None, thu=False, lat=False):
     # PHIM CẤM (anh 19/11/2026 "ko cho mở camp mới, lên creative dưới mọi hình thức"): không dựng creative cho phim trong sổ ethopex_phim_cam — trước bước tốn AI.
     # Đọc bằng xuong.phim_cam → cong.phim_cam (một hàm); lỗi đọc → coi như cấm (an toàn trước).
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import xuong as _XG
-    try: _cam = _XG.phim_cam([cid]).get(int(cid))
+    # PHIẾU LÊN CAMP còn phải qua luật ÂU-MỸ của lúc lên camp (cong.ly_au_my) — chặn NGAY ĐÂY, trước bước tốn AI (góp ý #2008: phiếu phim 110973 hoat_hinh dựng trọn
+    # rồi cổng kiem mới chặn ở bước lên camp → thẻ Chờ lên đỏ "Lên camp lỗi" + nút lên lại không bao giờ qua). Bản soạn / xem trước không lên camp → không xét.
+    _co_phieu = not xem and bool((AT.sql(f"select coalesce(tuy_chon->>'phieu', '') from etp.mau_dung where mau = {s_(ma)} and content_id = {int(cid)}") or "").strip())
+    try: _cam = _XG.phim_cam([cid], au_my=_co_phieu).get(int(cid))
     except Exception as e: _cam = f"không đọc được sổ phim cấm ({str(e)[:100]}) — dừng cho an toàn"
     if _cam:
         if not xem:

@@ -6,21 +6,22 @@ import datetime as dt, json, os, shutil, subprocess, sys, time
 B = "root@167.233.241.16"; ENV = "cd /opt/earns-marketing-os-v2 && set -a; . ./.env.production; set +a"
 _cuoi = {"t": 0.0, "buoc": None, "bat_dau": None}
 
-def phim_cam(ids):
+def phim_cam(ids, au_my=False):
     """PHIM CẤM cho xưởng (anh 19/11/2026 "ko cho mở camp mới, lên creative dưới mọi hình thức") → {content_id: lý do} của phim trong sổ ethopex_phim_cam.
-    Đọc bằng MỘT hàm apps/etp/cong.py phim_cam: trên box3 (có DATABASE_URL) gọi thẳng, trên Mac qua ssh box3 'cong.py --phim-cam'. Không đọc được → ném lỗi (người gọi dừng)."""
+    Đọc bằng MỘT hàm apps/etp/cong.py phim_cam: trên box3 (có DATABASE_URL) gọi thẳng, trên Mac qua ssh box3 'cong.py --phim-cam'. Không đọc được → ném lỗi (người gọi dừng).
+    au_my=True (việc sẽ LÊN CAMP — phiếu lên camp): kèm luật Âu-Mỹ cong.ly_au_my, chặn trước khi tốn AI (góp ý #2008)."""
     ids = sorted({str(int(x)) for x in ids if str(x).strip().isdigit()})
     if not ids: return {}
     if os.environ.get("DATABASE_URL"):
         sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "etp")); import cong as CG
-        ra = {c: CG.phim_cam(cts=[c]) for c in ids}
+        ra = {c: CG.phim_cam(cts=[c]) or (CG.ly_au_my(c) if au_my else None) for c in ids}
         hong = next((v for v in ra.values() if v and "chặn cho an toàn" in v), None)
         if hong: raise RuntimeError(hong)
         return {int(c): v for c, v in ra.items() if v}
     # box3 sshd đóng kết nối khi nhiều dòng phim gọi cùng lúc (mã 255 "Connection closed by … port 22") → thử lại 4 lần cách 5/10/20 giây;
     # trước đây rớt một lần là dòng AD dừng hẳn (#7107 #7111, 26/11/2026). Lỗi khác 255 (sổ hỏng, python lỗi) vẫn dừng ngay.
     for lan in range(4):
-        r = subprocess.run(["ssh", "-o", "ConnectTimeout=15", B, f"{ENV} && python3 apps/etp/cong.py --phim-cam {' '.join(ids)}"], capture_output=True, text=True, timeout=120)
+        r = subprocess.run(["ssh", "-o", "ConnectTimeout=15", B, f"{ENV} && python3 apps/etp/cong.py --phim-cam {' '.join(ids)}{' --au-my' if au_my else ''}"], capture_output=True, text=True, timeout=120)
         if r.returncode != 255 or lan == 3: break
         time.sleep(5 * 2 ** lan)
     if r.returncode: raise RuntimeError(f"không đọc được sổ phim cấm qua box3 (mã {r.returncode}: {(r.stderr or r.stdout).strip()[-160:]}) — dừng, không làm creative")

@@ -52,6 +52,23 @@ DE_LOGO_KHOA = ("Edit this movie poster. Keep the movie TITLE LOGO exactly as it
 # và khe giữa các nét cũng phải hồng. Một lần / phim (tệp dấu .chat), ảnh khoá cũ cất cạnh, không xoá.
 DE_LOGO_KHOA_CHAT = DE_LOGO_KHOA + (" IMPORTANT: the title logo overlaps people, hair, clothes and fabric. Remove ALL of them too, including the parts directly behind the letters "
     "and visible through the gaps inside and between the letters: every pixel that is not part of the letters or their ornaments must be flat magenta #FF00FF. Do not keep any person, skin, hair or cloth.")
+# Cổng ảnh spy.on.tc/api/ai: lỗi TẠM của đường truyền (Cloudflare 524 hết giờ chờ, 502/503/504, mất kết nối) thì thử lại — không thử thì
+# cả phiếu lên camp rơi 'loi' "🏭 sản xuất lỗi" chỉ vì một nhịp nghẽn (góp ý #2008, phiếu 176 phim 187868: 524 ở bước tách logo).
+# Lỗi thật của cổng (4xx: hết tiền, lệnh sai, ảnh bị từ chối) thì báo ngay, không thử lại.
+LOI_TAM = (502, 503, 504, 520, 521, 522, 523, 524)
+def goi_cong_anh(k, than, ua, lan=3):
+    import urllib.request, urllib.error
+    for i in range(lan):
+        try:
+            r = urllib.request.urlopen(urllib.request.Request("https://spy.on.tc/api/ai", method="POST", headers={"authorization": f"Bearer {k}", "content-type": "application/json", "user-agent": f"Mozilla/5.0 {ua}"},
+                data=json.dumps(than).encode()), timeout=400)
+            return json.loads(r.read())
+        except urllib.error.HTTPError as e:
+            noi = e.read()[:200].decode('utf8', 'replace')
+            if e.code not in LOI_TAM or i == lan - 1: raise RuntimeError(f"cổng ảnh từ chối ({e.code}{', đã thử ' + str(lan) + ' lần' if e.code in LOI_TAM else ''}): {noi}")
+        except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
+            if i == lan - 1: raise RuntimeError(f"cổng ảnh không kết nối được (đã thử {lan} lần): {e}")
+        print(f"cổng ảnh nghẽn tạm — thử lại lần {i + 2}/{lan} sau {30 * (i + 1)}s", flush=True); time.sleep(30 * (i + 1))
 def anh_khoa(link, ra, ma="", chat=False):
     import base64, urllib.request, urllib.error
     dau = ra + ".chat"
@@ -61,11 +78,7 @@ def anh_khoa(link, ra, ma="", chat=False):
     elif os.path.exists(ra) and os.path.getsize(ra) > 20000: return ra, 0
     if not link: raise RuntimeError("không có link poster công khai để gửi mô hình ảnh")
     k = dict(l.strip().split("=", 1) for l in open(os.path.expanduser("~/.secrets/cong-ai.env")) if "=" in l)["CONG_AI_KEY"].strip().strip('"')
-    try:
-        r = urllib.request.urlopen(urllib.request.Request("https://spy.on.tc/api/ai", method="POST", headers={"authorization": f"Bearer {k}", "content-type": "application/json", "user-agent": "Mozilla/5.0 logo-goc"},
-            data=json.dumps({"loai": "anh", "viec": "etp-logo-khoa", "ma": str(ma), "prompt": DE_LOGO_KHOA_CHAT if chat else DE_LOGO_KHOA, "ti_le": "3:4", "tham_chieu": [link], "bo_chinh_hang": True}).encode()), timeout=400)
-        j = json.loads(r.read())
-    except urllib.error.HTTPError as e: raise RuntimeError(f"cổng ảnh từ chối: {e.read()[:200].decode('utf8', 'replace')}")
+    j = goi_cong_anh(k, {"loai": "anh", "viec": "etp-logo-khoa", "ma": str(ma), "prompt": DE_LOGO_KHOA_CHAT if chat else DE_LOGO_KHOA, "ti_le": "3:4", "tham_chieu": [link], "bo_chinh_hang": True}, "logo-goc")
     if not j.get("anh_b64"): raise RuntimeError(f"cổng ảnh không trả ảnh: {str(j.get('loi'))[:160]}")
     open(ra, "wb").write(base64.b64decode(j["anh_b64"])); v = round((j.get("chi_usd") or 0) * 26000)
     if chat: open(dau, "w").write(str(v))

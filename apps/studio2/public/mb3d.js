@@ -205,14 +205,16 @@ export function moMb3d(el, o, cb) {
     const goc = (o) => { let g = o; while (g && !g.userData.keo && !g.userData.doiLuc) g = g.parent; return g; }, hang = (g) => { const k = String(g.userData.keo); return k.startsWith('nv:') ? 0 : g.userData.doiLuc ? 2 : k.startsWith('set:') ? 3 : 1; };   // người trước hết, rồi máy / khoá / điểm ngắm, bóng mờ, đồ set
     // điểm ngắm đang BÁM người (may.nham): quả cầu nằm trên đầu người đó và chỗ nó do người quyết định → không bắt bấm, bấm vào là trúng người
     return bat.intersectObjects([...keoDuoc.filter((x) => !(may.nham && x === nhinG)), ...bamLuc], true).filter((h) => hienThat(h.object)).map((h) => goc(h.object)).filter(Boolean).sort((x, y) => hang(x) - hang(y))[0] || null; };
-  cv.addEventListener('pointerdown', (e) => { xuong = [e.clientX, e.clientY]; xuongTrung = null; if (e.button !== 0 || quaMay || tc.dragging || tc.axis) return;
+  // nghe ở pha BẮT (chạy trước OrbitControls / TransformControls): trúng đối tượng thì giữ luôn cú nhấn — bộ xoay góc nhìn không nhận nên không kẹt xoay sau khi nhả
+  cv.addEventListener('pointerdown', (e) => { xuong = [e.clientX, e.clientY]; xuongTrung = null; if (e.button !== 0 || quaMay || tc.dragging || (tc.object && tc.axis)) return;
     const g = vatDuoiChuot(e); xuongTrung = g; if (g && !g.userData.doiLuc && g !== chon) { chonVat(g); cb.chon?.(g.userData.keo); ve(); }
+    if (g && !g.userData.doiLuc) e.stopImmediatePropagation();
     // BẤM GIỮ trên người / đồ / máy rồi kéo = dời trên mặt sàn ngang chỗ nó đứng (mũi tên vẫn dùng để dời đúng một trục / lên xuống)
     if (g && !g.userData.doiLuc && cheDo === 'di') { const mp = new THREE.Plane(new THREE.Vector3(0, 1, 0), -g.position.y), t = new THREE.Vector3();
-      if (bat.ray.intersectPlane(mp, t)) { keoTay = { g, mp, lech: g.position.clone().sub(t), truoc: raV(g.position).join() }; ql.enabled = false; try { cv.setPointerCapture(e.pointerId); } catch { /* không giữ được con trỏ: vẫn kéo trong khung */ } } } });
+      if (bat.ray.intersectPlane(mp, t)) { keoTay = { g, mp, lech: g.position.clone().sub(t), truoc: raV(g.position).join() }; try { cv.setPointerCapture(e.pointerId); } catch { /* không giữ được con trỏ: vẫn kéo trong khung */ } } } }, true);
   cv.addEventListener('pointermove', (e) => { if (!keoTay) return; datTia(e); const t = new THREE.Vector3(); if (!bat.ray.intersectPlane(keoTay.mp, t)) return;
     keoTay.g.position.set(t.x + keoTay.lech.x, keoTay.g.position.y, t.z + keoTay.lech.z); khiDoi(); });
-  cv.addEventListener('pointerup', (e) => { if (keoTay) { const k = keoTay; keoTay = null; ql.enabled = true; if (raV(k.g.position).join() !== k.truoc) { cb.doi(vaPatch(k.g)); return; } }
+  cv.addEventListener('pointerup', (e) => { if (keoTay) { const k = keoTay; keoTay = null; if (raV(k.g.position).join() !== k.truoc) { cb.doi(vaPatch(k.g)); return; } }
     if (!xuong || Math.hypot(e.clientX - xuong[0], e.clientY - xuong[1]) > 10 || tc.dragging || quaMay) return; const g = xuongTrung; xuongTrung = null;
     if (g?.userData.doiLuc) { cb.luc?.(); return; }   // bấm máy / người mờ của đầu kia: sang lúc đó
     if (g || !chon) return; chonVat(null); cb.chon?.(null); ve(); });

@@ -8,7 +8,7 @@ import { TransformControls } from './lib/three-0.169.0/TransformControls.js';
 export const V = (p) => new THREE.Vector3(p[0] ?? 0, p[2] ?? 0, -(p[1] ?? 0));
 const raV = (v) => [Math.round(v.x), Math.round(-v.z), Math.round(v.y)];
 export { laKinh, vatHien, fovMay } from './mb-chung.js?v=__BAN__';
-import { laKinh, vatHien, fovMay, khoaDs, mayTai, choTai, mauDuong } from './mb-chung.js?v=__BAN__';
+import { laKinh, vatHien, fovMay, khoaDs, mayTai, choTai, mauDuong, huongTai } from './mb-chung.js?v=__BAN__';
 
 const vl = new Map();
 function chat(mau, sang = 0, mo = 1) { const k = `${mau}|${sang}|${mo}`; if (!vl.has(k)) vl.set(k, new THREE.MeshStandardMaterial({ color: mau, roughness: 0.6, emissive: sang ? mau : '#000000', emissiveIntensity: sang ? Math.min(1, sang / 3) : 0, transparent: mo < 1, opacity: mo, depthWrite: mo >= 1 })); return vl.get(k); }
@@ -252,7 +252,7 @@ export function chupShot(o) {
   if (!o.set?.du_lieu?.vat?.length) canh.add(new THREE.GridHelper(4000, 40, '#7a7d8a', '#8d909c'));
   const khoiCua = (t) => { const k = o.khoi?.[t] ?? Object.entries(o.khoi || {}).find(([x]) => x.toLowerCase() === String(t).toLowerCase())?.[1]; return k?.co ? k : KHOI_MAC; };
   const nguoiDau = new Map();
-  for (const v of may.vi_tri || []) { if (!Array.isArray(v.tam)) continue; const cho = choTai(v, u), h = gocTai(v.huong ?? 0, v.huong_den ?? v.huong ?? 0, u);
+  for (const v of may.vi_tri || []) { if (!Array.isArray(v.tam)) continue; const cho = choTai(v, u), h = huongTai(v, u);
     nguoiDau.set(v.ten, [cho[0], cho[1], cho[2] ?? 0]); if (v.cam) continue; canh.add(nhanVat(khoiCua(v.ten), { ...v, tam: [cho[0], cho[1], cho[2] ?? 0], huong: h })); }
   // đồ đang trong tay ai: đặt ở tầm tay người cầm
   for (const v of may.vi_tri || []) { if (!v.cam || !nguoiDau.has(v.cam)) continue; const p = nguoiDau.get(v.cam), k = khoiCua(v.cam), c = k.co?.[2] ?? 170;

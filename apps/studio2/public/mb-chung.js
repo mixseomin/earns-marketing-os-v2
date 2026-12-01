@@ -50,3 +50,11 @@ export function choTai(v, u) { const z = v.tam[2] ?? 0, p3 = (p) => [p[0], p[1],
   return duongTai([[0, p3(v.tam), v.noi || 'cong'], ...(v.nhip || []).filter((q) => Array.isArray(q.p)).map((q) => [+q.u || 0, p3(q.p), q.noi || 'cong']).sort((a, b) => a[0] - b[0]), [1, p3(Array.isArray(v.den) ? v.den : v.tam)]], u); }
 /** n điểm dọc đường (vẽ đường cong trên 2D / 3D) */
 export const mauDuong = (ds, n = 40) => (ds.length < 3 && !ds.some((x) => x[2] === 'dung') ? ds.map((x) => x[1]) : [...Array(n + 1)].map((_, j) => duongTai(ds, j / n)));
+/** hướng mặt (độ) của người / đồ ở mốc u: đầu → các khoá có ghi hướng (nhip.h) → cuối, xoay theo đường ngắn nhất; đoạn "Đứng" giữ nguyên hướng */
+export function huongTai(v, u) { const h0 = v.huong ?? 0, h1 = v.huong_den ?? h0, giua = (v.nhip || []).filter((q) => Number.isFinite(+q.u)).sort((a, b) => a.u - b.u);
+  const ds = [[0, h0, v.noi || 'cong'], ...giua.map((q) => [+q.u, q.h, q.noi || 'cong']), [1, h1]];
+  // khoá không ghi hướng: lấy theo đường nối hai mốc có hướng hai bên
+  const co = ds.filter((x) => x[1] != null && Number.isFinite(+x[1])), noiSuy = (uu) => { let i = 1; while (i < co.length - 1 && uu > co[i][0]) i++; const [a0, g0] = co[i - 1], [a1, g1] = co[i], t = a1 > a0 ? Math.min(1, Math.max(0, (uu - a0) / (a1 - a0))) : 1; return g0 + ((((g1 - g0) % 360) + 540) % 360 - 180) * t; };
+  const dd = ds.map(([uu, g, n]) => [uu, g != null && Number.isFinite(+g) ? +g : noiSuy(uu), n]);
+  let i = 1; while (i < dd.length - 1 && u > dd[i][0]) i++; const [a0, g0, n0] = dd[i - 1], [a1, g1] = dd[i]; if (n0 === 'dung') return g0;
+  const t = a1 > a0 ? Math.min(1, Math.max(0, (u - a0) / (a1 - a0))) : 1; return g0 + ((((g1 - g0) % 360) + 540) % 360 - 180) * t; }

@@ -378,8 +378,8 @@ def ve_truc_tiep(viec, camp_id=None, content_id=None, lenh="", ns=None, phien=""
     _q(f"""insert into etp.ve_tay (ma, viec, camp_id, content_id, ai, het_han, loai, lenh, phien) values ('{ma}', '{v}', {cid if cid is not None else 'null'},
         coalesce({ct if ct is not None else 'null'}, (select content_id from etp.camp where camp_id = {cid if cid is not None else 'null'})), $A${ai}$A$,
         now() + interval '{VE_PHUT} minutes', 'truc_tiep', $L${lenh[:1000]}$L$, $S${ph}$S$)""")
-    try: _bao_tg(f"⚡ lệnh trực tiếp của anh: {viec} {'camp #' + str(cid) if cid else 'phim #' + str(ct)}{' $' + str(ns) if ns else ''} — \"{lenh[:200]}\""
-                 + (f" · đã bỏ qua phanh: {phanh[0][:160]}" if phanh else "") + " (vé không phải của anh → báo ngay)")
+    # GỌN (anh 01/12/2026 "nói lắm thế"): một dòng ngắn — không chép lại câu lệnh anh vừa gõ, không chép nguyên văn luật phanh mỗi dòng
+    try: _bao_tg(f"⚡ lệnh trực tiếp của anh: {viec} {'camp #' + str(cid) if cid else 'phim #' + str(ct)}{' $' + str(ns) if ns else ''}" + (" · vượt phanh" if phanh else ""))
     except Exception as e: print(f"⚠ không gửi được Telegram: {str(e)[:100]}", file=__import__("sys").stderr)
     return ma, phanh
 

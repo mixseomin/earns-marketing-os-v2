@@ -1731,7 +1731,9 @@ function veMb() {
           // góp ý #2006: bấm chọn người / đồ / máy trong khung 3D → hiện bảng chi tiết ở chân + Thuộc tính nhảy theo, như mặt bằng 2D
           chon: (key) => { const k = key || ''; E.mbNv = null; E.mbSet = null;
             if (k.startsWith('nv:')) E.mbNv = raw.vi_tri?.[+k.slice(3)]?.ten || null; else if (k === 'may' || k === 'mayKia' || k === 'nhin') E.mbNv = '__may'; else if (k.startsWith('set:')) E.mbSet = +k.slice(4);
-            if (k && E.o !== 'tt') { E.o = 'tt'; return veD(); } veMb(); } }); kim3d(); },
+            // ô widget có Thuộc tính đang mở thẻ khác (Nhật ký…) → lật sang Thuộc tính; bỏ qua ô đang chứa chính Mặt bằng để khung 3D không bị che
+            const gs = k ? (E.luoi?.nhom?.[D.loai] || []).filter((x) => x.ds.includes('tt') && !x.ds.includes('mb') && x.mo !== 'tt') : [];
+            if (gs.length) { gs.forEach((x) => { x.mo = 'tt'; }); luu(); return veD(); } veMb(); } }); kim3d(); },
     (e) => { if (MB3 === tt) tt.than.innerHTML = `<div class="trong-w">Không mở được trình 3D: ${esc(e.message)}</div>`; });
     return;
   }

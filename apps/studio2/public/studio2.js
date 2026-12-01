@@ -1376,6 +1376,8 @@ function veTt() {
   } else if (pro()) { dau = `${vt(c.id) + 1} · ${esc(c.nhan)}`;
     const mbTen = E.mbNv === '__may' ? '🎥 Máy quay' : E.mbNv ? E.mbNv : E.mbSet != null ? (typeof setVat === 'function' && setVat()?.[E.mbSet]?.ten) || 'Đồ set' : '';
     if (mbTen && c.m3) o.push(`<span class="nho">Đang chọn trên mặt bằng: <b>${esc(mbTen)}</b></span>`);
+    // cấu hình máy + người TẠI KIM (khoá ◆, đầu, cuối, hay mốc bất kỳ) — Thuộc tính là chỗ đọc khi khung Mặt bằng thấp / đang 3D
+    if (c.m3 && E.mbNv === '__may') o.push(`<div class="mb-kim-cfg">${cfgKim()}</div>`);
     o.push(veTtPro(c));
   } else { const i = vt(c.id); dau = `Cảnh ${i + 1} · ${esc(c.nhan)}`;
     o.push(`<div class="day-bt" role="group" aria-label="Phần đang sửa">${[['canh', 'Hình'], ['chu', 'Chữ'], ['giong', 'Lời đọc']].map(([l, t]) => `<button type="button" class="bt" data-d="loai" data-g="${l}" aria-pressed="${ch.loai === l}">${t}</button>`).join('')}</div>`);
@@ -1684,7 +1686,7 @@ function veChonMb(c) { const m = c.m3, kh = D.set?.khoi || {}, vs = setVat() || 
     + `${chon('data-mm="cm"', m.cm, MAY_CD, 'Chuyển động')}${chon('data-mm="nham"', m.nham, [['', '(chủ thể đầu)'], ...m.vt.map((v) => [v.ten, v.ten])], 'Nhắm theo')}`
     + (m.datDen || m.nhinDen ? '<button type="button" class="bt" data-d="mmYen">Máy đứng yên</button>' : '<button type="button" class="bt" data-d="mmDi">Máy di chuyển</button>')
     + `<span class="nho">${m.datDen || m.nhinDen ? 'bấm "Cuối shot" rồi kéo máy / điểm ngắm tới chỗ kết' : 'máy giữ nguyên chỗ suốt shot'}</span>`
-    + `<div class="mb-kim-cfg" id="mbKimCfg">${cfgKim()}</div>`
+    + `<div class="mb-kim-cfg">${cfgKim()}</div>`
     // KHOÁ MÁY (keyframe): danh sách khoá giữa shot + giữ máy từ kim tới hết shot
     + `<span class="mb-khoa-ds" title="Khoá máy giữa shot — bấm để đưa kim tới khoá, ✕ để bỏ">Khoá: ${(m.kh || []).map((k, j) => `<button type="button" class="bt" data-d="kfTua" data-g="${c.id}|${k.u}">◆ ${Math.round(k.u * 100)}%</button><button type="button" class="bt" data-d="mbBoKhoa" data-g="${j}" aria-label="Bỏ khoá ${Math.round(k.u * 100)}%">✕</button>`).join('') || '<i class="nho">chưa có</i>'}</span>`
     + nut('mbKhoa', null, '◆ Khoá tại kim', 'Đặt khoá máy ở mốc kim timeline đang chỉ') + nut('mbGiu', null, '⏸ Dừng từ kim', 'Máy tới chỗ lúc kim rồi đứng yên tới hết shot')
@@ -1888,7 +1890,7 @@ function cfgKim() { const { c, s } = canhTai(Math.min(E.t, tong() - 0.001)); if 
   return `<b>Tại kim ${gio(E.t)} · ${nhan}</b><span>Máy (${r(t.dat[0])}, ${r(t.dat[1])}) cao ${r(t.dat[2])} cm · ngắm (${r(t.nhin[0])}, ${r(t.nhin[1])}, ${r(t.nhin[2])}) · ống ${m.mm} mm</span>${ng}`; }
 /** máy quay tại kim trên khung 3D (góp ý #2005): kim nằm trong shot đang mở 3D → máy đỏ đứng đúng chỗ máy lúc đó; kim sang shot khác → giấu */
 function kim3d() {
-  const ck = document.getElementById('mbKimCfg'); if (ck && D.canh?.length) ck.innerHTML = cfgKim();   // bảng Máy: cấu hình tại kim, cả 2D lẫn 3D
+  const ck = document.querySelectorAll('.mb-kim-cfg'); if (ck.length && D.canh?.length) { const h = cfgKim(); ck.forEach((x) => { x.innerHTML = h; }); }   // bảng Máy + Thuộc tính: cấu hình tại kim, cả 2D lẫn 3D
   if (!MB3?.api?.kim || !D.canh?.length) return; const { c, s } = canhTai(Math.min(E.t, tong() - 0.001));
   MB3.api.kim(c && MB3.k.startsWith(`${c.id}|`) && c.tg > 0 ? (E.t - s) / c.tg : null, gio(E.t));
 }

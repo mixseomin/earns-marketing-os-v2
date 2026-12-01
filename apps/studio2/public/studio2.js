@@ -1936,7 +1936,7 @@ function chon(id, loai) {
   E.aiMau = null; E.amL = ['giong', 'td', 'nhac'].includes(loai) ? loai : null;
   if (loai === 'k3') { loai = 'canh'; E.ttTab = 'hinh'; if (nguonCo().includes('3d')) E.nguon = '3d'; } else if (loai === 'lp') { loai = 'canh'; E.nguon = 'lop'; } else if (loai === 'td') { loai = 'giong'; E.ttTab = 'thoai'; }
   else if (loai !== 'canh') E.ttTab = 'thoai'; else if (E.ttTab === 'thoai') E.ttTab = 'may';
-  E.chon = { id, loai }; E.moDoi = false; E.o = 'tt';
+  E.chon = { id, loai }; E.moDoi = false; E.o = 'tt'; E.mbNv = null; E.mbSet = null;   // góp ý #2001: chọn trên timeline thì bỏ chọn ở mặt bằng — Thuộc tính theo thứ vừa bấm
   if (id !== 'nhac') { const i = vt(id), s = batDau(i); if (E.t < s || E.t >= s + D.canh[i].tg) E.t = s + 0.001; }
   luu(); veD(); window.aiChon?.();
 }

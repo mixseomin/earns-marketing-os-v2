@@ -81,6 +81,11 @@ def main():
     if not THU:
         try: tat_cham()
         except Exception as e: print(f"luật chấm lỗi: {e}", file=sys.stderr); bao_tg(f"⚠️ <b>LUẬT CHẤM</b> lỗi: {str(e)[:200]}")
+    # LUẬT NC (ngừng chi) chạy TRƯỚC khi đọc sổ lịch: camp vừa nghỉ NC vào lich_tat ngay lượt này, bật lại theo giu_toi
+    try: luat_nc(vn, dung_khan)
+    except Exception as e:
+        print(f"luật NC lỗi: {e}", file=sys.stderr)
+        if not THU: bao_tg(f"⚠️ <b>LUẬT NC</b> lỗi: {str(e)[:200]}")
     try: vua_tat = {int(k) for k in json.load(open(TAT_CHAM_TEP))}
     except Exception: vua_tat = set()
     # camp đang chạy + thể loại (kho etp, đồng bộ 10 phút)
@@ -157,6 +162,94 @@ def main():
             q(f"delete from etp.lich_tat where camp_id in ({','.join(map(str, ok))})")
             bao_tg(f"▶️ <b>LỊCH GIỜ — ĐÃ BẬT LẠI {len(ok)}/{len(can_bat)} camp</b> (khung {k_nay} BẬT)" + ("" if bat_lich else " — công tắc lịch giờ tắt, bật lại hết"))
             ghi("lich_bat", ok, f"lịch giờ: khung {k_nay} BẬT" + ("" if bat_lich else " (công tắc lịch giờ tắt — bật lại hết)"))
+
+# LUẬT NC — NGỪNG CHI (anh 01/12/2026: "Camp trước có lãi, sau bị ngừng chi >= 1 ngày thì chủ động: giảm ngân sách về $10 nếu đang trên $10 + off 1 ngày.
+# Hôm tiếp sẽ bật lại và theo dõi. Nếu vẫn ko mua thì off hẳn"). Mọi camp, kể cả ★ ROAS. Sổ etp.cau_hinh 'nc' = {camp: {tt, ngay[], ns_truoc, luc, bat?, ket?}}.
+#   1. NGHỈ (15–21h VN, lúc hôm nay đã chạy ≥ 8 giờ): camp ACTIVE, lãi các ngày đã khép TRƯỚC hôm qua > $0, hôm qua (ngày khép) chi < NC_CHI × NS
+#      và hôm nay tới giờ chi < NC_CHI × NS → hạ về $NC_NS nếu NS > $NC_NS, tạm dừng, vào etp.lich_tat (khung 'nc', giu_toi = 07:00 VN hôm sau)
+#      → lượt lịch giờ hôm sau tự bật lại như camp tạm dừng vì lịch.
+#   2. THEO DÕI: thấy camp đã bật lại → ghi ngày bật (UTC); ngày đó khép mà chi vẫn < NC_CHI × NS → tắt hẳn (lam-ethopex tat-loat, luật 'NC (…)');
+#      chi lại → xong, camp chạy tiếp ở NS mới. Ngày nghỉ NC miễn D24 (luat-ethopex.py đọc sổ này) — không thì D24 tắt hẳn trước khi kịp bật lại.
+NC_CHI, NC_NS, NC_GIO = 0.10, 10, (15, 21)
+
+def luat_nc(vn, dung_khan=False):
+    so = json.loads(q("select coalesce((select gia_tri::text from etp.cau_hinh where khoa = 'nc'), '{}')") or "{}")
+    hn = (vn - dt.timedelta(hours=7)).date(); doi = False
+    ai = "anh (chat 01/12/2026: luật NC — camp trước có lãi, ngừng chi ≥ 1 ngày: về $10 + nghỉ 1 ngày, hôm sau bật lại, vẫn không chi thì tắt hẳn) — máy chạy"
+    # 2. THEO DÕI camp đang nghỉ / vừa bật lại
+    dang = {c: e for c, e in so.items() if e.get("tt") == "nghi"}
+    if dang:
+        tt = {l.split("|")[0]: l.split("|")[1:] for l in q(f"""select c.camp_id, c.trang_thai, c.ngan_sach, exists (select 1 from etp.lich_tat l where l.camp_id = c.camp_id)
+            from etp.camp c where c.camp_id in ({','.join(dang)})""").splitlines() if "|" in l}
+        tat = []
+        for c, e in dang.items():
+            t, ns, lich = (tt.get(c) or ["?", "0", "f"])
+            if not e.get("bat"):
+                if lich == "t": continue
+                if t == "ACTIVE": e["bat"] = hn.isoformat(); doi = True
+                else: e.update(tt="xong", ket=f"không được bật lại ({t})"); doi = True
+                continue
+            if hn <= dt.date.fromisoformat(e["bat"]): continue   # ngày bật lại chưa khép
+            chi = float(q(f"select coalesce((select chi from etp.so_ngay where camp_id = {c} and ngay = '{e['bat']}'), 0)") or 0)
+            e["chi_sau"] = round(chi, 2); doi = True
+            if t != "ACTIVE": e.update(tt="xong", ket=f"đã {t} trước lúc xét")
+            elif chi < NC_CHI * float(ns or 0): tat.append(c)
+            else: e.update(tt="xong", ket=f"chi lại ${chi:.2f} ngày {e['bat']} — chạy tiếp ở ${float(ns or 0):g}")
+        if tat:
+            if THU: print(f"  NC sẽ tắt hẳn: {tat}")
+            else:
+                r = subprocess.run(["python3", LAM, "tat-loat", ",".join(tat), "--ep", "--luat", f"NC (nghỉ 1 ngày, bật lại vẫn chi < {NC_CHI:.0%} ngân sách cả ngày)", "--ai", ai],
+                                   capture_output=True, text=True, timeout=300, cwd=os.path.dirname(LAM))
+                try: k = json.loads(r.stdout.strip().splitlines()[-1])
+                except Exception: k = {"loi": (r.stderr or r.stdout)[-200:]}
+                da = {str(x) for x in (k.get("gui") or []) + (k.get("lich") or [])}
+                giu = {str(x): v for x, v in (k.get("giu") or {}).items()}
+                for c in tat:
+                    if c in da: so[c].update(tt="tat", ket=f"tắt hẳn: bật lại {so[c]['bat']} vẫn chi ${so[c]['chi_sau']:.2f}")
+                    elif c in giu: so[c].update(tt="xong", ket=f"lam-ethopex giữ: {giu[c]}")
+                    else: so[c]["loi"] = str(k.get("loi") or "")[:200]   # lượt sau thử lại
+                xong = [c for c in tat if so[c]["tt"] == "tat"]
+                if xong: bao_tg("✕ <b>LUẬT NC — TẮT HẲN " + str(len(xong)) + " camp</b> (nghỉ 1 ngày, bật lại vẫn không chi)\n"
+                                + "\n".join(f"#{c} · chi ngày bật lại ${so[c]['chi_sau']:.2f}" for c in xong[:20]))
+    # 1. NGHỈ camp vừa ngừng chi
+    if not (NC_GIO[0] <= vn.hour < NC_GIO[1]) or dung_khan:
+        if doi and not THU: luu_nc(so)
+        return
+    ung = [l.split("|", 6) for l in q(f"""with d as (select (now() at time zone 'utc')::date n)
+        select c.camp_id, c.ngan_sach, coalesce(p.the_loai, ''), round(x.lai, 2), round(coalesce(x.qua, 0), 2), round(coalesce(x.nay, 0), 2), left(c.ten, 60)
+        from etp.camp c left join etp.phim p using (content_id) cross join d cross join lateral (select
+            sum(s.thu - s.chi) filter (where s.ngay < d.n - 1) lai, sum(s.chi) filter (where s.ngay = d.n - 1) qua, sum(s.chi) filter (where s.ngay = d.n) nay
+            from etp.so_ngay s where s.camp_id = c.camp_id) x
+        where c.trang_thai = 'ACTIVE' and c.ngan_sach > 0 and not exists (select 1 from etp.lich_tat l where l.camp_id = c.camp_id)
+          and x.lai > 0 and coalesce(x.qua, 0) < {NC_CHI} * c.ngan_sach and coalesce(x.nay, 0) < {NC_CHI} * c.ngan_sach order by 1""").splitlines() if l.count("|") >= 6]
+    ung = [x for x in ung if (so.get(x[0]) or {}).get("tt") != "nghi"]
+    if THU:
+        for x in ung: print(f"  NC sẽ nghỉ #{x[0]} · NS ${float(x[1]):g}{' → $' + str(NC_NS) if float(x[1]) > NC_NS else ''} · lãi trước ${x[3]} · hôm qua chi ${x[4]} · hôm nay ${x[5]} · {x[6]}")
+        return
+    ok_ds = []
+    for c, ns, tl, lai, qua, nay, ten in ung:
+        ns = float(ns); ha = ""
+        if ns > NC_NS:
+            r = subprocess.run(["python3", LAM, "giam", c, str(NC_NS), "--ep", "--luat", f"NC · ngừng chi (hôm qua ${qua}, hôm nay ${nay} < {NC_CHI:.0%} NS ${ns:g}; lãi trước ${lai}) → về ${NC_NS} + nghỉ 1 ngày", "--ai", ai],
+                               capture_output=True, text=True, timeout=120, cwd=os.path.dirname(LAM))
+            try: ha = f" · ${ns:g} → ${NC_NS}" if json.loads(r.stdout.strip().splitlines()[-1]).get("ok") else f" · hạ ${NC_NS} lỗi"
+            except Exception: ha = f" · hạ ${NC_NS} lỗi"
+        if not dieu_khien([int(c)], "paused"): continue
+        q(f"""insert into etp.lich_tat (camp_id, the_loai, khung, luc, giu_toi) values ({c}, $T${tl or '_khac'}$T$, 'nc', now(), ((now() at time zone 'utc')::date + 1)::timestamp at time zone 'utc')
+            on conflict (camp_id) do update set khung = 'nc', giu_toi = excluded.giu_toi""")
+        e = so.get(c) or {}
+        so[c] = {"tt": "nghi", "ngay": sorted(set(e.get("ngay", [])) | {hn.isoformat()}), "ns_truoc": ns, "luc": vn.strftime("%H:%M %d/%m"), "lai": float(lai), "qua": float(qua), "nay": float(nay)}
+        ok_ds.append((c, ten, ns, lai, qua, nay, ha)); doi = True
+    if doi: luu_nc(so)
+    if ok_ds:
+        ghi("nc_nghi", [int(x[0]) for x in ok_ds], f"NC · ngừng chi: về ${NC_NS} (nếu cao hơn) + tạm dừng tới 07:00 hôm sau, bật lại theo dõi 1 ngày")
+        bao_tg(f"⏸ <b>LUẬT NC — NGHỈ {len(ok_ds)} camp ngừng chi</b> (trước có lãi, hôm qua + hôm nay chi &lt; {NC_CHI:.0%} ngân sách)\n"
+               + "\n".join(f"#{c} · lãi trước ${lai} · hôm qua ${qua} · nay ${nay}{ha} · {ten[:40]}" for c, ten, ns, lai, qua, nay, ha in ok_ds[:20])
+               + "\n<i>07:00 mai máy tự bật lại; ngày đó vẫn không chi thì tắt hẳn.</i>")
+
+def luu_nc(so):
+    q(f"""insert into etp.cau_hinh (khoa, gia_tri, ghi, ai) values ('nc', $J${json.dumps(so, ensure_ascii=False)}$J$::jsonb, 'sổ luật NC (ngừng chi) — máy lich-gio ghi', 'lich-gio.py')
+        on conflict (khoa) do update set gia_tri = excluded.gia_tri, luc = now()""")
 
 LAM = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "xuong-video", "scripts", "ethopex", "lam-ethopex.py")
 TAT_CHAM_TEP, DUYET_TEP = "/var/lib/cty/etp-cham-tat.json", "/var/lib/cty/etp-cham-duyet.json"

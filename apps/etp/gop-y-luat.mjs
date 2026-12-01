@@ -2149,4 +2149,6 @@ export const LUAT = [
   { card: 2008, tep: 'apps/xuong-video/scripts/ethopex/dung-mau.py', co: '.goi_cong_anh(k, {"loai": "anh", "viec": "etp-dung-mau"', vi: 'nền sạch AI đi cùng đường thử lại của cổng ảnh' },
   { card: 2008, tep: 'apps/xuong-video/scripts/ethopex/logo-goc.py', cam: 'except urllib.error.HTTPError as e: raise RuntimeError(f"cổng ảnh từ chối:', vi: 'không còn chỗ gọi cổng ảnh không thử lại' },
   { card: 'tang-paused-3011', tep: 'apps/xuong-video/scripts/ethopex/lam-ethopex.py', co: `if truoc["tt"] != "ACTIVE" and ns != 1: raise ChanLuat(f"camp đang {truoc['tt']}, chỉ hạ về $1")`, vi: 'camp đã tắt trước khi lệnh giảm tới = chốt luật ok NULL' },
+  { card: 'nc-0112', tep: 'apps/etp/lich-gio.py', mot: 'try: luat_nc(vn, dung_khan)', vi: 'luật NC (anh 01/12/2026): camp trước có lãi ngừng chi → về $10 + nghỉ 1 ngày, hôm sau bật lại, vẫn không chi thì tắt hẳn — chạy mỗi lượt lịch giờ' },
+  { card: 'nc-0112', tep: 'apps/xuong-video/scripts/ethopex/luat-ethopex.py', co: 'x not in _nc.get(_c, ())', vi: 'ngày nghỉ NC miễn D24, không thì D24 tắt hẳn camp trước khi NC kịp bật lại' },
 ];

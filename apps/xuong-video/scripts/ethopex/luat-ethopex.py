@@ -802,11 +802,13 @@ tat_d24 = []
 _D24_TH = {}   # camp → (số ngày có chi, ngày trọn không chi) TÍNH TRƯỚC khi bỏ ngày thị trường xấu — thẻ xét D24 đọc đúng số này (11/11/2026: thẻ đọc _ng đã cắt 28–30/10 → 10 camp lãi hiện ✕ D24 giả)
 try:
     _hq = dt.date.fromisoformat(d(1)); _ng = {}
+    # ngày camp nghỉ theo LUẬT NC (lich-gio.py, sổ etp.cau_hinh 'nc') không tính là khoảng dừng — NC tự bật lại hôm sau rồi tự xét tắt
+    _nc = {int(k): {dt.date.fromisoformat(x) for x in (v.get("ngay") or [])} for k, v in json.loads(q("select coalesce((select gia_tri::text from etp.cau_hinh where khoa = 'nc'), '{}')") or "{}").items()}
     for _l in q(f"select s.camp_id, s.ngay, s.chi, s.thu, coalesce(s.ngan_sach, 0), coalesce(c.ten, '') from {K_SO} s left join {K_CAMP} c using (camp_id) where s.ngay < '{d(0)}' and s.chi > 0 order by s.camp_id, s.ngay").splitlines():
         _p = _l.split("|", 5)   # (ngày, chi, thu, ngân sách ngày đó — L3 đo ngưỡng chi theo nó)
         if len(_p) == 6 and _p[0].isdigit(): _ng.setdefault(int(_p[0]), [_p[5], []])[1].append((dt.date.fromisoformat(_p[1]), float(_p[2]), float(_p[3]), float(_p[4] or 0)))
     for _c, (_ten, _ds) in _ng.items():
-        _co = {x[0] for x in _ds}; _thieu = [_ds[0][0] + dt.timedelta(days=i) for i in range((_hq - _ds[0][0]).days + 1)]; _thieu = [x for x in _thieu if x not in _co]
+        _co = {x[0] for x in _ds}; _thieu = [_ds[0][0] + dt.timedelta(days=i) for i in range((_hq - _ds[0][0]).days + 1)]; _thieu = [x for x in _thieu if x not in _co and x not in _nc.get(_c, ())]
         _D24_TH[_c] = (len(_ds), _thieu)
         if _c not in _dc or not _thieu: continue
         _ca, _ta = sum(x[1] for x in _ds), sum(x[2] for x in _ds)

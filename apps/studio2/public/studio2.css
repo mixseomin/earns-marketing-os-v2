@@ -654,3 +654,5 @@ body.ai-mo{padding-right:360px}
 .mb-ben .mb-set-sua { margin: 0; box-shadow: none; max-width: none; background: none; border: 0; padding: 0 }
 .mb-ben .ben-bam { display: flex; gap: 6px; align-items: center; font-size: 12px } .mb-ben .ben-bam select { flex: 1; min-width: 0; font: inherit }
 .mb-ben .ben-luoi.ba { grid-template-columns: repeat(3, minmax(0, 1fr)) }
+/* gợi ý khi đang dời / xoay bằng phím G / R (kiểu Blender) */
+.m3-modal { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 4; padding: 4px 10px; border-radius: 4px; background: rgba(17, 17, 17, .78); color: #f2c770; font-size: 12px; white-space: nowrap; pointer-events: none }

@@ -1171,7 +1171,7 @@ try:
     _rn_ns = {c: float((_rn_cm.get(c) or {}).get("budget_daily") or 0) for c in (_ROAS & {int(x) for x in _bat}) if c not in _rl and c not in {int(x) for x in _SE_TAT}}
     _rn_ds = sorted(c for c, n in _rn_ns.items() if RN_BAC[0] <= n < RN_BAC[-1])
     _rn_tao = {int(k): v for k, v in _tao.items()}
-    if _rn_ds:
+    if _rn_ds and not RN.get("tat"):   # RN TẮT (anh 01/12/2026 "tắt RN": trùng RĐ) — tang_roas chỉ còn lệnh RĐ
         _v = ",".join(f"({int(c)}, " + (f"'{_rn_tao[c].isoformat()}'" if _rn_tao.get(c) else "NULL") + "::timestamptz)" for c in _rn_ds)
         for l in q(f"""with v(c, t0) as (values {_v}),
               m as (select c, greatest(coalesce(t0, now() - interval '30 days'), coalesce((select max(k.luc) from etp.nhat_ky k where k.ok and k.viec in ('tang', 'giam') and k.camp_id = v.c), '-infinity'), coalesce((select max(to_timestamp(x->>'luc', 'HH24:MI DD/MM/YYYY')::timestamp at time zone 'Asia/Ho_Chi_Minh') from xv_khoa_ngoai n, jsonb_array_elements(n.gia_tri) x where n.ten = 'ethopex_nhat_ky' and x->>'ok' = 'true' and x->>'viec' in ('tang', 'giam') and x->>'id' = v.c::text and x->>'luc' ~ '^\\d\\d:\\d\\d \\d\\d/\\d\\d/\\d{{4}}$'), '-infinity')) t from v)   -- + nhật ký gốc studio (etp.nhat_ky chép trễ 10–20 phút qua dong-bo: 30/11/2026 #114907 vừa tăng $5→$10 lúc 15:43 mà RN vẫn tính từ 29/11 → đòi $10→$15)
@@ -1800,7 +1800,7 @@ in_("LÃI ĐẦU PHIÊN — TĂNG LUÔN $2/$3 (ROI hôm nay > 50%, chi ≥ $0,5)
 in_("THANG NHÂN BẢN BỘ 2 — MỞ BẢN MỚI Ở BẬC KẾ (không đổi ngân sách camp đang chạy):", thang_nb, "(chưa có)")
 in_("BẢN THANG LỖ (chi ≥ 1 ngày ngân sách, ROI ≤ −30%) — MÁY TẮT (báo trước một nhịp):", thang_tat, "(không)")
 in_("T30 — CAMP $20, 5 NGÀY ĐÃ KHÉP CHI TB ≥ $12 + ROI ≥ 50% → LÊN $30 (MÁY TỰ TĂNG — nới 29/10/2026):", tang30, "(chưa có)")
-in_(f"RN — ★ ROAS NUÔI {' → '.join(f'${b}' for b in RN_BAC)} (từ lần đổi ngân sách gần nhất chi ≥ min(${RN_CHI:g}, {RN_NS:g} × ngân sách), ROI > {RN_ROI:g}% — Dol 22/11/2026, MÁY TỰ TĂNG):", tang_roas, "(chưa có)")
+in_("RN — ★ ROAS NUÔI DẦN: ĐÃ TẮT (anh 01/12/2026, trùng RĐ)") if RN.get("tat") else in_(f"RN — ★ ROAS NUÔI {' → '.join(f'${b}' for b in RN_BAC)} (từ lần đổi ngân sách gần nhất chi ≥ min(${RN_CHI:g}, {RN_NS:g} × ngân sách), ROI > {RN_ROI:g}% — Dol 22/11/2026, MÁY TỰ TĂNG):", tang_roas, "(chưa có)")
 in_(f"ĐỦ TIÊU CHÍ LÊN ROAS (lãi 30 ngày ≥ ${ROAS_LAI}, chưa có camp ★) — MÁY TỰ LÊN:", moc30, "(chưa có)")
 in_(f"ĐỦ ĐIỀU KIỆN TĂNG (ROI 30 ngày / từ lúc lên ≥ {roi_min:g}% và spending hôm nay > {sp_min:g}%) — CHỜ ANH DUYỆT:", dat, "(chưa có)")
 in_("THA HÔM NAY — luật tắt (T2 / L3 / L4 / L0 / OFF / TV) chạm nhưng hôm nay ROI > 50%, không tắt hôm nay:", tha_nay, "(không)")

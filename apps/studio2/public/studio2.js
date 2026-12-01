@@ -2372,9 +2372,9 @@ const thaMb = () => { if (veNet) return xongNet(); if (danMb) { const d = danMb.
   if (k.startsWith('np:')) { const v = m.vt[+k.split(':')[1]]; return luu3(c, { vi_tri: [{ ten: v.ten, nhip: nhipP(v) }] }); }
   if (k.startsWith('kh:')) return luu3(c, { khoa: m.kh });
   if (LK && k === 'may') return luu3(c, { dat_den: m.datDen });
-  if (LK && k === 'nhin') return luu3(c, { nhin_den: m.nhinDen });
+  if (LK && k === 'nhin') return luu3(c, { nhin_den: m.nhinDen, ...(m.nham ? { nham: null } : {}) });   // kéo điểm ngắm = tự đặt, thôi bám người
   if (LK && /^(nv|hu):/.test(k)) { const v = m.vt[+k.slice(3)]; return luu3(c, { vi_tri: [{ ten: v.ten, ...(k.startsWith('hu:') ? { huong_den: v.hd } : { den: v.den }) }] }); }
-  if (k === 'may') return luu3(c, { dat: m.dat.slice(0, 2) }); if (k === 'nhin') return luu3(c, { nhin: m.nhin.slice(0, 2) });
+  if (k === 'may') return luu3(c, { dat: m.dat.slice(0, 2) }); if (k === 'nhin') return luu3(c, { nhin: m.nhin.slice(0, 2), ...(m.nham ? { nham: null } : {}) });
   const v = m.vt[+k.slice(3)]; luu3(c, { vi_tri: [{ ten: v.ten, tam: [v.x, v.y], huong: v.h }] }); };
 mbEl.addEventListener('pointerup', thaMb); mbEl.addEventListener('pointercancel', thaMb);
 // chân mặt bằng: ống kính (mm), độ cao máy (cm), độ nghiêng (°) — nghiêng đổi bằng độ cao điểm ngắm

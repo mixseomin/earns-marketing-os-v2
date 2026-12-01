@@ -193,7 +193,7 @@ export function moMb3d(el, o, cb) {
     dongMay(); ve(); }
   const vaPatch = (g) => { const k = g.userData.keo;
     if (k === 'may' && tc.mode === 'rotate') return ket ? { nhin_den: raV(nhinG.position) } : { nhin: raV(nhinG.position) };
-    if (k === 'may') return ket ? { dat_den: raV(g.position) } : { dat: raV(g.position) }; if (k === 'mayKia') return ket ? { dat: raV(g.position) } : { dat_den: raV(g.position) }; if (k.startsWith('kh:')) return { khoa: mayDang().khoa }; if (k === 'nhin') return ket ? { nhin_den: raV(g.position) } : { nhin: raV(g.position) }; if (k.startsWith('set:')) return { set: +k.slice(4), doi: raV(g.position) };
+    if (k === 'may') return ket ? { dat_den: raV(g.position) } : { dat: raV(g.position) }; if (k === 'mayKia') return ket ? { dat: raV(g.position) } : { dat_den: raV(g.position) }; if (k.startsWith('kh:')) return { khoa: mayDang().khoa }; if (k === 'nhin') return { ...(ket ? { nhin_den: raV(g.position) } : { nhin: raV(g.position) }), ...(may.nham ? { nham: null } : {}) };   // tự đặt điểm ngắm = thôi bám người if (k.startsWith('set:')) return { set: +k.slice(4), doi: raV(g.position) };
     const v = may.vi_tri[+k.slice(3)]; let h = Math.round((g.rotation.y * 180) / Math.PI) % 360; if (h < 0) h += 360;
     return { vi_tri: [ket ? { ten: v.ten, den: raV(g.position), huong_den: h } : { ten: v.ten, tam: raV(g.position), huong: h }] }; };
   const bat = new THREE.Raycaster(), chuot = new THREE.Vector2(); let xuong = null;
@@ -203,16 +203,17 @@ export function moMb3d(el, o, cb) {
   const hienThat = (o) => { for (let x = o; x; x = x.parent) if (x.visible === false) return false; return true; };
   const datTia = (e) => { const b = cv.getBoundingClientRect(); chuot.set(((e.clientX - b.left) / b.width) * 2 - 1, -((e.clientY - b.top) / b.height) * 2 + 1); bat.setFromCamera(chuot, camTd); };
   const vatDuoiChuot = (e) => { datTia(e);
-    const goc = (o) => { let g = o; while (g && !g.userData.keo && !g.userData.doiLuc) g = g.parent; return g; }, hang = (g) => { const k = String(g.userData.keo); return k.startsWith('nv:') ? 0 : g.userData.doiLuc ? 2 : k.startsWith('set:') ? 3 : 1; };   // người trước hết, rồi máy / khoá / điểm ngắm, bóng mờ, đồ set
-    // điểm ngắm đang BÁM người (may.nham): quả cầu nằm trên đầu người đó và chỗ nó do người quyết định → không bắt bấm, bấm vào là trúng người
-    const trung = bat.intersectObjects([...keoDuoc.filter((x) => !(may.nham && x === nhinG)), ...bamLuc], true).filter((h) => hienThat(h.object)).map((h) => goc(h.object)).filter(Boolean).sort((x, y) => hang(x) - hang(y))[0];
+    const goc = (o) => { let g = o; while (g && !g.userData.keo && !g.userData.doiLuc) g = g.parent; return g; }, dangMay = /^(may|mayKia|nhin|kh:)/.test(String(chon?.userData.keo || '')),
+      // đang chọn máy: điểm ngắm / khoá / máy được ưu tiên hơn người (cầm được quả cầu ngắm kể cả khi nó nằm trên đầu người); chưa chọn máy: người trước hết
+      hang = (g) => { const k = String(g.userData.keo); if (dangMay && /^(may|mayKia|nhin|kh:)/.test(k)) return -1; return k.startsWith('nv:') ? 0 : g.userData.doiLuc ? 2 : k.startsWith('set:') ? 3 : 1; };   // người trước hết, rồi máy / khoá / điểm ngắm, bóng mờ, đồ set
+    const trung = bat.intersectObjects([...keoDuoc, ...bamLuc], true).filter((h) => hienThat(h.object)).map((h) => goc(h.object)).filter(Boolean).sort((x, y) => hang(x) - hang(y))[0];
     if (trung) return trung;
     // bấm hụt sát bên (ma-nơ-canh mảnh, máy / khoá nhỏ): lấy người / máy / khoá gần con trỏ nhất trong 24 px trên màn hình
     let gan = null, dMin = 12; const b2 = cv.getBoundingClientRect();
-    for (const g of keoDuoc) { const k = String(g.userData.keo); if (k.startsWith('set:') || (may.nham && g === nhinG) || !hienThat(g)) continue;
+    for (const g of keoDuoc) { const k = String(g.userData.keo); if (k.startsWith('set:') || !hienThat(g)) continue;
       const hop = new THREE.Box3().setFromObject(g); if (hop.isEmpty()) continue; const c = hop.getCenter(new THREE.Vector3()), h = hop.max.y - hop.min.y;
       for (const y of [hop.min.y + h * 0.15, c.y, hop.max.y - h * 0.1]) { const q = new THREE.Vector3(c.x, y, c.z).project(camTd); if (q.z > 1) continue;
-        const d = Math.hypot(b2.left + ((q.x + 1) / 2) * b2.width - e.clientX, b2.top + ((1 - q.y) / 2) * b2.height - e.clientY); const diem = k.startsWith('nv:') ? d - 14 : d > 12 ? Infinity : d;   // người được ưu tiên 14 px; máy / khoá / điểm ngắm chỉ bắt khi trỏ sát (≤ 12 px)
+        const d = Math.hypot(b2.left + ((q.x + 1) / 2) * b2.width - e.clientX, b2.top + ((1 - q.y) / 2) * b2.height - e.clientY); const diem = dangMay && /^(may|mayKia|nhin|kh:)/.test(k) ? d - 20 : k.startsWith('nv:') ? d - 14 : d > 12 ? Infinity : d;   // người được ưu tiên 14 px; máy / khoá / điểm ngắm chỉ bắt khi trỏ sát (≤ 12 px)
         if (diem < dMin) { dMin = diem; gan = g; } } }
     return gan; };
   // nghe ở pha BẮT (chạy trước OrbitControls / TransformControls): trúng đối tượng thì giữ luôn cú nhấn — bộ xoay góc nhìn không nhận nên không kẹt xoay sau khi nhả

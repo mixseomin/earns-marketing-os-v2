@@ -2,7 +2,8 @@
 // Luật dựng chép từ apps/xuong-video/src/lib/xuong-video/bo-set-three.ts (cùng dung-set.py của Blender) — sửa luật bên đó thì sửa cả đây.
 // Toạ độ dữ liệu: cm, x phải, y sâu, z lên → three (x, z, −y). huong 0 = mặt nhìn −y dữ liệu.
 import * as THREE from './lib/three-0.169.0/three.module.min.js';
-import { OrbitControls } from './lib/three-0.169.0/OrbitControls.js';
+import CameraControls from './lib/camera-controls-3.1.2/camera-controls.module.js';
+CameraControls.install({ THREE });
 import { TransformControls } from './lib/three-0.169.0/TransformControls.js';
 
 export const V = (p) => new THREE.Vector3(p[0] ?? 0, p[2] ?? 0, -(p[1] ?? 0));
@@ -168,11 +169,17 @@ export function moMb3d(el, o, cb) {
   // góc mặc định theo máy lúc ĐẦU shot — đổi Đầu / Cuối không đổi góc nhìn
   huong.y = 0; if (huong.lengthSq() < 1) huong.set(0, 0, 1);
   huong.normalize().multiplyScalar(Math.max(500, datG.distanceTo(nhinGoc) * 1.8)); camTd.position.copy(nhinGoc).add(huong).add(new THREE.Vector3(0, 380, 0));
-  const ql = new OrbitControls(camTd, cv); ql.target.copy(nhinGoc);
+  // MÁY XEM: camera-controls (yomotsu, MIT) thay OrbitControls — chuột trái xoay, chuột phải dời khung, lăn phóng về phía con trỏ, có trôi mượt; F đưa khung tới đối tượng (fitToBox)
+  const ql = new CameraControls(camTd, cv); ql.dollyToCursor = true; ql.minDistance = 20; ql.maxDistance = 20000; ql.smoothTime = 0.12; ql.draggingSmoothTime = 0.08;
   // GIỮ GÓC NHÌN (anh 01/12/2026: đổi Đầu / Cuối không được đổi góc nhìn mặt bằng): trang truyền lại chỗ đứng + tâm xoay lần trước (o.xem), xoay / phóng xong thì báo lại (cb.xem)
-  if (Array.isArray(o.xem?.p) && Array.isArray(o.xem?.t)) { camTd.position.fromArray(o.xem.p); ql.target.fromArray(o.xem.t); }
-  ql.update(); const baoXem = (nguoi) => cb.xem?.({ p: camTd.position.toArray().map(Math.round), t: ql.target.toArray().map(Math.round) }, nguoi); ql.addEventListener('change', () => baoXem(true)); if (!o.xem) baoXem(false);
-  // trục kéo X / Y / Z (TransformControls) — cỡ 1,3 cho đủ to để bấm trúng
+  if (Array.isArray(o.xem?.p) && Array.isArray(o.xem?.t)) ql.setLookAt(...o.xem.p, ...o.xem.t, false); else ql.setLookAt(camTd.position.x, camTd.position.y, camTd.position.z, nhinGoc.x, nhinGoc.y, nhinGoc.z, false);
+  ql.update(0); const tamQl = () => ql.getTarget(new THREE.Vector3());
+  const baoXem = (nguoi) => cb.xem?.({ p: camTd.position.toArray().map(Math.round), t: tamQl().toArray().map(Math.round) }, nguoi); if (!o.xem) baoXem(false);
+  // chỉ lưu góc nhìn khi NGƯỜI xoay / dời / phóng (không lưu lúc máy tự trôi theo lệnh F), lưu một lần khi khung dừng hẳn
+  let nguoiXoay = false; ql.addEventListener('controlstart', () => { nguoiXoay = true; }); ql.addEventListener('wake', () => {}); ql.addEventListener('rest', () => { if (nguoiXoay) { nguoiXoay = false; baoXem(true); } });
+  // vẽ lại theo nhịp khung hình chỉ khi máy xem đang chuyển động (trôi mượt sau khi thả chuột) — đứng yên thì không tốn gì
+  const dongHo = new THREE.Clock(); let conSong = true; (function vong() { if (!conSong) return; if (ql.update(dongHo.getDelta())) ve(); requestAnimationFrame(vong); })();
+  // trục kéo X / Y / Z (TransformControls)
   const tc = new TransformControls(camTd, cv); tc.setSize(0.9); canh.add(tc.getHelper());
   // TAY CẦM KHÁC MÀU ĐƯỜNG MÁY (anh 01/12/2026 góp ý #2011): three.js tô trục đang rê / kéo (mũi tên + thân + tâm) bằng vàng 0xffff00, trùng màu vàng của đường máy / máy / điểm ngắm → tay cầm lẫn vào đường đi. Đổi màu sáng của tay cầm sang xanh lơ, mọi lúc (rê, kéo, chế độ xoay)
   const MAU_TAY = 0x22d3ee, tcG = tc._gizmo, tcCapNhat = tcG.updateMatrixWorld.bind(tcG);
@@ -223,7 +230,7 @@ export function moMb3d(el, o, cb) {
   cv.addEventListener('pointerdown', (e) => { if (modal) { e.preventDefault(); e.stopImmediatePropagation(); ketModal(e.button === 0); return; }   // đang G / R: trái = chốt, phải = huỷ
     xuong = [e.clientX, e.clientY]; xuongTrung = null; if (e.button !== 0 || quaMay || tc.dragging) return;
     // ĐÚNG THỨ DƯỚI CON TRỎ được chọn trước (như Blender): mũi tên kéo chỉ giành cú nhấn khi dưới con trỏ không có gì khác, hoặc chính là đối tượng đang chọn
-    const g = vatDuoiChuot(e); xuongTrung = g; chonCuoi = g?.userData.keo || g?.userData.doiLuc && 'bong' || null; if (tc.object && tc.axis && (!g || g === chon)) return;
+    const g = vatDuoiChuot(e); xuongTrung = g; chonCuoi = g?.userData.keo || g?.userData.doiLuc && 'bong' || null; if (tc.object && tc.axis && (!g || g === chon)) { ql.enabled = false; return; }   // nhấn trúng mũi tên: tắt máy xem trước khi nó kịp xoay
     if (g && !g.userData.doiLuc && g !== chon) { chonVat(g); cb.chon?.(g.userData.keo); ve(); }
     if (g && !g.userData.doiLuc) e.stopImmediatePropagation();
     // BẤM GIỮ trên người / đồ / máy rồi kéo = dời trên mặt sàn ngang chỗ nó đứng (mũi tên vẫn dùng để dời đúng một trục / lên xuống)
@@ -231,7 +238,8 @@ export function moMb3d(el, o, cb) {
       if (bat.ray.intersectPlane(mp, t)) { keoTay = { g, mp, lech: g.position.clone().sub(t), truoc: raV(g.position).join() }; try { cv.setPointerCapture(e.pointerId); } catch { /* không giữ được con trỏ: vẫn kéo trong khung */ } } } }, true);
   cv.addEventListener('pointermove', (e) => { if (!keoTay) return; datTia(e); const t = new THREE.Vector3(); if (!bat.ray.intersectPlane(keoTay.mp, t)) return;
     keoTay.g.position.set(t.x + keoTay.lech.x, keoTay.g.position.y, t.z + keoTay.lech.z); khiDoi(); });
-  cv.addEventListener('pointerup', (e) => { if (keoTay) { const k = keoTay; keoTay = null; if (raV(k.g.position).join() !== k.truoc) { cb.doi(vaPatch(k.g)); return; } }
+  cv.addEventListener('pointerup', (e) => { if (!modal && !quaMay) ql.enabled = true;
+    if (keoTay) { const k = keoTay; keoTay = null; if (raV(k.g.position).join() !== k.truoc) { cb.doi(vaPatch(k.g)); return; } }
     if (!xuong || Math.hypot(e.clientX - xuong[0], e.clientY - xuong[1]) > 10 || tc.dragging || quaMay) return; const g = xuongTrung; xuongTrung = null;
     if (g?.userData.doiLuc) { cb.luc?.(); return; }   // bấm máy / người mờ của đầu kia: sang lúc đó
     if (g || !chon) return; chonVat(null); cb.chon?.(null); ve(); });
@@ -259,7 +267,6 @@ export function moMb3d(el, o, cb) {
     for (const [x, p, h, bv] of traNv) { x.g.position.copy(p); x.g.rotation.y = h; if (x.b) x.b.visible = bv; }
     camHelper.visible = mayG.visible = nhinG.visible = tia.visible = true; vien.visible = vv; tc.getHelper().visible = tcv; kimG.visible = kimV; [duongM, muiM, nhinDuong].forEach((x, j) => { x.visible = lopDuong[j]; });
   }
-  ql.addEventListener('change', ve);
   el.querySelector('[data-m3cd]')?.addEventListener('change', (e) => cb.mau?.(e.target.value));
   // PHÍM KIỂU BLENDER khi trỏ chuột trong khung: G dời theo chuột (X / Y / Z khoá trục ngang / sâu / cao), R xoay hướng, chuột trái chốt, Esc / chuột phải huỷ, F đưa khung nhìn tới đối tượng đang chọn
   let modal = null, troVao = false, chuotXY = [0, 0];
@@ -283,14 +290,13 @@ export function moMb3d(el, o, cb) {
   const phim = (e) => { if (!(troVao || modal) || e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName || '')) return; const k = e.key.toLowerCase();
     if (modal) { if (k === 'escape') { ketModal(false); } else if (k === 'enter') { ketModal(true); } else if (modal.loai === 'G' && 'xyz'.includes(k) && k.length === 1) { modal.truc = modal.truc === k ? null : k; modal.p0 && chayModal({ clientX: chuotXY[0], clientY: chuotXY[1] }); hienGoi(); } else return; e.preventDefault(); e.stopPropagation(); return; }
     if (k === 'g' || k === 'r') { if (!chon) return; e.preventDefault(); e.stopPropagation(); batModal(k.toUpperCase()); return; }
-    if (k === 'f' && chon) { e.preventDefault(); e.stopPropagation(); const c = new THREE.Box3().setFromObject(chon).getCenter(new THREE.Vector3()), d = camTd.position.clone().sub(ql.target).normalize().multiplyScalar(Math.max(300, Math.min(900, camTd.position.distanceTo(c))));
-      ql.target.copy(c); camTd.position.copy(c).add(d); ql.update(); ve(); } };
+    if (k === 'f' && chon) { e.preventDefault(); e.stopPropagation(); ql.fitToBox(chon, true, { paddingTop: 60, paddingBottom: 60, paddingLeft: 60, paddingRight: 60 }).then(() => baoXem(true)); } };
   document.addEventListener('keydown', phim, true);
   const ro = new ResizeObserver(() => ve()); ro.observe(el); ve();
   // khung cảnh giữ nguyên, chỉ đổi chỗ người / máy: dạng mặt bằng (ai có mặt, ai có đường đi, máy có chạy) khác thì trả false để trang dựng lại
   const dang = (m) => JSON.stringify([(m.vi_tri || []).map((v) => [v.ten, !!v.den, v.nhip || null, v.den || null, v.tam]), !!m.dat_den, m.dat_den || null, m.dat, m.ve || null, (m.khoa || []).length]);
   const datNhan = () => { const s0 = goc.querySelector('span'); if (s0) s0.textContent = `Máy quay · ${may.ong_kinh || 35} mm · ${ket ? 'cuối' : 'đầu'} shot`; };
-  return { huy() { document.removeEventListener('keydown', phim, true); ro.disconnect(); tc.detach(); tc.dispose(); ql.dispose(); canh.traverse((x) => { if (x.geometry) x.geometry.dispose(); }); r.dispose(); el.innerHTML = ''; }, ve,
+  return { huy() { document.removeEventListener('keydown', phim, true); ro.disconnect(); tc.detach(); tc.dispose(); conSong = false; ql.dispose(); canh.traverse((x) => { if (x.geometry) x.geometry.dispose(); }); r.dispose(); el.innerHTML = ''; }, ve,
     // máy chủ vừa lưu lượt kéo trong chính khung này: nhận số mới (khối đã đứng đúng chỗ) — không thì đổi Đầu / Cuối đặt máy về chỗ cũ
     nhan(m2) { may.nham = m2.nham; may.dat = m2.dat; may.nhin = m2.nhin; may.dat_den = m2.dat_den; may.nhin_den = m2.nhin_den; may.ong_kinh = m2.ong_kinh; may.vi_tri = m2.vi_tri; may.khoa = m2.khoa; },
     // kim timeline: u = mốc trong shot (0 mở, 1 kết), null = kim ở shot khác → giấu máy đỏ; gio = chữ giờ ghi cạnh

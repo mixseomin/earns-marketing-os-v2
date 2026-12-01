@@ -397,7 +397,7 @@ function apBoCuc(k, L) { E.bc[L] = [...BC_MAU[k]]; (E.luoi.nhom ||= {})[L] = nho
 let D = duAnMau();
 const E = { mb3: true, man: 'dung', ban: 'pro', da: 'cn', nguon: 'anh', hop: true, tat: false, ttTab: 'may', bc: JSON.parse(JSON.stringify(BC_MAU)), menu: null,
   t: 0, chon: null, pxs: 22, tab: 'Mẫu', chay: false, lui: [], toi: [], xuat: null, moDoi: false, moNv: false, moThem: false, dangGo: false, o: 'tv', vua: false, canhDang: null, solo: null, tap: null, tim: '', kq: undefined, kqLoi: '', nkBuoc: 'anh', nk: null, nkMo: null, nkCt: {}, qt: null, qtMo: '', gia: null, cho: '', dangBuoc: {}, loiBuoc: null, kb: { brief: '', giay: 45 }, goiY: null, viecNx: 0, viecTs: 0, tuSua: null, xuatThat: null, tao: null, bcUrl: '', chuKy: '', nguoi: null, nhuMoi: false, doi: null, coSo: undefined, cs: { cauHoi: '', nguoi: [{}] }, dangLuu: false, luoi: { pb: 2, n: 48, day: 1, hien: false, vi: {}, ten: {} }, tlCao: 0 };
-try { const l = JSON.parse(localStorage.getItem('studio2') || 'null'); if (l) { if (Array.isArray(l.anHang)) E.anHang = l.anHang.map(String); if (typeof l.mb3 === 'boolean') E.mb3 = l.mb3; if (l.ban === 'gon' || l.ban === 'pro') E.ban = l.ban; E.banChon = !!l.banChon; if (DU_AN[l.da] || /^\d+$/.test(l.da || '')) { E.da = l.da; E.tap = +l.tap || null; } for (const k in BC_MAU) if (Array.isArray(l.bc?.[k]) && l.bc[k].includes('xem') && l.bc[k].every((w) => WG[w])) E.bc[k] = l.bc[k]; if (!l.muDa) for (const k in E.bc) if (!E.bc[k].includes('mu')) E.bc[k].push('mu'); if ([6, 12, 24, 48].includes(l.luoi?.n) && l.luoi.day) E.luoi.n = l.luoi.n; E.luoi.hien = !!l.luoi?.hien; if (l.luoi?.pb === 2 && l.luoi.vi && typeof l.luoi.vi === 'object') for (const k in BC_MAU) { if (BO_CUC[l.luoi.ten?.[k]]) E.luoi.ten[k] = l.luoi.ten[k];   // pb: bản 1 tự ghi bố cục một hàng vào sổ, che mất bố cục đặt sẵn → bỏ
+try { const l = JSON.parse(localStorage.getItem('studio2') || 'null'); if (l) { if (Array.isArray(l.anHang)) E.anHang = l.anHang.map(String); if (Array.isArray(l.anKhung)) E.anKhung = l.anKhung.map(String); if (typeof l.mb3 === 'boolean') E.mb3 = l.mb3; if (l.ban === 'gon' || l.ban === 'pro') E.ban = l.ban; E.banChon = !!l.banChon; if (DU_AN[l.da] || /^\d+$/.test(l.da || '')) { E.da = l.da; E.tap = +l.tap || null; } for (const k in BC_MAU) if (Array.isArray(l.bc?.[k]) && l.bc[k].includes('xem') && l.bc[k].every((w) => WG[w])) E.bc[k] = l.bc[k]; if (!l.muDa) for (const k in E.bc) if (!E.bc[k].includes('mu')) E.bc[k].push('mu'); if ([6, 12, 24, 48].includes(l.luoi?.n) && l.luoi.day) E.luoi.n = l.luoi.n; E.luoi.hien = !!l.luoi?.hien; if (l.luoi?.pb === 2 && l.luoi.vi && typeof l.luoi.vi === 'object') for (const k in BC_MAU) { if (BO_CUC[l.luoi.ten?.[k]]) E.luoi.ten[k] = l.luoi.ten[k];   // pb: bản 1 tự ghi bố cục một hàng vào sổ, che mất bố cục đặt sẵn → bỏ
      if (l.luoi.vi[k]) E.luoi.vi[k] = l.luoi.vi[k];
      const nh = (Array.isArray(l.luoi.nhom?.[k]) ? l.luoi.nhom[k] : []).filter((x) => Array.isArray(x?.ds) && x.ds.length > 1 && x.ds.every((w) => WG[w])); if (nh.length) (E.luoi.nhom ||= {})[k] = nh.map((x) => ({ ds: [...new Set(x.ds)], mo: x.mo })); }   // nhóm tab trong ô
    if (!l.tlWg) for (const k in E.bc) if (!E.bc[k].includes('tl')) { E.bc[k].push('tl'); if (E.luoi.vi[k]) tlDuoi(E.luoi.vi[k]); }   // sổ cũ: Timeline vào lưới ở dải dưới (#1752)
@@ -406,7 +406,7 @@ for (const k in BC_MAU) if (!E.luoi.nhom?.[k] && BC_MAU[k].length === E.bc[k].le
 try { const q = new URLSearchParams(location.search); if (q.get('ban') === 'gon' || q.get('ban') === 'pro') E.ban = q.get('ban'); if (DU_AN[q.get('phim')] || /^\d+$/.test(q.get('phim') || '')) { E.da = q.get('phim'); E.tap = +q.get('tap') || null; } } catch {}
 const VT_K = () => (E.da && E.tap ? `s2-vt-${E.da}-${E.tap}` : '');   // vị trí đang đứng theo từng phim + tập: cảnh chọn, tab, khung, kim — F5 về đúng chỗ (#1743)
 function apVt() { const k = VT_K(); if (!k) return; let v = null; try { v = JSON.parse(localStorage.getItem(k) || 'null'); } catch {} const q = +new URLSearchParams(location.search).get('canh'); const cq = q > 0 && D.canh[q - 1] ? { id: D.canh[q - 1].id, loai: 'canh' } : null; const c = cq || (v?.c && (v.c.id === 'nhac' || canh(v.c.id)) ? v.c : null); if (v) { if (typeof v.tab === 'string') E.tab = v.tab; if (typeof v.tt === 'string') E.ttTab = v.tt; if (typeof v.o === 'string') E.o = v.o; if (v.ng && nguonCo().includes(v.ng)) E.nguon = v.ng; if (v.t >= 0) E.t = Math.min(v.t, Math.max(0, tong() - 0.01)); if (v.luc === 'dau' || v.luc === 'ket') E.mbLuc = v.luc; if (v.pxs >= 6 && v.pxs <= 70) E.pxs = v.pxs; if (v.cuon > 0) setTimeout(() => { const cu = document.getElementById('tlCuon'); if (cu) cu.scrollLeft = v.cuon; }, 60); } if (c) { E.chon = c; if (c.id !== 'nhac') { const i = vt(c.id), s = batDau(i); if (E.t < s || E.t >= s + D.canh[i].tg) E.t = s + 0.001; } } }
-const luu = () => { try { localStorage.setItem('studio2', JSON.stringify({ ban: E.ban, banChon: E.banChon, da: E.da, tap: E.tap, bc: E.bc, luoi: E.luoi, tlCao: E.tlCao, nhuMoi: E.nhuMoi, qtXem: E.qtXem, anHang: E.anHang || [], mb3: E.mb3, muDa: 1, tlWg: 1 })); } catch {} try { const k = VT_K(); if (k && !E.dangMo && !D.cho) localStorage.setItem(k, JSON.stringify({ c: E.chon, tab: E.tab, tt: E.ttTab, o: E.o, ng: E.nguon, t: E.t, luc: E.mbLuc || 'dau', pxs: E.pxs, cuon: document.getElementById('tlCuon')?.scrollLeft || 0 })); } catch {} const iC = E.chon && E.chon.id !== 'nhac' && !E.dangMo ? vt(E.chon.id) : -1; try { history.replaceState(null, '', `?${E.da ? `phim=${E.da}` : 'trang=moi'}${E.tap ? `&tap=${E.tap}` : ''}${iC >= 0 ? `&canh=${iC + 1}` : ''}&ban=${E.ban}${pro() && D.that && co('nk') ? `&nk=${E.nkBuoc}` : ''}${E.luoi.ten[D.loai] && E.luoi.vi[D.loai] ? `&bc=${E.luoi.ten[D.loai]}` : ''}`); } catch {} };
+const luu = () => { try { localStorage.setItem('studio2', JSON.stringify({ ban: E.ban, banChon: E.banChon, da: E.da, tap: E.tap, bc: E.bc, luoi: E.luoi, tlCao: E.tlCao, nhuMoi: E.nhuMoi, qtXem: E.qtXem, anHang: E.anHang || [], anKhung: E.anKhung || [], mb3: E.mb3, muDa: 1, tlWg: 1 })); } catch {} try { const k = VT_K(); if (k && !E.dangMo && !D.cho) localStorage.setItem(k, JSON.stringify({ c: E.chon, tab: E.tab, tt: E.ttTab, o: E.o, ng: E.nguon, t: E.t, luc: E.mbLuc || 'dau', pxs: E.pxs, cuon: document.getElementById('tlCuon')?.scrollLeft || 0 })); } catch {} const iC = E.chon && E.chon.id !== 'nhac' && !E.dangMo ? vt(E.chon.id) : -1; try { history.replaceState(null, '', `?${E.da ? `phim=${E.da}` : 'trang=moi'}${E.tap ? `&tap=${E.tap}` : ''}${iC >= 0 ? `&canh=${iC + 1}` : ''}&ban=${E.ban}${pro() && D.that && co('nk') ? `&nk=${E.nkBuoc}` : ''}${E.luoi.ten[D.loai] && E.luoi.vi[D.loai] ? `&bc=${E.luoi.ten[D.loai]}` : ''}`); } catch {} };
 const pro = () => E.ban === 'pro', boCuc = () => (D.trongTrang ? ['qt', 'xem'] : pro() ? E.bc[D.loai].filter((w) => ((w !== 'nk' && w !== 'qt' && w !== 'hd') || !!D.that) && (!D.that || ((w !== 'lp' || coLop()) && (w !== 'mb' || !!D.set)))) : D.that ? ['qt', 'xem', 'tt'] : BC_MAU.hinh), co = (w) => boCuc().includes(w),
   // widget boCuc() giấu vì phim này không có dữ liệu cho nó → lý do để menu Bố cục nói ra thay vì bấm không có gì xảy ra (góp ý #1996)
   wgKhongCo = (w) => (!pro() || !D.that || D.trongTrang ? '' : w === 'mb' && !D.set ? 'video này không dựng cảnh 3D nên chưa có mặt bằng. Mặt bằng chỉ có với phim dựng nhân vật đi lại trong bối cảnh 3D.' : w === 'lp' && !coLop() ? 'video này dựng từ ảnh và clip nên không tách lớp.' : '');
@@ -1272,7 +1272,7 @@ const nutIc = (t, d, g = '', them = '') => `<button type="button" class="bt ic-b
 function veD() {
   const el = $('#dung'); el.classList.toggle('pro', pro()); el.dataset.o = E.o; veBoCuc(); veTren();
   if (co('tv')) veTv(); if (co('tt')) veTt(); if (co('pc')) vePc(); if (co('kb')) veKb(); if (co('mb')) veMb(); if (co('lp')) veLp(); if (co('nk')) veNk(); if (co('hd')) veHd(); if (co('cn')) veCn(); if (co('qt')) veQt(); if (co('mu')) veMu();
-  veTl(); veKhung(); veKim(); vePhu(); veMenu(); window.aiDockLai?.();
+  veTl(); apKhung(); veKhung(); veKim(); vePhu(); veMenu(); window.aiDockLai?.();
   document.querySelectorAll('.d-doi .bt').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.g === E.o)));
 }
 function veBoCuc() {
@@ -1471,10 +1471,12 @@ const setVat = () => setCua()?.du_lieu?.vat || null;
 let hA3 = 0, M3D = null, hSong = 0;
 /** XEM SỐNG lúc kéo trên mặt bằng 2D: chụp lại khung máy của shot từ đúng chỗ đang kéo (2D và 3D là một cảnh) → ô nhỏ đổi theo tay */
 function xemSong(c) { if (!M3D || !c.m3 || hSong) return; hSong = requestAnimationFrame(() => { hSong = 0; const img = mbEl.querySelector('.mb-anim img'); if (!img) return; const raw = rawCua(c) || {};
-  try { img.src = M3D.chupShot({ set: setCua(c), khoi: D.that ? D.b3?.khoi : khoiMau(), may: { ...raw, ...m3Raw(c.m3), them: raw.them }, doc: D.tile === '9:16', u: E.mbLuc === 'ket' ? 1 : 0, nhan: `#${D.canh.indexOf(c) + 1} · ${setCua(c)?.ten || ''}` }); } catch {} }); }
+  try { img.src = M3D.chupShot({ set: setCua(c), khoi: D.that ? D.b3?.khoi : khoiMau(), may: { ...raw, ...m3Raw(c.m3), them: raw.them }, doc: D.tile === '9:16', u: E.mbLuc === 'ket' ? 1 : 0, khongNhan: khongNhan(), nhan: `#${D.canh.indexOf(c) + 1} · ${setCua(c)?.ten || ''}` }); } catch {} }); }
+/** dải nhãn "ĐẦU shot · bối cảnh" vẽ thẳng vào ảnh animatic → tắt ở menu Hiện hoặc Ẩn tạm thì vẽ lại không nhãn (góp ý #2002) */
+function khongNhan() { return (E.anKhung || []).includes('nhan') || !!E.anTam; }
 function anim3d() { const t = D.that?.tap; if (!t || !D.b3 || D.b3.tap !== t || B2D_TAP !== t) return; clearTimeout(hA3);
   hA3 = setTimeout(() => import('./mb3d.js?v=__BAN__').then((M) => { M3D = M; if (D.that?.tap !== t || !D.b3) return; const doc = D.tile === '9:16';
-    D.canh.forEach((c, i) => { if (!c.m3) return; const set = setCua(c), raw = rawCua(c), o = { set, khoi: D.b3.khoi, may: { ...raw, vi_tri: Array.isArray(raw.vi_tri) ? raw.vi_tri : [] }, doc, nhan: `#${i + 1} · ${set?.ten || ''}` };
+    D.canh.forEach((c, i) => { if (!c.m3) return; const set = setCua(c), raw = rawCua(c), o = { set, khoi: D.b3.khoi, may: { ...raw, vi_tri: Array.isArray(raw.vi_tri) ? raw.vi_tri : [] }, doc, khongNhan: khongNhan(), nhan: `#${i + 1} · ${set?.ten || ''}` };
       try { const n = M.coDong(o.may) ? Math.max(6, Math.min(20, Math.round(c.tg * 4))) : 1, k = [...Array(n)].map((_, j) => M.chupShot({ ...o, u: n === 1 ? 0 : j / (n - 1) }));
         B2D[c.id] = { dau: k[0], ket: k[n - 1], khung: k }; } catch (e) { console.error('[animatic 3D]', e); } });
     veD(); }), 300); }
@@ -1835,6 +1837,12 @@ function veKim(theo) {
   const g = `${gio(E.t)} / ${gio(tong())}`, tg = $('#tlGio'); if (tg) tg.textContent = g; $('#kGio').textContent = g;
   if (theo) { const cu = $('#tlCuon'), x = E.t * E.pxs; if (x > cu.scrollLeft + cu.clientWidth - 60 || x < cu.scrollLeft) cu.scrollLeft = Math.max(0, x - 40); }
 }
+/** menu Hiện + nút Ẩn tạm của Khung xem (góp ý #2002): bỏ tick = luôn ẩn thứ đó (nhớ trong trình duyệt), Ẩn tạm = ẩn hết đồ đè để xem hình gốc */
+function apKhung() { const k = $('#k'); if (!k) return; const a = new Set(E.anKhung || []);
+  for (const x of ['mo', 'chu', 'nhan', 'hop']) k.classList.toggle(`an-${x}`, a.has(x)); k.classList.toggle('an-tam', !!E.anTam);
+  document.querySelectorAll('[data-an-khung]').forEach((i) => { i.checked = !a.has(i.dataset.anKhung); });
+  $('#kAnTam')?.setAttribute('aria-pressed', String(!!E.anTam)); const b = $('#kAnTam'); if (b) b.textContent = E.anTam ? 'Hiện lại' : 'Ẩn tạm';
+  const s = $('#kHien > summary'); if (s) s.textContent = `Hiện${a.size ? ` (ẩn ${a.size})` : ''} ▾`; }
 function veKhung() {
   const T = tong(), { c, s } = canhTai(Math.min(E.t, T - 0.001)), p = Math.min(1, Math.max(0, (E.t - s) / c.tg)), a = $('#kA'), v = $('#kV');
   const ng = pro() && nguonCo().includes(E.nguon) ? E.nguon : 'anh', rieng = ng === 'clip' ? c.vid : ng === '3d' ? c.vid3 : null, src = rieng || (ng === 'clip' ? vidTap(c) : ng === '3d' ? D.vid3 : null), tu0 = rieng ? (ng === 'clip' ? c.tuV : c.tu3) : c.tu, hopBat = pro() && E.hop && ng === '3d' && !E.chay && !!c.hop && Math.abs(E.t - s) < 0.05, coVid = !!src && tu0 != null && !hopBat, laLop = ng === 'lop' && !!c.lop, anh = laLop ? c.nen : ng === '3d' && c.k3 ? c.k3 : hinh(c, p);
@@ -1973,6 +1981,7 @@ function lamD(a, d = {}, nut) {
     case 'ss': E.ss = !E.ss; return veD();
     case 'hopBat': E.hop = !E.hop; if (E.hop && E.nguon !== '3d' && nguonCo().includes('3d')) { dungChay(); E.nguon = '3d'; } return veD();
     case 'tat': E.tat = !E.tat; return veD();
+    case 'anTam': E.anTam = !E.anTam; apKhung(); return anim3d();
     case 'lopAn': { const y = canhTai(Math.min(E.t, tong() - 0.001)).c; ghi(); y.an = y.an || []; const k = y.an.indexOf(g); if (k >= 0) y.an.splice(k, 1); else y.an.push(g); E.solo = null; E.nguon = 'lop'; dungChay(); return veD(); }
     case 'lopSolo': { const y = canhTai(Math.min(E.t, tong() - 0.001)).c; E.solo = E.solo?.id === y.id && E.solo.k === g ? null : { id: y.id, k: g }; E.nguon = 'lop'; dungChay(); return veD(); }
     case 'lopHet': { const y = canhTai(Math.min(E.t, tong() - 0.001)).c; if (y.an?.length) { ghi(); y.an = []; } E.solo = null; return veD(); }
@@ -2301,6 +2310,7 @@ window.__nguCanhTrang = () => { const t = D.that, c = E.chon && E.chon.id !== 'n
     AI.gopY && Date.now() - AI.gopY.ts < 60000 ? `từ Lệnh AI: ${AI.gopY.cau}` : ''].filter(Boolean).join(' · ').slice(0, 1000); };
 
 document.addEventListener('change', (e) => { if (e.target.dataset?.f === 'nhoLai') goD(e.target);
+  const kk = e.target.dataset?.anKhung; if (kk != null) { const a = new Set(E.anKhung || []); if (e.target.checked) a.delete(kk); else a.add(kk); E.anKhung = [...a]; luu(); apKhung(); if (kk === 'nhan') anim3d(); return; }
   const k = e.target.dataset?.anHang; if (k != null) { const a = new Set(E.anHang || []); if (e.target.checked) a.delete(k); else a.add(k); E.anHang = [...a]; luu(); veTl(); } });
 man('dung');
 

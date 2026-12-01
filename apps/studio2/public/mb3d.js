@@ -234,8 +234,9 @@ export function chupShot(o) {
   catLop(canh, cam); BV.r.render(canh, cam);
   // nhãn: số shot, bối cảnh, đầu / cuối — vẽ đè lên ảnh
   const c2 = document.createElement('canvas'); c2.width = W; c2.height = H; const g2 = c2.getContext('2d'); g2.drawImage(BV.cv, 0, 0);
-  g2.fillStyle = 'rgba(17,17,17,.62)'; g2.fillRect(0, 0, W, 22); g2.fillStyle = '#f2c770'; g2.font = '600 12px system-ui, sans-serif'; g2.textBaseline = 'middle';
-  g2.fillText(u <= 0 ? 'ĐẦU shot' : u >= 1 ? 'CUỐI shot' : `${Math.round(u * 100)}% shot`, 6, 11); const t = String(o.nhan || ''); if (t) { g2.textAlign = 'right'; g2.fillText(t.length > 40 ? `${t.slice(0, 39)}…` : t, W - 6, 11); }
+  // o.khongNhan: người dùng tắt "Dải nhãn shot" trong menu Hiện của Khung xem (góp ý #2002)
+  if (!o.khongNhan) { g2.fillStyle = 'rgba(17,17,17,.62)'; g2.fillRect(0, 0, W, 22); g2.fillStyle = '#f2c770'; g2.font = '600 12px system-ui, sans-serif'; g2.textBaseline = 'middle';
+  g2.fillText(u <= 0 ? 'ĐẦU shot' : u >= 1 ? 'CUỐI shot' : `${Math.round(u * 100)}% shot`, 6, 11); const t = String(o.nhan || ''); if (t) { g2.textAlign = 'right'; g2.fillText(t.length > 40 ? `${t.slice(0, 39)}…` : t, W - 6, 11); } }
   canh.traverse((x) => { if (x.geometry) x.geometry.dispose(); });
   return c2.toDataURL('image/jpeg', 0.78);
 }

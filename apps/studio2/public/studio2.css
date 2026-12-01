@@ -184,6 +184,10 @@ html.dung-mo body { padding-block: 10px }
 .k-ve { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(5,7,15,.6); color: var(--man-chu); font-weight: 600 }
 .k-dk { display: flex; align-items: center; justify-content: center; gap: 6px }
 .k-dk .bt { min-width: 38px } .k-dk #kChay { min-width: 92px }
+/* hiện / ẩn thứ đè lên hình (góp ý #2002): bỏ tick trong menu Hiện = không bao giờ hiện (nhớ), Ẩn tạm = ẩn hết tới khi bấm lại */
+.k-hien .tl-hang-ds { top: auto; bottom: calc(100% + 4px); right: auto; left: 0 }
+.k-dk #kAnTam[aria-pressed="true"] { background: var(--ink-1, #141a33); color: #fff }
+.k.an-mo .k-mo, .k.an-chu .k-chu, .k.an-hop .k-hop, .k.an-tam .k-mo, .k.an-tam .k-chu, .k.an-tam .k-hop { display: none }
 .so { font: 500 12.5px var(--f-so); color: var(--ink-2); font-variant-numeric: tabular-nums }
 
 /* thuộc tính */

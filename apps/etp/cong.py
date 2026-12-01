@@ -213,6 +213,14 @@ def phim_doi_thang():
     """{content_id} phim Đội đang thắng (7 ngày khép) — lỗi đọc → rỗng (an toàn: quay về luật Âu-Mỹ)"""
     try: return {int(x) for x in _q(SQL_DOI_THANG).split() if x.strip().isdigit()}
     except Exception: return set()
+# ANH VƯỢT CHẶN ÂU-MỸ (anh 01/12/2026 "Cần option vượt chặn"): nút ⚡ Vượt chặn trên thẻ Chờ lên etp2 ghi etp.phim.vuot_au_my_luc (migration 0512) — lệnh trực tiếp
+# của anh cho ĐÚNG phim đó, không phải máy / Claude chọn phim (lỗi 28/11 phim 166081). Phim cấm (sổ ethopex_phim_cam) có nút vượt riêng (etp2 vuotPhimCam).
+SQL_ANH_VUOT_AU_MY = "select content_id from etp.phim where vuot_au_my_luc is not null"
+def phim_mien_au_my():
+    """{content_id} miễn luật chỉ-Âu-Mỹ: phim Đội thắng ∪ phim anh bấm Vượt chặn. Lỗi đọc phần anh vượt → bỏ phần đó (an toàn: quay về luật Âu-Mỹ)"""
+    try: av = {int(x) for x in _q(SQL_ANH_VUOT_AU_MY).split() if x.strip().isdigit()}
+    except Exception: av = set()
+    return phim_doi_thang() | av
 LY_AU_MY = "phim nhóm gốc '{}' — chỉ chạy phim Âu-Mỹ (anh 29/10/2026: dừng các phim ngoài Âu-Mỹ, chặn khi lên camp; nhóm chấm trên poster, etp.phim.nhom_goc)"
 
 # NGÀY THỊ TRƯỜNG XẤU (anh 09/11/2026 "Như hnay là ngày cả đội giảm sâu. Plan nên là gì" → "Làm đi"): ngày đã khép mà ROI CẢ ĐỘI (nhà + đội) thấp hơn
@@ -269,10 +277,10 @@ def phim_chan_len():
     Máy chọn việc (thay-the.py) lọc trước bằng hàm này: 31/10/2026 máy thay camp thử 450 lần thì 445 lần bị chặn Âu-Mỹ — mỗi lần một lượt gọi Ethopex + một dòng nhật ký.
     Phim chưa chấm nhóm không có ở đây (kiem() chấm ngay lúc lên)."""
     ra = {}
-    dt_ = phim_doi_thang()
+    dt_ = phim_mien_au_my()
     for l in _q("select content_id, coalesce(nhom_goc, ''), coalesce(thu_vong, ''), coalesce(thu_ly, '') from etp.phim where (nhom_goc is not null and nhom_goc <> 'au_my')").splitlines():   # phim đã cất không còn chặn (anh 23/11/2026 bỏ điều kiện cất phim)
         cid, ng, tv, tl = l.split("|", 3)
-        if int(cid) in dt_: continue   # phim Đội thắng miễn Âu-Mỹ (anh 01/12/2026)
+        if int(cid) in dt_: continue   # phim Đội thắng / anh vượt chặn miễn Âu-Mỹ (anh 01/12/2026)
         ra[int(cid)] = LY_AU_MY.format(ng)
     # PHIM CẤM (etp:phim-cam-cho-3-2011): sổ ethopex_phim_cam cũng là chặn chắc — anh-tinh / thay-the lọc trước bằng hàm này nên không dựng / thay creative phim cấm
     for l in _q(f"select k.key || '|' || coalesce(k.value->>'ly_do', 'cấm') from xv_khoa_ngoai x, jsonb_each(x.gia_tri) k where x.ten = '{KHOA_PHIM_CAM}'"
@@ -504,10 +512,10 @@ def phim_cam(camp_ids=(), cts=(), q=None):
 def ly_au_my(ct):
     """lý do chặn LÊN CAMP vì nhóm gốc | None. MỘT nguồn cho cổng kiem (tạo / nhân bản) và cho bước dựng TRƯỚC khi tốn AI (dung-mau qua --phim-cam --au-my):
     góp ý #2008 — phiếu AD phim 110973 (hoat_hinh) dựng trọn rồi mới bị kiem chặn ở bước lên camp → thẻ Chờ lên đỏ "Lên camp lỗi" kèm nút lên lại vô vọng.
-    Phim đội thắng miễn (anh 01/12/2026). Chưa chấm → chấm poster NGAY (nhom_goc.py, ~36₫/phim); không chấm được → CHẶN (anh 29/10/2026 'làm cho kín')."""
+    Phim đội thắng / anh vượt chặn miễn (anh 01/12/2026). Chưa chấm → chấm poster NGAY (nhom_goc.py, ~36₫/phim); không chấm được → CHẶN (anh 29/10/2026 'làm cho kín')."""
     if not ct: return None
     ng = _q(f"select coalesce(nhom_goc, '') from etp.phim where content_id = {int(ct)}")
-    if ng != 'au_my' and int(ct) in phim_doi_thang(): return None
+    if ng != 'au_my' and int(ct) in phim_mien_au_my(): return None   # Đội thắng · anh bấm ⚡ Vượt chặn (etp.phim.vuot_au_my_luc)
     if not ng:
         import importlib.util as _iu
         _s = _iu.spec_from_file_location("nhom_goc", os.path.join(os.path.dirname(os.path.abspath(__file__)), "nhom_goc.py")); NG = _iu.module_from_spec(_s); _s.loader.exec_module(NG)

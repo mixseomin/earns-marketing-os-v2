@@ -630,3 +630,6 @@ body.ai-mo{padding-right:360px}
 .track .kf:hover, .track .kf:focus-visible { background: #ffd98a; outline: none; box-shadow: 0 0 0 2px var(--brass, #f2c770) }
 .mb-khoa { fill: #f2c770; stroke: #141a33; cursor: grab } .mb-khoa:hover { fill: #ffd98a }
 .mb-khoa-ds { display: inline-flex; flex-wrap: wrap; gap: 3px; align-items: center; font-size: 12px }
+/* cấu hình tại kim trong bảng Máy: mỗi dòng một thứ, số đọc liền */
+.mb-kim-cfg { flex-basis: 100%; display: grid; gap: 2px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; font-size: 12px; font-variant-numeric: tabular-nums }
+.mb-kim-cfg:empty { display: none }

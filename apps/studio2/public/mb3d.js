@@ -144,7 +144,10 @@ export function moMb3d(el, o, cb) {
   const haiDau = () => [ket ? mayB?.position ?? V(may.dat) : mayG.position, ket ? mayG.position : mayB?.position ?? (Array.isArray(may.dat_den) ? V(may.dat_den) : mayG.position)];
   const haiNhin = () => [ket ? V(may.nhin) : nhinG.position, ket ? nhinG.position : Array.isArray(may.nhin_den) ? V(may.nhin_den) : nhinG.position];
   // máy thô đang sống (kể cả lúc đang kéo): đầu / cuối / khoá lấy từ chính các khối trên cảnh
-  const mayDang = () => { const [a, b] = haiDau(), [na, nb] = haiNhin(); return { nham: may.nham, vi_tri: may.vi_tri, noi: may.noi, dat: raV(a), dat_den: raV(b), nhin: raV(na), nhin_den: raV(nb), khoa: (may.khoa || []).map((k, j) => ({ ...k, dat: khoaG[j] ? raV(khoaG[j].position) : k.dat })) }; };
+  // người / đồ ĐANG SỐNG: đầu mút đang xem (đầu hoặc cuối) lấy đúng chỗ + hướng khối trên cảnh — đang kéo thì ô khung máy, điểm ngắm bám theo ngay
+  const vtDang = () => may.vi_tri.map((v, i) => { const x = nvG.find((q) => q.i === i); if (!x) return v; const p = raV(x.g.position), h = Math.round((x.g.rotation.y * 180) / Math.PI);
+    return ket ? { ...v, den: p, huong_den: h } : { ...v, tam: p, huong: h }; });
+  const mayDang = () => { const [a, b] = haiDau(), [na, nb] = haiNhin(); return { nham: may.nham, vi_tri: vtDang(), noi: may.noi, dat: raV(a), dat_den: raV(b), nhin: raV(na), nhin_den: raV(nb), khoa: (may.khoa || []).map((k, j) => ({ ...k, dat: khoaG[j] ? raV(khoaG[j].position) : k.dat })) }; };
   const veDuong = () => { const m = mayDang(), pts = mauDuong(khoaDs(m, 'dat'), 60).map((p) => V(p)), co = pts.some((p) => p.distanceTo(pts[0]) > 1); duongM.visible = muiM.visible = co;
     if (co) { duongM.geometry.dispose(); duongM.geometry = new THREE.TubeGeometry(pts.length > 2 ? new THREE.CatmullRomCurve3(pts) : new THREE.LineCurve3(pts[0].clone(), pts[1].clone()), Math.max(1, pts.length * 2), 6, 10, false);
       const a = V(mayTai(m, 0.45).dat), b = V(mayTai(m, 0.55).dat), d = b.clone().sub(a); if (d.lengthSq() > 0.01) { muiM.position.copy(a).lerp(b, 0.5); muiM.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); } else muiM.visible = false; }
@@ -222,7 +225,7 @@ export function moMb3d(el, o, cb) {
     // kim đang hiện (máy đỏ) → ô nhỏ nhìn ĐÚNG từ máy đỏ, người đứng đúng chỗ lúc kim — cùng cách tính với khung xem trước bên trái (chupShot)
     let camO = camShot; const traNv = [];
     if (kimV && kimU != null) { const t = mayTai(mayDang(), kimU); camKim.fov = camShot.fov; camKim.aspect = camShot.aspect; camKim.updateProjectionMatrix(); camKim.position.copy(V(t.dat)); camKim.lookAt(V(t.nhin)); camKim.updateMatrixWorld(); camO = camKim;
-      for (const x of nvG) { const v = may.vi_tri[x.i]; traNv.push([x, x.g.position.clone(), x.g.rotation.y, x.b?.visible]); const c = choTai(v, kimU); x.g.position.copy(V([c[0], c[1], c[2] ?? v.tam[2] ?? 0])); x.g.rotation.y = (gocTai(v.huong ?? 0, v.huong_den ?? v.huong ?? 0, kimU) * Math.PI) / 180; if (x.b) x.b.visible = false; } }
+      const song = vtDang(); for (const x of nvG) { const v = song[x.i]; traNv.push([x, x.g.position.clone(), x.g.rotation.y, x.b?.visible]); const c = choTai(v, kimU); x.g.position.copy(V([c[0], c[1], c[2] ?? v.tam[2] ?? 0])); x.g.rotation.y = (huongTai(v, kimU) * Math.PI) / 180; if (x.b) x.b.visible = false; } }
     const nhanGoc = kimV && kimU != null ? `Máy lúc ${kimGio} · ${may.ong_kinh || 35} mm` : `Máy quay · ${may.ong_kinh || 35} mm · ${ket ? 'cuối' : 'đầu'} shot`, sg = goc.querySelector('span'); if (sg && sg.textContent !== nhanGoc) sg.textContent = nhanGoc;
     r.setViewport(W - ws - 8, H - hs - 8, ws, hs); r.setScissor(W - ws - 8, H - hs - 8, ws, hs); catLop(canh, camO); r.render(canh, camO);
     for (const [x, p, h, bv] of traNv) { x.g.position.copy(p); x.g.rotation.y = h; if (x.b) x.b.visible = bv; }
@@ -250,6 +253,7 @@ export function moMb3d(el, o, cb) {
     chon(key) { const g = key ? keoDuoc.find((x) => x.userData.keo === key) || null : null; if (g === chon) return; chonVat(g); ve(); },
     // soát nhanh (trang / kiểm thử): đang chọn gì, trục kéo có gắn + hiện không
     // toạ độ màn hình (px, theo trang) của một đối tượng — để kiểm thử bấm chuột thật đúng chỗ
+    chieu(p) { const b = cv.getBoundingClientRect(), q = V(p).project(camTd); return q.z > 1 ? null : [Math.round(b.left + ((q.x + 1) / 2) * b.width), Math.round(b.top + ((1 - q.y) / 2) * b.height)]; },
     manHinh(key) { const g = keoDuoc.find((x) => x.userData.keo === key); if (!g) return null; const b = cv.getBoundingClientRect(), p = new THREE.Box3().setFromObject(g).getCenter(new THREE.Vector3()).project(camTd); return p.z > 1 ? null : [Math.round(b.left + ((p.x + 1) / 2) * b.width), Math.round(b.top + ((1 - p.y) / 2) * b.height)]; },
     trangThai() { const h = tc.getHelper(); return { chon: chon?.userData.keo || null, gan: !!tc.object, hien: h.visible, bat: tc.enabled, che: tc.mode, co: tc.size, x: tc.showX, y: tc.showY, z: tc.showZ, quaMay }; } };
 }

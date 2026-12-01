@@ -1714,7 +1714,8 @@ const benBat = () => (typeof E.mbBen === 'boolean' ? E.mbBen : (mbEl?.clientWidt
 /** khoá đối tượng đang chọn theo cách khung 3D gọi (nv:i theo thứ tự vi_tri của bản thô, may, set:i) */
 const khoaChon3 = () => { const c = canhMb(); if (E.mbNv === '__may') return 'may'; if (E.mbNv) { const i = (rawCua(c)?.vi_tri || []).findIndex((v) => v.ten === E.mbNv); return i >= 0 ? `nv:${i}` : null; } return E.mbSet != null ? `set:${E.mbSet}` : null; };
 function veMb() { const r = veMb0(); try { MB3?.api?.chon?.(khoaChon3()); } catch { /* khung 3D đang dựng — moMb3d xong sẽ tự gắn */ } try { datBen(); } catch (e) { console.warn('cột chi tiết mặt bằng', e); const a = mbEl?.querySelector(':scope > .mb-ben'); if (a) a.innerHTML = `<div class="bao loi">Cột chi tiết lỗi: ${esc(e?.message || String(e))}</div>`; } return r; }
-const uKim = (c) => Math.min(1, Math.max(0, (E.t - batDau(D.canh.indexOf(c))) / (c.tg || 1)));
+// kim sát đầu / cuối shot (≤ 2%) coi là ĐÚNG mốc 0 / 1 — số đọc và số ghi cùng một mốc, không lệch vài cm
+const uKim = (c) => { const u = Math.min(1, Math.max(0, (E.t - batDau(D.canh.indexOf(c))) / (c.tg || 1))); return u < 0.02 ? 0 : u > 0.98 ? 1 : u; };
 /** các điểm của đường máy: đầu (0) · khoá giữa · cuối (1), mỗi điểm mang cách đi của đoạn sau nó */
 const diemMay = (m) => [{ u: 0, dat: m.dat, nhin: m.nhin, noi: m.noi || 'cong' }, ...(m.kh || []).map((k, j) => ({ ...k, j, noi: k.noi || 'cong' })), { u: 1, dat: m.datDen || m.dat, nhin: m.nhinDen || m.nhin }];
 const doanTai = (m, u) => { const P = diemMay(m); if (u > 0.98) return -1; let i = 0; for (let j = 0; j < P.length - 1; j++) if (P[j].u <= u + 0.02) i = j; return i; };

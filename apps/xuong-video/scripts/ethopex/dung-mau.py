@@ -790,6 +790,18 @@ def ghep_hai(ra, cid, ma, b):
         os.replace(ghep + ".tmp.mp4", ghep)
     return ghep
 GIONG_TRE = 0.4   # giọng vào sau 0,4s (adelay của dung_dong)
+# TỐC ĐỘ ĐỌC (anh 01/12/2026 "chọn thời lượng câu đọc cho nhanh chậm hơn, dứt khoát hơn"): ô Tốc độ đọc ở ngăn Lên camp etp2 → etp.phieu_len.tuy_chon.toc.
+# Xử lý mp3 SAU khi cổng giọng đọc xong (ffmpeg atempo giữ cao giọng, 0₫, không đọc lại): dứt khoát = cắt ngắt nghỉ > 0,2s còn 0,12s rồi nhanh ×1,2.
+# Cùng khoá với repo etp2 src/lib/etp-toc-doc.ts (TOC_DOC).
+TOC_GIONG = {"cham": (0.9, False), "nhanh": (1.15, False), "dut_khoat": (1.2, True)}
+def toc_giong(mp3, toc):
+    if not toc: return mp3
+    if toc not in TOC_GIONG: raise RuntimeError(f"tốc độ đọc lạ: {toc} (chỉ {', '.join(TOC_GIONG)})")
+    hs, cat = TOC_GIONG[toc]; ra = mp3.replace(".mp3", f"-toc-{toc}.mp3")
+    af = (["silenceremove=start_periods=1:start_threshold=-40dB:stop_periods=-1:stop_duration=0.2:stop_silence=0.12:stop_threshold=-40dB"] if cat else []) + [f"atempo={hs}"]
+    r = AT.sh("ffmpeg", "-v", "error", "-y", "-i", mp3, "-af", ",".join(af), ra)
+    if r.returncode != 0: raise RuntimeError(f"ffmpeg tốc độ đọc {toc}: {r.stderr[-300:]}")
+    return ra
 NHIP_GIAY, NHIP_NAY = 1.8, 0.5   # độ dài hiệu ứng nút · giây mỗi nhịp nảy
 def moc_cta(mp3, cau_cta):
     """GIÂY GIỌNG BẮT ĐẦU ĐỌC CÂU CTA trong mp3 (câu CTA luôn là vế cuối {c} của mẫu câu giọng — "“See more” to continue watching!"):
@@ -947,6 +959,7 @@ def mot(ma, cid, xem=False, ban=1, tc_xem=None, thu=False, lat=False):
         soan = int(tc.get("soan") or 0)
         # PHIẾU LÊN CAMP (etp2, migration 0488, anh 27/11/2026): tuy_chon.phieu = id phiếu → bản dựng vào Chờ lên mang phieu_id; anh duyệt là lên camp đúng phiếu
         phieu = int(tc.get("phieu") or 0)
+        toc = AT.sql(f"select coalesce(tuy_chon ->> 'toc', '') from etp.phieu_len where id = {phieu}").strip() if phieu else ""   # ô Tốc độ đọc (TOC_GIONG)
         if phieu and not xem: ban = max(ban, min(5, int(tc.get("ban") or 1)))   # phiếu nhiều mức ROAS: mỗi mức một creative MỚI (khung khác) — anh 27/11/2026
         def phieu_tt(t, g=None):
             if phieu: AT.sql(f"update etp.phieu_len set trang_thai = {s_(t)}, loi = {s_(g[:400]) if g else 'null'}, cap_nhat = now() where id = {phieu} and trang_thai in ('dung', 'cho_duyet')")
@@ -1045,7 +1058,7 @@ def mot(ma, cid, xem=False, ban=1, tc_xem=None, thu=False, lat=False):
             for kg, ng in AT.giong_ban(kg, ng, len(da_khung) + b):   # MỘT giọng mỗi khung = giọng của phim, không xoay về giọng cố định (anh 27/11/2026)
                 out = out0 if kg == AT.GIONG_MAC_DINH else out0.replace(".mp4", f"-g{kg}.mp4")
                 print(f"giọng: {kg} · {AT.KIEU_GIONG[kg][0]} · {ng}" + (f" — {_NHO[cid]['giong_ly_do']}" if ng.startswith("AI") and _NHO[cid].get("giong_ly_do") else ""), flush=True)
-                so_cau = g_ghim % len(AT.CAU[lang]) if g_ghim is not None else hien[(len(da_khung) + b) % len(hien)]; mp3, v, _ = AT.giong(cid, lang, ten, kg, tm, so_cau); vnd += v   # câu đọc xoay theo số bản đã dựng
+                so_cau = g_ghim % len(AT.CAU[lang]) if g_ghim is not None else hien[(len(da_khung) + b) % len(hien)]; mp3, v, _ = AT.giong(cid, lang, ten, kg, tm, so_cau); vnd += v; mp3 = toc_giong(mp3, toc)   # câu đọc xoay theo số bản đã dựng
                 if ma in DONG:
                     tt("video", g=f"AI làm khung chuyển động {DONG_GIAY}s + dựng video 1080×1920 (lớp phủ hiện ở giây {DONG_HIEN})")
                     clip, v = chuyen_dong(nen, tm, cid, ma, b); vnd += v; nhip = None
@@ -1057,7 +1070,7 @@ def mot(ma, cid, xem=False, ban=1, tc_xem=None, thu=False, lat=False):
                     giay = AT.dung(nen, chu, mp3, out)
                 if thu: print(f"[thử] {out} · {giay}s · {vnd}₫", flush=True); cr.append(out); continue
                 tt("thu_vien", g=f"nạp thư viện ({giay}s)")
-                tv = TB.nap(cid, lang, out, dang, f"mẫu:{ma} · {muc['ten']} · bản {len(da_khung) + 1} · khung {khoa(k)}" + (f" · {k['cam_xuc']} · {k.get('nhan_vat') or ''}" if k.get("cam_xuc") else "") + (f" · bản soạn #{soan}" if soan else "") + f" · giọng {kg}", v, (tc.get("chu_dau") or "").strip() or None)
+                tv = TB.nap(cid, lang, out, dang, f"mẫu:{ma} · {muc['ten']} · bản {len(da_khung) + 1} · khung {khoa(k)}" + (f" · {k['cam_xuc']} · {k.get('nhan_vat') or ''}" if k.get("cam_xuc") else "") + (f" · bản soạn #{soan}" if soan else "") + f" · giọng {kg}" + (f" · tốc {toc}" if toc else ""), v, (tc.get("chu_dau") or "").strip() or None)
                 if not tv: raise RuntimeError("nạp thư viện không ra mã")
                 soan_tt("dung", "đã vào thư viện — đang tải creative lên Ethopex", tv_id=tv)
                 AT.sql(f"update etp.mau_dung set tv_ids = array_append(tv_ids, {int(tv)}) where mau = {s_(ma)} and content_id = {int(cid)}")

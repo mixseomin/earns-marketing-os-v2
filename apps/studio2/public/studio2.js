@@ -1842,7 +1842,7 @@ function apKhung() { const k = $('#k'); if (!k) return; const a = new Set(E.anKh
   for (const x of ['mo', 'chu', 'nhan', 'hop']) k.classList.toggle(`an-${x}`, a.has(x)); k.classList.toggle('an-tam', !!E.anTam);
   document.querySelectorAll('[data-an-khung]').forEach((i) => { i.checked = !a.has(i.dataset.anKhung); });
   $('#kAnTam')?.setAttribute('aria-pressed', String(!!E.anTam)); const b = $('#kAnTam'); if (b) b.textContent = E.anTam ? 'Hiện lại' : 'Ẩn tạm';
-  const s = $('#kHien > summary'); if (s) s.textContent = `Hiện${a.size ? ` (ẩn ${a.size})` : ''} ▾`; }
+  const h = $('#kHien'); if (h) { h.classList.toggle('co-an', a.size > 0); h.querySelector('summary')?.setAttribute('title', a.size ? `Đang tắt ${a.size} thứ đè trên hình — bấm để bật lại` : 'Chọn thứ đè lên hình trong khung xem: bỏ tick là không bao giờ hiện (trình duyệt nhớ)'); } }
 function veKhung() {
   const T = tong(), { c, s } = canhTai(Math.min(E.t, T - 0.001)), p = Math.min(1, Math.max(0, (E.t - s) / c.tg)), a = $('#kA'), v = $('#kV');
   const ng = pro() && nguonCo().includes(E.nguon) ? E.nguon : 'anh', rieng = ng === 'clip' ? c.vid : ng === '3d' ? c.vid3 : null, src = rieng || (ng === 'clip' ? vidTap(c) : ng === '3d' ? D.vid3 : null), tu0 = rieng ? (ng === 'clip' ? c.tuV : c.tu3) : c.tu, hopBat = pro() && E.hop && ng === '3d' && !E.chay && !!c.hop && Math.abs(E.t - s) < 0.05, coVid = !!src && tu0 != null && !hopBat, laLop = ng === 'lop' && !!c.lop, anh = laLop ? c.nen : ng === '3d' && c.k3 ? c.k3 : hinh(c, p);

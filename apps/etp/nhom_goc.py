@@ -18,7 +18,10 @@ latin = Latino / Hispanic-looking cast · dong_a = Korean / Japanese / Southeast
 NOT a photo. A poster made with AI that looks like real photographed people is NOT hoat_hinh — classify it by the faces. Spanish or other-language titles do not decide the group: look at the faces.
 First decide kieu_anh: "tranh_ve" if the image is rendered like a painting / digital illustration / anime / 3D cartoon — tell-tales: painterly brush texture, airbrushed
 doll-like skin with no pores, oversized glossy eyes, glowing fantasy-art lighting, characters that look drawn rather than photographed. "anh_chup" only if it looks like a real
-camera photo of real people (film still, studio shot), even if retouched or AI-made. When in doubt between a glossy fantasy illustration and a photo, choose tranh_ve.
+camera photo of real people (film still, studio shot), even if retouched or AI-made.
+canh_quay_that: only when you got frames from the episodes (every image after the first): true if most of those frames are camera footage of real human actors (live-action
+film stills: real skin, real sets, real lighting), EVEN IF the poster itself is a glossy / airbrushed / AI-illustrated artwork. Short-drama posters are often heavily
+retouched or AI-painted while the drama itself is live-action — the episode frames decide, not the poster. false if the frames are drawn / animated / 3D cartoon, or there are no frames.
 Title: """
 _q = lambda s, db: subprocess.run(["psql", db, "-tAc", s], capture_output=True, text=True, timeout=30).stdout.strip()
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import ai_chu as AI   # MỘT đường gọi AI (donk → ckey)
@@ -49,14 +52,18 @@ def cham(content_id, ghi=True, them=None):
             except Exception as e: print("poster trang phim lỗi:", e, file=sys.stderr)
         if not anh_ds: return None, 0, "không có poster trong kho Ethopex, trang phim không có ảnh og:image, chưa có creative nào chấm xong để lấy khung"
     noi = [*({"type": "image_url", "image_url": {"url": u}} for u in anh_ds), {"type": "text", "text": (LUAT if nguon.startswith("poster") else LUAT.replace("this short-drama poster", "these frames from the short drama's ad video")) + ten}]
+    co_canh = nguon != "poster" and nguon != "poster trang phim"   # có khung cảnh trong phim (poster + N cảnh / khung video QC / cảnh trong phim)
     def kiem(a):
-        if a.get("kieu_anh") == "tranh_ve": a["nhom"] = "hoat_hinh"   # tranh vẽ thắng ngoại hình (anh: phim kiểu tranh vẽ phải chỉ rõ)
+        # tranh vẽ thắng ngoại hình (anh: phim kiểu tranh vẽ phải chỉ rõ) — TRỪ KHI cảnh trong phim là người đóng thật: poster AI bóng bẩy không biến phim người
+        # thật thành hoạt hình (anh 01/12/2026 "Bộ chấm sai hết. Đây mà là hoạt hình à?" — 212141 Lies Come True bị chặn vì poster "da quá mịn, ánh sáng fantasy")
+        if a.get("kieu_anh") == "tranh_ve" and not (co_canh and a.get("canh_quay_that") is True): a["nhom"] = "hoat_hinh"
+        elif a.get("nhom") == "hoat_hinh" and co_canh and a.get("canh_quay_that") is True: return "cảnh quay người thật mà chọn hoat_hinh — chọn nhóm theo mặt diễn viên"
         return None if a.get("nhom") in NHOM else f"nhóm lạ {a.get('nhom')}"
     a, chi, model, loi = AI.goi(noi, max_tokens=200, kiem=kiem, timeout=120, cong_cu=("ghi_nhom", {"type": "object", "required": ["kieu_anh", "nhom", "ly_do"],
-        "properties": {"kieu_anh": {"type": "string", "enum": ["anh_chup", "tranh_ve"]}, "nhom": {"type": "string", "enum": NHOM}, "ly_do": {"type": "string"}}}))   # donk → ckey: ai_chu.py
+        "properties": {"kieu_anh": {"type": "string", "enum": ["anh_chup", "tranh_ve"]}, "canh_quay_that": {"type": "boolean"}, "nhom": {"type": "string", "enum": NHOM}, "ly_do": {"type": "string"}}}))   # donk → ckey: ai_chu.py
     if not a: return None, round(chi), loi
     if ghi: _q(f"insert into etp.phim (content_id, ten, nhom_goc) values ({int(content_id)}, $T${ten}$T$, '{a['nhom']}') on conflict (content_id) do update set nhom_goc = excluded.nhom_goc", db)
-    return a["nhom"], round(chi), f"{model} ({nguon}): {str(a.get('ly_do'))[:120]}"
+    return a["nhom"], round(chi), f"{model} ({nguon}{' · cảnh quay thật' if a.get('canh_quay_that') else ''}): {str(a.get('ly_do'))[:120]}"
 
 if __name__ == "__main__":
     ids = [int(x) for x in sys.argv[1:] if x.isdigit()]; tong = 0

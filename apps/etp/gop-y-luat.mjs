@@ -2004,6 +2004,8 @@ export const LUAT = [
   { card: 'r15-gan-2711', tep: 'apps/xuong-video/scripts/ethopex/luat-ethopex.py', co: 'if len(dk) <= tien + 1: lo = False', vi: 'thẻ luật chỉ một điều kiện mà hỏng nó là Xa, không phải Gần' },
   { card: 'r15-gan-2711', tep: 'apps/xuong-video/scripts/ethopex/luat-ethopex.py', co: '["Hôm nay thu", f"${_a15[\'thu\']:.2f}", f"< chi', vi: 'thẻ R15 tách hai dòng: chi ≥ $1 và thu < chi' },
   { card: 'r15-gan-2711', tep: 'apps/xuong-video/scripts/ethopex/luat-ethopex.py', co: 'lo=_a15["thu"] < _a15["chi"]', vi: 'camp R15 đang lãi trong ngày không bao giờ hiện Gần' },
+  { card: 'nhom-goc-0112', tep: 'apps/etp/nhom_goc.py', co: 'not (co_canh and a.get("canh_quay_that") is True)', vi: 'cảnh trong phim là người đóng thật thì không ép hoat_hinh vì poster AI bóng bẩy (anh 01/12/2026 "Bộ chấm sai hết. Đây mà là hoạt hình à?" — 212141)' },
+  { card: 'nhom-goc-0112', tep: 'apps/etp/nhom_goc.py', cam: 'choose tranh_ve.', vi: 'cấm câu "When in doubt … choose tranh_ve" — nó đẩy mọi poster bóng bẩy thành hoạt hình, chặn 20 phim người thật' },
   { card: 'vuot-chan-0112', tep: 'apps/etp/cong.py', co: 'def phim_mien_au_my():', vi: 'anh bấm ⚡ Vượt chặn ở Chờ lên = phim miễn luật chỉ-Âu-Mỹ (etp.phim.vuot_au_my_luc), anh 01/12/2026 "Cần option vượt chặn"' },
   { card: 'vuot-chan-0112', tep: 'apps/etp/cong.py', co: 'int(ct) in phim_mien_au_my()', vi: 'cổng ly_au_my đọc phim anh vượt — bỏ đi thì nút Vượt chặn bấm xong vẫn bị chặn' },
   { card: 'vuot-chan-0112', tep: 'apps/xuong-video/scripts/ethopex/cta-logo.py', co: 'vuot_au_my_luc', vi: 'bước dựng logo/CTA cũng tính phim anh vượt là Âu-Mỹ' },

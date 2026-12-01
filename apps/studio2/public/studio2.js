@@ -1690,7 +1690,7 @@ function veChonMb(c) { const m = c.m3, kh = D.set?.khoi || {}, vs = setVat() || 
     + `<div class="mb-kim-cfg">${cfgKim()}</div>`
     // KHOÁ MÁY (keyframe): danh sách khoá giữa shot + giữ máy từ kim tới hết shot
     + `<span class="mb-khoa-ds" title="Khoá máy giữa shot — bấm để đưa kim tới khoá, ✕ để bỏ">Khoá: ${(m.kh || []).map((k, j) => `<button type="button" class="bt" data-d="kfTua" data-g="${c.id}|${k.u}">◆ ${Math.round(k.u * 100)}%</button><button type="button" class="bt" data-d="mbBoKhoa" data-g="${j}" aria-label="Bỏ khoá ${Math.round(k.u * 100)}%">✕</button>`).join('') || '<i class="nho">chưa có</i>'}</span>`
-    + nut('mbKhoa', null, '◆ Khoá tại kim', 'Đặt khoá máy ở mốc kim timeline đang chỉ') + nut('mbGiu', null, '⏸ Dừng từ kim', 'Máy tới chỗ lúc kim rồi đứng yên tới hết shot')
+    + '<button type="button" class="bt" data-d="mbKhoa" title="Đặt khoá máy ở mốc kim timeline đang chỉ (phím I)">◆ Khoá tại kim</button><button type="button" class="bt" data-d="mbGiu" title="Máy tới chỗ lúc kim rồi đứng im tới hết shot">⏸ Đứng tới hết shot</button>'
     + `<button type="button" class="bt" data-d="mpXong">Xong</button></div>`;
   const v = m.vt.find((x) => x.ten === E.mbNv); if (!v) return '';
   const nguoi = !!kh[v.ten]?.nguoi, khac = m.vt.filter((x) => x.ten !== v.ten).map((x) => [x.ten, x.ten]), dich = [['', '(không)'], ...khac, ...vs.filter((x) => !x.nen).map((x) => [x.ten, `${x.ten} (bộ set)`])];

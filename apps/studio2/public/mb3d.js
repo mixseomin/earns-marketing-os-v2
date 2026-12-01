@@ -160,7 +160,9 @@ export function moMb3d(el, o, cb) {
     if (mayB) mayB.lookAt(haiNhin()[ket ? 0 : 1]); veDuong(); datKim(); };
   dongMay();
   // máy xem tự do: đứng chéo sau máy quay, cao hơn
-  const datG = V(may.dat), nhinGoc = V(may.nhin), camTd = new THREE.PerspectiveCamera(50, 1, 1, 50000), huong = datG.clone().sub(nhinGoc);   // góc mặc định theo máy lúc ĐẦU shot — đổi Đầu / Cuối không đổi góc nhìn huong.y = 0; if (huong.lengthSq() < 1) huong.set(0, 0, 1);
+  const datG = V(may.dat), nhinGoc = V(may.nhin), camTd = new THREE.PerspectiveCamera(50, 1, 1, 50000), huong = datG.clone().sub(nhinGoc);
+  // góc mặc định theo máy lúc ĐẦU shot — đổi Đầu / Cuối không đổi góc nhìn
+  huong.y = 0; if (huong.lengthSq() < 1) huong.set(0, 0, 1);
   huong.normalize().multiplyScalar(Math.max(500, datG.distanceTo(nhinGoc) * 1.8)); camTd.position.copy(nhinGoc).add(huong).add(new THREE.Vector3(0, 380, 0));
   const ql = new OrbitControls(camTd, cv); ql.target.copy(nhinGoc);
   // GIỮ GÓC NHÌN (anh 01/12/2026: đổi Đầu / Cuối không được đổi góc nhìn mặt bằng): trang truyền lại chỗ đứng + tâm xoay lần trước (o.xem), xoay / phóng xong thì báo lại (cb.xem)

@@ -633,3 +633,22 @@ body.ai-mo{padding-right:360px}
 /* cấu hình tại kim trong bảng Máy: mỗi dòng một thứ, số đọc liền */
 .mb-kim-cfg { flex-basis: 100%; display: grid; gap: 2px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; font-size: 12px; font-variant-numeric: tabular-nums }
 .mb-kim-cfg:empty { display: none }
+/* CỘT CHI TIẾT bên phải Mặt bằng — khuôn Sidebar › Item của Blender: cố định, cuộn riêng, phím N bật / tắt */
+#dMb.co-ben { --ben: min(270px, 46%) }
+#dMb.co-ben > .mb-than, #dMb.co-ben > .mb-chan { right: var(--ben) }
+#dMb.co-ben > .mb-tieu { max-width: calc(100% - var(--ben) - 24px) }
+.mb-ben { position: absolute; top: 0; right: 0; bottom: 0; width: var(--ben); overflow: auto; z-index: 6; display: flex; flex-direction: column; gap: 8px; padding: 8px; background: var(--mat); border-left: 1px solid var(--line); font-size: 12px }
+.mb-ben .ben-dau { display: flex; align-items: center; justify-content: space-between; gap: 6px; position: sticky; top: -8px; margin: -8px -8px 0; padding: 6px 8px; background: var(--mat); border-bottom: 1px solid var(--line); z-index: 1 }
+.mb-ben .ben-x { padding: 0 8px; min-height: 0 }
+.mb-ben h4 { margin: 0 0 4px; font-size: 11.5px; font-weight: 600; letter-spacing: .02em; display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline }
+.mb-ben section { display: grid; gap: 6px; padding-bottom: 8px; border-bottom: 1px solid var(--line) }
+.mb-ben section:last-child { border-bottom: 0 }
+.mb-ben .ben-khoa { color: var(--brass, #b07d1a); font-weight: 600 }
+.mb-ben .ben-luoi { display: grid; grid-template-columns: auto repeat(3, minmax(0, 1fr)); gap: 4px 6px; align-items: center }
+.mb-ben .ben-so { display: grid; gap: 1px; font-size: 10.5px; color: var(--ink-2) }
+.mb-ben .ben-so input { width: 100%; min-width: 0; font: inherit; font-size: 12px; font-variant-numeric: tabular-nums; padding: 2px 4px }
+.mb-ben .ben-noi, .mb-ben .ben-nut, .mb-ben .ben-ds { display: flex; flex-wrap: wrap; gap: 4px; align-items: center }
+.mb-ben .ben-noi > .nho { flex-basis: 100% }
+.mb-ben .bt { padding: 2px 8px; font-size: 12px }
+.mb-ben .bt[aria-pressed="true"] { background: #f2c770; color: #141a33; border-color: #f2c770 }
+.mb-ben .mb-set-sua { margin: 0; box-shadow: none; max-width: none; background: none; border: 0; padding: 0 }

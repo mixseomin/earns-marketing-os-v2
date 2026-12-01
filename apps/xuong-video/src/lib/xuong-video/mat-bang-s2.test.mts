@@ -49,4 +49,8 @@ assert.ok(canhBaoMb({ dat: [0, -300, 150], nhin: [0, 0, 120], ong_kinh: 35, vi_t
   assert.ok(!apPatch(m0, { khoa: [{ u: 1, dat: [0, 0] }] }).ok);
   const k2 = apPatch(k.ok ? k.m : m0, { khoa: null }); assert.ok(k2.ok && !k2.m.khoa);
   assert.ok(canhBaoMb({ ...(m0 as object), khoa: [{ u: 0.5, dat: [2000, -300, 150] }] } as never, 4).some((x) => x.startsWith('Máy đi'))); }
+{ const m0 = { dat: [0, -300, 150], nhin: [0, 0, 120], ong_kinh: 35, vi_tri: [] } as never;
+  const k = apPatch(m0, { noi: 'dung', khoa: [{ u: 0.5, dat: [0, -100], noi: 'thang' }, { u: 0.8, dat: [0, -50], noi: 'xau' as never }] });
+  assert.ok(k.ok && k.m.noi === 'dung' && k.m.khoa![0]!.noi === 'thang' && !k.m.khoa![1]!.noi);
+  const k2 = apPatch(k.ok ? k.m : m0, { noi: null }); assert.ok(k2.ok && !k2.m.noi); }
 console.log('mat-bang-s2: đạt');

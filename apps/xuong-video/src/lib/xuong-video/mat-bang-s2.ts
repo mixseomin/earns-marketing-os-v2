@@ -9,8 +9,11 @@ import type { VeNguoi, VeShot } from './so-do-shot';
 /** mặt bằng Studio 2 = khuôn may_3d + phần riêng: máy lúc KẾT shot (dat_den / nhin_den), kiểu chuyển động máy, nét vẽ tự do trên mặt bằng */
 export type NetVe = { d: number[][]; mau?: string };
 /** KHOÁ MÁY giữa shot (anh 01/12/2026, kiểu keyframe Blender): ở mốc u (0 < u < 1) máy đứng tại dat, ngắm nhin — đường máy đi CONG qua mọi khoá */
-export type KhoaMay = { u: number; dat: number[]; nhin?: number[] };
-export type MbS2 = May3d & { dat_den?: number[]; nhin_den?: number[]; chuyen_may?: string; ve?: NetVe[]; khoa?: KhoaMay[] };
+/** noi = cách máy đi TỪ điểm này tới điểm kế (như Interpolation của keyframe Blender): cong (Bézier, mặc định) · thang (Linear) · dung (Constant — đứng yên tới điểm kế) */
+export type NoiMay = 'cong' | 'thang' | 'dung';
+export type KhoaMay = { u: number; dat: number[]; nhin?: number[]; noi?: NoiMay };
+const NOI = new Set(['cong', 'thang', 'dung']);
+export type MbS2 = May3d & { dat_den?: number[]; nhin_den?: number[]; chuyen_may?: string; ve?: NetVe[]; khoa?: KhoaMay[]; noi?: NoiMay };
 export type SetS2 = { vat: VatSet[] };
 type Nv = { id: number; ten: string; loai: string; khoi_3d?: KhoiSet | Omit<KhoiSet, 'ten'> | null };
 
@@ -61,7 +64,7 @@ export function mbMoi(c: { nhan_vat?: unknown[] | null; ky_thuat?: { co_canh?: s
 
 const so = (a: unknown, n: number): number[] | null => Array.isArray(a) && a.length >= n && a.slice(0, n).every((x) => Number.isFinite(Number(x))) ? a.slice(0, n).map((x) => Math.round(Number(x))) : null;
 /** một lần sửa: null = bỏ trường đó (người đứng yên, máy đứng yên, thôi nhìn ai…) */
-export type PatchMb = { dat?: number[]; nhin?: number[]; ong_kinh?: number; khoa?: KhoaMay[] | null; dat_den?: number[] | null; nhin_den?: number[] | null; chuyen_may?: string | null; nham?: string | null; ve?: NetVe[];
+export type PatchMb = { dat?: number[]; nhin?: number[]; ong_kinh?: number; khoa?: KhoaMay[] | null; noi?: NoiMay | null; dat_den?: number[] | null; nhin_den?: number[] | null; chuyen_may?: string | null; nham?: string | null; ve?: NetVe[];
   vi_tri?: { ten: string; tam?: number[]; huong?: number; den?: number[] | null; huong_den?: number | null; nhin_ai?: string | null; nhin_ai_den?: string | null; nhip?: { u: number; p: number[] }[] | null; cam?: string | null }[] };
 const goc = (x: unknown) => ((Math.round(Number(x)) % 360) + 360) % 360;
 const ten = (x: unknown) => String(x ?? '').trim().slice(0, 80);
@@ -79,8 +82,10 @@ export function apPatch(m0: MbS2, p: PatchMb): { ok: true; m: MbS2 } | { ok: fal
   if (p.khoa === null) delete m.khoa; else if (p.khoa) { if (!Array.isArray(p.khoa) || p.khoa.length > 30) return { ok: false, loi: 'khoá máy tối đa 30 khoá' };
     const ds: KhoaMay[] = [];
     for (const k of p.khoa) { const u = Number(k?.u), d = so(k?.dat, 2); if (!(u > 0 && u < 1) || !d) return { ok: false, loi: 'khoá máy cần u trong (0, 1) và chỗ đặt máy' };
-      const n = k.nhin ? so(k.nhin, 2) : null; ds.push({ u: Math.round(u * 1000) / 1000, dat: [d[0]!, d[1]!, so(k.dat, 3)?.[2] ?? m.dat[2] ?? 150], ...(n ? { nhin: [n[0]!, n[1]!, so(k.nhin, 3)?.[2] ?? m.nhin[2] ?? 150] } : {}) }); }
+      const n = k.nhin ? so(k.nhin, 2) : null; ds.push({ u: Math.round(u * 1000) / 1000, dat: [d[0]!, d[1]!, so(k.dat, 3)?.[2] ?? m.dat[2] ?? 150], ...(n ? { nhin: [n[0]!, n[1]!, so(k.nhin, 3)?.[2] ?? m.nhin[2] ?? 150] } : {}), ...(k.noi && k.noi !== 'cong' && NOI.has(k.noi) ? { noi: k.noi } : {}) }); }
     ds.sort((a, b) => a.u - b.u); if (ds.length) m.khoa = ds; else delete m.khoa; }
+  // đoạn đầu shot → khoá đầu tiên (hoặc cuối shot): cách máy đi
+  if (p.noi !== undefined) { if (p.noi && p.noi !== 'cong' && NOI.has(p.noi)) m.noi = p.noi; else delete m.noi; }
   if (p.chuyen_may !== undefined) { if (p.chuyen_may) m.chuyen_may = ten(p.chuyen_may); else delete m.chuyen_may; }
   if (p.nham !== undefined) { if (p.nham) m.nham = ten(p.nham); else delete m.nham; }
   if (p.ve) { if (!Array.isArray(p.ve) || p.ve.length > 60) return { ok: false, loi: 'nét vẽ tối đa 60 nét' };

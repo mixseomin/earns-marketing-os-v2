@@ -255,7 +255,7 @@ export function moMb3d(el, o, cb) {
     // toạ độ màn hình (px, theo trang) của một đối tượng — để kiểm thử bấm chuột thật đúng chỗ
     chieu(p) { const b = cv.getBoundingClientRect(), q = V(p).project(camTd); return q.z > 1 ? null : [Math.round(b.left + ((q.x + 1) / 2) * b.width), Math.round(b.top + ((1 - q.y) / 2) * b.height)]; },
     manHinh(key) { const g = keoDuoc.find((x) => x.userData.keo === key); if (!g) return null; const b = cv.getBoundingClientRect(), p = new THREE.Box3().setFromObject(g).getCenter(new THREE.Vector3()).project(camTd); return p.z > 1 ? null : [Math.round(b.left + ((p.x + 1) / 2) * b.width), Math.round(b.top + ((1 - p.y) / 2) * b.height)]; },
-    trangThai() { const h = tc.getHelper(); return { chon: chon?.userData.keo || null, gan: !!tc.object, hien: h.visible, bat: tc.enabled, che: tc.mode, co: tc.size, x: tc.showX, y: tc.showY, z: tc.showZ, quaMay }; } };
+    trangThai() { const h = tc.getHelper(); return { chon: chon?.userData.keo || null, gan: !!tc.object, hien: h.visible, bat: tc.enabled, che: tc.mode, co: tc.size, truc: tc.axis, keo: tc.dragging, x: tc.showX, y: tc.showY, z: tc.showZ, quaMay }; } };
 }
 
 /** KHUNG ANIMATIC của một shot chụp từ CHÍNH cảnh 3D của mặt bằng (anh 30/11/2026: ô nhỏ trên mặt bằng và Khung xem là một — phải thấy bối cảnh):

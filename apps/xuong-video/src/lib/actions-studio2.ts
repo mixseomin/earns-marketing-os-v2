@@ -814,7 +814,7 @@ export async function thanhPhanLenhS2(canhId: number): Promise<ThanhPhanLenh | n
   const c = bc.canh as Canh & { hanh_dong_vi?: string };
   const k = chuanBiKeyframe(bc), pv = promptVideoCanh(bc), dm = cauDoMang(bc.nhanVat.filter((v) => c.nhan_vat.includes(v.id)));
   const coAnh = (ten: string) => k.vai.some((a) => a.nhan.includes(ten));
-  const mon = bc.nhanVat.map((v) => ({ ten: v.ten, loai: v.loai === 'nhan_vat' ? 'nhân vật' : TEN_LOAI[v.loai] ?? v.loai, trong: coAnh(v.ten), mo_ta: String(v.mo_ta ?? '').slice(0, 200) }));
+  const mon = bc.nhanVat.map((v) => ({ ten: v.ten, loai: v.loai === 'nhan_vat' ? 'nhân vật' : TEN_LOAI[v.loai] ?? v.loai, trong: true, mo_ta: `${coAnh(v.ten) ? 'gửi kèm ảnh mẫu' : 'chỉ gửi bằng chữ, chưa có ảnh mẫu'} · ${String(v.mo_ta ?? '').slice(0, 200)}` }));
   const ngoai = bc.nvPhim.filter((v) => v.loai === 'nhan_vat' && !bc.nhanVat.some((x) => x.id === v.id) && new RegExp(`\\b${v.ten.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(`${c.hanh_dong} ${c.prompt_anh}`));
   for (const v of ngoai) mon.push({ ten: v.ten, loai: 'nhân vật', trong: false, mo_ta: 'được nhắc trong tình huống nhưng không gắn vào shot' });
   const dd = (c.dan_dung ?? {}) as Record<string, unknown>, kt = bc.kt, kg = bc.khanGia ?? [];

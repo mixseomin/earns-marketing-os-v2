@@ -202,8 +202,9 @@ export function moMb3d(el, o, cb) {
   const hienThat = (o) => { for (let x = o; x; x = x.parent) if (x.visible === false) return false; return true; };
   const datTia = (e) => { const b = cv.getBoundingClientRect(); chuot.set(((e.clientX - b.left) / b.width) * 2 - 1, -((e.clientY - b.top) / b.height) * 2 + 1); bat.setFromCamera(chuot, camTd); };
   const vatDuoiChuot = (e) => { datTia(e);
-    const goc = (o) => { let g = o; while (g && !g.userData.keo && !g.userData.doiLuc) g = g.parent; return g; }, hang = (g) => (g.userData.doiLuc ? 2 : String(g.userData.keo).startsWith('set:') ? 3 : 0);
-    return bat.intersectObjects([...keoDuoc, ...bamLuc], true).filter((h) => hienThat(h.object)).map((h) => goc(h.object)).filter(Boolean).sort((x, y) => hang(x) - hang(y))[0] || null; };
+    const goc = (o) => { let g = o; while (g && !g.userData.keo && !g.userData.doiLuc) g = g.parent; return g; }, hang = (g) => { const k = String(g.userData.keo); return k.startsWith('nv:') ? 0 : g.userData.doiLuc ? 2 : k.startsWith('set:') ? 3 : 1; };   // người trước hết, rồi máy / khoá / điểm ngắm, bóng mờ, đồ set
+    // điểm ngắm đang BÁM người (may.nham): quả cầu nằm trên đầu người đó và chỗ nó do người quyết định → không bắt bấm, bấm vào là trúng người
+    return bat.intersectObjects([...keoDuoc.filter((x) => !(may.nham && x === nhinG)), ...bamLuc], true).filter((h) => hienThat(h.object)).map((h) => goc(h.object)).filter(Boolean).sort((x, y) => hang(x) - hang(y))[0] || null; };
   cv.addEventListener('pointerdown', (e) => { xuong = [e.clientX, e.clientY]; xuongTrung = null; if (e.button !== 0 || quaMay || tc.dragging || tc.axis) return;
     const g = vatDuoiChuot(e); xuongTrung = g; if (g && !g.userData.doiLuc && g !== chon) { chonVat(g); cb.chon?.(g.userData.keo); ve(); }
     // BẤM GIỮ trên người / đồ / máy rồi kéo = dời trên mặt sàn ngang chỗ nó đứng (mũi tên vẫn dùng để dời đúng một trục / lên xuống)

@@ -609,7 +609,15 @@ def phim_chi_sx(cts=(), q=None):
 def rd_hop_le(camp_id, ns_moi, ns_cu):
     """LUẬT RĐ (anh 30/11/2026 "đảm bảo việc chạy RĐ ko có bất kỳ chặn hay lỗi nào"): đọc VẬT, không tin cờ người gọi — camp ★ ROAS (sổ etp.camp)
     + mức mới ≤ ⌊mức đang chạy × 1,5⌋ ≤ $30. Đúng → kiem() / cửa API miễn mọi phanh / trần trừ phim cấm · phim không Âu-Mỹ · trần tuyệt đối $30 · dừng khẩn."""
-    try: return bool(camp_id) and ns_moi is not None and ns_cu is not None and float(ns_moi) <= min(int(float(ns_cu) * 1.5), TRAN_TUYET) and int(camp_id) in camp_roas()
+    try: return bool(camp_id) and ns_moi is not None and ns_cu is not None and (float(ns_moi) <= min(int(float(ns_cu) * 1.5), TRAN_TUYET) or rk_buoc(ns_moi, ns_cu)) and int(camp_id) in camp_roas()
+    except Exception: return False
+def rk_buoc(ns_moi, ns_cu):
+    """LUẬT RK (anh 01/12/2026, cách chạy Kiên — sổ luật roas_kien): mức mới đúng là BẬC KẾ của mức đang chạy trên thang Kiên ($5 → $10 là ×2, ngoài ⌊×1,5⌋ của RĐ)."""
+    try:
+        rk = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "web", "src", "lib", "etp-bang-luat.json"))).get("roas_kien") or {}
+        if rk.get("tat"): return False
+        ke = next((int(b) for b in sorted(int(x) for x in rk.get("bac") or []) if b > float(ns_cu)), None)
+        return ke is not None and float(ns_moi) == ke and ke <= TRAN_TUYET
     except Exception: return False
 
 def chan_cua(viec, ch, camp_id=None, thay=False, ve=False, lich=False, cts=(), goc=None, q=None, tt=False, rd=False):

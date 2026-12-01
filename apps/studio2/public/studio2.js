@@ -1768,7 +1768,8 @@ function veMb0() {
   const cbm = GOC[c.id]?.mb_canh_bao || [], loiT = [...loi, ...cbm];
   const tieu = `<div class="mb-tieu${E.mb3 ? ' o3' : ''}${loiT.length ? ' loi' : ''}"${loiT.length ? ` title="${esc(loiT.join(' · '))}"` : ''}>Cảnh ${i + 1} · ${esc(setCua(c)?.ten || '')}${loiT.length ? ` · ${loiT.length} điểm cần xem` : ''}`
     + `${cbm.length && D.that ? ' <button type="button" class="bt mb-ai-sua" data-d="mbAiSua" title="Gửi các điểm bất thường cho Lệnh AI để đưa về hợp lý (↶ hoàn tác được)">✦ Nhờ AI sửa</button>' : ''}</div>`;
-  const chan = `${tieu}<div class="mb-chan">${benBat() ? '' : veNoi(c)}<div class="mb-hang">${veHang(c, { giu, tr0, loi, i })}</div>`
+  // 3D: bảng chi tiết không nổi đè lên khung (che mất người / quả cầu ngắm, bấm trúng bảng thay vì vật) — ở cột ▤ / Thuộc tính
+  const chan = `${tieu}<div class="mb-chan">${benBat() || E.mb3 ? '' : veNoi(c)}<div class="mb-hang">${veHang(c, { giu, tr0, loi, i })}</div>`
     + (() => { const { thieu, chuaDat } = lechMb(c); if (!thieu.length && !chuaDat.length) return '';
       const nut = (x, co, chu, tip) => `<button type="button" class="bt" data-d="nvLech" data-g="n${x.id}" data-co="${co}" title="${esc(tip)}">${esc(chu)}</button>`;
       return `<div class="mb-lech" role="status" aria-label="Danh sách nhân vật lệch mặt bằng"><b>Lệch</b>${thieu.map((x) => `<span>${esc(x.ten)} trên mặt bằng, thiếu trong danh sách ${nut(x, 1, 'Thêm vào cảnh', `Ghi ${x.ten} vào danh sách nhân vật của cảnh`)}${nut(x, 0, 'Bỏ khỏi mặt bằng', `Gỡ ${x.ten} khỏi mặt bằng cảnh này`)}</span>`).join('')}`

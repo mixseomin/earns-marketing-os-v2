@@ -304,6 +304,14 @@ def main():
                  union all select t.camp_id, g.goc, g.content_id, t.sau + 1 from t join etp.camp g on g.camp_id = t.goc where coalesce(t.content_id, 0) = 0 and t.sau < 12),
                x as (select distinct on (camp_id) camp_id, content_id from t where coalesce(content_id, 0) <> 0 order by camp_id, sau)
              update etp.camp c set content_id = x.content_id from x where c.camp_id = x.camp_id and coalesce(c.content_id, 0) = 0""")
+        # MÃ CREATIVE cũng vậy (anh 01/12/2026 soi ★ ROAS: 317 camp nhà mang creative 0 — không chấm được theo dạng creative): tên camp ghi "cr moi #<mã>" thì lấy
+        # mã đó (chỉ khi mã có trong kho và đúng phim của camp); còn lại leo chuỗi gốc như phim. Gốc đời đầu cũng 0 (bài đăng cũ từ trước khi có kho) thì để nguyên 0
+        q(r"""update etp.camp c set creative_id = r.creative_id from etp.creative r
+               where coalesce(c.creative_id, 0) = 0 and r.creative_id = (regexp_match(c.ten, 'cr moi #(\d+)'))[1]::int and r.content_id = c.content_id""")
+        q("""with recursive t as (select camp_id, goc, creative_id, 0 as sau from etp.camp where coalesce(creative_id, 0) = 0 and goc is not null
+                 union all select t.camp_id, g.goc, g.creative_id, t.sau + 1 from t join etp.camp g on g.camp_id = t.goc where coalesce(t.creative_id, 0) = 0 and t.sau < 12),
+               x as (select distinct on (camp_id) camp_id, creative_id from t where coalesce(creative_id, 0) <> 0 order by camp_id, sau)
+             update etp.camp c set creative_id = x.creative_id from x where c.camp_id = x.camp_id and coalesce(c.creative_id, 0) = 0""")
     except Exception as e: loi.append(f"camp: {e}")
     moc('KHO THÔ REPORT THEO AD (bắt đầu chạy nền)')
     KT = ThreadPoolExecutor(1); kt = KT.submit(kho_tho, nay, kq, loi)   # chờ ở NƯỚC GIAO cuối lượt (xem kho_tho)

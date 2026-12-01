@@ -189,12 +189,18 @@ export function moMb3d(el, o, cb) {
     const v = may.vi_tri[+k.slice(3)]; let h = Math.round((g.rotation.y * 180) / Math.PI) % 360; if (h < 0) h += 360;
     return { vi_tri: [ket ? { ten: v.ten, den: raV(g.position), huong_den: h } : { ten: v.ten, tam: raV(g.position), huong: h }] }; };
   const bat = new THREE.Raycaster(), chuot = new THREE.Vector2(); let xuong = null;
-  cv.addEventListener('pointerdown', (e) => { xuong = [e.clientX, e.clientY]; });
-  cv.addEventListener('pointerup', (e) => { if (!xuong || Math.hypot(e.clientX - xuong[0], e.clientY - xuong[1]) > 4 || tc.dragging || quaMay) return; const b = cv.getBoundingClientRect();
-    chuot.set(((e.clientX - b.left) / b.width) * 2 - 1, -((e.clientY - b.top) / b.height) * 2 + 1); bat.setFromCamera(chuot, camTd);
-    const hit = bat.intersectObjects([...keoDuoc, ...bamLuc], true)[0]; let g = hit?.object; while (g && !g.userData.keo && !g.userData.doiLuc) g = g.parent;
+  // BẤM CHỌN (anh 01/12/2026 "bấm vào mà không thấy chọn"): chọn NGAY lúc nhấn chuột như Blender; tia bấm bỏ qua vật đang ẩn (tường cắt lớp);
+  // trúng nhiều thứ chồng nhau thì ưu tiên người / máy / điểm ngắm, rồi bóng mờ, cuối cùng mới tới đồ bộ set; nhả chuột tại chỗ trên nền trống = bỏ chọn
+  let xuongTrung = null;
+  const hienThat = (o) => { for (let x = o; x; x = x.parent) if (x.visible === false) return false; return true; };
+  const vatDuoiChuot = (e) => { const b = cv.getBoundingClientRect(); chuot.set(((e.clientX - b.left) / b.width) * 2 - 1, -((e.clientY - b.top) / b.height) * 2 + 1); bat.setFromCamera(chuot, camTd);
+    const goc = (o) => { let g = o; while (g && !g.userData.keo && !g.userData.doiLuc) g = g.parent; return g; }, hang = (g) => (g.userData.doiLuc ? 2 : String(g.userData.keo).startsWith('set:') ? 3 : 0);
+    return bat.intersectObjects([...keoDuoc, ...bamLuc], true).filter((h) => hienThat(h.object)).map((h) => goc(h.object)).filter(Boolean).sort((x, y) => hang(x) - hang(y))[0] || null; };
+  cv.addEventListener('pointerdown', (e) => { xuong = [e.clientX, e.clientY]; xuongTrung = null; if (e.button !== 0 || quaMay || tc.dragging || tc.axis) return;
+    const g = vatDuoiChuot(e); xuongTrung = g; if (g && !g.userData.doiLuc && g !== chon) { chonVat(g); cb.chon?.(g.userData.keo); ve(); } });
+  cv.addEventListener('pointerup', (e) => { if (!xuong || Math.hypot(e.clientX - xuong[0], e.clientY - xuong[1]) > 10 || tc.dragging || quaMay) return; const g = xuongTrung; xuongTrung = null;
     if (g?.userData.doiLuc) { cb.luc?.(); return; }   // bấm máy / người mờ của đầu kia: sang lúc đó
-    chonVat(g); cb.chon?.(chon?.userData.keo || null); ve(); });
+    if (g || !chon) return; chonVat(null); cb.chon?.(null); ve(); });
   el.querySelector('.m3-nut').addEventListener('click', (e) => { const b = e.target.closest('[data-m3]'); if (!b) return;
     if (b.dataset.m3 === 'nhin') { quaMay = !quaMay; el.querySelector('.m3-duong')?.toggleAttribute('hidden', quaMay); tc.enabled = !quaMay; tc.getHelper().visible = !quaMay; ql.enabled = !quaMay; } else cheDo = b.dataset.m3; datCheDo(); ve(); });
   function ve() {

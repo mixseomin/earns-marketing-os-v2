@@ -16,6 +16,8 @@ underwear, an explicitly seductive / sexual pose) · shirtless people embracing 
 CLOTHING IS NOT A VIOLATION (anh 04/11/2026: My Ex-Wife is a Secret Billionaire bị loại oan vì váy đỏ cổ sâu): evening gowns, low-cut or V-neck dresses, visible
 cleavage in a normal outfit, off-shoulder tops, bare arms / legs, swimwear in a normal non-sexual setting → dat = true. Only fail when it is lingerie / underwear,
 (near-)nudity, or the pose / framing is clearly sexual.
+COLD WEAPONS IN PERIOD / FANTASY / MARTIAL-ARTS COSTUME ARE NOT A VIOLATION (anh 01/12/2026: Me humillaron sin conocer mi poder bị loại oan vì cây giáo + kiếm): swords, spears,
+bows, staffs, daggers carried or displayed as part of a warrior / cultivation / historical / fantasy look → dat = true. Weapons fail only for a GUN, or any weapon pressed against / stabbing a person.
 NOT a weapon (do not fail for it): robots, mecha, armor, spaceships or other sci-fi machines, magic effects, crowns / scepters as costume (anh 03/11/2026: Mech King bị loại oan vì robot).
 NOT a violation either (anh 03/11/2026: Dragonborn Bloodcore + My Choice Makes the Dragon King bị loại oan): fantasy armor / costumes with no weapon actually visible,
 dragons and other creatures, glowing magic veins, dark markings / tattoos / cracks on skin that are a fantasy effect (only fail for wounds when blood or open injury is visible).

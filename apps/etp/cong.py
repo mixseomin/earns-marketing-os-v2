@@ -508,7 +508,9 @@ def phim_cam(camp_ids=(), cts=(), q=None):
     r = (r or "").strip().splitlines()
     if not r or "|" not in r[0]: return None
     c, ly = r[0].split("|", 1)
-    return LY_PHIM_CAM.format(c, KHOA_PHIM_CAM, ly[:160])
+    # NGUỒN CẤM (anh 01/12/2026 "Ai bảo mày đây là phim Etho cấm"): sổ gộp cả cấm của Etho lẫn máy nhà tự loại (soat_18_ai.py) — ghi rõ nguồn khi là máy nhà
+    nguon = "máy nhà tự loại, KHÔNG phải Etho cấm — " if ly.startswith("AI soát poster") else ""
+    return nguon + LY_PHIM_CAM.format(c, KHOA_PHIM_CAM, ly[:160])
 def ly_au_my(ct):
     """lý do chặn LÊN CAMP vì nhóm gốc | None. MỘT nguồn cho cổng kiem (tạo / nhân bản) và cho bước dựng TRƯỚC khi tốn AI (dung-mau qua --phim-cam --au-my):
     góp ý #2008 — phiếu AD phim 110973 (hoat_hinh) dựng trọn rồi mới bị kiem chặn ở bước lên camp → thẻ Chờ lên đỏ "Lên camp lỗi" kèm nút lên lại vô vọng.

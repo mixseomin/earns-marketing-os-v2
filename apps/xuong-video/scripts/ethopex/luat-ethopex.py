@@ -976,9 +976,12 @@ tang30 = [x for x in tang30 if int(x[0] or 0) not in bo2]
 dung_dem = []
 # CAMP ROAS — DẠNG RIÊNG (tài liệu Support 26/10/2026; anh: "Camp ROAS là 1 dạng riêng, miễn hết các luật"): camp ★ … duplicate by <gốc> (nhan-ban.py --roas)
 # ra khỏi MỌI danh sách luật ở trên (tắt / T7 / tăng / giảm / hạ / nhân bản / thang / dừng đêm / T30 / thay creative) — chỉ còn luật tắt ROAS của Support:
-# LUẬT RL (ROAS lỗ): 2 ngày đã khép ĐỀU có chi và ĐỀU lỗ, cộng 2 ngày chi > $20, ROI < 0% → báo trước một nhịp rồi MÁY TỰ TẮT, cùng đường T2 / L3 / L4 / OFF
+# LUẬT RL (ROAS lỗ): 2 ngày đã khép ĐỀU có chi và ĐỀU lỗ, cộng 2 ngày chi > min($20, một ngày ngân sách), ROI < 0% → báo trước một nhịp rồi MÁY TỰ TẮT, cùng đường T2 / L3 / L4 / OFF
 # (anh 30/10/2026: "Thêm luật tắt cho khớp mọi thứ để nhìn rõ trên màn hình. Ko đc để luật ngầm nào" — trước đó chỉ báo Telegram chờ anh bấm, thẻ xét luật không có điều kiện nào).
 ROAS_CHI, ROAS_ROI = 20, 0   # anh 28/10/2026: "camp lãi sao lại đòi tắt" — chỉ báo khi LỖ (ROI < 0%); bản Support 26/10 là < 30% báo cả camp đang lãi
+# NGƯỠNG CHI RL THEO NGÂN SÁCH (anh 01/12/2026 "Rule ngu kiểu này đã sửa rồi sao vẫn ko thấy đúng ?" — #1988 chỉ đổi nhãn Gần/Xa, luật vẫn $20 cố định nên camp ★ $5
+# (2 ngày tiêu tối đa $10) lỗ −51% không bao giờ bị RL chạm): chi 2 ngày phải > min($20, MỘT ngày ngân sách) — camp ≥ $20 giữ nguyên $20, camp nhỏ chạm sau một ngày ngân sách.
+rl_chi = lambda ns: min(float(ROAS_CHI), float(ns)) if ns and float(ns) > 0 else float(ROAS_CHI)
 _bo_roas = lambda ds: [x for x in ds if int(x[0] or 0) not in _ROAS]
 # CX — CHỢ ÂM: CẮT CAMP TỆ NHẤT TRƯỚC (anh 12/11/2026 duyệt "Cắt camp tệ nhất trước khi chợ âm", sau ngày cả chợ −23%): dây báo động chợ đứt
 # (apps/etp/tu_van.py du_bao — cả đội + nhà cộng dồn từ 07:00 ≤ −15% trên chi ≥ $200, 2 giờ gần nhất chưa về mức thường) → camp thường nhà hôm nay chi ≥ $CX_CHI,
@@ -1073,7 +1076,7 @@ try:
     if _ROAS & _bat:
         # anh 28/10/2026 (góp ý #1460 "mới chạy 1 hôm bị âm đã đòi tắt. Hôm sau lại dương"): bỏ nhánh MỘT ngày — chỉ báo khi 2 ngày đã khép
         # ĐỀU có chi và ĐỀU lỗ, cộng 2 ngày chi > $20 mà ROI < 0%. Một ngày âm rồi ngày sau dương = không báo.
-        # KHÔNG hạ mốc $20 / không thêm nhánh 3 ngày lỗ liền (đo 15/11/2026, 189 camp ROAS 26/10–14/11: camp lỗ 2 ngày chi < $20 thì 7 ngày sau lãi
+        # (Mốc $20 chỉ còn là TRẦN — camp ngân sách < $20 dùng một ngày ngân sách, anh 01/12/2026, xem rl_chi.) Không thêm nhánh 3 ngày lỗ liền (đo 15/11/2026, 189 camp ROAS 26/10–14/11: camp lỗ 2 ngày chi < $20 thì 7 ngày sau lãi
         # +11…+32%, lỗ 3 ngày liền +27% — tắt sớm mất ~$360 lãi; anh chốt xoá RL3).
         # BỎ NGÀY THỊ TRƯỜNG XẤU (anh 15/11/2026 "Sao camp ROAS này bị tắt?" #87792 7 ngày +18%: RL tắt 15:56 14/11 bằng 12/11 — ngày xấu, giá AdSense tụt — cộng 13/11;
         # cùng lượt tắt #93812 7 ngày trước +87% và #96184): luật 09/11 "★ ROAS bỏ ngày xấu" đã áp L3 / L4 / G10 mà RL sót → RL lấy 2 ngày đã khép gần nhất KHÔNG xấu.
@@ -1082,7 +1085,7 @@ try:
         for k, v in _r2.items(): _rg.setdefault(k, dict(v))
         for cid in sorted(_ROAS & _bat):
             a1, a2, a = (x.get(cid) or x.get(str(cid)) for x in (_r1, _r2, _rg))
-            if a and a1 and a2 and a1["chi"] > 0 and a2["chi"] > 0 and a["chi"] > ROAS_CHI and roi(a) < ROAS_ROI and roi(a1) < 0 and roi(a2) < 0:
+            if a and a1 and a2 and a1["chi"] > 0 and a2["chi"] > 0 and a["chi"] > rl_chi(a["budget"]) and roi(a) < ROAS_ROI and roi(a1) < 0 and roi(a2) < 0:
                 tat_roas.append((cid, f"#{a['ten'][:80]} · 2 ngày đã khép không xấu ({_rl2[8:10]}/{_rl2[5:7]} {roi(a2):+.0f}% · {_rl1[8:10]}/{_rl1[5:7]} {roi(a1):+.0f}%): chi ${a['chi']:.2f} · thu ${a['thu']:.2f} · lãi ${a['thu'] - a['chi']:+.2f} · ROI {roi(a):+.0f}% → TẮT (luật RL)"))
 except Exception as e:
     loi_may.append((0, f"luật RL (ROAS lỗ) không đọc được Report: {str(e)[:80]}"))
@@ -1528,12 +1531,12 @@ def _xet_luat():
                 _g = lambda t: (globals().get(t) or {}).get(cid) or (globals().get(t) or {}).get(str(cid))
                 a1_, a2_, ag_ = _g("_r1"), _g("_r2"), _g("_rg")
                 r1_, r2_, rg_ = (roi(x) if x and x["chi"] > 0 else None for x in (a1_, a2_, ag_))
-                _rl_toi = 2 * float(ns or 0) > ROAS_CHI   # 2 ngày đã khép kế tiếp tiêu tối đa 2 × ngân sách — không quá $ROAS_CHI thì RL không bao giờ chạm (#1988)
-                ls.append(L("rl", "RL · ROAS lỗ 2 ngày", f"Camp ★ ROAS (miễn luật camp thường, trừ L4 — 03/11/2026): 2 ngày đã khép ĐỀU có chi và ĐỀU lỗ, cộng 2 ngày chi > ${ROAS_CHI} mà ROI < {ROAS_ROI}% (bỏ ngày thị trường xấu, 15/11/2026) → báo trước một nhịp rồi máy tự tắt.",
+                _rl_c = rl_chi(ns)   # cùng ngưỡng với lúc xét tắt (rl_chi) — không còn ca 'không với tới'
+                ls.append(L("rl", "RL · ROAS lỗ 2 ngày", f"Camp ★ ROAS (miễn luật camp thường, trừ L4 — 03/11/2026): 2 ngày đã khép ĐỀU có chi và ĐỀU lỗ, cộng 2 ngày chi > min(${ROAS_CHI}, một ngày ngân sách) mà ROI < {ROAS_ROI}% (bỏ ngày thị trường xấu, 15/11/2026; ngưỡng theo ngân sách 01/12/2026) → báo trước một nhịp rồi máy tự tắt.",
                     [[f"ROI ngày {_rl2[8:10]}/{_rl2[5:7]}", f(r2_, "%"), "< 0%", r2_ is not None and r2_ < 0], [f"ROI ngày {_rl1[8:10]}/{_rl1[5:7]}", f(r1_, "%"), "< 0%", r1_ is not None and r1_ < 0],
-                     ["Chi 2 ngày", f((ag_ or {}).get("chi"), "$"), f"> ${ROAS_CHI}" + ("" if _rl_toi else f" · NS ${float(ns or 0):g} × 2 = ${2 * float(ns or 0):g}, không với tới"), bool(ag_) and ag_["chi"] > ROAS_CHI], ["ROI 2 ngày", f(rg_, "%"), f"< {ROAS_ROI}%", rg_ is not None and rg_ < ROAS_ROI]],
+                     ["Chi 2 ngày", f((ag_ or {}).get("chi"), "$"), f"> ${_rl_c:g}" + ("" if _rl_c >= ROAS_CHI else f" (= 1 ngày NS ${float(ns or 0):g})"), bool(ag_) and ag_["chi"] > _rl_c], ["ROI 2 ngày", f(rg_, "%"), f"< {ROAS_ROI}%", rg_ is not None and rg_ < ROAS_ROI]],
                     "tat_roas" if int(cid) in vao["tat_roas"] else None, (f"AB08 nhánh thử: chạm luật nhưng GIỮ ở ${G10_DICH}, không tắt (L4 vẫn tắt)" if int(cid) in _ab_giu_cam else None), lo=None if rg_ is None else rg_ < 0,
-                    voi_toi=_rl_toi or bool(ag_) and ag_["chi"] > ROAS_CHI))
+                    ))
                 _a0 = _g("_g0"); _t0 = _tao.get(cid); _tu0 = (dt.datetime.now(dt.timezone.utc) - _t0).days if _t0 else None
                 ls.append(L("r0", "R0 · ROAS không tiêu", f"Camp ★ ROAS đã lên > {R0_NGAY + 1} ngày, {R0_NGAY} ngày đã khép gần nhất cộng chi < max(${R0_CHI:g}, {R0_PHAN:.0%} ngân sách {R0_NGAY} ngày) (thầu ROAS không thắng) → báo trước một nhịp rồi máy tắt, trả ngân sách cho việc khác (anh 02/11/2026).",
                     [["Tuổi camp", "—" if _tu0 is None else f"{_tu0} ngày", f"> {R0_NGAY} ngày", _tu0 is not None and _tu0 >= R0_NGAY + 1], [f"Chi {R0_NGAY} ngày đã khép", f((_a0 or {}).get("chi", 0.0), "$"), f"< ${r0_chi(ns):g}", (_a0 or {}).get("chi", 0.0) < r0_chi(ns)]],
@@ -1783,7 +1786,7 @@ trong = any(abs(((gio - m + 12) % 24) - 12) <= 1 for m in (21, 0, 8))
 in_ = lambda tieu, ds, rong="(không)": (print(tieu), print("\n".join("  " + s for _, s in ds) or "  " + rong))
 print(f"Giờ VN {vn:%H:%M %d/%m} · khung tăng ngân sách ~21h / ~24h / 8h: " + ("ĐANG TRONG KHUNG" if trong else f"mốc kế ~{int(moc) % 24}h") + " (ngân sách còn thấp $1–3 thì chưa cần canh giờ; không thu lại sau khung)")
 in_("CẦN TẮT — OFF (camp ≥ 7 ngày, tiêu > $10 từ trước tới nay, ROI < −50%) — MÁY TẮT (báo trước một nhịp):", tat_l)
-in_(f"LUẬT RL (camp ★ ROAS, 2 ngày đã khép đều lỗ, cộng chi > ${ROAS_CHI} mà ROI < {ROAS_ROI}%) — BÁO TRƯỚC MỘT NHỊP RỒI MÁY TỰ TẮT:", tat_roas, "(không)")
+in_(f"LUẬT RL (camp ★ ROAS, 2 ngày đã khép đều lỗ, cộng chi > min(${ROAS_CHI}, 1 ngày ngân sách) mà ROI < {ROAS_ROI}%) — BÁO TRƯỚC MỘT NHỊP RỒI MÁY TỰ TẮT:", tat_roas, "(không)")
 in_(f"LUẬT RS (camp ★ ROAS hẹn chạy khung 22h VN, tới 07:00 sáng {RS_NGUONG}) — MÁY TẮT LUÔN, mọi khung giờ:", tat_rs, "(không)")
 in_(f"LUẬT R15 (camp ★ ROAS lên khung 07h VN, từ 15h VN số hôm nay {R15_NGUONG}) — MÁY TẮT LUÔN:", tat_r15, "(không)")
 in_(f"LUẬT G10 (chỉ còn cho ★ ROAS, camp thường L0 tắt trước — ngân sách > ${G10_NS}, 3 ngày đã khép ROI < {G10_ROI}%) — MÁY HẠ THẲNG VỀ ${G10_DICH}:", g10, "(không)")

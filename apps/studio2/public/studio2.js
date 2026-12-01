@@ -1725,8 +1725,9 @@ function veMb() {
     huyMb3(); el.innerHTML = `<div class="mb-than"></div>${chan}`;
     const tt = { k, than: el.querySelector('.mb-than'), api: null }; MB3 = tt;
     import('./mb3d.js?v=__BAN__').then((M) => { if (MB3 !== tt) return;
-      const kx = D.that?.tap || D.ten; tt.api = M.moMb3d(tt.than, { set: setCua(c), suaSet: true, ket: E.mbLuc === 'ket', xem: GOC[c.id]?.may_3d?.xem?.d3 || (E.m3Xem?.tap === kx ? E.m3Xem : null), khoi: b3.khoi, may: { ...raw, vi_tri: Array.isArray(raw.vi_tri) ? raw.vi_tri : [] }, doc },
-        { doi: (p) => (p.set != null ? doiSet(p.set, p.doi) : luu3(D.canh.find((x) => x.id === c.id) || c, p, true)), xem: (v, nguoi) => { E.m3Xem = { ...v, tap: kx }; if (nguoi) luuXem(c, 'd3', v); }, luc: () => { E.mbLuc = E.mbLuc === 'ket' ? 'dau' : 'ket'; veMb(); } }); },
+      const kx = D.that?.tap || D.ten; tt.api = M.moMb3d(tt.than, { set: setCua(c), suaSet: true, ket: E.mbLuc === 'ket', xem: GOC[c.id]?.may_3d?.xem?.d3 || (E.m3Xem?.tap === kx ? E.m3Xem : null), khoi: b3.khoi, may: { ...raw, vi_tri: Array.isArray(raw.vi_tri) ? raw.vi_tri : [] }, doc, mauCd: MAY_CD, cm: raw.chuyen_may || '' },
+        { doi: (p) => (p.set != null ? doiSet(p.set, p.doi) : luu3(D.canh.find((x) => x.id === c.id) || c, p, true)),
+          mau: (kieu) => { const c2 = D.canh.find((x) => x.id === c.id) || c; if (c2.m3) luu3(c2, cdPatch(c2.m3, kieu)); }, xem: (v, nguoi) => { E.m3Xem = { ...v, tap: kx }; if (nguoi) luuXem(c, 'd3', v); }, luc: () => { E.mbLuc = E.mbLuc === 'ket' ? 'dau' : 'ket'; veMb(); } }); kim3d(); },
     (e) => { if (MB3 === tt) tt.than.innerHTML = `<div class="trong-w">Không mở được trình 3D: ${esc(e.message)}</div>`; });
     return;
   }
@@ -1854,6 +1855,12 @@ function veKim(theo) {
   const k = $('#kim'); if (!k) return; k.style.left = `${E.t * E.pxs}px`;
   const g = `${gio(E.t)} / ${gio(tong())}`, tg = $('#tlGio'); if (tg) tg.textContent = g; $('#kGio').textContent = g;
   if (theo) { const cu = $('#tlCuon'), x = E.t * E.pxs; if (x > cu.scrollLeft + cu.clientWidth - 60 || x < cu.scrollLeft) cu.scrollLeft = Math.max(0, x - 40); }
+  kim3d();
+}
+/** máy quay tại kim trên khung 3D (góp ý #2005): kim nằm trong shot đang mở 3D → máy đỏ đứng đúng chỗ máy lúc đó; kim sang shot khác → giấu */
+function kim3d() {
+  if (!MB3?.api?.kim || !D.canh?.length) return; const { c, s } = canhTai(Math.min(E.t, tong() - 0.001));
+  MB3.api.kim(c && MB3.k.startsWith(`${c.id}|`) && c.tg > 0 ? (E.t - s) / c.tg : null, gio(E.t));
 }
 /** menu Hiện + nút Ẩn tạm của Khung xem (góp ý #2002): bỏ tick = luôn ẩn thứ đó (nhớ trong trình duyệt), Ẩn tạm = ẩn hết đồ đè để xem hình gốc */
 function apKhung() { const k = $('#k'); if (!k) return; const a = new Set(E.anKhung || []);

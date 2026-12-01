@@ -333,6 +333,8 @@ html.dung-mo body { padding-block: 10px }
 .m3-goc { position: absolute; top: 8px; right: 8px; border: 1px solid #f2c770; border-radius: 3px; pointer-events: none }
 .m3-nut { position: absolute; left: 8px; top: 8px; display: flex; gap: 4px } .m3-nut .bt[aria-pressed="true"] { background: #f2c770; color: #141a33 }
 .m3-goi { position: absolute; left: 8px; bottom: 6px; font-size: 11px; color: var(--man-chu); pointer-events: none }
+.m3-duong { position: absolute; left: 8px; top: 40px; display: flex; align-items: center; gap: 6px; padding: 2px 6px; border-radius: 3px; background: rgba(17,17,17,.7); color: #f2c770; font: 600 11px var(--f-than) } .m3-duong[hidden] { display: none } .m3-duong select { font: inherit; font-weight: 400; max-width: 180px }
+.m3-kim { position: absolute; transform: translate(-50%, -100%); padding: 1px 5px; border-radius: 3px; background: #e5484d; color: #fff; font: 600 10px var(--f-than); white-space: nowrap; pointer-events: none } .m3-kim[hidden] { display: none }
 .mb-nv { cursor: grab } .mb-nv circle { stroke: var(--man-chu) } .mb-nv line { stroke: var(--man-chu); stroke-linecap: round } .mb-nv text { fill: #fff; font-family: var(--f-than); font-weight: 700; text-anchor: middle; pointer-events: none }
 .mb-thay { fill: #f2c770; fill-opacity: .2; stroke: #f2c770 } .mb-ngam { stroke: #f2c770 }
 .mb-diem { fill: none; stroke: #f2c770; cursor: grab; pointer-events: all } .mb-may { cursor: grab } .mb-may circle { fill: #f2c770 } .mb-may path { fill: #141a33 }

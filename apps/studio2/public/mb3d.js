@@ -96,7 +96,10 @@ export function moMb3d(el, o, cb) {
   let ket = !!o.ket;
   el.innerHTML = '<div class="m3-khung"><canvas class="m3-ve"></canvas><div class="m3-goc" title="Khung máy quay của shot"><span>Máy quay · ' + (o.may.ong_kinh || 35) + ' mm · ' + (ket ? 'cuối' : 'đầu') + ' shot</span></div>'
     + '<div class="m3-nut"><button type="button" class="bt" data-m3="di" aria-pressed="true">Di chuyển</button><button type="button" class="bt" data-m3="xoay" aria-pressed="false">Xoay</button><button type="button" class="bt" data-m3="nhin" aria-pressed="false">Nhìn qua máy</button></div>'
-    + '<div class="m3-goi nho">Bấm người / đồ set / máy quay / điểm ngắm để chọn, kéo mũi tên để dời. Thả tay là lưu.</div></div>';
+    // ĐƯỜNG MÁY theo mẫu ngành (góp ý #2004): chọn kiểu chuyển máy — máy tự tính chỗ kết; kéo hai đầu ống vàng để chỉnh lại
+    + (o.mauCd?.length ? '<label class="m3-duong" title="Kiểu chuyển máy quay trong shot theo cách gọi của ngành phim. Chọn xong có thể kéo máy vàng (đầu) và máy mờ (cuối) để chỉnh đường">Đường máy <select data-m3cd>'
+      + o.mauCd.map(([k, t]) => `<option value="${k}"${(o.cm || '') === k ? ' selected' : ''}>${t}</option>`).join('') + '</select></label>' : '')
+    + '<div class="m3-goi nho">Bấm người / đồ set / máy quay / điểm ngắm để chọn, kéo mũi tên để dời. Ống vàng là đường máy: kéo máy vàng hoặc máy mờ để sửa. Máy đỏ là chỗ máy tại kim timeline. Thả tay là lưu.</div></div>';
   const cv = el.querySelector('.m3-ve'), goc = el.querySelector('.m3-goc');
   const r = new THREE.WebGLRenderer({ canvas: cv, antialias: true }); r.setPixelRatio(Math.min(2, devicePixelRatio || 1)); r.setScissorTest(true);
   const canh = new THREE.Scene(); canh.background = new THREE.Color('#3a3b44');
@@ -120,7 +123,6 @@ export function moMb3d(el, o, cb) {
   // đường đi trong shot (chỗ mở → điểm giữa → chỗ kết), đường máy di chuyển, nét vẽ tự do — vẽ sát sàn để thấy cả bố cục đầu / cuối
   const duongG = (pts, mau) => canh.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts.map((p) => V([p[0], p[1], 3]))), new THREE.LineBasicMaterial({ color: mau })));
   for (const v of may.vi_tri) if (Array.isArray(v.tam) && (v.den || v.nhip?.length)) duongG([v.tam, ...(v.nhip || []).map((q) => q.p), v.den || v.tam], '#f2a23a');
-  if (Array.isArray(may.dat_den)) canh.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([V(may.dat), V(may.dat_den)]), new THREE.LineBasicMaterial({ color: '#f2c770' })));
   for (const n of may.ve || []) if (Array.isArray(n?.d) && n.d.length > 1) duongG(n.d, n.mau || '#e0457b');
   // máy quay + điểm ngắm
   const camShot = new THREE.PerspectiveCamera(fovMay(+may.ong_kinh || 35, o.doc), o.doc ? 9 / 16 : 16 / 9, 1, 50000);
@@ -131,12 +133,26 @@ export function moMb3d(el, o, cb) {
   let mayB = null;
   const datMay = () => { mayG.position.copy(V(ket ? may.dat_den || may.dat : may.dat)); nhinG.position.copy(V(ket ? may.nhin_den || may.nhin : may.nhin));
     if (mayB) { mayB.position.copy(V(ket ? may.dat : may.dat_den)); mayB.lookAt(V(ket ? may.nhin : may.nhin_den || may.nhin)); } };
-  // máy di chuyển trong shot: bóng mờ của máy ở đầu kia
-  if (Array.isArray(may.dat_den)) { mayB = new THREE.Mesh(new THREE.BoxGeometry(22, 16, 30), chat('#f2c770', 0, 0.3)); mayB.userData.doiLuc = true; canh.add(mayB); bamLuc.push(mayB); }
+  // máy di chuyển trong shot: bóng mờ của máy ở đầu kia — KÉO ĐƯỢC ngay (góp ý #2004: sửa đường máy không phải đổi Đầu / Cuối)
+  if (Array.isArray(may.dat_den)) { mayB = new THREE.Mesh(new THREE.BoxGeometry(22, 16, 30), chat('#f2c770', 0, 0.45)); mayB.userData.keo = 'mayKia'; canh.add(mayB); keoDuoc.push(mayB); }
   datMay();
+  // ĐƯỜNG MÁY (góp ý #2004): ống vàng từ chỗ máy mở shot tới chỗ kết, mũi tên giữa đường chỉ chiều đi; điểm ngắm đổi trong shot (lia / ngửa) có nét đứt riêng
+  const duongMat = chat('#f2c770', 1.2), duongM = new THREE.Mesh(new THREE.BufferGeometry(), duongMat), muiM = new THREE.Mesh(new THREE.ConeGeometry(9, 24, 16), duongMat);
+  const nhinDuong = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineDashedMaterial({ color: '#f2c770', dashSize: 10, gapSize: 8 })); canh.add(duongM, muiM, nhinDuong);
+  const haiDau = () => [ket ? mayB?.position ?? V(may.dat) : mayG.position, ket ? mayG.position : mayB?.position ?? (Array.isArray(may.dat_den) ? V(may.dat_den) : mayG.position)];
+  const haiNhin = () => [ket ? V(may.nhin) : nhinG.position, ket ? nhinG.position : Array.isArray(may.nhin_den) ? V(may.nhin_den) : nhinG.position];
+  const veDuong = () => { const [a, b] = haiDau(), co = a.distanceTo(b) > 1; duongM.visible = muiM.visible = co;
+    if (co) { duongM.geometry.dispose(); duongM.geometry = new THREE.TubeGeometry(new THREE.LineCurve3(a.clone(), b.clone()), 1, 3, 8, false); const d = b.clone().sub(a).normalize(); muiM.position.copy(a).lerp(b, 0.5); muiM.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d); }
+    const [na, nb] = haiNhin(); nhinDuong.visible = na.distanceTo(nb) > 1; if (nhinDuong.visible) { nhinDuong.geometry.setFromPoints([na, nb]); nhinDuong.computeLineDistances(); } };
+  // MÁY TẠI KIM (góp ý #2005): máy đỏ đứng đúng chỗ của máy quay ở thời điểm kim timeline đang chỉ, nhìn đúng hướng lúc đó
+  const kimG = new THREE.Group(); kimG.add(new THREE.Mesh(new THREE.BoxGeometry(22, 16, 30), chat('#e5484d', 0.8))); const ongK = ong.clone(); ongK.material = chat('#7a1d20'); kimG.add(ongK); kimG.visible = false; canh.add(kimG);
+  const kimNhan = document.createElement('div'); kimNhan.className = 'm3-kim'; kimNhan.hidden = true; el.querySelector('.m3-khung').appendChild(kimNhan);
+  let kimU = null, kimGio = '';
+  const datKim = () => { if (kimU == null) { kimG.visible = false; return; } const [a, b] = haiDau(), [na, nb] = haiNhin(); kimG.position.copy(a).lerp(b, kimU); kimG.lookAt(na.clone().lerp(nb, kimU)); kimG.visible = true; };
   const tia = new THREE.Line(new THREE.BufferGeometry().setFromPoints([mayG.position, nhinG.position]), new THREE.LineDashedMaterial({ color: '#f2c770', dashSize: 12, gapSize: 8 })); canh.add(tia);
   const camHelper = new THREE.CameraHelper(camShot); canh.add(camHelper);
-  const dongMay = () => { mayG.lookAt(nhinG.position); camShot.position.copy(mayG.position); camShot.lookAt(nhinG.position); camShot.updateMatrixWorld(); camHelper.update(); tia.geometry.setFromPoints([mayG.position, nhinG.position]); tia.computeLineDistances(); };
+  const dongMay = () => { mayG.lookAt(nhinG.position); camShot.position.copy(mayG.position); camShot.lookAt(nhinG.position); camShot.updateMatrixWorld(); camHelper.update(); tia.geometry.setFromPoints([mayG.position, nhinG.position]); tia.computeLineDistances();
+    if (mayB) mayB.lookAt(haiNhin()[ket ? 0 : 1]); veDuong(); datKim(); };
   dongMay();
   // máy xem tự do: đứng chéo sau máy quay, cao hơn
   const datG = V(may.dat), nhinGoc = V(may.nhin), camTd = new THREE.PerspectiveCamera(50, 1, 1, 50000), huong = datG.clone().sub(nhinGoc);   // góc mặc định theo máy lúc ĐẦU shot — đổi Đầu / Cuối không đổi góc nhìn huong.y = 0; if (huong.lengthSq() < 1) huong.set(0, 0, 1);
@@ -158,7 +174,7 @@ export function moMb3d(el, o, cb) {
     if (laMay() && tc.mode === 'rotate') nhinTheoMay(); dongMay(); ve(); });
   const vaPatch = (g) => { const k = g.userData.keo;
     if (k === 'may' && tc.mode === 'rotate') return ket ? { nhin_den: raV(nhinG.position) } : { nhin: raV(nhinG.position) };
-    if (k === 'may') return ket ? { dat_den: raV(g.position) } : { dat: raV(g.position) }; if (k === 'nhin') return ket ? { nhin_den: raV(g.position) } : { nhin: raV(g.position) }; if (k.startsWith('set:')) return { set: +k.slice(4), doi: raV(g.position) };
+    if (k === 'may') return ket ? { dat_den: raV(g.position) } : { dat: raV(g.position) }; if (k === 'mayKia') return ket ? { dat: raV(g.position) } : { dat_den: raV(g.position) }; if (k === 'nhin') return ket ? { nhin_den: raV(g.position) } : { nhin: raV(g.position) }; if (k.startsWith('set:')) return { set: +k.slice(4), doi: raV(g.position) };
     const v = may.vi_tri[+k.slice(3)]; let h = Math.round((g.rotation.y * 180) / Math.PI) % 360; if (h < 0) h += 360;
     return { vi_tri: [ket ? { ten: v.ten, den: raV(g.position), huong_den: h } : { ten: v.ten, tam: raV(g.position), huong: h }] }; };
   const bat = new THREE.Raycaster(), chuot = new THREE.Vector2(); let xuong = null;
@@ -169,20 +185,25 @@ export function moMb3d(el, o, cb) {
     if (g?.userData.doiLuc) { cb.luc?.(); return; }   // bấm máy / người mờ của đầu kia: sang lúc đó
     chon = g || null; if (chon) tc.attach(chon); else tc.detach(); datCheDo(); cb.chon?.(chon?.userData.keo || null); ve(); });
   el.querySelector('.m3-nut').addEventListener('click', (e) => { const b = e.target.closest('[data-m3]'); if (!b) return;
-    if (b.dataset.m3 === 'nhin') { quaMay = !quaMay; tc.enabled = !quaMay; tc.getHelper().visible = !quaMay; ql.enabled = !quaMay; } else cheDo = b.dataset.m3; datCheDo(); ve(); });
+    if (b.dataset.m3 === 'nhin') { quaMay = !quaMay; el.querySelector('.m3-duong')?.toggleAttribute('hidden', quaMay); tc.enabled = !quaMay; tc.getHelper().visible = !quaMay; ql.enabled = !quaMay; } else cheDo = b.dataset.m3; datCheDo(); ve(); });
   function ve() {
     const W = el.clientWidth || 300, H = Math.max(160, el.clientHeight || 300); if (cv.width !== Math.round(W * r.getPixelRatio()) || cv.height !== Math.round(H * r.getPixelRatio())) r.setSize(W, H, false);
-    camHelper.visible = !quaMay; mayG.visible = !quaMay; nhinG.visible = !quaMay; tia.visible = !quaMay;
+    camHelper.visible = !quaMay; mayG.visible = !quaMay; nhinG.visible = !quaMay; tia.visible = !quaMay; datKim(); if (quaMay) kimG.visible = false;
+    const lopDuong = [duongM, muiM, nhinDuong].map((x) => x.visible); if (quaMay) duongM.visible = muiM.visible = nhinDuong.visible = false;
     if (quaMay) { const ws = Math.min(W, H * camShot.aspect), hs = ws / camShot.aspect; r.setViewport(0, 0, W, H); r.setScissor(0, 0, W, H); r.setClearColor('#111'); r.clear();
-      r.setViewport((W - ws) / 2, (H - hs) / 2, ws, hs); r.setScissor((W - ws) / 2, (H - hs) / 2, ws, hs); catLop(canh, camShot); r.render(canh, camShot); goc.hidden = true; return; }
+      r.setViewport((W - ws) / 2, (H - hs) / 2, ws, hs); r.setScissor((W - ws) / 2, (H - hs) / 2, ws, hs); catLop(canh, camShot); r.render(canh, camShot); goc.hidden = true; [duongM, muiM, nhinDuong].forEach((x, j) => { x.visible = lopDuong[j]; }); kimNhan.hidden = true; return; }
     camTd.aspect = W / H; camTd.updateProjectionMatrix(); r.setViewport(0, 0, W, H); r.setScissor(0, 0, W, H); catLop(canh, camTd); r.render(canh, camTd);
     // ô nhỏ: khung máy quay của shot ở góc phải trên
     const hs = Math.round(Math.min(H * 0.42, (W * 0.38) / camShot.aspect)), ws = Math.round(hs * camShot.aspect); goc.hidden = false; goc.style.width = `${ws}px`; goc.style.height = `${hs}px`;
+    // nhãn máy đỏ: chiếu chỗ máy tại kim lên màn để ghi giờ ngay cạnh
+    kimNhan.hidden = !kimG.visible; if (kimG.visible) { const p = kimG.position.clone().add(new THREE.Vector3(0, 26, 0)).project(camTd); kimNhan.hidden = p.z > 1; kimNhan.style.left = `${Math.round(((p.x + 1) / 2) * W)}px`; kimNhan.style.top = `${Math.round(((1 - p.y) / 2) * H)}px`; kimNhan.textContent = `Máy lúc ${kimGio}`; }
+    const kimV = kimG.visible; kimG.visible = duongM.visible = muiM.visible = nhinDuong.visible = false;
     camHelper.visible = mayG.visible = nhinG.visible = tia.visible = false; const tcv = tc.getHelper().visible; tc.getHelper().visible = false;
     r.setViewport(W - ws - 8, H - hs - 8, ws, hs); r.setScissor(W - ws - 8, H - hs - 8, ws, hs); catLop(canh, camShot); r.render(canh, camShot);
-    camHelper.visible = mayG.visible = nhinG.visible = tia.visible = true; tc.getHelper().visible = tcv;
+    camHelper.visible = mayG.visible = nhinG.visible = tia.visible = true; tc.getHelper().visible = tcv; kimG.visible = kimV; [duongM, muiM, nhinDuong].forEach((x, j) => { x.visible = lopDuong[j]; });
   }
   ql.addEventListener('change', ve);
+  el.querySelector('[data-m3cd]')?.addEventListener('change', (e) => cb.mau?.(e.target.value));
   const ro = new ResizeObserver(() => ve()); ro.observe(el); ve();
   // khung cảnh giữ nguyên, chỉ đổi chỗ người / máy: dạng mặt bằng (ai có mặt, ai có đường đi, máy có chạy) khác thì trả false để trang dựng lại
   const dang = (m) => JSON.stringify([(m.vi_tri || []).map((v) => [v.ten, !!v.den, v.nhip || null, v.den || null, v.tam]), !!m.dat_den, m.dat_den || null, m.dat, m.ve || null]);
@@ -190,6 +211,8 @@ export function moMb3d(el, o, cb) {
   return { huy() { ro.disconnect(); tc.detach(); tc.dispose(); ql.dispose(); canh.traverse((x) => { if (x.geometry) x.geometry.dispose(); }); r.dispose(); el.innerHTML = ''; }, ve,
     // máy chủ vừa lưu lượt kéo trong chính khung này: nhận số mới (khối đã đứng đúng chỗ) — không thì đổi Đầu / Cuối đặt máy về chỗ cũ
     nhan(m2) { may.dat = m2.dat; may.nhin = m2.nhin; may.dat_den = m2.dat_den; may.nhin_den = m2.nhin_den; may.ong_kinh = m2.ong_kinh; may.vi_tri = m2.vi_tri; },
+    // kim timeline: u = mốc trong shot (0 mở, 1 kết), null = kim ở shot khác → giấu máy đỏ; gio = chữ giờ ghi cạnh
+    kim(u, gio) { const u2 = u == null || !isFinite(u) ? null : Math.min(1, Math.max(0, u)); if (u2 === kimU && gio === kimGio) return; kimU = u2; kimGio = gio || ''; ve(); },
     doiLuc(k) { if (ket === !!k) return; ket = !!k; tc.detach(); chon = null; datNguoi(); datMay(); dongMay(); datNhan(); ve(); },
     capNhat(m2) { const truoc = dang(may), sau = dang(m2); const cuDang = JSON.parse(truoc), moiDang = JSON.parse(sau);
       // chỉ hướng / ống / điểm ngắm / chỗ đứng (không có đường đi) đổi → cập nhật tại chỗ; còn lại dựng lại

@@ -155,7 +155,7 @@ export function moMb3d(el, o, cb) {
   let kimU = null, kimGio = '';
   const datKim = () => { if (kimU == null) { kimG.visible = false; return; } const t = mayTai(mayDang(), kimU); kimG.position.copy(V(t.dat)); kimG.lookAt(V(t.nhin)); kimG.visible = true; };
   const tia = new THREE.Line(new THREE.BufferGeometry().setFromPoints([mayG.position, nhinG.position]), new THREE.LineDashedMaterial({ color: '#f2c770', dashSize: 12, gapSize: 8 })); canh.add(tia);
-  const camHelper = new THREE.CameraHelper(camShot); canh.add(camHelper);
+  const camHelper = new THREE.CameraHelper(camShot); canh.add(camHelper); const camKim = new THREE.PerspectiveCamera(camShot.fov, camShot.aspect, 1, 50000);
   const dongMay = () => { mayG.lookAt(nhinG.position); camShot.position.copy(mayG.position); camShot.lookAt(nhinG.position); camShot.updateMatrixWorld(); camHelper.update(); tia.geometry.setFromPoints([mayG.position, nhinG.position]); tia.computeLineDistances();
     if (mayB) mayB.lookAt(haiNhin()[ket ? 0 : 1]); veDuong(); datKim(); };
   dongMay();
@@ -204,7 +204,13 @@ export function moMb3d(el, o, cb) {
     kimNhan.hidden = !kimG.visible; if (kimG.visible) { const p = kimG.position.clone().add(new THREE.Vector3(0, 26, 0)).project(camTd); kimNhan.hidden = p.z > 1; kimNhan.style.left = `${Math.round(((p.x + 1) / 2) * W)}px`; kimNhan.style.top = `${Math.round(((1 - p.y) / 2) * H)}px`; kimNhan.textContent = `Máy lúc ${kimGio}`; }
     const kimV = kimG.visible; kimG.visible = duongM.visible = muiM.visible = nhinDuong.visible = false;
     camHelper.visible = mayG.visible = nhinG.visible = tia.visible = false; const tcv = tc.getHelper().visible; tc.getHelper().visible = false;
-    r.setViewport(W - ws - 8, H - hs - 8, ws, hs); r.setScissor(W - ws - 8, H - hs - 8, ws, hs); catLop(canh, camShot); r.render(canh, camShot);
+    // kim đang hiện (máy đỏ) → ô nhỏ nhìn ĐÚNG từ máy đỏ, người đứng đúng chỗ lúc kim — cùng cách tính với khung xem trước bên trái (chupShot)
+    let camO = camShot; const traNv = [];
+    if (kimV && kimU != null) { const t = mayTai(mayDang(), kimU); camKim.fov = camShot.fov; camKim.aspect = camShot.aspect; camKim.updateProjectionMatrix(); camKim.position.copy(V(t.dat)); camKim.lookAt(V(t.nhin)); camKim.updateMatrixWorld(); camO = camKim;
+      for (const x of nvG) { const v = may.vi_tri[x.i]; traNv.push([x, x.g.position.clone(), x.g.rotation.y, x.b?.visible]); const c = choTai(v, kimU); x.g.position.copy(V([c[0], c[1], c[2] ?? v.tam[2] ?? 0])); x.g.rotation.y = (gocTai(v.huong ?? 0, v.huong_den ?? v.huong ?? 0, kimU) * Math.PI) / 180; if (x.b) x.b.visible = false; } }
+    const nhanGoc = kimV && kimU != null ? `Máy lúc ${kimGio} · ${may.ong_kinh || 35} mm` : `Máy quay · ${may.ong_kinh || 35} mm · ${ket ? 'cuối' : 'đầu'} shot`, sg = goc.querySelector('span'); if (sg && sg.textContent !== nhanGoc) sg.textContent = nhanGoc;
+    r.setViewport(W - ws - 8, H - hs - 8, ws, hs); r.setScissor(W - ws - 8, H - hs - 8, ws, hs); catLop(canh, camO); r.render(canh, camO);
+    for (const [x, p, h, bv] of traNv) { x.g.position.copy(p); x.g.rotation.y = h; if (x.b) x.b.visible = bv; }
     camHelper.visible = mayG.visible = nhinG.visible = tia.visible = true; tc.getHelper().visible = tcv; kimG.visible = kimV; [duongM, muiM, nhinDuong].forEach((x, j) => { x.visible = lopDuong[j]; });
   }
   ql.addEventListener('change', ve);

@@ -236,17 +236,18 @@ function m3Tu(m) { const so = (x) => Math.round(+x || 0), z = (p, d) => (p && p[
     vt: (Array.isArray(m.vi_tri) ? m.vi_tri : []).filter((v) => Array.isArray(v.tam)).map((v) => ({ ten: v.ten, x: so(v.tam[0]), y: so(v.tam[1]), z: so(v.tam[2]), h: +v.huong || 0,
       den: Array.isArray(v.den) ? [so(v.den[0]), so(v.den[1])] : null, hd: v.huong_den != null ? +v.huong_den : null, na: v.nhin_ai || '', nad: v.nhin_ai_den || '', cam: v.cam || '',
       nhip: (Array.isArray(v.nhip) ? v.nhip : []).filter((q) => Array.isArray(q?.p)).sort((a, b) => a.u - b.u).map((q) => [so(q.p[0]), so(q.p[1])]),
-      nhipU: (Array.isArray(v.nhip) ? v.nhip : []).filter((q) => Array.isArray(q?.p)).map((q) => +q.u).sort((a, b) => a - b) })) }; }
+      nhipU: (Array.isArray(v.nhip) ? v.nhip : []).filter((q) => Array.isArray(q?.p)).map((q) => +q.u).sort((a, b) => a - b),
+      nhipN: (Array.isArray(v.nhip) ? v.nhip : []).filter((q) => Array.isArray(q?.p)).sort((a, b) => a.u - b.u).map((q) => q.noi || ''), noi: v.noi || '' })) }; }
 /** m3 → may_3d thô (phim mẫu, không có bản máy chủ) */
 const m3Raw = (m) => ({ dat: m.dat, nhin: m.nhin, ong_kinh: m.mm, ...(m.datDen ? { dat_den: m.datDen } : {}), ...(m.nhinDen ? { nhin_den: m.nhinDen } : {}), ...(m.cm ? { chuyen_may: m.cm } : {}), ...(m.nham ? { nham: m.nham } : {}), ...(m.ve?.length ? { ve: m.ve } : {}), ...(m.kh?.length ? { khoa: m.kh } : {}), ...(m.noi ? { noi: m.noi } : {}),
   vi_tri: m.vt.map((v) => ({ ten: v.ten, tam: [v.x, v.y, v.z || 0], huong: v.h, ...(v.den ? { den: [...v.den, v.z || 0] } : {}), ...(v.hd != null ? { huong_den: v.hd } : {}), ...(v.na ? { nhin_ai: v.na } : {}), ...(v.nad ? { nhin_ai_den: v.nad } : {}), ...(v.cam ? { cam: v.cam } : {}),
-    ...(v.nhip?.length ? { nhip: nhipP(v).map((q) => ({ u: q.u, p: [...q.p, v.z || 0] })) } : {}) })) });
+    ...(v.nhip?.length ? { nhip: nhipP(v).map((q) => ({ u: q.u, p: [...q.p, v.z || 0], ...(q.noi ? { noi: q.noi } : {}) })) } : {}), ...(v.noi ? { noi: v.noi } : {}) })) });
 /** áp patch lên may_3d thô (cùng luật apPatch máy chủ, dùng cho phim mẫu) */
 function apRaw(r, p) { const m = JSON.parse(JSON.stringify(r)), g = (x) => ((Math.round(+x) % 360) + 360) % 360;
   if (p.dat) m.dat = [p.dat[0], p.dat[1], p.dat[2] ?? m.dat[2]]; if (p.nhin) m.nhin = [p.nhin[0], p.nhin[1], p.nhin[2] ?? m.nhin[2]]; if (p.ong_kinh) m.ong_kinh = p.ong_kinh;
   for (const k of ['dat_den', 'nhin_den', 'chuyen_may', 'nham', 've', 'khoa', 'noi']) if (k in p) { if (p[k] == null || p[k] === '') delete m[k]; else m[k] = p[k]; }
   for (const q of p.vi_tri || []) { const v = m.vi_tri.find((x) => x.ten === q.ten); if (!v) continue; if (q.tam) v.tam = [q.tam[0], q.tam[1], q.tam[2] ?? v.tam[2] ?? 0]; if (q.huong != null) v.huong = g(q.huong);
-    for (const k of ['den', 'huong_den', 'nhin_ai', 'nhin_ai_den', 'nhip', 'cam']) if (k in q) { if (q[k] == null || q[k] === '') delete v[k]; else v[k] = k === 'huong_den' ? g(q[k]) : q[k]; } }
+    for (const k of ['den', 'huong_den', 'nhin_ai', 'nhin_ai_den', 'nhip', 'cam', 'noi']) if (k in q) { if (q[k] == null || q[k] === '') delete v[k]; else v[k] = k === 'huong_den' ? g(q[k]) : q[k]; } }
   return m; }
 const TILE = { '9:16': 0.5625, '1:1': 1, '16:9': 1.7778 }, TOC = { 'Chậm': 0.88, 'Vừa': 1, 'Nhanh': 1.15 };
 const KHO_HINH = [...Array(9)].map((_, i) => `v/leo-k${i + 1}.jpg`).concat([...Array(7)].map((_, i) => `v/ryc-k${i + 1}.jpg`), KIEU.map((k) => ANH(k.ma)));
@@ -1673,7 +1674,8 @@ function cdPatch(m, cd) { const [ax, ay, az] = m.dat, [bx, by, bz] = m.nhin, dx 
   else if (cd === 'cau_xuong') P.dat_den = [ax, ay, Math.max(20, az - 100)];
   return { chuyen_may: cd || null, ...P }; }
 // điểm giữa đường của người giữ ĐÚNG mốc u đã đặt (khoá ở kim timeline); điểm thêm bằng nút thì chia đều
-const nhipP = (v) => (v.nhip.length ? v.nhip.map((q, j) => ({ u: v.nhipU?.length === v.nhip.length && v.nhipU[j] > 0 && v.nhipU[j] < 1 ? v.nhipU[j] : (j + 1) / (v.nhip.length + 1), p: q })) : null);
+const nhipP = (v) => (v.nhip.length ? v.nhip.map((q, j) => ({ u: v.nhipU?.length === v.nhip.length && v.nhipU[j] > 0 && v.nhipU[j] < 1 ? v.nhipU[j] : (j + 1) / (v.nhip.length + 1), p: q, ...(v.nhipN?.[j] ? { noi: v.nhipN[j] } : {}) })) : null);
+const nvTho = (v) => ({ tam: [v.x, v.y, 0], den: v.den, nhip: nhipP(v), noi: v.noi || '' });
 /** may_3d thô tối thiểu của c.m3 cho luật đường máy dùng chung (MBC.khoaDs / mayTai) */
 const mayTho = (m) => ({ dat: m.dat, nhin: m.nhin, ...(m.datDen ? { dat_den: m.datDen } : {}), ...(m.nhinDen ? { nhin_den: m.nhinDen } : {}), khoa: m.kh || [], noi: m.noi || '' });
 /** NGƯỜI / MÁY đang chọn trên mặt bằng: hướng đầu / cuối, nhìn ai lúc đầu / cuối, người cầm (đồ), đi trong shot / đứng yên, điểm giữa đường, vẽ đường đi; máy: chuyển động, nhắm theo, máy di chuyển */
@@ -1721,12 +1723,17 @@ function benKim(c) { const m = c.m3, u = uKim(c), r = Math.round, so = (k, v, t)
         + [['cong', 'Cong', 'Đi cong mượt qua các khoá (Bézier)'], ['thang', 'Thẳng', 'Đi thẳng, tốc độ đều (Linear)'], ['dung', 'Đứng', 'Máy đứng im ở điểm này, không đi theo đường (Constant)']].map(([k, t2, tip]) => `<button type="button" class="bt" data-d="mbNoi" data-g="${k}" title="${tip}" aria-pressed="${noi === k}">${t2}</button>`).join('') + '</div>' : '')
       + `<div class="ben-nut">${!dau && !cuoi && ki < 0 ? '<button type="button" class="bt" data-d="mbKhoa" title="Đặt khoá máy tại kim (phím I)">◆ Khoá tại kim</button>' : ''}${ki >= 0 ? `<button type="button" class="bt" data-d="mbBoKhoa" data-g="${ki}">✕ Bỏ khoá</button>` : ''}${!cuoi ? '<button type="button" class="bt" data-d="mbGiu" title="Máy tới chỗ lúc kim rồi đứng im tới hết shot">⏸ Đứng tới hết shot</button>' : ''}</div>`; }
   const v = m.vt.find((x) => x.ten === E.mbNv); if (!v) return '';
-  const vr = { tam: [v.x, v.y, 0], den: v.den, nhip: nhipP(v) }, p = MBC.choTai(vr, u), h = ((r(gocU(v, u)) % 360) + 360) % 360, dau = u < 0.02, cuoi = u > 0.98, ni = (nhipP(v) || []).findIndex((q) => Math.abs(q.u - u) < 0.02);
+  const vr = nvTho(v), p = MBC.choTai(vr, u), h = ((r(gocU(v, u)) % 360) + 360) % 360, dau = u < 0.02, cuoi = u > 0.98, ni = (nhipP(v) || []).findIndex((q) => Math.abs(q.u - u) < 0.02);
   const nhan = dau ? '◆ Đầu shot' : cuoi ? '◆ Cuối shot' : ni >= 0 ? `◆ Khoá ${r(nhipP(v)[ni].u * 100)}%` : `${r(u * 100)}% shot · chưa có khoá`;
   const soN = (k, val, t, ro) => `<label class="ben-so">${t}<input type="number" data-kn="${k}" step="5" value="${r(val)}"${ro ? ' disabled' : ''}></label>`;
   return `<h4>Tại kim ${gio(E.t)} <span class="${dau || cuoi || ni >= 0 ? 'ben-khoa' : 'nho'}">${nhan}</span></h4><div class="ben-luoi">${soN('x', p[0], 'X')}${soN('y', p[1], 'Y')}${soN('h', h, 'Hướng°', !dau && !cuoi)}</div>`
     + (dau || cuoi || ni >= 0 ? '' : '<p class="nho">Sửa X / Y ở đây là tự đặt khoá chỗ đứng tại kim.</p>')
-    + `<div class="ben-nut">${!dau && !cuoi && ni < 0 ? '<button type="button" class="bt" data-d="mbKhoaNv" title="Đặt khoá chỗ đứng tại kim (phím I)">◆ Khoá tại kim</button>' : ''}${ni >= 0 ? `<button type="button" class="bt" data-d="mbBoKhoaNv" data-g="${ni}">✕ Bỏ khoá</button>` : ''}</div>`; }
+    + (() => { const P = diemNv(v), di = cuoi ? -1 : P.reduce((a, q, j) => (j < P.length - 1 && q.u <= u + 0.02 ? j : a), 0); if (di < 0 || !(v.den || v.nhip.length)) return '';
+      return `<div class="ben-noi" role="group" aria-label="${esc(v.ten)} đi tới điểm kế"><span class="nho">${di ? `Từ khoá ${Math.round(P[di].u * 100)}%` : 'Từ đầu shot'} tới ${di + 1 < P.length - 1 ? `khoá ${Math.round(P[di + 1].u * 100)}%` : 'cuối shot'}</span>`
+        + [['cong', 'Cong', 'Đi cong mượt qua các khoá'], ['thang', 'Thẳng', 'Đi thẳng, tốc độ đều'], ['dung', 'Đứng', `${esc(v.ten)} đứng im ở điểm này, không đi tiếp theo đường`]].map(([k, t2, tip]) => `<button type="button" class="bt" data-d="mbNoiNv" data-g="${k}" title="${tip}" aria-pressed="${(P[di].noi || 'cong') === k}">${t2}</button>`).join('') + '</div>'; })()
+    + `<div class="ben-nut">${!dau && !cuoi && ni < 0 ? '<button type="button" class="bt" data-d="mbKhoaNv" title="Đặt khoá chỗ đứng tại kim (phím I)">◆ Khoá tại kim</button>' : ''}${ni >= 0 ? `<button type="button" class="bt" data-d="mbBoKhoaNv" data-g="${ni}">✕ Bỏ khoá</button>` : ''}${!cuoi ? `<button type="button" class="bt" data-d="mbGiuNv" title="${esc(v.ten)} tới chỗ lúc kim rồi đứng im tới hết shot">⏸ Đứng tới hết shot</button>` : ''}</div>`; }
+/** các điểm đường đi của người / đồ: đầu (0) · khoá giữa · cuối (1), mỗi điểm mang cách đi của đoạn sau nó */
+const diemNv = (v) => [{ u: 0, p: [v.x, v.y], noi: v.noi || 'cong' }, ...(nhipP(v) || []).map((q, j) => ({ ...q, j, noi: q.noi || 'cong' })), { u: 1, p: v.den || [v.x, v.y] }];
 function datBen() { const el = mbEl; if (!el) return; let a = el.querySelector(':scope > .mb-ben'); const c = canhMb(), bat = E.mbBen !== false && !!c?.m3 && !!MBC?.mayTai;
   el.classList.toggle('co-ben', bat); if (!bat) { a?.remove(); return; } if (!a) { a = document.createElement('aside'); a.className = 'mb-ben'; a.setAttribute('aria-label', 'Chi tiết đối tượng'); el.appendChild(a); }
   const m = c.m3, s0 = E.mbSet != null ? setVat()?.[E.mbSet] : null, ten = E.mbNv === '__may' ? '🎥 Máy quay' : E.mbNv || s0?.ten || '';
@@ -1831,7 +1838,7 @@ function veMb0() {
   const o = anim ? `<figure class="mb-o mb-anim" style="width:${doc ? 112 : 200}px"><img src="${anim}" alt="Khung animatic cảnh ${i + 1} lúc ${LK ? 'cuối' : 'đầu'} shot"><figcaption>Animatic · ${LK ? 'cuối' : 'đầu'} shot · ${m.mm} mm</figcaption></figure>` : `<svg class="mb-o" viewBox="0 0 ${OW} ${OH}" width="${OW}" height="${OH}" role="img" aria-label="Khung máy quay cảnh ${i + 1}">${hinh || `<text x="${OW / 2}" y="${OH / 2}" text-anchor="middle" class="mb-o-chu">Không ai trong khung</text>`}<text x="4" y="${OH - 4}" class="mb-o-chu">${m.mm} mm · ${m.dat[2]} cm</text></svg>`;
   // ĐẦU / CUỐI SHOT: đường đi từng người (chỗ mở → điểm giữa → chỗ kết) có mũi tên, bóng mờ ở đầu kia, điểm giữa kéo được; máy di chuyển = đường máy
   const m0 = c.m3, la = (q) => `${q[0]},${Y(q[1])}`;
-  const duong = m0.vt.map((v, k) => { if (!v.den && !v.nhip.length) return ''; const vr = { tam: [v.x, v.y, 0], den: v.den, nhip: nhipP(v) }, pts = v.nhip.length ? [...Array(41)].map((_, j) => MBC.choTai(vr, j / 40)) : [[v.x, v.y], v.den || [v.x, v.y]], ma = LK ? [v.x, v.y] : v.den;
+  const duong = m0.vt.map((v, k) => { if (!v.den && !v.nhip.length) return ''; const vr = nvTho(v), pts = v.nhip.length ? [...Array(41)].map((_, j) => MBC.choTai(vr, j / 40)) : [[v.x, v.y], v.den || [v.x, v.y]], ma = LK ? [v.x, v.y] : v.den;
     return `<polyline class="mb-duong" points="${pts.map(la).join(' ')}" stroke-width="${2 * u}" stroke-dasharray="${6 * u} ${4 * u}" marker-end="url(#mbMui)"/>`
       + v.nhip.map((q, j) => `<circle class="mb-np" data-keo="np:${k}:${j}" cx="${q[0]}" cy="${Y(q[1])}" r="${5 * u}" stroke-width="${1.5 * u}"><title>Điểm giữa đường của ${esc(v.ten)} · kéo để uốn</title></circle>`).join('')
       + (ma ? `<circle class="mb-bong mb-doi-luc" data-doi-luc="${LK ? 'dau' : 'ket'}" cx="${ma[0]}" cy="${Y(ma[1])}" r="${11 * u}" fill="${kh[v.ten]?.mau || '#888'}" stroke-width="${1.2 * u}" stroke-dasharray="${3 * u} ${2 * u}"><title>${esc(v.ten)} lúc ${LK ? 'đầu' : 'cuối'} shot · bấm để sang lúc đó</title></circle>` : ''); }).join('');
@@ -1915,7 +1922,7 @@ function veKim(theo) {
 function cfgKim() { const { c, s } = canhTai(Math.min(E.t, tong() - 0.001)); if (!c?.m3 || !MBC?.mayTai || !(c.tg > 0)) return '';
   const m = c.m3, u = Math.min(1, Math.max(0, (E.t - s) / c.tg)), t = MBC.mayTai(mayTho(m), u), r = Math.round, k = (m.kh || []).find((x) => Math.abs(x.u - u) < 0.02);
   const nhan = u < 0.02 ? 'đầu shot' : u > 0.98 ? 'cuối shot' : k ? `◆ khoá ${r(k.u * 100)}%` : `${r(u * 100)}% shot`;
-  const kh = D.set?.khoi || {}, ng = m.vt.filter((v) => (kh[v.ten] ? kh[v.ten].nguoi : true)).map((v) => { const p = MBC.choTai({ tam: [v.x, v.y, 0], den: v.den, nhip: nhipP(v) }, u), h = gocU(v, u), hr = (h * Math.PI) / 180;
+  const kh = D.set?.khoi || {}, ng = m.vt.filter((v) => (kh[v.ten] ? kh[v.ten].nguoi : true)).map((v) => { const p = MBC.choTai(nvTho(v), u), h = gocU(v, u), hr = (h * Math.PI) / 180;
     const dx = t.dat[0] - p[0], dy = t.dat[1] - p[1], L = Math.hypot(dx, dy) || 1, g = (Math.acos(Math.max(-1, Math.min(1, (Math.sin(hr) * dx - Math.cos(hr) * dy) / L))) * 180) / Math.PI;
     return `<span>${esc(v.ten)} (${r(p[0])}, ${r(p[1])}) · hướng ${r(((h % 360) + 360) % 360)}° · cách máy ${r(L)} cm · máy thấy ${g <= 60 ? 'mặt' : g <= 110 ? 'nghiêng' : 'gáy'}</span>`; }).join('');
   return `<b>Tại kim ${gio(E.t)} · ${nhan}</b><span>Máy (${r(t.dat[0])}, ${r(t.dat[1])}) cao ${r(t.dat[2])} cm · ngắm (${r(t.nhin[0])}, ${r(t.nhin[1])}, ${r(t.nhin[2])}) · ống ${m.mm} mm</span>${ng}`; }
@@ -2181,8 +2188,16 @@ function lamD(a, d = {}, nut) {
       const pt = di === 0 ? { noi: n } : { khoa: m.kh.map((k, j) => (j === P[di].j ? { ...k, noi: n || undefined } : k)) };
       if (g === 'dung' && di === P.length - 2) Object.assign(pt, { dat_den: P[di].dat, nhin_den: P[di].nhin || mayTho(m).nhin });
       return void luu3(c0, pt); }
+    // người / đồ: cách đi tới điểm kế (Cong / Thẳng / Đứng); đứng ở đoạn cuối = chỗ kết đặt đúng chỗ điểm đó (đứng im tới hết shot thật)
+    case 'mbNoiNv': { const c0 = canhMb(), v = c0?.m3?.vt.find((x) => x.ten === E.mbNv); if (!v) return; const u = uKim(c0), P = diemNv(v); if (u > 0.98) return;
+      const di = P.reduce((a, q, j) => (j < P.length - 1 && q.u <= u + 0.02 ? j : a), 0), n = g === 'cong' ? null : g, q = { ten: v.ten };
+      if (di === 0) q.noi = n; else q.nhip = nhipP(v).map((x, j) => (j === P[di].j ? { ...x, noi: n || undefined } : x));
+      if (g === 'dung' && di === P.length - 2) q.den = P[di].p; return void luu3(c0, { vi_tri: [q] }); }
+    case 'mbGiuNv': { const c0 = canhMb(), v = c0?.m3?.vt.find((x) => x.ten === E.mbNv); if (!v) return; const u0 = Math.round(uKim(c0) * 1000) / 1000, p = MBC.choTai(nvTho(v), u0).slice(0, 2).map(Math.round);
+      if (u0 <= 0.02) return void luu3(c0, { vi_tri: [{ ten: v.ten, den: null, nhip: null, noi: null }] });
+      return void luu3(c0, { vi_tri: [{ ten: v.ten, den: p, nhip: [...(nhipP(v) || []).filter((x) => x.u < u0 - 0.02), { u: u0, p, noi: 'dung' }] }] }); }
     case 'mbKhoaNv': case 'mbBoKhoaNv': { const c0 = canhMb(), v = c0?.m3?.vt.find((x) => x.ten === E.mbNv); if (!v) return; const ds = nhipP(v) || [], u0 = Math.round(uKim(c0) * 1000) / 1000;
-      const moi = a === 'mbBoKhoaNv' ? ds.filter((_, j) => j !== +g) : [...ds.filter((q) => Math.abs(q.u - u0) > 0.02), { u: u0, p: MBC.choTai({ tam: [v.x, v.y, 0], den: v.den, nhip: ds }, u0).slice(0, 2).map(Math.round) }].sort((x, y) => x.u - y.u);
+      const moi = a === 'mbBoKhoaNv' ? ds.filter((_, j) => j !== +g) : [...ds.filter((q) => Math.abs(q.u - u0) > 0.02), { u: u0, p: MBC.choTai({ ...nvTho(v), nhip: ds }, u0).slice(0, 2).map(Math.round) }].sort((x, y) => x.u - y.u);
       if (!v.den && moi.length) return void luu3(c0, { vi_tri: [{ ten: v.ten, den: [v.x, v.y], nhip: moi }] });
       return void luu3(c0, { vi_tri: [{ ten: v.ten, nhip: moi.length ? moi : null }] }); }
     case 'mbXoaVe': { const c0 = canhTai(Math.min(E.t, tong() - 0.001)).c; if (!c0.m3?.ve?.length) return; return void luu3(c0, { ve: c0.m3.ve.slice(0, -1) }); }
@@ -2365,7 +2380,7 @@ mbEl.addEventListener('change', (e) => {
       return void luu3(c0, { khoa: ki >= 0 ? m.kh.map((k, j) => (j === ki ? { ...k, dat: d3, nhin: n3 } : k)) : [...(m.kh || []), { u: u0, dat: d3, nhin: n3 }].sort((x, y) => x.u - y.u) }); }
     const v = m.vt.find((x) => x.ten === E.mbNv); if (!v) return; const f = kn.dataset.kn;
     if (f === 'h') return void luu3(c0, { vi_tri: [{ ten: v.ten, [u > 0.98 ? 'huong_den' : 'huong']: n }] });
-    const ds = nhipP(v) || [], p = MBC.choTai({ tam: [v.x, v.y, 0], den: v.den, nhip: ds }, u).slice(0, 2).map(Math.round); p[f === 'x' ? 0 : 1] = n;
+    const ds = nhipP(v) || [], p = MBC.choTai({ ...nvTho(v), nhip: ds }, u).slice(0, 2).map(Math.round); p[f === 'x' ? 0 : 1] = n;
     if (u < 0.02) return void luu3(c0, { vi_tri: [{ ten: v.ten, tam: p }] }); if (u > 0.98) return void luu3(c0, { vi_tri: [{ ten: v.ten, den: p }] });
     const moi = [...ds.filter((q) => Math.abs(q.u - u0) > 0.02), { u: u0, p }].sort((x, y) => x.u - y.u);
     return void luu3(c0, { vi_tri: [{ ten: v.ten, nhip: moi, ...(v.den ? {} : { den: [v.x, v.y] }) }] }); }
@@ -2608,7 +2623,7 @@ async function apThaoTacMb(c, ops) { const thu = { chuyen_may: 0, dung_canh: 1.5
         if (Object.keys(q).length > 1) { await luu3(c, { vi_tri: [q] }); lam.push(`${v.ten} lúc ${ket ? 'cuối' : 'đầu'}`); } }
       // HÌNH HỌC MÁY TỰ TÍNH (AI chỉ chọn thao tác): chỗ người + hướng mặt lúc đó → máy trước mặt / người quay về máy
       else if (op.loai === 'can_mat' || op.loai === 'quay_ve_may') { const v = m.vt.find((x) => x.ten === op.ten); if (!v) continue;
-        const p = coU ? MBC.choTai({ tam: [v.x, v.y, 0], den: v.den, nhip: nhipP(v) }, op.u) : ket && v.den ? v.den : [v.x, v.y], h = coU ? gocU(v, op.u) : ket ? v.hd ?? v.h : v.h, cao = (D.b3?.khoi?.[v.ten]?.co?.[2] || 170) * 0.9;
+        const p = coU ? MBC.choTai(nvTho(v), op.u) : ket && v.den ? v.den : [v.x, v.y], h = coU ? gocU(v, op.u) : ket ? v.hd ?? v.h : v.h, cao = (D.b3?.khoi?.[v.ten]?.co?.[2] || 170) * 0.9;
         if (coU && op.giu && v.den) { const hk = ((v.hd ?? v.h) * Math.PI) / 180; op._cuoi = { dat: [Math.round(v.den[0] + Math.sin(hk) * (op.khoang > 0 ? op.khoang : 110)), Math.round(v.den[1] - Math.cos(hk) * (op.khoang > 0 ? op.khoang : 110)), op.cao > 0 ? Math.round(op.cao) : Math.round(cao)], nhin: [v.den[0], v.den[1], Math.round(cao)] }; }
         if (op.loai === 'quay_ve_may') { const d = ket ? m.datDen || m.dat : m.dat, hn = Math.round(((Math.atan2(d[0] - p[0], -(d[1] - p[1])) * 180) / Math.PI + 360) % 360);
           await luu3(c, { vi_tri: [{ ten: v.ten, [ket ? 'huong_den' : 'huong']: hn }] }); lam.push(`${v.ten} quay về phía máy lúc ${ket ? 'cuối' : 'đầu'} (${hn}°)`); continue; }
@@ -2632,7 +2647,7 @@ async function apThaoTacMb(c, ops) { const thu = { chuyen_may: 0, dung_canh: 1.5
 const gocU = (v, u) => { const a = v.h, b = v.hd ?? v.h; return a + ((((b - a) % 360) + 540) % 360 - 180) * u; };
 /** HÌNH HỌC GÓC MÁY (máy tự tính, AI chỉ chọn thao tác) — toạ độ cm, mặt người quay về (sin h, −cos h), tầm đầu = 0,9 × chiều cao khối */
 function hinhHocMb(m, op, ket) {
-  const r = Math.round, nv = (t) => m.vt.find((x) => x.ten === t), coU = op.u > 0.02 && op.u < 0.98, cho = (v) => (coU ? MBC.choTai({ tam: [v.x, v.y, 0], den: v.den, nhip: nhipP(v) }, op.u).slice(0, 2) : ket && v.den ? v.den : [v.x, v.y]), huong = (v) => (coU ? gocU(v, op.u) : ket ? v.hd ?? v.h : v.h);
+  const r = Math.round, nv = (t) => m.vt.find((x) => x.ten === t), coU = op.u > 0.02 && op.u < 0.98, cho = (v) => (coU ? MBC.choTai(nvTho(v), op.u).slice(0, 2) : ket && v.den ? v.den : [v.x, v.y]), huong = (v) => (coU ? gocU(v, op.u) : ket ? v.hd ?? v.h : v.h);
   const dau = (t) => (D.b3?.khoi?.[t]?.co?.[2] || 170) * 0.9, kho = (t) => (ket ? 'dat_den' : 'dat'), nho = ket ? 'nhin_den' : 'nhin', dv = (g) => [Math.sin((g * Math.PI) / 180), -Math.cos((g * Math.PI) / 180)];
   const datTai = (p, z) => [r(p[0]), r(p[1]), r(z)];
   if (op.loai === 'quanh') { const v = nv(op.ten); if (!v) return null; if (coU && op.giu && v.den) { const t2 = hinhHocMb(m, { ...op, u: -1 }, true); if (t2) op._cuoi = { dat: t2.patch.dat_den, nhin: t2.patch.nhin_den }; } const p = cho(v), g = huong(v) + (op.goc > -360 ? op.goc : 0), [dx, dy] = dv(g), L = op.khoang > 0 ? op.khoang : 200, z = op.cao > 0 ? op.cao : dau(v.ten);

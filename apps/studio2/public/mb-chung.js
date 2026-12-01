@@ -47,6 +47,6 @@ export function khoaDs(may, loai) { const a = loai === 'nhin' ? may.nhin : may.d
 export const mayTai = (may, u) => ({ dat: duongTai(khoaDs(may, 'dat'), u), nhin: duongTai(khoaDs(may, 'nhin'), u) });
 /** chỗ của người / đồ ở mốc u: chỗ mở → điểm giữa (nhip.u) → chỗ kết, cong qua các điểm */
 export function choTai(v, u) { const z = v.tam[2] ?? 0, p3 = (p) => [p[0], p[1], p[2] ?? z];
-  return duongTai([[0, p3(v.tam)], ...(v.nhip || []).filter((q) => Array.isArray(q.p)).map((q) => [+q.u || 0, p3(q.p)]).sort((a, b) => a[0] - b[0]), [1, p3(Array.isArray(v.den) ? v.den : v.tam)]], u); }
+  return duongTai([[0, p3(v.tam), v.noi || 'cong'], ...(v.nhip || []).filter((q) => Array.isArray(q.p)).map((q) => [+q.u || 0, p3(q.p), q.noi || 'cong']).sort((a, b) => a[0] - b[0]), [1, p3(Array.isArray(v.den) ? v.den : v.tam)]], u); }
 /** n điểm dọc đường (vẽ đường cong trên 2D / 3D) */
 export const mauDuong = (ds, n = 40) => (ds.length < 3 && !ds.some((x) => x[2] === 'dung') ? ds.map((x) => x[1]) : [...Array(n + 1)].map((_, j) => duongTai(ds, j / n)));

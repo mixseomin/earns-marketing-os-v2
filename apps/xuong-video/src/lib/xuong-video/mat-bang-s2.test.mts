@@ -53,4 +53,7 @@ assert.ok(canhBaoMb({ dat: [0, -300, 150], nhin: [0, 0, 120], ong_kinh: 35, vi_t
   const k = apPatch(m0, { noi: 'dung', khoa: [{ u: 0.5, dat: [0, -100], noi: 'thang' }, { u: 0.8, dat: [0, -50], noi: 'xau' as never }] });
   assert.ok(k.ok && k.m.noi === 'dung' && k.m.khoa![0]!.noi === 'thang' && !k.m.khoa![1]!.noi);
   const k2 = apPatch(k.ok ? k.m : m0, { noi: null }); assert.ok(k2.ok && !k2.m.noi); }
+{ const m0 = { dat: [0, -300, 150], nhin: [0, 0, 120], ong_kinh: 35, vi_tri: [{ ten: 'Bé', tam: [0, 0, 0], huong: 0 }] } as never;
+  const k = apPatch(m0, { vi_tri: [{ ten: 'Bé', noi: 'thang', den: [100, 0], nhip: [{ u: 0.5, p: [50, 50], noi: 'dung' }] }] });
+  assert.ok(k.ok && (k.m.vi_tri[0] as { noi?: string }).noi === 'thang' && (k.m.vi_tri[0]!.nhip![0] as { noi?: string }).noi === 'dung'); }
 console.log('mat-bang-s2: đạt');

@@ -1353,7 +1353,10 @@ function veTt() {
   } else if (ch.id === 'nhac') { dau = 'Nhạc nền';
     o.push(muc('Bản nhạc', chipD(NHAC, D.nhac, 'nhac')), muc(`Âm lượng · <span id="iAmSo">${D.am}</span>%`, `<input type="range" id="iAm" data-f="am" min="0" max="100" value="${D.am}" aria-label="Âm lượng nhạc">`),
       `<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="iNho" data-f="nhoLai" ${D.nhoLai ? 'checked' : ''}> Tự nhỏ lại khi có giọng đọc</label>`, nhacSinh());
-  } else if (pro()) { dau = `${vt(c.id) + 1} · ${esc(c.nhan)}`; o.push(veTtPro(c));
+  } else if (pro()) { dau = `${vt(c.id) + 1} · ${esc(c.nhan)}`;
+    const mbTen = E.mbNv === '__may' ? '🎥 Máy quay' : E.mbNv ? E.mbNv : E.mbSet != null ? (typeof setVat === 'function' && setVat()?.[E.mbSet]?.ten) || 'Đồ set' : '';
+    if (mbTen && c.m3) o.push(`<span class="nho">Đang chọn trên mặt bằng: <b>${esc(mbTen)}</b></span>`);
+    o.push(veTtPro(c));
   } else { const i = vt(c.id); dau = `Cảnh ${i + 1} · ${esc(c.nhan)}`;
     o.push(`<div class="day-bt" role="group" aria-label="Phần đang sửa">${[['canh', 'Hình'], ['chu', 'Chữ'], ['giong', 'Lời đọc']].map(([l, t]) => `<button type="button" class="bt" data-d="loai" data-g="${l}" aria-pressed="${ch.loai === l}">${t}</button>`).join('')}</div>`);
     if (ch.loai === 'canh') o.push(
@@ -1667,8 +1670,12 @@ function veChonMb(c) { const m = c.m3, kh = D.set?.khoi || {}, vs = setVat() || 
     + (di ? '<button type="button" class="bt" data-d="mpYen">Đứng yên cả shot</button><button type="button" class="bt" data-d="mpDiem">＋ Điểm giữa đường</button>' : '<button type="button" class="bt" data-d="mpDi">Đi trong shot</button>')
     + `<button type="button" class="bt" data-d="mbVe" data-g="duong" aria-pressed="${E.mbVe === 'duong'}">✎ Vẽ đường đi</button><button type="button" class="bt" data-d="mpBo">Bỏ khỏi cảnh</button><button type="button" class="bt" data-d="mpXong">Xong</button>`
     + `<span class="nho">${E.mbVe === 'duong' ? `kéo chuột trên mặt bằng từ ${esc(v.ten)} tới chỗ kết` : di ? 'kéo chấm cam trên đường để uốn; "Cuối shot" để kéo chỗ kết' : 'đứng yên suốt shot'}</span></div>`; }
+let mbDaChon = '';
 function veMb() {
   const { c, i } = canhTai(Math.min(E.t, tong() - 0.001)), el = $('#dMb');
+  // góp ý #2001: chọn trên mặt bằng (máy · người · đồ set) → Thuộc tính nhảy theo: máy → thẻ Máy, người → Diễn, đồ set → Hình
+  const kMb = E.mbNv ? `nv:${E.mbNv}` : E.mbSet != null ? `set:${E.mbSet}` : '';
+  if (kMb !== mbDaChon) { mbDaChon = kMb; if (kMb && pro()) { E.ttTab = E.mbNv === '__may' ? 'may' : E.mbNv ? 'dien' : 'hinh'; if (!E.chon || E.chon.id !== c.id) E.chon = { id: c.id, loai: 'canh' }; E.moDoi = false; } try { veTt(); } catch {} }
   if (!c.m3) { huyMb3(); const thieu = D.canh.filter((x) => !x.m3 && (!D.that || GOC[x.id])).length;
     el.innerHTML = `<div class="trong-w">Cảnh ${i + 1} chưa có mặt bằng.<br>Máy đặt người, đồ của cảnh và máy quay theo cỡ cảnh (0₫) — sau đó kéo thả, thêm bớt người, sửa bộ set tuỳ ý.`
       + `<div class="mb-tao"><button type="button" class="bt chinh" data-d="mbTao" data-g="1">Tạo mặt bằng cảnh này</button>${thieu > 1 ? `<button type="button" class="bt" data-d="mbTao" data-g="all">Tạo cho ${thieu} cảnh chưa có</button>` : ''}</div></div>`; return; }

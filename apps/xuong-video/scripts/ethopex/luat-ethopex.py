@@ -1242,6 +1242,8 @@ G25_NS, G25_ROI, G25_CHI, G25_THEO = 25, 10, 1.0, 1
 # G20 (anh 01/12/2026: "Thêm G20 với ngân sách >= 20 mà ROI < 5 thì phải giảm để theo dõi"): cùng cửa G25, bậc dưới — ngân sách ≥ G20_NS, ROI hôm qua < G20_ROI% → về $G10_DICH,
 # theo dõi G25_THEO ngày đã khép, ROI vẫn < G20_ROI% thì tắt. Xét SAU G25 (camp > $25 theo ngưỡng 10% của G25). Sổ 'g25' ghi "ngày G20" cho camp vào bằng cửa này.
 G20_NS, G20_ROI = 20, 5
+# TẠM GÁC (anh 01/12/2026 15:16 "hãy phân tích số liệu trước khi áp dụng và điều chỉnh"): chưa hạ camp nào theo G25 / G20 tới khi anh chốt ngưỡng sau phân tích.
+CUA_LON_BAT = False
 CUA_LON = [("G25", lambda n: n > G25_NS, G25_ROI, f"> ${G25_NS}"), ("G20", lambda n: n >= G20_NS, G20_ROI, f"≥ ${G20_NS}")]
 g10, tat_g10, _g10_theo, hoi_g10 = [], [], {}, []
 # A/B G10 hồi (AB02, migration 0429): lần A/B kieu g10_hoi đang chạy hôm nay → (mã, nhánh, tên nhánh) của camp; camp đã mang mã A/B khác (etp.camp_ab một camp một mã) → None = theo thang
@@ -1291,7 +1293,7 @@ try:
             if cs > 0 and (ts - cs) / cs * 100 < _ngt and duoi(int(cid), ns, _ngt, ten_, _ten_l):
                 tat_g10.append((cid, f"#{ten_} · hạ về ${G10_DICH} ngày {ngay_ha:%d/%m}, {_theo} ngày đã khép sau đó: chi ${cs:.2f} · lãi ${ts - cs:+.2f} · ROI {(ts - cs) / cs * 100:+.0f}% → TẮT (luật {_ten_l}: vẫn < {_ngt}%)"))
                 continue
-        _cua = next((c for c in CUA_LON if c[1](ns)), None)
+        _cua = next((c for c in CUA_LON if c[1](ns)), None) if CUA_LON_BAT else None
         if _cua:
             _h25 = (q(f"select chi, thu from {K_SO} where camp_id = {int(cid)} and ngay = '{d(1)}'") or "").split("|")
             if len(_h25) == 2 and float(_h25[0] or 0) >= G25_CHI:

@@ -249,6 +249,8 @@ export function moMb3d(el, o, cb) {
     // trang chọn từ ngoài (2D, cột chi tiết): key = 'nv:i' | 'may' | 'nhin' | 'kh:j' | 'set:i' | null — không báo ngược cb.chon
     chon(key) { const g = key ? keoDuoc.find((x) => x.userData.keo === key) || null : null; if (g === chon) return; chonVat(g); ve(); },
     // soát nhanh (trang / kiểm thử): đang chọn gì, trục kéo có gắn + hiện không
+    // toạ độ màn hình (px, theo trang) của một đối tượng — để kiểm thử bấm chuột thật đúng chỗ
+    manHinh(key) { const g = keoDuoc.find((x) => x.userData.keo === key); if (!g) return null; const b = cv.getBoundingClientRect(), p = new THREE.Box3().setFromObject(g).getCenter(new THREE.Vector3()).project(camTd); return p.z > 1 ? null : [Math.round(b.left + ((p.x + 1) / 2) * b.width), Math.round(b.top + ((1 - p.y) / 2) * b.height)]; },
     trangThai() { const h = tc.getHelper(); return { chon: chon?.userData.keo || null, gan: !!tc.object, hien: h.visible, bat: tc.enabled, che: tc.mode, co: tc.size, x: tc.showX, y: tc.showY, z: tc.showZ, quaMay }; } };
 }
 

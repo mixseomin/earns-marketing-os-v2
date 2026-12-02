@@ -122,6 +122,7 @@ export const LUAT = [
   { card: 've-phieu-2811', tep: 'apps/etp/len-phieu.py', co: '+ ("" if camp else " and camp_id is null"))', vi: 'lỗi không đè camp đã ghi trên thẻ' },
   { card: 've-phieu-2811', tep: 'apps/etp/len-phieu.py', cam: 'if time.time() - t0 > CHO_GIAY: ghi_kq(', vi: 'anh 28/11/2026 "Lỗi ngu fix ngay": creative tải lâu hơn vé thì thoát êm, KHÔNG ghi lỗi bắt anh bấm Lên camp lại' },
   { card: 've-phieu-2811', tep: 'apps/etp/len-phieu.py', co: 've, ly = CG.ve_lenh_ghi(cr, p["content_id"], int(p["ns"]))', vi: 'vé nút hết hạn → cấp lại từ bản ghi ✓ Duyệt thẻ của anh' },
+  { card: 've-giua-chung-0312', tep: 'apps/etp/len-phieu.py', co: 'if chay_lenh(cl, p, lenh(p, cr, bo), cr, lai=lan + 1 < LAN_VE) != "het_ve": break', vi: 'vé hết hạn lúc nhan-ban chờ khe → cấp lại từ bản ghi ✓ Duyệt rồi gửi lại (phiếu #182 #191 #193 #196–#199, 03/12/2026)' },
   { card: 've-phieu-2811', tep: 'apps/etp/len-phieu.py', co: 'if not giu(cl):', vi: 'giữ thẻ trước nhan-ban — nút etp2 và Huy cùng gọi không lên trùng camp' },
   { card: 've-phieu-2811', tep: 'apps/etp/manh.py', co: 'for (cl,) in hang(lp.SQL_CAN_LEN)[:TRAN_LEN]:', vi: 'Huy mục 8 gọi lại len-phieu cho thẻ đã duyệt, đã tải, chưa camp' },
   { card: 've-phieu-2811', tep: 'apps/etp/cong.py', co: "from etp.cho_len c where c.creative_id = {cr} and c.phieu_id is not null", vi: 'lenh_ghi: ✓ Duyệt thẻ Chờ lên có phiếu (tài khoản admin) là lệnh đã ghi' },

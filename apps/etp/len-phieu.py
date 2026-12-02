@@ -56,7 +56,14 @@ def lenh_bai(p):
     chu = f"camp đang sản xuất #{p['id']}: dùng lại post {p['bai']} (camp #{p['goc']}) · {p.get('mien') or 'domain mặc định'} · ROAS {p['roas']} · ${int(p['ns'])} · giờ {p.get('gio')}"
     return a + ["--that", "--luat", f"anh duyệt dùng lại post ở etp2 › Chờ lên ({chu})", "--ai", f"anh (etp2 lên camp #{p['id']})"]
 
-def chay_lenh(cl, p, a, cr):
+# VÉ HẾT HẠN GIỮA CHỪNG (03/12/2026, phiếu #182 #191 #193 #196–#199): vé sống ve_phut = 10 phút, len-phieu kiểm vé còn ≥ VE_DU_PHUT rồi mới gọi nhan-ban,
+# nhưng nhiều thẻ cùng lên một lúc thì nhan-ban xếp hàng khe + nạp + dựng payload tới 6–10 phút → tới cửa (cong.kiem) vé đã hết → chặn "CHỈ LÊN CAMP MỚI THEO LỆNH ANH"
+# dù anh đã duyệt. Thời gian chờ không đoán trước được, nên không nới vé: cửa từ chối vì đúng lý do đó (không vé) mà camp chưa tạo → cấp lại vé từ CHÍNH bản ghi
+# ✓ Duyệt (ve_lenh_ghi) rồi gửi lại, tối đa LAN_VE lần. Lý do chặn khác (phim cấm, Âu-Mỹ, dừng khẩn…) không gửi lại.
+LAN_VE = 3
+def het_ve_giua(loi):
+    return CG.LY_CHI_LENH in str(loi or "")
+def chay_lenh(cl, p, a, cr, lai=False):
     print("nhan-ban " + " ".join(a[1:]), flush=True)
     r = None
     try:
@@ -66,6 +73,7 @@ def chay_lenh(cl, p, a, cr):
     except Exception as e: kq = {"ok": False, "loi": str(e)[:300]}
     if not kq and r is not None and r.returncode: kq = {"ok": False, "loi": (r.stderr.strip().splitlines() or ["nhan-ban lỗi"])[-1]}
     camp = kq.get("moi") if kq.get("ok") else None
+    if lai and not camp and cr and het_ve_giua(kq.get("loi")) and not camp_san(cr, p["content_id"]): return "het_ve"   # vé hết hạn lúc chờ khe — người gọi cấp lại rồi gửi lại, chưa ghi lỗi
     if not camp and cr: camp = camp_san(cr, p["content_id"])   # nhan-ban hết giờ / lỗi SAU khi đã tạo camp (chờ Meta đồng bộ 20 phút) → camp vẫn của thẻ
     ghi_kq(cl, p["id"], camp, None if camp else (kq.get("loi") or "nhan-ban không trả kết quả"))
     print(json.dumps({"ok": bool(kq.get("ok")), "camp": kq.get("moi"), "cr": cr, "bai": p.get("bai"), "loi": kq.get("loi")}, ensure_ascii=False))
@@ -117,11 +125,13 @@ def chay(cl):
     if san: ghi_kq(cl, p["id"], san, None); print(f"cho_len #{cl}: creative #{cr} đã có camp phiếu #{san} — ghi vào thẻ, không lên lại", flush=True); return
     if not giu(cl): print(f"cho_len #{cl}: tiến trình khác đang lên camp thẻ này — không lên trùng", flush=True); return
     try:
-        if not ve_con_song(p["content_id"]):   # vé nút đã hết hạn / đã dùng / sắp hết → cấp lại từ bản ghi ✓ Duyệt thẻ của anh
-            ve, ly = CG.ve_lenh_ghi(cr, p["content_id"], int(p["ns"]))
-            if not ve: ghi_kq(cl, p["id"], None, f"không cấp lại được vé lên camp: {ly}"); return
-            os.environ["ETP_VE"] = ve; print(f"vé mới từ bản ghi: {ly}", flush=True)
-        chay_lenh(cl, p, lenh(p, cr, bo), cr)
+        for lan in range(LAN_VE):
+            if not ve_con_song(p["content_id"]):   # vé nút (hoặc vé lần trước, bị chặn vì hết hạn lúc chờ khe) đã hết hạn / đã dùng / sắp hết → cấp lại từ bản ghi ✓ Duyệt thẻ của anh
+                ve, ly = CG.ve_lenh_ghi(cr, p["content_id"], int(p["ns"]))
+                if not ve: ghi_kq(cl, p["id"], None, f"không cấp lại được vé lên camp: {ly}"); return
+                os.environ["ETP_VE"] = ve; print(f"vé mới từ bản ghi: {ly}", flush=True)
+            if chay_lenh(cl, p, lenh(p, cr, bo), cr, lai=lan + 1 < LAN_VE) != "het_ve": break
+            print(f"cho_len #{cl}: vé hết hạn trong lúc nhan-ban chờ khe — cấp vé mới, gửi lại (lần {lan + 2}/{LAN_VE})", flush=True)
     finally: tha(cl)
 
 # VÉ PHẢI CÒN SỐNG QUA LÚC NHAN-BAN KIỂM (thẻ #126, 28/11/2026 "--mien chỉ đi cùng vé TRỰC TIẾP"): vé nút sống ve_phut phút, nhan-ban chờ khe tới 90 giây
@@ -188,6 +198,7 @@ def ban_cu(p):
         return f"không tạo được bản mới từ creative cũ #{nguon}: {ly}"
 
 def tu_kiem():
+    assert het_ve_giua("cửa API chặn tao_camp: " + CG.LY_CHI_LENH) and not het_ve_giua("phim cấm") and not het_ve_giua(None), "vé hết giữa chừng: chỉ câu chặn chỉ-lên-theo-lệnh mới gửi lại"
     p = {"id": 7, "content_id": 123, "lang": "es", "phim": "Café: Ñ!", "kieu": "kien", "link": "search.com", "dang": "AD", "mien": "maybic.com", "roas": "dan", "ns": 5, "gio": "lich", "tu_do": False}
     a = lenh(p, 999, "42")
     assert a[1] == "65734" and a[a.index("--roas") + 1] == "dan" and "--gio" not in a and a[a.index("--mien") + 1] == "maybic.com" and a[a.index("--ten") + 1] == "duyet Caf: ! ES - cr moi #999", a

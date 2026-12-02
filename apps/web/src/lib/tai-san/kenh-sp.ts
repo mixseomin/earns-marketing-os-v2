@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DANG_BAI } from '@/lib/dang-bai';
 import type { CoHoi, KhoDangKenh } from '../../../../xuong-video/src/lib/xuong-video/prompt-opus';
-import { changVideo, khoVideo, suaLaiGiaiDoan,lichKenhHs, yTuongTuSinh, soTheoPlaylist, tinhSoKenh, tomNenDang, dangCuoiKenh, type NenSo, type DangLam, type HoSoKenhLich, type KenhSp, type NguoiLaSo, type SoKenh, type SoNgayKenh, type TapCho } from './kenh-sp-tinh';
+import { changVideo, khoVideo, suaLaiGiaiDoan,lichKenhHs, yTuongTuSinh, soTheoPlaylist, tinhSoKenh, tomNenDang, dangCuoiKenh, tinhTrangKenh, type LuotDang, type NenSo, type DangLam, type HoSoKenhLich, type KenhSp, type NguoiLaSo, type SoKenh, type SoNgayKenh, type TapCho } from './kenh-sp-tinh';
 
 /** Đọc một tệp JSON trong apps/xuong-video (đường tương đối từ gốc app) — cwd của web có thể là gốc repo hoặc apps/web. */
 function docTepXv<T>(tep: string): T | null {
@@ -115,6 +115,9 @@ export async function docKenhSp(hom: string, loai: 'sp' | 'social' = 'sp'): Prom
     FROM platform_accounts p LEFT JOIN platform_accounts r ON r.id = p.represents_account_id WHERE p.id IN ${accts}`)) as unknown as { id: number; email: string | null }[] : [];
   const mailAcct = new Map(mailRows.map((r) => [String(r.id), r.email]));
   for (const m of may) for (const x of m.dang ?? []) { const a = x.br?.acct; if (a != null) (x as { email?: string | null }).email = mailAcct.get(String(a)) ?? null; }
+  // lượt máy đăng 24 giờ qua (kết cục thật) — cột Tình trạng: nền nào đang hỏng / hết bài
+  const luot = (await d.execute(sql`SELECT ma, nen, ket, left(loi, 300) AS loi, bd::text AS bd FROM may_dang_so WHERE bd > now() - interval '24 hours' AND ket IN ('dang', 'hong', 'het')
+    AND ma IN ${may.map((m) => m.ma)}`)) as unknown as (LuotDang & { ma: string })[];
   const hs = hoSoKenh(), nguonY = docNguonYTuong(lt), gioNay = new Date().toLocaleTimeString('en-GB', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit' });
   return may.map((m) => {
     const ds: SoNgayKenh[] = so.filter((r) => r.san_pham === `may:${m.ma}`).map((r) => ({ ngay: r.ngay.slice(0, 10), xem: Number(r.hien), daDang: Number(r.so_muc), nguoiDk: r.nguoi_dk == null ? null : Number(r.nguoi_dk) }));
@@ -158,6 +161,8 @@ export async function docKenhSp(hom: string, loai: 'sp' | 'social' = 'sp'): Prom
           tt: seedBl.filter((b) => b.may === m.ma && b.kenh_id === x.kenh_id).map((b) => ({ link: b.bl_id ? `https://www.youtube.com/watch?v=${b.video_id}&lc=${b.bl_id}` : null, chu: b.chu, ngay: b.luc, trangThai: b.trang_thai, traLoi: b.tl, like: b.lk,
             // góp ý #1990: số của TỪNG tương tác theo đúng cột dòng kênh (cùng luật SQL seedK) → mở ra cộng lại khớp dòng cha
             o: [b.trang_thai === 'da_dang' ? 1 : 0, b.con_hien == null ? null : b.con_hien ? 1 : 0, b.con_hien == null ? null : b.con_hien ? 0 : 1, b.l24, b.l72, b.so_tl] })) })) }; })(),
-      videos, nen: tomNenDang(m.dang ?? [], cua, hom, SO_NEN), ...xa };
+      videos, nen: tomNenDang(m.dang ?? [], cua, hom, SO_NEN), ...xa,
+      tinhTrang: tinhTrangKenh({ dangLam: [...(m.dang_lam?.id ? [m.dang_lam] : []), ...Object.values(m.dang_lam_ds ?? {})], dangCuoi: moiNen.dangCuoi, nenChinh: moiNen.nenChinh, hom,
+        luot: luot.filter((l) => l.ma === m.ma) }) };
   });
 }

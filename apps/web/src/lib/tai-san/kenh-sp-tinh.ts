@@ -17,6 +17,8 @@ export type KenhSp = {
   ma: string; ten: string; chay: boolean; kenhUrl: string | null;
   tap: number; choDang: number; daDang: number; daDangNen?: Record<string, number>;
   xem: number | null; xem7: number | null; nguoiDk: number | null; nguoiDk7: number | null; ngaySo: string | null; dangCuoi: string | null; dangNen?: Record<string, string>; nenChinh?: string | null;
+  /** sức khoẻ kênh — cột Tình trạng (tinhTrangKenh) */
+  tinhTrang?: TinhTrang;
   /** phim Studio quản lý kênh (xv_phim.kinh_thanh.may = mã máy) · ảnh đại diện kênh (trang YouTube, may-dung --so-kenh) */
   phimId: number | null; anh: string | null;
   /** video của kênh (cây dưới dòng kênh): trạng thái theo chặng — chưa xuất → chờ chấm → DUYỆT / SỬA LẠI (Phòng Nội dung) → đã đăng */
@@ -493,4 +495,24 @@ export function dangCuoiKenh(dang: { nen: string }[], bs: { dd: Record<string, u
   const ds = dang.map((x) => x.nen.split(':')[0]!).filter((n) => !NEN_BINH_LUAN.test(n));
   if (ds.includes('youtube')) return { dangCuoi: dangNen.youtube ?? null, dangNen, nenChinh: 'youtube' };
   return { dangCuoi: Object.values(dangNen).sort().at(-1) ?? null, dangNen, nenChinh: null };
+}
+
+/** Một lượt máy đăng (may_dang_so) trong 24 giờ: chỉ các kết cục thật (dang / hong / het) — dung / bo là luật nhịp, không nói gì về sức khoẻ kênh. */
+export type LuotDang = { nen: string; ket: string; loi: string | null; bd: string };
+/** TÌNH TRẠNG KÊNH (anh 02/12/2026: "nhìn vào man=kenh thì biết kênh nào đang sx, đang chết không sx, hoặc đăng gặp vấn đề"):
+ *  sx = có tập đang dựng · chet = nền chính không ra bài > 3 ngày · loi = lượt gần nhất của nền hỏng · het = lượt gần nhất của nền báo hết bài · ok = không có gì ở trên.
+ *  Mỗi nền xét LƯỢT GẦN NHẤT của nó: hỏng rồi đăng được thì đã ổn. Thuần — tự kiểm kenh-sp-dang-cuoi.test.mts. */
+export type TinhTrang = { t: ('sx' | 'chet' | 'loi' | 'het' | 'ok')[]; chu: string[]; ly: string[] };
+export function tinhTrangKenh(x: { dangLam: DangLam[]; dangCuoi: string | null; nenChinh?: string | null; hom: string; luot: LuotDang[] }): TinhTrang {
+  const t: TinhTrang['t'] = [], chu: string[] = [], ly: string[] = [];
+  if (x.dangLam.length) { t.push('sx'); chu.push(`⚙ đang sx ${x.dangLam.length}`); ly.push(...x.dangLam.map((d) => `đang sx: ${d.ten ?? d.id}${d.buoc ? ` · ${d.buoc}` : ''}${d.loi ? ` · lỗi: ${d.loi}` : ''}`)); }
+  const ngay = x.dangCuoi ? Math.round((Date.parse(`${x.hom}T00:00:00Z`) - Date.parse(`${x.dangCuoi}T00:00:00Z`)) / 86_400_000) : null;
+  if (ngay == null || ngay > 3) { t.push('chet'); chu.push(ngay == null ? '🔴 chưa đăng bài nào' : `🔴 ${ngay} ngày không đăng`); ly.push(`bài cuối trên ${x.nenChinh ?? 'mọi nền'}: ${x.dangCuoi ?? 'chưa có'}`); }
+  const cuoi = new Map<string, LuotDang>();
+  for (const l of x.luot) { const n = l.nen.split(':')[0]!, c = cuoi.get(n); if (!c || l.bd > c.bd) cuoi.set(n, { ...l, nen: n }); }
+  const loi = [...cuoi.values()].filter((l) => l.ket === 'hong'), het = [...cuoi.values()].filter((l) => l.ket === 'het');
+  if (loi.length) { t.push('loi'); chu.push(`🟠 lỗi đăng ${loi.map((l) => l.nen).join(', ')}`); ly.push(...loi.map((l) => `lỗi ${l.nen}: ${l.loi ?? '?'}`)); }
+  if (het.length) { t.push('het'); chu.push(`⚪ hết bài ${het.map((l) => l.nen).join(', ')}`); ly.push(...het.map((l) => `hết bài ${l.nen}: ${l.loi ?? 'máy đăng không còn bài chờ'}`)); }
+  if (!t.length) { t.push('ok'); chu.push('🟢 ổn'); ly.push(`bài cuối ${x.dangCuoi}`); }
+  return { t, chu, ly };
 }

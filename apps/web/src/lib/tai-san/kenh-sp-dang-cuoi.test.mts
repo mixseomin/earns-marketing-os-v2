@@ -1,6 +1,6 @@
 // Tự kiểm dangCuoiKenh (cột Đăng tab Kênh nội dung, anh 02/12/2026): node_modules/.bin/tsx apps/web/src/lib/tai-san/kenh-sp-dang-cuoi.test.mts
 import assert from 'node:assert';
-import { dangCuoiKenh } from './kenh-sp-tinh';
+import { dangCuoiKenh, tinhTrangKenh } from './kenh-sp-tinh';
 const H = '2026-12-02';
 // YNT: YouTube dừng 27/11, Facebook hẹn giờ đăng lại tập cũ 01/12, bình luận 29/11 → 27/11
 const ynt = dangCuoiKenh([{ nen: 'youtube' }, { nen: 'facebook:597' }, { nen: 'yt_binh_luan' }],
@@ -13,4 +13,10 @@ assert.equal(dangCuoiKenh([{ nen: 'fb_anh' }, { nen: 'facebook' }], [{ dd: { fb_
 // hẹn giờ ngày sau hôm nay không tính; rỗng → null
 assert.equal(dangCuoiKenh([{ nen: 'facebook:678' }], [{ dd: { 'facebook:678': { ngay: '2026-12-06' } } }], H).dangCuoi, null);
 assert.equal(dangCuoiKenh([], [], H).dangCuoi, null);
-console.log('dangCuoiKenh: 5/5 đạt');
+// tinhTrangKenh: YNT chết 5 ngày + đang sx; nền hỏng rồi đăng được = không lỗi; nền hết bài
+const tt = tinhTrangKenh({ dangLam: [{ id: 'ynt-1', luc: '2026-12-02T12:00:00Z' }], dangCuoi: '2026-11-27', nenChinh: 'youtube', hom: H,
+  luot: [{ nen: 'yt_binh_luan', ket: 'hong', loi: 'x', bd: '2026-12-02 01:00' }, { nen: 'yt_binh_luan', ket: 'dang', loi: null, bd: '2026-12-02 02:00' }, { nen: 'facebook:597', ket: 'het', loi: null, bd: '2026-12-02 03:00' }] });
+assert.deepEqual(tt.t, ['sx', 'chet', 'het']);
+assert.deepEqual(tinhTrangKenh({ dangLam: [], dangCuoi: H, hom: H, luot: [{ nen: 'pinterest', ket: 'hong', loi: 'kẹt', bd: '1' }] }).t, ['loi']);
+assert.deepEqual(tinhTrangKenh({ dangLam: [], dangCuoi: H, hom: H, luot: [] }).t, ['ok']);
+console.log('dangCuoiKenh + tinhTrangKenh: 8/8 đạt');

@@ -492,6 +492,7 @@ def mien_len():
     try: return (_q("select gia_tri #>> '{}' from etp.cau_hinh where khoa = 'mien_len'") or "").strip()
     except Exception: return ""
 
+THAY_CHO = None   # camp đang bị thay (🕒 đổi giờ --thay-cho, nhan-ban gán; anh 02/12/2026) — creative của đúng camp đó không tính là cũ
 _CR_DA_GUI = set()   # creative vừa gửi tạo camp trong tiến trình này (kho etp.camp đồng bộ 10 phút mới thấy)
 
 def creative_cu(cr, tru=None):
@@ -540,7 +541,7 @@ def thieu_tin(body, mien=None):
         if not str(a.get("content_id") or "").isdigit() or not int(a.get("content_id")): ly.append("ad thiếu phim")
         if not str(a.get("facebook_page_id") or body.get("facebook_page_id") or "").isdigit(): ly.append("thiếu Page")
         if (a.get("domain") or "") != m: ly.append(f"miền ad {a.get('domain') or 'trống'} ≠ {m}")
-        if str(a.get("creative_id") or "").isdigit() and (cu := creative_cu(a["creative_id"])):   # camp mới = creative mới; nhân bản chỉ bằng bài đăng (effective_object_story_id)
+        if str(a.get("creative_id") or "").isdigit() and (cu := creative_cu(a["creative_id"], tru=THAY_CHO)):   # camp mới = creative mới; nhân bản chỉ bằng bài đăng (effective_object_story_id)
             ly.append(f"creative #{a['creative_id']} đã dùng ({cu}) — camp mới phải creative mới, nhân bản thì clone bài đăng")
     return ly
 

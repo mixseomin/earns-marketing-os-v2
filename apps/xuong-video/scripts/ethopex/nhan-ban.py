@@ -655,6 +655,7 @@ def main(a):
     # LỆNH TRỰC TIẾP TỪ NÚT ETP2 (anh 22/11/2026 "nút bấm Lên ngay = Tao ra lệnh sao phải xin mày ?"): vé TRỰC TIẾP của đúng camp gốc / phim → chạy ngay (today) hoặc đúng
     # giờ anh đặt (--gio, giờ VN) thay cho khung lich_len; không có vé thì --gio / --thay-cho bị từ chối. Camp trực tiếp không áp lịch giờ TẮT (lich_ap).
     gio, cu = lay("--gio"), lay("--thay-cho")
+    EA.THAY_CHO = int(cu) if cu else None   # cửa API (thieu_tin) cũng trừ đúng camp bị thay
     # 👁 XEM TRƯỚC (etp2 xemTruocLen — anh 22/11/2026 "tao cần xem mọi thứ mày sẽ submit thì mới gọi là review"): chạy KHÔ đúng đường vé trực tiếp của nút ▶ Lên
     # (cổng chỉ cảnh báo, cùng giờ chạy) để in payload THẬT sẽ gửi — cấm đi cùng --that, nên không bao giờ tạo camp.
     xem_truoc = "--xem-truoc" in a

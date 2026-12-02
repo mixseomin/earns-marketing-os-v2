@@ -763,6 +763,8 @@ export const LUAT = [
   { card: 'roas-dem-2211', tep: 'apps/web/src/lib/etp-bang-luat.json', co: '"len_roas": [23, 3]', vi: '★ ROAS lên ban tối 23–03h VN như camp Sơn (anh 22/11/2026 "Làm luôn")' },
   { card: 'doi-gio-0212', tep: 'apps/xuong-video/scripts/ethopex/nhan-ban.py', co: '(da_co := EA.creative_cu(int(moi["creative"]), tru=cu))', vi: '🕒 đổi giờ camp creative mới: cổng creative cũ trừ đúng camp bị thay, không đè biến cu (anh 02/12/2026)' },
   { card: 'doi-gio-0212', tep: 'apps/etp/ethopex_api.py', co: 'def creative_cu(cr, tru=None):', vi: 'creative_cu nhận camp bị thay' },
+  { card: 'doi-gio-0212', tep: 'apps/etp/ethopex_api.py', co: '(cu := creative_cu(a["creative_id"], tru=THAY_CHO))', vi: 'cửa API thieu_tin trừ camp bị thay khi đổi giờ' },
+  { card: 'doi-gio-0212', tep: 'apps/xuong-video/scripts/ethopex/nhan-ban.py', co: 'EA.THAY_CHO = int(cu) if cu else None', vi: 'nhan-ban báo cửa API camp bị thay' },
   { card: 'khung-kieu-0212', tep: 'apps/xuong-video/scripts/ethopex/nhan-ban.py', co: 'gio = gio_chay(gio, ngay, tu_do, kieu=None if cu else "moi" if moi else "nhan_ban")', vi: 'camp mới khung 07h, nhân bản khung 22h (anh 02/12/2026)' },
   { card: 'khung-gio-2411', tep: 'apps/xuong-video/scripts/ethopex/nhan-ban.py', mot: 'def gio_len(tu=None, luc=None, kieu=None):', vi: 'mọi camp lên vào khung cố định 22h VN gần nhất (anh 24/11/2026 "Cấm tự lên ngay !!")' },
   { card: 'khung-gio-2411', tep: 'apps/web/src/lib/etp-bang-luat.json', co: '"len_gio": [7, 22]', vi: 'hai khung 07h + 22h lên camp trong sổ luật (anh 25/11/2026 thêm 07h sáng)' },

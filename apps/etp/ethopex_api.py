@@ -494,17 +494,22 @@ def mien_len():
 
 _CR_DA_GUI = set()   # creative vừa gửi tạo camp trong tiến trình này (kho etp.camp đồng bộ 10 phút mới thấy)
 
-def creative_cu(cr):
+def creative_cu(cr, tru=None):
     """CREATIVE ĐÃ TỪNG LÊN CAMP (anh 25/11/2026 "Mỗi camp mới đều phải có creative mới !! Cấm dùng lại … CẤM ko bao giờ dùng creative cũ"):
     → mô tả camp đã dùng (chuỗi) hoặc "" khi creative chưa từng có camp. Đọc kho nhà + team + nhật ký lên camp 24 giờ + creative vừa gửi trong tiến trình.
+    tru = camp đang bị THAY (🕒 đổi giờ --thay-cho, anh 02/12/2026): creative chỉ nằm ở đúng camp đó thì không tính là cũ; nhánh nhật ký 24 giờ
+    bỏ khi có tru (dòng nhật ký đó chính là lúc tạo camp bị thay; camp bị thay phải đã có trong etp.camp mới đổi giờ được).
     Đọc lỗi → coi là cũ (fail-closed)."""
     cr = int(cr)
     if cr in _CR_DA_GUI: return "vừa gửi tạo camp trong lượt này"
+    bo = f" and camp_id <> {int(tru)}" if tru else ""
     try:
+        if tru and not _q(f"select 1 from etp.camp where camp_id = {int(tru)} and creative_id = {cr}"):
+            return f"camp thay #{tru} không mang creative #{cr}"
         r = _q(f"""select coalesce(string_agg(x, ','), '') from (
-                     (select '#' || camp_id x from etp.camp where creative_id = {cr} limit 3)
+                     (select '#' || camp_id x from etp.camp where creative_id = {cr}{bo} limit 3)
                      union all (select '#' || camp_id || ' (team)' from etp.camp_ngoai where creative_id = {cr} limit 3)
-                     union all (select 'nhật ký ' || (x->>'luc') from xv_khoa_ngoai, jsonb_array_elements(gia_tri) x where ten = 'ethopex_nhat_ky'
+                     union all (select 'nhật ký ' || (x->>'luc') from xv_khoa_ngoai, jsonb_array_elements(gia_tri) x where {'false and ' if tru else ''}ten = 'ethopex_nhat_ky'
                                 and x->>'viec' in ('tao_camp', 'nhan_ban', 'roas') and (x->>'ok')::boolean and coalesce(x->>'creative', x->>'creative_id') = '{cr}' limit 1)) t""")
     except Exception as e:
         return f"không đọc được kho creative ({str(e)[:60]})"

@@ -940,8 +940,8 @@ def roas_main(goc, roas, ns, lich, that, tam_dung, luat, ai, nhan=None, mien_cha
                               lambda: trang_chua_san(cid, pl.get("ad_account_id")), lambda: giu_boi_nguoi_khac(cid, pl.get("ad_account_id")))
             if ly: raise ChanLuat(ly)
             dem_dang_chay(cid)
-            if DEM_CR.get(int(moi["creative"]), 0) > 0 or (cu := EA.creative_cu(int(moi["creative"]))):   # cứng, vé trực tiếp không miễn (anh 25/11/2026 "CẤM ko bao giờ dùng creative cũ")
-                raise ChanLuat(f"creative #{moi['creative']} đã có camp ({cu if DEM_CR.get(int(moi['creative']), 0) == 0 else 'vừa tạo'}) — camp mới chỉ lên creative chưa từng có camp")
+            if DEM_CR.get(int(moi["creative"]), 0) > 0 or (da_co := EA.creative_cu(int(moi["creative"]), tru=cu)):   # cứng, vé trực tiếp không miễn (anh 25/11/2026 "CẤM ko bao giờ dùng creative cũ")
+                raise ChanLuat(f"creative #{moi['creative']} đã có camp ({da_co if DEM_CR.get(int(moi['creative']), 0) == 0 else 'vừa tạo'}) — camp mới chỉ lên creative chưa từng có camp")
         else:
             # CAMP ROAS KHÔNG QUA CỔNG CHẤM (anh 29/10/2026: "Camp roas lên ko cần chấm lại" — thay luật 26/10 "áp cho mọi loại camp"): ad ROAS = đúng bài đăng
             # của camp gốc đang chạy lãi (lãi 30 ngày ≥ $75), không phải creative mới. Điểm chấm chỉ ghi vào nhật ký để xem; luật chấm lich-gio cũng bỏ qua camp ★.

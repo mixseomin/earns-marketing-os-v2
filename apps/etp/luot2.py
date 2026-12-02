@@ -55,10 +55,13 @@ def xep(r, kieu, co_chu):
     if dich in L2.get("duyet", []): return "cho_duyet", dich, bo, f"camp kiểu {dich} — chờ anh duyệt ở etp2 › Camp"
     return "dang", dich, bo, None
 
-SQL_UV = f"""select c.camp_id, c.creative_id, c.content_id, coalesce(r.lang, 'en'), coalesce(c.bo, ''), coalesce(g.duoc_len, false),
+SQL_UV = f"""with rs as materialized (select camp_id from ({CG.SQL_RS_TAT}) x(camp_id)),
+  uv as materialized (select c.camp_id, c.creative_id, c.content_id, c.bo from etp.camp c join rs using (camp_id)
+    where c.la_roas and not exists(select 1 from etp.luot2 l where l.cr_goc = c.creative_id)),
+  g as materialized (select creative_id, duoc_len, chan_boi from etp.cham_cong where creative_id in (select creative_id from uv))
+select c.camp_id, c.creative_id, c.content_id, coalesce(r.lang, 'en'), coalesce(c.bo, ''), coalesce(g.duoc_len, false),
     regexp_replace(left(coalesce(g.chan_boi::text, ''), 120), '[|[:cntrl:]]', '/', 'g'), exists(select 1 from etp.luot2 l where l.cr_moi = c.creative_id)
-  from etp.camp c join etp.creative r using (creative_id) left join etp.cham_cong g using (creative_id)
-  where c.camp_id in ({CG.SQL_RS_TAT}) and c.la_roas and not exists(select 1 from etp.luot2 l where l.cr_goc = c.creative_id) order by c.camp_id"""
+  from uv c join etp.creative r using (creative_id) left join g using (creative_id) order by c.camp_id"""   # CTE materialized (02/12/2026): join thẳng cham_cong quá 30s → cả nhịp lượt 2 đổ, nhóm B không dựng
 
 def ung_vien():
     return [dict(zip(("camp", "cr", "phim", "lang", "bo"), (int(x[0]), int(x[1]), int(x[2]), x[3], x[4])), duoc=x[5] == "t", chan=x[6], la_l2=x[7] == "t")

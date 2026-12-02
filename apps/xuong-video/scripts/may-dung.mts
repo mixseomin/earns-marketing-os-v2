@@ -406,6 +406,7 @@ if (a.includes('--nap')) {
   // "làm lại 0/N" mà không nói vì sao (militarycalc top-n-43011-3-ways-veterans, 28/11/2026: bài kẹt cùng khung tên, máy không bao giờ nhận).
   // Cùng cách suy với đoạn dưới (dangCu) để hai chỗ không lệch nhau.
   const dangCua = (v: { slug: string; mau: string | null; dang: Record<string, unknown> | null }) => String(v.dang?.dang_bai ?? '')
+    || (v.dang?.loai === 'bai' && v.dang?.nen_bl ? 'binh-luan' : '')
     || Object.keys(MAU_CUA_DANG).find((k) => v.slug.startsWith(`${k}-`)) || (v.mau && v.mau in MAU_CUA_DANG ? v.mau : '');
   const ds = ds0.filter((v) => idsLucDau.has(Number(v.id)) && (() => { const dang = dangCua(v); return dang === 'binh-luan' || dang === LAP_LINK || Boolean(MAU_CUA_DANG[dang]); })());
   if (!ds.length) { console.log(`làm lại ${ma}: không có bài SỬA LẠI sửa được bằng đề mới${ds0.length ? ` — ${ds0.length} bài là dạng dài / trả lời, đi đường puzzle-books: ${ds0.map((v) => `${v.slug} (${String(v.dang?.dang_bai ?? v.mau ?? '?')})`).join(', ')}` : ''}`); process.exit(0); }

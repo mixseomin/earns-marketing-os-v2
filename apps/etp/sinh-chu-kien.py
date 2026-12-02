@@ -9,7 +9,7 @@ Ghi etp.chu_kieu (0487); mọi nơi đọc qua apps/etp/so_kieu.py. Phim đã c�
   python3 apps/etp/sinh-chu-kien.py --tu-kiem"""
 import html, importlib.util, json, os, re, sys, urllib.request
 D = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, D)
-import ai_chu as AI, so_kieu as SK
+import ai_chu as AI, so_kieu as SK, trang_phim as TP
 _s = importlib.util.spec_from_file_location("kt", os.path.join(D, "..", "xuong-video", "scripts", "ethopex", "kiem-thoai.py")); KT = importlib.util.module_from_spec(_s); _s.loader.exec_module(KT)
 q = SK.q_mac
 DUOI = "Watch Free! Stream The Full Series"
@@ -57,11 +57,25 @@ def chon_truyen(ds, ten, meta=()):
 def truyen(url, ten=""):
     """cốt truyện trên trang nguồn của phim (ReelShort meta description · DramaBox "introduction" trong dữ liệu trang) — chỉ đọc; không có / không khớp tên phim → ''"""
     if not url.startswith("http"): return ""
-    try: t = urllib.request.urlopen(urllib.request.Request(url, headers={"user-agent": "Mozilla/5.0"}), timeout=30).read().decode("utf8", "ignore")
+    try: t = urllib.request.urlopen(urllib.request.Request(TP.ma_url(url), headers={"user-agent": "Mozilla/5.0"}), timeout=30).read().decode("utf8", "ignore")
     except Exception as e: print(f"trang nguồn {url[:80]}: lỗi {str(e)[:80]}", file=sys.stderr); return ""
+    return doc_truyen(t, ten)
+
+# NetShort (#2014): meta chỉ có đoạn CỤT "…Todo era una tra...Mira <tên phim> gratis en NetShort" (đuôi quảng cáo mang tên phim nên chon_truyen ưu tiên nhầm),
+# bản đủ nằm ở "shotIntroduce" trong dữ liệu trang Next.js (chuỗi JSON lồng, ngoặc kép bị thoát \") → đọc cả bản đã gỡ thoát, cắt đuôi "...Mira/Watch …", bỏ đoạn cụt là đầu của đoạn dài hơn
+_KHOA = r'"(?:introduction|intro|synopsis|description|shotIntroduce|shortIntroduce|introduce)"\s*:\s*"((?:[^"\\]|\\.){80,3000})"'
+_DUOI_QC = re.compile(r"\s*(?:\.\.\.|…)\s*(?:Mira|Watch|Assista|Regarde|Guarda|Schau)\b.*$", re.I | re.S)
+def doc_truyen(t, ten):
+    """HTML trang nguồn → cốt truyện của CHÍNH phim (chon_truyen) hoặc ''"""
+    def js(m):
+        try: return json.loads('"' + m + '"')
+        except ValueError: return ""
     me = [html.unescape(m) for m in re.findall(r'<meta[^>]+(?:name|property)="(?:og:)?description"[^>]+content="([^"]+)"', t)]
-    ds = me + [json.loads('"' + m + '"') for m in re.findall(r'"(?:introduction|intro|synopsis|description)"\s*:\s*"((?:[^"\\]|\\.){80,3000})"', t)]
-    sach = lambda xs: [d.strip() for d in xs if len(d.strip()) >= 80 and not re.search(r"watch online\s*$", d, re.I)]
+    ds = me + [js(m) for m in re.findall(_KHOA, t) + re.findall(_KHOA, t.replace('\\"', '"'))]
+    def sach(xs):
+        xs = list(dict.fromkeys(_DUOI_QC.sub("", d).strip() for d in xs))
+        xs = [d for d in xs if len(d) >= 80 and not re.search(r"watch online\s*$", d, re.I)]
+        return [d for d in xs if not any(o != d and o.startswith(d) for o in xs)]
     return chon_truyen(sach(ds), ten, sach(me)) if ten else ""
 
 def cot_tay(cid):
@@ -182,6 +196,13 @@ if __name__ == "__main__":
         assert chon_truyen([_meta, _dung], "Claimed by the Prince:The Forbidden Wet Nurse", [_meta]) == _dung
         assert callable(cot_tay)
         assert truyen("https://x", "") == "" and truyen("khong-phai-link", "Ten") == ""
+        # #2014: link ES có dấu phải mã hoá được (urllib chỉ nhận ASCII) + trang NetShort: meta cụt kèm đuôi quảng cáo mang tên phim, bản đủ ở shotIntroduce (JSON lồng)
+        _u = TP.ma_url("https://netshort.com/es/drama/dejé-sin-nada-a-mi-hija-ingrata-209899")
+        assert _u.isascii() and "dej%C3%A9" in _u and TP.ma_url(_u) == _u, _u
+        _du = "Tras años de sacrificio, Elena descubre que su hija ingrata planea quitarle la casa. Decidida, la deja sin nada y empieza una nueva vida lejos de ella."
+        _ns = ('<meta name="description" content="' + _du[:70] + '...Mira Dejé sin nada a mi hija ingrata gratis en NetShort. Descubre más dramas populares.">'
+               '<script>self.__next_f.push([1,"{\\"shotIntroduce\\":\\"' + _du + '\\",\\"x\\":1}"])</script>')
+        assert doc_truyen(_ns, "Dejé sin nada a mi hija ingrata") == _du, doc_truyen(_ns, "Dejé sin nada a mi hija ingrata")
         print("sinh-chu-kien tự kiểm ok"); sys.exit(0)
     ids = cho() if "--cho" in sys.argv else [x for x in sys.argv[1:] if x.isdigit()]
     if not ids: raise SystemExit(__doc__)

@@ -8,6 +8,7 @@ import json, os, re, subprocess, sys, urllib.request
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from nhom_goc import _q
 import ai_chu as AI   # MỘT đường gọi AI (donk → ckey)
+import trang_phim as TP   # ma_url: link phim có dấu (#2014)
 
 K18 = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "xuong-video", "scripts", "ethopex", "kiem-phim-18.py")
 LUAT = """You screen a short-drama POSTER (plus title and synopsis) before it is advertised on Facebook. Answer with the tool.
@@ -32,7 +33,7 @@ Title: """
 def _tom_tat(url):
     if not url: return ""
     try:
-        h = urllib.request.urlopen(urllib.request.Request(url, headers={"user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/130 Safari/537.36"}), timeout=20).read().decode("utf-8", "ignore")
+        h = urllib.request.urlopen(urllib.request.Request(TP.ma_url(url), headers={"user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/130 Safari/537.36"}), timeout=20).read().decode("utf-8", "ignore")
         m = re.search(r'<meta[^>]+(?:property|name)="(?:og:description|description)"[^>]+content="([^"]*)"', h)
         return (m.group(1) if m else "").replace("&#x27;", "'").replace("&quot;", '"').replace("&amp;", "&")[:800]
     except Exception: return ""

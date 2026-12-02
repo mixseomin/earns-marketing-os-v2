@@ -48,12 +48,17 @@ def _tu_kiem():
     finally: MB = goc; _loi[0], _hong[0] = 0, None; sv.shutdown()
     print("trang_phim tự kiểm: cầu dao cổng phim OK")
 
+def ma_url(url):
+    """MỘT chỗ mã hoá link trang phim trước khi gọi: link NetShort / DramaBox ES có dấu (dejé, niña…) đưa thẳng vào urllib → lỗi 'ascii' codec, máy tưởng
+    trang nguồn không đọc được (góp ý #2014 02/12/2026: phim 209899 'Dejé sin nada a mi hija ingrata' báo thiếu cốt truyện dù trang có đủ). Giữ ký tự đã mã hoá (%)."""
+    return urllib.parse.quote(url, safe=":/?#[]@!$&'()*+,;=%~")
+
 def _link(url):
     """→ (ok, lỗi): True 2xx/3xx · False 404/410 · None kiểm không được. Không phải http (vd 'movie' = bước Movie có sẵn của Ethopex, phát ngay trên
     Ethopex) → None, ghi rõ, không chặn. Đường dẫn có dấu / chữ Nhật (NetShort es / ja) được mã hoá trước khi gọi."""
     if not url.startswith("http"): return (None, f"trang Ethopex: {url}")
     try:
-        with urllib.request.urlopen(urllib.request.Request(urllib.parse.quote(url, safe=":/?&=%#@+,;~"), headers={"user-agent": UA}), timeout=20) as r:
+        with urllib.request.urlopen(urllib.request.Request(ma_url(url), headers={"user-agent": UA}), timeout=20) as r:
             # link tập 1 trỏ vào TỆP ẢNH (poster DramaBox …/42000021382.jpg — 28/11/2026 phim 85250 Deny Me, Dragon King): ảnh tải được nên trước đây tính "sống",
             # trong khi đó không phải trang phim → người bấm QC rơi vào một tấm ảnh, máy kể chuyện / cắt tập không có tập nào để đọc. Đọc VẬT là loại nội dung trả về.
             if (r.headers.get_content_maintype() or "") == "image": return (False, f"link tập 1 là tệp ảnh ({r.headers.get_content_type()}), không phải trang phim")

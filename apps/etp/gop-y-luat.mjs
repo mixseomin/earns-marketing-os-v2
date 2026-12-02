@@ -413,7 +413,7 @@ export const LUAT = [
   { card: 'trang-phim-0211', tep: "apps/etp/trang_phim.py", co: "mo_ta = len(it.get(\"description\") or \"\") if it is not None else so_cu(1)", vi: "bản chưa đọc chi tiết = chưa biết, không tính thiếu" },
   { card: 'trang-phim-0211', tep: "packages/db/migrations/0404_etp_trang_phim_chua_doc.sql", co: "alter column mo_ta drop not null", vi: "mô tả NULL = chưa đọc" },
   { card: 'trang-phim-0211', tep: "apps/etp/trang_phim.py", co: "if not url.startswith(\"http\"): return (None, f\"trang Ethopex: {url}\")", vi: "bước Movie của Ethopex không bị coi là link chết" },
-  { card: 'trang-phim-0211', tep: "apps/etp/trang_phim.py", co: "urllib.parse.quote(url, safe=\":/?&=%#@+,;~\")", vi: "link NetShort có dấu được mã hoá" },
+  { card: 'trang-phim-0211', tep: "apps/etp/trang_phim.py", co: "urllib.request.Request(ma_url(url)", vi: "link NetShort có dấu được mã hoá (02/12/2026 #2014: dồn về hàm chung ma_url, dùng cả ở sinh chữ K + soát 18+)" },
   { card: 'trang-phim-0211', tep: "apps/xuong-video/scripts/ethopex/nhan-ban.py", co: "if nha_ != \"t\": return None", vi: 'chưa thêm bản chỉ xử ở tài khoản nhà (đội chạy được phim không có bản); nhà thì máy tự thêm (03/11/2026)' },
   { card: 'trang-phim-0211', tep: "apps/xuong-video/scripts/ethopex/nhan-ban.py", co: "case when nha then 't' else 'f' end", vi: 'cổng đọc đúng cờ nhà (boolean nối chuỗi ra true, không phải t)' },
   // anh 02/11/2026 "làm mới thư viện đi. Và phim nào có thể test thì đánh dấu vào. phim cất cũng thế"
@@ -2168,4 +2168,8 @@ export const LUAT = [
   { card: 'tang-paused-3011', tep: 'apps/xuong-video/scripts/ethopex/lam-ethopex.py', co: `if truoc["tt"] != "ACTIVE" and ns != 1: raise ChanLuat(f"camp đang {truoc['tt']}, chỉ hạ về $1")`, vi: 'camp đã tắt trước khi lệnh giảm tới = chốt luật ok NULL' },
   { card: 'nc-0112', tep: 'apps/etp/lich-gio.py', mot: 'try: luat_nc(vn, dung_khan)', vi: 'luật NC (anh 01/12/2026): camp trước có lãi ngừng chi → về $10 + nghỉ 1 ngày, hôm sau bật lại, vẫn không chi thì tắt hẳn — chạy mỗi lượt lịch giờ' },
   { card: 'nc-0112', tep: 'apps/xuong-video/scripts/ethopex/luat-ethopex.py', co: 'x not in _nc.get(_c, ())', vi: 'ngày nghỉ NC miễn D24, không thì D24 tắt hẳn camp trước khi NC kịp bật lại' },
+  { card: 'cot-truyen-2014', tep: 'apps/etp/sinh-chu-kien.py', co: 'urllib.request.Request(TP.ma_url(url)', vi: '#2014: link trang phim có dấu (ES) phải mã hoá trước khi đọc, không thì báo thiếu cốt truyện dù trang có đủ' },
+  { card: 'cot-truyen-2014', tep: 'apps/etp/sinh-chu-kien.py', co: 'shotIntroduce', vi: '#2014: NetShort chỉ có cốt truyện đủ ở shotIntroduce (meta bị cắt + đuôi quảng cáo)' },
+  { card: 'cot-truyen-2014', tep: 'apps/etp/sinh-chu-kien.py', co: 'assert doc_truyen(_ns,', vi: '#2014: tự kiểm trang NetShort + link có dấu phải còn' },
+  { card: 'cot-truyen-2014', tep: 'apps/etp/soat_18_ai.py', co: 'Request(TP.ma_url(url)', vi: '#2014 cùng lớp: soát 18+ đọc tóm tắt từ link có dấu' },
 ];

@@ -7,7 +7,7 @@ Gộp Report Ethopex theo PHIM (camp → content_id qua chi tiết camp), ghép:
   - thẻ thể loại trên trang phim (ReelShort __NEXT_DATA__ tag_list · NetShort / DramaBox thẻ trong trang)
   - dạng creative (tên camp: kể chuyện / cảnh thật / phim dài / cảnh cuối)
 In JSON /root/etp-kc/dac-diem.json + bảng: phim xếp theo ROI, rồi gộp theo thẻ (ROI từng thẻ, số phim lãi/lỗ)."""
-import collections, json, os, re, subprocess, sys, urllib.request, datetime as dt
+import collections, json, os, re, subprocess, sys, urllib.parse, urllib.request, datetime as dt
 from concurrent.futures import ThreadPoolExecutor
 
 q = lambda db, s: subprocess.run(["psql", db, "-AtF", "\t", "-c", s], capture_output=True, text=True).stdout.strip()
@@ -53,7 +53,7 @@ for r in q(SPY, f"select e.id, e.ten, e.locale, coalesce(e.nguon,''), e.url, coa
 
 def the(url):
     """thẻ thể loại công khai trên trang phim"""
-    try: h = urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": UA}), timeout=30).read().decode("utf-8", "ignore")
+    try: h = urllib.request.urlopen(urllib.request.Request(urllib.parse.quote(url, safe=":/?#[]@!$&'()*+,;=%~"), headers={"User-Agent": UA}), timeout=30).read().decode("utf-8", "ignore")   # link ES có dấu (#2014)
     except Exception: return []
     if "reelshort" in url:
         m = re.search(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', h, re.S)

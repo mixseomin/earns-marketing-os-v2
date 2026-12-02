@@ -121,6 +121,8 @@ export type DongKe = { id: string; nhom?: boolean; chu: string; phu?: string; ma
   /** XEM TRƯỚC (góp ý #1596 "mẫu thì cần có preview"): slug một bài mẫu của dòng → nút ▶ mở ngăn video */ xemTruoc?: string };
 const gioVn = (iso: string) => new Date(iso).toLocaleTimeString('en-GB', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit' });
 const thuNgay = (ymd: string) => `${THU[new Date(`${ymd}T00:00:00Z`).getUTCDay() || 7]} ${ymd.slice(8, 10)}/${ymd.slice(5, 7)}`;
+/** góp ý #1993: tập đứng > 3 giờ là tiến trình đã chết (bước dài nhất ~15 phút) → ghi thẳng "đã chết" + thời gian đọc được (ngày/giờ) thay vì "14187 phút" */
+const lauBao = (p: number) => p >= 1440 ? `${Math.floor(p / 1440)} ngày ${Math.floor((p % 1440) / 60)} giờ` : `${Math.floor(p / 60)} giờ ${p % 60} phút`;
 export function cayKeHoach(k: Pick<KenhSp, 'videos' | 'ke'>, bayGio = Date.now()): DongKe[] {
   const ra: DongKe[] = [], ds = k.ke.dangLam.filter((d) => !laDemo(d)), demo = k.ke.dangLam.filter(laDemo);
   // ▶ Đang sản xuất: một dòng / tập (đồng hồ bước ở đầu dòng, tên tập là chữ chính, bước + phút + chi tiết + mã ở phần phụ) — N tập song song là N dòng
@@ -128,7 +130,7 @@ export function cayKeHoach(k: Pick<KenhSp, 'videos' | 'ke'>, bayGio = Date.now()
   const dong = (d: DangLam): DongKe => {
     const phut = Math.max(0, Math.round((bayGio - Date.parse(d.buoc_luc ?? d.luc)) / 60_000)), dung = !d.loi && phut > 30;
     return { id: `sx/${d.id}`, chu: d.ten ?? d.id, mau: d.loi || dung ? 'var(--bad)' : 'var(--warn)', dongHo: { so: d.so ?? 0, tong: d.tong ?? 8, loi: !!d.loi || dung },
-      phu: [d.loi ? `✗ ${d.loi}` : d.buoc ? `bước ${d.so}/${d.tong} · ${d.buoc} · ${dung ? `⚠ đứng ${phut} phút` : `${phut} phút`}` : 'đang khởi động', d.chi_tiet, d.id].filter(Boolean).join(' · ') };
+      phu: [d.loi ? `✗ ${d.loi}` : d.buoc ? `bước ${d.so}/${d.tong} · ${d.buoc} · ${phut > 180 && !d.loi ? `☠ ĐÃ CHẾT · đứng ${lauBao(phut)} · chưa ai sửa (máy chưa tự dọn tập chết)` : dung ? `⚠ đứng ${phut} phút` : `${phut} phút`}` : 'đang khởi động', d.chi_tiet, d.id].filter(Boolean).join(' · ') };
   }, dongSx = ds.map(dong);
   // tập đang dở (chưa nạp máy đăng, không phải tập đang chạy): hiện để không "biến mất" giữa hai lượt
   const cho = (k.ke.tapCho ?? []).filter((t) => !laDemo(t) && !k.ke.dangLam.some((d) => d.id === t.id));   // tập demo dở không phải tập của lịch
@@ -158,6 +160,14 @@ export type PlaylistKh = { ma: string; ten: string; tien_to?: string; noi_dung?:
 export type MauKenh = { ma: string; ten: string; loai: 'short' | 'dai'; /** MẪU LÀ GÌ — cấu trúc + ví dụ cụ thể (anh 05/11/2026) */ mo_ta?: string; /** góc nhu cầu spy mẫu này phục vụ (goc.id của nhóm spy của máy) */ goc_spy?: { id: number; loai: string; ten: string }[]; /** khổ video — thiếu thì Short 9:16, dài 16:9 (kênh YNT dài cũng dọc 9:16) */ khung?: '9:16' | '16:9'; playlist?: string; nhip?: string; kho?: string; trang?: string; sinh?: string; demo?: string; tu_sinh?: string; /** mẫu mới chưa duyệt: chỉ làm demo, máy gác chặn tập thật */ cho_duyet?: boolean };
 /** KHỔ VIDEO của mẫu — MỘT nơi tính (nhãn dòng mẫu, nhãn ngăn mẫu, khung phát demo cùng đọc): mau.khung, thiếu thì Short 9:16 / dài 16:9 (YNT dài vẫn dọc 9:16 — 05/11/2026 khung phát vẽ ngang theo loai) */
 export const khungMau = (m: Pick<MauKenh, 'loai' | 'khung'>): '9:16' | '16:9' => m.khung ?? (m.loai === 'dai' ? '16:9' : '9:16');
+/** TRANG HTML DỰNG SẴN của mẫu (góp ý #1997) → đường phát trong mos2 (/api/kenh/trang-mau/…), null = mẫu không dựng bằng trang.
+ *  mau.trang là tệp .html thì dùng thẳng; không có thì suy từ lệnh máy sinh như lam.mjs: vat-ly/lam.mjs --luat tran → tran.html, còn lại vat-ly.html. */
+export function trangMau(m: Pick<MauKenh, 'trang' | 'sinh'>): string | null {
+  const t = m.trang?.trim();
+  if (t && /^[\w./-]+\.html$/.test(t)) return `/api/kenh/trang-mau/${t.replace(/^.*vat-ly\//, '')}`;
+  if (m.sinh?.includes('vat-ly/lam.mjs')) return `/api/kenh/trang-mau/${/--luat\s+tran\b/.test(m.sinh) ? 'tran.html' : 'vat-ly.html'}`;
+  return null;
+}
 /** Ý TƯỞNG trong hàng chờ (so-kenh.json › hang_cho); trạng thái trong sổ bị tập thật đè (tập slug = mã ý tưởng: đã làm / đã đăng). */
 export type TrangThaiY = 'chua' | 'san_sang' | 'demo' | 'da_lam' | 'da_dang';
 export type YTuong = { ma: string; mau: string; chu_de: string; ngay?: string; trang_thai: TrangThaiY; /** ý tưởng máy tự sinh (so-kenh.json › nguon_y_tuong) — giờ UTC của sự kiện */ tu_sinh?: string; utc?: string };
@@ -449,11 +459,12 @@ export function cayNguonTien(nguon: NguonTien[] | undefined, tien: KenhSp['tien'
 export type SeedKenh = { kenhId: string; ten: string; handle: string | null; nguoiDk: number | null; chuDe: string | null; video: number;
   dat: number; hien: number; doHien: number; like24: number | null; like72: number | null; traLoi: number | null; nhap: number; tt?: TuongTac[] };
 /** một tương tác seeding: bình luận gốc / trả lời người xem của kênh nhà dưới video kênh mục tiêu, mới nhất trước */
-export type TuongTac = { link: string | null; chu: string; ngay: string | null; trangThai: string; traLoi: boolean; like: number | null };
-export const COT_SEED = ['BL đã đặt', '% còn hiện', 'Like 24h', 'Like 72h', 'Trả lời'];
+export type TuongTac = { link: string | null; chu: string; ngay: string | null; trangThai: string; traLoi: boolean; like: number | null; o?: (number | null)[] };
+export const COT_SEED = ['BL đã đặt', 'Còn hiện', 'Bị ẩn', 'Like 24h', 'Like 72h', 'Trả lời'];
 const tong = (xs: (number | null)[]) => (xs.some((x) => x != null) ? xs.reduce<number>((a, x) => a + (x ?? 0), 0) : null);
 const oSeed = (ds: SeedKenh[]): (number | null)[] => { const dat = ds.reduce((a, k) => a + k.dat, 0), doH = ds.reduce((a, k) => a + k.doHien, 0);
-  return [dat, doH ? Math.round((100 * ds.reduce((a, k) => a + k.hien, 0)) / doH) : null, tong(ds.map((k) => k.like24)), tong(ds.map((k) => k.like72)), tong(ds.map((k) => k.traLoi))]; };
+  const hien = ds.reduce((a, k) => a + k.hien, 0);
+  return [dat, doH ? hien : null, doH ? doH - hien : null, tong(ds.map((k) => k.like24)), tong(ds.map((k) => k.like72)), tong(ds.map((k) => k.traLoi))]; };
 /** điểm kênh mục tiêu = (like 72h + 3 × trả lời) / bình luận còn hiện — dùng chọn "kênh mục tiêu tốt nhất". Thuần. */
 export const diemSeed = (k: SeedKenh) => (k.hien ? ((k.like72 ?? k.like24 ?? 0) + 3 * (k.traLoi ?? 0)) / k.hien : -1);
 export function caySeeding(s: KenhSp['seeding']): DongKe[] {

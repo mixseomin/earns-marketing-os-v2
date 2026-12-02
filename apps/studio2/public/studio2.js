@@ -2039,7 +2039,10 @@ function dungChay() { E.chay = false; cancelAnimationFrame(rf); nutChay(); veKhu
 /** PHÁT ĐÚNG SHOT VỪA SỬA (anh 01/12/2026: "sau mỗi lần làm xong, sẽ play đúng đoạn vừa sửa"): chờ khung nháp vẽ lại xong, tua về đầu shot, phát hết shot rồi dừng */
 function phatDoan(c) { setTimeout(() => { const i = D.canh.indexOf(c); if (i < 0) return; if (E.chay) dungChay(); const s0 = batDau(i); tua(s0 + 0.001); E.dungTai = s0 + c.tg - 0.05; chay(); }, 1200); }   // dừng ngay trước cuối shot: mặt bằng vẫn ở shot vừa sửa
 function chay() {
-  if (E.chay) return dungChay(); if (E.t >= tong() - 0.05) E.t = 0; E.chay = true; moc = performance.now() - E.t * 1000; nutChay(); veKhung();
+  if (E.chay) return dungChay();
+  // đang sửa một thành phần trên mặt bằng (máy / người / đồ đang chọn): chỉ phát riêng shot đó, dừng ở cuối shot, không chạy tràn sang shot sau
+  if (E.dungTai == null && (E.mbNv || E.mbSet != null)) { const { c, s } = canhTai(Math.min(E.t, tong() - 0.001)); if (E.t >= s + c.tg - 0.06) E.t = s + 0.001; E.dungTai = s + c.tg - 0.05; }
+  if (E.t >= tong() - 0.05) E.t = 0; E.chay = true; moc = performance.now() - E.t * 1000; nutChay(); veKhung();
   const vong = (n) => { if (!E.chay) return; E.t = (n - moc) / 1000; const het = E.dungTai ?? tong(); if (E.t >= het) { E.t = Math.min(het, tong() - 0.001); E.dungTai = null; veKim(true); return dungChay(); } veKhung(); veKim(true); rf = requestAnimationFrame(vong); };
   rf = requestAnimationFrame(vong);
 }

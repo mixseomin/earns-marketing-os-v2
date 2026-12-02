@@ -129,7 +129,9 @@ export async function docKenhSp(hom: string, loai: 'sp' | 'social' = 'sp'): Prom
     const bs = vids.filter((v) => v.ma === m.ma).map((v) => baiSocial(v, hom)), daDangNen: Record<string, number> = {};
     for (const b of bs) for (const n of b.nen) daDangNen[n] = (daDangNen[n] ?? 0) + 1;
     const moiNen = { choDang: bs.filter((v) => v.tep && !v.da_dang).length, daDang: bs.filter((v) => v.da_dang).length, daDangNen,
-      dangCuoi: bs.flatMap((v) => Object.values(v.dd ?? {}).map((o) => String((o as DaLen | null)?.ngay ?? '').slice(0, 10))).filter((x) => x && x <= hom).sort().at(-1) ?? null };
+      // ĐĂNG CUỐI = ngày BÀI MỚI gần nhất lên lần đầu (anh 02/12/2026: "luôn là ngày đăng cuối cùng để còn biết kênh còn sống") — bài cũ đăng lại sang nền khác
+      // (Facebook hẹn giờ tập YNT 25/11 vào 01/12) không tính, nếu không kênh hết bài vẫn hiện như mới đăng hôm qua
+      dangCuoi: bs.map((v) => v.ngay).filter((x): x is string => !!x && x <= hom).sort().at(-1) ?? null };
     // kênh social: chờ đăng / đã đăng / đăng cuối tính trên MỌI nền (cột SQL ở trên chỉ đếm YouTube — đúng cho kênh sản phẩm)
     const xa = loai === 'social' ? { ten: lt[m.ma]?.ten ?? m.ten, choDang: cua.filter((v) => v.tep && !v.da_dang).length, daDang: cua.filter((v) => v.da_dang).length,
       dangCuoi: cua.map((v) => v.nen?.length ? v.ngay : null).filter((x): x is string => !!x).sort().at(-1) ?? null, siteDich: m.site_dich,

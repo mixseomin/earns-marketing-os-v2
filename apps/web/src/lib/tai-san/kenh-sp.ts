@@ -58,6 +58,23 @@ function docNguonYTuong(so: Record<string, SoKenh>): Record<string, { ma: string
   return Object.fromEntries(tep.map((t) => [t, docTepLichSu<{ su_kien?: { ma: string; chu: string; utc?: string }[] }>(t)?.su_kien ?? []]));
 }
 
+/** Nền bình luận / seeding: đăng ở kênh NGƯỜI KHÁC, không nói gì về kênh mình còn ra bài hay không. */
+const NEN_BINH_LUAN = /_binh_luan$|^seeding/;
+/** ĐĂNG CUỐI của kênh (anh 02/12/2026: "luôn là ngày đăng cuối cùng để còn biết kênh còn sống") = ngày đăng gần nhất trên NỀN CHÍNH của kênh
+ *  (YouTube nếu kênh có YouTube; kênh không YouTube = ngày cuối mọi nền không phải bình luận — mia-calloway khai fb_anh trước nhưng đăng facebook). Lấy max mọi nền thì YNT chết YouTube từ 27/11 vẫn hiện 01/12
+ *  (Facebook hẹn giờ đăng lại tập cũ); lấy ngày bài lên lần đầu thì esimfares đăng YouTube hằng ngày lại hiện 26/11 (bài lên X trước). Thuần.
+ *  dangNen = ngày cuối từng nền (gộp facebook:<page> về facebook) — ô gợi ý của cột. */
+export function dangCuoiKenh(dang: { nen: string }[], bs: { dd: Record<string, unknown> | null }[], hom: string): { dangCuoi: string | null; dangNen: Record<string, string>; nenChinh: string | null } {
+  const dangNen: Record<string, string> = {};
+  for (const v of bs) for (const [k, o] of Object.entries(v.dd ?? {})) {
+    const n = k.split(':')[0]!, ng = o && typeof o === 'object' ? String((o as DaLen).ngay ?? '').slice(0, 10) : '';
+    if (ng && ng <= hom && !NEN_BINH_LUAN.test(n) && ng > (dangNen[n] ?? '')) dangNen[n] = ng;
+  }
+  const ds = dang.map((x) => x.nen.split(':')[0]!).filter((n) => !NEN_BINH_LUAN.test(n));
+  if (ds.includes('youtube')) return { dangCuoi: dangNen.youtube ?? null, dangNen, nenChinh: 'youtube' };
+  return { dangCuoi: Object.values(dangNen).sort().at(-1) ?? null, dangNen, nenChinh: null };
+}
+
 /** loai 'sp' = kênh sản phẩm (xv_may.la_san_pham, tập 'video-ngoai', đếm theo YouTube) — tab Kênh nội dung;
  *  loai 'social' = máy social ĐÃ CHUYỂN (có mục loai 'social' trong so-kenh.json — lộ trình _chuyen_social): mọi bài của máy, đã đăng = lên ít nhất một nền — tab Kênh nội dung, cùng bảng với kênh sản phẩm. */
 type DaLen = { ngay?: string; url?: string; thay_bang?: string };
@@ -129,12 +146,10 @@ export async function docKenhSp(hom: string, loai: 'sp' | 'social' = 'sp'): Prom
     const bs = vids.filter((v) => v.ma === m.ma).map((v) => baiSocial(v, hom)), daDangNen: Record<string, number> = {};
     for (const b of bs) for (const n of b.nen) daDangNen[n] = (daDangNen[n] ?? 0) + 1;
     const moiNen = { choDang: bs.filter((v) => v.tep && !v.da_dang).length, daDang: bs.filter((v) => v.da_dang).length, daDangNen,
-      // ĐĂNG CUỐI = ngày BÀI MỚI gần nhất lên lần đầu (anh 02/12/2026: "luôn là ngày đăng cuối cùng để còn biết kênh còn sống") — bài cũ đăng lại sang nền khác
-      // (Facebook hẹn giờ tập YNT 25/11 vào 01/12) không tính, nếu không kênh hết bài vẫn hiện như mới đăng hôm qua
-      dangCuoi: bs.map((v) => v.ngay).filter((x): x is string => !!x && x <= hom).sort().at(-1) ?? null };
+      ...dangCuoiKenh(m.dang ?? [], bs, hom) };
     // kênh social: chờ đăng / đã đăng / đăng cuối tính trên MỌI nền (cột SQL ở trên chỉ đếm YouTube — đúng cho kênh sản phẩm)
     const xa = loai === 'social' ? { ten: lt[m.ma]?.ten ?? m.ten, choDang: cua.filter((v) => v.tep && !v.da_dang).length, daDang: cua.filter((v) => v.da_dang).length,
-      dangCuoi: cua.map((v) => v.nen?.length ? v.ngay : null).filter((x): x is string => !!x).sort().at(-1) ?? null, siteDich: m.site_dich,
+      ...dangCuoiKenh(m.dang ?? [], bs, hom), siteDich: m.site_dich,
       // ẢNH KÊNH: trang YouTube (máy đo); kênh không có YouTube (militarycalc) → ảnh Page Facebook đầu tiên của máy (Graph /<id>/picture công khai, không cần token)
       ...(anh.find((a) => a.san_pham === `may:${m.ma}`) ? {} : (() => { const g = (m.dang ?? []).find((x) => /^(facebook|fb_)/.test(x.nen) && x.br?.graph_id)?.br?.graph_id;
         return g ? { anh: `https://graph.facebook.com/${g}/picture?type=normal` } : {}; })()),

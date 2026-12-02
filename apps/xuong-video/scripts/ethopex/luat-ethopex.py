@@ -1095,6 +1095,17 @@ try:
                 tat_roas.append((cid, f"#{a['ten'][:80]} · 2 ngày đã khép không xấu ({_rl2[8:10]}/{_rl2[5:7]} {roi(a2):+.0f}% · {_rl1[8:10]}/{_rl1[5:7]} {roi(a1):+.0f}%): chi ${a['chi']:.2f} · thu ${a['thu']:.2f} · lãi ${a['thu'] - a['chi']:+.2f} · ROI {roi(a):+.0f}% → TẮT (luật RL)"))
 except Exception as e:
     loi_may.append((0, f"luật RL (ROAS lỗ) không đọc được Report: {str(e)[:80]}"))
+# RL HOÃN KHI HÔM NAY ĐANG LÃI (anh 02/12/2026 "camp dính RL nhưng hôm nay đến giờ này lại lãi"): RL chỉ đọc 2 ngày đã khép → camp lãi hôm nay
+# vẫn bị tắt. Hôm nay ROI > 0% với chi ≥ $RL_HOAN_CHI → giữ tới khi ngày khép (07:00), rồi RL chấm lại bằng chính ngày hôm nay: khép lãi thì RL tự hết.
+RL_HOAN_ROI, RL_HOAN_CHI = 0, 5
+def _hoan_rl(ds):
+    ra = []
+    for x in ds:
+        h = hom.get(x[0]) or hom.get(str(x[0])) or {}; c, t = float(h.get("chi") or 0), float(h.get("thu") or 0)
+        if c >= RL_HOAN_CHI and (t - c) / c * 100 > RL_HOAN_ROI: tha_nay.append((x[0], f"{str(x[1])[:110]} · hôm nay chi ${c:.2f} ROI {(t - c) / c * 100:+.0f}% > {RL_HOAN_ROI}% → HOÃN RL tới khi ngày khép (07:00)"))
+        else: ra.append(x)
+    return ra
+tat_roas = _hoan_rl(tat_roas)
 # R0 — ★ ROAS KHÔNG TIÊU (anh 02/11/2026 #72924: "camp ROAS này đang âm mà lại có 3 ngày liên tiếp ko tiêu tiền. Cần có cơ chế xử lý để dồn ngân sách sang việc khác"):
 # camp ROAS bật, đã lên > R0_NGAY + 1 ngày, R0_NGAY ngày đã khép gần nhất cộng chi < $R0_CHI (thầu ROAS không thắng phiên nào) → báo trước một nhịp rồi máy tắt, cùng
 # đường RL. D24 (khoảng dừng > 24 giờ) miễn camp ROAS và RL đòi có chi → trước đây camp ROAS đứng không luật nào xử, vẫn giữ ngân sách trong trần ngày.

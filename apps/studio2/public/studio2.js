@@ -231,7 +231,7 @@ const CO = ['Toàn', 'Trung', 'Trung cận', 'Cận', 'Đặc tả'], GM = ['Nga
 function m3Tu(m) { const so = (x) => Math.round(+x || 0), z = (p, d) => (p && p[2] != null ? so(p[2]) : d), p3 = (p, d) => (Array.isArray(p) && p.length >= 2 ? [so(p[0]), so(p[1]), z(p, d)] : null);
   return { dat: [so(m.dat?.[0]), so(m.dat?.[1]), z(m.dat, 150)], nhin: [so(m.nhin?.[0]), so(m.nhin?.[1]), z(m.nhin, 150)], mm: +m.ong_kinh || 35,
     // lúc KẾT shot (máy di chuyển), kiểu chuyển động máy, máy nhắm theo ai, nét vẽ tự do
-    datDen: p3(m.dat_den, z(m.dat, 150)), nhinDen: p3(m.nhin_den, z(m.nhin, 150)), cm: m.chuyen_may || '', nham: m.nham || '', ve: Array.isArray(m.ve) ? m.ve.filter((n) => Array.isArray(n?.d) && n.d.length > 1) : [],
+    datDen: p3(m.dat_den, z(m.dat, 150)), nhinDen: p3(m.nhin_den, z(m.nhin, 150)), cm: m.chuyen_may || '', nham: m.nham || '', nhamTu: +m.nham_tu || 0, ve: Array.isArray(m.ve) ? m.ve.filter((n) => Array.isArray(n?.d) && n.d.length > 1) : [],
     kh: (Array.isArray(m.khoa) ? m.khoa : []).filter((k) => k?.u > 0 && k.u < 1 && Array.isArray(k.dat)).sort((a, b) => a.u - b.u).map((k) => ({ u: +k.u, dat: p3(k.dat, z(m.dat, 150)), ...(Array.isArray(k.nhin) ? { nhin: p3(k.nhin, z(m.nhin, 150)) } : {}), ...(k.noi ? { noi: k.noi } : {}) })), noi: m.noi || '',
     vt: (Array.isArray(m.vi_tri) ? m.vi_tri : []).filter((v) => Array.isArray(v.tam)).map((v) => ({ ten: v.ten, x: so(v.tam[0]), y: so(v.tam[1]), z: so(v.tam[2]), h: +v.huong || 0,
       den: Array.isArray(v.den) ? [so(v.den[0]), so(v.den[1])] : null, hd: v.huong_den != null ? +v.huong_den : null, na: v.nhin_ai || '', nad: v.nhin_ai_den || '', cam: v.cam || '',
@@ -240,13 +240,13 @@ function m3Tu(m) { const so = (x) => Math.round(+x || 0), z = (p, d) => (p && p[
       nhipN: (Array.isArray(v.nhip) ? v.nhip : []).filter((q) => Array.isArray(q?.p)).sort((a, b) => a.u - b.u).map((q) => q.noi || ''),
       nhipH: (Array.isArray(v.nhip) ? v.nhip : []).filter((q) => Array.isArray(q?.p)).sort((a, b) => a.u - b.u).map((q) => (q.h != null ? +q.h : null)), noi: v.noi || '' })) }; }
 /** m3 → may_3d thô (phim mẫu, không có bản máy chủ) */
-const m3Raw = (m) => ({ dat: m.dat, nhin: m.nhin, ong_kinh: m.mm, ...(m.datDen ? { dat_den: m.datDen } : {}), ...(m.nhinDen ? { nhin_den: m.nhinDen } : {}), ...(m.cm ? { chuyen_may: m.cm } : {}), ...(m.nham ? { nham: m.nham } : {}), ...(m.ve?.length ? { ve: m.ve } : {}), ...(m.kh?.length ? { khoa: m.kh } : {}), ...(m.noi ? { noi: m.noi } : {}),
+const m3Raw = (m) => ({ dat: m.dat, nhin: m.nhin, ong_kinh: m.mm, ...(m.datDen ? { dat_den: m.datDen } : {}), ...(m.nhinDen ? { nhin_den: m.nhinDen } : {}), ...(m.cm ? { chuyen_may: m.cm } : {}), ...(m.nham ? { nham: m.nham } : {}), ...(m.nham && m.nhamTu ? { nham_tu: m.nhamTu } : {}), ...(m.ve?.length ? { ve: m.ve } : {}), ...(m.kh?.length ? { khoa: m.kh } : {}), ...(m.noi ? { noi: m.noi } : {}),
   vi_tri: m.vt.map((v) => ({ ten: v.ten, tam: [v.x, v.y, v.z || 0], huong: v.h, ...(v.den ? { den: [...v.den, v.z || 0] } : {}), ...(v.hd != null ? { huong_den: v.hd } : {}), ...(v.na ? { nhin_ai: v.na } : {}), ...(v.nad ? { nhin_ai_den: v.nad } : {}), ...(v.cam ? { cam: v.cam } : {}),
     ...(v.nhip?.length ? { nhip: nhipP(v).map((q) => ({ u: q.u, p: [...q.p, v.z || 0], ...(q.noi ? { noi: q.noi } : {}), ...(q.h != null ? { h: q.h } : {}) })) } : {}), ...(v.noi ? { noi: v.noi } : {}) })) });
 /** áp patch lên may_3d thô (cùng luật apPatch máy chủ, dùng cho phim mẫu) */
 function apRaw(r, p) { const m = JSON.parse(JSON.stringify(r)), g = (x) => ((Math.round(+x) % 360) + 360) % 360;
   if (p.dat) m.dat = [p.dat[0], p.dat[1], p.dat[2] ?? m.dat[2]]; if (p.nhin) m.nhin = [p.nhin[0], p.nhin[1], p.nhin[2] ?? m.nhin[2]]; if (p.ong_kinh) m.ong_kinh = p.ong_kinh;
-  for (const k of ['dat_den', 'nhin_den', 'chuyen_may', 'nham', 've', 'khoa', 'noi']) if (k in p) { if (p[k] == null || p[k] === '') delete m[k]; else m[k] = p[k]; }
+  for (const k of ['dat_den', 'nhin_den', 'chuyen_may', 'nham', 'nham_tu', 've', 'khoa', 'noi']) if (k in p) { if (p[k] == null || p[k] === '') delete m[k]; else m[k] = p[k]; }
   for (const q of p.vi_tri || []) { const v = m.vi_tri.find((x) => x.ten === q.ten); if (!v) continue; if (q.tam) v.tam = [q.tam[0], q.tam[1], q.tam[2] ?? v.tam[2] ?? 0]; if (q.huong != null) v.huong = g(q.huong);
     for (const k of ['den', 'huong_den', 'nhin_ai', 'nhin_ai_den', 'nhip', 'cam', 'noi']) if (k in q) { if (q[k] == null || q[k] === '') delete v[k]; else v[k] = k === 'huong_den' ? g(q[k]) : q[k]; } }
   return m; }
@@ -1678,7 +1678,7 @@ function cdPatch(m, cd) { const [ax, ay, az] = m.dat, [bx, by, bz] = m.nhin, dx 
 const nhipP = (v) => (v.nhip.length ? v.nhip.map((q, j) => ({ u: v.nhipU?.length === v.nhip.length && v.nhipU[j] > 0 && v.nhipU[j] < 1 ? v.nhipU[j] : (j + 1) / (v.nhip.length + 1), p: q, ...(v.nhipN?.[j] ? { noi: v.nhipN[j] } : {}), ...(v.nhipH?.[j] != null ? { h: v.nhipH[j] } : {}) })) : null);
 const nvTho = (v) => ({ tam: [v.x, v.y, 0], den: v.den, nhip: nhipP(v), noi: v.noi || '', huong: v.h, huong_den: v.hd ?? v.h });
 /** may_3d thô tối thiểu của c.m3 cho luật đường máy dùng chung (MBC.khoaDs / mayTai) */
-const mayTho = (m) => ({ dat: m.dat, nhin: m.nhin, ...(m.datDen ? { dat_den: m.datDen } : {}), ...(m.nhinDen ? { nhin_den: m.nhinDen } : {}), khoa: m.kh || [], noi: m.noi || '', nham: m.nham || '', vi_tri: m.vt.map((v) => ({ ten: v.ten, ...nvTho(v) })) });
+const mayTho = (m) => ({ dat: m.dat, nhin: m.nhin, ...(m.datDen ? { dat_den: m.datDen } : {}), ...(m.nhinDen ? { nhin_den: m.nhinDen } : {}), khoa: m.kh || [], noi: m.noi || '', nham: m.nham || '', nham_tu: m.nhamTu || 0, vi_tri: m.vt.map((v) => ({ ten: v.ten, ...nvTho(v) })) });
 /** NGƯỜI / MÁY đang chọn trên mặt bằng: hướng đầu / cuối, nhìn ai lúc đầu / cuối, người cầm (đồ), đi trong shot / đứng yên, điểm giữa đường, vẽ đường đi; máy: chuyển động, nhắm theo, máy di chuyển */
 function veChonMb(c) { const m = c.m3, kh = D.set?.khoi || {}, vs = setVat() || [];
   const chon = (thuoc, gt, ds, lab) => `<label class="mb-so">${lab} <select class="mb-chon" ${thuoc}>${ds.map(([g, t]) => `<option value="${esc(String(g))}"${String(g) === String(gt ?? '') ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label>`;
@@ -1727,6 +1727,7 @@ function benKim(c) { const m = c.m3, u = uKim(c), r = Math.round, so = (k, v, t)
       + `<div class="ben-luoi"><span class="nho">Máy</span>${so('dx', t.dat[0], 'X')}${so('dy', t.dat[1], 'Y')}${so('dz', t.dat[2], 'Cao')}<span class="nho">Ngắm</span>${m.nham ? `<label class="ben-so">X<input type="number" value="${r(t.nhin[0])}" disabled></label><label class="ben-so">Y<input type="number" value="${r(t.nhin[1])}" disabled></label>` : `${so('nx', t.nhin[0], 'X')}${so('ny', t.nhin[1], 'Y')}`}${so('nz', t.nhin[2], 'Z')}</div>`
       // điểm ngắm BÁM một người / đồ (Track To): người vẫn đi, máy đứng đâu cũng nhìn theo
       + `<label class="ben-bam">Điểm ngắm <select data-mm="nham"><option value="">Tự đặt (theo khoá)</option>${m.vt.map((v) => `<option value="${esc(v.ten)}"${m.nham === v.ten ? ' selected' : ''}>Bám theo ${esc(v.ten)}</option>`).join('')}</select></label>`
+      + (m.nham ? `<label class="ben-so" title="Mốc bắt đầu bám (pick-up): trước mốc máy ngắm theo khoá, sau mốc chuyển êm sang người. 0 = bám suốt shot">Bám từ %<input type="number" min="0" max="95" step="5" data-mm="nham_tu" value="${Math.round((m.nhamTu || 0) * 100)}"></label>` : '')
       + (dau || cuoi || ki >= 0 ? '' : '<p class="nho">Sửa số ở đây là tự đặt khoá tại kim (như Auto Keying của Blender).</p>')
       + (di >= 0 ? `<div class="ben-noi" role="group" aria-label="Máy đi từ ${di ? 'khoá' : 'đầu shot'} tới điểm kế"><span class="nho">${di ? `Từ khoá ${r(P[di].u * 100)}%` : 'Từ đầu shot'} tới ${di + 1 < P.length - 1 ? `khoá ${r(P[di + 1].u * 100)}%` : 'cuối shot'}</span>`
         + [['cong', 'Cong', 'Đi cong mượt qua các khoá (Bézier)'], ['thang', 'Thẳng', 'Đi thẳng, tốc độ đều (Linear)'], ['dung', 'Đứng', 'Máy đứng im ở điểm này, không đi theo đường (Constant)']].map(([k, t2, tip]) => `<button type="button" class="bt" data-d="mbNoi" data-g="${k}" title="${tip}" aria-pressed="${noi === k}">${t2}</button>`).join('') + '</div>' : '')
@@ -2405,7 +2406,7 @@ mbEl.addEventListener('change', (e) => {
   if (mp && c0.m3) { const v = c0.m3.vt.find((x) => x.ten === E.mbNv); if (!v) return; const f = mp.dataset.mp, val = mp.value, so = (x) => ((Math.round(+x) % 360) + 360) % 360;
     const q = f === 'h' ? { huong: so(val) } : f === 'hd' ? { huong_den: val === '' ? null : so(val) } : f === 'na' ? { nhin_ai: val || null } : f === 'nad' ? { nhin_ai_den: val || null } : { cam: val || null };
     return luu3(c0, { vi_tri: [{ ten: v.ten, ...q }] }); }
-  if (mm && c0.m3) return luu3(c0, mm.dataset.mm === 'cm' ? cdPatch(c0.m3, mm.value) : { nham: mm.value || null });
+  if (mm && c0.m3) return luu3(c0, mm.dataset.mm === 'cm' ? cdPatch(c0.m3, mm.value) : mm.dataset.mm === 'nham_tu' ? { nham_tu: +mm.value > 0 ? Math.min(0.95, +mm.value / 100) : null } : { nham: mm.value || null });
   const t = e.target.closest('input[data-mb]'); if (!t) return; const c = canhTai(Math.min(E.t, tong() - 0.001)).c, m = c.m3, n = +t.value; if (!m || t.value === '' || !Number.isFinite(n)) return; t.blur();
   if (t.dataset.mb === 'mm') return luu3(c, { ong_kinh: Math.max(12, Math.min(135, Math.round(n))) });
   if (t.dataset.mb === 'cao') return luu3(c, { dat: [m.dat[0], m.dat[1], Math.max(10, Math.min(600, Math.round(n)))] });
@@ -2627,7 +2628,7 @@ async function apThaoTacMb(c, ops) { const thu = { chuyen_may: 0, dung_canh: 1.5
       if (op.loai === 'may') { const p = {}, cu = ket ? m.datDen || m.dat : m.dat, z = op.cao > 0 ? Math.round(op.cao) : cu[2];
         if (so2(op.tam)) p[ket ? 'dat_den' : 'dat'] = [Math.round(op.tam[0]), Math.round(op.tam[1]), z]; else if (op.cao > 0) p[ket ? 'dat_den' : 'dat'] = [cu[0], cu[1], z];
         if (so2(op.nhin)) p[ket ? 'nhin_den' : 'nhin'] = [Math.round(op.nhin[0]), Math.round(op.nhin[1]), Math.round(Number.isFinite(op.nhin[2]) ? op.nhin[2] : m.nhin[2])];
-        if (op.ong_kinh > 0) p.ong_kinh = Math.round(op.ong_kinh); if (op.nhin_ai) p.nham = op.nhin_ai === '-' ? null : op.nhin_ai;   // điểm ngắm bám người / đồ
+        if (op.ong_kinh > 0) p.ong_kinh = Math.round(op.ong_kinh); if (op.nhin_ai) { p.nham = op.nhin_ai === '-' ? null : op.nhin_ai; if (op.nhin_ai !== '-') p.nham_tu = op.u > 0 && op.u < 1 ? op.u : null; }   // điểm ngắm bám người / đồ
         if (Object.keys(p).length) { await luuMay(p); const d0 = p[ket ? 'dat_den' : 'dat'], n0 = p[ket ? 'nhin_den' : 'nhin'];
           lam.push(`máy lúc ${ket ? 'cuối' : 'đầu'}${d0 ? ` đặt ở (${d0[0]}, ${d0[1]}) cao ${d0[2]} cm` : ''}${n0 ? `, ngắm (${n0[0]}, ${n0[1]}, ${n0[2]})` : ''}${p.ong_kinh ? `, ống ${p.ong_kinh} mm` : ''}`); } }
       else if (op.loai === 'nguoi') { const v = m.vt.find((x) => x.ten === op.ten); if (!v) continue; const q = { ten: v.ten };

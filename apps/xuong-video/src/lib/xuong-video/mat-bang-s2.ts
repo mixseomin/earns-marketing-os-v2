@@ -64,7 +64,7 @@ export function mbMoi(c: { nhan_vat?: unknown[] | null; ky_thuat?: { co_canh?: s
 
 const so = (a: unknown, n: number): number[] | null => Array.isArray(a) && a.length >= n && a.slice(0, n).every((x) => Number.isFinite(Number(x))) ? a.slice(0, n).map((x) => Math.round(Number(x))) : null;
 /** một lần sửa: null = bỏ trường đó (người đứng yên, máy đứng yên, thôi nhìn ai…) */
-export type PatchMb = { dat?: number[]; nhin?: number[]; ong_kinh?: number; khoa?: KhoaMay[] | null; noi?: NoiMay | null; dat_den?: number[] | null; nhin_den?: number[] | null; chuyen_may?: string | null; nham?: string | null; ve?: NetVe[];
+export type PatchMb = { dat?: number[]; nhin?: number[]; ong_kinh?: number; khoa?: KhoaMay[] | null; noi?: NoiMay | null; dat_den?: number[] | null; nhin_den?: number[] | null; chuyen_may?: string | null; nham?: string | null; nham_tu?: number | null; ve?: NetVe[];
   vi_tri?: { ten: string; tam?: number[]; huong?: number; den?: number[] | null; huong_den?: number | null; nhin_ai?: string | null; nhin_ai_den?: string | null; nhip?: { u: number; p: number[]; noi?: NoiMay; h?: number }[] | null; cam?: string | null; noi?: NoiMay | null }[] };
 const goc = (x: unknown) => ((Math.round(Number(x)) % 360) + 360) % 360;
 const ten = (x: unknown) => String(x ?? '').trim().slice(0, 80);
@@ -87,7 +87,8 @@ export function apPatch(m0: MbS2, p: PatchMb): { ok: true; m: MbS2 } | { ok: fal
   // đoạn đầu shot → khoá đầu tiên (hoặc cuối shot): cách máy đi
   if (p.noi !== undefined) { if (p.noi && p.noi !== 'cong' && NOI.has(p.noi)) m.noi = p.noi; else delete m.noi; }
   if (p.chuyen_may !== undefined) { if (p.chuyen_may) m.chuyen_may = ten(p.chuyen_may); else delete m.chuyen_may; }
-  if (p.nham !== undefined) { if (p.nham) m.nham = ten(p.nham); else delete m.nham; }
+  if (p.nham_tu !== undefined) { const t = Number(p.nham_tu); if (p.nham_tu != null && t > 0 && t < 1) (m as { nham_tu?: number }).nham_tu = Math.round(t * 1000) / 1000; else delete (m as { nham_tu?: number }).nham_tu; }
+  if (p.nham !== undefined) { if (p.nham) m.nham = ten(p.nham); else { delete m.nham; delete (m as { nham_tu?: number }).nham_tu; } }
   // đặt điểm ngắm bằng toạ độ (đầu / cuối / khoá) mà không nói bám ai = thôi bám, không thì khoá bám cũ đè mất điểm ngắm mới
   else if (p.nhin || p.nhin_den || (p.khoa ?? []).some((k) => k?.nhin)) delete m.nham;
   if (p.ve) { if (!Array.isArray(p.ve) || p.ve.length > 60) return { ok: false, loi: 'nét vẽ tối đa 60 nét' };

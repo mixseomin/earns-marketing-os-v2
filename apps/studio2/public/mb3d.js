@@ -140,7 +140,7 @@ export function moMb3d(el, o, cb) {
   const mayDong = (m) => !!(m.dat_den || m.nhin_den || m.khoa?.length);
   // áp một bản sửa lên bản thô (cùng luật apPatch máy chủ) — để xem trước NGAY lúc kéo đúng như sẽ lưu
   function apTho(m0, p) { const m = JSON.parse(JSON.stringify(m0));
-    for (const k of ['dat', 'nhin', 'dat_den', 'nhin_den', 'khoa', 'nham', 'noi', 'ong_kinh']) if (k in p) { if (p[k] == null || p[k] === '') delete m[k]; else m[k] = p[k]; }
+    for (const k of ['dat', 'nhin', 'dat_den', 'nhin_den', 'khoa', 'nham', 'nham_tu', 'noi', 'ong_kinh']) if (k in p) { if (p[k] == null || p[k] === '') delete m[k]; else m[k] = p[k]; }
     for (const q of p.vi_tri || []) { const v = m.vi_tri.find((x) => x.ten === q.ten); if (!v) continue;
       for (const k of ['tam', 'huong', 'den', 'huong_den', 'nhip', 'noi']) if (k in q) { if (q[k] == null) delete v[k]; else v[k] = q[k]; } }
     return m; }

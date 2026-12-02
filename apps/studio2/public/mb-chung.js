@@ -46,7 +46,9 @@ export function khoaDs(may, loai) { const a = loai === 'nhin' ? may.nhin : may.d
   const co = [[0, a, may.noi || 'cong'], ...giua.filter((x) => x[1]), [1, b]]; return [[0, a, may.noi || 'cong'], ...giua.map(([u, p, n]) => [u, p || duongTai(co, u), n]), [1, b]]; }
 /** máy tại mốc u. may.nham = tên người / đồ → ĐIỂM NGẮM BÁM vào đó suốt shot (như Track To của Blender): x, y theo chỗ người đó ở mốc u, độ cao ngắm vẫn theo khoá */
 export function mayTai(may, u) { const dat = duongTai(khoaDs(may, 'dat'), u), nhin = duongTai(khoaDs(may, 'nhin'), u), v = may.nham && (may.vi_tri || []).find((x) => x.ten === may.nham && Array.isArray(x.tam));
-  if (v) { const p = choTai(v, u); nhin[0] = p[0]; nhin[1] = p[1]; } return { dat, nhin }; }
+  // nham_tu = mốc bắt đầu bám (pick-up): trước mốc ngắm theo khoá, sau mốc chuyển êm sang người trong 0,12 thời lượng rồi bám hẳn
+  if (v) { const p = choTai(v, u), tu = +may.nham_tu || 0, x = tu > 0 ? Math.min(1, Math.max(0, (u - tu) / 0.12)) : 1, w = x * x * (3 - 2 * x);
+    nhin[0] += (p[0] - nhin[0]) * w; nhin[1] += (p[1] - nhin[1]) * w; } return { dat, nhin }; }
 /** chỗ của người / đồ ở mốc u: chỗ mở → điểm giữa (nhip.u) → chỗ kết, cong qua các điểm */
 export function choTai(v, u) { const z = v.tam[2] ?? 0, p3 = (p) => [p[0], p[1], p[2] ?? z];
   return duongTai([[0, p3(v.tam), v.noi || 'cong'], ...(v.nhip || []).filter((q) => Array.isArray(q.p)).map((q) => [+q.u || 0, p3(q.p), q.noi || 'cong']).sort((a, b) => a[0] - b[0]), [1, p3(Array.isArray(v.den) ? v.den : v.tam)]], u); }

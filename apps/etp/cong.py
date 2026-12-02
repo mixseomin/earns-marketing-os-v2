@@ -387,6 +387,9 @@ def ve_truc_tiep(viec, camp_id=None, content_id=None, lenh="", ns=None, phien=""
         coalesce({ct if ct is not None else 'null'}, (select content_id from etp.camp where camp_id = {cid if cid is not None else 'null'})), $A${ai}$A$,
         now() + interval '{VE_PHUT} minutes', 'truc_tiep', $L${lenh[:1000]}$L$, $S${ph}$S$)""")
     # GỌN (anh 01/12/2026 "nói lắm thế"): một dòng ngắn — không chép lại câu lệnh anh vừa gõ, không chép nguyên văn luật phanh mỗi dòng
+    # NÚT ANH BẤM (ngay=True, phiên nut-etp2) KHÔNG báo (anh 03/12/2026 #2021 "Ko gửi trùng lặp vô nghĩa như vậy"): anh vừa tự bấm duyệt từng creative
+    # trên etp2 → mỗi cái bấm một dòng ⚡ chỉ nhắc lại đúng việc anh vừa làm; kết quả lên camp đã hiện trên etp2. Chỉ vé CLI (lệnh chat) mới báo.
+    if ngay: return ma, phanh
     try: _bao_tg(f"⚡ lệnh trực tiếp của anh: {viec} {'camp #' + str(cid) if cid else 'phim #' + str(ct)}{' $' + str(ns) if ns else ''}" + (" · vượt phanh" if phanh else ""))
     except Exception as e: print(f"⚠ không gửi được Telegram: {str(e)[:100]}", file=__import__("sys").stderr)
     return ma, phanh

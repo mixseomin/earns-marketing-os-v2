@@ -77,7 +77,25 @@ def bao(q, khoa, chu):
 def _cong():
     import importlib.util as _iu
     s = _iu.spec_from_file_location("cong", os.path.join(os.path.dirname(os.path.abspath(__file__)), "cong.py")); m = _iu.module_from_spec(s); s.loader.exec_module(m); return m
-DAU_CAM = "🚨 PHIM CẤM ĐANG CHẠY"
+DAU_CAM = "PHIM CẤM ĐANG CHẠY"   # Phát đã đặt 🔴 trước mỗi dòng cảnh báo — không chồng thêm 🚨 (anh 03/12/2026 #2021)
+
+# GỌN, DỄ ĐỌC (anh 03/12/2026 #2021 "format lại khó nhìn quá"): một dòng tiêu đề đậm, mỗi PHIM một dòng kèm các camp của nó — không lặp "(phim #x)" sau từng camp,
+# không chép tên sổ cấm (anh không cần biết khoá sổ), câu "ai làm gì" ngắn ở dòng cuối. Chữ đi qua esc() của Phát (HTML) nên chỉ dùng \n, không thẻ.
+def chu_phim_cam_doi(doi_):
+    """doi_ = [(camp_id, content_id, …)] camp ĐỘI chạy phim cấm → chữ nhiều dòng, nhóm theo phim (phim nhiều camp lên trước)"""
+    nhom = {}
+    for x in doi_: nhom.setdefault(str(x[1]), []).append(str(x[0]))
+    dong_ = [f"phim #{ct}: " + ", ".join(f"#{c}" for c in sorted(cs, key=int)) for ct, cs in sorted(nhom.items(), key=lambda kv: (-len(kv[1]), kv[0]))]
+    return (f"{DAU_CAM} — {len(doi_)} camp đội ({len(nhom)} phim)\n" + "\n".join("• " + d for d in dong_[:12]) + (f"\n• … thêm {len(dong_) - 12} phim" if len(dong_) > 12 else "")
+            + "\nMáy không bật / tăng / nhân bản các camp này. Tắt hay giữ: người phụ trách tài khoản đội.")
+def chu_phim_cam_nha(cid, ten, ns, ct):
+    return (f"{DAU_CAM} — camp nhà #{cid}\n• '{ten[:70]}' · ${float(ns or 0):g} · phim #{ct}\n"
+            "Máy không bật phim cấm → có thể người bấm trên app.ethopex.dev hoặc Ethopex tự bật. Máy chỉ báo, không tắt — cần tắt camp này.")
+def khoa_phim_cam_doi(doi_):
+    """khoá theo TẬP camp: cùng một tập camp đội không báo lại ngày sau (anh 03/12/2026 #2021 "ko gửi trùng lặp"); tập đổi (thêm / bớt camp) mới báo"""
+    import hashlib
+    return "phim_cam:team:" + hashlib.md5(",".join(sorted(str(x[0]) for x in doi_)).encode()).hexdigest()[:12]
+
 def xet_phim_cam(q, ngay):
     """PHIM CẤM MÀ ACTIVE (anh 19/11/2026: phim Ethopex báo vi phạm — "tắt hết, không bật lại, kể cả ROAS"): camp nhà / camp team (kho vừa đồng bộ) có phim trong sổ
     ethopex_phim_cam mà đang ACTIVE → etp.canh_bao đỏ (Telegram 📂 Ethopex), mỗi camp một lần / ngày. CHỈ BÁO — không tắt (tắt là việc của luật / người phụ trách)."""
@@ -88,13 +106,9 @@ def xet_phim_cam(q, ngay):
         where c.camp_id in ({CG.SQL_CAMP_PHIM_CAM}) order by 1""").splitlines() if l.count("|") >= 4]
     # camp ĐỘI (tk người trong team) chạy phim cấm: GỘP một tin / ngày — 19/11/2026 có 11 camp đội chạy phim sổ cấm do AI soát poster (cấm cho nhà), báo từng camp là ồn
     doi_ = [x for x in ds if x[2] == "team"]
-    if doi_:
-        bao(q, f"phim_cam:team:{ngay}", f"{DAU_CAM}: {len(doi_)} camp ĐỘI đang ACTIVE chạy phim trong sổ cấm {CG.KHOA_PHIM_CAM} — "
-            + ", ".join(f"#{c} (phim #{ct})" for c, ct, _n, _t, _s in doi_[:15]) + (" …" if len(doi_) > 15 else "")
-            + ". Cổng không cho máy / Luật tự động bật / tăng / nhân bản các camp này; tắt hay giữ là việc của người phụ trách tài khoản đó.")
+    if doi_: bao(q, khoa_phim_cam_doi(doi_), chu_phim_cam_doi(doi_))
     for cid, ct, nguon, ten, ns in [x for x in ds if x[2] != "team"]:
-        bao(q, f"phim_cam:{cid}:{ngay}", f"{DAU_CAM}: camp {nguon} #{cid} '{ten[:70]}' ${float(ns or 0):g} phim #{ct} nằm trong sổ cấm {CG.KHOA_PHIM_CAM} mà đang ACTIVE — "
-                                         f"cửa API không cho bật phim cấm, nên có thể do người bấm trên app.ethopex.dev / Ethopex tự bật. Máy chỉ báo, không tắt — anh / người phụ trách tắt camp này.")
+        bao(q, f"phim_cam:{cid}:{ngay}", chu_phim_cam_nha(cid, ten, ns, ct))
     return [f"{n}:{c}" for c, _ct, n, _t, _n in ds]
 
 def xet(q, chup_cu, ds, auto=None):
@@ -135,6 +149,13 @@ def _tu_kiem():
     ds2 = [{"id": 1, "state": "PAUSED", "budget_daily": 2}, {"id": 2, "state": "PAUSED"}, {"id": 3, "state": "ACTIVE"}, {"id": 9, "state": "PAUSED"}]
     assert dong(cu, ds2) == [(1, "ACTIVE", "PAUSED", 2.0)], dong(cu, ds2)   # chỉ ACTIVE → khác; camp đã dừng / camp mới / còn chạy không ghi
     assert dong({}, ds2) == [], "lượt đầu không so"
+    dd = [(110028, 153820), (119065, 61415), (116850, 57404), (119066, 61415), (117297, 178615), (119067, 61415)]
+    c = chu_phim_cam_doi(dd)
+    assert c.splitlines()[1] == "• phim #61415: #119065, #119066, #119067", c   # phim nhiều camp lên trước, mỗi phim một dòng
+    assert c.count("phim #61415") == 1 and "sổ cấm" not in c and "🚨" not in c and len(c.splitlines()) == 6, c
+    assert khoa_phim_cam_doi(dd) == khoa_phim_cam_doi(list(reversed(dd))) != khoa_phim_cam_doi(dd[:-1]), "cùng tập camp = cùng khoá (không báo lại); tập đổi mới báo"
+    assert chu_phim_cam_nha(1, "X", 5, 9).count("\n") == 2
+    print("✓ hau_kiem tự kiểm: tin phim cấm gọn theo phim, cùng tập camp đội không báo lại")
     print("✓ hau_kiem tự kiểm: tăng / bật / camp mới được nhận, giảm không báo, lượt đầu không so · camp rời ACTIVE được ghi sổ tắt")
 
 if __name__ == "__main__":

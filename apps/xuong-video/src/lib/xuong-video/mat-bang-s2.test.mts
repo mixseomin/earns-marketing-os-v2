@@ -57,3 +57,7 @@ assert.ok(canhBaoMb({ dat: [0, -300, 150], nhin: [0, 0, 120], ong_kinh: 35, vi_t
   const k = apPatch(m0, { vi_tri: [{ ten: 'Bé', noi: 'thang', den: [100, 0], nhip: [{ u: 0.5, p: [50, 50], noi: 'dung' }] }] });
   assert.ok(k.ok && (k.m.vi_tri[0] as { noi?: string }).noi === 'thang' && (k.m.vi_tri[0]!.nhip![0] as { noi?: string }).noi === 'dung'); }
 console.log('mat-bang-s2: đạt');
+
+// đặt điểm ngắm bằng toạ độ = thôi bám người cũ
+{ const r = apPatch({ dat: [0, 0, 150], nhin: [0, 100, 150], ong_kinh: 35, nham: 'Cô Bé', vi_tri: [] } as never, { nhin: [5, 500, 120] }); assert.ok(r.ok && !(r.m as { nham?: string }).nham, 'nhin mới phải bỏ nham'); }
+{ const r = apPatch({ dat: [0, 0, 150], nhin: [0, 100, 150], ong_kinh: 35, nham: 'Cô Bé', vi_tri: [] } as never, { dat: [1, 1, 150] }); assert.ok(r.ok && (r.m as { nham?: string }).nham === 'Cô Bé', 'chỉ dời máy thì giữ nham'); }

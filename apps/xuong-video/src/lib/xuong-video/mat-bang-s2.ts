@@ -88,6 +88,8 @@ export function apPatch(m0: MbS2, p: PatchMb): { ok: true; m: MbS2 } | { ok: fal
   if (p.noi !== undefined) { if (p.noi && p.noi !== 'cong' && NOI.has(p.noi)) m.noi = p.noi; else delete m.noi; }
   if (p.chuyen_may !== undefined) { if (p.chuyen_may) m.chuyen_may = ten(p.chuyen_may); else delete m.chuyen_may; }
   if (p.nham !== undefined) { if (p.nham) m.nham = ten(p.nham); else delete m.nham; }
+  // đặt điểm ngắm bằng toạ độ (đầu / cuối / khoá) mà không nói bám ai = thôi bám, không thì khoá bám cũ đè mất điểm ngắm mới
+  else if (p.nhin || p.nhin_den || (p.khoa ?? []).some((k) => k?.nhin)) delete m.nham;
   if (p.ve) { if (!Array.isArray(p.ve) || p.ve.length > 60) return { ok: false, loi: 'nét vẽ tối đa 60 nét' };
     m.ve = p.ve.map((n) => ({ d: (Array.isArray(n?.d) ? n.d : []).slice(0, 500).map((q) => so(q, 2)).filter((q): q is number[] => !!q), ...(/^#[0-9a-f]{6}$/i.test(String(n?.mau ?? '')) ? { mau: String(n.mau) } : {}) })).filter((n) => n.d.length >= 2);
     if (!m.ve.length) delete m.ve; }

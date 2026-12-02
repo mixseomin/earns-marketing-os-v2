@@ -935,7 +935,9 @@ def roas_main(goc, roas, ns, lich, that, tam_dung, luat, ai, nhan=None, mien_cha
             _sl = _iuc.spec_from_file_location("etp_lenh_cho", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "etp", "lenh_cho.py")); LC = _iuc.module_from_spec(_sl); _sl.loader.exec_module(LC)
             if not (lo_ <= ns <= hi_ and LC.hop_le(goc, roas, ns)): raise ValueError(f"--lenh-cho: không có lệnh chờ phanh đang chạy cho #{goc} roas {roas:g} ${ns} (hoặc ngoài ${lo_:g}–{hi_:g})")
         elif ns != CONG.NS_MOI and not CONG.truc_tiep("nhan_ban", [goc]): raise ValueError(f"camp ★ ROAS mới bắt đầu ${CONG.NS_MOI} (anh 25/11/2026 \"các camp mới đều bắt đầu từ $5\"; lãi thì nuôi dần lên) — mức khác chỉ bằng vé trực tiếp của anh")   # LỆNH TRỰC TIẾP (anh 20/11/2026 09:35) miễn khoảng $15–20
-        d, ten, cid, pl = payload(goc, lich, moi=moi, bo=bo if moi else None, roas=roas, ns_roas=ns, nhan=nhan); kq["ten"] = ten; bo = pl.pop("bo")
+        # --bo ĐI QUA khi gốc là camp Đội (02/12/2026, lô 70 camp anh duyệt chia bộ 1–5): bài Đội giữ Page của bài, tài khoản đổi theo bộ được — trước đây
+        # bo=None với mọi nhân bản → camp gốc Đội luôn rơi bộ 1 (#120476 lệnh --bo 2 lên ETP_440). Gốc nhà vẫn cùng bộ gốc (bài thuộc Page bộ gốc).
+        d, ten, cid, pl = payload(goc, lich, moi=moi, bo=bo if (moi or (bo and la_doi(goc))) else None, roas=roas, ns_roas=ns, nhan=nhan); kq["ten"] = ten; bo = pl.pop("bo")
         if moi:
             kq["content"], kq["creative"] = cid, int(moi["creative"])
             # ANH DUYỆT TAY Ở ETP2 (anh 22/11/2026 "tao sẽ duyệt = tay !! Khi đó bố cấm mày từ chối vì bất kỳ lý do gì"): có vé TRỰC TIẾP (nút ▶ Lên, cảnh báo một lần ở

@@ -14,8 +14,18 @@ export const ngu = (ms: number) => new Promise((r) => setTimeout(r, ms));
 // "csrf_token_invalid · Your session has expired" → máy kể chuyện kẹt phim American Sniper 2 ngày). Gắn MỘT lần ở cầu nối: mỗi lệnh eval tự cài lớp bọc fetch
 // của trang (đọc mã từ HTML hiện tại, nạp lại trang là đọc mã mới) → mọi chỗ gọi /ai/api/ (vx-ke-chuyen, vx-br, sau này) có mã, không chỗ nào phải tự nhớ.
 const GAN_CSRF = `(()=>{if(window.__vxCsrf)return;const m=document.documentElement.outerHTML.match(/aiApiCsrfToken:\\s*'([^']+)'/);if(!m)return;const tok=m[1],f0=window.fetch.bind(window);window.fetch=(u,o)=>{if(o&&String(o.method||'').toUpperCase()==='POST'&&/\\/ai\\/api\\//.test(String(u))&&typeof o.body==='string'&&!/(^|&)_csrf_token=/.test(o.body))o={...o,body:o.body+(o.body?'&':'')+'_csrf_token='+encodeURIComponent(tok)};return f0(u,o)};window.__vxCsrf=1})()`;
+// TAB DÙNG CHUNG BỊ ĐIỀU HƯỚNG (03/12/2026: 10 phim AD dựng song song chung MỘT tab; tiến trình này đang eval thì tiến trình khác mở lại phiên / goto app
+// → "Execution context was destroyed" → vx-mot thoát mã 1, phiếu #182 #194 hỏng). Lỗi đó là tạm: chờ trang nạp xong rồi chạy lại lệnh, tối đa 4 lần.
+const LOI_TAM = /Execution context was destroyed|Cannot find context|Target page, context or browser has been closed|frame was detached/i;
+const nguDb = (ms: number) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 export function brEval<T = unknown>(js: string): T {
-  const out = execFileSync(BR, ['eval', '--main', `(${GAN_CSRF}, (${js}))`], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+  let out = '';
+  for (let lan = 1; ; lan++) {
+    try { out = execFileSync(BR, ['eval', '--main', `(${GAN_CSRF}, (${js}))`], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }); }
+    catch (e) { const o = String((e as { stdout?: string }).stdout ?? '') + String((e as Error).message); if (lan < 4 && LOI_TAM.test(o)) { nguDb(4000 * lan); continue; } throw e; }
+    if (lan < 4 && LOI_TAM.test(out)) { nguDb(4000 * lan); continue; }
+    break;
+  }
   const dong = out.trim().split('\n');
   for (let i = dong.length - 1; i >= 0; i--) { try { return JSON.parse(dong[i]) as T; } catch {} }
   return out.trim() as unknown as T;
@@ -44,11 +54,19 @@ export async function napKhung(file: string, catDefault: number): Promise<number
   const b64 = readFileSync(file).toString('base64');
   // KHOÁ RIÊNG mỗi lần nạp (28/11/2026: máy sinh kể chuyện + dựng AD cùng nạp khung trên MỘT tab VideoExpress — một biến chung cho mọi tiến trình
   // bị hai bên xen mảnh → atob "not correctly encoded", phiếu AD #41 / #44 / #51 hỏng). Mảnh của tiến trình nào nằm đúng khoá của nó.
-  const K = JSON.stringify(`__b64_${process.pid}_${Date.now()}`);
-  brEval(`window[${K}]=""`);
-  for (let i = 0; i < b64.length; i += 300_000) brEval(`window[${K}]+=${JSON.stringify(b64.slice(i, i + 300_000))}`);
-  const res = brEval<string>(`(async()=>{const s=window[${K}];const bin=atob(s);const a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);const fd=new FormData();fd.append("file",new Blob([a],{type:"${loaiTep(file).mime}"}),"f.${loaiTep(file).duoi}");fd.append("categoryId","${catDefault}");const r=await fetch("/library/upload/4",{method:"POST",headers:{"X-Requested-With":"XMLHttpRequest"},body:fd});return (await r.text()).trim().slice(0,50)})()`);
-  brEval(`delete window[${K}]`);
+  // Tab dùng chung có thể bị tiến trình khác điều hướng GIỮA các mảnh (03/12/2026: window[K] mất → atob(undefined) "not correctly encoded", phiếu #182 #194)
+  // → lệnh cuối kiểm ĐỦ độ dài trước atob; thiếu thì nạp lại cả lượt (tối đa 4 lượt), không để atob nổ.
+  let res = '';
+  for (let luot = 1; luot <= 4; luot++) {
+    const K = JSON.stringify(`__b64_${process.pid}_${Date.now()}`);
+    brEval(`window[${K}]=""`);
+    for (let i = 0; i < b64.length; i += 300_000) brEval(`window[${K}]+=${JSON.stringify(b64.slice(i, i + 300_000))}`);
+    res = brEval<string>(`(async()=>{const s=window[${K}];if(typeof s!=="string"||s.length!==${b64.length})return "MAT:"+(typeof s==="string"?s.length:-1);const bin=atob(s);const a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);const fd=new FormData();fd.append("file",new Blob([a],{type:"${loaiTep(file).mime}"}),"f.${loaiTep(file).duoi}");fd.append("categoryId","${catDefault}");const r=await fetch("/library/upload/4",{method:"POST",headers:{"X-Requested-With":"XMLHttpRequest"},body:fd});return (await r.text()).trim().slice(0,50)})()`);
+    brEval(`delete window[${K}]`);
+    if (!/^MAT:/.test(String(res))) break;
+    console.log(`  ! mảnh base64 mất giữa chừng (${res}/${b64.length}, tab bị điều hướng) — nạp lại lượt ${luot + 1}`);
+    nguDb(3000);
+  }
   if (!/^OK$/i.test(res)) { console.log(`  ! upload hỏng: ${res}`); return null; }
   const moi = getMedia(catDefault, 1).results[0];           // ảnh mới nhất = ảnh vừa nạp (upload đồng bộ)
   return moi ? moi.id : null;

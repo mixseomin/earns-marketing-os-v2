@@ -52,6 +52,8 @@ export async function moPhien() {
   let t = { url: '' };
   for (let i = 0; i < 5; i++) { br('goto', APP); t = trang(); if (/videoexpress\.ai/.test(t.url ?? '')) break; await ngu(3000); }
   if (/\/login/.test(t.url)) { await dangNhap(); t = trang(); }
+  // goto trả về khi trang còn đang vẽ (03/12/2026: daemon vừa bật lại → đọc chữ ngay ra app:false dù đã ở app.videoexpress.ai/, phiếu AD hỏng oan) → chờ tới 20 giây
+  for (let i = 0; i < 10 && !t.app && /videoexpress\.ai/.test(t.url ?? '') && !/\/login/.test(t.url); i++) { await ngu(2000); try { t = trang(); } catch { /* trang đang nạp */ } }
   if (!t.app) throw new Error(`VideoExpress: không vào được app (đang ở ${t.url})`);
   return true;
 }

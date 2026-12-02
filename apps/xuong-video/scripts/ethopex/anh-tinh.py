@@ -181,11 +181,16 @@ def doc_mat(fs, han=900):
     """máy đọc Vision --mat cho các ảnh → [{anh, chu, khung, mat}, …]. MỘT đường cho mọi chỗ gọi (anh-tinh, dung-mau): Neural Engine iMac lúc chạy lúc
     lỗi (e5rtError, doc-chu đợi 3 phút rồi thoát mã 2, stdout rỗng) — trước 26/11/2026 bốn chỗ gọi chỉ đọc stdout nên lỗi máy thành "không khung nào đạt"
     (Bugatti 134241). Nay: thoát khác 0 → thử lại tới 3 lượt (tiến trình mới ấm ANE lại), vẫn lỗi → kêu to đúng câu máy đọc nói."""
+    # TREO cũng là lỗi máy (02/12/2026 phiếu AD #191 phim 101638: đọc 3 khung mà treo trọn 900 s → TimeoutExpired nổ thẳng, phiếu hỏng) → hạn mỗi lượt
+    # theo số ảnh (máy đọc ~0,3 s/ảnh khi khoẻ), quá hạn = giết + thử lượt mới như thoát mã lỗi.
+    han_luot, loi = min(han, 90 + 3 * len(fs)), ""
     for lan in range(3):
-        r = subprocess.run([may_doc(), "--mat", *fs], capture_output=True, text=True, timeout=han)
+        try: r = subprocess.run([may_doc(), "--mat", *fs], capture_output=True, text=True, timeout=han_luot)
+        except subprocess.TimeoutExpired:
+            loi = f"treo quá {han_luot} s với {len(fs)} ảnh"; print(f"máy đọc mặt {loi} (lượt {lan + 1}/3)", file=sys.stderr); continue
         if r.returncode == 0: return [json.loads(l) for l in r.stdout.splitlines() if l.startswith("{")]
-        print(f"máy đọc mặt lỗi (lượt {lan + 1}/3): {r.stderr.strip()[-200:]}", file=sys.stderr)
-    raise RuntimeError(f"máy đọc mặt (Vision) lỗi 3 lượt liền: {r.stderr.strip()[-300:]}")
+        loi = r.stderr.strip()[-300:]; print(f"máy đọc mặt lỗi (lượt {lan + 1}/3): {loi[-200:]}", file=sys.stderr)
+    raise RuntimeError(f"máy đọc mặt (Vision) lỗi 3 lượt liền: {loi}")
 
 def goc_nho(k):
     """hộp chữ là logo nhỏ ở góc (chữ "R" ReelShort…) — xoá được, không loại khung"""

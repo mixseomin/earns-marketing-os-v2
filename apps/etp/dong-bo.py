@@ -301,7 +301,9 @@ def main():
         # LEO CẢ CHUỖI GỐC (#1916 anh 27/11/2026 "sao ko có tên phim", camp 112101 → 110959 → 110497): bản nhân của bản nhân — Ethopex trả phim 0 cho MỌI đời,
         # lượt nào cũng ghi lại 0; câu cập nhật một tầng đọc ảnh chụp trước câu lệnh nên đời cháu thấy cha còn 0 → cây camp mãi "#0". Leo tới tổ tiên gần nhất có phim (≤ 12 đời)
         q("""with recursive t as (select camp_id, goc, content_id, 0 as sau from etp.camp where coalesce(content_id, 0) = 0 and goc is not null
-                 union all select t.camp_id, g.goc, g.content_id, t.sau + 1 from t join etp.camp g on g.camp_id = t.goc where coalesce(t.content_id, 0) = 0 and t.sau < 12),
+                 union all select t.camp_id, g.goc, g.content_id, t.sau + 1 from t join (select camp_id, goc, content_id from etp.camp
+                   -- gốc là camp ĐỘI (kho etp.camp_ngoai — anh 02/12/2026 "sao lại thiếu tên phim": 40 camp nhân bản bài Đội nằm "#0"): đời cuối, không leo tiếp
+                   union all select camp_id, null::int, content_id from etp.camp_ngoai) g on g.camp_id = t.goc where coalesce(t.content_id, 0) = 0 and t.sau < 12),
                x as (select distinct on (camp_id) camp_id, content_id from t where coalesce(content_id, 0) <> 0 order by camp_id, sau)
              update etp.camp c set content_id = x.content_id from x where c.camp_id = x.camp_id and coalesce(c.content_id, 0) = 0""")
         # MÃ CREATIVE cũng vậy (anh 01/12/2026 soi ★ ROAS: 317 camp nhà mang creative 0 — không chấm được theo dạng creative): tên camp ghi "cr moi #<mã>" thì lấy

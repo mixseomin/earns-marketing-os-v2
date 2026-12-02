@@ -2611,13 +2611,13 @@ const aiGia = (v) => { const k = aiKhoaGia(v);
   const g = giaBuoc(k), dich = (v.yeu_cau || '').trim() && v.loai !== 'sinh_lai_giong' ? GIA_CHU.nx / 2 : 0;
   return g == null ? `Bước này tốn ${xemQt() ? 'tiền' : 'credits'} (studio chưa báo được giá cho bước này).` : `Khoảng ${tienDo(g + dich)}${dich ? ' (gồm một lượt dịch ý riêng)' : ''}.${xemQt() ? '' : ' Hiện tài khoản không giới hạn credits.'}`; };
 /** câu lệnh nói về MẶT BẰNG (máy, góc máy, chỗ đứng, hướng nhìn, bộ set…) → lệnh mặt bằng; vừa làm trong khung Mặt bằng (3 phút) thì câu chỉ chỗ / hướng cũng tính */
-const MB_CHAC = /mặt bằng|máy quay|camera|\bcam\b|góc máy|góc quay|ống kính|điểm ngắm|bộ set|đồ set|\b3d\b|dolly|lia|cẩu|flycam|drone|zoom|chuyển động máy|máy (đi|đẩy|lùi|bay|hạ|nâng|chạy|xoay|quay)|cúi máy|ngửa máy|toàn cảnh|cận cảnh|từ trên cao|từ dưới lên|góc cao|góc thấp|chiếu (dần |thẳng )?vào|qua vai|over.?the.?shoulder|\bots\b|hai người|two.?shot|đối thoại|đi theo|bám theo|đứng cạnh|đứng sau|sau lưng|chính diện|ba phần tư|3\/4|¾|nhìn nghiêng|góc (nghiêng|ngang|chéo|bên)|quay mặt|thấy mặt|vượt trục|đường trục/i;
+const MB_CHAC = /kiểu máy|establishing|crane|reveal|pick.?up|follow shot|tracking|trucking|\barc\b|push.?in|pull.?out|locked.?off|mở cảnh|giới thiệu cảnh|mặt bằng|máy quay|camera|\bcam\b|góc máy|góc quay|ống kính|điểm ngắm|bộ set|đồ set|\b3d\b|dolly|lia|cẩu|flycam|drone|zoom|chuyển động máy|máy (đi|đẩy|lùi|bay|hạ|nâng|chạy|xoay|quay)|cúi máy|ngửa máy|toàn cảnh|cận cảnh|từ trên cao|từ dưới lên|góc cao|góc thấp|chiếu (dần |thẳng )?vào|qua vai|over.?the.?shoulder|\bots\b|hai người|two.?shot|đối thoại|đi theo|bám theo|đứng cạnh|đứng sau|sau lưng|chính diện|ba phần tư|3\/4|¾|nhìn nghiêng|góc (nghiêng|ngang|chéo|bên)|quay mặt|thấy mặt|vượt trục|đường trục/i;
 const MB_CHO = /đặt|dời|di chuyển|đi tới|đi sang|chạy tới|đứng|quay mặt|quay lưng|nhìn|hướng|sang trái|sang phải|lại gần|ra xa|đầu shot|cuối shot|bối cảnh|thêm|bỏ|xoay/i;
 /** shot nêu trong câu ("shot 1", "cảnh 3") — Lệnh AI mặt bằng sửa đúng shot đó, không chỉ shot đang ở kim */
 const canhTrongCau = (hoi) => { const n = +((hoi.match(/(?:shot|cảnh)\s*#?(\d+)/i) || [])[1] || 0); return n > 0 && D.canh[n - 1] ? D.canh[n - 1] : null; };
 const laLenhMb = (hoi) => { const c = canhTrongCau(hoi) || canhMb(); return !!(D.that && c?.m3 && GOC[c.id] && (MB_CHAC.test(hoi) || (Date.now() - (E.mbLanCuoi || 0) < 180000 && MB_CHO.test(hoi)))); };
 /** áp danh sách thao tác AI trả về lên mặt bằng — qua đúng đường sửa tay nên ↶ hoàn tác được từng bước */
-async function apThaoTacMb(c, ops) { const thu = { chuyen_may: 0, dung_canh: 1.5, quay_ve_may: 2, can_mat: 3, quanh: 3, qua_vai: 3, hai_nguoi: 3, theo_nguoi: 4 };   // chuyển động trước, chỗ đặt cụ thể sau (không bị đè); xoay người trước khi đặt máy trước mặt
+async function apThaoTacMb(c, ops) { const thu = { kieu_may: -1, chuyen_may: 0, dung_canh: 1.5, quay_ve_may: 2, can_mat: 3, quanh: 3, qua_vai: 3, hai_nguoi: 3, theo_nguoi: 4 };   // chuyển động trước, chỗ đặt cụ thể sau (không bị đè); xoay người trước khi đặt máy trước mặt
   ops = [...(ops || [])].sort((a, b) => (thu[a.loai] ?? 1) - (thu[b.loai] ?? 1));
   const lam = [], so2 = (a) => Array.isArray(a) && a.length >= 2 && a.slice(0, 2).every(Number.isFinite), mau = (x) => /^#[0-9a-f]{6}$/i.test(x || ''); let doiSet = false;
   for (const op of ops || []) { if (!c.m3) break; const ket = op.luc === 'ket', m = c.m3;
@@ -2627,6 +2627,9 @@ async function apThaoTacMb(c, ops) { const thu = { chuyen_may: 0, dung_canh: 1.5
       const ks = [...(m.kh || []).filter((k) => Math.abs(k.u - u0) > 0.02 && (!op.giu || k.u < u0)), { u: u0, dat: d, ...(n ? { nhin: n } : {}) }].sort((a, b) => a.u - b.u);
       return luu3(c, { ...con, khoa: ks, ...(op.giu ? { dat_den: op._cuoi?.dat || d, nhin_den: op._cuoi?.nhin || n || mayTho(m).nhin } : {}) }); };   // giữ khung: người đứng yên → máy dừng hẳn; người còn đi → máy giữ đúng khung đó theo người tới chỗ kết (anh 01/12: dừng mà người đi xa = trông như zoom out)
     try {
+      if (op.loai === 'kieu_may') { if (!KM) KM = await import('./kieu-may.js?v=__BAN__'); const k = KM.kieuTheoKey(op.kieu), ctx = k && ctxKieu(c, op.ten);
+        if (!k || !ctx) { lam.push(`(không áp được kiểu máy ${op.kieu}${ctx ? '' : ': thiếu nhân vật'})`); continue; }
+        const p = k.dung(ctx); if (!('nham_tu' in p)) p.nham_tu = null; p.chuyen_may = null; await luu3(c, p); lam.push(`kiểu máy "${k.ten}" (${k.nganh}) theo ${ctx.ten}`); continue; }
       if (op.loai === 'may') { const p = {}, cu = ket ? m.datDen || m.dat : m.dat, z = op.cao > 0 ? Math.round(op.cao) : cu[2];
         if (so2(op.tam)) p[ket ? 'dat_den' : 'dat'] = [Math.round(op.tam[0]), Math.round(op.tam[1]), z]; else if (op.cao > 0) p[ket ? 'dat_den' : 'dat'] = [cu[0], cu[1], z];
         if (so2(op.nhin)) p[ket ? 'nhin_den' : 'nhin'] = [Math.round(op.nhin[0]), Math.round(op.nhin[1]), Math.round(Number.isFinite(op.nhin[2]) ? op.nhin[2] : m.nhin[2])];

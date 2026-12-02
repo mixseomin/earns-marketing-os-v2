@@ -628,7 +628,8 @@ export function tieuDeBinhLuan(chu: string, daDung: string[]): string | null {
     return !daDungChuan.some((cu) => cu === k) && !giongMo;
   };
   const noiDung = chu.replace(/^\s*comment\s*:\s*/i, '').trim();
-  // Thử mọi câu theo thứ tự; chi tiết đầu thường hữu ích hơn câu hỏi kết chung chung.
+  // Không dùng nội dung nguồn làm tiêu đề dự phòng: câu mở đầu nguồn thường bị nhiều bình luận nhắc lại,
+  // khiến tiêu đề trùng dù phần bình luận và góc phản hồi khác nhau. Nếu mọi câu đều trùng thì để máy sinh lại.
   const cau = noiDung.split(/(?<=[.!?])\s+/u).map((x) => x.replace(/\s+/g, ' ').trim()).filter(Boolean);
   for (const c of cau) {
     const ung = `Comment: ${c}`.slice(0, 110).trim();

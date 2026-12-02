@@ -5,7 +5,7 @@
 import { DataTable, Drawer, ModalHeader, StatsStrip, type DataColumn } from '@/components/ui';
 import { useModalParam } from '@/lib/use-modal-param';
 import { extLinkProps } from '@/lib/external-url';
-import { dongMau, khungMau, thongKeMau, trangMau, YT, type DongMau, type KenhSp, type MauKenh, type VideoKenh } from '@/lib/tai-san/kenh-sp-tinh';
+import { dongMau, khungMau, thongKeMau, YT, type DongMau, type KenhSp, type MauKenh, type VideoKenh } from '@/lib/tai-san/kenh-sp-tinh';
 
 const so = (n: number | null | undefined) => (n == null ? '–' : n.toLocaleString('vi-VN'));
 const ngayVn = (d: string | null) => (d ? `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(0, 4)}` : '–');
@@ -13,6 +13,7 @@ const STUDIO = 'https://studio.on.tc';
 export const CHANG_VIDEO: Record<VideoKenh['trangThai'], { chu: string; mau: string }> = {
   chua_xuat: { chu: 'chưa xuất', mau: 'var(--fg-4)' }, cho_cham: { chu: 'chờ Phòng Nội dung chấm', mau: 'var(--warn)' }, duyet: { chu: 'chờ đăng', mau: 'var(--accent)' },
   sua_lai: { chu: 'SỬA LẠI', mau: 'var(--bad)' }, da_dang: { chu: 'đã đăng', mau: 'var(--ok)' },
+  da_thay: { chu: 'đã ẩn · thay bản mới', mau: 'var(--fg-3)' },
 };
 const ytId = (u: string | null) => u?.match(/(?:youtu\.be\/|v=|shorts\/)([\w-]{11})/)?.[1] ?? null;
 // Tên nền tảng lấy từ CHÍNH link (góp ý #1682: bài Page Facebook mà nút ghi "YouTube") — không đoán theo kênh.
@@ -62,7 +63,7 @@ export function KenhNgan({ kenh }: { kenh: KenhSp[] }) {
 function NganMau({ k, ma, onClose, moVideo }: { k: KenhSp; ma: string; onClose: () => void; moVideo: (slug: string) => void }) {
   const mau = k.so?.mau?.find((x) => x.ma === ma);
   if (!k.so || !mau) return <><ModalHeader kind="kenh" action="view" title="Mẫu không còn trong sổ kênh" onClose={onClose} /></>;
-  const trang = trangMau(mau), s = thongKeMau(k.so, k.videos, k.yTuongTuSinh ?? []).get(ma)!, rows = dongMau(s), pl = (k.so.playlist ?? []).filter((p) => p.ma === mau.playlist || p.mau?.includes(mau.ma));   // series dùng mẫu này
+  const s = thongKeMau(k.so, k.videos, k.yTuongTuSinh ?? []).get(ma)!, rows = dongMau(s), pl = (k.so.playlist ?? []).filter((p) => p.ma === mau.playlist || p.mau?.includes(mau.ma));   // series dùng mẫu này
   const cot: DataColumn<DongMau>[] = [
     { key: 'ngay', header: 'Ngày', width: 100, sortValue: (r) => r.ngay, cellTitle: (r) => (r.loai === 'video' ? (r.v.ngayDang ? 'ngày đăng' : 'ngày làm xong') : r.y.utc ? 'giờ sự kiện (UTC)' : 'ngày dự kiến'), cell: (r) => ngayVn(r.ngay) },
     { key: 'ten', header: 'Bài / video', align: 'left', sortValue: (r) => (r.loai === 'video' ? r.v.ten : r.y.chu_de),
@@ -75,13 +76,7 @@ function NganMau({ k, ma, onClose, moVideo }: { k: KenhSp; ma: string; onClose: 
   return <>
     <ModalHeader kind="kenh" action="view" title={`${mau.loai === 'dai' ? '🎞' : '📱'} ${mau.ten}`} subtitle={`${k.ten} · ${mau.cho_duyet ? (mau.demo ? '⏳ mẫu mới, chờ anh duyệt demo' : '🛠 mẫu mới, máy đang làm demo') : 'mẫu đã duyệt'}`} onClose={onClose} />
     <div style={{ display: 'grid', gridTemplateColumns: `${khungMau(mau) === '16:9' ? 480 : 260}px minmax(280px, 1fr) minmax(300px, 1fr)`, gap: 20, margin: '14px 0 18px', alignItems: 'start' }}>
-      <div style={{ display: 'grid', gap: 10 }}>
-        {mau.demo ? <Video src={mau.demo} doc={khungMau(mau) === '9:16'} /> : !trang && <div style={{ color: 'var(--fg-3)', fontSize: 12 }}>chưa có video demo</div>}
-        {trang && <div>
-          <div style={{ fontSize: 11, color: 'var(--fg-3)', marginBottom: 4, display: 'flex', justifyContent: 'space-between', gap: 8 }}><span>trang dựng sẵn · mô phỏng chạy thật</span><a href={trang} target="_blank" rel="noreferrer" style={{ color: 'var(--accent)' }}>mở riêng ↗</a></div>
-          <iframe src={trang} title={`Trang dựng ${mau.ten}`} style={{ width: '100%', aspectRatio: khungMau(mau) === '16:9' ? '16 / 9' : '9 / 16', border: '1px solid var(--line)', borderRadius: 8, background: '#000', display: 'block' }} />
-        </div>}
-      </div>
+      {mau.demo ? <Video src={mau.demo} doc={khungMau(mau) === '9:16'} /> : <div style={{ color: 'var(--fg-3)', fontSize: 12 }}>chưa có video demo</div>}
       <Luoi>
         {mau.mo_ta && <O k="Là gì">{mau.mo_ta}</O>}
         {!!mau.goc_spy?.length && <O k="Góc spy phục vụ">{mau.goc_spy.map((g) => `#${g.id} ${g.ten}`).join(' · ')}</O>}

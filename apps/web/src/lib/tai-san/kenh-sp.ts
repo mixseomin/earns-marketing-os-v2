@@ -60,15 +60,17 @@ function docNguonYTuong(so: Record<string, SoKenh>): Record<string, { ma: string
 
 /** loai 'sp' = kênh sản phẩm (xv_may.la_san_pham, tập 'video-ngoai', đếm theo YouTube) — tab Kênh nội dung;
  *  loai 'social' = máy social ĐÃ CHUYỂN (có mục loai 'social' trong so-kenh.json — lộ trình _chuyen_social): mọi bài của máy, đã đăng = lên ít nhất một nền — tab Kênh nội dung, cùng bảng với kênh sản phẩm. */
-type DaLen = { ngay?: string; url?: string };
+type DaLen = { ngay?: string; url?: string; thay_bang?: string };
 /** tên + nhóm của mọi dạng bài trong kho (scripts/ke-hoach-goc/dang-bai.json) — khối 🧩 Mẫu nội dung của kênh social */
 const DANG_TEN: Record<string, { ten: string; nhom: string }> = Object.fromEntries(DANG_BAI.map((d) => [d.ma, { ten: d.ten, nhom: d.nhom }]));
 /** Thuần — một bài của máy social: các nền đã lên (bỏ bài hẹn giờ ngày > hôm nay), ngày lên SỚM nhất, link (YouTube trước), lượt xem cộng mọi nền. */
 const baiSocial = <T extends { dd: Record<string, unknown> | null; lx: Record<string, unknown> | null }>(v: T, hom: string) => {
-  const len = Object.entries(v.dd ?? {}).filter((e): e is [string, DaLen] => !!e[1] && typeof e[1] === 'object' && (String((e[1] as DaLen).ngay ?? '').slice(0, 10) || hom) <= hom);
+  const len = Object.entries(v.dd ?? {}).filter((e): e is [string, DaLen] => !!e[1] && typeof e[1] === 'object' && !(e[1] as DaLen).thay_bang && (String((e[1] as DaLen).ngay ?? '').slice(0, 10) || hom) <= hom);
   const ngay = len.map(([, o]) => o.ngay?.slice(0, 10)).filter((x): x is string => !!x).sort()[0] ?? null;
   const xem = Object.values(v.lx ?? {}).map(Number).filter(Number.isFinite);
-  return { ...v, nen: len.map(([n]) => n), da_dang: len.length > 0, ngay, url: (v.dd?.youtube as DaLen | undefined)?.url ?? len.find(([, o]) => o.url)?.[1].url ?? null, xem: xem.length ? xem.reduce((a, b) => a + b, 0) : null };
+  // nền đã ẩn bản này và thay bằng bản khác (da_dang.<nền>.thay_bang) — không tính đã lên; link trỏ sang bản thay
+  const thay = Object.values(v.dd ?? {}).map((o) => (o as DaLen | null)?.thay_bang).find((x): x is string => !!x) ?? null;
+  return { ...v, nen: len.map(([n]) => n), da_dang: len.length > 0, thay, ngay, url: len.length ? ((v.dd?.youtube as DaLen | undefined)?.thay_bang ? null : (v.dd?.youtube as DaLen | undefined)?.url) ?? len.find(([, o]) => o.url)?.[1].url ?? null : thay, xem: xem.length ? xem.reduce((a, b) => a + b, 0) : null };
 };
 
 export async function docKenhSp(hom: string, loai: 'sp' | 'social' = 'sp'): Promise<KenhSp[]> {
@@ -80,7 +82,7 @@ export async function docKenhSp(hom: string, loai: 'sp' | 'social' = 'sp'): Prom
   const may = (await d.execute(sql`SELECT m.id, m.ma, m.ten, m.chay, m.dang, m.site_dich, m.nguon->'dang_lam' AS dang_lam, m.nguon->'dang_lam_ds' AS dang_lam_ds, m.nguon->'tap_cho' AS tap_cho,
       count(v.id) FILTER (WHERE NOT coalesce(v.luu_tru, false))::int AS tap,
       count(v.id) FILTER (WHERE NOT coalesce(v.luu_tru, false) AND v.video_url IS NOT NULL AND NOT (v.da_dang ? 'youtube'))::int AS cho_dang,
-      count(v.id) FILTER (WHERE v.da_dang ? 'youtube')::int AS da_dang,
+      count(v.id) FILTER (WHERE v.da_dang ? 'youtube' AND NOT (v.da_dang->'youtube' ? 'thay_bang'))::int AS da_dang,
       max(v.da_dang->'youtube'->>'ngay') AS dang_cuoi
     FROM xv_may m LEFT JOIN xv_may_video v ON v.may_id = m.id AND ${loaiVid} WHERE ${chon} GROUP BY m.id ORDER BY m.id`)) as unknown as
     { ma: string; ten: string; site_dich: string | null; chay: boolean; dang_lam: DangLam | null; dang_lam_ds: Record<string, DangLam> | null; tap_cho: TapCho[] | null; dang: { nen: string; ten?: string; tk?: string; kem?: string; gio_tu?: string; br?: { handle?: string; graph_id?: string; [k: string]: unknown } }[]; tap: number; cho_dang: number; da_dang: number; dang_cuoi: string | null }[];
@@ -92,7 +94,7 @@ export async function docKenhSp(hom: string, loai: 'sp' | 'social' = 'sp'): Prom
     AND chi_tiet->>'anh' IS NOT NULL ORDER BY san_pham, ngay DESC`)) as unknown as { san_pham: string; anh: string }[];
   const phim = (await d.execute(sql`SELECT id, kinh_thanh->>'may' AS may FROM xv_phim WHERE kinh_thanh->>'may' IN ${may.map((m) => m.ma)} ORDER BY id`)) as unknown as { id: number; may: string }[];
   const vids = (await d.execute(sql`SELECT m.ma, v.slug, coalesce(v.dang->>'title', v.chu_de, v.slug) AS ten, v.xuat_luc IS NOT NULL AS xuat, v.cham->>'ket' AS cham, v.cham->'chan_cung' AS chan, v.cham->>'luc' AS cham_luc, v.giay, (coalesce(v.xuat_luc, v.created_at) AT TIME ZONE 'Asia/Ho_Chi_Minh')::date::text AS ngay_lam,
-      v.da_dang ? 'youtube' AS da_dang, v.dang->>'playlist' AS playlist, v.dang->>'mau' AS mau, v.dang->>'y_tuong' AS y_tuong, v.da_dang->'youtube'->>'ngay' AS ngay, v.da_dang->'youtube'->>'url' AS url, (v.luot_xem_nen->>'youtube')::int AS xem, v.video_url AS tep, v.da_dang AS dd, v.luot_xem_nen AS lx,
+      (v.da_dang ? 'youtube' AND NOT (v.da_dang->'youtube' ? 'thay_bang')) AS da_dang, v.dang->>'playlist' AS playlist, v.dang->>'mau' AS mau, v.dang->>'y_tuong' AS y_tuong, v.da_dang->'youtube'->>'ngay' AS ngay, v.da_dang->'youtube'->>'url' AS url, (v.luot_xem_nen->>'youtube')::int AS xem, v.video_url AS tep, v.da_dang AS dd, v.luot_xem_nen AS lx,
       coalesce(v.dang->>'dang_bai', v.de->>'kieu') AS dang_bai, v.de->>'loai' AS de_loai
     FROM xv_may_video v JOIN xv_may m ON m.id = v.may_id WHERE ${chon} AND ${loaiVid} AND NOT coalesce(v.luu_tru, false) ORDER BY v.created_at DESC`)) as unknown as
     { ma: string; slug: string; ten: string; xuat: boolean; cham: string | null; chan: string[] | null; cham_luc: string | null; giay: string | null; ngay_lam: string | null; da_dang: boolean; playlist: string | null; mau: string | null; y_tuong: string | null; ngay: string | null; url: string | null; xem: number | null; tep: string | null; dd: Record<string, unknown> | null; lx: Record<string, unknown> | null; dang_bai: string | null; de_loai: string | null }[];
@@ -103,8 +105,8 @@ export async function docKenhSp(hom: string, loai: 'sp' | 'social' = 'sp'): Prom
     { may: string; kenh_id: string; ten: string; handle: string | null; nguoi_dk: number | null; chu_de: string | null; video: number; dat: number; hien: number; do_hien: number; l24: number | null; l72: number | null; tl: number | null; nhap: number; dau: string | null }[];
   // tương tác từng kênh mục tiêu (bấm ô số trên dòng seeding): mọi bình luận / trả lời đã qua bước nháp, mới nhất trước — link &lc= dựng từ video + bl_id
   const seedBl = seedK.length ? (await d.execute(sql`SELECT may, kenh_id, video_id, bl_id, chu, trang_thai, tra_loi_cho IS NOT NULL AS tl, coalesce(like_nay, like_72h, like_24h) AS lk,
-      con_hien, like_24h AS l24, like_72h AS l72, tra_loi AS so_tl, coalesce(dang_luc, created_at)::text AS luc FROM xv_seeding_bl WHERE may IN ${may.map((m) => m.ma)} AND trang_thai NOT IN ('bo') ORDER BY coalesce(dang_luc, created_at) DESC`)) as unknown as
-    { may: string; kenh_id: string; video_id: string; bl_id: string | null; chu: string; trang_thai: string; tl: boolean; lk: number | null; luc: string | null; con_hien: boolean | null; l24: number | null; l72: number | null; so_tl: number | null }[] : [];
+      coalesce(dang_luc, created_at)::text AS luc FROM xv_seeding_bl WHERE may IN ${may.map((m) => m.ma)} AND trang_thai NOT IN ('bo') ORDER BY coalesce(dang_luc, created_at) DESC`)) as unknown as
+    { may: string; kenh_id: string; video_id: string; bl_id: string | null; chu: string; trang_thai: string; tl: boolean; lk: number | null; luc: string | null }[] : [];
   const lich = ((await d.execute(sql`SELECT ds FROM xv_lich_du_kien`)) as unknown as { ds: { may: string; ngay: string; gio?: string; nen: string; title?: string; slug?: string | null }[] }[]).flatMap((r) => r.ds ?? []);
   // góp ý #1951: EMAIL quản lý từng nền — acct của nơi đăng → platform_accounts.email; Page không có email thì lấy tài khoản đại diện / liên kết đầu tiên có email
   const accts = [...new Set(may.flatMap((m) => (m.dang ?? []).map((x) => Number(x.br?.acct)).filter((n) => Number.isInteger(n) && n > 0)))];
@@ -118,8 +120,8 @@ export async function docKenhSp(hom: string, loai: 'sp' | 'social' = 'sp'): Prom
     const ds: SoNgayKenh[] = so.filter((r) => r.san_pham === `may:${m.ma}`).map((r) => ({ ngay: r.ngay.slice(0, 10), xem: Number(r.hien), daDang: Number(r.so_muc), nguoiDk: r.nguoi_dk == null ? null : Number(r.nguoi_dk) }));
     const handle = (m.dang ?? []).find((x) => x.nen === 'youtube')?.br?.handle, l = lichKenhHs(hs[m.ma], hom, gioNay);
     const cua = vids.filter((v) => v.ma === m.ma).map((v) => (loai === 'social' ? baiSocial(v, hom) : { ...v, nen: undefined as string[] | undefined, nenSp: baiSocial(v, hom).nen }));   // góp ý #1625: kênh sản phẩm cũng mang nền đã lên (YouTube + Facebook…) cho icon dòng bài
-    const videos = cua.map((v) => ({ slug: v.slug, ten: v.ten.replace(/\s*#shorts\s*/i, ''), ngayLam: v.ngay_lam, trangThai: changVideo({ daDang: v.da_dang, xuat: v.xuat, cham: v.cham }),
-      ngayDang: v.ngay?.slice(0, 10) ?? null, url: v.url, tep: v.tep, xem: v.xem, giay: v.giay == null ? null : Number(v.giay), kho: khoVideo(v.slug, cua.map((x) => x.slug)),
+    const videos = cua.map((v) => ({ slug: v.slug, ten: v.ten.replace(/\s*#shorts\s*/i, ''), ngayLam: v.ngay_lam, trangThai: changVideo({ daDang: v.da_dang, xuat: v.xuat, cham: v.cham, thay: !!baiSocial(v, hom).thay }),
+      ngayDang: v.ngay?.slice(0, 10) ?? null, url: baiSocial(v, hom).thay ?? v.url, tep: v.tep, xem: v.xem, giay: v.giay == null ? null : Number(v.giay), kho: khoVideo(v.slug, cua.map((x) => x.slug)),
       // tập không ghi playlist (làm trước G1) của kênh chỉ MỘT playlist → playlist đó (cùng luật playlist.mjs › playlistCuaTap)
       mau: v.mau, yTuong: v.y_tuong, suaLai: v.cham === 'SUA_LAI' && !v.da_dang && v.xuat ? suaLaiGiaiDoan(v.slug, v.chan, v.cham_luc) : null,
       playlist: v.playlist ?? (hs[m.ma]?.playlist?.length === 1 ? hs[m.ma]!.playlist![0]!.ma : null), ...(v.nen ? { nen: v.nen, dangBai: v.dang_bai ?? (v.de_loai && DANG_TEN[v.de_loai] ? v.de_loai : null) ?? lt[m.ma]?.dang_mac_dinh ?? null } : 'nenSp' in v && v.nenSp.length ? { nen: v.nenSp, dangBai: null as string | null } : {}) }));
@@ -127,7 +129,9 @@ export async function docKenhSp(hom: string, loai: 'sp' | 'social' = 'sp'): Prom
     const bs = vids.filter((v) => v.ma === m.ma).map((v) => baiSocial(v, hom)), daDangNen: Record<string, number> = {};
     for (const b of bs) for (const n of b.nen) daDangNen[n] = (daDangNen[n] ?? 0) + 1;
     const moiNen = { choDang: bs.filter((v) => v.tep && !v.da_dang).length, daDang: bs.filter((v) => v.da_dang).length, daDangNen,
-      dangCuoi: bs.flatMap((v) => Object.values(v.dd ?? {}).map((o) => String((o as DaLen | null)?.ngay ?? '').slice(0, 10))).filter((x) => x && x <= hom).sort().at(-1) ?? null };
+      // ĐĂNG CUỐI = ngày BÀI MỚI gần nhất lên lần đầu (anh 02/12/2026: "luôn là ngày đăng cuối cùng để còn biết kênh còn sống") — bài cũ đăng lại sang nền khác
+      // (Facebook hẹn giờ tập YNT 25/11 vào 01/12) không tính, nếu không kênh hết bài vẫn hiện như mới đăng hôm qua
+      dangCuoi: bs.map((v) => v.ngay).filter((x): x is string => !!x && x <= hom).sort().at(-1) ?? null };
     // kênh social: chờ đăng / đã đăng / đăng cuối tính trên MỌI nền (cột SQL ở trên chỉ đếm YouTube — đúng cho kênh sản phẩm)
     const xa = loai === 'social' ? { ten: lt[m.ma]?.ten ?? m.ten, choDang: cua.filter((v) => v.tep && !v.da_dang).length, daDang: cua.filter((v) => v.da_dang).length,
       dangCuoi: cua.map((v) => v.nen?.length ? v.ngay : null).filter((x): x is string => !!x).sort().at(-1) ?? null, siteDich: m.site_dich,
@@ -153,9 +157,7 @@ export async function docKenhSp(hom: string, loai: 'sp' | 'social' = 'sp'): Prom
         const dau = r.map((x) => x.dau).filter((x): x is string => !!x).sort()[0], truoc = dau ? ds.filter((x) => x.ngay < dau && x.nguoiDk != null).at(-1) : undefined, nay = ds.filter((x) => x.nguoiDk != null).at(-1);
         return { subMoi: truoc && nay ? nay.nguoiDk! - truoc.nguoiDk! : null, kenh: r.map((x) => ({ kenhId: x.kenh_id, ten: x.ten, handle: x.handle, nguoiDk: x.nguoi_dk, chuDe: x.chu_de, video: Number(x.video),
           dat: x.dat, hien: x.hien, doHien: x.do_hien, like24: x.l24, like72: x.l72, traLoi: x.tl, nhap: x.nhap,
-          tt: seedBl.filter((b) => b.may === m.ma && b.kenh_id === x.kenh_id).map((b) => ({ link: b.bl_id ? `https://www.youtube.com/watch?v=${b.video_id}&lc=${b.bl_id}` : null, chu: b.chu, ngay: b.luc, trangThai: b.trang_thai, traLoi: b.tl, like: b.lk,
-            // góp ý #1990: số của TỪNG tương tác theo đúng cột dòng kênh (cùng luật SQL seedK) → mở ra cộng lại khớp dòng cha
-            o: [b.trang_thai === 'da_dang' ? 1 : 0, b.con_hien == null ? null : b.con_hien ? 1 : 0, b.con_hien == null ? null : b.con_hien ? 0 : 1, b.l24, b.l72, b.so_tl] })) })) }; })(),
+          tt: seedBl.filter((b) => b.may === m.ma && b.kenh_id === x.kenh_id).map((b) => ({ link: b.bl_id ? `https://www.youtube.com/watch?v=${b.video_id}&lc=${b.bl_id}` : null, chu: b.chu, ngay: b.luc, trangThai: b.trang_thai, traLoi: b.tl, like: b.lk })) })) }; })(),
       videos, nen: tomNenDang(m.dang ?? [], cua, hom, SO_NEN), ...xa };
   });
 }

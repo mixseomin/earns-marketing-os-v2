@@ -216,10 +216,11 @@ async function khoGocHook(ma: string, mayId: number, sp: Awaited<ReturnType<type
   // dù sổ còn 17 hook chỉ nằm ở bài đã đăng. Đếm hook QC THẬT chưa dùng, ngưỡng < 3 như nhánh YouTube ở trên.
   const qcChuaDung = () => hookNhom.filter((h) => !h.id.startsWith('kenh:') && !hookDaDung.has(h.id)).length;
   if (qcChuaDung() + hookCuaQc.size < 3) {
+    // Lịch sử bài đã đăng gồm cả bài lưu trữ: lưu trữ không đồng nghĩa hook sai. Hook bị Phòng Nội dung chặn vẫn bị loại bởi hookBiChan bên dưới.
     const daDang = (await db.execute(sql`SELECT DISTINCT ON (v.dang->'hook'->>'qc') v.dang->'hook'->>'qc' AS qc, v.dang->'hook'->>'goc' AS goc, coalesce((v.dang->'hook'->>'ngay')::int, 0) AS ngay, v.dang->'hook'->>'page' AS page
-      FROM xv_may_video v WHERE v.may_id = ${m.id} AND NOT coalesce(v.luu_tru, false) AND coalesce(v.da_dang, '{}'::jsonb) <> '{}'::jsonb AND v.dang->'hook'->>'qc' IS NOT NULL
+      FROM xv_may_video v WHERE v.may_id = ${m.id} AND coalesce(v.da_dang, '{}'::jsonb) <> '{}'::jsonb AND v.dang->'hook'->>'qc' IS NOT NULL
       AND v.dang->'hook'->>'qc' NOT LIKE 'kenh:%' AND v.dang->'hook'->>'goc' IS NOT NULL`)) as unknown as { qc: string; goc: string; ngay: number; page: string | null }[];
-    const lai = daDang.filter((x) => hookDaDangLai.has(x.qc) && !hookCho.has(x.qc) && !hookNhom.some((h) => h.id === x.qc))
+    const lai = daDang.filter((x) => !hookCho.has(x.qc) && !hookNhom.some((h) => h.id === x.qc))
       .map((x) => ({ id: x.qc, chu: sachHook(x.goc), ngay: Number(x.ngay) || 0, page: String(x.page ?? '') })).filter((h) => h.chu.length >= 20 && !hookBiChan(h));
     if (lai.length) {
       const { xetHookAi } = await nhapCty('worker/cham-dang.mjs');
@@ -411,7 +412,7 @@ if (a.includes('--nap')) {
   const { sinhDe } = await import('../src/lib/xuong-video/may-de');
   const sp = await spCua(ma), { tt, gocs, hooksCho, hookDaDung, hookCho } = await khoGocHook(ma, Number(m.id), sp), xetHook = await xetHookNhuCham(ma);
   if (tt.length && tt.every((t) => /^VN/i.test(t))) (sp as { ngon_ngu?: 'vi' }).ngon_ngu = 'vi';
-  const daDung = ((await db.execute(sql`SELECT dang->>'title' AS t FROM xv_may_video WHERE may_id = ${m.id} AND NOT coalesce(luu_tru, false) ORDER BY id DESC`)) as unknown as { t: string | null }[]).map((x) => x.t ?? '').filter(Boolean);
+  const daDung = ((await db.execute(sql`SELECT dang->>'title' AS t FROM xv_may_video WHERE may_id = ${m.id} ORDER BY id DESC`)) as unknown as { t: string | null }[]).map((x) => x.t ?? '').filter(Boolean);
   let vnd = 0, n = 0; const ra: string[] = []; const hookChan = new Set<string>();
   for (const v of ds) {
     if (n >= N) break;

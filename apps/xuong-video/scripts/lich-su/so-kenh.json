@@ -2100,5 +2100,23 @@
         "trang_thai": "chua"
       }
     ]
+  },
+  "govcalcs": {
+    "loai": "social",
+    "dang_mac_dinh": "canh-dong",
+    "ten": "GovCalcs · Page Military Markdown",
+    "cap_nhat": "2026-12-02",
+    "muc_tieu": "kênh tự vận hành: máy làm bài trợ cấp + thuế Mỹ (Social Security, RMD, thuế lãi vốn, child tax credit, lương thực nhận) → Phòng Nội dung chấm → máy đăng theo nhịp an toàn lên Page Military Markdown (đăng chung với militarycalc, anh chọn 02/12/2026) → khách vào govcalcs.com",
+    "dinh_vi": {
+      "cho_ai": "người Mỹ tự tính thuế, lương thực nhận, Social Security, RMD — tiếng Anh, Mỹ",
+      "dich": "govcalcs.com (máy tính miễn phí, không đăng nhập)",
+      "ngon_ngu": "EN"
+    },
+    "luat": [
+      "Quy tắc + con số chỉ lấy từ apps/xuong-video/su-that/govcalcs.md — thiếu thì chỉ người đọc dùng máy tính trên site hoặc kiểm IRS / SSA, không tự nêu số",
+      "Chỉ quảng bá công cụ đang LIVE",
+      "Mỗi bài qua Phòng Nội dung chấm trước khi máy đăng lấy",
+      "Nhịp an toàn tính theo tài khoản: chung trần với militarycalc trên Page Military Markdown"
+    ]
   }
 }

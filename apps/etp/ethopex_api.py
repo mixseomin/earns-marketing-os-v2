@@ -535,6 +535,10 @@ def thieu_tin(body, mien=None):
             if not re.fullmatch(r"\d+_\d+", sid): ly.append(f"mã bài {sid!r} sai dạng"); continue
             try: mc = _q(f"select coalesce(string_agg(distinct coalesce(nullif(mien, ''), '?'), ','), '') from etp.camp where bai_viet = '{sid}'")
             except Exception: mc = ""
+            # bài của camp Đội (anh 02/12/2026 thử dùng lại post camp đội): etp.camp không có bài → miền đọc ở etp.camp_ngoai của camp gốc nhan-ban ghi trong body.goc_doi
+            if not mc and str(body.get("goc_doi") or "").isdigit():
+                try: mc = _q(f"select coalesce(mien, '') from etp.camp_ngoai where camp_id = {int(body['goc_doi'])}")
+                except Exception: mc = ""
             if mc != m: ly.append(f"bài cũ {sid} miền {mc or 'chưa biết'} ≠ {m}")
             continue
         if not str(a.get("creative_id") or "").isdigit(): ly.append("ad thiếu creative")
@@ -624,6 +628,7 @@ def api(duong, body=None, timeout=90):
     if body is not None and duong.endswith("/campaigns/facebook"):   # tạo camp (đã qua tài khoản nhà + $1 + cửa ở trên)
         _tt = thieu_tin(body)   # chặn CUỐI, ngay trước khi gửi: chưa biết đủ tin (miền marcusbeilby.com, tài khoản, Page, pixel, creative, phim) → không tạo
         if _tt: raise CamThieuTin(f"camp chưa đủ thông tin trước khi lên (anh 25/11/2026 cấm lên): {'; '.join(_tt[:4])} — không gửi {duong}")
+        body = {k: v for k, v in body.items() if k != "goc_doi"}   # dấu nội bộ cho thieu_tin, không gửi Ethopex
         d = _gui(duong, body, timeout, lenh)
         _CR_DA_GUI.update(int(a["creative_id"]) for g in (body.get("campaign") or {}).get("ad_groups") or [] for a in g.get("ads") or [] if str(a.get("creative_id") or "").isdigit())
         # camp vừa tạo (vào tài khoản nhà) có thể chưa hiện trong danh sách → nhớ id để lệnh sau (tạm dừng / lịch) không bị chặn oan

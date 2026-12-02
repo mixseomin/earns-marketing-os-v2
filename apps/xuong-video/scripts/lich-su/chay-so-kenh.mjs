@@ -159,7 +159,9 @@ for (const x of traVe) {
   process.exit(0);   // một tập mỗi lượt
 }
 // 2 · trần làm trước
-const conCho = Number(q(`SELECT count(*) FROM xv_may_video WHERE may_id = ${M} AND NOT coalesce(luu_tru, false) AND NOT (coalesce(da_dang, '{}'::jsonb) ? 'youtube') AND coalesce(cham->>'ket', '') <> 'SUA_LAI';`)), tran = TC.truoc_ke_hoach ?? 3;
+// TẬP = mau 'video-ngoai' (cùng luật traVe ở trên, chay-kenh › soTruocKeHoach): bình luận / Quora / bài viết (bai-viet) + Shorts máy sản xuất làm không phải tập của máy này —
+// đếm cả vào thì Astrolas 16 bài chữ + 2 Shorts = 18 ≥ trần 3, ngừng làm tập dài từ 23/11 (anh 02/12/2026 "kênh Astrolas cũng đang chết")
+const conCho = Number(q(`SELECT count(*) FROM xv_may_video WHERE may_id = ${M} AND mau = 'video-ngoai' AND NOT coalesce(luu_tru, false) AND NOT (coalesce(da_dang, '{}'::jsonb) ? 'youtube') AND coalesce(cham->>'ket', '') <> 'SUA_LAI';`)), tran = TC.truoc_ke_hoach ?? 3;
 if (!xem) try { box(`scripts/may-dung.mts --may ${KENH} --so-kenh`); } catch (e) { console.log(`⚠ đo số kênh: ${String(e.message).split('\n')[0]}`); }
 // VIDEO DÀI 16:9 (G8, 08/11/2026 — "video dài chưa tự làm"): tuần một tập vào ngày tu_chay.dai.thu, mẫu khai ở tu_chay.dai.mau (Love Story có sẵn tập ls-*,
 // Chart Chapters dài cho mọi người AA có tệp mốc dai/moc-<người>.json — la-so/them-nguoi.mjs tự dựng từ Wikidata). Dấu theo ngày hẹn chỉ ghi khi làm xong; hỏng thì ketThuc đếm lần như tập ngắn.

@@ -165,6 +165,10 @@ for (const [k, K] of Object.entries(KENH)) {
   // việc nền chạy MỖI GIỜ (02/11/2026 anh: đo kênh tần suất cao hơn) → làm tập chỉ từ gio_tap trở đi của ngày lịch; khoá ~/.cache/lich-su-<k>.khoa (pid) chống lượt chồng
   const gioNay = new Date().toLocaleTimeString('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit' });
   const khoa = join(homedir(), '.cache', `lich-su-${k}.khoa`), dangChay = (() => { try { process.kill(Number(readFileSync(khoa, 'utf8')), 0); return true; } catch { return false; } })();
+  // DẤU MỒ CÔI (anh 02/12/2026 "fix phần đang sản xuất"): dấu đang làm chỉ được gỡ trong chính lượt đã đặt nó — lượt bị giết (quá giờ / máy khởi động lại) để dấu nằm
+  // mãi trên tab Kênh nội dung (YNT 2 tập 19–20/11 "đang sản xuất" tới 02/12). Không lượt nào giữ khoá → gỡ dấu cũ hơn 6 giờ (lam-tap ≤ 100 phút, lam-dai ≤ 5 giờ).
+  if (!dangChay) try { sqlBox(`UPDATE xv_may SET nguon = jsonb_set(nguon, '{dang_lam_ds}', coalesce((SELECT jsonb_object_agg(key, value) FROM jsonb_each(nguon->'dang_lam_ds')
+    WHERE (value->>'luc')::timestamptz > now() - interval '6 hours'), '{}'::jsonb)) WHERE ma = '${String(K.may).replace(/'/g, "''")}' AND jsonb_typeof(nguon->'dang_lam_ds') = 'object';`); } catch (e) { console.log(`⚠ gỡ dấu đang làm mồ côi: ${e.message.split('\n')[0]}`); }
   const loiPl = kiemPlaylist(K), lich = lichHomNay(K, thu, gioNay);
   // --ep: playlist theo --playlist, không thì playlist của lịch hôm nay, không thì playlist đầu (kênh có chia playlist)
   const plEp = process.argv.includes('--ep') ? (arg('playlist') ?? lich.playlist ?? K.playlist?.[0]?.ma ?? null) : null;

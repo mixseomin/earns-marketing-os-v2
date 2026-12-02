@@ -1620,6 +1620,7 @@ function veHang(c, o) {
     + nut('mbVe', 'tu_do', '✎ Vẽ', 'Vẽ tự do lên mặt bằng (ghi chú, lối đi, vùng)', ` aria-pressed="${E.mbVe === 'tu_do'}"`)
     + bcO
     + menu('them', '＋ Thêm', them, 'Thêm người, đồ vào cảnh hoặc đồ vào bộ set')
+    + nut('mbKieu', null, '🎬 Kiểu máy', 'Thư viện kiểu máy có tên trong ngành (establishing, crane, reveal, follow…) — xem demo, áp vào shot')
     +  nut('mbChonMay', null, '🎥 Máy', 'Ống kính, độ cao, độ nghiêng, chuyển động máy', ` aria-pressed="${E.mbNv === '__may'}"`)
     + menu('khac', '⋯', khac, 'Vừa khung, dựng bối cảnh, sửa đồ set, bỏ khỏi cảnh')
     + nut('mbBen', null, '▤', 'Cột chi tiết bên phải (phím N)', ` aria-pressed="${benBat()}"`);
@@ -2198,6 +2199,7 @@ function lamD(a, d = {}, nut) {
     case 'mbChonMay': E.mbNv = E.mbNv === '__may' ? null : '__may'; E.mbSet = null; return veMb();
     case 'mbChonNv': E.mbNv = g; E.mbSet = null; return veMb();
     case 'mbBen': E.mbBen = !benBat(); luu(); return veMb();
+    case 'mbKieu': return moKieuMay();
     // cách máy đi từ điểm đang đứng tới điểm kế (Interpolation): đứng ở đoạn cuối = máy đứng im tới hết shot thật (cuối shot = chỗ điểm đó, không nhảy ở khung cuối)
     case 'mbNoi': { const c0 = canhMb(), m = c0?.m3; if (!m) return; const P = diemMay(m), di = doanTai(m, uKim(c0)); if (di < 0) return; const n = g === 'cong' ? null : g;
       const pt = di === 0 ? { noi: n } : { khoa: m.kh.map((k, j) => (j === P[di].j ? { ...k, noi: n || undefined } : k)) };
@@ -2873,3 +2875,49 @@ function oTim() { if (TIM.o) return TIM.o.parentNode; const w = document.createE
   TIM.o.addEventListener('blur', () => setTimeout(tat, 150));
   return w; }
 { const goc = veTren; veTren = function () { const a = document.activeElement === TIM.o; goc(); if (!D.that && !D.canh?.length) return; const w = oTim(), day = document.querySelector('#dTren .day'); if (day) day.before(w); else document.getElementById('dTren').append(w); if (a) TIM.o.focus(); }; }
+
+// ===== THƯ VIỆN KIỂU MÁY (kieu-may.js): danh sách trái theo nhóm → chi tiết phải (mô tả, pha, demo chạy trên đúng shot đang mở, ví dụ video) → Áp vào shot
+let KM = null, KM_HEN = 0;
+function ctxKieu(c, ten) { const m = c.m3, v = m.vt.find((x) => x.ten === ten) || m.vt.find((x) => x.ten === m.nham) || m.vt.find((x) => x.den) || m.vt[0]; if (!v || !MBC?.choTai) return null;
+  const tho = nvTho(v), p = (u) => MBC.choTai(tho, u).slice(0, 2), a = p(0.5), cn = Math.hypot(m.nhin[0] - a[0], m.nhin[1] - a[1]) > 150 ? m.nhin.slice(0, 2) : [a[0], a[1] + 500];
+  const kh = D.set?.khoi?.[v.ten], cao = +(kh?.cao || kh?.h || 0);
+  const f = (u) => { const h = ((MBC.huongTai ? MBC.huongTai(tho, u) : v.h || 0) * Math.PI) / 180; return [Math.sin(h), -Math.cos(h)]; };
+  return { ten: v.ten, p, canh: cn, mat: cao > 40 ? Math.round(cao * 0.92) : 130, tho, f }; }
+async function moKieuMay(key) {
+  if (!KM) KM = await import('./kieu-may.js?v=__BAN__');
+  const c = canhTai(Math.min(E.t, tong() - 0.001)).c; if (!c?.m3) return;
+  let hop = document.getElementById('kmHop'); if (!hop) { hop = document.createElement('div'); hop.id = 'kmHop'; hop.className = 'km-nen'; document.body.appendChild(hop);
+    hop.addEventListener('click', (e) => { const t = e.target.closest('[data-km]'); if (e.target === hop || e.target.closest('[data-kmdong]')) return dongKieu();
+      if (t) return veKieu(t.dataset.km); if (e.target.closest('[data-kmap]')) return apKieu(); });
+    hop.addEventListener('change', (e) => { if (e.target.matches('[data-kmnv]')) veKieu(E.kmKey); }); }
+  hop.hidden = false; E.kmCanh = c.id; veKieu(key || E.kmKey || 'cau_xuong'); }
+function dongKieu() { const h = document.getElementById('kmHop'); if (h) h.hidden = true; cancelAnimationFrame(KM_HEN); }
+function veKieu(key) { const hop = document.getElementById('kmHop'), c = D.canh.find((x) => x.id === E.kmCanh); if (!hop || !c?.m3) return; E.kmKey = key;
+  const k = KM.kieuTheoKey(key) || KM.KIEU_MAY[0], nvSel = hop.querySelector('[data-kmnv]')?.value, ctx = ctxKieu(c, nvSel), so = D.canh.indexOf(c) + 1, vd = KM.VI_DU[k.yt];
+  const ds = KM.NHOM_KIEU.map((n) => `<div class="km-nhom">${esc(n.ten)}</div>` + KM.KIEU_MAY.filter((x) => x.nhom === n.key).map((x) => `<button type="button" class="km-muc${x.key === k.key ? ' on' : ''}" data-km="${x.key}"><b>${esc(x.ten)}</b><span>${esc(x.nganh)}</span></button>`).join('')).join('');
+  const tg = +(c.phat_s || c.thoi_luong_s || 4);
+  hop.innerHTML = `<div class="km-hop" role="dialog" aria-label="Thư viện kiểu máy"><div class="km-dau"><b>🎬 Thư viện kiểu máy</b><span class="nho">shot ${so} · ${tg}s</span><button type="button" class="bt" data-kmdong>✕</button></div>`
+    + `<div class="km-than"><nav class="km-ds">${ds}</nav><section class="km-ct"><h3>${esc(k.ten)}</h3><div class="nho">${esc(k.nganh)}</div><p>${esc(k.mo_ta)}</p><p><b>Khi dùng:</b> ${esc(k.khi_dung)}</p>`
+    + `<ol class="km-pha">${k.pha.map(([a, b, t]) => `<li><b>${(a * tg).toFixed(1)}–${(b * tg).toFixed(1)}s</b> ${esc(t)}</li>`).join('')}</ol>`
+    + `<canvas class="km-demo" width="520" height="300" aria-label="Demo nhìn từ trên xuống: chấm cam = máy, chấm trắng = nhân vật"></canvas><div class="nho">Demo trên đúng shot ${so} (nhìn từ trên xuống): ● cam = máy + khung nhìn, ● trắng = ${esc(ctx?.ten || 'nhân vật')}, ✕ = giữa khung cảnh. Số góc trái = độ cao máy.</div>`
+    + (vd ? `<p>▶ Ví dụ: <a href="https://www.youtube.com/watch?v=${vd.yt}&t=${vd.tu}s" target="_blank" rel="noopener">${esc(vd.ten)} (${Math.floor(vd.tu / 60)}:${String(vd.tu % 60).padStart(2, '0')})</a></p>` : '')
+    + `<div class="km-ap"><label>Nhân vật <select data-kmnv>${c.m3.vt.map((v) => `<option${v.ten === ctx?.ten ? ' selected' : ''}>${esc(v.ten)}</option>`).join('')}</select></label><button type="button" class="bt chinh" data-kmap>Áp vào shot ${so}</button><span class="nho" id="kmTb"></span></div></section></div></div>`;
+  demoKieu(hop.querySelector('canvas'), k, ctx, tg); }
+function demoKieu(cv, k, ctx, tg) { cancelAnimationFrame(KM_HEN); if (!cv || !ctx) return; const g = cv.getContext('2d'), p = k.dung(ctx), may = { ...p, vi_tri: [{ ten: ctx.ten, ...ctx.tho }] };
+  const ds = MBC.mauDuong(MBC.khoaDs(may, 'dat'), 60), nv = [...Array(41)].map((_, j) => ctx.p(j / 40)), all = [...ds, ...nv, ctx.canh];
+  const xs = all.map((q) => q[0]), ys = all.map((q) => q[1]), x0 = Math.min(...xs) - 80, x1 = Math.max(...xs) + 80, y0 = Math.min(...ys) - 80, y1 = Math.max(...ys) + 80, s = Math.min(cv.width / (x1 - x0), cv.height / (y1 - y0));
+  const X = (q) => [(q[0] - x0) * s + (cv.width - (x1 - x0) * s) / 2, (y1 - q[1]) * s + (cv.height - (y1 - y0) * s) / 2], t0 = performance.now();
+  const ve = (now) => { const u = (((now - t0) / 1000) % (tg + 1)) / tg, uu = Math.min(1, u); g.fillStyle = '#15171c'; g.fillRect(0, 0, cv.width, cv.height);
+    const dt = (a, mau, w) => { g.strokeStyle = mau; g.lineWidth = w; g.beginPath(); a.forEach((q, j) => { const [x, y] = X(q); j ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke(); };
+    dt(nv, '#666c78', 2); dt(ds, '#a8742c', 2); const [cx, cy] = X(ctx.canh); g.strokeStyle = '#8899aa'; g.beginPath(); g.moveTo(cx - 6, cy - 6); g.lineTo(cx + 6, cy + 6); g.moveTo(cx + 6, cy - 6); g.lineTo(cx - 6, cy + 6); g.stroke();
+    const mt = MBC.mayTai(may, uu), [mx, my] = X(mt.dat), [nx, ny] = X(mt.nhin), a = Math.atan2(ny - my, nx - mx), L = 2000;
+    g.fillStyle = 'rgba(242,199,112,.16)'; g.beginPath(); g.moveTo(mx, my); g.lineTo(mx + Math.cos(a - 0.47) * L, my + Math.sin(a - 0.47) * L); g.lineTo(mx + Math.cos(a + 0.47) * L, my + Math.sin(a + 0.47) * L); g.fill();
+    const [px, py] = X(ctx.p(uu)); g.fillStyle = '#fff'; g.beginPath(); g.arc(px, py, 6, 0, 7); g.fill(); g.fillStyle = '#f2c770'; g.beginPath(); g.arc(mx, my, 7, 0, 7); g.fill();
+    g.fillStyle = '#ddd'; g.font = '12px system-ui'; g.fillText(`${(uu * tg).toFixed(1)}s / ${tg}s · máy cao ${Math.round(mt.dat[2])} cm`, 8, 16);
+    const ph = k.pha.find(([a0, b0]) => uu >= a0 && uu <= b0); if (ph) g.fillText(ph[2], 8, cv.height - 10);
+    KM_HEN = requestAnimationFrame(ve); };
+  KM_HEN = requestAnimationFrame(ve); }
+async function apKieu() { const c = D.canh.find((x) => x.id === E.kmCanh), hop = document.getElementById('kmHop'); if (!c?.m3 || !hop) return;
+  const k = KM.kieuTheoKey(E.kmKey), ctx = ctxKieu(c, hop.querySelector('[data-kmnv]')?.value), tb = hop.querySelector('#kmTb'); if (!k || !ctx) return;
+  const p = k.dung(ctx); if (!('nham_tu' in p)) p.nham_tu = null; p.chuyen_may = null;
+  try { await luu3(c, p); if (tb) tb.textContent = `✓ Đã áp "${k.ten}" — bấm ↶ ở mặt bằng để trả lại`; } catch (e) { if (tb) tb.textContent = '✕ ' + (e.message || e); } }

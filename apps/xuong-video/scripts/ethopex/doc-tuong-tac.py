@@ -2,6 +2,7 @@
 """Đọc số tương tác bài post của camp Ethopex (#1977, anh 29/11/2026) → etp.bai_tuong_tac.
 Ethopex API cấm cột tương tác, Page thuộc Ethopex → đọc trang bài bằng `br lookup` (hồ sơ .br-lookup KHÔNG đăng nhập, không dính tài khoản nào).
 Không dùng htuan82: mở hàng trăm bài QC mỗi ngày bằng tài khoản thật là kiểu Facebook bắt checkpoint.
+Lịch: bộ điều phối việc nền iMac 06:00 + 18:00 (#2023, anh 03/12/2026) — lượt sau trong ngày ghi đè dòng (bai, ngay) bằng số mới hơn.
 Chạy trên iMac:  python3 doc-tuong-tac.py [--so N] [--xem]
   --so N   chỉ đọc N bài đầu (thử)     --xem  in ra, không ghi kho
 Gặp tường đăng nhập 3 bài liền → dừng lượt (ghi 'chan'), KHÔNG đổi sang hồ sơ có đăng nhập.

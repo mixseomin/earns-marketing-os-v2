@@ -2178,5 +2178,7 @@ export const LUAT = [
   { card: 'cot-truyen-2014', tep: 'apps/etp/sinh-chu-kien.py', co: 'shotIntroduce', vi: '#2014: NetShort chỉ có cốt truyện đủ ở shotIntroduce (meta bị cắt + đuôi quảng cáo)' },
   { card: 'cot-truyen-2014', tep: 'apps/etp/sinh-chu-kien.py', co: 'assert doc_truyen(_ns,', vi: '#2014: tự kiểm trang NetShort + link có dấu phải còn' },
   { card: 'cot-truyen-2014', tep: 'apps/etp/soat_18_ai.py', co: 'Request(TP.ma_url(url)', vi: '#2014 cùng lớp: soát 18+ đọc tóm tắt từ link có dấu' },
+  { card: 'doc-tuong-tac-2023', tep: 'apps/cty/cong-ty/viec-nen.json', co: '"ten": "Ethopex - đọc tương tác bài post camp (06:00 + 18:00)",', vi: '#2023: đọc tương tác bài post hai lần mỗi ngày (06:00 + 18:00), không về một lần' },
+  { card: 'doc-tuong-tac-2023', tep: 'apps/cty/cong-ty/viec-nen.json', co: "#2023 'tăng lượt đọc tương tác bài thêm 1 lần nữa trong ngày'): thêm lượt 18:00", vi: '#2023: ghi chú lịch hai lượt còn nguyên' },
   { card: 'thieu-cr-2020', tep: 'apps/etp/dong-bo.py', co: 'union all select camp_id, null::int, creative_id from etp.camp_ngoai) g on g.camp_id = t.goc where coalesce(t.creative_id, 0) = 0', vi: '#2020: camp nhân bản bài Đội leo chuỗi gốc lấy MÃ CREATIVE cả trong etp.camp_ngoai (không thì ô creative trống)' },
 ];

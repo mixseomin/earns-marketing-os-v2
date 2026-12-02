@@ -311,7 +311,9 @@ def main():
         q(r"""update etp.camp c set creative_id = r.creative_id from etp.creative r
                where coalesce(c.creative_id, 0) = 0 and r.creative_id = (regexp_match(c.ten, 'cr moi #(\d+)'))[1]::int and r.content_id = c.content_id""")
         q("""with recursive t as (select camp_id, goc, creative_id, 0 as sau from etp.camp where coalesce(creative_id, 0) = 0 and goc is not null
-                 union all select t.camp_id, g.goc, g.creative_id, t.sau + 1 from t join etp.camp g on g.camp_id = t.goc where coalesce(t.creative_id, 0) = 0 and t.sau < 12),
+                 union all select t.camp_id, g.goc, g.creative_id, t.sau + 1 from t join (select camp_id, goc, creative_id from etp.camp
+                   -- gốc là camp ĐỘI (etp.camp_ngoai — #2020 anh 03/12/2026 "Thiếu Creative": 41 camp nhân bản bài Đội ô creative trống, cùng lỗ với phim ở trên)
+                   union all select camp_id, null::int, creative_id from etp.camp_ngoai) g on g.camp_id = t.goc where coalesce(t.creative_id, 0) = 0 and t.sau < 12),
                x as (select distinct on (camp_id) camp_id, creative_id from t where coalesce(creative_id, 0) <> 0 order by camp_id, sau)
              update etp.camp c set creative_id = x.creative_id from x where c.camp_id = x.camp_id and coalesce(c.creative_id, 0) = 0""")
     except Exception as e: loi.append(f"camp: {e}")

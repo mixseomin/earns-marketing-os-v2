@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DANG_BAI } from '@/lib/dang-bai';
 import type { CoHoi, KhoDangKenh } from '../../../../xuong-video/src/lib/xuong-video/prompt-opus';
-import { changVideo, khoVideo, suaLaiGiaiDoan,lichKenhHs, yTuongTuSinh, soTheoPlaylist, tinhSoKenh, tomNenDang, type NenSo, type DangLam, type HoSoKenhLich, type KenhSp, type NguoiLaSo, type SoKenh, type SoNgayKenh, type TapCho } from './kenh-sp-tinh';
+import { changVideo, khoVideo, suaLaiGiaiDoan,lichKenhHs, yTuongTuSinh, soTheoPlaylist, tinhSoKenh, tomNenDang, dangCuoiKenh, type NenSo, type DangLam, type HoSoKenhLich, type KenhSp, type NguoiLaSo, type SoKenh, type SoNgayKenh, type TapCho } from './kenh-sp-tinh';
 
 /** Đọc một tệp JSON trong apps/xuong-video (đường tương đối từ gốc app) — cwd của web có thể là gốc repo hoặc apps/web. */
 function docTepXv<T>(tep: string): T | null {
@@ -56,23 +56,6 @@ function soKenh(): Record<string, SoKenh> {
 function docNguonYTuong(so: Record<string, SoKenh>): Record<string, { ma: string; chu: string; utc?: string }[]> {
   const tep = [...new Set(Object.values(so).flatMap((k) => (k.nguon_y_tuong ?? []).map((n) => n.tep)))];
   return Object.fromEntries(tep.map((t) => [t, docTepLichSu<{ su_kien?: { ma: string; chu: string; utc?: string }[] }>(t)?.su_kien ?? []]));
-}
-
-/** Nền bình luận / seeding: đăng ở kênh NGƯỜI KHÁC, không nói gì về kênh mình còn ra bài hay không. */
-const NEN_BINH_LUAN = /_binh_luan$|^seeding/;
-/** ĐĂNG CUỐI của kênh (anh 02/12/2026: "luôn là ngày đăng cuối cùng để còn biết kênh còn sống") = ngày đăng gần nhất trên NỀN CHÍNH của kênh
- *  (YouTube nếu kênh có YouTube; kênh không YouTube = ngày cuối mọi nền không phải bình luận — mia-calloway khai fb_anh trước nhưng đăng facebook). Lấy max mọi nền thì YNT chết YouTube từ 27/11 vẫn hiện 01/12
- *  (Facebook hẹn giờ đăng lại tập cũ); lấy ngày bài lên lần đầu thì esimfares đăng YouTube hằng ngày lại hiện 26/11 (bài lên X trước). Thuần.
- *  dangNen = ngày cuối từng nền (gộp facebook:<page> về facebook) — ô gợi ý của cột. */
-export function dangCuoiKenh(dang: { nen: string }[], bs: { dd: Record<string, unknown> | null }[], hom: string): { dangCuoi: string | null; dangNen: Record<string, string>; nenChinh: string | null } {
-  const dangNen: Record<string, string> = {};
-  for (const v of bs) for (const [k, o] of Object.entries(v.dd ?? {})) {
-    const n = k.split(':')[0]!, ng = o && typeof o === 'object' ? String((o as DaLen).ngay ?? '').slice(0, 10) : '';
-    if (ng && ng <= hom && !NEN_BINH_LUAN.test(n) && ng > (dangNen[n] ?? '')) dangNen[n] = ng;
-  }
-  const ds = dang.map((x) => x.nen.split(':')[0]!).filter((n) => !NEN_BINH_LUAN.test(n));
-  if (ds.includes('youtube')) return { dangCuoi: dangNen.youtube ?? null, dangNen, nenChinh: 'youtube' };
-  return { dangCuoi: Object.values(dangNen).sort().at(-1) ?? null, dangNen, nenChinh: null };
 }
 
 /** loai 'sp' = kênh sản phẩm (xv_may.la_san_pham, tập 'video-ngoai', đếm theo YouTube) — tab Kênh nội dung;

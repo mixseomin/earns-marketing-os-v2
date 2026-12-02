@@ -68,7 +68,7 @@ const chayLamTap = (id, args, opt) => { const dir = join(homedir(), '.cache', 'l
 // số tập "làm trước kế hoạch": đã nạp máy đăng mà chưa đăng YouTube (không lưu trữ, KHÔNG bị Phòng Nội dung chấm SỬA LẠI) + tệp tập của kênh chưa nạp trong 10 ngày (không đã bỏ).
 // SỬA LẠI không tính (anh 09/11/2026 "cho sửa trần"): máy đăng không bao giờ đăng bản SỬA LẠI, nên đếm nó vào trần là kẹt vĩnh viễn — YNT 3 tập mẫu SỬA LẠI
 // (royal-gossip, tiny-wars, breaking-60) + 5 tập đạt chờ đăng = 8 ≥ trần 3, máy ngừng làm tập từ 05/11; đăng hết 5 tập đạt vẫn còn 3 ≥ 3.
-// BÌNH LUẬN không phải tập (anh 02/12/2026 "kênh YNT chết"): bản nháp bình luận YouTube (de.loai 'bai-viet', bl-* / tl-*) nằm chung xv_may_video, không có video, không bao giờ lên
+// BÀI CHỮ không phải tập (anh 02/12/2026 "kênh YNT chết"): de.loai 'bai-viet' = bình luận YouTube (bl-* / tl-*) + bài viết dài (nap-dai-box3.py), nằm chung xv_may_video, không có video, không bao giờ lên
 // nền 'youtube' → 6 bình luận bị đếm là "6 tập làm sẵn" ≥ trần 3, máy ngừng làm tập từ 30/11 trong khi máy đăng báo hết bài.
 const soTruocKeHoach = (K, k) => { const q1 = (x) => `'${String(x).replace(/'/g, "''")}'`;
   const nap = sqlBox(`SELECT coalesce(string_agg(v.slug, ','), '') FROM xv_may_video v JOIN xv_may m ON m.id = v.may_id WHERE m.ma = ${q1(K.may)} AND NOT coalesce(v.luu_tru, false) AND NOT (coalesce(v.da_dang, '{}'::jsonb) ? 'youtube') AND coalesce(v.cham->>'ket', '') <> 'SUA_LAI' AND coalesce(v.de->>'loai', '') <> 'bai-viet';`).split(',').filter(Boolean);

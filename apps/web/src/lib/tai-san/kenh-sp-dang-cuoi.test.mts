@@ -1,0 +1,16 @@
+// Tự kiểm dangCuoiKenh (cột Đăng tab Kênh nội dung, anh 02/12/2026): node_modules/.bin/tsx apps/web/src/lib/tai-san/kenh-sp-dang-cuoi.test.mts
+import assert from 'node:assert';
+import { dangCuoiKenh } from './kenh-sp-tinh';
+const H = '2026-12-02';
+// YNT: YouTube dừng 27/11, Facebook hẹn giờ đăng lại tập cũ 01/12, bình luận 29/11 → 27/11
+const ynt = dangCuoiKenh([{ nen: 'youtube' }, { nen: 'facebook:597' }, { nen: 'yt_binh_luan' }],
+  [{ dd: { youtube: { ngay: '2026-11-27' }, 'facebook:597': { ngay: '2026-12-01' } } }, { dd: { yt_binh_luan: { ngay: '2026-11-29' } } }], H);
+assert.equal(ynt.dangCuoi, '2026-11-27'); assert.equal(ynt.dangNen.facebook, '2026-12-01'); assert.ok(!('yt_binh_luan' in ynt.dangNen));
+// esimfares: bài lên X 26/11 rồi YouTube 02/12 → 02/12 (bản "ngày bài lên lần đầu" ra 26/11)
+assert.equal(dangCuoiKenh([{ nen: 'youtube' }, { nen: 'x' }], [{ dd: { x: { ngay: '2026-11-26' }, youtube: { ngay: '2026-12-02' } } }], H).dangCuoi, '2026-12-02');
+// mia: không YouTube, khai fb_anh trước nhưng đăng facebook → ngày cuối mọi nền
+assert.equal(dangCuoiKenh([{ nen: 'fb_anh' }, { nen: 'facebook' }], [{ dd: { fb_anh: { ngay: '2026-11-10' }, facebook: { ngay: '2026-11-30' } } }], H).dangCuoi, '2026-11-30');
+// hẹn giờ ngày sau hôm nay không tính; rỗng → null
+assert.equal(dangCuoiKenh([{ nen: 'facebook:678' }], [{ dd: { 'facebook:678': { ngay: '2026-12-06' } } }], H).dangCuoi, null);
+assert.equal(dangCuoiKenh([], [], H).dangCuoi, null);
+console.log('dangCuoiKenh: 5/5 đạt');

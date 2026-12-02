@@ -477,3 +477,20 @@ export function caySeeding(s: KenhSp['seeding']): DongKe[] {
     ...ds.map((k): DongKe => ({ id: `seed/${k.kenhId}`, icon: 'youtube', ra: k.handle ? `https://www.youtube.com/@${k.handle.replace(/^@/, '')}` : `https://www.youtube.com/channel/${k.kenhId}`, chu: `${k.ten}${k.handle ? ` · ${k.handle}` : ''}`, o: oSeed([k]), oTen: COT_SEED, tt: k.tt?.length ? k.tt : undefined, mau: k.dat ? undefined : 'var(--fg-3)',
       phu: [`${so(k.nguoiDk)} sub`, k.chuDe ?? '', `${k.video} video top`, k.dat ? '' : 'chưa bình luận', k.nhap ? `${k.nhap} chờ duyệt` : ''].filter(Boolean).join(' · ') }))];
 }
+
+/** Nền bình luận / seeding: đăng ở kênh NGƯỜI KHÁC, không nói gì về kênh mình còn ra bài hay không. */
+const NEN_BINH_LUAN = /_binh_luan$|^seeding/;
+/** ĐĂNG CUỐI của kênh (anh 02/12/2026: "luôn là ngày đăng cuối cùng để còn biết kênh còn sống") = ngày đăng gần nhất trên NỀN CHÍNH của kênh
+ *  (YouTube nếu kênh có YouTube; kênh không YouTube = ngày cuối mọi nền không phải bình luận — mia-calloway khai fb_anh trước nhưng đăng facebook). Lấy max mọi nền thì YNT chết YouTube từ 27/11 vẫn hiện 01/12
+ *  (Facebook hẹn giờ đăng lại tập cũ); lấy ngày bài lên lần đầu thì esimfares đăng YouTube hằng ngày lại hiện 26/11 (bài lên X trước). Thuần.
+ *  dangNen = ngày cuối từng nền (gộp facebook:<page> về facebook) — ô gợi ý của cột. */
+export function dangCuoiKenh(dang: { nen: string }[], bs: { dd: Record<string, unknown> | null }[], hom: string): { dangCuoi: string | null; dangNen: Record<string, string>; nenChinh: string | null } {
+  const dangNen: Record<string, string> = {};
+  for (const v of bs) for (const [k, o] of Object.entries(v.dd ?? {})) {
+    const n = k.split(':')[0]!, ng = o && typeof o === 'object' ? String((o as { ngay?: string }).ngay ?? '').slice(0, 10) : '';
+    if (ng && ng <= hom && !NEN_BINH_LUAN.test(n) && ng > (dangNen[n] ?? '')) dangNen[n] = ng;
+  }
+  const ds = dang.map((x) => x.nen.split(':')[0]!).filter((n) => !NEN_BINH_LUAN.test(n));
+  if (ds.includes('youtube')) return { dangCuoi: dangNen.youtube ?? null, dangNen, nenChinh: 'youtube' };
+  return { dangCuoi: Object.values(dangNen).sort().at(-1) ?? null, dangNen, nenChinh: null };
+}

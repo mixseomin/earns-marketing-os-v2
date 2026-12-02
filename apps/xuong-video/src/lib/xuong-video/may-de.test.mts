@@ -1,7 +1,14 @@
 // node_modules/.bin/tsx apps/xuong-video/src/lib/xuong-video/may-de.test.mts — phần thuần của máy sinh đề (không gọi mô hình)
 import assert from 'node:assert';
-import { kiemDe, kiemBaiViet, vietBinhLuan, tieuDeBinhLuan, boGachDai, rapDe, slugDe, MAU_CUA_DANG, vanHeThong, vanNguoiDung, giuHook, GIU_HOOK_TOI_THIEU, timHook, maHookKhop, ghepHook, ghepTieuDe, tachTieuDe, loiTruyHinh } from './may-de';
+import { kiemDe, kiemBaiViet, vietBinhLuan, coCamBinhLuan, tieuDeBinhLuan, boGachDai, rapDe, slugDe, MAU_CUA_DANG, vanHeThong, vanNguoiDung, giuHook, GIU_HOOK_TOI_THIEU, timHook, maHookKhop, ghepHook, ghepTieuDe, tachTieuDe, loiTruyHinh } from './may-de';
 import { khuonTrung } from './hook-qc.mjs';
+
+// Bình luận tự nhiên có chứa "visit" không phải lời mời; lời kêu gọi thăm trang vẫn bị chặn.
+assert.strictEqual(coCamBinhLuan('Visitors can check the lobby before they visit the room.'), false);
+assert.strictEqual(coCamBinhLuan('Visit my page for the full guide.'), true);
+assert.strictEqual(coCamBinhLuan('You can check https://example.com for details.'), true);
+assert.strictEqual(coCamBinhLuan('That detail matters #travel'), true);
+assert.strictEqual(coCamBinhLuan('Thanks @hotelteam for clarifying.'), true);
 
 assert.strictEqual(tieuDeBinhLuan('Comment: Prague visitors often miss this useful bakery tip. The local bakery has fresh pastries near the station.', ['Comment: Prague visitors often miss this useful metro tip. The metro entrance is beside the station.']), 'Comment: The local bakery has fresh pastries near the station.', 'bỏ câu đầu có cùng khuôn và chọn chi tiết khác');
 assert.strictEqual(tieuDeBinhLuan('Free entry at Museumplein makes the Christmas Village an easy stop. What would you try?', ['Comment: Free entry at Museumplein makes the Christmas Village an easy stop.']), 'Comment: What would you try?', 'khi câu có chi tiết trùng, chọn câu tiếp theo hợp lệ');

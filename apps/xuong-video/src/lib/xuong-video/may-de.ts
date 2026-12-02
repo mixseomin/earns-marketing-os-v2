@@ -641,6 +641,13 @@ export function tieuDeBinhLuan(chu: string, daDung: string[]): string | null {
   }
   return null;
 }
+export function coCamBinhLuan(chu: string): boolean {
+  const s = chu.normalize('NFKC');
+  return /(?:https?:\/\/|www\.)\S+/i.test(s)
+    || /(?:^|\s)#[\p{L}\p{N}_]+/u.test(s)
+    || /(?:^|\s)@[\p{L}\p{N}_.]+/u.test(s)
+    || /\b(?:subscribe|follow)\s+(?:me|my|our|us|here)\b|\bvisit\s+(?:my|our)\s+(?:page|profile|website|channel|link)\b|\bmy channel\b/i.test(s);
+}
 /** Viết lại bình luận xã hội text-only. Không phải mẫu video: giữ đúng bài gốc, không link / hashtag / mention / quảng cáo. */
 export async function vietBinhLuan(o: { sp: SanPhamDe; bai: string; baiCu: string; gopY?: string | null }): Promise<{ ok: true; chu: string; vnd: number; model: string } | { ok: false; loi: string; vnd: number }> {
   const { sinhJson } = await import('./claude');
@@ -651,7 +658,7 @@ export async function vietBinhLuan(o: { sp: SanPhamDe; bai: string; baiCu: strin
   const chu = boGachDai(r.data.chu.trim());
   const loi = [
     ...(chu.length < 40 || chu.length > 220 ? [`độ dài bình luận ${chu.length} (cần 40-220)`] : []),
-    ...(/https?:|www\.|\.com|#\w|@\w|subscribe|follow|visit|my channel/i.test(chu) ? ['bình luận có link, hashtag, mention hoặc lời mời'] : []),
+    ...(coCamBinhLuan(chu) ? ['bình luận có link, hashtag, mention hoặc lời mời'] : []),
     ...(/[—–]/.test(chu) ? ['có gạch ngang dài'] : []),
     ...(chu === o.baiCu.trim() ? ['bình luận mới trùng bản cũ'] : []),
   ];

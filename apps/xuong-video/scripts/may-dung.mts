@@ -651,13 +651,16 @@ if (a.includes('--nap')) {
   const o = (await db.execute(sql`SELECT k.nen, k.dang, k.goc, k.dich FROM ke_hoach_goc k WHERE k.may = ${ma} AND k.ngay = ${ngay}::date AND k.dang IS NOT NULL`)) as unknown as { nen: string; dang: string; goc: { sp: number; id: number; loai: string; ten: string }; dich: string | null }[];
   // --nen a,b: chỉ ô của các nền đang THIẾU bài (sx-may.mjs gọi theo số thiếu của Phòng Nội dung — nền còn đủ thì không sinh dư, anh 19/11/2026)
   { const chi = lay('--nen')?.split(',').filter(Boolean); if (chi?.length) o.splice(0, o.length, ...o.filter((x) => chi.includes(x.nen))); }
-  const daCo = (await db.execute(sql`SELECT v.dang->'goc'->>'id' AS goc, v.dang->>'dang_bai' AS dang, v.dang->>'title' AS title FROM xv_may_video v WHERE v.may_id = ${m.id} AND NOT coalesce(v.luu_tru, false)`)) as unknown as { goc: string | null; dang: string | null; title: string | null }[];
+  const daCo = (await db.execute(sql`SELECT v.dang->'goc'->>'id' AS goc, v.dang->>'dang_bai' AS dang, v.dang->>'title' AS title, v.da_dang AS dd, v.cham->>'ket' AS ket FROM xv_may_video v WHERE v.may_id = ${m.id} AND NOT coalesce(v.luu_tru, false)`)) as unknown as { goc: string | null; dang: string | null; title: string | null; dd: Record<string, unknown> | null; ket: string | null }[];
   const daDung = daCo.map((x) => x.title ?? '').filter(Boolean);
   let vnd = 0, n = 0, kho: (Awaited<ReturnType<typeof khoGocHook>> & { xetHook: Awaited<ReturnType<typeof xetHookNhuCham>> }) | null = null; const ra: string[] = [];
   for (const oKe of o) {
     if (n >= toiDa) break;
     const mau = MAU_CUA_DANG[oKe.dang]; if (!mau || !MAU_SINH.has(mau)) { ra.push(`· ${oKe.nen} ${oKe.dang}: dạng chưa có mẫu sinh đề — máy đăng dùng bài kho`); continue; }
-    if (daCo.some((x) => Number(x.goc) === Number(oKe.goc?.id) && x.dang === oKe.dang)) { ra.push(`· ${oKe.nen} ${oKe.dang} #${oKe.goc.id}: đã có bài đúng góc + dạng`); continue; }
+    // bài cùng góc + dạng chỉ lấp ô khi nó CÒN dùng được cho nền của ô: chưa lên nền đó (kể cả facebook:<page>) và không bị SỬA LẠI (anh 02/12/2026: anglebrief
+    // ô Reels 01–04/12 coi bài top-n #153874 đã lên facebook 28/11 là "đã có bài" → không sinh, máy đăng báo hết video 4 ngày liền — cùng lớp lỗi YNT đếm bình luận là tập)
+    const conDung = (x: (typeof daCo)[number]) => x.ket !== 'SUA_LAI' && !Object.keys(x.dd ?? {}).some((k) => k.split(':')[0] === oKe.nen);
+    if (daCo.some((x) => Number(x.goc) === Number(oKe.goc?.id) && x.dang === oKe.dang && conDung(x))) { ra.push(`· ${oKe.nen} ${oKe.dang} #${oKe.goc.id}: đã có bài đúng góc + dạng`); continue; }
     // tiền: sinhJson (claude.ts) gác từng lượt mô hình theo giá thật, cộng dồn cả lượt chạy — quá ngưỡng tự chạy thì cần DUYET_SINH_1_LAN=1 (trước 28/10 gác thêm 0,4¢ ở đây = tính hai lần)
     // HOOK QC như --sinh-kho / --lam-lai-sua (12/11/2026, sidecue: nhánh này gọi sinhDe KHÔNG kho hook → 4 bài một buổi "thiếu dang.hook", SỬA LẠI chắc chắn)
     if (!kho) kho = { ...(await khoGocHook(ma, Number(m.id), sp)), xetHook: await xetHookNhuCham(ma) };

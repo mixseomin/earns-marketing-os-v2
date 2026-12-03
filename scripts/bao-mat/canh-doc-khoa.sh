@@ -13,7 +13,7 @@
 # độc 03/12; hoặc (b) tiến trình của user web-* / examweight (web không bao giờ được đọc kho khoá
 # chung — khoá của nó systemd đã nạp sẵn). Đọc bởi root từ cron/ssh là việc thường, chỉ ghi nhật ký.
 set -euo pipefail
-KHOA=(/root/.secrets /etc/khoa /etc/credstore.encrypted /var/lib/systemd/credential.secret
+KHOA=(/root/.secrets /etc/khoa /run/khoa /etc/credstore.encrypted /var/lib/systemd/credential.secret
       /etc/letsencrypt/cloudflare.ini /etc/letsencrypt/cloudflare.ini.global-20261203 /etc/examweight.mail.env /etc/examweight.dkim.pem /opt/earns-io-secret
       /opt/earns-marketing-os-v2/.env.production /opt/adfond/.env.production /opt/earns-io/.env.production
       /opt/yieldboard-web/.env /opt/dantranh/.env /opt/hotel-arb/.env /root/steamsolo/.env /root/steamsolo/.env.local)
@@ -54,6 +54,8 @@ EOF
   echo "đã cài: $(auditctl -l | grep -c -- '-k khoa') luật canh · timer $(systemctl is-active soi-doc-khoa.timer)"
   ;;
 soi)
+  # Giữ tệp khoá chế độ RAM: lưu bản sửa vào .cred, thu về RAM tệp bị `sed -i` ghi đè (khoa-ram.sh).
+  "$TU/khoa-ram.sh" giu || echo "khoa-ram giu lỗi"
   TU_LUC=$(cat "$MOC" 2>/dev/null || date -d '-10 min' '+%m/%d/%y %H:%M:%S')
   BAY_GIO=$(date '+%m/%d/%y %H:%M:%S')
   # Không dùng -i: ausearch 4.1 gặp -i + --format csv thì in RỖNG (03/12/2026). csv vẫn có tên user. Không có sự kiện → ausearch trả 1.

@@ -68,7 +68,7 @@ export async function dsCanhS2(tapId: number): Promise<(Canh & { mb_nguon: 's2' 
 }
 
 /** BỘ SET + KHỐI cho trình mặt bằng Studio 2 (2D vẽ vết chân đồ set, 3D dựng khối): bộ set của tập, khối 3D mọi người / đồ của phim (thiếu thì mặc định) */
-export async function docMbS2(tapId: number): Promise<Kq<{ set: SetS2; setRieng: boolean; sets: Record<string, { ten: string; vat: SetS2['vat']; rieng: boolean }>; khoi: Record<string, Omit<KhoiSet, 'ten'>>; loai: Record<string, string> }>> {
+export async function docMbS2(tapId: number): Promise<Kq<{ dien: Record<string, unknown>; set: SetS2; setRieng: boolean; sets: Record<string, { ten: string; vat: SetS2['vat']; rieng: boolean }>; khoi: Record<string, Omit<KhoiSet, 'ten'>>; loai: Record<string, string> }>> {
   const db = getDb(); if (!db || !(await laAdmin())) return { ok: false, loi: 'không có quyền' };
   const pid = await phimCuaTap(db, tapId); if (!pid) return { ok: false, loi: 'không thấy tập' };
   const nv = await nvPhim(db, pid), s = await setTap(db, tapId, pid, nv);
@@ -77,7 +77,8 @@ export async function docMbS2(tapId: number): Promise<Kq<{ set: SetS2; setRieng:
   // MỖI BỐI CẢNH MỘT BỘ SET (anh 30/11/2026 "còn bối cảnh thì sao"): shot đứng trong bộ set của bối cảnh gắn ở shot; shot không gắn bối cảnh dùng bộ set chung của tập ('tap')
   const sets: Record<string, { ten: string; vat: SetS2['vat']; rieng: boolean }> = { tap: { ten: 'Bộ set chung của tập', vat: s.set.vat, rieng: s.rieng } };
   for (const b of await setBoiCanh(db, pid)) sets[`bc${b.id}`] = { ten: b.ten, vat: b.vat, rieng: b.rieng };
-  return { ok: true, data: { set: s.set, setRieng: s.rieng, sets, khoi, loai } };
+  const dien = ((((await db.execute(sql`SELECT mb_s2 FROM xv_tap WHERE id = ${tapId}`)) as unknown as Row[])[0]?.mb_s2 as { dien?: Record<string, unknown> } | null)?.dien) ?? {};
+  return { ok: true, data: { set: s.set, setRieng: s.rieng, sets, khoi, loai, dien } };
 }
 /** bộ set Studio 2 của từng bối cảnh trong phim: xv_nhan_vat.mb_s2.vat; chưa có thì chép bộ set studio gắn bối cảnh đó; không có nữa thì một mặt sàn */
 async function setBoiCanh(db: Db, phimId: number, chi?: number): Promise<{ id: number; ten: string; mo_ta: string; vat: SetS2['vat']; rieng: boolean }[]> {
@@ -274,4 +275,23 @@ Tính toạ độ từ mặt bằng hiện có. Cỡ cảnh = khoảng cách má
   if (!r.ok) return r;
   await ghiTienChu(db, pid, `Lệnh AI mặt bằng · cảnh ${Math.round(Number(x.c.thu_tu))}`, r.model, r.tokens);
   return { ok: true, data: { tra_loi: r.data.tra_loi, thao_tac: r.data.thao_tac } };
+}
+
+/** DIỄN CẢ CẢNH (khuôn master scene — studio2 dien.js, anh 03/12/2026 "làm cho đúng"): ghi bản diễn của một cảnh (xv_tap.mb_s2.dien[khoa]) và CÙNG LÚC
+ *  bản xem đã cắt ra của mọi shot trong cảnh (xv_canh.mb_s2.vi_tri) — nguồn gốc là bản diễn cảnh, bản xem của shot là bản tính lại để mọi chỗ đọc shot giữ nguyên.
+ *  dien = null: bỏ bản diễn của cảnh (hoàn tác về trước lúc dựng). 0đ. */
+export async function luuDienS2(tapId: number, khoa: string, dien: unknown, views: unknown): Promise<Kq<{ so: number }>> {
+  const db = getDb(), me = await getCurrentUser(); if (!db || !me || !(await laAdmin())) return { ok: false, loi: 'không có quyền' };
+  const k = String(khoa ?? '').slice(0, 200); if (!k) return { ok: false, loi: 'thiếu khoá cảnh' };
+  const chu = dien == null ? null : JSON.stringify(dien); if (chu && (chu.length > 400000 || !Array.isArray((dien as { vi_tri?: unknown }).vi_tri))) return { ok: false, loi: 'bản diễn cảnh hỏng hoặc quá lớn' };
+  const vs = (views && typeof views === 'object' ? Object.entries(views as Record<string, unknown>) : []).slice(0, 80);
+  for (const [id, vt] of vs) if (!Number(id) || !Array.isArray(vt) || vt.length > 60 || (vt as { ten?: unknown; tam?: unknown }[]).some((v) => typeof v?.ten !== 'string' || !Array.isArray(v?.tam))) return { ok: false, loi: `bản xem của shot ${id} hỏng` };
+  const ids = vs.map(([id]) => Number(id)), cua = ids.length ? ((await db.execute(sql`SELECT id FROM xv_canh WHERE tap_id = ${tapId} AND id IN (${sql.join(ids.map((i) => sql`${i}`), sql`, `)})`)) as unknown as Row[]).map((r) => Number(r.id)) : [];
+  if (cua.length !== ids.length) return { ok: false, loi: 'có shot không thuộc tập này' };
+  await chupTruoc(db, { bang: 'xv_tap', id: tapId, cot: ['mb_s2'], moTa: `diễn cả cảnh "${k}" (Studio 2)`, nguoi: me.email ?? '' });
+  await db.execute(chu == null ? sql`UPDATE xv_tap SET mb_s2 = coalesce(mb_s2, '{}'::jsonb) #- ARRAY['dien', ${k}]::text[], updated_at = now() WHERE id = ${tapId}`
+    : sql`UPDATE xv_tap SET mb_s2 = jsonb_set(coalesce(mb_s2, '{}'::jsonb) || jsonb_build_object('dien', coalesce(mb_s2->'dien', '{}'::jsonb)), ARRAY['dien', ${k}]::text[], ${chu}::jsonb), updated_at = now() WHERE id = ${tapId}`);
+  for (const [id, vt] of vs) { await chupTruoc(db, { bang: 'xv_canh', id: Number(id), cot: ['mb_s2'], moTa: `bản xem của shot theo diễn cả cảnh "${k}"`, nguoi: me.email ?? '' });
+    await db.execute(sql`UPDATE xv_canh SET mb_s2 = jsonb_set(mb_s2, '{vi_tri}', ${JSON.stringify(vt)}::jsonb), updated_at = now() WHERE id = ${Number(id)} AND mb_s2 IS NOT NULL`); }
+  return { ok: true, data: { so: vs.length } };
 }

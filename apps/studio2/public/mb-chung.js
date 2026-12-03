@@ -32,7 +32,8 @@ export function duongTai(ds, u) {
   let i = 1; while (i < n - 1 && u > ds[i][0]) i++;
   const [u0, p0, noi] = ds[i - 1], [u1, p1] = ds[i], h = u1 - u0 || 1e-6, t = (u - u0) / h, t2 = t * t, t3 = t2 * t;
   // cách đi của đoạn (Interpolation kiểu Blender): dung = đứng yên ở điểm đầu đoạn; thang = đi thẳng đều
-  if (noi === 'dung') return [...p0]; if (noi === 'thang') return [0, 1, 2].map((k) => (p0[k] ?? 0) + ((p1[k] ?? 0) - (p0[k] ?? 0)) * t);
+  if (noi === 'dung') return [...p0];
+  if (noi === 'nhay') { const q = [0, 1, 2].map((k) => (p0[k] ?? 0) + ((p1[k] ?? 0) - (p0[k] ?? 0)) * t); q[2] += 4 * dinhNhay(p0, p1) * t * (1 - t); return q; } if (noi === 'thang') return [0, 1, 2].map((k) => (p0[k] ?? 0) + ((p1[k] ?? 0) - (p0[k] ?? 0)) * t);
   const trung = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], (a[2] ?? 0) - (b[2] ?? 0)) < 1;
   const tiep = (j) => { const a = ds[Math.max(0, j - 1)], b = ds[Math.min(n - 1, j + 1)]; if (j > 0 && trung(ds[j - 1][1], ds[j][1])) return [0, 0, 0]; if (j < n - 1 && trung(ds[j + 1][1], ds[j][1])) return [0, 0, 0];
     const du = b[0] - a[0] || 1e-6; return [0, 1, 2].map((k) => ((b[1][k] ?? 0) - (a[1][k] ?? 0)) / du); };
@@ -74,8 +75,12 @@ export const mauDuong = (ds, n = 40) => (ds.length < 3 && !ds.some((x) => x[2] =
  *  (ngành: Follow Path / orient to motion path). Đoạn đứng lại giữ hướng của chỗ đi gần nhất. Không đi đâu → null (dùng hướng tay đặt). v.huong_tu_do = true thì bỏ luật này (đi lùi, đi ngang). */
 export function huongDuong(v, u) { if (v.huong_tu_do || (!Array.isArray(v.den) && !v.nhip?.length && !diTuDang(v))) return null;
   const goc = (a, b) => { const p = choTai(v, Math.max(0, Math.min(1, a))), q = choTai(v, Math.max(0, Math.min(1, b))), dx = q[0] - p[0], dy = q[1] - p[1]; return Math.hypot(dx, dy) > 0.3 ? ((Math.atan2(dx, -dy) * 180) / Math.PI + 360) % 360 : null; };
-  for (let k = 0; k <= 50; k++) { const d = k * 0.02; const g = goc(u - 0.01 + d, u + 0.01 + d) ?? goc(u - 0.01 - d, u + 0.01 - d); if (g != null) return g; }
-  return null; }
+  // đang đi: theo chiều đi; vừa dừng: giữ hướng của bước cuối (lùi tìm); chưa đi bao giờ: chỉ nhìn tới một chút (sắp đi thì quay sẵn), xa hơn thì giữ hướng tay đặt
+  for (let k = 0; k <= 100; k++) { const g = goc(u - 0.01 - k * 0.01, u + 0.01 - k * 0.01); if (g != null) return g; if (u - k * 0.01 < 0) break; }
+  return goc(u, u + 0.03);
+}
+/** ĐƯỜNG NHẢY (phim thần thoại / viễn tưởng): đoạn có cách đi 'nhay' bay vòng cung parabol, đỉnh cao ~ 35% quãng ngang (tối thiểu 30 cm) */
+export const dinhNhay = (p0, p1) => Math.max(30, 0.35 * Math.hypot((p1[0] ?? 0) - (p0[0] ?? 0), (p1[1] ?? 0) - (p0[1] ?? 0)));
 export function huongTai(v, u) { const hd = huongDuong(v, u); if (hd != null) return hd; const h0 = v.huong ?? 0, h1 = v.huong_den ?? h0, giua = (v.nhip || []).filter((q) => Number.isFinite(+q.u)).sort((a, b) => a.u - b.u);
   const ds = [[0, h0, v.noi || 'cong'], ...giua.map((q) => [+q.u, q.h, q.noi || 'cong']), [1, h1]];
   // khoá không ghi hướng: lấy theo đường nối hai mốc có hướng hai bên
@@ -83,3 +88,9 @@ export function huongTai(v, u) { const hd = huongDuong(v, u); if (hd != null) re
   const dd = ds.map(([uu, g, n]) => [uu, g != null && Number.isFinite(+g) ? +g : noiSuy(uu), n]);
   let i = 1; while (i < dd.length - 1 && u > dd[i][0]) i++; const [a0, g0, n0] = dd[i - 1], [a1, g1] = dd[i]; if (n0 === 'dung') return g0;
   const t = a1 > a0 ? Math.min(1, Math.max(0, (u - a0) / (a1 - a0))) : 1; return g0 + ((((g1 - g0) % 360) + 540) % 360 - 180) * t; }
+
+/** BAY (vi_tri.bay): thân chúi / ngửa theo đường bay + nghiêng khi rẽ — trả { chui, nghieng } độ. Không bay → 0. */
+export function tuTheBay(v, u) { if (!v.bay) return { chui: 0, nghieng: 0 }; const a = choTai(v, Math.max(0, u - 0.01)), b = choTai(v, Math.min(1, u + 0.01)), ngang = Math.hypot(b[0] - a[0], b[1] - a[1]);
+  const chui = ngang + Math.abs((b[2] ?? 0) - (a[2] ?? 0)) < 0.2 ? 0 : (Math.atan2((b[2] ?? 0) - (a[2] ?? 0), ngang) * 180) / Math.PI;
+  const h0 = huongTai(v, Math.max(0, u - 0.02)), h1 = huongTai(v, Math.min(1, u + 0.02)), re = ((((h1 - h0) % 360) + 540) % 360) - 180;
+  return { chui: Math.max(-80, Math.min(80, chui)), nghieng: Math.max(-45, Math.min(45, re * 1.5)) }; }

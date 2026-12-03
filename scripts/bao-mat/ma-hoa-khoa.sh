@@ -95,6 +95,8 @@ lam)
   { echo "# Sinh bởi mos2 scripts/bao-mat/ma-hoa-khoa.sh — khoá mã hoá trong $KHO (sự cố 03/12/2026)"
     echo "[Service]"; echo "EnvironmentFile="; printf '%s' "$NAP"; echo "ExecStart="; echo "ExecStart=$BO $GOC"; } > "$DI/ma-hoa.conf"
   systemctl daemon-reload
+  # systemd phải THẤY drop-in vừa ghi — sai thư mục thì dịch vụ không đổi gì mà các bước kiểm sau vẫn đạt (03/12/2026).
+  systemctl show -p DropInPaths --value "$U" | grep -q ma-hoa.conf || { echo "HỎNG: systemd không nhận drop-in ma-hoa.conf của $U"; exit 1; }
   if [ "$(systemctl show "$U" -p Type --value)" = oneshot ]; then
     # Việc chạy-một-lần (tắt QC, kéo số…): KHÔNG chạy thử thật — có thể đụng tiền / camp. Thử đúng phần
     # mới: một tiến trình tạm cùng các dòng LoadCredentialEncrypted giải được khoá và nạp ra biến.

@@ -17,11 +17,11 @@
 set -euo pipefail
 
 if [ "${1:-}" = "--go" ]; then
-  U="$2"; rm -f "/etc/systemd/system/$U.service.d/user-rieng.conf"
+  U="${2%.service}.service"; rm -f "/etc/systemd/system/$U.d/user-rieng.conf"
   systemctl daemon-reload; systemctl restart "$U"; echo "đã gỡ, $U chạy lại như cũ"; exit 0
 fi
 
-UNIT="${1:?thiếu unit}"; CONG="${2:?thiếu cổng}"; shift 2
+UNIT="${1:?thiếu unit}"; UNIT="${UNIT%.service}.service"; CONG="${2:?thiếu cổng}"; shift 2   # có/không đuôi .service đều đúng thư mục drop-in
 GHI=()
 while [ $# -gt 0 ]; do case "$1" in --ghi) GHI+=("$2"); shift 2;; *) echo "tham số lạ: $1"; exit 2;; esac; done
 
@@ -58,6 +58,8 @@ LockPersonality=yes
 EOF
 
 systemctl daemon-reload
+# systemd phải THẤY drop-in vừa ghi — sai thư mục thì dịch vụ không đổi gì mà các bước kiểm sau vẫn đạt (03/12/2026).
+systemctl show -p DropInPaths --value "$UNIT" | grep -q user-rieng.conf || { echo "HỎNG: systemd không nhận drop-in user-rieng.conf của $UNIT"; exit 1; }
 systemctl restart "$UNIT"
 for i in $(seq 1 30); do
   MA=$(curl -s -o /dev/null -m 3 -w '%{http_code}' "http://127.0.0.1:$CONG/" 2>/dev/null || true)

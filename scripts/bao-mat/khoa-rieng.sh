@@ -17,9 +17,9 @@
 set -euo pipefail
 
 if [ "${1:-}" = "--go" ]; then
-  rm -f "/etc/systemd/system/$2.d/khoa-rieng.conf"; systemctl daemon-reload; systemctl restart "$2"; echo "đã gỡ"; exit 0
+  U="${2%.service}.service"; rm -f "/etc/systemd/system/$U.d/khoa-rieng.conf"; systemctl daemon-reload; systemctl restart "$U"; echo "đã gỡ"; exit 0
 fi
-UNIT="${1:?thiếu unit}"; CONG="${2:?thiếu cổng}"; shift 2
+UNIT="${1:?thiếu unit}"; UNIT="${UNIT%.service}.service"; CONG="${2:?thiếu cổng}"; shift 2   # có/không đuôi .service đều đúng thư mục drop-in
 mkdir -p /etc/khoa; chmod 700 /etc/khoa
 OUT="/etc/khoa/${UNIT%.service}.env"; TAM="$OUT.tam"; GOC="/etc/khoa/${UNIT%.service}.goc"
 # Nguồn khoá = EnvironmentFile GỐC của unit, ghi lại ở lần chạy đầu. Chạy lại mà đọc
@@ -48,7 +48,10 @@ cat > "/etc/systemd/system/$UNIT.d/khoa-rieng.conf" <<EOF
 EnvironmentFile=
 EnvironmentFile=$OUT
 EOF
-systemctl daemon-reload; systemctl restart "$UNIT"
+systemctl daemon-reload
+# systemd phải THẤY drop-in vừa ghi — sai thư mục thì dịch vụ không đổi gì mà các bước kiểm sau vẫn đạt (03/12/2026).
+systemctl show -p DropInPaths --value "$UNIT" | grep -q khoa-rieng.conf || { echo "HỎNG: systemd không nhận drop-in khoa-rieng.conf của $UNIT"; exit 1; }
+systemctl restart "$UNIT"
 for i in $(seq 1 30); do
   MA=$(curl -s -o /dev/null -m 3 -w '%{http_code}' "http://127.0.0.1:$CONG/" 2>/dev/null || true)
   [[ "$MA" =~ ^[1-4][0-9][0-9]$ ]] && break; sleep 2

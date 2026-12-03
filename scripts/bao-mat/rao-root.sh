@@ -28,7 +28,7 @@ MOC=/var/lib/rao-root.moc
 
 case "${1:-}" in
 --go)
-  U="${2:?thiếu unit}"; rm -f "/etc/systemd/system/$U.service.d/$TEN"
+  U="${2:?thiếu unit}"; U="${U%.service}"; rm -f "/etc/systemd/system/$U.service.d/$TEN"
   systemctl daemon-reload; systemctl restart "$U"; echo "đã gỡ rào, $U chạy như cũ"; exit 0;;
 ds) ls /etc/systemd/system/*.service.d/$TEN 2>/dev/null | sed -E 's#.*/([^/]+)\.service\.d/.*#\1#'; exit 0;;
 soi)
@@ -41,7 +41,7 @@ soi)
 "") sed -n 2,26p "$0"; exit 2;;
 esac
 
-UNIT="${1:?thiếu unit}"; CONG="${2:?thiếu cổng (hoặc -)}"; shift 2
+UNIT="${1:?thiếu unit}"; UNIT="${UNIT%.service}"; CONG="${2:?thiếu cổng (hoặc -)}"; shift 2
 GHI=(); CRON=0
 while [ $# -gt 0 ]; do case "$1" in --ghi) GHI+=("$2"); shift 2;; --cron) CRON=1; shift;; *) echo "tham số lạ: $1"; exit 2;; esac; done
 systemctl cat "$UNIT" >/dev/null 2>&1 || { echo "không có unit $UNIT"; exit 1; }
@@ -66,6 +66,8 @@ mv "$D/$TEN.moi" "$D/$TEN"
 
 go_lai() { echo "HỎNG: $1 → gỡ rào"; rm -f "$D/$TEN"; systemctl daemon-reload; systemctl reset-failed "$UNIT" 2>/dev/null || true; systemctl restart "$UNIT"; exit 1; }
 systemctl daemon-reload
+# systemd phải THẤY drop-in vừa ghi — sai thư mục thì dịch vụ không đổi gì mà các bước kiểm sau vẫn đạt (03/12/2026).
+systemctl show -p DropInPaths --value "$UNIT" | grep -q "$TEN" || go_lai "systemd không nhận drop-in $TEN"
 systemctl restart "$UNIT" || go_lai "không khởi động được"
 sleep 3
 for i in $(seq 1 40); do

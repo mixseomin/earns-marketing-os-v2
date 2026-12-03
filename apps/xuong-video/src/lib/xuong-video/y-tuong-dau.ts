@@ -30,12 +30,12 @@ export type YTuong = z.infer<typeof YT>;
  *  hội đồng trừ điểm ý giống tập cũ. Không có sổ này thì sau vài tập mọi ý quy về một khuôn (6 ý đầu tiên đã cùng một khuôn "phép màu đổi bằng hy sinh"). */
 export type YDaDung = { tap: number; ten: string; logline: string; nut?: string };
 const taDaDung = (ds: YDaDung[]) => ds.map((d) => `Tập ${d.tap} «${d.ten}»: ${d.logline}${d.nut ? ` | nút: ${d.nut}` : ''}`).join('\n');
-export async function sinhYTuong(o: { brief: string; boiCanh: string; thoiLuongS: number; model?: string; n?: number; daDung?: YDaDung[] }) {
-  const ks = theLoaiCua(o.brief).flatMap((k) => KHUON_SAO[k] ?? []);
+export async function sinhYTuong(o: { brief: string; boiCanh: string; thoiLuongS: number; model?: string; n?: number; daDung?: YDaDung[]; khuonMoi?: string[]; so?: string }) {
+  const ks = [...theLoaiCua(o.brief).flatMap((k) => KHUON_SAO[k] ?? []), ...(o.khuonMoi ?? [])];
   return sinhJson({ schema: z.object({ y: z.array(YT) }), max_tokens: 7000, ten: 'y-tuong-dau', model: o.model,
     system: `Bạn là biên kịch phim ngắn đoạt giải, ghét sự tầm thường. Đưa ra ${o.n ?? 6} hướng cốt truyện KHÁC HẲN NHAU cho một phim ${o.thoiLuongS} giây — mỗi hướng khác ở ÍT NHẤT MỘT TRỤC LỚN: ai là trung tâm (có thể không phải nhân vật chính quen thuộc), biến cố / sức mạnh phải TRẢ GIÁ gì, đổi thể loại pha trộn, đổi thời điểm kể (bắt đầu từ kết), giọng phim (lặng, hài đen, ngụ ngôn...).
 Phim ngắn kể bằng HÌNH: mỗi ý phải hiểu được khi tắt tiếng. Cụ thể, có hình ảnh, có cái giá thật. TUYỆT ĐỐI KHÔNG dùng các khuôn sáo sau (kể cả biến thể):\n- ${ks.join('\n- ')}${o.daDung?.length ? `\n\nCÁC TẬP TRƯỚC CỦA PHIM ĐÃ DÙNG những lõi dưới đây — KHÔNG lặp lại lõi, cơ chế sức mạnh, kiểu cái giá hay kiểu kết của chúng; tập mới phải mở một hướng chưa đi:\n${taDaDung(o.daDung)}` : ''}\nĐừng để cả ${o.n ?? 6} ý cùng một khuôn (vd cùng 'phép màu đổi bằng hy sinh'): mỗi ý một cơ chế kịch tính khác.`,
-    user: `Đề bài:\n${o.brief}\n\nNhân vật / bối cảnh có sẵn của phim (dùng được, không bắt buộc hết):\n${o.boiCanh}`,
+    user: `Đề bài:\n${o.brief}\n\nNhân vật / bối cảnh có sẵn của phim (dùng được, không bắt buộc hết):\n${o.boiCanh}${o.so ? `\n\n${o.so}` : ''}`,
     kiem: (d) => (d.y.length < 4 ? 'quá ít ý tưởng' : null) });
 }
 
@@ -63,9 +63,37 @@ export async function dauLoai(ds: YTuong[], o: { model?: string; daDung?: YDaDun
 }
 
 /** biên tập đối kháng: tìm nhịp dễ đoán / khuôn sáo / thừa → viết lại đúng chỗ đó, giữ khuôn dạng kịch bản */
-export async function bienTapDoiKhang(o: { kichBan: string; brief: string; model?: string }) {
-  const ks = theLoaiCua(o.brief).flatMap((k) => KHUON_SAO[k] ?? []);
+export async function bienTapDoiKhang(o: { kichBan: string; brief: string; model?: string; khuonMoi?: string[] }) {
+  const ks = [...theLoaiCua(o.brief).flatMap((k) => KHUON_SAO[k] ?? []), ...(o.khuonMoi ?? [])];
   return sinhJson({ schema: z.object({ cat: z.array(z.object({ doan: z.string(), vi_sao: z.string() })), kich_ban: z.string() }), max_tokens: 12000, ten: 'bien-tap-doi-khang', model: o.model,
     system: `Bạn là biên tập viên khó tính nhất xưởng phim. Đọc kịch bản phim ngắn, liệt kê mọi nhịp DỄ ĐOÁN, KHUÔN SÁO, THỪA, hoặc nhân vật NÓI THẲNG cảm xúc thay vì diễn bằng hình. Rồi viết lại kịch bản: thay đúng các chỗ đó bằng hành động cụ thể, bất ngờ mà hợp lý; GIỮ NGUYÊN khuôn dạng, độ dài, nhân vật và ý tưởng chính. Soi kỹ các khuôn sáo: ${ks.join('; ')}.`,
     user: o.kichBan });
+}
+
+/** SỔ CỦA TẬP (khuôn autonovel gen_canon + foreshadowing ledger + slop-forensics): đọc kịch bản vừa viết → sự thật đã chốt, chi tiết gài (mở / đã trả), mô-típ đã dùng.
+ *  Lưu ở xv_tap.cham_kich_ban.tuyen.so; tập sau đọc gộp của mọi tập trước. */
+export const SoTapSchema = z.object({ su_that: z.array(z.string()).describe('sự thật đã chốt sau tập này: ai còn / mất gì, biết gì, đồ vật ở đâu, quan hệ — mỗi dòng một sự thật ngắn'),
+  gai_mo: z.array(z.string()).describe('chi tiết GÀI SẴN chưa trả lời (bí ẩn, lời hứa, vật lạ) — tập sau có thể trả'), gai_tra: z.array(z.string()).describe('chi tiết gài của tập TRƯỚC mà tập này đã trả (chép đúng câu cũ)'),
+  mo_tip: z.array(z.string()).describe('3–6 mô-típ / cơ chế kể chuyện tập này dùng, viết khái quát (vd "phép màu đổi bằng mất ký ức", "kết bằng cử chỉ được truyền lại")') });
+export type SoTap = z.infer<typeof SoTapSchema>;
+export async function ghiSoTap(o: { kichBan: string; soCu?: string; model?: string }) {
+  return sinhJson({ schema: SoTapSchema, max_tokens: 2500, ten: 'so-tap', model: o.model,
+    system: 'Bạn là thư ký kịch bản (script supervisor) của một bộ phim nhiều tập. Đọc kịch bản tập mới, ghi sổ ngắn gọn bằng tiếng Việt.',
+    user: `${o.soCu ? `Sổ các tập trước (để biết chi tiết gài nào đã có):\n${o.soCu}\n\n` : ''}Kịch bản tập mới:\n${o.kichBan}` });
+}
+/** gộp sổ các tập trước → khối chữ đưa cho người viết + khuôn sáo tự lớn (mô-típ lặp ≥ 3 tập) */
+export function gopSo(ds: { tap: number; so: SoTap | null }[]): { chu: string; khuonMoi: string[] } {
+  const co = ds.filter((d) => d.so), daTra = new Set(co.flatMap((d) => d.so!.gai_tra.map((x) => x.trim().toLowerCase())));
+  const suThat = co.flatMap((d) => d.so!.su_that.map((x) => `(tập ${d.tap}) ${x}`)).slice(-60);
+  const gai = co.flatMap((d) => d.so!.gai_mo.filter((x) => !daTra.has(x.trim().toLowerCase())).map((x) => `(tập ${d.tap}) ${x}`)).slice(-15);
+  const dem = new Map<string, number>(); for (const d of co) for (const m of new Set(d.so!.mo_tip.map((x) => x.trim().toLowerCase()))) dem.set(m, (dem.get(m) ?? 0) + 1);
+  const khuonMoi = [...dem.entries()].filter(([, n]) => n >= 3).map(([m, n]) => `${m} (bộ phim đã dùng ${n} lần)`);
+  const chu = !co.length ? '' : `SỔ SỰ THẬT CỦA BỘ PHIM — tập mới KHÔNG được nói ngược:\n- ${suThat.join('\n- ')}${gai.length ? `\n\nCHI TIẾT ĐÃ GÀI CHƯA TRẢ — nên trả hoặc đẩy tiếp ít nhất một:\n- ${gai.join('\n- ')}` : ''}`;
+  return { chu, khuonMoi };
+}
+/** RÀ CẢ BỘ (autonovel review.py: nhà phê bình + giáo sư văn): đọc tóm tắt + sổ mọi tập → tập nào nhạt, tập nào lặp, chỗ nào mâu thuẫn. Chỉ BÁO, không tự viết lại tập cũ. */
+export async function raCaBo(o: { ds: { tap: number; ten: string; tom: string }[]; model?: string }) {
+  return sinhJson({ schema: z.object({ tap_yeu: z.array(z.object({ tap: z.number(), vi_sao: z.string(), sua: z.string() })), lap: z.array(z.string()), mau_thuan: z.array(z.string()), nhan_xet: z.string() }), max_tokens: 4000, ten: 'ra-ca-bo', model: o.model,
+    system: 'Bạn đóng HAI vai: nhà phê bình điện ảnh khó tính và giáo sư dạy viết truyện. Đọc toàn bộ các tập của một bộ phim ngắn nhiều tập, chỉ ra: tập nào nhạt / dễ đoán (kèm cách sửa), mô-típ lặp lại giữa các tập, chỗ mâu thuẫn giữa các tập. Thẳng thắn, cụ thể theo số tập.',
+    user: o.ds.map((d) => `TẬP ${d.tap} «${d.ten}»: ${d.tom}`).join('\n\n') });
 }

@@ -213,7 +213,7 @@ export async function tuSuaTapS2(phimId: number, tapId: number): Promise<{ ok: t
     if (!String(t0.kich_ban ?? '').trim()) {
       if (!String(t0.brief ?? '').trim()) return { ok: false, loi: 'tập chưa có ý tưởng: gõ video nói về gì rồi máy làm tiếp' };
       await buoc('Đang viết kịch bản…');
-      const v = await vietKichBanTap(tid, String(t0.brief), giay);
+      const v = await vietKichBanTap(tid, String(t0.brief), giay, undefined, true);   // máy tự làm: đấu ý tưởng + sổ sự thật + chống lặp giữa các tập
       if (!v.ok) return { ok: false, loi: `viết kịch bản: ${v.loi}` };
       daLam.push('Viết kịch bản');
     }

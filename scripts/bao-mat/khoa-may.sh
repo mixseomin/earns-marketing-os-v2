@@ -81,9 +81,10 @@ EOF
   systemctl disable khoa-ram.service >/dev/null 2>&1 || true     # khoa-ram mo-het giờ chạy trong khoa-may (cần khoá máy trước)
   # Xếp mọi dịch vụ dùng khoá (EnvironmentFile trỏ vào tệp RAM / LoadCredentialEncrypted) chạy SAU khoa-may.
   n=0; for u in $(systemctl list-unit-files --type=service --no-legend | awk '{print $1}' | grep -v '@'); do
-    case "$u" in khoa-may.service|ssh.service|sshd.service|systemd-*|networking.service|cloud-*|ufw.service|auditd.service) continue;; esac
-    v=$(systemctl show "$u" -p EnvironmentFiles -p LoadCredentialEncrypted -p ExecStart --value 2>/dev/null || true)
-    echo "$v" | grep -qE '/opt/[^ ]*\.env|/root/\.secrets|/etc/khoa|credstore|/run/khoa|\.env' || continue
+    case "$u" in run-*|khoa-may.service|ssh.service|sshd.service|systemd-*|networking.service|cloud-*|ufw.service|auditd.service) continue;; esac
+    # Đọc CẢ unit + drop-in (systemctl cat): `systemctl show -p LoadCredentialEncrypted` trả rỗng, và dịch vụ đã
+    # mã hoá có EnvironmentFile= bị xoá — lần đầu sót đúng 9 dịch vụ dùng khoá mã hoá (03/12/2026).
+    systemctl cat "$u" 2>/dev/null | grep -vE '^#' | grep -qE 'LoadCredentialEncrypted|EnvironmentFile=.*(\.env|secrets|/etc/khoa)|/root/\.secrets|\.env\.production' || continue
     mkdir -p "/etc/systemd/system/$u.d"
     printf '# Sinh bởi khoa-may.sh — chờ khoá máy (box3 03/12/2026)\n[Unit]\nAfter=khoa-may.service\nWants=khoa-may.service\n' > "/etc/systemd/system/$u.d/cho-khoa-may.conf"; n=$((n+1))
   done

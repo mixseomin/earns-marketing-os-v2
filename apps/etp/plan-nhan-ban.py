@@ -3,7 +3,9 @@
 Thay cho script tay /root/nb70.py + nb70w.py ngày 02/12 (anh: "chuẩn hoá chúng để ko phải dò nhiều lần lặp lại").
 Mọi con số lấy từ dữ liệu, không gõ tay:
   · gốc = camp ACTIVE lãi 3 ngày đã khép (chi ≥ $10, thu > chi): camp nhà (etp.camp) + camp Đội của phim Đội thắng (cong.phim_doi_thang)
-  · số bản mỗi phim chia theo lãi 3 ngày của phim (ít nhất 1, không quá số cặp gốc × mức còn trống)
+  · CHIA GIỎ (anh 03/12/2026: "chia bánh ra nhiều giỏ để an toàn về lâu dài"): số bản mỗi phim chia theo
+    lãi 3 ngày ÷ (1 + số camp nhà ACTIVE của phim) — phim đã nhiều camp nhà vẫn nhận nhưng tỷ lệ thấp, phim lãi mà ít camp nhà nhận nhiều;
+    trần mỗi phim TRAN_PHIM (15%) của lượt (nới tới so/số phim khi ít phim); không quá số cặp gốc × mức còn trống
   · mức ROAS chia theo ROI % 7 ngày của từng mức ★ ROAS (mức lỗ không nhận); cặp (gốc, mức) đã nhân bản rồi thì bỏ
   · bộ tk: giữ bộ của gốc nhà khi bộ đó còn chỗ, còn lại đổ vào bộ đang ít camp ACTIVE nhất (sổ ethopex_bo_tk)
   · K/D theo link bài của creative camp gốc (etp.bai_cr: form-chu.json = D, chu-kieu.json kien = K), cùng nguồn bao-plan.py
@@ -18,6 +20,7 @@ R = os.path.dirname(os.path.dirname(D))
 NB = os.path.join(R, "apps/xuong-video/scripts/ethopex/nhan-ban.py")
 THU_MUC = "/root/plan-nhan-ban"
 MUC = (0.9, 1.0, 1.1, 1.2)
+TRAN_PHIM = 0.15
 COT = ("#", "Phim", "Kiểu", "K/D", "Clone từ camp", "Bộ gốc", "ROI gốc 3 ngày", "ROI gốc hôm nay", "ROAS", "Bộ tk lên", "Ngân sách $")
 
 
@@ -35,18 +38,23 @@ def chia(tong, trong_so):
     return ra
 
 
-def xep(goc, so, muc_w, bo_dem, da_dung):
+def xep(goc, so, muc_w, bo_dem, da_dung, dang_chay=None, tran=TRAN_PHIM):
     """hàm thuần. goc: [{phim, camp, bo ('' = Đội), lai}] · muc_w {mức: trọng số} · bo_dem {bộ: số camp ACTIVE} · da_dung {(camp, mức)}
+    dang_chay {phim: số camp nhà ACTIVE} — chia giỏ: trọng số phim = lãi ÷ (1 + dang_chay), trần mỗi phim `tran` × so
     → danh sách {phim, goc, goc_bo, roas, bo}"""
+    dang_chay = dang_chay or {}
     da_dung = set(da_dung)
     theo_phim = {}
     for g in sorted(goc, key=lambda g: -g["lai"]): theo_phim.setdefault(g["phim"], []).append(g)
     cho = {p: sum(1 for g in gs for m in muc_w if (g["camp"], m) not in da_dung) for p, gs in theo_phim.items()}
     lai = {p: max(sum(g["lai"] for g in gs), 0.01) for p, gs in theo_phim.items() if cho[p]}
+    tran_n = max(-(-int(so * tran * 100) // 100), -(-so // max(len(lai), 1)), 1)
+    cho = {p: min(c, tran_n) for p, c in cho.items()}
+    gio = {p: lai[p] / (1 + dang_chay.get(p, 0)) for p in lai}
     n_phim = {p: 0 for p in lai}
     con = min(so, sum(cho[p] for p in lai))
     while con > 0:                                    # chia theo lãi, phim nào hết cặp thì phần dư sang phim khác
-        w = {p: lai[p] for p in lai if n_phim[p] < cho[p]}
+        w = {p: gio[p] for p in lai if n_phim[p] < cho[p]}
         if not w: break
         them = chia(con, w)
         for p, k in them.items():
@@ -77,12 +85,18 @@ def tu_kiem():
     assert chia(10, {"a": 1, "b": 1}) == {"a": 5, "b": 5} and sum(chia(7, {"a": 3, "b": 1, "c": 1}).values()) == 7
     assert chia(0, {"a": 1}) == {"a": 0}
     goc = [dict(phim=1, camp=11, bo="2", lai=30), dict(phim=1, camp=12, bo="", lai=10), dict(phim=2, camp=21, bo="3", lai=5)]
-    p = xep(goc, 6, {0.9: 1, 1.0: 1, 1.1: 1}, {"1": 0, "2": 0, "3": 0}, {(11, 1.0)})
+    p = xep(goc, 6, {0.9: 1, 1.0: 1, 1.1: 1}, {"1": 0, "2": 0, "3": 0}, {(11, 1.0)}, tran=1)
     assert len(p) == 6 and (11, 1.0) not in {(x["goc"], x["roas"]) for x in p}          # cặp đã dùng không lặp
     assert len({(x["goc"], x["roas"]) for x in p}) == 6                                 # không trùng cặp trong plan
     assert sum(x["phim"] == 1 for x in p) > sum(x["phim"] == 2 for x in p)              # phim lãi hơn nhận nhiều hơn
-    assert xep(goc, 100, {1.0: 1}, {"1": 0}, set()).__len__() == 3                      # trần = số cặp còn trống
+    assert xep(goc, 100, {1.0: 1}, {"1": 0}, set(), tran=1).__len__() == 3                      # trần = số cặp còn trống
     assert all(x["bo"] in "123" for x in p) and {x["goc_bo"] for x in p} >= {"Đội"}
+    # chia giỏ: phim 1 lãi gấp 8 nhưng đã 30 camp nhà → phim 2 (0 camp) nhận nhiều hơn
+    goc2 = [dict(phim=1, camp=10 + i, bo="", lai=80) for i in range(5)] + [dict(phim=2, camp=20 + i, bo="", lai=10) for i in range(5)]
+    p2 = xep(goc2, 10, {1.0: 1, 1.1: 1}, {"1": 0}, set(), {1: 30, 2: 0}, tran=1)
+    assert sum(x["phim"] == 2 for x in p2) > sum(x["phim"] == 1 for x in p2) >= 1, p2
+    p3 = xep(goc2, 10, {1.0: 1, 1.1: 1}, {"1": 0}, set(), {}, tran=0.5)
+    assert sum(x["phim"] == 1 for x in p3) == 5                                         # trần mỗi phim giữ dù lãi áp đảo
     print("tự kiểm: đạt")
 
 
@@ -118,12 +132,13 @@ def doc_du_lieu(so):
     da = set()
     for (t,) in q(r"select ten from etp.camp where ten ~ 'roas [0-9.]+ duplicate by [0-9]+'"):
         m = re.search(r"roas ([0-9.]+) duplicate by (\d+)", t); da.add((int(m.group(2)), float(m.group(1))))
-    return goc, muc7, muc_w, BO, bo_dem, da
+    dang_chay = {int(r[0]): int(r[1]) for r in q("select content_id, count(*) from etp.camp where trang_thai='ACTIVE' and content_id is not null group by 1")}
+    return goc, muc7, muc_w, BO, bo_dem, da, dang_chay
 
 
 def in_plan(so, ns):
-    goc, muc7, muc_w, BO, bo_dem, da = doc_du_lieu(so)
-    plan = xep(goc, so, muc_w, bo_dem, da)
+    goc, muc7, muc_w, BO, bo_dem, da, dang_chay = doc_du_lieu(so)
+    plan = xep(goc, so, muc_w, bo_dem, da, dang_chay)
     g = {x["camp"]: x for x in goc}
     ten_bo = lambda b: f"{b} · {BO[b]['ten'].split(' · ')[0]}" if b in BO else str(b)
     pct = lambda c, t: "—" if not c else f"{roi(c, t):+d}% (${c:.0f})"
@@ -137,12 +152,17 @@ def in_plan(so, ns):
     for d in dong: print("| " + " | ".join(str(v) for v in d) + " |")
     tom = {}
     for p in plan: tom.setdefault(p["phim"], []).append(p)
-    print("\n### Gom theo phim\n| Phim | K/D | Số camp | Gốc | ROAS | Bộ tk | Lãi 3 ngày các gốc | ROI 3 ngày |\n|---|---|---|---|---|---|---|---|")
+    lp = {}
+    for x in goc: lp[x["phim"]] = lp.get(x["phim"], 0) + x["lai"]
+    print("\n### Gom theo phim (chia giỏ: lãi ÷ (1 + camp nhà đang chạy))\n| Phim | K/D | Camp nhà đang chạy | Số camp mới | Gốc | ROAS | Bộ tk | Lãi 3 ngày các gốc phim | Lãi ÷ (1+đang chạy) | ROI 3 ngày |\n|---|---|---|---|---|---|---|---|---|---|")
     for ph, ps in tom.items():
         gg = {p["goc"]: g[p["goc"]] for p in ps}; c = sum(x["chi"] for x in gg.values()); t = sum(x["thu"] for x in gg.values())
         cnt = lambda k: " ".join(f"{v}×{n}" for v, n in sorted({str(p[k]): sum(1 for z in ps if str(z[k]) == str(p[k])) for p in ps}.items()))
-        print(f"| {ps[0]['ten'][:34]} ({ph}) | {'/'.join(sorted({p['kd'] for p in ps}))} | {len(ps)} | {len(gg)} | {cnt('roas')} | {cnt('bo')} | ${t - c:+.0f} | {roi(c, t):+d}% |")
-    print("\n### Căn cứ\n- Mức ROAS (7 ngày đã khép, camp ★ ROAS): " + " · ".join(
+        n0 = dang_chay.get(ph, 0)
+        print(f"| {ps[0]['ten'][:34]} ({ph}) | {'/'.join(sorted({p['kd'] for p in ps}))} | {n0} | {len(ps)} | {len(gg)} | {cnt('roas')} | {cnt('bo')} | ${lp[ph]:+.0f} | {lp[ph] / (1 + n0):.1f} | {roi(c, t):+d}% |")
+    print(f"\n### Căn cứ\n- Chia giỏ: trọng số phim = lãi 3 ngày ÷ (1 + camp nhà ACTIVE của phim), trần {TRAN_PHIM:.0%} lượt mỗi phim"
+          f" ({max(-(-int(so * TRAN_PHIM * 100) // 100), 1)} camp; nới khi ít phim) — phim đang lãi vẫn lên, phim ít camp nhà nhận nhiều hơn")
+    print("- Mức ROAS (7 ngày đã khép, camp ★ ROAS): " + " · ".join(
         f"{m:g}: chi ${muc7[m][0]:.0f} ROI {roi(*muc7[m]):+d}%" + ("" if m in muc_w else " (lỗ → không nhận)") for m in MUC if m in muc7))
     print("- Bộ tk (camp ACTIVE hiện có → + plan): " + " · ".join(f"{ten_bo(b)}: {bo_dem[b]} → +{sum(p['bo'] == b for p in plan)}" for b in sorted(bo_dem)))
     print(f"- Gốc đủ điều kiện: {len(goc)} camp ({sum(x['doi'] for x in goc)} của Đội) · cặp (gốc, mức) đã nhân bản trước đó bỏ qua: {len(da)}")

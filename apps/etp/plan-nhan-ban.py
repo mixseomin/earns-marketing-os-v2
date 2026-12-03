@@ -128,9 +128,13 @@ def doc_du_lieu(so, muc=None):
     mien = {int(x) for x in CG.phim_mien_au_my()}
     nhom = {int(r[0]): r[1] for r in q("select content_id, coalesce(nhom_goc,'') from etp.phim")}
     bo_doi = {}   # phim Đội bị bỏ: {phim: lý do}
+    # đọc sổ phim cấm + phim Đội thắng MỘT lần (anh 03/12/2026 "giờ chậm quá"): trước gọi CG.phim_cam từng phim = 254 lần psql, 14s / lượt lập plan.
+    # Cùng điều kiện phim_cam (khoá có trong object sổ KHOA_PHIM_CAM); đọc lỗi → dừng plan, không coi là không cấm.
+    cam = {int(r[0]) for r in q(f"select k from xv_khoa_ngoai, jsonb_object_keys(gia_tri) k where ten = '{CG.KHOA_PHIM_CAM}' and jsonb_typeof(gia_tri) = 'object'") if r[0].strip().isdigit()}
+    thang = {int(x) for x in CG.phim_doi_thang()} if L["nguon_doi"] == "doi_thang" else set()
     def qua_cong(p):   # cùng điều kiện cổng lên camp cong.kiem: sổ phim cấm + chỉ Âu-Mỹ (trừ miễn) — không gọi ly_au_my vì nó chấm AI phim chưa chấm
-        if L["nguon_doi"] == "doi_thang" and p not in CG.phim_doi_thang(): return "không phải phim Đội thắng"
-        if CG.phim_cam(cts=[p]): return "sổ phim cấm"
+        if L["nguon_doi"] == "doi_thang" and p not in thang: return "không phải phim Đội thắng"
+        if p in cam: return "sổ phim cấm"
         if p in mien or nhom.get(p) == "au_my": return None
         return f"nhóm gốc {nhom.get(p) or 'chưa chấm'}"
     S3 = "select camp_id, sum(chi) chi, sum(thu) thu from etp.{t} where ngay >= current_date-3 and ngay < current_date group by 1"

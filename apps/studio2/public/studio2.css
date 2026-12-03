@@ -683,3 +683,6 @@ body.ai-mo{padding-right:360px}
 .tt-o { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 8px 0 4px } .tt-nv select { margin-left: 6px }
 .tt-xem { display: block; width: 300px; max-width: 100%; height: auto; border-radius: 8px; margin: 8px 0 }
 .tt-k { display: flex; flex-wrap: wrap; gap: 12px } .tt-k input { width: 64px }
+
+/* vùng phát nhiều shot (Shift / ⌘ + bấm) */
+.pc-o.vung, #dTl .clip.vung { outline: 2px solid #f2c770; outline-offset: 1px }

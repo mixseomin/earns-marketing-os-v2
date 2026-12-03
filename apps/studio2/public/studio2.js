@@ -1294,7 +1294,7 @@ const nutIc = (t, d, g = '', them = '') => `<button type="button" class="bt ic-b
 function veD() {
   const el = $('#dung'); el.classList.toggle('pro', pro()); el.dataset.o = E.o; veBoCuc(); veTren();
   if (co('tv')) veTv(); if (co('tt')) veTt(); if (co('pc')) vePc(); if (co('kb')) veKb(); if (co('mb')) veMb(); if (co('lp')) veLp(); if (co('nk')) veNk(); if (co('hd')) veHd(); if (co('cn')) veCn(); if (co('qt')) veQt(); if (co('mu')) veMu();
-  veTl(); apKhung(); veKhung(); veKim(); vePhu(); veMenu(); window.aiDockLai?.();
+  veTl(); apKhung(); veKhung(); veKim(); vePhu(); veMenu(); window.aiDockLai?.(); veVung();
   document.querySelectorAll('.d-doi .bt').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.g === E.o)));
 }
 function veBoCuc() {
@@ -1501,7 +1501,7 @@ function khongNhan() { return (E.anKhung || []).includes('nhan') || !!E.anTam; }
 function anim3d() { const t = D.that?.tap; if (!t || !D.b3 || D.b3.tap !== t || B2D_TAP !== t) return; clearTimeout(hA3);
   hA3 = setTimeout(() => import('./tu-the.js?v=__BAN__').then((T) => T.napMocap()).then(() => import('./mb3d.js?v=__BAN__')).then((M) => { M3D = M; if (D.that?.tap !== t || !D.b3) return; const doc = D.tile === '9:16';
     D.canh.forEach((c, i) => { if (!c.m3) return; const set = setCua(c), raw = rawCua(c), o = { set, khoi: D.b3.khoi, may: { ...raw, vi_tri: Array.isArray(raw.vi_tri) ? raw.vi_tri : [] }, doc, khongNhan: khongNhan(), nhan: `#${i + 1} · ${set?.ten || ''}` };
-      try { const n = M.coDong(o.may) ? Math.max(6, Math.min(20, Math.round(c.tg * 4))) : 1, k = [...Array(n)].map((_, j) => M.chupShot({ ...o, u: n === 1 ? 0 : j / (n - 1) }));
+      try { const n = M.coDong(o.may) ? Math.max(6, Math.min(40, Math.round(c.tg * 8))) : 1, k = [...Array(n)].map((_, j) => M.chupShot({ ...o, u: n === 1 ? 0 : j / (n - 1) }));
         B2D[c.id] = { dau: k[0], ket: k[n - 1], khung: k }; } catch (e) { console.error('[animatic 3D]', e); } });
     veD(); }), 300); }
 /** khối 3D cho phim mẫu (không có docMbS2): người = ma-nơ-canh 170 cm, đồ = hộp 30 cm, màu theo mặt bằng 2D */
@@ -2043,12 +2043,31 @@ function dungChay() { E.chay = false; cancelAnimationFrame(rf); nutChay(); veKhu
 function phatDoan(c) { setTimeout(() => { const i = D.canh.indexOf(c); if (i < 0) return; if (E.chay) dungChay(); const s0 = batDau(i); tua(s0 + 0.001); E.dungTai = s0 + c.tg - 0.05; chay(); }, 1200); }   // dừng ngay trước cuối shot: mặt bằng vẫn ở shot vừa sửa
 function chay() {
   if (E.chay) return dungChay();
-  // đang sửa một thành phần trên mặt bằng (máy / người / đồ đang chọn): chỉ phát riêng shot đó, dừng ở cuối shot, không chạy tràn sang shot sau
-  if (E.dungTai == null && (E.mbNv || E.mbSet != null)) { const { c, s } = canhTai(Math.min(E.t, tong() - 0.001)); if (E.t >= s + c.tg - 0.06) E.t = s + 0.001; E.dungTai = s + c.tg - 0.05; }
-  if (E.t >= tong() - 0.05) E.t = 0; E.chay = true; moc = performance.now() - E.t * 1000; nutChay(); veKhung();
-  const vong = (n) => { if (!E.chay) return; E.t = (n - moc) / 1000; const het = E.dungTai ?? tong(); if (E.t >= het) { E.t = Math.min(het, tong() - 0.001); E.dungTai = null; veKim(true); return dungChay(); } veKhung(); veKim(true); rf = requestAnimationFrame(vong); };
+  // VÙNG PHÁT (anh 03/12/2026: "chọn multiple shots… play thì chỉ chạy trong vùng được chọn, không phụ thuộc việc đang chọn đối tượng nào"):
+  // các shot đang chọn (một shot, hay nhiều shot bằng Shift / ⌘) → phát lần lượt đúng các shot đó, nhảy qua shot không chọn, hết shot cuối thì dừng. Không chọn shot nào = cả phim.
+  const vg = E.dungTai == null ? doanVung() : null;
+  if (vg) { const o = vg.find(([a, b]) => E.t >= a && E.t < b - 0.06); if (!o) E.t = vg[0][0] + 0.001; }
+  else if (E.t >= tong() - 0.05) E.t = 0;
+  E.chay = true; moc = performance.now() - E.t * 1000; nutChay(); veKhung();
+  const vong = (n) => { if (!E.chay) return; E.t = (n - moc) / 1000;
+    if (vg) { const i = vg.findIndex(([a, b]) => E.t < b - 0.05); if (i < 0) { E.t = vg.at(-1)[1] - 0.05; veKim(true); return dungChay(); } if (E.t < vg[i][0]) { E.t = vg[i][0] + 0.001; moc = n - E.t * 1000; } }
+    const het = vg ? Infinity : E.dungTai ?? tong(); if (E.t >= het) { E.t = Math.min(het, tong() - 0.001); E.dungTai = null; veKim(true); return dungChay(); } veKhung(); veKim(true); rf = requestAnimationFrame(vong); };
   rf = requestAnimationFrame(vong);
 }
+/** các đoạn [đầu, cuối] (giây) của vùng phát: shot chọn nhiều (E.vung) hoặc một shot đang chọn; null = cả phim. Shot liền nhau gộp thành một đoạn. */
+function doanVung() { const ids = E.vung?.length ? E.vung : E.chon && E.chon.id !== 'nhac' && canh(E.chon.id) ? [E.chon.id] : null; if (!ids) return null;
+  const ds = ids.map((id) => vt(id)).filter((i) => i >= 0).sort((a, b) => a - b), r = []; for (const i of ds) { const a = batDau(i), b = a + D.canh[i].tg; if (r.length && Math.abs(r.at(-1)[1] - a) < 0.01) r.at(-1)[1] = b; else r.push([a, b]); } return r.length ? r : null; }
+/** chọn thêm shot: 'dai' (Shift) = cả dải từ shot đang chọn tới shot bấm; 'le' (⌘ / Ctrl) = bật / tắt riêng shot bấm */
+function chonVung(id, kieu) { const goc = E.vung?.length ? E.vung : E.chon && E.chon.id !== 'nhac' && canh(E.chon.id) ? [E.chon.id] : [];
+  let ds; if (kieu === 'dai' && goc.length) { const i0 = vt(E.vungGoc || goc[0]), i1 = vt(id); ds = D.canh.slice(Math.min(i0, i1), Math.max(i0, i1) + 1).map((c) => c.id); }
+  else { const s = new Set(goc); if (s.has(id) && s.size > 1) s.delete(id); else s.add(id); ds = [...s]; }
+  E.vungGoc = E.vungGoc && ds.includes(E.vungGoc) ? E.vungGoc : goc[0] || id;
+  const dau = ds.map((x) => vt(x)).sort((a, b) => a - b)[0]; E.chon = { id: D.canh[dau].id, loai: 'canh' }; E.vung = ds.length > 1 ? ds : null; if (!E.vung) E.vungGoc = null;
+  dungChay(); E.t = batDau(dau) + 0.001; veD(); }
+/** đánh dấu vùng chọn trên Phân cảnh + Timeline, ghi vùng lên nút Phát */
+function veVung() { const s = new Set(E.vung || []); document.querySelectorAll('#dPc [data-g], #dTl .clip[data-clip]').forEach((el) => el.classList.toggle('vung', s.has(el.dataset.g || el.dataset.clip)));
+  const n = $('#kChay'), vg = doanVung(); if (n) n.title = vg ? `Phát trong vùng chọn: ${E.vung?.length ? `${E.vung.length} shot` : 'shot đang chọn'} (Shift / ⌘ + bấm shot để chọn nhiều; Bỏ chọn = cả phim)` : 'Phát cả phim'; }
+document.addEventListener('click', (e) => { const b = e.target.closest?.('#dPc [data-d=chonCanh]'); if (!b || !(e.shiftKey || e.metaKey || e.ctrlKey)) return; e.stopPropagation(); e.preventDefault(); chonVung(b.dataset.g, e.shiftKey ? 'dai' : 'le'); }, true);
 // MỌI THỨ ĐANG ĐỨNG phải còn sau F5 (anh 01/12/2026: "vị trí con trỏ…"): kim, Đầu / Cuối, phóng + cuộn timeline lưu theo phim + tập (luu → VT_K) — tua / dừng / cuộn / đóng trang đều lưu
 let hLuuVt = 0; const luuSau = () => { clearTimeout(hLuuVt); hLuuVt = setTimeout(luu, 400); };
 function tua(t) { E.t = Math.max(0, Math.min(tong(), t)); if (E.chay) moc = performance.now() - E.t * 1000; veKhung(); veKim(); if (!E.chay) luuSau(); }
@@ -2056,7 +2075,7 @@ function chon(id, loai) {
   E.aiMau = null; E.amL = ['giong', 'td', 'nhac'].includes(loai) ? loai : null;
   if (loai === 'k3') { loai = 'canh'; E.ttTab = 'hinh'; if (nguonCo().includes('3d')) E.nguon = '3d'; } else if (loai === 'lp') { loai = 'canh'; E.nguon = 'lop'; } else if (loai === 'td') { loai = 'giong'; E.ttTab = 'thoai'; }
   else if (loai !== 'canh') E.ttTab = 'thoai'; else if (E.ttTab === 'thoai') E.ttTab = 'may';
-  E.chon = { id, loai }; E.moDoi = false; E.o = 'tt'; E.mbNv = null; E.mbSet = null;   // góp ý #2001: chọn trên timeline thì bỏ chọn ở mặt bằng — Thuộc tính theo thứ vừa bấm
+  E.chon = { id, loai }; E.moDoi = false; E.o = 'tt'; E.mbNv = null; E.mbSet = null; E.vung = null;   // góp ý #2001: chọn trên timeline thì bỏ chọn ở mặt bằng — Thuộc tính theo thứ vừa bấm
   if (id !== 'nhac') { const i = vt(id), s = batDau(i); if (E.t < s || E.t >= s + D.canh[i].tg) E.t = s + 0.001; }
   luu(); veD(); window.aiChon?.();
 }
@@ -2079,7 +2098,7 @@ function lamD(a, d = {}, nut) {
     case 'chay': return chay();
     case 'dau': dungChay(); return tua(0);
     case 'cuoi': dungChay(); return tua(tong());
-    case 'boChon': E.chon = null; return veD();
+    case 'boChon': E.chon = null; E.vung = null; return veD();
     case 'loai': return chon(E.chon.id, g);
     case 'chonCanh': return chon(g, 'canh');
     case 'chonLoi': return chon(g, 'giong');
@@ -2321,7 +2340,7 @@ cuon.addEventListener('pointerdown', (e) => {
   const tay = e.target.closest('[data-tay]'), cl = e.target.closest('[data-clip]'), dn = e.target.closest('[data-doan]');
   if (dn) { const g = nhomPc(), gi = g.findIndex((x) => x.ds[0] === D.canh[+dn.dataset.doan]); keo = { loai: 'pc', g, gi, x0: e.clientX, el: dn, dong: false }; }
   else if (tay) { const c = canh(tay.dataset.tay); ghi(); E.chon = { id: c.id, loai: 'canh' }; keo = { loai: 'cat', c, x0: e.clientX, tg0: c.tg }; }
-  else if (cl) keo = { loai: cl.dataset.loai === 'canh' ? 'doi' : 'bam', id: cl.dataset.clip, l: cl.dataset.loai, x0: e.clientX, el: cl, dong: false };
+  else if (cl) keo = { loai: cl.dataset.loai === 'canh' ? 'doi' : 'bam', id: cl.dataset.clip, l: cl.dataset.loai, x0: e.clientX, el: cl, dong: false, them: e.shiftKey ? 'dai' : e.metaKey || e.ctrlKey ? 'le' : '' };
   else { keo = { loai: 'tua' }; dungChay(); tua(xT(e) / E.pxs); }
   try { cuon.setPointerCapture(e.pointerId); } catch {}
 });
@@ -2339,6 +2358,7 @@ const tha = () => { if (!keo) return; const k = keo; keo = null;
   if (k.loai === 'cat') return veD();
   if (k.loai === 'pc') { if (!k.dong) { const c = k.g[k.gi].ds[0]; chon(c.id, 'canh'); return tua(batDau(vt(c.id))); } if (k.den !== k.gi) { ghi(); const g = k.g.slice(), [m] = g.splice(k.gi, 1); g.splice(k.den, 0, m); D.canh = g.flatMap((x) => x.ds); } return veD(); }
   if (k.loai === 'doi' && k.dong) { const i0 = vt(k.id); if (k.den !== i0) { ghi(); const [c] = D.canh.splice(i0, 1); D.canh.splice(k.den, 0, c); if (pro()) { const tr = D.canh[k.den - 1], sau = D.canh[k.den + 1]; c.pd = (tr || sau).pd || ''; } } E.chon = { id: k.id, loai: 'canh' }; return veD(); }
+  if (k.them && k.id !== 'nhac') return chonVung(k.id, k.them);
   if (k.loai === 'doi' || k.loai === 'bam') chon(k.id, k.l); };
 cuon.addEventListener('pointerup', tha);
 cuon.addEventListener('pointercancel', () => { const k = keo; keo = null; if (k && (k.loai === 'cat' || k.dong)) veD(); });

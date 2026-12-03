@@ -27,7 +27,7 @@ export const NHOM_DANG = [
 export const DANG = [
   { key: 'dung', nhom: 'dung', ten: 'Đứng thẳng', mo_ta: 'Đứng tự nhiên, tay buông hai bên.', khop: doi({ vai_t: [0, 0, 5] }) },
   { key: 'dung_nghi', nhom: 'dung', ten: 'Đứng nghỉ, dồn một chân', mo_ta: 'Dồn trọng lượng sang một chân, hông lệch nhẹ, thả lỏng.', khop: { hong: [0, 0, 4], than: [0, 0, -3], vai_t: [3, 0, 6], vai_p: [3, 0, -8], khuyu_p: [-12, 0, 0], dui_t: [0, 0, 2], dui_p: [-8, 0, -5], goi_p: [14, 0, 0] } },
-  { key: 'buoc_di', nhom: 'dung', ten: 'Đang bước đi', mo_ta: 'Giữa một bước chân: chân trái trước, tay phải trước.', khop: { than: [4, 0, 0], vai_t: [18, 0, 5], vai_p: [-22, 0, -5], khuyu_p: [-20, 0, 0], dui_t: [-24, 0, 0], goi_t: [6, 0, 0], dui_p: [16, 0, 0], goi_p: [24, 0, 0] } },
+  { key: 'buoc_di', nhom: 'dung', ten: 'Đi bộ (bước chân chạy)', loai: 'chu_ky', mo_ta: 'Vòng bước chân: chân và tay đưa xen kẽ, số bước theo quãng đường người đi trong shot (đứng yên thì bước tại chỗ).', khop: buocTai(0.25) },
   { key: 'cui_nhat', nhom: 'dung', ten: 'Cúi xuống nhặt', mo_ta: 'Gập người, khuỵu gối, tay với xuống đất.', khop: doi({ than: [55, 0, 0], nguc: [15, 0, 0], dau: [-20, 0, 0], vai_t: [-55, 0, 8], khuyu_t: [-10, 0, 0], dui_t: [-45, 0, 0], goi_t: [60, 0, 0] }) },
 
   { key: 'quay_trai', nhom: 'dau', ten: 'Quay đầu sang trái', mo_ta: 'Đầu và vai xoay sang trái người, mắt nhìn ngang.', khop: doi({ vai_t: [0, 0, 5], nguc: [0, 20, 0], co: [0, 25, 0], dau: [0, 50, 0] }) },
@@ -55,6 +55,16 @@ export const DANG = [
   { key: 'vui_mung', nhom: 'cam_xuc', ten: 'Vui mừng, dang tay', mo_ta: 'Ngẩng đầu, dang rộng hai tay — gặp lại bà, thấy bữa tiệc.', khop: doi({ than: [-6, 0, 0], co: [-8, 0, 0], dau: [-14, 0, 0], vai_t: [-30, 0, 70], khuyu_t: [-15, 0, 0] }) },
 ];
 
+/** VÒNG BƯỚC CHÂN (anh 03/12/2026 "áp dáng đi mà preview không thấy bước"): góc khớp ở pha p (0–1 = một vòng = hai bước). Đùi đưa ±24°, gối gập khi chân
+ *  đưa ra sau / nhấc lên, tay đưa ngược chân, hông lắc nhẹ. Dùng cho dáng loai 'chu_ky' — số vòng theo quãng đường đi (dangTai). */
+function buocTai(p) { const a = 2 * Math.PI * p, s = Math.sin(a), c = Math.cos(a), g = (x) => Math.max(0, x);
+  return { hong: [0, 4 * s, 0], than: [4, -3 * s, 0], dui_t: [-24 * s, 0, 0], goi_t: [6 + 38 * g(-c) * g(s + 0.3), 0, 0], dui_p: [24 * s, 0, 0], goi_p: [6 + 38 * g(c) * g(-s + 0.3), 0, 0],
+    vai_t: [18 * s, 0, 5], khuyu_t: [-12 - 10 * g(-s), 0, 0], vai_p: [-18 * s, 0, -5], khuyu_p: [-12 - 10 * g(s), 0, 0] }; }
+const BUOC_VONG = 110;   // cm cho một vòng (hai bước) của người cao ~130–170
+/** số vòng bước trong shot: theo đường đi (tam → nhip → den); đứng yên = 2 vòng (bước tại chỗ) */
+function soVong(v) { const ds = [v?.tam, ...(v?.nhip || []).map((q) => q.p), v?.den].filter((p) => Array.isArray(p)); let L = 0; for (let i = 1; i < ds.length; i++) L += Math.hypot(ds[i][0] - ds[i - 1][0], ds[i][1] - ds[i - 1][1]);
+  return L > 20 ? Math.max(1, L / BUOC_VONG) : 2; }
+
 /** đoạn mocap thật — nạp từ ./tu-the/mc.json (scripts/tu-the-mocap.mjs): [{ key, ten, mo_ta, giay, vung, khung: [{khớp → quaternion [x,y,z,w]}] }] */
 export const MOCAP = [];
 let napMc = null;
@@ -75,6 +85,7 @@ const KQ = new WeakMap();
 /** khớp (quaternion) của MỘT dáng tại phần t (0–1) — dáng tĩnh đổi từ góc độ (nhớ sẵn); mocap lấy khung theo t, slerp giữa hai khung */
 function khopCua(d, t = 0) {
   if (!d) return {};
+  if (d.loai === 'chu_ky') { const b = buocTai(t), r = {}; for (const [k, x] of Object.entries(b)) r[k] = quatYXZ(x); return r; }
   if (d.loai !== 'mc') { if (!KQ.has(d)) KQ.set(d, Object.fromEntries(Object.entries(d.khop || {}).map(([k, v]) => [k, quatYXZ(v)]))); return KQ.get(d); }
   const n = d.khung?.length || 0; if (!n) return {};
   const f = Math.min(n - 1, Math.max(0, t * (n - 1))), i = Math.floor(f), j = Math.min(n - 1, i + 1);
@@ -90,12 +101,13 @@ export const khoangDang = (v) => { const a = v?.dang_tu != null && Number.isFini
  *  Mocap ở dáng mở: chạy từ đầu shot tới lúc bắt đầu chuyển. Mocap ở dáng kết: chạy trong khoảng chuyển, xong thì dừng ở khung cuối.
  *  Không đổi dáng mà dáng là mocap: chạy suốt shot. Mocap thân trên: chân lấy theo dáng kia (hoặc đứng). macDinh = dáng khi người không khai. */
 export function dangTai(v, u, macDinh) {
+  const pha = (d, t) => (d.loai === 'chu_ky' ? khopCua(d, t * soVong(v)) : khopCua(d, t));
   const a = dangTheoKey(v?.dang) || dangTheoKey(macDinh) || DANG[0], b = dangTheoKey(v?.dang_den) || a, [u0, u1] = khoangDang(v);
 
-  if (b === a) return a.loai === 'mc' && a.vung === 'tren' ? { ...khopCua(dangTheoKey(macDinh) || DANG[0]), ...khopCua(a, u) } : khopCua(a, u);
-  const ka = a.loai === 'mc' ? { ...(a.vung === 'tren' ? khopCua(b.loai === 'mc' ? DANG[0] : b) : {}), ...khopCua(a, Math.min(1, u / Math.max(0.01, u0))) } : khopCua(a, 0);
+  if (b === a) return a.loai === 'mc' && a.vung === 'tren' ? { ...khopCua(dangTheoKey(macDinh) || DANG[0]), ...khopCua(a, u) } : pha(a, u);
+  const ka = a.loai === 'mc' ? { ...(a.vung === 'tren' ? khopCua(b.loai === 'mc' ? DANG[0] : b) : {}), ...khopCua(a, Math.min(1, u / Math.max(0.01, u0))) } : pha(a, a.loai === 'chu_ky' ? u : 0);
   if (b.loai === 'mc') { const t = Math.min(1, Math.max(0, (u - u0) / (u1 - u0))), kb = { ...(b.vung === 'tren' ? khopCua(a.loai === 'mc' ? DANG[0] : a) : {}), ...khopCua(b, t) }; return tron(ka, kb, muot((u - u0) / ((u1 - u0) * 0.12))); }
-  return tron(ka, khopCua(b, 0), muot((u - u0) / (u1 - u0)));
+  return tron(ka, pha(b, b.loai === 'chu_ky' ? u : 0), muot((u - u0) / (u1 - u0)));
 }
 /** người có đổi dáng / có mocap trong shot không (animatic cần nhiều khung) */
-export const coDongDang = (v) => !!((v?.dang_den && v.dang_den !== (v.dang || 'dung')) || dangTheoKey(v?.dang)?.loai === 'mc' || dangTheoKey(v?.dang_den)?.loai === 'mc');
+export const coDongDang = (v) => !!((v?.dang_den && v.dang_den !== (v.dang || 'dung')) || dangTheoKey(v?.dang)?.loai === 'chu_ky' || dangTheoKey(v?.dang_den)?.loai === 'chu_ky' || dangTheoKey(v?.dang)?.loai === 'mc' || dangTheoKey(v?.dang_den)?.loai === 'mc');

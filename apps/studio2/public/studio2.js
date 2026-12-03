@@ -2924,3 +2924,10 @@ async function apKieu() { const c = D.canh.find((x) => x.id === E.kmCanh), hop =
   const k = KM.kieuTheoKey(E.kmKey), ctx = ctxKieu(c, hop.querySelector('[data-kmnv]')?.value), tb = hop.querySelector('#kmTb'); if (!k || !ctx) return;
   const p = k.dung(ctx); if (!('nham_tu' in p)) p.nham_tu = null; p.chuyen_may = null;
   try { await luu3(c, p); if (tb) tb.textContent = `✓ Đã áp "${k.ten}" — bấm ↶ ở mặt bằng để trả lại`; } catch (e) { if (tb) tb.textContent = '✕ ' + (e.message || e); } }
+
+/* Menu thả (details.tl-hang / .mb-menu, góp ý #2025): chuẩn như mos2 — bấm ra ngoài hoặc Esc là đóng, mở cái này thì cái khác đóng */
+const POP_SEL = 'details.tl-hang[open], details.mb-menu[open]';
+const dongPop = (tru) => { let co = false; for (const d of document.querySelectorAll(POP_SEL)) if (!tru || !d.contains(tru)) { d.open = false; co = true; } return co; };
+document.addEventListener('pointerdown', (e) => { dongPop(e.target); }, true);
+document.addEventListener('toggle', (e) => { const d = e.target; if (d.open && d.matches?.('details.tl-hang, details.mb-menu')) dongPop(d); }, true);
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && dongPop(null)) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);

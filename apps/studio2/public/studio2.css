@@ -182,13 +182,15 @@ html.dung-mo body { padding-block: 10px }
 .kc-1 { color: #f2c770; text-shadow: 0 0 2px #05070f, 0 2px 8px rgba(5,7,15,.9); text-transform: uppercase; letter-spacing: .02em }
 .kc-2 { background: rgba(243,241,234,.94); color: #141a33; padding: .35em .6em; border-radius: .3em; font-family: var(--f-than); font-weight: 600 }
 .k-ve { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(5,7,15,.6); color: var(--man-chu); font-weight: 600 }
-.k-dk { display: flex; align-items: center; justify-content: center; gap: 6px }
-.k-dk .bt { min-width: 38px } .k-dk #kChay { min-width: 92px }
+/* chân khung xem (góp ý #2025): khung hẹp thì nút co lại, giờ không xuống dòng, thiếu chỗ thì xuống hàng gọn thay vì tràn ra ngoài khung */
+.k-dk { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 6px; min-width: 0; max-width: 100% }
+.k-dk .bt { min-width: 32px; padding-inline: 8px; white-space: nowrap } .k-dk #kChay { min-width: 72px }
+.k-dk .so { white-space: nowrap; font-variant-numeric: tabular-nums; font-size: 12px }
 /* hiện / ẩn thứ đè lên hình (góp ý #2002): bỏ tick trong menu Hiện = không bao giờ hiện (nhớ), Ẩn tạm = ẩn hết tới khi bấm lại */
 /* menu mở lên trên, canh mép phải của nút (bên phải là mép khung, mở sang phải sẽ bị cắt); chữ nút không đổi độ dài để hàng nút đứng yên */
 .k-hien .tl-hang-ds { top: auto; bottom: calc(100% + 4px); right: 0; left: auto; white-space: nowrap }
 .k-hien.co-an > summary { box-shadow: inset 0 0 0 2px #c9962e }
-.k-dk #kAnTam { min-width: 78px }
+.k-dk #kAnTam { min-width: 0 }
 .k-dk #kAnTam[aria-pressed="true"] { background: var(--ink-1, #141a33); color: #fff }
 .k.an-mo .k-mo, .k.an-chu .k-chu, .k.an-hop .k-hop, .k.an-tam .k-mo, .k.an-tam .k-chu, .k.an-tam .k-hop { display: none }
 .so { font: 500 12.5px var(--f-so); color: var(--ink-2); font-variant-numeric: tabular-nums }

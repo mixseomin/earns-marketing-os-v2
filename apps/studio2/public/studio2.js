@@ -2929,5 +2929,9 @@ async function apKieu() { const c = D.canh.find((x) => x.id === E.kmCanh), hop =
 const POP_SEL = 'details.tl-hang[open], details.mb-menu[open]';
 const dongPop = (tru) => { let co = false; for (const d of document.querySelectorAll(POP_SEL)) if (!tru || !d.contains(tru)) { d.open = false; co = true; } return co; };
 document.addEventListener('pointerdown', (e) => { dongPop(e.target); }, true);
-document.addEventListener('toggle', (e) => { const d = e.target; if (d.open && d.matches?.('details.tl-hang, details.mb-menu')) dongPop(d); }, true);
+/* mở ra mà bị khung cắt mép (hàng nút xuống dòng, khung hẹp) thì lật canh sang mép còn chỗ */
+const giuPopTrongKhung = (d) => { const m = d.querySelector(':scope > .tl-hang-ds, :scope > .mb-menu-ds'); if (!m) return; m.style.left = m.style.right = '';
+  let k = d.parentElement; while (k && k !== document.body && getComputedStyle(k).overflow === 'visible') k = k.parentElement;
+  const b = (k || document.body).getBoundingClientRect(), r = m.getBoundingClientRect(); if (r.left < b.left) { m.style.left = '0'; m.style.right = 'auto'; } else if (r.right > b.right) { m.style.right = '0'; m.style.left = 'auto'; } };
+document.addEventListener('toggle', (e) => { const d = e.target; if (d.open && d.matches?.('details.tl-hang, details.mb-menu')) { dongPop(d); giuPopTrongKhung(d); } }, true);
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && dongPop(null)) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);

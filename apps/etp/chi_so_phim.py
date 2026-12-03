@@ -8,7 +8,7 @@ Ethopex không có số này (API contents / movie/groups chỉ có mô tả, t�
   Nguồn khác (flickreels, goodshort, youtube…) ghi loi = "nguồn chưa đọc được" để biết là chưa có số, không phải số 0.
 Phạm vi: phim của etp.phim (đã / đang lên camp) trước, rồi thư viện Ethopex (etp.thu_vien_phim, phim mới 60 ngày) — mỗi phim tối đa một lần / 20 giờ,
 mỗi lượt tối đa SO phim (dong-bo 10 phút gọi chay() → ~8.000 phim / ngày). Mỗi ngày một hàng / phim → view etp.chi_so_phim_moi có mức tăng 7 ngày.
-Chạy tay: python3 chi_so_phim.py [--so N] [--thu <url>]"""
+Chạy tay: python3 chi_so_phim.py [--so N] [--thu <url>] [--cid 123,456 = đọc ngay các phim này]"""
 import json, os, re, subprocess, sys, urllib.error, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
@@ -67,15 +67,17 @@ def doc(url):
     return kq
 
 
-def chay(so=SO):
+def chay(so=SO, ids=None):
+    """ids = phim anh vừa mở mà chưa có số (etp2 ngăn phim / phiếu lên camp) → đọc NGAY, bỏ qua hàng đợi và mốc 20 giờ"""
+    loc = f"where u.id in ({','.join(str(int(i)) for i in ids)})" if ids else "where c.luc is null or c.luc < now() - interval '20 hours'"
     ds = [l.split("|", 1) for l in q(f"""
         with ung as (
           select content_id::bigint id, url, 0 uu from etp.phim where url like 'http%'
           union all
-          select content_id, url, 1 from etp.thu_vien_phim where url like 'http%' and tao > now() - interval '60 days')
+          select content_id, url, 1 from etp.thu_vien_phim where url like 'http%' and (tao > now() - interval '60 days' {"or true" if ids else ""}))
         select distinct on (u.id) u.id || '|' || u.url from ung u
           left join (select content_id, max(luc) luc from etp.chi_so_phim group by 1) c on c.content_id = u.id
-         where c.luc is null or c.luc < now() - interval '20 hours'
+         {loc}
          order by u.id, u.uu""").splitlines() if "|" in l]
     # ưu tiên: phim etp.phim, rồi phim chưa đọc lần nào — sắp lại sau distinct
     uu = set(q("select content_id from etp.phim").split())
@@ -97,7 +99,9 @@ def chay(so=SO):
 
 
 if __name__ == "__main__":
-    if "--thu" in sys.argv:
+    if "--cid" in sys.argv:
+        print(json.dumps(chay(ids=[int(x) for x in sys.argv[sys.argv.index("--cid") + 1].split(",")]), ensure_ascii=False))
+    elif "--thu" in sys.argv:
         print(json.dumps(doc(sys.argv[sys.argv.index("--thu") + 1]), ensure_ascii=False))
     else:
         print(json.dumps(chay(int(sys.argv[sys.argv.index("--so") + 1]) if "--so" in sys.argv else SO), ensure_ascii=False))

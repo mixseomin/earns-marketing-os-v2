@@ -2185,4 +2185,6 @@ export const LUAT = [
   { card: 'free-2024', tep: 'apps/xuong-video/scripts/ethopex/cta_qc.py', cam: '(?-i:\\bFREE\\b)', vi: '#2024 "Ko được chặn key này": cổng chữ nhà không chặn chữ FREE đứng riêng' },
   { card: 'free-2024', tep: 'apps/xuong-video/scripts/ethopex/cta_qc.py', cam: '(?-i:\\bGRATIS\\b)', vi: '#2024: cùng lớp, chữ GRATIS (bản ES) đứng riêng không chặn' },
   { card: 'free-2024', tep: 'apps/xuong-video/scripts/ethopex/kiem-thoai.py', co: 'for c in qua_free: assert not soat(c, True)', vi: '#2024: tự kiểm cổng chữ phải giữ bài "FREE / GRATIS / X | FREE qua cổng"' },
+  { card: 'free-2024', tep: 'apps/xuong-video/scripts/ethopex/cho_len.py', co: 'def xet_lai_cong', vi: '#2024 "Vẫn còn": lỗi cổng chữ cũ trong Chờ lên phải được soát lại theo luật hiện hành mỗi lượt, không nằm nghỉ 6 giờ sau khi luật đã đổi' },
+  { card: 'free-2024', tep: 'apps/xuong-video/scripts/ethopex/cho_len.py', co: 'assert con_chan("THOAI CHAN: 1 khung — đoạn 0.0–19.333333s không cắt (cổng chữ nhà chặn từ: FREE)") is False', vi: '#2024: tự kiểm Chờ lên giữ bài "lỗi cũ chặn FREE hết hiệu lực"' },
 ];

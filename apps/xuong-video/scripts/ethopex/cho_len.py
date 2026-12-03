@@ -11,7 +11,7 @@ Dùng: python3 cho_len.py len      — chạy len-creative cho mọi bản đã 
       python3 cho_len.py ds       — liệt kê hàng chờ
       python3 cho_len.py --tu-kiem
 tra-repo-ok: mã dán keo nội bộ (bảng etp.cho_len, migration 0485)."""
-import hashlib, json, os, subprocess, sys, time
+import hashlib, json, os, re, subprocess, sys, time
 D = os.path.dirname(os.path.abspath(__file__)); C = os.path.expanduser("~/.cache/ethopex")
 sys.path.insert(0, D)
 DAU = "⏸ CHỜ ANH DUYỆT"   # người gọi dò chuỗi này (dong_phim, thu-vien-len, anh-tinh) → đứng chờ, không coi là lỗi / không sinh lại
@@ -45,8 +45,42 @@ def dong_cho(x, ma, ly=LY, cho=True):
     return {"camp_cu": x.get("camp"), "content_id": x.get("content_id"), "creative_id": None, "lang": x.get("lang"), "lo": x.get("lo", ma), "ten": x.get("ten"),
             "ok": False, "cho_anh": cho, "loi": ly, "mau": x.get("mau"), "tv": x.get("tv")}
 
+# LỖI CỔNG CHỮ NHÀ HẾT HIỆU LỰC KHI LUẬT ĐỔI (anh 03/12/2026 #2024 "Vẫn còn !?"): luật đã thôi chặn chữ FREE từ 09:56, nhưng Chờ lên #339 Get Out of My Bugatti
+# vẫn mang câu lỗi "cổng chữ nhà chặn từ: FREE" ghi lúc 09:23 và nằm nghỉ LOI_NGHI 6 giờ — lỗi cũ sống lâu hơn luật đã sinh ra nó. Mỗi lượt: soát lại các từ trong câu lỗi
+# bằng ĐÚNG cổng hiện hành (kiem-thoai.soat); không từ nào còn bị chặn → xoá câu lỗi để lượt kế lên lại ngay (cổng thật vẫn soát lại cả video lúc lên — xoá nhầm chỉ tốn một lượt soát).
+_MAU_CAU = re.compile(r"«(.*)» \(từ: [^)]*\)\s*$", re.S)
+_MAU_TU = re.compile(r"cổng chữ nhà chặn từ: (.*)\)\s*$", re.S)
+_KT = []
+def con_chan(loi):
+    """câu lỗi cổng chữ nhà còn đúng theo luật HIỆN HÀNH không → True / False; None = không phải lỗi cổng chữ nhà (giữ nghỉ như cũ)"""
+    s_ = str(loi or "")
+    if not s_.startswith("THOAI CHAN:") or "(Meta" in s_: return None
+    m = _MAU_CAU.search(s_); tu = [m.group(1)] if m else None
+    if tu is None:
+        m = _MAU_TU.search(s_)
+        if not m: return None
+        if len(m.group(1)) >= 80: return True   # kiem-thoai cắt danh sách từ ở 80 ký tự → từ cuối có thể bị cụt, không đoán
+        tu = [x for x in m.group(1).split(", ") if x.strip()]
+    if not _KT:
+        import importlib.util as _iu
+        sp = _iu.spec_from_file_location("kiem_thoai", os.path.join(D, "kiem-thoai.py")); mo = _iu.module_from_spec(sp); sp.loader.exec_module(mo); _KT.append(mo)
+    return any(_KT[0].soat(x, True) for x in tu) if tu else True
+
+def xet_lai_cong():
+    """bản đã duyệt đang nghỉ vì lỗi cổng chữ nhà mà luật hiện hành không còn chặn → xoá câu lỗi (lượt kế lên lại, etp2 thôi hiện lỗi cũ)"""
+    for l in (_sql("select row_to_json(t) from (select id, loi from etp.cho_len where trang_thai = 'duyet' and loi like 'THOAI CHAN:%') t") or "").splitlines():
+        if not l.strip(): continue
+        v = json.loads(l)
+        try: cc = con_chan(v["loi"])
+        except Exception as e: print(f"⚠ xét lại lỗi cổng chữ #{v['id']} hỏng: {e}", file=sys.stderr); continue
+        if cc is False:
+            _sql(f"update etp.cho_len set loi = null, cap_nhat = now() where id = {v['id']} and trang_thai = 'duyet' and loi = {s(v['loi'])}")
+            print(f"#{v['id']}: luật cổng chữ đã đổi, lỗi cũ hết hiệu lực ({v['loi'][:90]}) → lên lại lượt này", flush=True)
+
 def loc(lo, ma):
     """→ (lo_di: bản đi tiếp tới bulk-jobs, moi: bản mới cần đẩy kho rồi ghi 'cho', ra: dòng len.json của bản không đi tiếp)"""
+    try: xet_lai_cong()
+    except Exception as e: print(f"⚠ xét lại lỗi cổng chữ hỏng: {e}", file=sys.stderr)
     for x in lo: x["_khoa"] = khoa(x)
     ks = ",".join(s(x["_khoa"]) for x in lo)
     _sql(f"update etp.cho_len set trang_thai = 'duyet', cap_nhat = now(), loi = 'lượt lên trước bị cắt giữa chừng' where trang_thai = 'dang_len' and cap_nhat < now() - interval '{KET_TREO}' and khoa in ({ks})")
@@ -165,6 +199,8 @@ def nha(lo, ly):
 
 def chay_len():
     """bản đã duyệt chưa ai nhận (người gọi gốc là lệnh một lần: sửa CTA, dựng lại logo…) → chạy len-creative theo từng dạng"""
+    try: xet_lai_cong()
+    except Exception as e: print(f"⚠ xét lại lỗi cổng chữ hỏng: {e}", file=sys.stderr)
     ds = [json.loads(l) for l in (_sql(f"""select row_to_json(t) from (select id, khoa, dang, muc from etp.cho_len c where trang_thai = 'duyet'
             and not (coalesce(muc, '{{}}'::jsonb) ? 'cr_cu')   -- creative CŨ (phiếu CU): len-phieu.py tạo bản cùng video, không tải lại
             and (c.loi is null or c.cap_nhat < now() - {NGHI_SQL}) order by duyet_luc nulls last, id limit 20) t""") or "").splitlines() if l.strip()]
@@ -191,6 +227,12 @@ def tu_kiem():
     for k in ("CL.loc(", "CL.ghi_cho(", "CL.xong("): assert k in src, f"len-creative.py thiếu {k} — cổng chờ anh duyệt bị gỡ"
     assert src.index("CL.loc(") < src.index("bulk-jobs\",json"), "cổng chờ duyệt phải đứng trước bulk-jobs"
     assert "? 'cr_cu'" in open(os.path.abspath(__file__)).read().split("def chay_len")[1].split("def tu_kiem")[0], "chay_len phải bỏ thẻ creative cũ (len-phieu.py lo)"
+    # #2024: lỗi cổng chữ cũ phải được soát lại theo luật hiện hành
+    assert con_chan("THOAI CHAN: 1 khung — đoạn 0.0–19.333333s không cắt (cổng chữ nhà chặn từ: FREE)") is False, "#2024: lỗi cũ 'chặn từ: FREE' phải hết hiệu lực"
+    assert con_chan("THOAI CHAN: 2 khung — đoạn 0.0–19.3s không cắt (cổng chữ nhà chặn từ: FREE, bitch)") is True
+    assert con_chan("THOAI CHAN: 738s «You filthy bitch» (từ: bitch)") is True and con_chan("THOAI CHAN: 9s «WATCH FREE» (từ: FREE)") is False
+    assert con_chan("THOAI CHAN: 1 khung — đoạn 0.0–88.9s không cắt (Meta: Adult Sexual Exploitation)") is None and con_chan("lượt lên trước bị cắt giữa chừng") is None
+    assert con_chan("THOAI CHAN: 1 khung — đoạn 0–9s không cắt (cổng chữ nhà chặn từ: " + "x" * 80 + ")") is True
     print("cho_len tự kiểm: đạt")
 
 if __name__ == "__main__":

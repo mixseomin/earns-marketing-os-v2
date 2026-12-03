@@ -427,11 +427,15 @@ const dai = (c) => (c.khop != null ? c.tg < c.khop - 0.05 : docS(c) > c.tg + 0.3
 const KHUNG_NHO = new Map();
 function khungOpt(c) { const k = D.b3?.khoi || {}; return { doc: D.tile === '9:16', cao: Object.fromEntries(Object.entries(k).map(([t, x]) => [t, +x?.co?.[2] || 160])), laNguoi: (t) => { const x = k[t]; return !x || x.hinh === 'nguoi'; } }; }
 function khungLoi(c) { const raw = rawCua(c); if (!MBC?.soatKhung || !raw?.dat || !D.that) return []; const set = setCua(c), key = `${JSON.stringify(raw)}|${set?.id}|${D.tile}`, cu = KHUNG_NHO.get(c.id);
-  if (cu?.key === key) return cu.ds; let ds = []; try { ds = MBC.soatKhung(raw, MBC.vatHien(set?.du_lieu?.vat || [], raw.them), khungOpt(c)); } catch (e) { console.error('[soát khung]', e); } KHUNG_NHO.set(c.id, { key, ds }); return ds; }
+  if (cu?.key === key) return cu.ds; let ds = []; try { ds = MBC.soatKhung(raw, MBC.vatHien(set?.du_lieu?.vat || [], raw.them), khungOpt(c)); } catch (e) { console.error('[soát khung]', e); } KHUNG_NHO.set(c.id, { key, ds }); ghiSoatKhung(c, ds); return ds; }
+/** sổ chấm của shot (xv_canh.soat.khung, cùng chỗ studio.on lưu): kết quả soát khung đổi thì ghi lại */
+function ghiSoatKhung(c, ds, sua) { const g = GOC[c.id]; if (!g?.id || chiXem()) return; const loi = ds.map((x) => x.ghi), cu = g.soat?.khung;
+  if (!sua?.length && cu && cu.dat === !loi.length && JSON.stringify(cu.loi || []) === JSON.stringify(loi)) return;
+  const v = { dat: !loi.length, loi, ...(sua?.length ? { sua } : {}) }; g.soat = { ...(g.soat || {}), khung: { ...v, luc: new Date().toISOString() } }; ghiSv('luuSoatS2', g.id, 'khung', v).catch(() => {}); }
 /** SỬA MÁY THEO CHUẨN cho một hay nhiều shot (0₫, không AI): lùi / xoay máy quanh điểm ngắm tới khi hết lỗi khung; lưu như sửa tay (↶ hoàn tác được) */
 async function suaMayChuan(ds) { let n = 0; const con = [];
   for (const c of ds) { const raw = rawCua(c); if (!raw?.dat || !khungLoi(c).length) continue; const set = setCua(c), kq = MBC.suaKhung(raw, MBC.vatHien(set?.du_lieu?.vat || [], raw.them), khungOpt(c));
-    if (kq.sua.length) { await luu3(c, { dat: kq.may.dat, ...(raw.dat_den ? { dat_den: kq.may.dat_den } : {}), ...(raw.khoa?.length ? { khoa: kq.may.khoa } : {}) }); n++; }
+    if (kq.sua.length) { ghiSoatKhung(c, kq.con, kq.sua); await luu3(c, { dat: kq.may.dat, ...(raw.dat_den ? { dat_den: kq.may.dat_den } : {}), ...(raw.khoa?.length ? { khoa: kq.may.khoa } : {}) }); n++; }
     if (kq.con.length) con.push(`shot ${D.canh.indexOf(c) + 1}: ${kq.con.map((x) => x.ghi).join(', ')}`); }
   KHUNG_NHO.clear(); anim3d(); veD();
   bao(`${n ? `Đã sửa máy ${n} shot theo chuẩn khung hình (↶ hoàn tác được).` : 'Không shot nào sửa được bằng lùi / xoay máy.'}${con.length ? ` Còn lệch, cần đổi chỗ người hoặc bộ set: ${con.join(' · ')}` : ''}`, !!con.length, 14000); }
@@ -1487,6 +1491,15 @@ function veTtPro(c) {
     if (D.that) for (const s of tayCua(c).loi) d('canh', `Đồ ở tay: ${esc(s)}`);
     (c.soi || []).forEach((s, k) => d('canh', `Clip: ${esc(s.toLowerCase())}`, `<button type="button" class="bt" data-d="boSoi" data-g="${k}">Đã xem</button>`));
     if (i) d('ok', 'Nối với cảnh trước');
+    // SỔ CHẤM của shot — mọi điểm soát / chấm studio đã lưu (giống trang shot của studio.on): soat.*, kiem_khung, soi_mat, diem_prompt, soi_clip
+    { const g = GOC[c.id] || {}, kl = khungLoi(c), chu = (x) => (typeof x === 'string' ? x : x?.mo_ta || x?.loi || x?.sua || x?.ten || JSON.stringify(x)).toString().slice(0, 300);
+      if (kl.length) kl.forEach((x) => d('loi', `Khung hình: ${esc(x.ghi)}`, '<button type="button" class="bt" data-d="mbSuaKhung">Sửa máy theo chuẩn</button>')); else if (rawCua(c)?.dat && MBC?.soatKhung) d('ok', 'Khung hình đạt chuẩn vùng an toàn');
+      const TEN_SOAT = { khung: 'Khung hình (đã lưu)', clip: 'Soát clip', may: 'Soát máy', anh: 'Soát ảnh' }, luc = (x) => (x?.luc ? ` · ${new Date(x.luc).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' })}` : '');
+      for (const [k, x] of Object.entries(g.soat || {})) { if (k === 'khung' && kl.length) continue; if (x?.dat) d('ok', `${esc(TEN_SOAT[k] || k)}: đạt${luc(x)}${x.sua?.length ? ` · đã sửa: ${esc(x.sua.join(', '))}` : ''}`); else (x?.loi?.length ? x.loi : ['chưa đạt']).forEach((l) => d('canh', `${esc(TEN_SOAT[k] || k)}: ${esc(chu(l))}${luc(x)}`)); }
+      if (g.kiem_khung) { if (g.kiem_khung.dat) d('ok', `Kiểm khung ảnh: đạt${luc(g.kiem_khung)}`); else (g.kiem_khung.loi || ['chưa đạt']).forEach((l) => d('canh', `Kiểm khung ảnh: ${esc(chu(l))}`)); }
+      if (g.soi_mat) d(g.soi_mat.dat ? 'ok' : 'canh', `Soi mặt: ${g.soi_mat.dat ? 'đạt' : 'lệch'}${(g.soi_mat.ket || []).map((x) => ` · ${esc(x.ten || '')} giống ${Math.round((+x.giong || 0) * 100)}%`).join('')}${luc(g.soi_mat)}`);
+      if (g.diem_prompt && typeof g.diem_prompt === 'object') d('ok', `Điểm prompt: ${esc(Object.entries(g.diem_prompt).filter(([, v]) => typeof v === 'number').map(([k2, v]) => `${k2} ${v}`).join(' · ') || 'đã chấm')}`);
+      if (g.soi_clip && !g.soi_clip.bo_qua && g.soi_clip.dat) d('ok', `Soi clip: đạt${luc(g.soi_clip)}`); }
     h = (r.join('') || '<span class="nho">Chưa có gì để soát.</span>') + (D.that && !co('nk') ? '<div><button type="button" class="bt" data-d="nkBat">Xem từng bước sinh của cảnh</button></div>' : ''); }
   return `<div class="tt-tab" role="tablist">${T.map(([k, ten]) => `<button type="button" role="tab" data-d="ttTab" data-g="${k}" aria-selected="${t === k}" title="${ten}">${ic(ten)}<span>${ten}</span>${k === 'soat' && n ? `<u>${n}</u>` : ''}</button>`).join('')}</div><div class="tt-pro">${h}</div>`;
 }

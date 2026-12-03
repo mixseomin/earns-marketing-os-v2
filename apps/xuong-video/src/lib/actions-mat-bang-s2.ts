@@ -295,3 +295,13 @@ export async function luuDienS2(tapId: number, khoa: string, dien: unknown, view
     await db.execute(sql`UPDATE xv_canh SET mb_s2 = jsonb_set(mb_s2, '{vi_tri}', ${JSON.stringify(vt)}::jsonb), updated_at = now() WHERE id = ${Number(id)} AND mb_s2 IS NOT NULL`); }
   return { ok: true, data: { so: vs.length } };
 }
+
+/** LƯU KẾT QUẢ SOÁT của Studio 2 vào sổ chấm của shot (xv_canh.soat[khoa]) — cùng chỗ studio.on.tc lưu soát clip / máy: mọi điểm chấm của shot nằm một nơi, mở lại vẫn còn.
+ *  khoa: 'khung' (soát khung hình theo chuẩn vùng an toàn — studio2 mb-chung.js › soatKhung) */
+export async function luuSoatS2(canhId: number, khoa: 'khung', kq: { dat: boolean; loi: string[]; sua?: string[] }): Promise<Kq<true>> {
+  const db = getDb(), me = await getCurrentUser(); if (!db || !me || !(await laAdmin())) return { ok: false, loi: 'không có quyền' };
+  if (!['khung'].includes(khoa)) return { ok: false, loi: 'khoá soát không hợp lệ' };
+  const v = { dat: !!kq?.dat, loi: (Array.isArray(kq?.loi) ? kq.loi : []).map(String).slice(0, 40), ...(Array.isArray(kq?.sua) && kq.sua.length ? { sua: kq.sua.map(String).slice(0, 20) } : {}), luc: new Date().toISOString() };
+  await db.execute(sql`UPDATE xv_canh SET soat = jsonb_set(coalesce(soat, '{}'::jsonb), ${`{${khoa}}`}::text[], ${JSON.stringify(v)}::jsonb) WHERE id = ${canhId}`);
+  return { ok: true, data: true };
+}

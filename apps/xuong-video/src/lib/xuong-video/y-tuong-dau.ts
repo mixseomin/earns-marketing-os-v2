@@ -26,11 +26,15 @@ const YT = z.object({ ten: z.string(), logline: z.string().describe('1 câu: ai 
 export type YTuong = z.infer<typeof YT>;
 
 /** 6 hướng cốt truyện khác hẳn nhau, tránh khuôn sáo */
-export async function sinhYTuong(o: { brief: string; boiCanh: string; thoiLuongS: number; model?: string; n?: number }) {
+/** SỔ Ý ĐÃ DÙNG (anh 03/12/2026 "viết tiếp 100 tập có đảm bảo chất lượng không"): lõi + nút + cơ chế của các tập trước cùng phim — viết tập mới cấm lặp lại,
+ *  hội đồng trừ điểm ý giống tập cũ. Không có sổ này thì sau vài tập mọi ý quy về một khuôn (6 ý đầu tiên đã cùng một khuôn "phép màu đổi bằng hy sinh"). */
+export type YDaDung = { tap: number; ten: string; logline: string; nut?: string };
+const taDaDung = (ds: YDaDung[]) => ds.map((d) => `Tập ${d.tap} «${d.ten}»: ${d.logline}${d.nut ? ` | nút: ${d.nut}` : ''}`).join('\n');
+export async function sinhYTuong(o: { brief: string; boiCanh: string; thoiLuongS: number; model?: string; n?: number; daDung?: YDaDung[] }) {
   const ks = theLoaiCua(o.brief).flatMap((k) => KHUON_SAO[k] ?? []);
   return sinhJson({ schema: z.object({ y: z.array(YT) }), max_tokens: 7000, ten: 'y-tuong-dau', model: o.model,
     system: `Bạn là biên kịch phim ngắn đoạt giải, ghét sự tầm thường. Đưa ra ${o.n ?? 6} hướng cốt truyện KHÁC HẲN NHAU cho một phim ${o.thoiLuongS} giây — mỗi hướng khác ở ÍT NHẤT MỘT TRỤC LỚN: ai là trung tâm (có thể không phải nhân vật chính quen thuộc), biến cố / sức mạnh phải TRẢ GIÁ gì, đổi thể loại pha trộn, đổi thời điểm kể (bắt đầu từ kết), giọng phim (lặng, hài đen, ngụ ngôn...).
-Phim ngắn kể bằng HÌNH: mỗi ý phải hiểu được khi tắt tiếng. Cụ thể, có hình ảnh, có cái giá thật. TUYỆT ĐỐI KHÔNG dùng các khuôn sáo sau (kể cả biến thể):\n- ${ks.join('\n- ')}`,
+Phim ngắn kể bằng HÌNH: mỗi ý phải hiểu được khi tắt tiếng. Cụ thể, có hình ảnh, có cái giá thật. TUYỆT ĐỐI KHÔNG dùng các khuôn sáo sau (kể cả biến thể):\n- ${ks.join('\n- ')}${o.daDung?.length ? `\n\nCÁC TẬP TRƯỚC CỦA PHIM ĐÃ DÙNG những lõi dưới đây — KHÔNG lặp lại lõi, cơ chế sức mạnh, kiểu cái giá hay kiểu kết của chúng; tập mới phải mở một hướng chưa đi:\n${taDaDung(o.daDung)}` : ''}\nĐừng để cả ${o.n ?? 6} ý cùng một khuôn (vd cùng 'phép màu đổi bằng hy sinh'): mỗi ý một cơ chế kịch tính khác.`,
     user: `Đề bài:\n${o.brief}\n\nNhân vật / bối cảnh có sẵn của phim (dùng được, không bắt buộc hết):\n${o.boiCanh}`,
     kiem: (d) => (d.y.length < 4 ? 'quá ít ý tưởng' : null) });
 }
@@ -43,11 +47,11 @@ const VAI = [
 ] as const;
 
 /** hội đồng người đọc so TỪNG CẶP → Elo (K = 32, khởi điểm 1000) */
-export async function dauLoai(ds: YTuong[], o: { model?: string } = {}) {
+export async function dauLoai(ds: YTuong[], o: { model?: string; daDung?: YDaDung[] } = {}) {
   const cap: [number, number][] = []; for (let i = 0; i < ds.length; i++) for (let j = i + 1; j < ds.length; j++) cap.push([i, j]);
   const ta = ds.map((y, i) => `#${i} «${y.ten}» — ${y.logline} | Nút: ${y.nut} | Hình: ${y.hinh} | Đọng lại: ${y.cam}`).join('\n');
   const kq = await Promise.all(VAI.map(([ma, vai]) => sinhJson({ schema: z.object({ thang: z.array(z.object({ a: z.number(), b: z.number(), chon: z.number(), vi_sao: z.string() })) }), max_tokens: 4000, ten: `dau-loai-${ma}`, model: o.model,
-    system: `Bạn là ${vai} So từng cặp ý tưởng phim ngắn, chọn ý BẠN muốn xem hơn. Trả đúng ${cap.length} cặp theo danh sách, "chon" là số # thắng, "vi_sao" một câu.`,
+    system: `Bạn là ${vai} So từng cặp ý tưởng phim ngắn, chọn ý BẠN muốn xem hơn.${o.daDung?.length ? ` Phim đã có các tập trước (dưới đây) — ý nào GIỐNG lõi / cơ chế / kiểu kết của tập cũ thì THUA, vì khán giả đã xem rồi:\n${taDaDung(o.daDung)}\n` : ''} Trả đúng ${cap.length} cặp theo danh sách, "chon" là số # thắng, "vi_sao" một câu.`,
     user: `Các ý tưởng:\n${ta}\n\nCác cặp: ${cap.map(([a, b]) => `(${a}, ${b})`).join(' ')}` })));
   const elo = ds.map(() => 1000), tk: (Tk | undefined)[] = [], ly: string[] = [];
   for (const [k, r] of kq.entries()) { if (!r.ok) continue; tk.push(r.tokens as Tk);

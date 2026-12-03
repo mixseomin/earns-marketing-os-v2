@@ -762,9 +762,12 @@ export async function vietKichBanTap(tapId: number, brief: string, thoiLuongS: n
   let briefViet = brief, tuyen: Record<string, unknown> | null = null; const moHinh = docKinhThanh(bc.kt).mo_hinh_chu || undefined;
   if (dauY) {
     const boiCanh = bc.nhanVat.map((v) => `${v.ten} (${v.loai}): ${String(v.mo_ta ?? '').slice(0, 160)}`).join('\n');
-    const y = await sinhYTuong({ brief, boiCanh, thoiLuongS, model: moHinh }); if (!y.ok) return loi(`sinh ý tưởng: ${y.loi}`);
+    // sổ ý đã dùng: ý thắng của các tập khác cùng phim (cham_kich_ban.tuyen.y[0]); tập chưa qua đấu loại thì lấy tóm tắt
+    const cu = (await db.execute(sql`SELECT so, ten, tom_tat, cham_kich_ban->'tuyen'->'y'->0 AS y FROM xv_tap WHERE phim_id = ${bc.tap.phim_id} AND id <> ${tapId} ORDER BY so`)) as unknown as Row[];
+    const daDung = cu.map((r) => { const w = r.y as { ten?: string; logline?: string; nut?: string } | null; return w?.logline ? { tap: Number(r.so), ten: String(w.ten ?? r.ten), logline: w.logline, nut: w.nut } : r.tom_tat ? { tap: Number(r.so), ten: String(r.ten), logline: String(r.tom_tat).slice(0, 300) } : null; }).filter((x): x is { tap: number; ten: string; logline: string; nut?: string } => !!x).slice(-40);
+    const y = await sinhYTuong({ brief, boiCanh, thoiLuongS, model: moHinh, daDung }); if (!y.ok) return loi(`sinh ý tưởng: ${y.loi}`);
     await ghiChu(bc.tap.phim_id, `Sinh ${y.data.y.length} ý tưởng · tập ${bc.tap.so}`, y);
-    const d = await dauLoai(y.data.y, { model: moHinh }); if (!d.soVai) return loi('hội đồng người đọc không chấm được');
+    const d = await dauLoai(y.data.y, { model: moHinh, daDung }); if (!d.soVai) return loi('hội đồng người đọc không chấm được');
     await ghiChu(bc.tap.phim_id, `Đấu loại ý tưởng (${d.soVai} vai) · tập ${bc.tap.so}`, { ok: true, model: y.model, tokens: d.tokens });
     const w = d.xep[0]!.y;
     briefViet = `${brief}\n\nÝ TƯỞNG ĐÃ CHỌN (thắng đấu loại của ${d.soVai} vai người đọc — viết ĐÚNG ý này, không quay về ý quen):\n«${w.ten}» — ${w.logline}\nNút bất ngờ: ${w.nut}\nKể bằng hình (tắt tiếng vẫn hiểu): ${w.hinh}\nĐọng lại: ${w.cam}`;

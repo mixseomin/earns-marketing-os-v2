@@ -389,6 +389,7 @@ const BO_CUC = {
   hinh: { ten: 'Kể chuyện bằng hình', cho: 'Kể chuyện có người dẫn, thiếu nhi, slideshow ảnh: chọn hình và lời', o: { tv: [0, 0, 6, 16], xem: [6, 0, 12, 16], tt: [18, 0, 6, 16] }, tab: { tv: ["pc", "kb", "mu"], tt: ["lp", "mb", "nk", "hd", "qt", "cn"] } },
   may: { ten: 'Video máy dựng', cho: 'Top, so sánh, câu đố, lật thẻ, carousel: máy dựng cả tập từ dữ liệu', o: { kb: [0, 0, 6, 16], xem: [6, 0, 12, 16], tt: [18, 0, 6, 16] }, tab: { kb: ["pc", "tv"], tt: ["mu", "lp", "mb", "nk", "hd", "qt", "cn"] } },
   lam: { ten: 'Làm video mới', cho: 'Đi từng bước của quy trình studio: ý tưởng, kịch bản, cảnh, ảnh, giọng, clip, xuất (phim của studio)', o: { qt: [0, 0, 8, 16], xem: [8, 0, 8, 16], kb: [16, 0, 8, 8], tt: [16, 8, 8, 8] }, tab: { qt: ["pc", "tv"], kb: ["mu", "lp", "mb"], tt: ["nk", "hd", "cn"] } },
+  previs: { ten: 'Previs 3 khung', cho: 'Dựng cảnh 3D như phim thật: mặt bằng 3D, khung máy (Pass hoặc Ảnh), phân cảnh — xong xuất pass cho model video', o: { mb: [0, 0, 12, 16], xem: [12, 0, 6, 16], pc: [18, 0, 6, 9], tt: [18, 9, 6, 7] }, tab: { mb: ["lp"], pc: ["kb", "tv"], tt: ["mu", "nk", "hd", "qt", "cn"] } },
   soi: { ten: 'Soi từng bước sinh', cho: 'Gỡ lỗi mọi loại video: phân cảnh và nhật ký lượt sinh (phim của studio)', o: { pc: [0, 0, 6, 16], xem: [6, 0, 8, 16], nk: [14, 0, 10, 8], tt: [14, 8, 10, 8] }, tab: { pc: ["kb", "tv"], nk: ["hd", "qt", "cn"], tt: ["mu", "lp", "mb"] } },
 };
 // Timeline là một widget như mọi widget khác (góp ý #1752): bố cục đặt sẵn / bố cục cũ chưa có nó → dồn các ô lên 11 hàng trên, Timeline nằm dải 5 hàng dưới cùng, kéo đi đâu cũng được
@@ -446,8 +447,8 @@ async function napMach() { const t = D.that; if (!t?.tap) return;
   await b2; }
 /** BẢN 2D + ANIMATIC 0đ (anh 30/11/2026): shot chưa có keyframe vẫn có hình — hai khung vẽ máy ĐẦU / CUỐI shot (người, tên, bối cảnh, hành động, lời)
  *  từ studio (bang2dTapS2, không gọi AI). Nằm NGOÀI D (sổ hoàn tác chép cả D). Lưới + trình phát dùng qua hinh(c, p): nửa đầu shot = khung đầu, nửa sau = khung cuối. */
-let B2D = {}, B2D_TAP = null;
-async function nap2d(tap) { if (D.that?.tap !== tap) return; if (B2D_TAP !== tap) B2D = {}; B2D_TAP = tap; taiB3(); anim3d(); tuTaoMb(tap); }
+let B2D = {}, B2D_TAP = null, B2P = {};   // B2P: khung PASS điều khiển (độ sâu + màu nhân vật) — chỉ chụp khi đang xem nguồn Pass
+async function nap2d(tap) { if (D.that?.tap !== tap) return; if (B2D_TAP !== tap) { B2D = {}; B2P = {}; } B2D_TAP = tap; taiB3(); anim3d(); tuTaoMb(tap); }
 /** CHUẨN HOÁ (anh 01/12/2026 "2 dạng này đang lẫn lộn"): mọi khung nháp đều chụp từ mặt bằng 3D — shot nào chưa có mặt bằng thì máy tự đặt khi mở tập (0₫), rồi dựng các bối cảnh còn trống */
 const daTuTao = new Set();
 function tuTaoMb(tap) { if (daTuTao.has(tap) || chiXem() || !D.canh.some((c) => !c.m3 && GOC[c.id])) return; daTuTao.add(tap);
@@ -461,8 +462,10 @@ const hinh = (c, p = 0) => (la2d(c) ? khungTai(B2D[c.id], p) : c.anh);
 function canhTai(t) { let s = 0; for (let i = 0; i < D.canh.length; i++) { const c = D.canh[i]; if (t < s + c.tg || i === D.canh.length - 1) return { c, i, s }; s += c.tg; } }
 const canhChon = () => (E.chon && E.chon.id !== 'nhac' ? canh(E.chon.id) : null);
 const anhNv = (n) => n.anh || NV(n.id), nguoiNoi = () => [...new Set(D.canh.flatMap((c) => c.thoai.map((t) => t.ai)))];
-const coLop = () => D.canh.some((c) => c.lop), coClip = () => !!D.vid || D.canh.some((c) => c.vid), nguonCo = () => [coLop() ? 'lop' : null, D.vid3 || D.canh.some((c) => c.k3 || c.vid3) ? '3d' : null, 'anh', coClip() ? 'clip' : null].filter(Boolean);
-const TEN_NG = { lop: 'Lớp', '3d': '3D', anh: 'Ảnh', clip: 'Clip' }, nguonDau = () => (!pro() ? 'anh' : coLop() ? 'lop' : coClip() ? 'clip' : 'anh');
+const coLop = () => D.canh.some((c) => c.lop), coClip = () => !!D.vid || D.canh.some((c) => c.vid), nguonCo = () => [coLop() ? 'lop' : null, D.vid3 || D.canh.some((c) => c.k3 || c.vid3) ? '3d' : null, 'anh', coClip() ? 'clip' : null, la2dTap() && D.canh.some((c) => c.m3) ? 'pass' : null].filter(Boolean);
+/** khung PASS của shot ở tỉ lệ p (0..1); chưa chụp thì ảnh thường */
+const passTai = (c, p) => (B2P[c.id] ? khungTai(B2P[c.id], p) : hinh(c, p));
+const TEN_NG = { lop: 'Lớp', '3d': '3D', anh: 'Ảnh', clip: 'Clip', pass: 'Pass' }, nguonDau = () => (!pro() ? 'anh' : coLop() ? 'lop' : coClip() ? 'clip' : 'anh');
 const khoHinh = () => [...new Set([...D.canh.map((c) => c.anh), ...KHO_HINH])].slice(0, 30);
 
 const ghi = () => { E.lui.push(JSON.stringify(D)); if (E.lui.length > 80) E.lui.shift(); E.toi = []; };
@@ -1332,7 +1335,7 @@ function veBoCuc() {
   for (const w in WG) { const el = $(`#w-${w}`), i = w === 'tl' && !luoiBat() ? -1 : ds.indexOf(w); el.hidden = i < 0; el.style.order = i + 10; if (i < 0 || !pro()) continue;
     let them = '';
     if (w === 'xem') { const ng = nguonCo(), ten = TEN_NG;
-      them = (ng.length > 1 ? `<span class="doan-bt">${ng.map((n) => `<button type="button" class="bt" data-d="nguon" data-g="${n}" aria-pressed="${E.nguon === n}">${ten[n]}</button>`).join('')}</span>` + `<button type="button" class="bt" data-d="ss" aria-pressed="${!!E.ss}" title="Xem các nguồn cạnh nhau cùng lúc để so sánh">So sánh</button>` : '')
+      them = (ng.length > 1 ? `<span class="doan-bt">${ng.map((n) => `<button type="button" class="bt" data-d="nguon" data-g="${n}" aria-pressed="${E.nguon === n}">${ten[n]}</button>`).join('')}</span>` + `<button type="button" class="bt" data-d="ss" aria-pressed="${!!E.ss}" title="Xem các nguồn cạnh nhau cùng lúc để so sánh">So sánh</button>${E.nguon === 'pass' ? '<button type="button" class="bt" data-d="taiPass" title="Tải pass của shot đang xem (độ sâu + màu nhân vật, đúng đường máy) thành video WebM để đưa vào model video-sang-video">Tải pass</button>' : ''}` : '')
         + (D.canh.some((c) => c.hop) ? `<button type="button" class="bt ic-bt" data-d="hopBat" title="Khung nhân vật trên hình 3D" aria-label="Khung nhân vật trên hình 3D" aria-pressed="${E.hop}">${ic('Khung')}</button>` : '')
         + (coClip() ? `<button type="button" class="bt ic-bt" data-d="tat" title="${E.tat ? 'Bật tiếng' : 'Tắt tiếng'}" aria-label="${E.tat ? 'Bật tiếng' : 'Tắt tiếng'}">${ic(E.tat ? 'Tắt tiếng' : 'Tiếng')}</button>` : ''); }
     const gr = nhT[chuT[w]];
@@ -1535,8 +1538,19 @@ function anim3d() { const t = D.that?.tap; if (!t || !D.b3 || D.b3.tap !== t || 
   hA3 = setTimeout(() => import('./tu-the.js?v=__BAN__').then((T) => T.napMocap()).then(() => import('./mb3d.js?v=__BAN__')).then((M) => { M3D = M; if (D.that?.tap !== t || !D.b3) return; const doc = D.tile === '9:16';
     D.canh.forEach((c, i) => { if (!c.m3) return; const set = setCua(c), raw = rawCua(c), o = { set, khoi: D.b3.khoi, may: { ...raw, vi_tri: Array.isArray(raw.vi_tri) ? raw.vi_tri : [] }, doc, khongNhan: khongNhan(), nhan: `#${i + 1} · ${set?.ten || ''}` };
       try { const n = M.coDong(o.may) ? Math.max(6, Math.min(40, Math.round(c.tg * 8))) : 1, k = [...Array(n)].map((_, j) => M.chupShot({ ...o, u: n === 1 ? 0 : j / (n - 1) }));
-        B2D[c.id] = { dau: k[0], ket: k[n - 1], khung: k }; } catch (e) { console.error('[animatic 3D]', e); } });
+        B2D[c.id] = { dau: k[0], ket: k[n - 1], khung: k };
+        // pass điều khiển: cùng số khung, cùng thời điểm; màu nhân vật cố định theo thứ tự tên trong cả tập (một người một màu ở mọi shot)
+        if (E.nguon === 'pass' || E.ss) { const kp = [...Array(n)].map((_, j) => M.chupShot({ ...o, pass: true, mauPass: mauPassTap(), u: n === 1 ? 0 : j / (n - 1) })); B2P[c.id] = { dau: kp[0], ket: kp[n - 1], khung: kp }; } } catch (e) { console.error('[animatic 3D]', e); } });
     veD(); }), 300); }
+/** một nhân vật một màu pass cho cả tập: xếp theo thứ tự tên xuất hiện */
+function mauPassTap() { const m = {}; let i = 0; for (const c of D.canh) for (const v of rawCua(c)?.vi_tri || []) if (!(v.ten in m)) m[v.ten] = i++; return m; }
+/** TẢI PASS của shot đang chọn thành video WebM (8 khung/giây, đúng thời lượng shot) — đưa vào model video-sang-video (VACE / Runway / Luma) làm bản điều khiển */
+async function taiPass() { const c = canhTai(Math.min(E.t, tong() - 0.001)).c, b = B2P[c?.id]; if (!b?.khung?.length) { anim3d(); return bao('Đang chụp pass của shot, bấm lại sau vài giây.'); }
+  const img = await Promise.all(b.khung.map((u) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.src = u; }))), cv = document.createElement('canvas'); cv.width = img[0].width; cv.height = img[0].height;
+  const g = cv.getContext('2d'), st = cv.captureStream(0), tr = st.getVideoTracks()[0], rec = new MediaRecorder(st, { mimeType: 'video/webm' }), ph = []; rec.ondataavailable = (e) => ph.push(e.data);
+  const dt = (c.tg * 1000) / img.length; rec.start(); for (const i of img) { g.drawImage(i, 0, 0); tr.requestFrame?.(); await new Promise((z) => setTimeout(z, dt)); } rec.stop(); await new Promise((z) => (rec.onstop = z));
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(ph, { type: 'video/webm' })); a.download = `pass-shot-${D.canh.indexOf(c) + 1}.webm`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  bao(`Đã tải pass shot ${D.canh.indexOf(c) + 1} (${img.length} khung, ${c.tg}s).`); }
 /** khối 3D cho phim mẫu (không có docMbS2): người = ma-nơ-canh 170 cm, đồ = hộp 30 cm, màu theo mặt bằng 2D */
 const khoiMau = () => Object.fromEntries(Object.entries(D.set?.khoi || {}).map(([t, o]) => [t, o.nguoi ? { hinh: 'nguoi', co: [44, 26, 170], mau: '#c99a74', ao: o.mau } : { hinh: 'hop', co: [30, 30, 30], mau: o.mau }]));
 /** may_3d thô của shot: phim thật = bản Studio 2 vừa đọc; phim mẫu = dựng lại từ m3 */
@@ -2039,7 +2053,7 @@ function apKhung() { const k = $('#k'); if (!k) return; const a = new Set(E.anKh
   const h = $('#kHien'); if (h) { h.classList.toggle('co-an', a.size > 0); h.querySelector('summary')?.setAttribute('title', a.size ? `Đang tắt ${a.size} thứ đè trên hình — bấm để bật lại` : 'Chọn thứ đè lên hình trong khung xem: bỏ tick là không bao giờ hiện (trình duyệt nhớ)'); } }
 function veKhung() {
   const T = tong(), { c, s } = canhTai(Math.min(E.t, T - 0.001)), p = Math.min(1, Math.max(0, (E.t - s) / c.tg)), a = $('#kA'), v = $('#kV');
-  const ng = pro() && nguonCo().includes(E.nguon) ? E.nguon : 'anh', rieng = ng === 'clip' ? c.vid : ng === '3d' ? c.vid3 : null, src = rieng || (ng === 'clip' ? vidTap(c) : ng === '3d' ? D.vid3 : null), tu0 = rieng ? (ng === 'clip' ? c.tuV : c.tu3) : c.tu, hopBat = pro() && E.hop && ng === '3d' && !E.chay && !!c.hop && Math.abs(E.t - s) < 0.05, coVid = !!src && tu0 != null && !hopBat, laLop = ng === 'lop' && !!c.lop, anh = laLop ? c.nen : ng === '3d' && c.k3 ? c.k3 : hinh(c, p);
+  const ng = pro() && nguonCo().includes(E.nguon) ? E.nguon : 'anh', rieng = ng === 'clip' ? c.vid : ng === '3d' ? c.vid3 : null, src = rieng || (ng === 'clip' ? vidTap(c) : ng === '3d' ? D.vid3 : null), tu0 = rieng ? (ng === 'clip' ? c.tuV : c.tu3) : c.tu, hopBat = pro() && E.hop && ng === '3d' && !E.chay && !!c.hop && Math.abs(E.t - s) < 0.05, coVid = !!src && tu0 != null && !hopBat, laLop = ng === 'lop' && !!c.lop, anh = laLop ? c.nen : ng === '3d' && c.k3 ? c.k3 : ng === 'pass' ? passTai(c, p) : hinh(c, p);
   $('#w-xem').style.setProperty('--r', TILE[D.tile]);
   doiAnh(a, anh); const kk = D.canh[D.canh.indexOf(c) + 1]; if (kk) napAnh(ng === 'lop' && kk.nen ? kk.nen : ng === '3d' && kk.k3 ? kk.k3 : hinh(kk));
   a.style.transform = ng !== 'anh' && !(ng === 'lop' && !laLop) ? 'none' : { 'Phóng gần': `scale(${1 + 0.14 * p})`, 'Lùi xa': `scale(${1.14 - 0.14 * p})`, 'Lia ngang': `scale(1.12) translateX(${(p - 0.5) * 7}%)`, 'Đứng yên': 'none' }[c.cd];
@@ -2095,7 +2109,7 @@ function veSs(c, s, ng) {
     ds.forEach((n) => vg.insertAdjacentHTML('beforeend', `<div class="k k-ss" data-ng="${n}" data-ten="${TEN_NG[n]}"><img alt=""><video playsinline muted preload="metadata" hidden></video></div>`)); }
   vg.querySelectorAll('.k-ss').forEach((o) => { const n = o.dataset.ng, a = o.querySelector('img'), v = o.querySelector('video');
     const rieng = n === 'clip' ? c.vid : n === '3d' ? c.vid3 : null, src = rieng || (n === 'clip' ? vidTap(c) : n === '3d' ? D.vid3 : null), tu0 = rieng ? (n === 'clip' ? c.tuV : c.tu3) : c.tu, coVid = !!src && tu0 != null;
-    const anh = n === 'lop' && c.nen ? c.nen : n === '3d' && c.k3 ? c.k3 : hinh(c, Math.min(1, Math.max(0, (E.t - s) / c.tg))); doiAnh(a, anh);
+    const anh = n === 'lop' && c.nen ? c.nen : n === '3d' && c.k3 ? c.k3 : n === 'pass' ? passTai(c, Math.min(1, Math.max(0, (E.t - s) / c.tg))) : hinh(c, Math.min(1, Math.max(0, (E.t - s) / c.tg))); doiAnh(a, anh);
     v.hidden = !coVid; if (!coVid) { if (!v.paused) v.pause(); return; }
     if (v.dataset.src !== src) { v.dataset.src = src; v.src = src; } const d = tu0 + Math.min(E.t - s, c.tg);
     if (E.chay) { if (v.paused) { try { v.currentTime = d; } catch {} v.play().catch(() => {}); } else if (Math.abs(v.currentTime - d) > 0.35) v.currentTime = d; }
@@ -2225,7 +2239,8 @@ function lamD(a, d = {}, nut) {
     case 'duAn': soMo++; E.dangMo = false; dungChay(); E.menu = null; moDuAn(g); E.vua = false; return man('dung');
     case 'phimThat': return void moPhimThat(g, d.k || null);
     case 'nhanBan': return void nhanBanThat(nut);
-    case 'nguon': E.nguon = g; return veD();
+    case 'nguon': E.nguon = g; if (g === 'pass') anim3d(); return veD();
+    case 'taiPass': return void taiPass();
     case 'ss': E.ss = !E.ss; return veD();
     case 'hopBat': E.hop = !E.hop; if (E.hop && E.nguon !== '3d' && nguonCo().includes('3d')) { dungChay(); E.nguon = '3d'; } return veD();
     case 'tat': E.tat = !E.tat; return veD();

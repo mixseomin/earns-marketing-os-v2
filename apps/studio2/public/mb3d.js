@@ -332,6 +332,8 @@ let BV = null;
 const lerp = (a, b, t) => a + (b - a) * t, gocTai = (a, b, t) => a + ((((b - a) % 360) + 540) % 360 - 180) * t;
 /** shot có chuyển động (người đi / xoay, máy di chuyển) → animatic cần nhiều khung */
 export const coDong = (may) => !!(may?.dat_den || may?.nhin_den || may?.khoa?.length || (may?.vi_tri || []).some((v) => v.den || v.nhip?.length || (v.huong_den != null && v.huong_den !== v.huong) || coDongDang(v)));
+/** màu nhân vật trong pass: rực, cách xa nhau, không trùng xám độ sâu */
+export const MAU_PASS = ['#ff2bd6', '#ffd400', '#00e5ff', '#ff6a00', '#7cff00', '#8a5bff', '#ff0040', '#00ff9c'];
 export function chupShot(o) {
   const W = o.W || (o.doc ? 360 : 640), H = o.H || (o.doc ? 640 : 360), u = o.u ?? (o.luc === 'ket' ? 1 : 0), may = o.may;
   if (!BV) { const cv = document.createElement('canvas'); BV = { cv, r: new THREE.WebGLRenderer({ canvas: cv, antialias: true, preserveDrawingBuffer: true }) }; }
@@ -351,7 +353,14 @@ export function chupShot(o) {
   quayDau((may.vi_tri || []).filter((v) => nguoiDau.has(v.ten)).map((v) => ({ v, g: nguoiDau.get(v.ten) })), u);
   const { dat, nhin } = mayTai(may, u);
   const cam = new THREE.PerspectiveCamera(fovMay(+may.ong_kinh || 35, o.doc), W / H, 1, 50000); cam.position.copy(V([dat[0], dat[1], dat[2] ?? 150])); cam.lookAt(V([nhin[0], nhin[1], nhin[2] ?? 150])); cam.updateMatrixWorld();
-  catLop(canh, cam); BV.r.render(canh, cam);
+  catLop(canh, cam);
+  // PASS ĐIỀU KHIỂN (khuôn previs → video AI, anh 04/12/2026): bối cảnh = độ sâu xám (gần sáng, xa tối), mỗi nhân vật / đồ một màu phẳng riêng, nền đen, không nhãn.
+  // Ảnh này là "bản vẽ chỗ đứng + đường máy" để model video-sang-video giữ đúng bố cục, chỉ vẽ da ảnh thật lên.
+  if (o.pass) { canh.background = new THREE.Color('#000'); canh.fog = null; cam.near = 10; cam.far = o.xa || 4000; cam.updateProjectionMatrix();
+    const sau = new THREE.MeshDepthMaterial(); canh.traverse((x) => { if (x.isMesh) x.material = sau; if (x.isLine || x.isLineSegments) x.visible = false; });
+    let i = 0; for (const [ten, g] of nguoiDau) { const m = new THREE.MeshBasicMaterial({ color: MAU_PASS[(o.mauPass?.[ten] ?? i++) % MAU_PASS.length] }); g.traverse((x) => { if (x.isMesh) x.material = m; }); }
+    BV.r.render(canh, cam); const url = BV.cv.toDataURL('image/png'); canh.traverse((x) => { if (x.geometry) x.geometry.dispose(); }); return url; }
+  BV.r.render(canh, cam);
   // nhãn: số shot, bối cảnh, đầu / cuối — vẽ đè lên ảnh
   const c2 = document.createElement('canvas'); c2.width = W; c2.height = H; const g2 = c2.getContext('2d'); g2.drawImage(BV.cv, 0, 0);
   // o.khongNhan: người dùng tắt "Dải nhãn shot" trong menu Hiện của Khung xem (góp ý #2002)

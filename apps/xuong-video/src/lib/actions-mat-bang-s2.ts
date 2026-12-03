@@ -312,7 +312,7 @@ export async function luuSoatS2(canhId: number, khoa: 'khung', kq: { dat: boolea
 export async function soShotS2(tapId: number): Promise<Kq<{ tieu_chi: Record<string, { ten: string; trong_so: number }>; tap: number | null; canh: Record<string, number>; shot: Record<number, Record<string, unknown>> }>> {
   const db = getDb(); if (!db || !(await laAdmin())) return { ok: false, loi: 'không có quyền' };
   const t = ((await db.execute(sql`SELECT t.phim_id, t.phan_canh, t.khong_gian, p.loai FROM xv_tap t JOIN xv_phim p ON p.id = t.phim_id WHERE t.id = ${tapId}`)) as unknown as Row[])[0]; if (!t) return { ok: false, loi: 'không thấy tập' };
-  const [ds, nv, sets] = await Promise.all([dsCanh(tapId), nvPhim(db, Number(t.phim_id)), boSetCuaTap(tapId)]);
+  const [ds, nv, sets] = await Promise.all([dsCanhS2(tapId), nvPhim(db, Number(t.phim_id)), boSetCuaTap(tapId)]);   // dsCanhS2: may_3d = mặt bằng Studio 2 khi có — Murch chấm trục / không gian trên đúng cảnh 3D người dùng dựng
   const { diemMurchTap, diemMurchCanh, TEN_TIEU_CHI, TRONG_SO } = await import('./xuong-video/diem-murch');
   const { soatKeyframe, soatClip, mayClip, camXucDo, thieuBieuCam } = await import('./xuong-video/qc-cam-xuc');
   let murch: Record<number, unknown> = {}, tb: { canh: Record<string, number>; tap: number | null } = { canh: {}, tap: null };

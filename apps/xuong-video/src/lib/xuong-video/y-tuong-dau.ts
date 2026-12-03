@@ -47,11 +47,11 @@ const VAI = [
 ] as const;
 
 /** hội đồng người đọc so TỪNG CẶP → Elo (K = 32, khởi điểm 1000) */
-export async function dauLoai(ds: YTuong[], o: { model?: string; daDung?: YDaDung[] } = {}) {
+export async function dauLoai(ds: YTuong[], o: { model?: string; daDung?: YDaDung[]; khuonMoi?: string[] } = {}) {
   const cap: [number, number][] = []; for (let i = 0; i < ds.length; i++) for (let j = i + 1; j < ds.length; j++) cap.push([i, j]);
   const ta = ds.map((y, i) => `#${i} «${y.ten}» — ${y.logline} | Nút: ${y.nut} | Hình: ${y.hinh} | Đọng lại: ${y.cam}`).join('\n');
   const kq = await Promise.all(VAI.map(([ma, vai]) => sinhJson({ schema: z.object({ thang: z.array(z.object({ a: z.number(), b: z.number(), chon: z.number(), vi_sao: z.string() })) }), max_tokens: 4000, ten: `dau-loai-${ma}`, model: o.model,
-    system: `Bạn là ${vai} So từng cặp ý tưởng phim ngắn, chọn ý BẠN muốn xem hơn.${o.daDung?.length ? ` Phim đã có các tập trước (dưới đây) — ý nào GIỐNG lõi / cơ chế / kiểu kết của tập cũ thì THUA, vì khán giả đã xem rồi:\n${taDaDung(o.daDung)}\n` : ''} Trả đúng ${cap.length} cặp theo danh sách, "chon" là số # thắng, "vi_sao" một câu.`,
+    system: `Bạn là ${vai} So từng cặp ý tưởng phim ngắn, chọn ý BẠN muốn xem hơn.${o.daDung?.length ? ` Phim đã có các tập trước (dưới đây) — ý nào GIỐNG lõi / cơ chế / kiểu kết của tập cũ thì THUA, vì khán giả đã xem rồi:\n${taDaDung(o.daDung)}\n` : ''}${o.khuonMoi?.length ? ` Bộ phim đã DÙNG MÒN các mô-típ sau — ý nào dựa trên chúng (kể cả đổi chữ) thì THUA:\n- ${o.khuonMoi.join('\n- ')}\n` : ''} Trả đúng ${cap.length} cặp theo danh sách, "chon" là số # thắng, "vi_sao" một câu.`,
     user: `Các ý tưởng:\n${ta}\n\nCác cặp: ${cap.map(([a, b]) => `(${a}, ${b})`).join(' ')}` })));
   const elo = ds.map(() => 1000), tk: (Tk | undefined)[] = [], ly: string[] = [];
   for (const [k, r] of kq.entries()) { if (!r.ok) continue; tk.push(r.tokens as Tk);

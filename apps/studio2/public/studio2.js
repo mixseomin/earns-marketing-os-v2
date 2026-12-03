@@ -2883,7 +2883,7 @@ function oTim() { if (TIM.o) return TIM.o.parentNode; const w = document.createE
 let KM = null, KM_HEN = 0;
 function ctxKieu(c, ten) { const m = c.m3, v = m.vt.find((x) => x.ten === ten) || m.vt.find((x) => x.ten === m.nham) || m.vt.find((x) => x.den) || m.vt[0]; if (!v || !MBC?.choTai) return null;
   const tho = nvTho(v), p = (u) => MBC.choTai(tho, u).slice(0, 2), a = p(0.5), cn = Math.hypot(m.nhin[0] - a[0], m.nhin[1] - a[1]) > 150 ? m.nhin.slice(0, 2) : [a[0], a[1] + 500];
-  const kh = D.set?.khoi?.[v.ten], cao = +(kh?.cao || kh?.h || 0);
+  const k3 = (D.that ? D.b3?.khoi : khoiMau())?.[v.ten], cao = k3?.hinh === 'nguoi' ? +(k3.co?.[2] || 170) : +(k3?.co?.[2] || 0);   // chiều cao THẬT của hình 3D (co[2]); D.set.khoi.h là cỡ chiếm sàn 2D, không phải chiều cao
   const f = (u) => { const h = ((MBC.huongTai ? MBC.huongTai(tho, u) : v.h || 0) * Math.PI) / 180; return [Math.sin(h), -Math.cos(h)]; };
   return { ten: v.ten, p, canh: cn, mat: cao > 40 ? Math.round(cao * 0.92) : 130, tho, f }; }
 async function moKieuMay(key) {

@@ -48,10 +48,10 @@ export const KIEU_MAY = [
   { key: 'day_vao_mo', nhom: 'mo_dau', ten: 'Toàn cảnh rồi đẩy vào', nganh: 'Establishing push-in', yt: 'chuyen_dong.day_vao',
     mo_ta: 'Giữ toàn cảnh một lúc cho người xem nhìn bối cảnh, rồi máy tiến thẳng chậm vào nhân vật tới cỡ trung cận.',
     khi_dung: 'Từ "thế giới" vào "một người trong thế giới đó"; nhịp chậm, cảm xúc.',
-    pha: [[0, 0.4, 'Đứng yên toàn cảnh'], [0.4, 1, 'Đẩy chậm vào nhân vật']],
-    dung(ctx) { const d = huongMat(ctx), q = ctx.p(1), dat = cach(ctx.p(0.4), d, -600, -200, 420);
-      return { dat, nhin: ngam(ctx.canh, 110), khoa: [{ u: 0.4, dat, nhin: ngam(ctx.canh, 110) }], noi: 'dung',
-        dat_den: cach(q, d, -160, -60, ctx.mat + 10), nhin_den: ngam(q, ctx.mat), nham: null }; } },
+    pha: [[0, 0.35, 'Đứng yên toàn cảnh'], [0.35, 1, 'Đẩy chậm vào nhân vật, dừng ở cỡ trung (ngang ngực)']],
+    dung(ctx) { const d = huongMat(ctx), q = ctx.p(1), dat = cach(ctx.p(0.35), d, -460, -140, 300);
+      return { dat, nhin: ngam(ctx.canh, 110), khoa: [{ u: 0.35, dat, nhin: ngam(ctx.canh, 110) }], noi: 'dung',
+        dat_den: cach(q, d, -280, -80, ctx.mat), nhin_den: ngam(q, ctx.mat), nham: null }; } },
 
   { key: 'theo_sau', nhom: 'theo', ten: 'Theo sau lưng', nganh: 'Follow shot (behind)', yt: 'chuyen_dong.theo',
     mo_ta: 'Máy đi sau lưng nhân vật, giữ khoảng cách đều; người xem bước cùng nhân vật vào nơi họ đi tới.',

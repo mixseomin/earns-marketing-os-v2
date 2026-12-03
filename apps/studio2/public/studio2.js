@@ -1583,7 +1583,11 @@ async function luuDien(c, pv) { await DIEN_TAI; const cd = canhDien(c), me = cd.
 async function dungDienTap() { if (!D.that || !D.b3) return; await DIEN_TAI; if (!MBC?.choTai) return; const xong = new Set(), nan = [];
   for (const c of D.canh) { if (!c.pd || !c.m3 || !GOC[c.id]?.may_3d) continue; const cd = canhDien(c); if (xong.has(cd.khoa)) continue; xong.add(cd.khoa);
     if (D.b3.dien?.[cd.khoa] || cd.shots.length < 2) continue; const { dien, lech } = dienHienCo(cd);
-    await ghiDien(cd, dien, `dựng bản diễn cả cảnh "${c.pd}"`, null); for (const l of lech) nan.push(`${l.ten} ở cảnh "${c.pd}" lệch ${l.cm} cm`); }
+    await ghiDien(cd, dien, `dựng bản diễn cả cảnh "${c.pd}"`, null);
+    // người bị nắn → MÁY QUAY của shot đó dời cùng khoảng (máy đang ngắm quanh người đó, ≤ 250 cm) để khung giữ nguyên như lúc dựng shot
+    for (const l of lech) { nan.push(`${l.ten} ở cảnh "${c.pd}" lệch ${l.cm} cm`); const s0 = cd.shots.find((x) => Math.abs(x.a - l.a) < 1e-4), m = s0?.c.m3; if (!m) continue;
+      if (Math.hypot(m.nhin[0] - l.tu[0], m.nhin[1] - l.tu[1]) > 250) continue; const d = (p) => p && [p[0] + l.d[0], p[1] + l.d[1], p[2]];
+      await luu3(s0.c, { dat: d(m.dat), nhin: d(m.nhin), ...(m.datDen ? { dat_den: d(m.datDen) } : {}), ...(m.nhinDen ? { nhin_den: d(m.nhinDen) } : {}), ...(m.kh?.length ? { khoa: m.kh.map((k) => ({ ...k, dat: d(k.dat), ...(k.nhin ? { nhin: d(k.nhin) } : {}) })) } : {}) }); } }
   if (nan.length) bao(`Đã nối diễn cả cảnh — nắn chỗ lệch giữa các shot: ${nan.join(' · ')} (↶ hoàn tác được).`, false, 12000); }
 async function luu3(c, patch, tu3d) {
   if (D.that && GOC[c.id] && patch?.vi_tri?.length && D.b3) { const { vi_tri, ...con } = patch; if (Object.keys(con).length) await luu3(c, con, tu3d); return luuDien(c, vi_tri); }

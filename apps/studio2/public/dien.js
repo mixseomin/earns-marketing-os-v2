@@ -71,7 +71,7 @@ export function tuShots(shots) {
   for (const s of shots) for (const v0 of s.vi_tri || []) { if (!Array.isArray(v0.tam)) continue; let v = JSON.parse(JSON.stringify(v0));
     const cu = sv[v.ten];
     if (cu?.k.length && !v.cam && !v.doan?.length) { const q = pTai(cu, s.a), dx = q[0] - v.tam[0], dy = q[1] - v.tam[1], dz = (q[2] ?? 0) - (v.tam[2] ?? 0);
-      if (Math.hypot(dx, dy) > 2) { lech.push({ ten: v.ten, a: s.a, cm: Math.round(Math.hypot(dx, dy)) });
+      if (Math.hypot(dx, dy) > 2) { lech.push({ ten: v.ten, a: s.a, cm: Math.round(Math.hypot(dx, dy)), d: [Math.round(dx), Math.round(dy)], tu: [...v.tam] });
         const doi = (p) => p && [p[0] + dx, p[1] + dy, (p[2] ?? v.tam[2] ?? 0) + dz]; v.tam = doi(v.tam); if (v.den) v.den = doi(v.den); if (v.nhip) v.nhip = v.nhip.map((q2) => ({ ...q2, p: doi(q2.p) })); } }
     sv[v.ten] = ghepShot(cu, v, s.a, s.b); }
   return { vi_tri: Object.values(sv), lech };

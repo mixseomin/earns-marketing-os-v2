@@ -358,7 +358,9 @@ export function chupShot(o) {
   // Ảnh này là "bản vẽ chỗ đứng + đường máy" để model video-sang-video giữ đúng bố cục, chỉ vẽ da ảnh thật lên.
   if (o.pass) { canh.background = new THREE.Color('#000'); canh.fog = null; cam.near = 10; cam.far = o.xa || 4000; cam.updateProjectionMatrix();
     const sau = new THREE.ShaderMaterial({ uniforms: { xa: { value: cam.far } }, vertexShader: 'varying float z; void main(){ vec4 p = modelViewMatrix * vec4(position, 1.0); z = -p.z; gl_Position = projectionMatrix * p; }',
-      fragmentShader: 'uniform float xa; varying float z; void main(){ float d = 1.0 - clamp(z / xa, 0.0, 1.0); gl_FragColor = vec4(vec3(0.08 + 0.87 * d), 1.0); }' });   // độ sâu TUYẾN TÍNH (MeshDepthMaterial nén phi tuyến → cả bối cảnh ra đen) canh.traverse((x) => { if (x.isMesh) x.material = sau; if (x.isLine || x.isLineSegments) x.visible = false; });
+      fragmentShader: 'uniform float xa; varying float z; void main(){ float d = 1.0 - clamp(z / xa, 0.0, 1.0); gl_FragColor = vec4(vec3(0.08 + 0.87 * d), 1.0); }' });
+    // độ sâu TUYẾN TÍNH (MeshDepthMaterial nén phi tuyến → cả bối cảnh ra đen)
+    canh.traverse((x) => { if (x.isMesh) x.material = sau; if (x.isLine || x.isLineSegments) x.visible = false; });
     let i = 0; for (const [ten, g] of nguoiDau) { const m = new THREE.MeshBasicMaterial({ color: MAU_PASS[(o.mauPass?.[ten] ?? i++) % MAU_PASS.length] }); g.traverse((x) => { if (x.isMesh) x.material = m; }); }
     BV.r.render(canh, cam); const url = BV.cv.toDataURL('image/png'); canh.traverse((x) => { if (x.geometry) x.geometry.dispose(); }); return url; }
   BV.r.render(canh, cam);

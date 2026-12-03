@@ -97,3 +97,16 @@ export async function raCaBo(o: { ds: { tap: number; ten: string; tom: string }[
     system: 'Bạn đóng HAI vai: nhà phê bình điện ảnh khó tính và giáo sư dạy viết truyện. Đọc toàn bộ các tập của một bộ phim ngắn nhiều tập, chỉ ra: tập nào nhạt / dễ đoán (kèm cách sửa), mô-típ lặp lại giữa các tập, chỗ mâu thuẫn giữa các tập. Thẳng thắn, cụ thể theo số tập.',
     user: o.ds.map((d) => `TẬP ${d.tap} «${d.ten}»: ${d.tom}`).join('\n\n') });
 }
+
+/** GOM MÔ-TÍP THEO NGHĨA (khuôn sáo tự lớn): mô-típ ghi tự do mỗi tập một kiểu chữ ("mượn bóng", "mất bóng", "vệt bóng") — đếm khớp nguyên văn không bao giờ đủ 3
+ *  (tập 3–5 phim 8660 cùng mô-típ bóng + "phép đổi bằng giá" mà máy không bắt). Một lượt rẻ gom theo NGHĨA, đếm số TẬP mỗi cụm; ≥ 3 tập (hoặc ≥ nửa số tập khi ít tập) → cấm. */
+export async function gomMoTip(ds: { tap: number; mo_tip: string[] }[], o: { model?: string } = {}) {
+  const co = ds.filter((d) => d.mo_tip.length); if (co.length < 2) return { ok: true as const, khuon: [] as string[], cum: [] as { ten: string; tap: number[] }[] };
+  const r = await sinhJson({ schema: z.object({ cum: z.array(z.object({ ten: z.string().describe('tên khái quát của mô-típ / cơ chế, vd "phép màu đổi bằng mất đi một phần cơ thể / bóng"'), tap: z.array(z.number()) })) }), max_tokens: 2500, ten: 'gom-mo-tip', model: o.model ?? 'claude-sonnet-5-5',
+    system: 'Gom các mô-típ kể chuyện của nhiều tập phim thành cụm theo NGHĨA (cùng cơ chế / cùng hình ảnh trung tâm / cùng kiểu cái giá / cùng kiểu kết là một cụm, dù chữ khác). Mỗi cụm liệt kê các số tập có mô-típ đó. Bỏ cụm chỉ có 1 tập.',
+    user: co.map((d) => `Tập ${d.tap}: ${d.mo_tip.join(' | ')}`).join('\n') });
+  if (!r.ok) return r;
+  const nguong = Math.max(2, Math.min(3, Math.ceil(co.length / 2)));
+  const cum = r.data.cum.map((c) => ({ ten: c.ten, tap: [...new Set(c.tap)] })).filter((c) => c.tap.length >= 2);
+  return { ok: true as const, cum, khuon: cum.filter((c) => c.tap.length >= nguong).map((c) => `${c.ten} (bộ phim đã dùng ở tập ${c.tap.join(', ')})`), model: r.model, tokens: r.tokens };
+}

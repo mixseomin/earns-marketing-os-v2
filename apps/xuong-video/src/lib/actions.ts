@@ -29,7 +29,7 @@ import { dsMoHinhGiong, giongCua, dauVaoGiongTheoModel, type MoHinhGiong } from 
 import { boVaoThungRac, boAnhVaoThungRac, dsRac, khoiPhucRac, type MucRac } from '@/lib/xuong-video/thung-rac';
 import { batDauNangCap, danhMucFal, guiFal, type ModelFal } from '@/lib/xuong-video/fal';
 import { type DungChu } from '@/lib/xuong-video/claude';
-import { sinhYTuong, dauLoai, bienTapDoiKhang, ghiSoTap, gopSo, raCaBo, type SoTap } from '@/lib/xuong-video/y-tuong-dau';
+import { sinhYTuong, dauLoai, bienTapDoiKhang, ghiSoTap, gopSo, gomMoTip, raCaBo, type SoTap } from '@/lib/xuong-video/y-tuong-dau';
 import { docTrangSanPham, doiChieuAnchor as doiChieuAnchorClaude } from '@/lib/xuong-video/claude';
 import { kiemNguoiXemTap, kiemNguoiXemCanh, suaTheoNguoiXemTap, duyetNguoiXemTay } from '@/lib/xuong-video/kiem-nguoi-xem';
 import { soiMatTap, duyetMatTay, suaMatCanh } from './xuong-video/soi-mat';
@@ -765,6 +765,9 @@ export async function vietKichBanTap(tapId: number, brief: string, thoiLuongS: n
     // sổ ý đã dùng: ý thắng của các tập khác cùng phim (cham_kich_ban.tuyen.y[0]); tập chưa qua đấu loại thì lấy tóm tắt
     const cu = (await db.execute(sql`SELECT so, ten, tom_tat, cham_kich_ban->'tuyen'->'y'->0 AS y, cham_kich_ban->'tuyen'->'so' AS so_tap FROM xv_tap WHERE phim_id = ${bc.tap.phim_id} AND id <> ${tapId} AND so < ${bc.tap.so} ORDER BY so`)) as unknown as Row[];
     soPhim = gopSo(cu.map((r) => ({ tap: Number(r.so), so: (r.so_tap as SoTap | null) ?? null })));
+    // khuôn sáo tự lớn: gom mô-típ các tập trước THEO NGHĨA (đếm nguyên văn không bắt được — tập 3–5 phim 8660)
+    const gm = await gomMoTip(cu.map((r) => ({ tap: Number(r.so), mo_tip: ((r.so_tap as SoTap | null)?.mo_tip) ?? [] })));
+    if (gm.ok && gm.khuon.length) { soPhim.khuonMoi = [...new Set([...soPhim.khuonMoi, ...gm.khuon])]; if ('tokens' in gm && gm.tokens) await ghiChu(bc.tap.phim_id, `Gom mô-típ · tập ${bc.tap.so}`, { ok: true, model: gm.model, tokens: gm.tokens }); }
     const daDung = cu.map((r) => { const w = r.y as { ten?: string; logline?: string; nut?: string } | null; return w?.logline ? { tap: Number(r.so), ten: String(w.ten ?? r.ten), logline: w.logline, nut: w.nut } : r.tom_tat ? { tap: Number(r.so), ten: String(r.ten), logline: String(r.tom_tat).slice(0, 300) } : null; }).filter((x): x is { tap: number; ten: string; logline: string; nut?: string } => !!x).slice(-40);
     const y = await sinhYTuong({ brief, boiCanh, thoiLuongS, model: moHinh, daDung, khuonMoi: soPhim.khuonMoi, so: soPhim.chu }); if (!y.ok) return loi(`sinh ý tưởng: ${y.loi}`);
     await ghiChu(bc.tap.phim_id, `Sinh ${y.data.y.length} ý tưởng · tập ${bc.tap.so}`, y);

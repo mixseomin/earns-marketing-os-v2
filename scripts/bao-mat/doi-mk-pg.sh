@@ -29,7 +29,9 @@ giai() { # giai <cred> → stdout; thử tên = tên tệp, rồi 'env' (ma-hoa-
 }
 # 1. mật khẩu cũ
 { for f in "$RAM"/*; do [ -f "$f" ] && cat "$f"; done; for c in "$KHO"/*.cred; do giai "$c" || true; done; } 2>/dev/null \
-  | grep -oE "postgres(ql)?://$U:[^@[:space:]\"']+@" | sed -E "s#^postgres(ql)?://$U:##; s#@\$##" | sort -u > "$TAM/cu"
+  | grep -oE "postgres(ql)?://$U:[^@[:space:]\"']+@[^/[:space:]\"']+/[A-Za-z0-9_]+" > "$TAM/url" || true
+sed -E "s#^postgres(ql)?://$U:##; s#@.*##" "$TAM/url" | sort -u > "$TAM/cu"
+DB=$(sed -E 's#.*/##' "$TAM/url" | sort | uniq -c | sort -rn | awk 'NR==1{print $2}')   # DB của user (dùng để kiểm đăng nhập — CONNECT đã thu khỏi PUBLIC nên không thử vào DB postgres)
 case "$(wc -l < "$TAM/cu" | tr -d ' ')" in
   0) echo "không thấy URL nào của user $U trong kho khoá — dừng"; exit 1;;
   1) ;;
@@ -43,7 +45,7 @@ DV=(); for p in $(ls /proc | grep -E '^[0-9]+$'); do
   { tr '\0' '\n' < /proc/$p/environ; } 2>/dev/null | grep -qF -- "$CU" || continue
   u=$(grep -oE '[^/]+\.service' /proc/$p/cgroup 2>/dev/null | tail -1); [ -n "$u" ] && DV+=("$u")
 done; DV=($(printf '%s\n' "${DV[@]}" | sort -u))
-echo "user $U: ${#RAMF[@]} tệp khoá RAM · ${#CRED[@]} bản .cred · dịch vụ mang mk cũ: ${DV[*]:-(không)}"
+echo "user $U (DB $DB): ${#RAMF[@]} tệp khoá RAM · ${#CRED[@]} bản .cred · dịch vụ mang mk cũ: ${DV[*]:-(không)}"
 for f in "${RAMF[@]}"; do echo "  RAM  $f"; done; for c in "${CRED[@]}"; do echo "  cred ${c%%:*}"; done
 [ "$LAM" = --lam ] || { echo "(chỉ xem — thêm --lam để đổi)"; exit 0; }
 
@@ -64,7 +66,8 @@ echo "đã đổi mật khẩu $U trong Postgres + ${#RAMF[@]} tệp RAM + ${#CR
 # 5. khởi động lại dịch vụ đang mang mật khẩu cũ
 for u in "${DV[@]}"; do systemctl restart "$u" && echo "  khởi động lại $u: $(sleep 3; systemctl is-active "$u")"; done
 # 6. kiểm
-PGPASSWORD="$MOI" psql -X -h 127.0.0.1 -U "$U" -d postgres -tAc "select 1" >/dev/null 2>&1 && echo "mật khẩu mới: vào được" || { echo "HỎNG: mật khẩu mới không vào được"; exit 1; }
-PGPASSWORD="$CU" psql -X -h 127.0.0.1 -U "$U" -d postgres -tAc "select 1" >/dev/null 2>&1 && { echo "HỎNG: mật khẩu cũ VẪN vào được"; exit 1; } || echo "mật khẩu cũ: bị từ chối"
+PGPASSWORD="$MOI" psql -X -h 127.0.0.1 -U "$U" -d "$DB" -tAc "select 1" >/dev/null 2>&1 && echo "mật khẩu mới: vào được" || { echo "HỎNG: mật khẩu mới không vào được"; exit 1; }
+R=$(PGPASSWORD="$CU" psql -X -h 127.0.0.1 -U "$U" -d "$DB" -tAc "select 1" 2>&1 || true)
+case "$R" in *"password authentication failed"*) echo "mật khẩu cũ: bị từ chối";; *) echo "HỎNG: mật khẩu cũ không bị từ chối đúng kiểu ($R)"; exit 1;; esac
 CON=0; for p in $(ls /proc | grep -E '^[0-9]+$'); do { tr '\0' '\n' < /proc/$p/environ; } 2>/dev/null | grep -qF -- "$CU" && CON=$((CON+1)); done
 echo "tiến trình còn mang mật khẩu cũ: $CON"

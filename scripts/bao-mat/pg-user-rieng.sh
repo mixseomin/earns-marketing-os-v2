@@ -18,7 +18,9 @@ Q() { sudo -u postgres psql -X -v ON_ERROR_STOP=1 -d "$1" -tAc "$2"; }
 if [ "${1:-}" = --kiem ]; then
   U="$2"; DB="$3"; DUOC="$4"; CAM="$5"; URL=$(khoa-lay "/root/.secrets/pg-$U.env" DATABASE_URL)
   psql "$URL" -tAc "select count(*) from $DUOC" >/dev/null && echo "đọc $DUOC: được" || { echo "HỎNG: $U không đọc được $DUOC"; exit 1; }
-  psql "$URL" -tAc "select 1 from $CAM limit 1" 2>&1 | grep -q 'permission denied' && echo "đọc $CAM: bị từ chối" || { echo "HỎNG: $U đọc được $CAM"; exit 1; }
+  # Bắt chữ trước rồi mới grep: với pipefail, `psql … | grep -q` mang mã lỗi của psql → báo HỎNG oan (03/12/2026).
+  RA=$(psql "$URL" -tAc "select 1 from $CAM limit 1" 2>&1 || true)
+  case "$RA" in *"permission denied"*) echo "đọc $CAM: bị từ chối";; *) echo "HỎNG: $U đọc được $CAM ($RA)"; exit 1;; esac
   exit 0
 fi
 

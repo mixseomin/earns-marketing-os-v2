@@ -10,6 +10,7 @@ export const V = (p) => new THREE.Vector3(p[0] ?? 0, p[2] ?? 0, -(p[1] ?? 0));
 const raV = (v) => [Math.round(v.x), Math.round(-v.z), Math.round(v.y)];
 export { laKinh, vatHien, fovMay } from './mb-chung.js?v=__BAN__';
 import { laKinh, vatHien, fovMay, khoaDs, mayTai, choTai, mauDuong, huongTai } from './mb-chung.js?v=__BAN__';
+import { dangTai, coDongDang } from './tu-the.js?v=__BAN__';
 
 const vl = new Map();
 function chat(mau, sang = 0, mo = 1) { const k = `${mau}|${sang}|${mo}`; if (!vl.has(k)) vl.set(k, new THREE.MeshStandardMaterial({ color: mau, roughness: 0.6, emissive: sang ? mau : '#000000', emissiveIntensity: sang ? Math.min(1, sang / 3) : 0, transparent: mo < 1, opacity: mo, depthWrite: mo >= 1 })); return vl.get(k); }
@@ -25,28 +26,42 @@ function khanHinh(wd, NT = 56, NV = 26) {
 }
 
 const TL = { chan: 0.039, cang: 0.246, dui: 0.245, hong: 0.1, bung: 0.1, nguc: 0.13, co: 0.052, dau: 0.13, vai: 0.129, tay_tren: 0.186, tay_duoi: 0.146, ban_tay: 0.108, hong_rong: 0.095 };
-function nguoiThree(H, da, ao, mo, ngoi = false) {
-  const L = Object.fromEntries(Object.entries(TL).map(([k, v]) => [k, v * H])), g = new THREE.Group();
-  const k = (x, y, z0, w, d, c, mau) => g.add(khoi({ hinh: 'cau', co: [w, d, c], tam: [x, y, z0], mau }, [0, 0], 0, mo));
-  const e = (x, z0, rx, ry, dai, mau, y = 0) => k(x, y, z0, rx * 2, ry * 2, dai, mau);
-  const zH = ngoi ? L.chan + L.cang : L.chan + L.cang + L.dui;
-  for (const s of [-1, 1]) { const x = s * L.hong_rong * 0.55;
-    if (ngoi) { k(x, -L.dui - 0.02 * H, L.chan * 0.2, 0.052 * H, 0.08 * H, L.chan * 1.1, ao); k(x, -L.dui, L.chan, 0.068 * H, 0.068 * H, L.cang, ao); k(x, -L.dui / 2, zH - 0.045 * H, 0.09 * H, L.dui, 0.09 * H, ao); }
-    else { e(x, L.chan * 0.2, 0.026 * H, 0.04 * H, L.chan * 1.1, ao, -0.02 * H); e(x, L.chan, 0.034 * H, 0.034 * H, L.cang, ao); e(x, L.chan + L.cang, 0.045 * H, 0.045 * H, L.dui, ao); }
-    const xv = s * L.vai, zv = zH + L.bung + L.nguc * 0.88; e(xv * 1.02, zv - L.tay_tren, 0.03 * H, 0.03 * H, L.tay_tren, ao);
-    if (ngoi) { k(xv * 1.04, -L.tay_duoi / 2, zv - L.tay_tren - 0.024 * H, 0.048 * H, L.tay_duoi, 0.048 * H, da); k(xv * 1.05, -L.tay_duoi - L.ban_tay / 2, zv - L.tay_tren - 0.018 * H, 0.036 * H, L.ban_tay, 0.02 * H, da); }
-    else { e(xv * 1.04, zv - L.tay_tren - L.tay_duoi, 0.024 * H, 0.024 * H, L.tay_duoi, da); e(xv * 1.05, zv - L.tay_tren - L.tay_duoi - L.ban_tay, 0.018 * H, 0.01 * H, L.ban_tay, da); } }
-  e(0, zH - L.hong * 0.6, L.hong_rong * 1.05, 0.1 * H, L.hong, ao); e(0, zH, 0.085 * H, 0.06 * H, L.bung, ao); e(0, zH + L.bung, 0.11 * H, 0.068 * H, L.nguc, ao);
-  e(0, zH + L.bung + L.nguc, 0.03 * H, 0.03 * H, L.co, da); e(0, zH + L.bung + L.nguc + L.co, 0.046 * H, 0.056 * H, L.dau, da);
-  e(0, zH + L.bung + L.nguc + L.co + L.dau * 0.38, 0.008 * H, 0.012 * H, 0.02 * H, da, -0.05 * H);
+/** MA-NƠ-CANH CÓ KHỚP (anh 03/12/2026: quay đầu, đứng ngồi theo thư viện dáng tu-the.js): cùng tỉ lệ TL như trước, mỗi khớp là một Group
+ *  (hong → than → nguc → co → dau; nguc → vai → khuyu; hong → dui → goi). Dáng đặt bằng datDang(g, khop) — hông tự hạ cho chân / gối / mông chạm sàn. */
+export function nguoiKhop(H, da, ao, mo) {
+  const L = Object.fromEntries(Object.entries(TL).map(([k, v]) => [k, v * H])), g = new THREE.Group(), J = {}, moc = [];
+  const nhom = (cha, ten, x, y, z) => { const o = new THREE.Group(); o.position.copy(V([x, y, z])); o.rotation.order = 'YXZ'; cha.add(o); if (ten) J[ten] = o; return o; };
+  const k = (cha, x, y, z0, w, d, c, mau) => cha.add(khoi({ hinh: 'cau', co: [w, d, c], tam: [x, y, z0], mau }, [0, 0], 0, mo));
+  const e = (cha, x, z0, rx, ry, dai, mau, y = 0) => k(cha, x, y, z0, rx * 2, ry * 2, dai, mau);
+  const zH = L.chan + L.cang + L.dui, hong = nhom(g, 'hong', 0, 0, zH);
+  e(hong, 0, -L.hong * 0.6, L.hong_rong * 1.05, 0.1 * H, L.hong, ao); moc.push(nhom(hong, null, 0, 0, -L.hong * 0.6));
+  const than = nhom(hong, 'than', 0, 0, 0); e(than, 0, 0, 0.085 * H, 0.06 * H, L.bung, ao);
+  const nguc = nhom(than, 'nguc', 0, 0, L.bung); e(nguc, 0, 0, 0.11 * H, 0.068 * H, L.nguc, ao);
+  const co = nhom(nguc, 'co', 0, 0, L.nguc); e(co, 0, 0, 0.03 * H, 0.03 * H, L.co, da);
+  const dau = nhom(co, 'dau', 0, 0, L.co); e(dau, 0, 0, 0.046 * H, 0.056 * H, L.dau, da); e(dau, 0, L.dau * 0.38, 0.008 * H, 0.012 * H, 0.02 * H, da, -0.05 * H);
   // NÉT MẶT (anh 01/12/2026 "đoạn cuối không thấy mặt cô bé"): hai mắt + miệng sẫm ở mặt trước đầu (−y) — nhìn khung biết ngay đang thấy mặt hay gáy
-  { const zd = zH + L.bung + L.nguc + L.co, cm = '#2a1f1a'; for (const s0 of [-1, 1]) k(s0 * 0.019 * H, -0.05 * H, zd + L.dau * 0.52, 0.014 * H, 0.008 * H, 0.012 * H, cm);
-    k(0, -0.052 * H, zd + L.dau * 0.24, 0.022 * H, 0.006 * H, 0.006 * H, '#7a3b34'); }
-  return g;
+  { const cm = '#2a1f1a'; for (const s0 of [-1, 1]) k(dau, s0 * 0.019 * H, -0.05 * H, L.dau * 0.52, 0.014 * H, 0.008 * H, 0.012 * H, cm); k(dau, 0, -0.052 * H, L.dau * 0.24, 0.022 * H, 0.006 * H, 0.006 * H, '#7a3b34'); }
+  for (const [s, b] of [[1, 't'], [-1, 'p']]) { // trái người = +x (người nhìn −y dữ liệu)
+    const xv = s * L.vai * 1.03, vai = nhom(nguc, `vai_${b}`, xv, 0, L.nguc * 0.88); e(vai, 0, -L.tay_tren, 0.03 * H, 0.03 * H, L.tay_tren, ao);
+    const kh = nhom(vai, `khuyu_${b}`, 0, 0, -L.tay_tren); e(kh, 0, -L.tay_duoi, 0.024 * H, 0.024 * H, L.tay_duoi, da); e(kh, 0, -L.tay_duoi - L.ban_tay, 0.018 * H, 0.01 * H, L.ban_tay, da);
+    const xd = s * L.hong_rong * 0.55, dui = nhom(hong, `dui_${b}`, xd, 0, 0); e(dui, 0, -L.dui, 0.045 * H, 0.045 * H, L.dui, ao);
+    const goi = nhom(dui, `goi_${b}`, 0, 0, -L.dui); e(goi, 0, -L.cang, 0.034 * H, 0.034 * H, L.cang, ao); e(goi, 0, -L.cang - L.chan * 0.8, 0.026 * H, 0.04 * H, L.chan * 1.1, ao, -0.02 * H);
+    moc.push(goi, nhom(goi, null, 0, -0.06 * H, -L.cang - L.chan), nhom(goi, null, 0, 0.02 * H, -L.cang - L.chan)); }
+  g.userData.rig = { J, moc, zH }; return g;
 }
+const D2R = Math.PI / 180, _v = new THREE.Vector3(), _m = new THREE.Matrix4();
+/** đặt dáng (góc khớp độ, xem tu-the.js) cho ma-nơ-canh có khớp g — rồi hạ hông cho điểm thấp nhất chạm sàn */
+export function datDang(g, khop) { const rig = g?.userData?.rig; if (!rig) return;
+  for (const [ten, o] of Object.entries(rig.J)) { const a = khop?.[ten]; o.rotation.set((a?.[0] || 0) * D2R, (a?.[1] || 0) * D2R, (a?.[2] || 0) * D2R); }
+  const h = rig.J.hong; h.position.y = rig.zH; g.updateMatrixWorld(true); _m.copy(g.matrixWorld).invert();
+  let thap = Infinity; for (const m of rig.moc) { m.getWorldPosition(_v).applyMatrix4(_m); thap = Math.min(thap, _v.y); }
+  h.position.y = rig.zH - thap; g.updateMatrixWorld(true); }
+/** tìm ma-nơ-canh có khớp bên trong một nhóm (nhanVat) */
+const rigTrong = (g) => { let r = null; g.traverse((x) => { if (!r && x.userData?.rig) r = x; }); return r; };
+export function datDangNv(g, khop) { const r = rigTrong(g); if (r) datDang(r, khop); }
 
 function khoi(p, goc = [0, 0], xoay = 0, mo = 1) {
-  if (p.hinh === 'nguoi') { const a0 = (xoay * Math.PI) / 180, [x0, y0, z0] = [p.tam?.[0] ?? 0, p.tam?.[1] ?? 0, p.tam?.[2] ?? 0], n = nguoiThree(p.co?.[2] ?? 170, p.mau, p.ao ?? p.mau, mo, p.tu_the === 'ngoi');
+  if (p.hinh === 'nguoi') { const a0 = (xoay * Math.PI) / 180, [x0, y0, z0] = [p.tam?.[0] ?? 0, p.tam?.[1] ?? 0, p.tam?.[2] ?? 0], n = nguoiKhop(p.co?.[2] ?? 170, p.mau, p.ao ?? p.mau, mo); datDang(n, dangTai(p, 0, p.tu_the === 'ngoi' ? 'ngoi_ghe' : null));
     n.position.copy(V([goc[0] + x0 * Math.cos(a0) - y0 * Math.sin(a0), goc[1] + x0 * Math.sin(a0) + y0 * Math.cos(a0), z0])); n.rotation.y = ((xoay + (p.xoay ?? 0)) * Math.PI) / 180; return n; }
   const m = chat(p.mau || '#888888', p.sang ?? 0, mo);
   if (p.hinh === 'day') { const d = (p.diem ?? []).map(V); if (d.length < 2) return new THREE.Group(); let duong;
@@ -64,13 +79,14 @@ function khoi(p, goc = [0, 0], xoay = 0, mo = 1) {
   const o = new THREE.Mesh(g, m); o.position.copy(V([gx, gy, cy])); o.scale.set(w, sy, dd); o.rotation.order = 'YXZ'; o.rotation.y = ((xoay + (p.xoay ?? 0)) * Math.PI) / 180; o.rotation.x = ((p.nghieng ?? 0) * Math.PI) / 180; return o;
 }
 
-function nhanVat(k, vt, mo = 1) {
+function nhanVat(k, vt, mo = 1, u = 0) {
   const [w, d, h] = k.co || [45, 45, 170], trong = new THREE.Group();
   trong.add(khoi({ hinh: k.hinh, co: [w, d, h], mau: k.mau, sang: k.sang, dinh: k.dinh, tam: [0, 0, 0], ...(k.ao ? { ao: k.ao } : {}) }, [0, 0], 0, mo));
   const phan = [...(k.phan ?? [])];
   if (k.mat) { const e = Math.max(0.3, 0.26 * Math.min(w, h)), ex = 0.22 * w, [ey, ez] = [-d / 2 + e * 0.15, h * 0.62 - e / 2];
     for (const sx of [-1, 1]) { phan.push({ hinh: 'cau', co: [e, e, e], mau: '#ffffff', tam: [sx * ex, ey, ez] }); phan.push({ hinh: 'cau', co: [e * 0.5, e * 0.5, e * 0.5], mau: '#111111', tam: [sx * ex, ey - e * 0.38, ez + e * 0.25] }); } }
   for (const p of phan) trong.add(khoi(p, [0, 0], 0, mo));
+  if (k.hinh === 'nguoi') datDangNv(trong, dangTai(vt, u, k.tu_the === 'ngoi' ? 'ngoi_ghe' : null));
   if (vt.nam) { trong.rotation.x = -Math.PI / 2; trong.position.set(0, d / 2, h / 2); }
   const g = new THREE.Group(); g.add(trong); g.position.copy(V([vt.tam[0], vt.tam[1], vt.tam[2] ?? 0])); g.rotation.y = ((vt.huong ?? 0) * Math.PI) / 180; return g;
 }
@@ -142,13 +158,13 @@ export function moMb3d(el, o, cb) {
   function apTho(m0, p) { const m = JSON.parse(JSON.stringify(m0));
     for (const k of ['dat', 'nhin', 'dat_den', 'nhin_den', 'khoa', 'nham', 'nham_tu', 'noi', 'ong_kinh']) if (k in p) { if (p[k] == null || p[k] === '') delete m[k]; else m[k] = p[k]; }
     for (const q of p.vi_tri || []) { const v = m.vi_tri.find((x) => x.ten === q.ten); if (!v) continue;
-      for (const k of ['tam', 'huong', 'den', 'huong_den', 'nhip', 'noi']) if (k in q) { if (q[k] == null) delete v[k]; else v[k] = q[k]; } }
+      for (const k of ['tam', 'huong', 'den', 'huong_den', 'nhip', 'noi', 'dang', 'dang_den', 'dang_tu', 'dang_xong']) if (k in q) { if (q[k] == null) delete v[k]; else v[k] = q[k]; } }
     return m; }
   const uChot = () => (u < 0.02 ? 0 : u > 0.98 ? 1 : Math.round(u * 1000) / 1000);
   const tron = (a) => a.map((x) => Math.round(x));
   // ĐẶT MỌI THỨ đúng chỗ lúc kim theo bản thô m (đang kéo thì m = bản xem trước)
   function datTatCa(m) { const uu = uChot();
-    for (const x of nvG) { const v = m.vi_tri[x.i]; if (!v) continue; const c = choTai(v, uu); x.g.position.copy(V([c[0], c[1], c[2] ?? v.tam[2] ?? 0])); x.g.rotation.y = (huongTai(v, uu) * Math.PI) / 180; }
+    for (const x of nvG) { const v = m.vi_tri[x.i]; if (!v) continue; const c = choTai(v, uu); x.g.position.copy(V([c[0], c[1], c[2] ?? v.tam[2] ?? 0])); x.g.rotation.y = (huongTai(v, uu) * Math.PI) / 180; datDangNv(x.g, dangTai(v, uu, khoiCua(v.ten).tu_the === 'ngoi' ? 'ngoi_ghe' : null)); }
     const t = mayTai(m, uu); mayG.position.copy(V(t.dat)); nhinG.position.copy(V(t.nhin)); mayG.lookAt(nhinG.position);
     camShot.position.copy(mayG.position); camShot.lookAt(nhinG.position); camShot.updateMatrixWorld(); camHelper.update(); tia.geometry.setFromPoints([mayG.position, nhinG.position]); tia.computeLineDistances();
     for (const g of diemG) { const k = g.userData.keo, p = k === 'kd:0' ? m.dat : k === 'kd:1' ? m.dat_den || m.dat : m.khoa?.[+k.slice(3)]?.dat; if (p) g.position.copy(V(p)); }
@@ -296,7 +312,7 @@ export function moMb3d(el, o, cb) {
 let BV = null;
 const lerp = (a, b, t) => a + (b - a) * t, gocTai = (a, b, t) => a + ((((b - a) % 360) + 540) % 360 - 180) * t;
 /** shot có chuyển động (người đi / xoay, máy di chuyển) → animatic cần nhiều khung */
-export const coDong = (may) => !!(may?.dat_den || may?.nhin_den || may?.khoa?.length || (may?.vi_tri || []).some((v) => v.den || v.nhip?.length || (v.huong_den != null && v.huong_den !== v.huong)));
+export const coDong = (may) => !!(may?.dat_den || may?.nhin_den || may?.khoa?.length || (may?.vi_tri || []).some((v) => v.den || v.nhip?.length || (v.huong_den != null && v.huong_den !== v.huong) || coDongDang(v)));
 export function chupShot(o) {
   const W = o.W || (o.doc ? 360 : 640), H = o.H || (o.doc ? 640 : 360), u = o.u ?? (o.luc === 'ket' ? 1 : 0), may = o.may;
   if (!BV) { const cv = document.createElement('canvas'); BV = { cv, r: new THREE.WebGLRenderer({ canvas: cv, antialias: true, preserveDrawingBuffer: true }) }; }
@@ -310,7 +326,7 @@ export function chupShot(o) {
   const khoiCua = (t) => { const k = o.khoi?.[t] ?? Object.entries(o.khoi || {}).find(([x]) => x.toLowerCase() === String(t).toLowerCase())?.[1]; return k?.co ? k : KHOI_MAC; };
   const nguoiDau = new Map();
   for (const v of may.vi_tri || []) { if (!Array.isArray(v.tam)) continue; const cho = choTai(v, u), h = huongTai(v, u);
-    nguoiDau.set(v.ten, [cho[0], cho[1], cho[2] ?? 0]); if (v.cam) continue; canh.add(nhanVat(khoiCua(v.ten), { ...v, tam: [cho[0], cho[1], cho[2] ?? 0], huong: h })); }
+    nguoiDau.set(v.ten, [cho[0], cho[1], cho[2] ?? 0]); if (v.cam) continue; canh.add(nhanVat(khoiCua(v.ten), { ...v, tam: [cho[0], cho[1], cho[2] ?? 0], huong: h }, 1, u)); }
   // đồ đang trong tay ai: đặt ở tầm tay người cầm
   for (const v of may.vi_tri || []) { if (!v.cam || !nguoiDau.has(v.cam)) continue; const p = nguoiDau.get(v.cam), k = khoiCua(v.cam), c = k.co?.[2] ?? 170;
     canh.add(nhanVat(khoiCua(v.ten), { ...v, tam: [p[0] + 18, p[1] - 15, (p[2] || 0) + c * 0.5], huong: 0 })); }
@@ -324,4 +340,16 @@ export function chupShot(o) {
   g2.fillText(u <= 0 ? 'ĐẦU shot' : u >= 1 ? 'CUỐI shot' : `${Math.round(u * 100)}% shot`, 6, 11); const t = String(o.nhan || ''); if (t) { g2.textAlign = 'right'; g2.fillText(t.length > 40 ? `${t.slice(0, 39)}…` : t, W - 6, 11); } }
   canh.traverse((x) => { if (x.geometry) x.geometry.dispose(); });
   return c2.toDataURL('image/jpeg', 0.78);
+}
+
+/** KHUNG XEM DÁNG (thư viện dáng của studio2): một ma-nơ-canh trên nền tối, góc 3/4 trước. Trả { ve(khop), anh(khop) → dataURL, huy() }. */
+export function xemDang(cv, o = {}) {
+  const r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, preserveDrawingBuffer: true }); r.setPixelRatio(1); r.setSize(cv.width, cv.height, false);
+  const canh = new THREE.Scene(); canh.background = new THREE.Color(o.nen || '#23252d'); canh.add(new THREE.HemisphereLight('#ffffff', '#5a4a3a', 1.7));
+  const den = new THREE.DirectionalLight('#ffffff', 1.3); den.position.set(80, 160, 120); canh.add(den);
+  const san = new THREE.Mesh(new THREE.CircleGeometry(70, 40), chat('#3a3d48')); san.rotation.x = -Math.PI / 2; canh.add(san);
+  const H = o.cao || 130, n = nguoiKhop(H, o.da || '#d8b08c', o.ao || '#a8473c', 1); canh.add(n);
+  const cam = new THREE.PerspectiveCamera(30, cv.width / cv.height, 1, 5000); cam.position.set(H * 0.95, H * 0.75, H * 1.7); cam.lookAt(0, H * 0.45, 0);
+  const ve = (khop) => { datDang(n, khop); r.render(canh, cam); };
+  return { ve, anh: (khop) => { ve(khop); return cv.toDataURL('image/jpeg', 0.8); }, huy: () => { canh.traverse((x) => x.geometry?.dispose()); r.dispose(); r.forceContextLoss(); } };
 }

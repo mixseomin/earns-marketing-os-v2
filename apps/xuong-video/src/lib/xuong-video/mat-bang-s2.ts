@@ -65,7 +65,7 @@ export function mbMoi(c: { nhan_vat?: unknown[] | null; ky_thuat?: { co_canh?: s
 const so = (a: unknown, n: number): number[] | null => Array.isArray(a) && a.length >= n && a.slice(0, n).every((x) => Number.isFinite(Number(x))) ? a.slice(0, n).map((x) => Math.round(Number(x))) : null;
 /** một lần sửa: null = bỏ trường đó (người đứng yên, máy đứng yên, thôi nhìn ai…) */
 export type PatchMb = { dat?: number[]; nhin?: number[]; ong_kinh?: number; khoa?: KhoaMay[] | null; noi?: NoiMay | null; dat_den?: number[] | null; nhin_den?: number[] | null; chuyen_may?: string | null; nham?: string | null; nham_tu?: number | null; ve?: NetVe[];
-  vi_tri?: { ten: string; tam?: number[]; huong?: number; den?: number[] | null; huong_den?: number | null; nhin_ai?: string | null; nhin_ai_den?: string | null; nhip?: { u: number; p: number[]; noi?: NoiMay; h?: number }[] | null; cam?: string | null; noi?: NoiMay | null }[] };
+  vi_tri?: { ten: string; tam?: number[]; huong?: number; den?: number[] | null; huong_den?: number | null; nhin_ai?: string | null; nhin_ai_den?: string | null; nhip?: { u: number; p: number[]; noi?: NoiMay; h?: number }[] | null; cam?: string | null; noi?: NoiMay | null; dang?: string | null; dang_den?: string | null; dang_tu?: number | null; dang_xong?: number | null }[] };
 const goc = (x: unknown) => ((Math.round(Number(x)) % 360) + 360) % 360;
 const ten = (x: unknown) => String(x ?? '').trim().slice(0, 80);
 /** áp một lần kéo / gõ số lên mặt bằng (trả lỗi bằng chữ khi patch hỏng) — cùng luật luuMay3dS2 */
@@ -105,6 +105,11 @@ export function apPatch(m0: MbS2, p: PatchMb): { ok: true; m: MbS2 } | { ok: fal
     if (q.nhip === null) delete v.nhip; else if (q.nhip) { if (!Array.isArray(q.nhip) || q.nhip.length > 20) return { ok: false, loi: 'đường đi tối đa 20 điểm giữa' };
       const ds = q.nhip.map((x) => ({ u: Math.max(0, Math.min(1, Number(x?.u))), p: so(x?.p, 2), noi: x?.noi, h: x?.h })).filter((x): x is { u: number; p: number[]; noi: NoiMay | undefined; h: number | undefined } => !!x.p && Number.isFinite(x.u)).sort((a, b) => a.u - b.u);
       if (ds.length) v.nhip = ds.map((x) => ({ u: Math.round(x.u * 1000) / 1000, p: [x.p[0]!, x.p[1]!, v.tam[2] ?? 0], ...(x.noi && x.noi !== 'cong' && NOI.has(x.noi) ? { noi: x.noi } : {}), ...(x.h != null && Number.isFinite(Number(x.h)) ? { h: goc(x.h) } : {}) })); else delete v.nhip; }
+    // DÁNG (studio2 tu-the.js): dáng mở / kết = mã thư viện, khoảng chuyển = phần của shot (0–1) — null / '' = bỏ
+    { const vd = v as typeof v & { dang?: string; dang_den?: string; dang_tu?: number; dang_xong?: number };
+      for (const k of ['dang', 'dang_den'] as const) { if (q[k] === null || q[k] === '') delete vd[k]; else if (q[k] != null) { const x = String(q[k]).trim(); if (!/^[a-z0-9_]{1,40}$/.test(x)) return { ok: false, loi: `mã dáng "${x}" không hợp lệ` }; vd[k] = x; } }
+      for (const k of ['dang_tu', 'dang_xong'] as const) { if (q[k] === null) delete vd[k]; else if (q[k] != null) { const x = Number(q[k]); if (!Number.isFinite(x) || x < 0 || x > 1) return { ok: false, loi: 'khoảng chuyển dáng phải trong 0–1' }; vd[k] = Math.round(x * 1000) / 1000; } }
+      if (vd.dang_tu != null && vd.dang_xong != null && vd.dang_xong <= vd.dang_tu) return { ok: false, loi: 'dáng phải chuyển xong SAU lúc bắt đầu chuyển' }; }
     // người / đồ: cách đi từ chỗ mở shot tới điểm kế (như máy)
     if (q.noi !== undefined) { const vn = v as typeof v & { noi?: NoiMay }; if (q.noi && q.noi !== 'cong' && NOI.has(q.noi)) vn.noi = q.noi; else delete vn.noi; }
   }

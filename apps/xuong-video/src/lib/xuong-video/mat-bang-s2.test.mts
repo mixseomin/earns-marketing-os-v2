@@ -61,3 +61,11 @@ console.log('mat-bang-s2: đạt');
 // đặt điểm ngắm bằng toạ độ = thôi bám người cũ
 { const r = apPatch({ dat: [0, 0, 150], nhin: [0, 100, 150], ong_kinh: 35, nham: 'Cô Bé', vi_tri: [] } as never, { nhin: [5, 500, 120] }); assert.ok(r.ok && !(r.m as { nham?: string }).nham, 'nhin mới phải bỏ nham'); }
 { const r = apPatch({ dat: [0, 0, 150], nhin: [0, 100, 150], ong_kinh: 35, nham: 'Cô Bé', vi_tri: [] } as never, { dat: [1, 1, 150] }); assert.ok(r.ok && (r.m as { nham?: string }).nham === 'Cô Bé', 'chỉ dời máy thì giữ nham'); }
+// dáng mở / kết của người (studio2 tu-the.js)
+{ const m0 = { dat: [0, -300, 150], nhin: [0, 0, 120], ong_kinh: 35, vi_tri: [{ ten: 'Bé', tam: [0, 0, 0], huong: 0 }] } as never;
+  const k = apPatch(m0, { vi_tri: [{ ten: 'Bé', dang: 'dung', dang_den: 'ngoi_bo_goi', dang_tu: 0.3, dang_xong: 0.9 }] }); const v = (k.ok ? k.m.vi_tri[0] : {}) as { dang?: string; dang_den?: string; dang_tu?: number };
+  assert.ok(k.ok && v.dang === 'dung' && v.dang_den === 'ngoi_bo_goi' && v.dang_tu === 0.3, 'lưu dáng');
+  assert.ok(!apPatch(m0, { vi_tri: [{ ten: 'Bé', dang: 'Ngồi ghế' }] }).ok, 'mã dáng lạ bị từ chối');
+  assert.ok(!apPatch(m0, { vi_tri: [{ ten: 'Bé', dang_tu: 0.8, dang_xong: 0.5 }] }).ok, 'khoảng ngược bị từ chối');
+  const k2 = apPatch(k.ok ? k.m : m0, { vi_tri: [{ ten: 'Bé', dang_den: null }] }); assert.ok(k2.ok && !(k2.m.vi_tri[0] as { dang_den?: string }).dang_den, 'bỏ dáng kết'); }
+console.log('dáng: đạt');

@@ -146,8 +146,12 @@ export function suaKhung(may, vat, o = {}) {
   const lay = (x) => (x[0] === 'khoa' ? m.khoa[x[2]].dat : m[x[0]]), dat = (x, p) => { if (x[0] === 'khoa') m.khoa[x[2]].dat = p; else m[x[0]] = p; };
   const loiTai = (u) => soatKhung({ ...m, khoa: m.khoa }, vat, o).filter((l) => Math.abs(l.u - u) < 0.13 || (u === 0 && l.u <= 0.25) || (u === 1 && l.u >= 0.75));
   for (const x of khoa) { if (!loiTai(x[1]).length) continue; const p0 = lay(x), { nhin } = mayTai(m, x[1]), dx = p0[0] - nhin[0], dy = p0[1] - nhin[1], r0 = Math.hypot(dx, dy) || 1, g0 = Math.atan2(dy, dx); let tot = null;
-    for (let n = 0; n <= 8 && !tot; n++) for (const dg of [0, 15, -15, 30, -30, 45, -45, 60, -60, 90, -90]) { const r = r0 * 1.15 ** n, g = g0 + (dg * Math.PI) / 180, p = [Math.round(nhin[0] + r * Math.cos(g)), Math.round(nhin[1] + r * Math.sin(g)), p0[2]];
-      dat(x, p); if (!loiTai(x[1]).length) { tot = { p, n, dg }; break; } }
-    if (tot) sua.push(`khoá máy ${Math.round(x[1] * 100)}%: ${tot.n ? `lùi ${Math.round(r0 * (1.15 ** tot.n - 1))} cm` : ''}${tot.n && tot.dg ? ', ' : ''}${tot.dg ? `xoay ${tot.dg}° quanh điểm ngắm` : ''}`); else dat(x, p0); }
+    for (let n = 0; n <= 8 && !tot; n++) for (const dz of [0, 40, -40, 80]) { for (const dg of [0, 15, -15, 30, -30, 45, -45, 60, -60, 90, -90]) { const r = r0 * 1.15 ** n, g = g0 + (dg * Math.PI) / 180, p = [Math.round(nhin[0] + r * Math.cos(g)), Math.round(nhin[1] + r * Math.sin(g)), Math.max(30, (p0[2] ?? 150) + dz)];
+      dat(x, p); if (!loiTai(x[1]).length) { tot = { p, n, dg, dz }; break; } } if (tot) break; }
+    if (tot) sua.push(`khoá máy ${Math.round(x[1] * 100)}%: ${tot.n ? `lùi ${Math.round(r0 * (1.15 ** tot.n - 1))} cm` : ''}${tot.n && tot.dg ? ', ' : ''}${tot.dg ? `xoay ${tot.dg}° quanh điểm ngắm` : ''}${tot.dz ? ` · ${tot.dz > 0 ? 'nâng' : 'hạ'} máy ${Math.abs(tot.dz)} cm` : ''}`); else dat(x, p0); }
+  // lệch GIỮA shot (người đi ra khỏi khung trong lúc máy chạy giữa hai khoá): đặt THÊM một khoá máy ở đúng mốc lệch (như thêm keyframe), rồi sửa khoá đó
+  if (!o._lan) { const con = soatKhung(m, vat, o), coKhoa = (u) => u <= 0.05 || u >= 0.95 || (m.khoa || []).some((k) => Math.abs(+k.u - u) < 0.13);
+    const moi = [...new Set(con.map((l) => l.u).filter((u) => !coKhoa(u)))]; if (moi.length) { const { dat: _d, ...goc } = m; void _d; m.khoa = [...(m.khoa || []), ...moi.map((u) => { const t = mayTai(m, u); return { u, dat: t.dat.map(Math.round), nhin: t.nhin.map(Math.round) }; })].sort((a, b) => a.u - b.u); void goc;
+      const k2 = suaKhung(m, vat, { ...o, _lan: 1 }); return { may: k2.may, sua: [...sua, ...moi.map((u) => `thêm khoá máy ở ${Math.round(u * 100)}%`), ...k2.sua], con: k2.con }; } }
   return { may: m, sua, con: soatKhung(m, vat, o) };
 }

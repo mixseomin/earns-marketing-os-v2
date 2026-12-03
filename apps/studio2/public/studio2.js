@@ -435,7 +435,7 @@ function ghiSoatKhung(c, ds, sua) { const g = GOC[c.id]; if (!g?.id || chiXem())
 /** SỬA MÁY THEO CHUẨN cho một hay nhiều shot (0₫, không AI): lùi / xoay máy quanh điểm ngắm tới khi hết lỗi khung; lưu như sửa tay (↶ hoàn tác được) */
 async function suaMayChuan(ds) { let n = 0; const con = [];
   for (const c of ds) { const raw = rawCua(c); if (!raw?.dat || !khungLoi(c).length) continue; const set = setCua(c), kq = MBC.suaKhung(raw, MBC.vatHien(set?.du_lieu?.vat || [], raw.them), khungOpt(c));
-    if (kq.sua.length) { ghiSoatKhung(c, kq.con, kq.sua); await luu3(c, { dat: kq.may.dat, ...(raw.dat_den ? { dat_den: kq.may.dat_den } : {}), ...(raw.khoa?.length ? { khoa: kq.may.khoa } : {}) }); n++; }
+    if (kq.sua.length) { ghiSoatKhung(c, kq.con, kq.sua); await luu3(c, { dat: kq.may.dat, ...(raw.dat_den ? { dat_den: kq.may.dat_den } : {}), ...(kq.may.khoa?.length ? { khoa: kq.may.khoa } : {}) }); n++; }
     if (kq.con.length) con.push(`shot ${D.canh.indexOf(c) + 1}: ${kq.con.map((x) => x.ghi).join(', ')}`); }
   KHUNG_NHO.clear(); anim3d(); veD();
   bao(`${n ? `Đã sửa máy ${n} shot theo chuẩn khung hình (↶ hoàn tác được).` : 'Không shot nào sửa được bằng lùi / xoay máy.'}${con.length ? ` Còn lệch, cần đổi chỗ người hoặc bộ set: ${con.join(' · ')}` : ''}`, !!con.length, 14000); }

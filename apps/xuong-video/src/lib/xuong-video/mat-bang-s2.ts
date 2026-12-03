@@ -65,7 +65,25 @@ export function mbMoi(c: { nhan_vat?: unknown[] | null; ky_thuat?: { co_canh?: s
 const so = (a: unknown, n: number): number[] | null => Array.isArray(a) && a.length >= n && a.slice(0, n).every((x) => Number.isFinite(Number(x))) ? a.slice(0, n).map((x) => Math.round(Number(x))) : null;
 /** một lần sửa: null = bỏ trường đó (người đứng yên, máy đứng yên, thôi nhìn ai…) */
 export type PatchMb = { dat?: number[]; nhin?: number[]; ong_kinh?: number; khoa?: KhoaMay[] | null; noi?: NoiMay | null; dat_den?: number[] | null; nhin_den?: number[] | null; chuyen_may?: string | null; nham?: string | null; nham_tu?: number | null; ve?: NetVe[];
-  vi_tri?: { ten: string; tam?: number[]; huong?: number; den?: number[] | null; huong_den?: number | null; nhin_ai?: string | null; nhin_ai_den?: string | null; nhip?: { u: number; p: number[]; noi?: NoiMay; h?: number }[] | null; cam?: string | null; noi?: NoiMay | null; dang?: string | null; dang_den?: string | null; dang_tu?: number | null; dang_xong?: number | null }[] };
+  vi_tri?: { ten: string; tam?: number[]; huong?: number; den?: number[] | null; huong_den?: number | null; nhin_ai?: string | null; nhin_ai_den?: string | null; nhip?: { u: number; p: number[]; noi?: NoiMay; h?: number }[] | null; cam?: string | null; doan?: DoanGan[] | null; noi?: NoiMay | null; dang?: string | null; dang_den?: string | null; dang_tu?: number | null; dang_xong?: number | null }[] };
+/** GẮN CHA–CON THEO THỜI GIAN (studio2 gan.js): trong [tu, den] vật đi theo cha qua các điểm diem (mã điểm k + mặt), bam = bò trên mặt, tt = ngoài / trong / lộ */
+export type DoanGan = { cha: string; diem: { k: string; mat?: string }[]; tu: number; den: number; bam?: boolean; tt?: 'ngoai' | 'trong' | 'lo' };
+const MAT_GAN = new Set(['truoc', 'sau', 'trai', 'phai', 'tren', 'duoi']);
+/** kiểm danh sách đoạn gắn — trả lỗi bằng chữ */
+export function kiemDoan(ds: unknown, ten0: string, coTen: (t: string) => boolean): { ok: true; ds: DoanGan[] } | { ok: false; loi: string } {
+  if (!Array.isArray(ds) || ds.length > 20) return { ok: false, loi: 'đoạn gắn tối đa 20 đoạn' };
+  const out: DoanGan[] = [];
+  for (const d of ds as Record<string, unknown>[]) {
+    const cha = String(d?.cha ?? '').trim().slice(0, 80); if (!cha) return { ok: false, loi: 'đoạn gắn thiếu cha' }; if (cha === ten0) return { ok: false, loi: `${ten0} không tự gắn vào chính mình` };
+    if (!coTen(cha)) return { ok: false, loi: `không có "${cha}" trên mặt bằng để gắn vào` };
+    const tu = Number(d.tu ?? 0), den = Number(d.den ?? 1); if (!(tu >= 0 && den <= 1 && den > tu)) return { ok: false, loi: 'đoạn gắn cần 0 ≤ từ < đến ≤ 1' };
+    const diem = (Array.isArray(d.diem) ? d.diem : []).slice(0, 30).map((x: { k?: unknown; mat?: unknown }) => ({ k: String(x?.k ?? ''), ...(MAT_GAN.has(String(x?.mat)) ? { mat: String(x.mat) } : {}) }));
+    if (!diem.length || diem.some((x) => !/^[a-z_]{1,30}$/.test(x.k))) return { ok: false, loi: 'đoạn gắn cần ít nhất một điểm có mã hợp lệ' };
+    const tt = ['trong', 'lo'].includes(String(d.tt)) ? (String(d.tt) as 'trong' | 'lo') : undefined;
+    out.push({ cha, diem, tu: Math.round(tu * 1000) / 1000, den: Math.round(den * 1000) / 1000, ...(d.bam ? { bam: true } : {}), ...(tt ? { tt } : {}) }); }
+  out.sort((a, b) => a.tu - b.tu); for (let i = 1; i < out.length; i++) if (out[i]!.tu < out[i - 1]!.den - 1e-6) return { ok: false, loi: 'hai đoạn gắn chồng thời gian nhau' };
+  return { ok: true, ds: out };
+}
 const goc = (x: unknown) => ((Math.round(Number(x)) % 360) + 360) % 360;
 const ten = (x: unknown) => String(x ?? '').trim().slice(0, 80);
 /** áp một lần kéo / gõ số lên mặt bằng (trả lỗi bằng chữ khi patch hỏng) — cùng luật luuMay3dS2 */
@@ -105,6 +123,7 @@ export function apPatch(m0: MbS2, p: PatchMb): { ok: true; m: MbS2 } | { ok: fal
     if (q.nhip === null) delete v.nhip; else if (q.nhip) { if (!Array.isArray(q.nhip) || q.nhip.length > 20) return { ok: false, loi: 'đường đi tối đa 20 điểm giữa' };
       const ds = q.nhip.map((x) => ({ u: Math.max(0, Math.min(1, Number(x?.u))), p: so(x?.p, 2), noi: x?.noi, h: x?.h })).filter((x): x is { u: number; p: number[]; noi: NoiMay | undefined; h: number | undefined } => !!x.p && Number.isFinite(x.u)).sort((a, b) => a.u - b.u);
       if (ds.length) v.nhip = ds.map((x) => ({ u: Math.round(x.u * 1000) / 1000, p: [x.p[0]!, x.p[1]!, v.tam[2] ?? 0], ...(x.noi && x.noi !== 'cong' && NOI.has(x.noi) ? { noi: x.noi } : {}), ...(x.h != null && Number.isFinite(Number(x.h)) ? { h: goc(x.h) } : {}) })); else delete v.nhip; }
+    { const vg = v as typeof v & { doan?: DoanGan[] }; if (q.doan === null || (Array.isArray(q.doan) && !q.doan.length)) delete vg.doan; else if (q.doan) { const r = kiemDoan(q.doan, v.ten, (t) => m.vi_tri.some((x) => x.ten === t)); if (!r.ok) return r; vg.doan = r.ds; delete v.cam; } }
     // DÁNG (studio2 tu-the.js): dáng mở / kết = mã thư viện, khoảng chuyển = phần của shot (0–1) — null / '' = bỏ
     { const vd = v as typeof v & { dang?: string; dang_den?: string; dang_tu?: number; dang_xong?: number };
       for (const k of ['dang', 'dang_den'] as const) { if (q[k] === null || q[k] === '') delete vd[k]; else if (q[k] != null) { const x = String(q[k]).trim(); if (!/^[a-z0-9_]{1,40}$/.test(x)) return { ok: false, loi: `mã dáng "${x}" không hợp lệ` }; vd[k] = x; } }

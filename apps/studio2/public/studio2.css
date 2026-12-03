@@ -694,3 +694,8 @@ body.ai-mo{padding-right:360px}
 .d-xn p { margin: 0 0 16px; line-height: 1.45 }
 .d-xn div { display: flex; justify-content: flex-end; gap: 8px }
 .d-xn .xn-ok { background: #c0392b; color: #fff; border-color: #c0392b }
+/* GẮN VÀO (gan.js): mỗi đoạn một hàng gọn trong thanh sửa đối tượng */
+.mb-set-sua .gan { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; border-top: 1px solid color-mix(in srgb, var(--man-chu) 25%, transparent); padding-top: 4px }
+.mb-set-sua .gan-d { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 3px 6px; border-radius: 4px; background: color-mix(in srgb, var(--man-chu) 8%, transparent) }
+.mb-set-sua .gan-d input[type=number] { width: 52px } .mb-set-sua .gan-diem { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 3px }
+.mb-set-sua .gan select, .mb-set-sua .gan input { font: inherit; font-size: 12px }

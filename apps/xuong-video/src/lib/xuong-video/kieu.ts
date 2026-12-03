@@ -471,6 +471,7 @@ export type May3d = { dat: number[]; nhin: number[]; ong_kinh: number; /** KHOÁ
      *  (13/11/2026 #3071 #12: keyframe vẽ chú đứng ngoài sân ga mà không mục nào bắt — Vị trí chỉ là trái/giữa/phải trên màn) */ o_dau?: string;
     trang_phuc?: string; trang_phuc_den?: string; toc?: string; toc_den?: string; trang_diem?: string; trang_diem_den?: string; do_deo?: string; do_deo_den?: string; vet?: string; vet_den?: string;
     /** đang được nhân vật này CẦM (kẹo trong tay Tango): đi theo người cầm, không kiểm chỗ riêng */ cam?: string;
+    /** GẮN CHA–CON THEO THỜI GIAN (studio2 gan.js — con bọ bò trên người, chui vào áo…) */ doan?: import('./mat-bang-s2').DoanGan[];
     /** ĐỒ NGHIÊNG / LẬT lúc mở / kết (độ quanh trục ngang — ly lật giữa không trung #17); không khai = đứng thẳng */ nghieng?: number; nghieng_den?: number;
     /** CHẤT LỎNG ĐỔ RA từ vật đựng đang nghiêng (tên tiếng Anh, vd 'black coffee') + màu — dung-set.py › tran_ dựng dòng giọt ở khung mở (#17) */ tran?: string; tran_mau?: string;
     /** ĐỒ TREO lủng lẳng dưới tay người cầm (cm dây, vd thẻ đeo đung đưa #11) + màu dây — dung-set.py › gan_tay */ treo?: number; treo_mau?: string;

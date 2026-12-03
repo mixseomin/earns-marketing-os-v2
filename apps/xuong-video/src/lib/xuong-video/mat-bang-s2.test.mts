@@ -69,3 +69,11 @@ console.log('mat-bang-s2: đạt');
   assert.ok(!apPatch(m0, { vi_tri: [{ ten: 'Bé', dang_tu: 0.8, dang_xong: 0.5 }] }).ok, 'khoảng ngược bị từ chối');
   const k2 = apPatch(k.ok ? k.m : m0, { vi_tri: [{ ten: 'Bé', dang_den: null }] }); assert.ok(k2.ok && !(k2.m.vi_tri[0] as { dang_den?: string }).dang_den, 'bỏ dáng kết'); }
 console.log('dáng: đạt');
+// GẮN CHA–CON (gan.js): con bọ bò tay → cổ rồi chui vào ngực; đoạn chồng / tự gắn / cha không có bị từ chối; null bỏ
+{ const g = apPatch(m, { vi_tri: [{ ten: 'Mai', doan: [{ cha: 'Bà', diem: [{ k: 'tay_p' }, { k: 'co', mat: 'tren' }], tu: 0, den: 0.7, bam: true }, { cha: 'Bà', diem: [{ k: 'nguc' }], tu: 0.7, den: 1, tt: 'trong' }] }] });
+  assert.ok(g.ok); const v = g.ok && (g.m.vi_tri.find((x) => x.ten === 'Mai') as { doan?: { tt?: string; diem: { mat?: string }[] }[] }); assert.equal(v && v.doan?.length, 2); assert.equal(v && v.doan?.[1]?.tt, 'trong'); assert.equal(v && v.doan?.[0]?.diem[1]?.mat, 'tren');
+  assert.ok(!apPatch(m, { vi_tri: [{ ten: 'Mai', doan: [{ cha: 'Bà', diem: [{ k: 'tay_p' }], tu: 0, den: 0.6 }, { cha: 'Bà', diem: [{ k: 'co' }], tu: 0.5, den: 1 }] }] }).ok);
+  assert.ok(!apPatch(m, { vi_tri: [{ ten: 'Mai', doan: [{ cha: 'Mai', diem: [{ k: 'tay_p' }], tu: 0, den: 1 }] }] }).ok);
+  assert.ok(!apPatch(m, { vi_tri: [{ ten: 'Mai', doan: [{ cha: 'Ai đó', diem: [{ k: 'tay_p' }], tu: 0, den: 1 }] }] }).ok);
+  const b = g.ok && apPatch(g.m, { vi_tri: [{ ten: 'Mai', doan: null }] }); assert.ok(b && b.ok && !('doan' in (b.m.vi_tri.find((x) => x.ten === 'Mai') ?? {}))); }
+console.log('gắn cha–con: đạt');

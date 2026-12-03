@@ -3,7 +3,7 @@
 //   vi_tri[].dang      dáng lúc MỞ shot (thiếu = đứng)
 //   vi_tri[].dang_den  dáng lúc KẾT shot (thiếu = giữ dáng mở)
 //   vi_tri[].dang_tu / dang_xong  khoảng chuyển (phần của shot, mặc định 0.2 → 0.8), chuyển êm (smoothstep)
-// Khớp (hệ của ma-nơ-canh: người nhìn +z, trái người = +x, y lên), góc độ [rx, ry, rz], thứ tự YXZ:
+// Khớp (hệ của ma-nơ-canh: người nhìn +z, trái người = +x, y lên), khai bằng góc độ [rx, ry, rz] thứ tự YXZ (dangTai trả quaternion):
 //   than / nguc rx+ = cúi người tới trước · co / dau rx+ = cúi đầu, ry+ = quay sang TRÁI người
 //   vai_t / vai_p rx− = đưa tay ra TRƯỚC, rz (t +, p −) = dang tay sang ngang · khuyu rx− = gập khuỷu
 //   dui_t / dui_p rx− = đưa đùi ra trước (ngồi = −90) · goi rx+ = gập gối
@@ -55,7 +55,7 @@ export const DANG = [
   { key: 'vui_mung', nhom: 'cam_xuc', ten: 'Vui mừng, dang tay', mo_ta: 'Ngẩng đầu, dang rộng hai tay — gặp lại bà, thấy bữa tiệc.', khop: doi({ than: [-6, 0, 0], co: [-8, 0, 0], dau: [-14, 0, 0], vai_t: [-30, 0, 70], khuyu_t: [-15, 0, 0] }) },
 ];
 
-/** đoạn mocap thật — nạp từ ./tu-the/mc.json (scripts/tu-the-mocap.mjs): [{ key, ten, mo_ta, giay, khung: [{khớp → [rx,ry,rz]}] }] */
+/** đoạn mocap thật — nạp từ ./tu-the/mc.json (scripts/tu-the-mocap.mjs): [{ key, ten, mo_ta, giay, vung, khung: [{khớp → quaternion [x,y,z,w]}] }] */
 export const MOCAP = [];
 let napMc = null;
 /** nạp kho mocap (một lần, trước khi dựng) — trả về danh sách đã nạp */
@@ -63,30 +63,38 @@ export function napMocap() { if (!napMc) napMc = fetch(new URL('./tu-the/mc.json
 
 export const dangTheoKey = (k) => (k ? DANG.find((d) => d.key === k) || MOCAP.find((d) => d.key === k) || null : null);
 const muot = (x) => { const t = Math.min(1, Math.max(0, x)); return t * t * (3 - 2 * t); };
-const KHONG = [0, 0, 0];
 
-/** góc khớp của MỘT dáng tại phần t (0–1) — dáng tĩnh thì như nhau; mocap thì lấy khung theo t (nội suy) */
+// QUATERNION (cùng công thức three.js, thứ tự YXZ): dáng khai bằng góc độ cho dễ đọc, trộn / nội suy bằng slerp — Euler nhảy ±180° làm lật tay.
+const Q0 = [0, 0, 0, 1];
+export function quatYXZ(a) { const [x, y, z] = a.map((d) => (d * Math.PI) / 360), c1 = Math.cos(x), c2 = Math.cos(y), c3 = Math.cos(z), s1 = Math.sin(x), s2 = Math.sin(y), s3 = Math.sin(z);
+  return [s1 * c2 * c3 + c1 * s2 * s3, c1 * s2 * c3 - s1 * c2 * s3, c1 * c2 * s3 - s1 * s2 * c3, c1 * c2 * c3 + s1 * s2 * s3]; }
+function slerp(a, b, t) { let [bx, by, bz, bw] = b, d = a[0] * bx + a[1] * by + a[2] * bz + a[3] * bw; if (d < 0) { bx = -bx; by = -by; bz = -bz; bw = -bw; d = -d; }
+  if (d > 0.9995) { const r = [a[0] + (bx - a[0]) * t, a[1] + (by - a[1]) * t, a[2] + (bz - a[2]) * t, a[3] + (bw - a[3]) * t], n = Math.hypot(...r) || 1; return r.map((x) => x / n); }
+  const th = Math.acos(d), s = Math.sin(th), wa = Math.sin((1 - t) * th) / s, wb = Math.sin(t * th) / s; return [a[0] * wa + bx * wb, a[1] * wa + by * wb, a[2] * wa + bz * wb, a[3] * wa + bw * wb]; }
+const KQ = new WeakMap();
+/** khớp (quaternion) của MỘT dáng tại phần t (0–1) — dáng tĩnh đổi từ góc độ (nhớ sẵn); mocap lấy khung theo t, slerp giữa hai khung */
 function khopCua(d, t = 0) {
   if (!d) return {};
-  if (d.loai !== 'mc') return d.khop || {};
+  if (d.loai !== 'mc') { if (!KQ.has(d)) KQ.set(d, Object.fromEntries(Object.entries(d.khop || {}).map(([k, v]) => [k, quatYXZ(v)]))); return KQ.get(d); }
   const n = d.khung?.length || 0; if (!n) return {};
-  const f = Math.min(n - 1, Math.max(0, t * (n - 1))), i = Math.floor(f), j = Math.min(n - 1, i + 1), w = f - i;
-  return tron(d.khung[i], d.khung[j], w);
+  const f = Math.min(n - 1, Math.max(0, t * (n - 1))), i = Math.floor(f), j = Math.min(n - 1, i + 1);
+  return tron(d.khung[i], d.khung[j], f - i);
 }
-/** pha trộn hai bộ khớp (góc độ, nội suy tuyến tính) */
-export function tron(a, b, w) { const r = {}; for (const k of KHOP) { const x = a?.[k], y = b?.[k]; if (!x && !y) continue; r[k] = [0, 1, 2].map((q) => ((x || KHONG)[q] || 0) * (1 - w) + ((y || KHONG)[q] || 0) * w); } return r; }
+/** pha trộn hai bộ khớp (quaternion, slerp) */
+export function tron(a, b, w) { const r = {}; for (const k of KHOP) { const x = a?.[k], y = b?.[k]; if (!x && !y) continue; r[k] = slerp(x || Q0, y || Q0, w); } return r; }
 
 /** khoảng chuyển dáng trong shot (phần 0–1) */
 export const khoangDang = (v) => { const a = v?.dang_tu != null && Number.isFinite(+v.dang_tu) ? +v.dang_tu : 0.2, b = v?.dang_xong != null && Number.isFinite(+v.dang_xong) ? +v.dang_xong : 0.8; return b > a ? [a, b] : [0.2, 0.8]; };
 
-/** GÓC KHỚP của người v tại thời điểm u (0 mở shot → 1 kết): dáng mở → dáng kết trong khoảng chuyển.
+/** KHỚP (quaternion [x,y,z,w]) của người v tại thời điểm u (0 mở shot → 1 kết): dáng mở → dáng kết trong khoảng chuyển.
  *  Mocap ở dáng mở: chạy từ đầu shot tới lúc bắt đầu chuyển. Mocap ở dáng kết: chạy trong khoảng chuyển, xong thì dừng ở khung cuối.
- *  Không đổi dáng mà dáng là mocap: chạy suốt shot. macDinh = dáng khi người không khai (khối tu_the 'ngoi' → ngồi ghế). */
+ *  Không đổi dáng mà dáng là mocap: chạy suốt shot. Mocap thân trên: chân lấy theo dáng kia (hoặc đứng). macDinh = dáng khi người không khai. */
 export function dangTai(v, u, macDinh) {
   const a = dangTheoKey(v?.dang) || dangTheoKey(macDinh) || DANG[0], b = dangTheoKey(v?.dang_den) || a, [u0, u1] = khoangDang(v);
-  if (b === a) return khopCua(a, u);
-  const ka = khopCua(a, a.loai === 'mc' ? Math.min(1, u / Math.max(0.01, u0)) : 0);
-  if (b.loai === 'mc') { const t = Math.min(1, Math.max(0, (u - u0) / (u1 - u0))); return tron(ka, khopCua(b, t), muot((u - u0) / ((u1 - u0) * 0.12))); }
+
+  if (b === a) return a.loai === 'mc' && a.vung === 'tren' ? { ...khopCua(dangTheoKey(macDinh) || DANG[0]), ...khopCua(a, u) } : khopCua(a, u);
+  const ka = a.loai === 'mc' ? { ...(a.vung === 'tren' ? khopCua(b.loai === 'mc' ? DANG[0] : b) : {}), ...khopCua(a, Math.min(1, u / Math.max(0.01, u0))) } : khopCua(a, 0);
+  if (b.loai === 'mc') { const t = Math.min(1, Math.max(0, (u - u0) / (u1 - u0))), kb = { ...(b.vung === 'tren' ? khopCua(a.loai === 'mc' ? DANG[0] : a) : {}), ...khopCua(b, t) }; return tron(ka, kb, muot((u - u0) / ((u1 - u0) * 0.12))); }
   return tron(ka, khopCua(b, 0), muot((u - u0) / (u1 - u0)));
 }
 /** người có đổi dáng / có mocap trong shot không (animatic cần nhiều khung) */

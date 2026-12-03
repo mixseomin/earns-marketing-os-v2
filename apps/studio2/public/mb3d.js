@@ -50,9 +50,9 @@ export function nguoiKhop(H, da, ao, mo) {
   g.userData.rig = { J, moc, zH }; return g;
 }
 const D2R = Math.PI / 180, _v = new THREE.Vector3(), _m = new THREE.Matrix4();
-/** đặt dáng (góc khớp độ, xem tu-the.js) cho ma-nơ-canh có khớp g — rồi hạ hông cho điểm thấp nhất chạm sàn */
+/** đặt dáng (khớp → quaternion [x,y,z,w] từ tu-the.js › dangTai, hoặc góc độ [rx,ry,rz]) cho ma-nơ-canh có khớp g — rồi hạ hông cho điểm thấp nhất chạm sàn */
 export function datDang(g, khop) { const rig = g?.userData?.rig; if (!rig) return;
-  for (const [ten, o] of Object.entries(rig.J)) { const a = khop?.[ten]; o.rotation.set((a?.[0] || 0) * D2R, (a?.[1] || 0) * D2R, (a?.[2] || 0) * D2R); }
+  for (const [ten, o] of Object.entries(rig.J)) { const a = khop?.[ten]; if (a?.length === 4) o.quaternion.set(a[0], a[1], a[2], a[3]); else o.rotation.set((a?.[0] || 0) * D2R, (a?.[1] || 0) * D2R, (a?.[2] || 0) * D2R); }
   const h = rig.J.hong; h.position.y = rig.zH; g.updateMatrixWorld(true); _m.copy(g.matrixWorld).invert();
   let thap = Infinity; for (const m of rig.moc) { m.getWorldPosition(_v).applyMatrix4(_m); thap = Math.min(thap, _v.y); }
   h.position.y = rig.zH - thap; g.updateMatrixWorld(true); }

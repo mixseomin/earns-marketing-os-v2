@@ -641,6 +641,9 @@ def main():
     try:
         import thu_vien_phim; kq.update(thu_vien_phim.chay(EA.T_NHA))
     except Exception as e: loi.append(f"thu_vien: {e}")
+    try:   # CHỈ SỐ QUAN TÂM PHIM (anh 03/12/2026): lưu / lượt xem / thích / theo dõi trên ReelShort · DramaBox · NetShort → etp.chi_so_phim, ~60 phim / lượt
+        import chi_so_phim; kq.update(chi_so_phim.chay())
+    except Exception as e: loi.append(f"chi_so_phim: {e}")
     try:   # CHÍNH SÁCH PHIM (Policy risk / medium / safe — Dol 28/11/2026): đọc dần 25 trang / lượt, trọn vòng ~1,5 giờ → etp.thu_vien_phim.chinh_sach (etp2 hiện ở ngăn phim + phiếu lên camp)
         kq.update(thu_vien_phim.quet_chinh_sach(EA.T_NHA))
     except Exception as e: loi.append(f"chinh_sach_phim: {e}")

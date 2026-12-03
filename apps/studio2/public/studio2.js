@@ -1496,7 +1496,11 @@ function taiB3() { const t = D.that?.tap;
 /** bộ set Studio 2: một bộ chung cho cả tập (phim thật: docMbS2; phim mẫu: D.set.vat trong trang) */
 const canhMb = () => canhTai(Math.min(E.t, tong() - 0.001)).c;
 /** BỘ SET CỦA SHOT theo BỐI CẢNH gắn ở shot (anh 30/11/2026: mỗi bối cảnh một bộ set): 'bc<id>' của bối cảnh đầu tiên có trong danh sách shot, không có → 'tap' (chung của tập) */
-const khoaSet = (c) => { if (!D.that || !c) return 'tap'; const b = c.nv.map(mauNv).find((x) => x?.loai === 'boi_canh' && D.b3?.sets?.[`bc${x.id}`]); return b ? `bc${b.id}` : 'tap'; };
+/** BỘ SET CỦA SHOT = bộ set của CẢNH (anh 03/12/2026 "không liền mạch giữa các shot"): các shot cùng phan_doan đứng chung MỘT bộ set — bối cảnh có mặt ở nhiều shot
+ *  của cảnh nhất (hoà thì bối cảnh của shot đầu cảnh); shot lẻ (không phan_doan) theo bối cảnh đầu tiên của chính nó. Trước đây mỗi shot lấy bối cảnh đứng đầu danh sách của nó → nền nhảy giữa hai shot liền nhau. */
+const khoaSet = (c) => { if (!D.that || !c) return 'tap'; const bcs = (x) => x.nv.map(mauNv).filter((y) => y?.loai === 'boi_canh' && D.b3?.sets?.[`bc${y.id}`]).map((y) => y.id);
+  const ds = c.pd ? D.canh.filter((x) => x.pd === c.pd) : [c], dem = new Map(); for (const x of ds) for (const id of new Set(bcs(x))) dem.set(id, (dem.get(id) || 0) + 1);
+  if (!dem.size) return 'tap'; const thu = ds.flatMap(bcs); const b = [...dem.entries()].sort((p, q) => q[1] - p[1] || thu.indexOf(p[0]) - thu.indexOf(q[0]))[0][0]; return `bc${b}`; };
 const setCua = (c = canhMb()) => (D.that ? D.b3?.sets?.[khoaSet(c)] || D.b3?.sets?.tap || null : D.set ? { id: 'mau', ten: 'Bộ set', du_lieu: { vat: (D.set.vat ||= []) } } : null);
 const setVat = () => setCua()?.du_lieu?.vat || null;
 /** KHUNG ANIMATIC từ cảnh 3D của mặt bằng (mb3d.js › chupShot) cho mọi shot có mặt bằng: đầu + cuối shot. Ô nhỏ trên mặt bằng và Khung xem dùng chung (B2D). */
@@ -2008,7 +2012,7 @@ function kim3d() {
 }
 /** menu Hiện + nút Ẩn tạm của Khung xem (góp ý #2002): bỏ tick = luôn ẩn thứ đó (nhớ trong trình duyệt), Ẩn tạm = ẩn hết đồ đè để xem hình gốc */
 function apKhung() { const k = $('#k'); if (!k) return; const a = new Set(E.anKhung || []);
-  for (const x of ['mo', 'chu', 'nhan', 'hop']) k.classList.toggle(`an-${x}`, a.has(x)); k.classList.toggle('an-tam', !!E.anTam);
+  for (const x of ['mo', 'chu', 'nhan', 'hop', 'phu']) k.classList.toggle(`an-${x}`, a.has(x)); k.classList.toggle('an-tam', !!E.anTam);
   document.querySelectorAll('[data-an-khung]').forEach((i) => { i.checked = !a.has(i.dataset.anKhung); });
   $('#kAnTam')?.setAttribute('aria-pressed', String(!!E.anTam)); const b = $('#kAnTam'); if (b) b.textContent = E.anTam ? 'Hiện lại' : 'Ẩn tạm';
   const h = $('#kHien'); if (h) { h.classList.toggle('co-an', a.size > 0); h.querySelector('summary')?.setAttribute('title', a.size ? `Đang tắt ${a.size} thứ đè trên hình — bấm để bật lại` : 'Chọn thứ đè lên hình trong khung xem: bỏ tick là không bao giờ hiện (trình duyệt nhớ)'); } }
@@ -2018,7 +2022,11 @@ function veKhung() {
   $('#w-xem').style.setProperty('--r', TILE[D.tile]);
   doiAnh(a, anh); const kk = D.canh[D.canh.indexOf(c) + 1]; if (kk) napAnh(ng === 'lop' && kk.nen ? kk.nen : ng === '3d' && kk.k3 ? kk.k3 : hinh(kk));
   a.style.transform = ng !== 'anh' && !(ng === 'lop' && !laLop) ? 'none' : { 'Phóng gần': `scale(${1 + 0.14 * p})`, 'Lùi xa': `scale(${1.14 - 0.14 * p})`, 'Lia ngang': `scale(1.12) translateX(${(p - 0.5) * 7}%)`, 'Đứng yên': 'none' }[c.cd];
-  a.style.opacity = ng === 'anh' && E.chay && c.chuyen === 'Mờ dần' && s > 0 && E.t - s < 0.5 ? ((E.t - s) / 0.5).toFixed(2) : 1;
+  // HOÀ TAN thật (dissolve): ảnh cuối shot trước nằm dưới, shot mới hiện dần lên trên — không mờ từ nền đen (thấy như nháy tối)
+  const hoa = ng === 'anh' && E.chay && c.chuyen === 'Mờ dần' && s > 0 && E.t - s < 0.5, truoc = hoa ? D.canh[D.canh.indexOf(c) - 1] : null;
+  let a0 = $('#kA0'); if (!a0) { a0 = document.createElement('img'); a0.id = 'kA0'; a0.alt = ''; a.before(a0); }
+  a0.hidden = !truoc; if (truoc) doiAnh(a0, hinh(truoc, 1));
+  a.style.opacity = truoc ? ((E.t - s) / 0.5).toFixed(2) : 1;
   v.hidden = !coVid;
   // góp ý #2031: đổi shot = đổi tệp video → khung trống nền tối một nhịp (nháy). Giữ video trong suốt tới khi có khung đầu (ảnh shot mới nằm dưới đỡ), và nạp trước video shot kế.
   if (coVid) { if (v.dataset.src !== src) { v.dataset.src = src; v.classList.add('nap'); if (!v.dataset.ngheNap) { v.dataset.ngheNap = '1'; const xong = () => v.classList.remove('nap'); v.addEventListener('seeked', xong); v.addEventListener('loadeddata', xong); } v.src = src; }
@@ -2030,10 +2038,15 @@ function veKhung() {
   if (L.dataset.k !== kl) { L.dataset.k = kl; L.innerHTML = laLop ? c.lop.filter((l) => (E.solo?.id === c.id ? l.k === E.solo.k : !(c.an || []).includes(l.k))).map((l) => `<img src="${l.anh}" alt="">`).join('') : ''; }
   const chu = (ng === 'anh' || (ng === 'lop' && !laLop)) && D.kieuChu !== 'Tắt chữ' ? c.chu : '', ch = $('#kChu'); ch.textContent = chu; ch.className = `k-chu kc-${KCHU.indexOf(D.kieuChu)} kv-${VITRI.indexOf(c.viTri)}`;
   $('#kMo').hidden = !chu; $('#kVe').hidden = !c.ve;
+  // PHỤ ĐỀ ANIMATIC (anh 03/12/2026 "xem preview không nhìn được cốt truyện"): khuôn animatic của ngành = khung + dòng diễn biến + phụ đề thoại.
+  // Diễn biến (hành động của shot) ở trên, thoại (Ai: câu) ở dưới; bỏ tick "Diễn biến + thoại" trong menu Hiện để tắt.
+  let ph = $('#kPhu'); if (!ph) { ph = document.createElement('div'); ph.id = 'kPhu'; ph.className = 'k-phu'; ph.innerHTML = '<p class="k-phu-db"></p><p class="k-phu-th"></p>'; $('#k').append(ph); }
+  const coPhu = ng === 'anh' || ng === 'lop', db = coPhu ? c.mota || '' : '', th = coPhu ? (c.thoai || []).map((x) => `${x.ai}: “${x.cau}”`).join('  ') : '';
+  if (ph.dataset.k !== `${c.id}|${db}|${th}`) { ph.dataset.k = `${c.id}|${db}|${th}`; ph.firstChild.textContent = db; ph.lastChild.textContent = th; ph.firstChild.hidden = !db; ph.lastChild.hidden = !th; }
   const hop = hopBat ? c.id : '', lop = $('#kHop');
   if (lop.dataset.k !== hop) { lop.dataset.k = hop; lop.innerHTML = hop ? Object.entries(c.hop).filter(([, b]) => b[2] - b[0] > 0.02).map(([t, b]) => `<div style="left:${b[0] * 100}%;top:${b[1] * 100}%;width:${(b[2] - b[0]) * 100}%;height:${(b[3] - b[1]) * 100}%"><span>${esc(t)}</span></div>`).join('') : ''; }
   veSs(c, s, ng);
-  if (E.canhDang !== c.id) { E.canhDang = c.id; E.solo = null; if (pro()) { if (co('mb')) veMb(); if (co('lp')) veLp(); if (co('nk')) { E.nkMo = null; veNk(); } document.querySelectorAll('.pc-o.dang').forEach((x) => x.classList.remove('dang')); document.querySelector(`.pc-o[data-g="${c.id}"]`)?.classList.add('dang'); } }
+  if (E.canhDang !== c.id) { E.canhDang = c.id; E.solo = null; if (pro()) { if (E.chay) E.nangCho = true; else veNangShot(); document.querySelectorAll('.pc-o.dang').forEach((x) => x.classList.remove('dang')); document.querySelector(`.pc-o[data-g="${c.id}"]`)?.classList.add('dang'); } }
 }
 // Đổi ảnh khung xem không nháy (góp ý #2031): gán src thẳng thì trình duyệt xoá ảnh cũ, hiện nền tối tới khi ảnh mới tải xong.
 // Giữ ảnh cũ, tải + giải mã ảnh mới ở ngoài rồi mới thay; ảnh đã nạp sẵn (shot kế) thì thay ngay.
@@ -2118,7 +2131,10 @@ function vePhu() {
 // ── phát
 let rf = 0, moc = 0;
 function nutChay() { const n = $('#kChay'); n.textContent = E.chay ? '❚❚ Dừng' : '▶ Phát'; n.setAttribute('aria-pressed', String(E.chay)); }
-function dungChay() { E.chay = false; cancelAnimationFrame(rf); nutChay(); veKhung(); luuSau(); }
+/** bảng nặng theo shot (mặt bằng 3D, lớp, nhật ký): ĐANG PHÁT thì không dựng lại mỗi lần qua shot — dựng lại làm khung xem giật ~0,1 s và ô mặt bằng chớp
+ *  (anh 03/12/2026 "chuyển giữa các shot cứ bị nháy 1 cái"); dừng phát mới dựng một lần cho shot đang đứng */
+function veNangShot() { if (co('mb')) veMb(); if (co('lp')) veLp(); if (co('nk')) { E.nkMo = null; veNk(); } }
+function dungChay() { E.chay = false; cancelAnimationFrame(rf); nutChay(); veKhung(); luuSau(); if (E.nangCho && pro()) { E.nangCho = false; veNangShot(); } }
 /** PHÁT ĐÚNG SHOT VỪA SỬA (anh 01/12/2026: "sau mỗi lần làm xong, sẽ play đúng đoạn vừa sửa"): chờ khung nháp vẽ lại xong, tua về đầu shot, phát hết shot rồi dừng */
 function phatDoan(c) { setTimeout(() => { const i = D.canh.indexOf(c); if (i < 0) return; if (E.chay) dungChay(); const s0 = batDau(i); tua(s0 + 0.001); E.dungTai = s0 + c.tg - 0.05; chay(); }, 1200); }   // dừng ngay trước cuối shot: mặt bằng vẫn ở shot vừa sửa
 function chay() {

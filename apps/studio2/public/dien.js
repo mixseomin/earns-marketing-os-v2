@@ -42,7 +42,7 @@ export function ghepShot(sv0, v, a, b) {
   const sv = JSON.parse(JSON.stringify(sv0 || { ten: v.ten, k: [] })), L = b - a, M = (x) => r3(a + Math.max(0, Math.min(1, +x || 0)) * L), z = v.tam?.[2] ?? 0, P = (p) => [so(p[0]), so(p[1]), so(p[2] ?? z)];
   const noiB = sv.k.find((q) => Math.abs(q.u - b) < E)?.noi;
   sv.k = sv.k.filter((q) => q.u < a - E || q.u > b + E);
-  const di = !!(v.den || v.nhip?.length), moi = [{ u: r3(a), p: P(v.tam), h: so(v.huong), ...(v.noi && !(di && v.noi === 'dung') ? { noi: v.noi } : {}) }];
+  const di = !!(v.den || v.nhip?.length), moi = [{ u: r3(a), p: P(v.tam), h: so(v.huong), ...(v.noi && !(di && v.noi === 'dung' && !v.nhip?.length) ? { noi: v.noi } : {}) }];
   for (const q of v.nhip || []) moi.push({ u: M(q.u), p: P(q.p), ...(q.h != null ? { h: so(q.h) } : {}), ...(q.noi ? { noi: q.noi } : {}) });
   moi.push({ u: r3(b), p: P(v.den || v.tam), h: so(v.huong_den ?? v.huong), ...(noiB ? { noi: noiB } : {}) });
   // shot đứng yên: khoá cuối = khoá đầu, cách đi 'dung' (không trượt)

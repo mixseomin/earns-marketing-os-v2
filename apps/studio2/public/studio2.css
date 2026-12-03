@@ -699,3 +699,11 @@ body.ai-mo{padding-right:360px}
 .mb-set-sua .gan-d { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 3px 6px; border-radius: 4px; background: color-mix(in srgb, var(--man-chu) 8%, transparent) }
 .mb-set-sua .gan-d input[type=number] { width: 52px } .mb-set-sua .gan-diem { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 3px }
 .mb-set-sua .gan select, .mb-set-sua .gan input { font: inherit; font-size: 12px }
+
+/* PHỤ ĐỀ ANIMATIC: dòng diễn biến (trên, dưới dải nhãn) + thoại (dưới) — đọc được cốt truyện khi xem nháp */
+.k-phu { position: absolute; inset: 0; pointer-events: none; container-type: size }
+.k-phu p { position: absolute; left: 5%; right: 5%; margin: 0; padding: 3px 8px; border-radius: 4px; background: rgba(5,7,15,.62); color: var(--man-chu); text-align: center; text-wrap: balance; overflow-wrap: anywhere }
+.k-phu .k-phu-db { top: 7.5%; font: italic 500 clamp(10px, 3.1cqh, 15px)/1.25 var(--f-than) }
+.k-phu .k-phu-th { bottom: 4%; font: 600 clamp(11px, 3.6cqh, 18px)/1.25 var(--f-than); color: #fff5d6 }
+.k.an-phu .k-phu, .k.an-tam .k-phu { display: none }
+#kA0 { z-index: 0 } #kA { z-index: 0 }

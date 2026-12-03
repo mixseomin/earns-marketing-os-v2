@@ -16,6 +16,9 @@ CHỈ ĐỌC mặc định. Lên camp chỉ khi anh ra lệnh trong chat:
   python3 apps/etp/plan-nhan-ban.py --chay --lenh "<câu anh>" [--luong 15] [--qua-khung]  → lên đúng tệp plan hôm nay, song song, ghi <ngày>-ketqua.jsonl
     GIỜ: camp hẹn khung 22:00 VN (nhan-ban.gio_len), tạo sau 21:50 là sang khung 22h HÔM SAU; 15 luồng song song (nhan-ban nhả khe CPU sau lệnh tạo) → 70 camp ~35 phút,
     bắt đầu trước ~21:00. Tới chốt 21:48 máy dừng nhận camp mới (trừ --qua-khung)
+  python3 apps/etp/plan-nhan-ban.py --json [--so --ns --muc 0.9,1.0 --nguon nha,doi --goc-chi-min 10 --tran-phim 0.15]   → JSON cho ngăn 🗂 Plan etp2,
+    ghi /root/plan-nhan-ban/<ngày-giờ>.json; anh bấm Gửi + ✓ Xác nhận → --chay --tep <ngày-giờ> --nut [--gio-chay ngay | "YYYY-MM-DD HH:MM"] (anh 03/12/2026
+    "bấm vào sẽ nhìn thấy drawer để xem plan chi tiết … Bấm submit + confirm thì sẽ chạy")
   python3 apps/etp/plan-nhan-ban.py --tu-kiem
 tra-repo-ok: mã dán keo nội bộ etp (sổ etp.* + cong.py + nhan-ban.py của nhà)"""
 import datetime as dt, json, os, re, subprocess, sys, threading
@@ -113,7 +116,8 @@ def tu_kiem():
     print("tự kiểm: đạt")
 
 
-def doc_du_lieu(so):
+def doc_du_lieu(so, muc=None):
+    muc = tuple(muc or MUC)
     import cong as CG
     q = lambda s: [l.split("|") for l in CG._q(s).splitlines() if l]
     doc = lambda f: json.load(open(os.path.join(D, f)))
@@ -149,7 +153,7 @@ def doc_du_lieu(so):
     muc7 = {float(r[0]): (float(r[1]), float(r[2])) for r in q("""with s as (select camp_id, sum(chi) chi, sum(thu) thu from etp.so_ngay
             where ngay >= current_date-7 and ngay < current_date group by 1)
             select c.roas, sum(s.chi), sum(s.thu) from etp.camp c join s using(camp_id) where c.la_roas and c.roas is not null group by 1""")}
-    muc_w = {m: roi(*muc7[m]) for m in MUC if m in muc7 and muc7[m][1] > muc7[m][0]} or {m: 1 for m in MUC}
+    muc_w = {m: roi(*muc7[m]) for m in muc if m in muc7 and muc7[m][1] > muc7[m][0]} or {m: 1 for m in muc}
     BO = json.loads(CG._q("select gia_tri::text from xv_khoa_ngoai where ten = 'ethopex_bo_tk'") or "{}")
     dem = {r[0]: int(r[1]) for r in q("select bo, count(*) from etp.camp where trang_thai='ACTIVE' and bo is not null group by 1")}
     bo_dem = {b: dem.get(b, 0) for b in BO}
@@ -164,44 +168,82 @@ def doc_du_lieu(so):
     return goc, muc7, muc_w, BO, bo_dem, da, dang_chay, bo_doi
 
 
-def in_plan(so, ns):
-    goc, muc7, muc_w, BO, bo_dem, da, dang_chay, bo_doi = doc_du_lieu(so)
-    plan = xep(goc, so, muc_w, bo_dem, da, dang_chay)
+def lap(so, ns, muc=None, tran=None):
+    """LẬP PLAN → dữ liệu (dùng chung cho bảng chat và ngăn Plan etp2 --json). Tuỳ chọn đè sổ luật áp trước khi gọi (ap_tuy_chon)."""
+    muc = tuple(muc or MUC); tran = TRAN_PHIM if tran is None else tran
+    goc, muc7, muc_w, BO, bo_dem, da, dang_chay, bo_doi = doc_du_lieu(so, muc)
+    plan = xep(goc, so, muc_w, bo_dem, da, dang_chay, tran)
     g = {x["camp"]: x for x in goc}
     ten_bo = lambda b: f"{b} · {BO[b]['ten'].split(' · ')[0]}" if b in BO else str(b)
-    pct = lambda c, t: "—" if not c else f"{roi(c, t):+d}% (${c:.0f})"
-    dong = []
     for i, p in enumerate(plan, 1):
-        x = g[p["goc"]]; p.update(ten=x["ten"], kd=x["kd"], ns=ns)
-        dong.append((i, f"{x['ten'][:34]} ({p['phim']})", "Đội" if x["doi"] else "nhà", x["kd"], p["goc"], "Đội" if x["doi"] else ten_bo(x["bo"]),
-                     pct(x["chi"], x["thu"]), pct(x["chi_h"], x["thu_h"]), f"{p['roas']:.1f}", ten_bo(p["bo"]), ns))
-    print(f"## Plan nhân bản ★ ROAS — {dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=7):%H:%M %d/%m} giờ VN · {len(plan)} camp · ${len(plan) * ns} / ngày\n")
-    print("| " + " | ".join(COT) + " |\n|" + "---|" * len(COT))
-    for d in dong: print("| " + " | ".join(str(v) for v in d) + " |")
-    tom = {}
-    for p in plan: tom.setdefault(p["phim"], []).append(p)
+        x = g[p["goc"]]
+        p.update(i=i, ten=x["ten"], kd=x["kd"], ns=ns, nguon="Đội" if x["doi"] else "nhà", goc_bo_ten="Đội" if x["doi"] else ten_bo(x["bo"]), bo_ten=ten_bo(p["bo"]),
+                 chi3=round(x["chi"], 2), roi3=roi(x["chi"], x["thu"]), chi_h=round(x["chi_h"], 2), roi_h=roi(x["chi_h"], x["thu_h"]))
     lp = {}
     for x in goc: lp[x["phim"]] = lp.get(x["phim"], 0) + x["lai"]
-    print("\n### Gom theo phim (chia giỏ: lãi ÷ (1 + camp nhà đang chạy))\n| Phim | K/D | Camp nhà đang chạy (trừ âm) | Số camp mới | Gốc | ROAS | Bộ tk | Lãi 3 ngày các gốc phim | Lãi ÷ (1+đang chạy) | ROI 3 ngày |\n|---|---|---|---|---|---|---|---|---|---|")
+    tom = {}
+    for p in plan: tom.setdefault(p["phim"], []).append(p)
+    phim = []
     for ph, ps in tom.items():
         gg = {p["goc"]: g[p["goc"]] for p in ps}; c = sum(x["chi"] for x in gg.values()); t = sum(x["thu"] for x in gg.values())
-        cnt = lambda k: " ".join(f"{v}×{n}" for v, n in sorted({str(p[k]): sum(1 for z in ps if str(z[k]) == str(p[k])) for p in ps}.items()))
+        dem = lambda k: " ".join(f"{v}×{n}" for v, n in sorted({str(p[k]): sum(1 for z in ps if str(z[k]) == str(p[k])) for p in ps}.items()))
         n0 = dang_chay.get(ph, 0)
-        print(f"| {ps[0]['ten'][:34]} ({ph}) | {'/'.join(sorted({p['kd'] for p in ps}))} | {n0} | {len(ps)} | {len(gg)} | {cnt('roas')} | {cnt('bo')} | ${lp[ph]:+.0f} | {lp[ph] / (1 + n0):.1f} | {roi(c, t):+d}% |")
-    print(f"\n### Căn cứ\n- Chia giỏ: trọng số phim = lãi 3 ngày ÷ (1 + camp nhà ACTIVE không âm của phim; camp âm 3 ngày sẽ bị cắt nên không tính), trần {TRAN_PHIM:.0%} lượt mỗi phim"
-          f" ({max(-(-int(so * TRAN_PHIM * 100) // 100), 1)} camp; nới khi ít phim) — phim đang lãi vẫn lên, phim ít camp nhà nhận nhiều hơn")
-    print("- Mức ROAS (7 ngày đã khép, camp ★ ROAS): " + " · ".join(
-        f"{m:g}: chi ${muc7[m][0]:.0f} ROI {roi(*muc7[m]):+d}%" + ("" if m in muc_w else " (lỗ → không nhận)") for m in MUC if m in muc7))
-    print("- Bộ tk (camp ACTIVE hiện có → + plan): " + " · ".join(f"{ten_bo(b)}: {bo_dem[b]} → +{sum(p['bo'] == b for p in plan)}" for b in sorted(bo_dem)))
-    print(f"- Gốc đủ điều kiện: {len(goc)} camp ({sum(x['doi'] for x in goc)} của Đội, {len({x['phim'] for x in goc if x['doi']})} phim Đội) · cặp (gốc, mức) đã nhân bản trước đó bỏ qua: {len(da)}")
-    if bo_doi: print("- Phim Đội có camp lãi nhưng KHÔNG qua cổng lên camp (bỏ): " + " · ".join(f"{p} ({ly})" for p, ly in sorted(bo_doi.items())))
-    print("\n### Luật plan đang áp (sổ apps/etp/plan-nhan-ban-luat.json — yêu cầu mới thêm một mục ở đó)")
-    for x in SO_LUAT: print(f"- **{x['khoa']}** = {x['gia_tri']} · {x['mo_ta']} — anh {x['ngay']}: \"{x['anh']}\"")
+        phim.append(dict(phim=ph, ten=ps[0]["ten"], kd="/".join(sorted({p["kd"] for p in ps})), dang_chay=n0, so=len(ps), goc=len(gg), roas=dem("roas"), bo=dem("bo"),
+                         lai3=round(lp[ph], 2), gio=round(lp[ph] / (1 + n0), 2), roi3=roi(c, t)))
     k, c = moc_khung(dt.datetime.now(dt.timezone.utc).replace(tzinfo=None) + dt.timedelta(hours=7))
-    print(f"- Giờ chạy: camp hẹn khung {k:%H:%M %d/%m}; {len(plan)} camp · {LUONG} luồng ≈ {-(-len(plan) // LUONG) * PHUT_MOI_CAMP} phút → bắt đầu trước {c - dt.timedelta(minutes=-(-len(plan) // LUONG) * PHUT_MOI_CAMP + L['chot_truoc_phut']):%H:%M}")
+    phut = -(-len(plan) // LUONG) * PHUT_MOI_CAMP
+    return dict(
+        luc=f"{dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=7):%H:%M %d/%m}", so=so, ns=ns, muc=list(muc), tran=tran, plan=plan, phim=phim,
+        muc7=[dict(muc=m, chi=round(muc7[m][0]), roi=roi(*muc7[m]), nhan=m in muc_w) for m in muc if m in muc7],
+        bo=[dict(bo=b, ten=ten_bo(b), dang=bo_dem[b], them=sum(p["bo"] == b for p in plan)) for b in sorted(bo_dem)],
+        goc_n=len(goc), goc_doi=sum(x["doi"] for x in goc), phim_doi=len({x["phim"] for x in goc if x["doi"]}), da_nb=len(da),
+        bo_doi=[dict(phim=p, ly=ly) for p, ly in sorted(bo_doi.items())],
+        luat=[dict(khoa=x["khoa"], gia_tri=x["gia_tri"], mo_ta=x["mo_ta"], anh=x["anh"], ngay=x["ngay"]) for x in SO_LUAT],
+        tran_n=max(-(-int(so * tran * 100) // 100), 1), khung=f"{k:%H:%M %d/%m}", phut=phut,
+        bat_dau_truoc=f"{c - dt.timedelta(minutes=phut + L['chot_truoc_phut']):%H:%M}")
+
+
+def ghi_tep(kq, ma=None):
+    """ghi plan ra {THU_MUC}/<ma>.json — ma mặc định = ngày (bảng chat); ngăn Plan etp2 dùng ngày-giờ để Xác nhận chạy ĐÚNG bản anh vừa xem"""
     os.makedirs(THU_MUC, exist_ok=True)
-    f = f"{THU_MUC}/{dt.date.today().isoformat()}.json"; json.dump(plan, open(f, "w"), ensure_ascii=False, indent=0)
+    ma = ma or dt.date.today().isoformat()
+    if not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}(-[0-9]{6})?", ma): raise SystemExit(f"mã tệp plan sai: {ma}")
+    f = f"{THU_MUC}/{ma}.json"; json.dump(kq["plan"], open(f, "w"), ensure_ascii=False, indent=0)
+    json.dump({k: v for k, v in kq.items() if k != "plan"}, open(f"{THU_MUC}/{ma}-tuy-chon.json", "w"), ensure_ascii=False, indent=0)
+    return ma, f
+
+
+def in_plan(so, ns, muc=None, tran=None):
+    kq = lap(so, ns, muc, tran); plan = kq["plan"]
+    pct = lambda c, r: "—" if not c else f"{r:+d}% (${c:.0f})"
+    print(f"## Plan nhân bản ★ ROAS — {kq['luc']} giờ VN · {len(plan)} camp · ${len(plan) * ns} / ngày\n")
+    print("| " + " | ".join(COT) + " |\n|" + "---|" * len(COT))
+    for p in plan:
+        d = (p["i"], f"{p['ten'][:34]} ({p['phim']})", p["nguon"], p["kd"], p["goc"], p["goc_bo_ten"], pct(p["chi3"], p["roi3"]), pct(p["chi_h"], p["roi_h"]), f"{p['roas']:.1f}", p["bo_ten"], ns)
+        print("| " + " | ".join(str(v) for v in d) + " |")
+    print("\n### Gom theo phim (chia giỏ: lãi ÷ (1 + camp nhà đang chạy))\n| Phim | K/D | Camp nhà đang chạy (trừ âm) | Số camp mới | Gốc | ROAS | Bộ tk | Lãi 3 ngày các gốc phim | Lãi ÷ (1+đang chạy) | ROI 3 ngày |\n|---|---|---|---|---|---|---|---|---|---|")
+    for x in kq["phim"]:
+        print(f"| {x['ten'][:34]} ({x['phim']}) | {x['kd']} | {x['dang_chay']} | {x['so']} | {x['goc']} | {x['roas']} | {x['bo']} | ${x['lai3']:+.0f} | {x['gio']:.1f} | {x['roi3']:+d}% |")
+    print(f"\n### Căn cứ\n- Chia giỏ: trọng số phim = lãi 3 ngày ÷ (1 + camp nhà ACTIVE không âm của phim; camp âm 3 ngày sẽ bị cắt nên không tính), trần {kq['tran']:.0%} lượt mỗi phim"
+          f" ({kq['tran_n']} camp; nới khi ít phim) — phim đang lãi vẫn lên, phim ít camp nhà nhận nhiều hơn")
+    print("- Mức ROAS (7 ngày đã khép, camp ★ ROAS): " + " · ".join(f"{m['muc']:g}: chi ${m['chi']} ROI {m['roi']:+d}%" + ("" if m["nhan"] else " (lỗ → không nhận)") for m in kq["muc7"]))
+    print("- Bộ tk (camp ACTIVE hiện có → + plan): " + " · ".join(f"{b['ten']}: {b['dang']} → +{b['them']}" for b in kq["bo"]))
+    print(f"- Gốc đủ điều kiện: {kq['goc_n']} camp ({kq['goc_doi']} của Đội, {kq['phim_doi']} phim Đội) · cặp (gốc, mức) đã nhân bản trước đó bỏ qua: {kq['da_nb']}")
+    if kq["bo_doi"]: print("- Phim Đội có camp lãi nhưng KHÔNG qua cổng lên camp (bỏ): " + " · ".join(f"{x['phim']} ({x['ly']})" for x in kq["bo_doi"]))
+    print("\n### Luật plan đang áp (sổ apps/etp/plan-nhan-ban-luat.json — yêu cầu mới thêm một mục ở đó)")
+    for x in kq["luat"]: print(f"- **{x['khoa']}** = {x['gia_tri']} · {x['mo_ta']} — anh {x['ngay']}: \"{x['anh']}\"")
+    print(f"- Giờ chạy: camp hẹn khung {kq['khung']}; {len(plan)} camp · {LUONG} luồng ≈ {kq['phut']} phút → bắt đầu trước {kq['bat_dau_truoc']}")
+    _, f = ghi_tep(kq)
     print(f"\nTệp plan: box3 {f} — CHƯA lên camp nào. Lên: plan-nhan-ban.py --chay --lenh \"<câu anh>\"")
+
+
+def ap_tuy_chon(o):
+    """tuỳ chọn ngăn Plan etp2 đè sổ luật CHO LƯỢT NÀY (không ghi sổ): --nguon nha,doi · --goc-chi-min N"""
+    if o("--nguon") is not None:
+        ng = {x.strip() for x in o("--nguon").split(",")}
+        if not ng & {"nha", "doi"}: raise SystemExit("--nguon phải có nha và/hoặc doi")
+        L["nguon_nha"] = "nha" in ng; L["nguon_doi"] = L["nguon_doi"] or "qua_cong" if "doi" in ng else False
+    if o("--goc-chi-min") is not None: L["goc_chi_min"] = float(o("--goc-chi-min"))
 
 
 def moc_khung(luc_vn):
@@ -217,20 +259,27 @@ def moc_khung(luc_vn):
     raise ValueError("khung_doi.len_gio rỗng")
 
 
-def chay(lenh, luong, qua_khung=False):
-    f = f"{THU_MUC}/{dt.date.today().isoformat()}.json"
+def chay(lenh, luong, qua_khung=False, ma=None, nut=False, gio=None):
+    """ma = mã tệp plan (mặc định ngày hôm nay) · nut = NÚT ANH BẤM ✓ Xác nhận trên ngăn Plan etp2 (cái bấm chính là lệnh → vé --ngay như mọi nút etp2)
+    gio: None = khung cố định (nhan-ban.gio_len) · 'ngay' = chạy ngay (--ngay) · 'YYYY-MM-DD HH:MM' giờ VN anh đặt (--gio --gio-tu-do) — hai cách sau không có chốt khung"""
+    ma = ma or dt.date.today().isoformat()
+    if not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}(-[0-9]{6})?", ma): raise SystemExit(f"mã tệp plan sai: {ma}")
+    if gio not in (None, "ngay") and not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}", gio): raise SystemExit(f"--gio-chay sai: {gio} (ngay | YYYY-MM-DD HH:MM)")
+    f = f"{THU_MUC}/{ma}.json"
     plan = json.load(open(f)); claim = f"{f[:-5]}-claim"; out = f"{f[:-5]}-ketqua.jsonl"; os.makedirs(claim, exist_ok=True)
     khoa = threading.Lock()
     vn = lambda: dt.datetime.now(dt.timezone.utc).replace(tzinfo=None) + dt.timedelta(hours=7)
     khung, chot = moc_khung(vn()); chot -= dt.timedelta(minutes=L["chot_truoc_phut"])
+    if gio: qua_khung = True   # không hẹn khung → không có chốt
     xong_du_kien = vn() + dt.timedelta(minutes=-(-len(plan) // max(luong, 1)) * PHUT_MOI_CAMP)
-    print(f"{len(plan)} camp · {luong} luồng · ~{PHUT_MOI_CAMP:g} phút/camp → dự kiến xong {xong_du_kien:%H:%M} · khung chạy {khung:%H:%M %d/%m} · chốt tạo {chot:%H:%M}", flush=True)
+    gio_txt = "chạy ngay" if gio == "ngay" else f"giờ anh đặt {gio}" if gio else f"khung chạy {khung:%H:%M %d/%m} · chốt tạo {chot:%H:%M}"
+    print(f"{len(plan)} camp · {luong} luồng · ~{PHUT_MOI_CAMP:g} phút/camp → dự kiến xong {xong_du_kien:%H:%M} · {gio_txt}", flush=True)
     if xong_du_kien > chot and not qua_khung:
         print(f"⚠ không kịp hết: camp tạo sau {chot:%H:%M} sẽ hẹn khung kế (24 giờ sau) — tới {chot:%H:%M} máy DỪNG, phần còn lại chạy lại sau "
               f"(--qua-khung: vẫn tạo, hẹn khung kế)", flush=True)
 
     def ve(goc, ns):
-        a = ["python3", os.path.join(D, "cong.py"), "--ve-truc-tiep", "nhan_ban", "--camp", str(goc), "--lenh", lenh, "--ns", str(ns)]
+        a = ["python3", os.path.join(D, "cong.py"), "--ve-truc-tiep", "nhan_ban", "--camp", str(goc), "--lenh", lenh, "--ns", str(ns)] + (["--ngay"] if nut else [])   # nut: anh bấm ✓ Xác nhận = lệnh (cùng nghĩa --ngay của etp2 etp-ve.ts)
         for _ in range(2):
             r = subprocess.run(a, capture_output=True, text=True); v = re.findall(r"\b[0-9a-f]{32}\b", r.stdout)
             if v: return v[-1], ""
@@ -244,7 +293,8 @@ def chay(lenh, luong, qua_khung=False):
         else:
             a = ["python3", NB, str(p["goc"]), "--roas", f"{p['roas']:g}", "--ns", str(p["ns"])]
             if p["bo"] != p["goc_bo"]: a += ["--bo", p["bo"], "--ep"]
-            a += ["--that", "--luat", "lệnh trực tiếp " + lenh, "--ai", f"anh (chat {dt.date.today():%d/%m/%Y})"]
+            a += ["--ngay"] if gio == "ngay" else ["--gio", gio, "--gio-tu-do"] if gio else []
+            a += ["--that", "--luat", "lệnh trực tiếp " + lenh, "--ai", f"anh ({'nút Plan etp2' if nut else 'chat'} {dt.date.today():%d/%m/%Y})"]
             r = subprocess.run(a, capture_output=True, text=True, env={**os.environ, "ETP_VE": v})
             try: j = json.loads([l for l in r.stdout.splitlines() if l.startswith("{")][-1])
             except Exception: j = {"ok": False, "loi": (r.stdout + r.stderr).strip()[-400:]}
@@ -274,5 +324,13 @@ if __name__ == "__main__":
     if "--tu-kiem" in a: tu_kiem()
     elif "--chay" in a:
         if not o("--lenh"): raise SystemExit('--chay cần --lenh "<nguyên văn câu anh>"')
-        chay(o("--lenh"), int(o("--luong", LUONG)), "--qua-khung" in a)
-    else: in_plan(int(o("--so", L["so_camp"])), int(o("--ns", L["ns"])))
+        chay(o("--lenh"), int(o("--luong", LUONG)), "--qua-khung" in a, o("--tep"), "--nut" in a, o("--gio-chay"))
+    else:
+        ap_tuy_chon(o)
+        so, ns = int(o("--so", L["so_camp"])), int(o("--ns", L["ns"]))
+        muc = tuple(float(x) for x in o("--muc").split(",") if x.strip()) if o("--muc") else None
+        tran = float(o("--tran-phim")) if o("--tran-phim") else None
+        if "--json" in a:   # ngăn Plan etp2: in JSON + ghi tệp mang mã ngày-giờ → ✓ Xác nhận chạy đúng bản này (--chay --tep <ma>)
+            kq = lap(so, ns, muc, tran); kq["tep"], _ = ghi_tep(kq, f"{dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=7):%Y-%m-%d-%H%M%S}")
+            print(json.dumps(kq, ensure_ascii=False))
+        else: in_plan(so, ns, muc, tran)

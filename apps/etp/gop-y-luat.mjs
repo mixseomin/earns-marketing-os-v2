@@ -2187,4 +2187,6 @@ export const LUAT = [
   { card: 'free-2024', tep: 'apps/xuong-video/scripts/ethopex/kiem-thoai.py', co: 'for c in qua_free: assert not soat(c, True)', vi: '#2024: tự kiểm cổng chữ phải giữ bài "FREE / GRATIS / X | FREE qua cổng"' },
   { card: 'free-2024', tep: 'apps/xuong-video/scripts/ethopex/cho_len.py', co: 'def xet_lai_cong', vi: '#2024 "Vẫn còn": lỗi cổng chữ cũ trong Chờ lên phải được soát lại theo luật hiện hành mỗi lượt, không nằm nghỉ 6 giờ sau khi luật đã đổi' },
   { card: 'free-2024', tep: 'apps/xuong-video/scripts/ethopex/cho_len.py', co: 'assert con_chan("THOAI CHAN: 1 khung — đoạn 0.0–19.333333s không cắt (cổng chữ nhà chặn từ: FREE)") is False', vi: '#2024: tự kiểm Chờ lên giữ bài "lỗi cũ chặn FREE hết hiệu lực"' },
+  { card: 'plan-ngan-0312', tep: 'apps/etp/plan-nhan-ban.py', co: '+ (["--ngay"] if nut else [])', vi: 'ngăn 🗂 Plan etp2: vé trực tiếp chỉ đi --ngay khi anh bấm ✓ Xác nhận (--nut), chạy từ chat vẫn qua trần ngày' },
+  { card: 'plan-ngan-0312', tep: 'apps/etp/plan-nhan-ban.py', co: 'if "--json" in a:', vi: 'ngăn 🗂 Plan etp2 đọc plan bằng --json + tệp mã ngày-giờ; Xác nhận chạy đúng bản anh đã xem (--tep)' },
 ];

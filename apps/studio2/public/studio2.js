@@ -1960,7 +1960,9 @@ function veKhung() {
   a.style.transform = ng !== 'anh' && !(ng === 'lop' && !laLop) ? 'none' : { 'Phóng gần': `scale(${1 + 0.14 * p})`, 'Lùi xa': `scale(${1.14 - 0.14 * p})`, 'Lia ngang': `scale(1.12) translateX(${(p - 0.5) * 7}%)`, 'Đứng yên': 'none' }[c.cd];
   a.style.opacity = ng === 'anh' && E.chay && c.chuyen === 'Mờ dần' && s > 0 && E.t - s < 0.5 ? ((E.t - s) / 0.5).toFixed(2) : 1;
   v.hidden = !coVid;
-  if (coVid) { if (v.dataset.src !== src) { v.dataset.src = src; v.src = src; } v.muted = ng === '3d' || E.tat; const d = tu0 + Math.min(E.t - s, c.tg);
+  // góp ý #2031: đổi shot = đổi tệp video → khung trống nền tối một nhịp (nháy). Giữ video trong suốt tới khi có khung đầu (ảnh shot mới nằm dưới đỡ), và nạp trước video shot kế.
+  if (coVid) { if (v.dataset.src !== src) { v.dataset.src = src; v.classList.add('nap'); if (!v.dataset.ngheNap) { v.dataset.ngheNap = '1'; const xong = () => v.classList.remove('nap'); v.addEventListener('seeked', xong); v.addEventListener('loadeddata', xong); } v.src = src; }
+    napTruoc(ng, c); v.muted = ng === '3d' || E.tat; const d = tu0 + Math.min(E.t - s, c.tg);
     if (E.chay) { if (v.paused) { try { v.currentTime = d; } catch {} v.play().catch(() => {}); } else if (Math.abs(v.currentTime - d) > 0.35) v.currentTime = d; }
     else { if (!v.paused) v.pause(); if (Math.abs(v.currentTime - d) > 0.04) { try { v.currentTime = d; } catch {} } }
   } else if (!v.paused) v.pause();
@@ -1972,6 +1974,15 @@ function veKhung() {
   if (lop.dataset.k !== hop) { lop.dataset.k = hop; lop.innerHTML = hop ? Object.entries(c.hop).filter(([, b]) => b[2] - b[0] > 0.02).map(([t, b]) => `<div style="left:${b[0] * 100}%;top:${b[1] * 100}%;width:${(b[2] - b[0]) * 100}%;height:${(b[3] - b[1]) * 100}%"><span>${esc(t)}</span></div>`).join('') : ''; }
   veSs(c, s, ng);
   if (E.canhDang !== c.id) { E.canhDang = c.id; E.solo = null; if (pro()) { if (co('mb')) veMb(); if (co('lp')) veLp(); if (co('nk')) { E.nkMo = null; veNk(); } document.querySelectorAll('.pc-o.dang').forEach((x) => x.classList.remove('dang')); document.querySelector(`.pc-o[data-g="${c.id}"]`)?.classList.add('dang'); } }
+}
+// Nạp trước tệp video của shot kế (góp ý #2031) để lúc chuyển shot trình duyệt đã có sẵn, không chờ mạng
+const NAP_TRUOC = new Map();
+function napTruoc(ng, c) {
+  const i = D.canh.indexOf(c), k = D.canh[i + 1]; if (!k) return;
+  const src = (ng === 'clip' ? k.vid : ng === '3d' ? k.vid3 : null) || (ng === 'clip' ? vidTap(k) : ng === '3d' ? D.vid3 : null);
+  if (!src || src === $('#kV').dataset.src || NAP_TRUOC.has(src)) return;
+  const x = document.createElement('video'); x.muted = true; x.preload = 'auto'; x.src = src; NAP_TRUOC.set(src, x);
+  if (NAP_TRUOC.size > 4) NAP_TRUOC.delete(NAP_TRUOC.keys().next().value);
 }
 // So sánh (góp ý #1714): các nguồn khác (Lớp / 3D / Ảnh / Clip) hiện cạnh khung chính, cùng cảnh, cùng thời điểm
 function veSs(c, s, ng) {

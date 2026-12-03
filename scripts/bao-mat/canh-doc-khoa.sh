@@ -27,6 +27,14 @@ luat() {
   for k in /root/.ssh/id_* /root/.ssh/*_deploy; do case "$k" in *.pub) ;; *) [ -f "$k" ] && echo "-w $k -p r -k khoa";; esac; done
 }
 
+# Ghi một dòng vào sổ platform_alerts → mail-bao-mat đưa lên Telegram 🔐 Bảo mật.
+bao() {
+  echo "$1"
+  ( set -a; . /opt/earns-marketing-os-v2/.env.production; set +a; cd /opt/cty
+    printf '%s' "{\"loai\":\"canh_bao\",\"platform\":\"$(hostname)\",\"may\":\"$(hostname)\",\"noi_dung\":$(printf '%s' "$1" | python3 -c 'import json,sys;print(json.dumps(sys.stdin.read()))'),\"nguon\":\"soi-doc-khoa\"}" \
+      | node worker/canh-bao.mjs ghi ) || echo "KHÔNG ghi được sổ cảnh báo — xem lỗi ở trên"
+}
+
 case "${1:-}" in
 cai)
   luat > /etc/audit/rules.d/khoa.rules
@@ -56,6 +64,11 @@ EOF
 soi)
   # Giữ tệp khoá chế độ RAM: lưu bản sửa vào .cred, thu về RAM tệp bị `sed -i` ghi đè (khoa-ram.sh).
   "$TU/khoa-ram.sh" giu || echo "khoa-ram giu lỗi"
+  # Dịch vụ có rào (rao-root.sh) bị chặn ghi → kêu ngay: hoặc là kẻ lạ thử bám trụ, hoặc rào chặn oan một việc thật.
+  RAO=$("$TU/rao-root.sh" soi 2>/dev/null || true)
+  [ -z "$RAO" ] || bao "Rào chặn một lần ghi trên $(hostname) (kẻ lạ thử bám trụ, hoặc rào chặn oan việc thật — xem ngay):
+$RAO
+Gỡ rào nếu chặn oan: $TU/rao-root.sh --go <unit>"
   TU_LUC=$(cat "$MOC" 2>/dev/null || date -d '-10 min' '+%m/%d/%y %H:%M:%S')
   BAY_GIO=$(date '+%m/%d/%y %H:%M:%S')
   # Không dùng -i: ausearch 4.1 gặp -i + --format csv thì in RỖNG (03/12/2026). csv vẫn có tên user. Không có sự kiện → ausearch trả 1.
@@ -70,10 +83,7 @@ soi)
   TIN="${SOI_THU:+[TỰ KIỂM, bỏ qua] }Có tiến trình lạ đọc tệp khoá trên $(hostname): $(printf '%s\n' "$NGO" | wc -l) lần.
 $DONG
 Tra đủ: $TU/canh-doc-khoa.sh xem 24"
-  echo "$TIN"
-  ( set -a; . /opt/earns-marketing-os-v2/.env.production; set +a; cd /opt/cty
-    printf '%s' "{\"loai\":\"canh_bao\",\"platform\":\"$(hostname)\",\"may\":\"$(hostname)\",\"noi_dung\":$(printf '%s' "$TIN" | python3 -c 'import json,sys;print(json.dumps(sys.stdin.read()))'),\"nguon\":\"soi-doc-khoa\"}" \
-      | node worker/canh-bao.mjs ghi ) || echo "KHÔNG ghi được sổ cảnh báo — xem lỗi ở trên"
+  bao "$TIN"
   ;;
 xem)
   LC_ALL=C ausearch --input-logs -k khoa -ts "$(date -d "-${2:-24} hour" '+%m/%d/%y %H:%M:%S')" --format csv 2>/dev/null \

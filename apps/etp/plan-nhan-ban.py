@@ -113,7 +113,74 @@ def tu_kiem():
     assert moc_khung(dt.datetime(2026, 12, 3, 21, 55))[0] == dt.datetime(2026, 12, 4, 22)       # quá 21:50 → khung 22h hôm sau
     assert {x["khoa"] for x in SO_LUAT} == KHOA_DOC, ("sổ luật lệch mã đọc", {x["khoa"] for x in SO_LUAT} ^ KHOA_DOC)   # yêu cầu ghi sổ mà mã chưa đọc → đỏ
     assert all(x.get("anh") and x.get("ngay") and x.get("mo_ta") for x in SO_LUAT), "mục sổ luật thiếu câu anh / ngày / mô tả"
+    # ĐANG SẢN XUẤT (góp ý #2035): lượt chạy dở + lượt vừa xong mà camp mới chưa vào sổ → plan mới trừ cặp gốc/mức, cộng giỏ phim / bộ
+    import tempfile, time
+    with tempfile.TemporaryDirectory() as t:
+        pl = [dict(goc=11, roas=1.0, phim=1, bo="2", ns=5), dict(goc=12, roas=1.1, phim=1, bo="3", ns=5), dict(goc=21, roas=0.9, phim=2, bo="2", ns=5)]
+        for ma, log in (("2026-12-03-150000", "3 camp · dau\n"), ("2026-12-03-140000", "1 camp\nxong: 1/1\n"), ("2026-12-03-130000", "1 camp\n⏹ dừng\n")):
+            json.dump(pl if ma.endswith("150000") else pl[:1], open(f"{t}/{ma}.json", "w")); open(f"{t}/{ma}-chay.log", "w").write(log)
+        open(f"{t}/2026-12-03-150000-ketqua.jsonl", "w").write(json.dumps({**pl[0], "i": 0, "ok": True, "moi": 901}) + "\n" + json.dumps({**pl[1], "i": 1, "ok": False}) + "\n")
+        open(f"{t}/2026-12-03-140000-ketqua.jsonl", "w").write(json.dumps({**pl[0], "i": 0, "ok": True, "moi": 902}) + "\n")
+        open(f"{t}/2026-12-03-160000.json", "w").write("[]")   # plan lập mà chưa bấm chạy → không phải đang sx
+        sx = dang_sx(t, time.time())
+        assert [x["ma"] for x in sx] == ["2026-12-03-140000", "2026-12-03-150000"], sx       # lượt ⏹ bỏ, plan chưa chạy bỏ
+        l = sx[1]; assert (l["tong"], l["ok"], l["loi"], l["cho"], l["xong"]) == (3, 1, 1, 1, False), l
+        g = gop_sx(sx, {902})                                                                  # 902 đã vào sổ → không tính lại
+        assert g["cap"] == {(11, 1.0), (21, 0.9)} and g["n"] == 2 and g["phim"] == {1: 1, 2: 1} and g["bo"] == {"2": 2}, g
+        assert gop_sx(sx, set(), bo_ma="2026-12-03-150000")["cap"] == {(11, 1.0)}            # lượt tự chạy không chặn chính nó
+        assert dang_sx(t, time.time() + 13 * 3600) == []                                       # log im quá 12 giờ = lượt chết, không giữ chỗ mãi
+        p = xep(goc, 6, {0.9: 1, 1.0: 1, 1.1: 1}, {"1": 0, "2": 0, "3": 0}, g["cap"], tran=1)
+        assert not {(x["goc"], x["roas"]) for x in p} & g["cap"]                               # plan mới không trùng cặp đang sx
     print("tự kiểm: đạt")
+
+
+def dang_sx(thu_muc=THU_MUC, bay_gio=None, cu_gio=12):
+    """ĐANG SẢN XUẤT — MỘT định nghĩa cho máy plan, chip 🏭 và ngăn Plan etp2 (anh 03/12/2026 góp ý #2035: "nếu lại bấm vào Plan và nhập số 70
+    thì sẽ báo là đang sx 71 camp … để ko bị trùng lặp kế hoạch"). Lượt = <mã>-chay.log có (đã bấm ✓ Xác nhận), log ghi trong cu_gio giờ:
+      · chưa xong (log chưa có 'xong:' / '⏹' / Traceback) → các dòng chưa có kết quả là ĐANG SX (cho)
+      · đã xong → chỉ còn dòng đã tạo (ok) mà camp mới chưa vào sổ etp.camp (gop_sx lọc) — khoảng trễ đồng bộ cũng không được lập trùng.
+    Chỉ đọc tệp, không đụng sổ."""
+    import glob, time
+    bay_gio = time.time() if bay_gio is None else bay_gio; ra = []
+    for fl in sorted(glob.glob(os.path.join(thu_muc, "*-chay.log"))):
+        ma = os.path.basename(fl)[:-len("-chay.log")]
+        if bay_gio - os.path.getmtime(fl) > cu_gio * 3600: continue
+        log = open(fl, encoding="utf-8", errors="replace").read()
+        xong = bool(re.search(r"^(xong:|⏹)", log, re.M)) or "Traceback" in log
+        try: plan = json.load(open(os.path.join(thu_muc, ma + ".json")))
+        except Exception: continue
+        kq, fk = {}, os.path.join(thu_muc, ma + "-ketqua.jsonl")
+        if os.path.exists(fk):
+            for d in open(fk, encoding="utf-8", errors="replace"):
+                try: k = json.loads(d); kq[k["i"]] = k
+                except Exception: pass
+        cho = [] if xong else [p for i, p in enumerate(plan) if i not in kq]
+        tao = [k for k in kq.values() if k.get("ok")]
+        if xong and not tao: continue
+        ra.append(dict(ma=ma, luc=f"{ma[11:13]}:{ma[13:15]} {ma[8:10]}/{ma[5:7]}" if len(ma) > 10 else ma, tong=len(plan), ok=len(tao), loi=len(kq) - len(tao),
+                       cho=len(cho), xong=xong, dau=log.split("\n", 1)[0][:200], ns=sum(float(p.get("ns") or 0) for p in plan),
+                       dong_cho=[dict(goc=p["goc"], roas=p["roas"], phim=p["phim"], bo=str(p["bo"])) for p in cho],
+                       dong_tao=[dict(goc=k["goc"], roas=k["roas"], phim=k["phim"], bo=str(k["bo"]), moi=k.get("moi")) for k in tao]))
+    return ra
+
+
+def gop_sx(sx, trong_so, bo_ma=None):
+    """hàm thuần: gộp các lượt dang_sx → cặp (gốc, mức) đang giữ chỗ + số camp mỗi phim / bộ. trong_so = mã camp mới đã vào sổ (đã tính ở sổ rồi).
+    bo_ma = lượt đang tự chạy (không tự chặn mình)."""
+    cap, phim, bo, n = set(), {}, {}, 0
+    for l in sx:
+        if l["ma"] == bo_ma: continue
+        for d in l["dong_cho"] + [d for d in l["dong_tao"] if d.get("moi") is None or int(d["moi"]) not in trong_so]:
+            cap.add((int(d["goc"]), float(d["roas"]))); n += 1
+            phim[int(d["phim"])] = phim.get(int(d["phim"]), 0) + 1; bo[d["bo"]] = bo.get(d["bo"], 0) + 1
+    return dict(cap=cap, phim=phim, bo=bo, n=n)
+
+
+def tom_sx(sx):
+    """tóm cho ngăn Plan / chip 🏭 etp2 (bỏ danh sách dòng)"""
+    luot = [{k: v for k, v in l.items() if not k.startswith("dong_")} for l in sx if not l["xong"]]
+    return dict(n=sum(l["tong"] for l in luot), cho=sum(l["cho"] for l in luot), ok=sum(l["ok"] for l in luot), loi=sum(l["loi"] for l in luot),
+                ns=sum(l["ns"] for l in luot), luot=luot)
 
 
 def doc_du_lieu(so, muc=None):
@@ -169,13 +236,22 @@ def doc_du_lieu(so, muc=None):
             where ngay >= current_date-3 and ngay < current_date group by 1)
             select c.content_id, count(*) from etp.camp c left join s using(camp_id)
             where c.trang_thai='ACTIVE' and c.content_id is not null and not (coalesce(s.chi,0) >= {float(L["tru_am_chi"])} and s.thu < s.chi) group by 1""")}
-    return goc, muc7, muc_w, BO, bo_dem, da, dang_chay, bo_doi
+    # camp ĐANG SX (lượt Plan đã bấm, chưa vào sổ) giữ chỗ như camp đã có: cặp gốc/mức không lập lại, giỏ phim / bộ tính cả chúng (góp ý #2035)
+    sx = dang_sx()
+    moi = sorted({int(d["moi"]) for l in sx for d in l["dong_tao"] if str(d.get("moi") or "").isdigit()})
+    trong_so = {int(r[0]) for r in q(f"select camp_id from etp.camp where camp_id in ({','.join(map(str, moi))})")} if moi else set()
+    g = gop_sx(sx, trong_so)
+    da |= g["cap"]
+    for ph, n in g["phim"].items(): dang_chay[ph] = dang_chay.get(ph, 0) + n
+    for b, n in g["bo"].items():
+        if b in bo_dem: bo_dem[b] += n
+    return goc, muc7, muc_w, BO, bo_dem, da, dang_chay, bo_doi, dict(tom_sx(sx), giu=g["n"])
 
 
 def lap(so, ns, muc=None, tran=None):
     """LẬP PLAN → dữ liệu (dùng chung cho bảng chat và ngăn Plan etp2 --json). Tuỳ chọn đè sổ luật áp trước khi gọi (ap_tuy_chon)."""
     muc = tuple(muc or MUC); tran = TRAN_PHIM if tran is None else tran
-    goc, muc7, muc_w, BO, bo_dem, da, dang_chay, bo_doi = doc_du_lieu(so, muc)
+    goc, muc7, muc_w, BO, bo_dem, da, dang_chay, bo_doi, sx = doc_du_lieu(so, muc)
     plan = xep(goc, so, muc_w, bo_dem, da, dang_chay, tran)
     g = {x["camp"]: x for x in goc}
     ten_bo = lambda b: f"{b} · {BO[b]['ten'].split(' · ')[0]}" if b in BO else str(b)
@@ -203,7 +279,7 @@ def lap(so, ns, muc=None, tran=None):
         goc_n=len(goc), goc_doi=sum(x["doi"] for x in goc), phim_doi=len({x["phim"] for x in goc if x["doi"]}), da_nb=len(da),
         bo_doi=[dict(phim=p, ly=ly) for p, ly in sorted(bo_doi.items())],
         luat=[dict(khoa=x["khoa"], gia_tri=x["gia_tri"], mo_ta=x["mo_ta"], anh=x["anh"], ngay=x["ngay"]) for x in SO_LUAT],
-        tran_n=max(-(-int(so * tran * 100) // 100), 1), khung=f"{k:%H:%M %d/%m}", phut=phut,
+        tran_n=max(-(-int(so * tran * 100) // 100), 1), khung=f"{k:%H:%M %d/%m}", phut=phut, dang_sx=sx,
         bat_dau_truoc=f"{c - dt.timedelta(minutes=phut + L['chot_truoc_phut']):%H:%M}")
 
 
@@ -272,6 +348,14 @@ def chay(lenh, luong, qua_khung=False, ma=None, nut=False, gio=None):
     f = f"{THU_MUC}/{ma}.json"
     plan = json.load(open(f)); claim = f"{f[:-5]}-claim"; out = f"{f[:-5]}-ketqua.jsonl"; os.makedirs(claim, exist_ok=True)
     khoa = threading.Lock()
+    # hai bản plan lập TRƯỚC khi lượt kia bấm chạy vẫn có thể trùng cặp → chặn ở đây, lúc chạy (góp ý #2035 "để ko bị trùng lặp kế hoạch")
+    giu = gop_sx(dang_sx(), set(), bo_ma=ma)["cap"]
+    trung = [(i, p) for i, p in enumerate(plan) if (int(p["goc"]), float(p["roas"])) in giu]
+    if trung:
+        print(f"⚠ bỏ {len(trung)} dòng trùng cặp gốc/mức với lượt đang sx: " + ", ".join(f"{p['goc']}×{p['roas']:g}" for _, p in trung), flush=True)
+        with open(out, "a") as o:
+            for i, p in trung:
+                os.makedirs(f"{claim}/{i}", exist_ok=True); o.write(json.dumps({**p, "i": i, "ok": False, "loi": "trùng cặp gốc/mức với lượt đang sx — bỏ"}, ensure_ascii=False) + "\n")
     vn = lambda: dt.datetime.now(dt.timezone.utc).replace(tzinfo=None) + dt.timedelta(hours=7)
     khung, chot = moc_khung(vn()); chot -= dt.timedelta(minutes=L["chot_truoc_phut"])
     if gio: qua_khung = True   # không hẹn khung → không có chốt
@@ -326,6 +410,7 @@ if __name__ == "__main__":
     a = sys.argv[1:]
     o = lambda k, d=None: a[a.index(k) + 1] if k in a else d
     if "--tu-kiem" in a: tu_kiem()
+    elif "--dang-sx" in a: print(json.dumps(tom_sx(dang_sx()), ensure_ascii=False))   # chip 🏭 etp2: chỉ đọc tệp, không đụng sổ
     elif "--chay" in a:
         if not o("--lenh"): raise SystemExit('--chay cần --lenh "<nguyên văn câu anh>"')
         chay(o("--lenh"), int(o("--luong", LUONG)), "--qua-khung" in a, o("--tep"), "--nut" in a, o("--gio-chay"))

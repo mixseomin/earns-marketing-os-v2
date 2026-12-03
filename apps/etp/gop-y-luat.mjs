@@ -2188,5 +2188,9 @@ export const LUAT = [
   { card: 'free-2024', tep: 'apps/xuong-video/scripts/ethopex/cho_len.py', co: 'def xet_lai_cong', vi: '#2024 "Vẫn còn": lỗi cổng chữ cũ trong Chờ lên phải được soát lại theo luật hiện hành mỗi lượt, không nằm nghỉ 6 giờ sau khi luật đã đổi' },
   { card: 'free-2024', tep: 'apps/xuong-video/scripts/ethopex/cho_len.py', co: 'assert con_chan("THOAI CHAN: 1 khung — đoạn 0.0–19.333333s không cắt (cổng chữ nhà chặn từ: FREE)") is False', vi: '#2024: tự kiểm Chờ lên giữ bài "lỗi cũ chặn FREE hết hiệu lực"' },
   { card: 'plan-ngan-0312', tep: 'apps/etp/plan-nhan-ban.py', co: '+ (["--ngay"] if nut else [])', vi: 'ngăn 🗂 Plan etp2: vé trực tiếp chỉ đi --ngay khi anh bấm ✓ Xác nhận (--nut), chạy từ chat vẫn qua trần ngày' },
-  { card: 'plan-ngan-0312', tep: 'apps/etp/plan-nhan-ban.py', co: 'if "--json" in a:', vi: 'ngăn 🗂 Plan etp2 đọc plan bằng --json + tệp mã ngày-giờ; Xác nhận chạy đúng bản anh đã xem (--tep)' },
+  { card: 2035, tep: 'apps/etp/plan-nhan-ban.py', co: 'da |= g["cap"]', vi: 'plan mới trừ cặp gốc/mức của các camp đang sản xuất (lượt Plan đã bấm chạy, chưa vào sổ) — không lập trùng kế hoạch' },
+  { card: 2035, tep: 'apps/etp/plan-nhan-ban.py', co: 'for ph, n in g["phim"].items(): dang_chay[ph] = dang_chay.get(ph, 0) + n', vi: 'giỏ mỗi phim tính cả camp đang sản xuất — plan tự điều chỉnh' },
+  { card: 2035, tep: 'apps/etp/plan-nhan-ban.py', co: 'giu = gop_sx(dang_sx(), set(), bo_ma=ma)["cap"]', vi: 'lúc chạy vẫn bỏ dòng trùng cặp với lượt đang sản xuất (hai bản plan lập trước khi bấm)' },
+  { card: 2035, tep: 'apps/etp/plan-nhan-ban.py', co: 'elif "--dang-sx" in a:', vi: 'etp2 đọc "đang sản xuất" qua đúng một định nghĩa của máy plan (chip 🏭 + ngăn Plan)' },
+  { card: 'plan-ngan-0312', tep: 'apps/etp/plan-nhan-ban.py', co: 'if "--json" in a:',vi: 'ngăn 🗂 Plan etp2 đọc plan bằng --json + tệp mã ngày-giờ; Xác nhận chạy đúng bản anh đã xem (--tep)' },
 ];

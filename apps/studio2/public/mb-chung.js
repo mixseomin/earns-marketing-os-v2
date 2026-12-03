@@ -112,8 +112,14 @@ export function soatKhung(may, vat, o = {}) {
     for (const v of ng) { const p = choTai(v, u), h = o.cao?.[v.ten] || 160, gan = Math.hypot(p[0] - d3[0], p[1] - d3[1]);
       if (gan < 50 && d3[2] > p[2] - 10 && d3[2] < p[2] + h + 20) them(u, 'sat_may', v.ten, `${v.ten} cách máy ${Math.round(gan)} cm — thân che ống kính (${Math.round(u * 100)}% shot)`);
       if (v !== chinh) continue;
-      const dau = chieu(d3, n3, mm, o.doc, [p[0], p[1], p[2] + h * 0.92]), nguc = chieu(d3, n3, mm, o.doc, [p[0], p[1], p[2] + h * 0.6]), trong = (q) => q && Math.abs(q[0]) <= 1 && Math.abs(q[1]) <= 1;
-      if (!trong(dau) && !trong(nguc)) them(u, 'ngoai_khung', v.ten, `${v.ten} ra ngoài khung (${Math.round(u * 100)}% shot)`);
+      const dau = chieu(d3, n3, mm, o.doc, [p[0], p[1], p[2] + h * 0.98]), nguc = chieu(d3, n3, mm, o.doc, [p[0], p[1], p[2] + h * 0.6]);
+      // VÙNG AN TOÀN chuẩn ngành: action-safe 93% (SMPTE ST 2046-1 / EBU R95) — người chính (ngực) phải nằm trong; đầu không bị cắt mép trên (headroom).
+      // Khung dọc 9:16 mạng xã hội: thêm vùng giao diện nền tảng che (TikTok / Reels / Shorts: ~20% đáy chữ + nút, ~14% cạnh phải nút thả tim, ~10% đỉnh) — người chính không đứng trong đó.
+      const AS = 0.93, trongAS = (q) => q && Math.abs(q[0]) <= AS && Math.abs(q[1]) <= AS, uiDoc = (q) => o.doc && q && (q[1] < -1 + 2 * 0.2 || q[0] > 1 - 2 * 0.14 || q[1] > 1 - 2 * 0.1);
+      if (!trongAS(nguc)) them(u, 'ngoai_khung', v.ten, `${v.ten} ra ngoài vùng an toàn 93% (${Math.round(u * 100)}% shot)`);
+      else if (dau && dau[1] > 1 && nguc[1] < 0.2) them(u, 'cat_dau', v.ten, `${v.ten} bị cắt đầu ở mép trên (${Math.round(u * 100)}% shot)`);
+      // cận cảnh (ngực sát mép trên) được phép cắt đỉnh đầu như chuẩn close-up — chỉ báo cắt đầu ở cỡ trung / toàn
+      else if (uiDoc(nguc)) them(u, 'vung_ui', v.ten, `${v.ten} nằm dưới vùng giao diện TikTok / Reels che (${Math.round(u * 100)}% shot)`);
       const ng3 = [p[0], p[1], p[2] + h * 0.6];
       for (const k of khoi) { const t = catDoan(d3, ng3, k.q); if (t == null) continue; const z = d3[2] + (ng3[2] - d3[2]) * t; if (z < k.cao) { them(u, 'bi_che', v.ten, `${v.ten} bị khối bộ set che (${Math.round(u * 100)}% shot)`); break; } } } }
   return ra;

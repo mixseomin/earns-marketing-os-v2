@@ -1,0 +1,203 @@
+#!/usr/bin/env python3
+"""PLAN NHÂN BẢN CAMP ★ ROAS: một lệnh ra bảng "lên kiểu gì, phim nào, clone từ camp nào, ROAS bao nhiêu, bộ tk nào" (anh 03/12/2026).
+Thay cho script tay /root/nb70.py + nb70w.py ngày 02/12 (anh: "chuẩn hoá chúng để ko phải dò nhiều lần lặp lại").
+Mọi con số lấy từ dữ liệu, không gõ tay:
+  · gốc = camp ACTIVE lãi 3 ngày đã khép (chi ≥ $10, thu > chi): camp nhà (etp.camp) + camp Đội của phim Đội thắng (cong.phim_doi_thang)
+  · số bản mỗi phim chia theo lãi 3 ngày của phim (ít nhất 1, không quá số cặp gốc × mức còn trống)
+  · mức ROAS chia theo ROI % 7 ngày của từng mức ★ ROAS (mức lỗ không nhận); cặp (gốc, mức) đã nhân bản rồi thì bỏ
+  · bộ tk: giữ bộ của gốc nhà khi bộ đó còn chỗ, còn lại đổ vào bộ đang ít camp ACTIVE nhất (sổ ethopex_bo_tk)
+  · K/D theo link bài của creative camp gốc (etp.bai_cr: form-chu.json = D, chu-kieu.json kien = K), cùng nguồn bao-plan.py
+CHỈ ĐỌC mặc định. Lên camp chỉ khi anh ra lệnh trong chat:
+  python3 apps/etp/plan-nhan-ban.py [--so 70] [--ns 5]           → bảng plan + ghi /root/plan-nhan-ban/<ngày>.json   (box3)
+  python3 apps/etp/plan-nhan-ban.py --chay --lenh "<câu anh>" [--luong 7]  → lên đúng tệp plan hôm nay, song song, ghi <ngày>-ketqua.jsonl
+  python3 apps/etp/plan-nhan-ban.py --tu-kiem
+tra-repo-ok: mã dán keo nội bộ etp (sổ etp.* + cong.py + nhan-ban.py của nhà)"""
+import datetime as dt, json, os, re, subprocess, sys, threading
+D = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, D)
+R = os.path.dirname(os.path.dirname(D))
+NB = os.path.join(R, "apps/xuong-video/scripts/ethopex/nhan-ban.py")
+THU_MUC = "/root/plan-nhan-ban"
+MUC = (0.9, 1.0, 1.1, 1.2)
+COT = ("#", "Phim", "Kiểu", "K/D", "Clone từ camp", "Bộ gốc", "ROI gốc 3 ngày", "ROI gốc hôm nay", "ROAS", "Bộ tk lên", "Ngân sách $")
+
+
+def roi(chi, thu):
+    return round(100 * (thu - chi) / chi) if chi > 0 else None
+
+
+def chia(tong, trong_so):
+    """hàm thuần: chia `tong` theo trọng số (largest remainder). trong_so {k: w>0}"""
+    s = sum(trong_so.values())
+    if not s or tong <= 0: return {k: 0 for k in trong_so}
+    tho = {k: tong * w / s for k, w in trong_so.items()}
+    ra = {k: int(v) for k, v in tho.items()}
+    for k in sorted(tho, key=lambda k: -(tho[k] - ra[k]))[: tong - sum(ra.values())]: ra[k] += 1
+    return ra
+
+
+def xep(goc, so, muc_w, bo_dem, da_dung):
+    """hàm thuần. goc: [{phim, camp, bo ('' = Đội), lai}] · muc_w {mức: trọng số} · bo_dem {bộ: số camp ACTIVE} · da_dung {(camp, mức)}
+    → danh sách {phim, goc, goc_bo, roas, bo}"""
+    da_dung = set(da_dung)
+    theo_phim = {}
+    for g in sorted(goc, key=lambda g: -g["lai"]): theo_phim.setdefault(g["phim"], []).append(g)
+    cho = {p: sum(1 for g in gs for m in muc_w if (g["camp"], m) not in da_dung) for p, gs in theo_phim.items()}
+    lai = {p: max(sum(g["lai"] for g in gs), 0.01) for p, gs in theo_phim.items() if cho[p]}
+    n_phim = {p: 0 for p in lai}
+    con = min(so, sum(cho[p] for p in lai))
+    while con > 0:                                    # chia theo lãi, phim nào hết cặp thì phần dư sang phim khác
+        w = {p: lai[p] for p in lai if n_phim[p] < cho[p]}
+        if not w: break
+        them = chia(con, w)
+        for p, k in them.items():
+            k = min(k, cho[p] - n_phim[p]); n_phim[p] += k; con -= k
+        if all(v == 0 for v in them.values()): break
+    muc_con = chia(sum(n_phim.values()), muc_w)
+    tong = sum(n_phim.values()); bo_ds = sorted(bo_dem)
+    bo_tran = {b: c for b, c in chia(tong + sum(bo_dem.values()), {b: 1 for b in bo_ds}).items()}
+    bo_con = {b: max(bo_tran[b] - bo_dem[b], 0) for b in bo_ds}
+    if sum(bo_con.values()) < tong:                   # bộ nào đã quá đều thì vẫn nhận phần dư theo vòng
+        for i in range(tong - sum(bo_con.values())): bo_con[bo_ds[i % len(bo_ds)]] += 1
+    plan = []
+    for p in sorted(n_phim, key=lambda p: -lai[p]):
+        gs, n, i = theo_phim[p], 0, 0
+        while n < n_phim[p] and i < len(gs) * len(muc_w) * 2:
+            g = gs[i % len(gs)]; i += 1
+            tu_do = [m for m in sorted(muc_con, key=lambda m: -muc_con[m]) if (g["camp"], m) not in da_dung]
+            if not tu_do: continue
+            m = next((x for x in tu_do if muc_con[x] > 0), tu_do[0])
+            da_dung.add((g["camp"], m)); muc_con[m] -= 1
+            b = g["bo"] if g["bo"] and bo_con.get(g["bo"], 0) > 0 and bo_con[g["bo"]] >= max(bo_con.values()) - 2 else max(bo_ds, key=lambda x: bo_con[x])
+            bo_con[b] -= 1
+            plan.append(dict(phim=p, goc=g["camp"], goc_bo=g["bo"] or "Đội", roas=m, bo=b)); n += 1
+    return plan
+
+
+def tu_kiem():
+    assert chia(10, {"a": 1, "b": 1}) == {"a": 5, "b": 5} and sum(chia(7, {"a": 3, "b": 1, "c": 1}).values()) == 7
+    assert chia(0, {"a": 1}) == {"a": 0}
+    goc = [dict(phim=1, camp=11, bo="2", lai=30), dict(phim=1, camp=12, bo="", lai=10), dict(phim=2, camp=21, bo="3", lai=5)]
+    p = xep(goc, 6, {0.9: 1, 1.0: 1, 1.1: 1}, {"1": 0, "2": 0, "3": 0}, {(11, 1.0)})
+    assert len(p) == 6 and (11, 1.0) not in {(x["goc"], x["roas"]) for x in p}          # cặp đã dùng không lặp
+    assert len({(x["goc"], x["roas"]) for x in p}) == 6                                 # không trùng cặp trong plan
+    assert sum(x["phim"] == 1 for x in p) > sum(x["phim"] == 2 for x in p)              # phim lãi hơn nhận nhiều hơn
+    assert xep(goc, 100, {1.0: 1}, {"1": 0}, set()).__len__() == 3                      # trần = số cặp còn trống
+    assert all(x["bo"] in "123" for x in p) and {x["goc_bo"] for x in p} >= {"Đội"}
+    print("tự kiểm: đạt")
+
+
+def doc_du_lieu(so):
+    import cong as CG
+    q = lambda s: [l.split("|") for l in CG._q(s).splitlines() if l]
+    doc = lambda f: json.load(open(os.path.join(D, f)))
+    import importlib.util as iu
+    s = iu.spec_from_file_location("bao_plan", os.path.join(D, "bao-plan.py")); bp = iu.module_from_spec(s); s.loader.exec_module(bp)
+    kl = bp.kieu_link(doc("form-chu.json"), doc("chu-kieu.json"))
+    if not kl: raise SystemExit("KHÔNG đọc được form-chu.json / chu-kieu.json — cột K/D sẽ sai, dừng")
+    doi_thang = sorted({int(x) for x in CG.phim_doi_thang()}) or [0]
+    S3 = "select camp_id, sum(chi) chi, sum(thu) thu from etp.{t} where ngay >= current_date-3 and ngay < current_date group by 1"
+    SN = "select camp_id, sum(chi) chi, sum(thu) thu from etp.{t} where ngay = current_date group by 1"
+    goc = []
+    for t, tn, la_doi in (("camp", "so_ngay", False), ("camp_ngoai", "so_ngay_ngoai", True)):
+        loc = f" and c.content_id in ({','.join(map(str, doi_thang))})" if la_doi else ""
+        bo = "''" if la_doi else "coalesce(c.bo,'')"
+        for r in q(f"""with s as ({S3.format(t=tn)}), h as ({SN.format(t=tn)})
+            select c.content_id, c.camp_id, {bo}, s.chi, s.thu, coalesce(h.chi,0), coalesce(h.thu,0), coalesce(b.link,''), coalesce(p.ten,'')
+            from etp.{t} c join s using(camp_id) left join h using(camp_id) left join etp.thu_vien_phim p on p.content_id = c.content_id
+            left join etp.bai_cr b on b.creative_id = etp.creative_cua(c.creative_id, c.ten)
+            where s.chi >= 10 and s.thu > s.chi and c.trang_thai = 'ACTIVE' and c.content_id is not null{loc}"""):
+            goc.append(dict(phim=int(r[0]), camp=int(r[1]), bo=r[2], chi=float(r[3]), thu=float(r[4]), chi_h=float(r[5]), thu_h=float(r[6]),
+                            kd=kl.get(bp.mien(r[7]), "?"), ten=r[8], doi=la_doi, lai=float(r[4]) - float(r[3])))
+    muc7 = {float(r[0]): (float(r[1]), float(r[2])) for r in q("""with s as (select camp_id, sum(chi) chi, sum(thu) thu from etp.so_ngay
+            where ngay >= current_date-7 and ngay < current_date group by 1)
+            select c.roas, sum(s.chi), sum(s.thu) from etp.camp c join s using(camp_id) where c.la_roas and c.roas is not null group by 1""")}
+    muc_w = {m: roi(*muc7[m]) for m in MUC if m in muc7 and muc7[m][1] > muc7[m][0]} or {m: 1 for m in MUC}
+    BO = json.loads(CG._q("select gia_tri::text from xv_khoa_ngoai where ten = 'ethopex_bo_tk'") or "{}")
+    dem = {r[0]: int(r[1]) for r in q("select bo, count(*) from etp.camp where trang_thai='ACTIVE' and bo is not null group by 1")}
+    bo_dem = {b: dem.get(b, 0) for b in BO}
+    da = set()
+    for (t,) in q(r"select ten from etp.camp where ten ~ 'roas [0-9.]+ duplicate by [0-9]+'"):
+        m = re.search(r"roas ([0-9.]+) duplicate by (\d+)", t); da.add((int(m.group(2)), float(m.group(1))))
+    return goc, muc7, muc_w, BO, bo_dem, da
+
+
+def in_plan(so, ns):
+    goc, muc7, muc_w, BO, bo_dem, da = doc_du_lieu(so)
+    plan = xep(goc, so, muc_w, bo_dem, da)
+    g = {x["camp"]: x for x in goc}
+    ten_bo = lambda b: f"{b} · {BO[b]['ten'].split(' · ')[0]}" if b in BO else str(b)
+    pct = lambda c, t: "—" if not c else f"{roi(c, t):+d}% (${c:.0f})"
+    dong = []
+    for i, p in enumerate(plan, 1):
+        x = g[p["goc"]]; p.update(ten=x["ten"], kd=x["kd"], ns=ns)
+        dong.append((i, f"{x['ten'][:34]} ({p['phim']})", "Đội" if x["doi"] else "nhà", x["kd"], p["goc"], "Đội" if x["doi"] else ten_bo(x["bo"]),
+                     pct(x["chi"], x["thu"]), pct(x["chi_h"], x["thu_h"]), f"{p['roas']:.1f}", ten_bo(p["bo"]), ns))
+    print(f"## Plan nhân bản ★ ROAS — {dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=7):%H:%M %d/%m} giờ VN · {len(plan)} camp · ${len(plan) * ns} / ngày\n")
+    print("| " + " | ".join(COT) + " |\n|" + "---|" * len(COT))
+    for d in dong: print("| " + " | ".join(str(v) for v in d) + " |")
+    tom = {}
+    for p in plan: tom.setdefault(p["phim"], []).append(p)
+    print("\n### Gom theo phim\n| Phim | K/D | Số camp | Gốc | ROAS | Bộ tk | Lãi 3 ngày các gốc | ROI 3 ngày |\n|---|---|---|---|---|---|---|---|")
+    for ph, ps in tom.items():
+        gg = {p["goc"]: g[p["goc"]] for p in ps}; c = sum(x["chi"] for x in gg.values()); t = sum(x["thu"] for x in gg.values())
+        cnt = lambda k: " ".join(f"{v}×{n}" for v, n in sorted({str(p[k]): sum(1 for z in ps if str(z[k]) == str(p[k])) for p in ps}.items()))
+        print(f"| {ps[0]['ten'][:34]} ({ph}) | {'/'.join(sorted({p['kd'] for p in ps}))} | {len(ps)} | {len(gg)} | {cnt('roas')} | {cnt('bo')} | ${t - c:+.0f} | {roi(c, t):+d}% |")
+    print("\n### Căn cứ\n- Mức ROAS (7 ngày đã khép, camp ★ ROAS): " + " · ".join(
+        f"{m:g}: chi ${muc7[m][0]:.0f} ROI {roi(*muc7[m]):+d}%" + ("" if m in muc_w else " (lỗ → không nhận)") for m in MUC if m in muc7))
+    print("- Bộ tk (camp ACTIVE hiện có → + plan): " + " · ".join(f"{ten_bo(b)}: {bo_dem[b]} → +{sum(p['bo'] == b for p in plan)}" for b in sorted(bo_dem)))
+    print(f"- Gốc đủ điều kiện: {len(goc)} camp ({sum(x['doi'] for x in goc)} của Đội) · cặp (gốc, mức) đã nhân bản trước đó bỏ qua: {len(da)}")
+    print("- Giờ chạy: lệnh trực tiếp → nhan-ban.py lên ngay (today) khi chạy; chạy sau 22:00 VN thì camp active trong 2–20 phút")
+    os.makedirs(THU_MUC, exist_ok=True)
+    f = f"{THU_MUC}/{dt.date.today().isoformat()}.json"; json.dump(plan, open(f, "w"), ensure_ascii=False, indent=0)
+    print(f"\nTệp plan: box3 {f} — CHƯA lên camp nào. Lên: plan-nhan-ban.py --chay --lenh \"<câu anh>\"")
+
+
+def chay(lenh, luong):
+    f = f"{THU_MUC}/{dt.date.today().isoformat()}.json"
+    plan = json.load(open(f)); claim = f"{f[:-5]}-claim"; out = f"{f[:-5]}-ketqua.jsonl"; os.makedirs(claim, exist_ok=True)
+    khoa = threading.Lock()
+
+    def ve(goc, ns):
+        a = ["python3", os.path.join(D, "cong.py"), "--ve-truc-tiep", "nhan_ban", "--camp", str(goc), "--lenh", lenh, "--ns", str(ns)]
+        for _ in range(2):
+            r = subprocess.run(a, capture_output=True, text=True); v = re.findall(r"\b[0-9a-f]{32}\b", r.stdout)
+            if v: return v[-1], ""
+        return None, (r.stdout + r.stderr).strip()[-300:]
+
+    def mot(i, p):
+        try: os.mkdir(f"{claim}/{i}")
+        except FileExistsError: return
+        v, loi = ve(p["goc"], p["ns"])
+        if not v: p.update(ok=False, loi="không cấp được vé: " + loi)
+        else:
+            a = ["python3", NB, str(p["goc"]), "--roas", f"{p['roas']:g}", "--ns", str(p["ns"])]
+            if p["bo"] != p["goc_bo"]: a += ["--bo", p["bo"], "--ep"]
+            a += ["--that", "--luat", "lệnh trực tiếp " + lenh, "--ai", f"anh (chat {dt.date.today():%d/%m/%Y})"]
+            r = subprocess.run(a, capture_output=True, text=True, env={**os.environ, "ETP_VE": v})
+            try: j = json.loads([l for l in r.stdout.splitlines() if l.startswith("{")][-1])
+            except Exception: j = {"ok": False, "loi": (r.stdout + r.stderr).strip()[-400:]}
+            p.update(ok=j.get("ok"), moi=j.get("moi"), loi=j.get("loi") or j.get("chan"), chay=j.get("chay"))
+        with khoa, open(out, "a") as o: o.write(json.dumps({**p, "i": i}, ensure_ascii=False) + "\n")
+        print(("✓" if p.get("ok") else "✗"), i, p["phim"], p["goc"], p["roas"], "bộ", p["bo"], p.get("moi") or p.get("loi"), flush=True)
+
+    viec = list(enumerate(plan)); ts = []
+    def tho():
+        while True:
+            with khoa:
+                if not viec: return
+                i, p = viec.pop(0)
+            mot(i, p)
+    for _ in range(luong): t = threading.Thread(target=tho); t.start(); ts.append(t)
+    for t in ts: t.join()
+    kq = [json.loads(l) for l in open(out)]
+    print(f"xong: {sum(1 for k in kq if k.get('ok'))}/{len(plan)} camp lên · lỗi {sum(1 for k in kq if not k.get('ok'))} → {out}")
+
+
+if __name__ == "__main__":
+    a = sys.argv[1:]
+    o = lambda k, d=None: a[a.index(k) + 1] if k in a else d
+    if "--tu-kiem" in a: tu_kiem()
+    elif "--chay" in a:
+        if not o("--lenh"): raise SystemExit('--chay cần --lenh "<nguyên văn câu anh>"')
+        chay(o("--lenh"), int(o("--luong", 7)))
+    else: in_plan(int(o("--so", 70)), int(o("--ns", 5)))

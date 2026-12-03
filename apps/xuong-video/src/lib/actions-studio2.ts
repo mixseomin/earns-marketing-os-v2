@@ -1116,6 +1116,14 @@ export async function chonGiongS2(phimId: number, nhanVatId: number, voice: stri
 /** VIẾT NHIỀU TẬP LIỀN (anh 03/12/2026 "viết tiếp 100 tập… tự động"): việc nền — tạo lần lượt `soTap` tập mới cuối phim, mỗi tập viết bằng đường đấu ý
  *  (y-tuong-dau.ts: sổ sự thật + chi tiết gài + chống lặp + khuôn sáo tự lớn + rà cả bộ mỗi 10 tập). Tập sau chỉ bắt đầu khi tập trước ghi xong sổ.
  *  Tối đa 20 tập một lượt (mỗi tập ~6–7 phút, ~25₫ theo cổng donk). Tập hỏng thì dừng, báo tập nào. */
+/** SỬA TAY sổ sự thật của một tập (cham_kich_ban.tuyen.so): tập sau đọc sổ này khi viết — người dùng gỡ sự thật sai / thêm chi tiết gài */
+export async function suaSoTapS2(tapId: number, so: { su_that?: string[]; gai_mo?: string[]; gai_tra?: string[]; mo_tip?: string[] }): Promise<{ ok: true } | { ok: false; loi: string }> {
+  const db = getDb(), me = await getCurrentUser(); if (!db || !me) return { ok: false, loi: 'không có quyền' };
+  const ds = (x: unknown) => (Array.isArray(x) ? x : []).map((v) => String(v ?? '').trim()).filter(Boolean).slice(0, 60);
+  const sach = { su_that: ds(so?.su_that), gai_mo: ds(so?.gai_mo), gai_tra: ds(so?.gai_tra), mo_tip: ds(so?.mo_tip) };
+  await db.execute(sql`UPDATE xv_tap SET cham_kich_ban = jsonb_set(coalesce(cham_kich_ban, '{}'::jsonb) || jsonb_build_object('tuyen', coalesce(cham_kich_ban->'tuyen', '{}'::jsonb)), '{tuyen,so}', ${JSON.stringify(sach)}::jsonb), updated_at = now() WHERE id = ${tapId}`);
+  return { ok: true };
+}
 export async function vietNhieuTapS2(phimId: number, soTap: number, brief: string, giay = 35): Promise<{ ok: true; viec: number } | { ok: false; loi: string }> {
   const db = getDb(), me = await getCurrentUser(); if (!db || !me) return { ok: false, loi: 'không có quyền' };
   const n = Math.max(1, Math.min(20, Math.round(Number(soTap) || 0))); if (!String(brief ?? '').trim()) return { ok: false, loi: 'thiếu ý tưởng chung của bộ phim' };
@@ -1128,7 +1136,7 @@ export async function vietNhieuTapS2(phimId: number, soTap: number, brief: strin
       await db.execute(sql`UPDATE xv_tap SET ten = ${`${p.ten} — tập ${so}`}, brief = ${brief}, thoi_luong_s = ${giay} WHERE id = ${t.data}`);
       await buoc(`Tập ${i}/${n} (tập ${so}): đấu ý tưởng + viết…`);
       const v = await vietKichBanTap(t.data, brief, giay, undefined, true); if (!v.ok) return { ok: false, loi: `viết tập ${so}: ${v.loi}` };
-      const ten = ((await db.execute(sql`SELECT cham_kich_ban->'tuyen'->'y'->0->>'ten' AS t FROM xv_tap WHERE id = ${t.data}`)) as unknown as { t: string | null }[])[0]?.t;
+      const ten = ((await db.execute(sql`SELECT cham_kich_ban->'tuyen'->'y'->(coalesce((cham_kich_ban->'tuyen'->>'chon')::int, 0))->>'ten' AS t FROM xv_tap WHERE id = ${t.data}`)) as unknown as { t: string | null }[])[0]?.t;
       if (ten) await db.execute(sql`UPDATE xv_tap SET ten = ${`${p.ten} — tập ${so}: ${ten}`} WHERE id = ${t.data}`);
     }
     return { ok: true };

@@ -206,6 +206,7 @@ document.addEventListener('input', (e) => {
   if (t.dataset.f) return goD(t);
   if (t.id === 'tlZoom') { E.pxs = +t.value; luuSau(); return veTlClip(); }
   if (t.id === 'qtBrief') { E.kb.brief = t.value; return; }
+  if (t.id === 'qtSoTap') { E.kb.soTap = Math.max(1, Math.min(20, +t.value || 1)); return; }
   if (t.id === 'csCauHoi') { E.cs.cauHoi = t.value; return; }
   if (t.dataset.cs) { E.cs.nguoi[+t.dataset.i][t.dataset.cs] = t.value; return; }
   if (t.id === 'taoTen') { E.tao.ten = t.value; return; }
@@ -369,7 +370,7 @@ function tuStudio(pd, tap, ds) {
   const loai = co3d ? 'phim' : p.loai === 'quang_cao' || /^qc_/.test(tl) ? 'qc' : p.loai === 'may_dung' ? 'may' : tl === 'tai_lieu' || laMoc ? 'tailieu' : 'doc';
   if (ds.length) for (const c of ds) if (!GOC[`s${c.id}`]) GOC[`s${c.id}`] = c;
   return { ten: p.ten + (pd.tap.length > 1 ? ` · tập ${tap.so}` : ''), loai, tile, kieu: 'chart-chapters', vid: tap.video_url || tap.xuat?.[tap.xuat.length - 1]?.url || undefined,
-    giong: GIONG[0], toc: 'Vừa', nhac: tap.nhac_url ? NHAC[1] : NHAC[2], am: 55, nhoLai: true, kieuChu: KCHU[0], nvs, set: { vat: [], khoi }, canh, that: { phim: p.id, tap: tap.id, nhacUrl: tap.nhac_url || '', soTap: pd.tap.length, trong: !ds.length, kt: p.kinh_thanh || {}, moTa: p.mo_ta || '', loaiPhim: p.loai, brief: String(tap.brief || '').split('\n\n=== CÁCH KỂ (Studio 2 tự ghép')[0], kichBan: tap.kich_ban || '', xuatUrl: tap.video_url || '', laMoc, nx: tap.thu_nguoi_xem || null, mau: pd.nhanVat.map((x) => ({ id: x.id, ten: x.ten, loai: x.loai, anh: x.anh_ref?.[0] || '', moTa: x.mo_ta || '', giong: x.giong_id || '', giongMau: x.giong_mau_url || '' })), coCachKe: String(tap.brief || '').includes('=== CÁCH KỂ (Studio 2 tự ghép'), mauNguoi: pd.nhanVat.filter((x) => x.loai === 'nhan_vat').map((x) => x.id) } };
+    giong: GIONG[0], toc: 'Vừa', nhac: tap.nhac_url ? NHAC[1] : NHAC[2], am: 55, nhoLai: true, kieuChu: KCHU[0], nvs, set: { vat: [], khoi }, canh, that: { phim: p.id, tap: tap.id, nhacUrl: tap.nhac_url || '', soTap: pd.tap.length, trong: !ds.length, kt: p.kinh_thanh || {}, moTa: p.mo_ta || '', loaiPhim: p.loai, brief: String(tap.brief || '').split('\n\n=== CÁCH KỂ (Studio 2 tự ghép')[0], kichBan: tap.kich_ban || '', tuyen: tap.cham_kich_ban?.tuyen || null, xuatUrl: tap.video_url || '', laMoc, nx: tap.thu_nguoi_xem || null, mau: pd.nhanVat.map((x) => ({ id: x.id, ten: x.ten, loai: x.loai, anh: x.anh_ref?.[0] || '', moTa: x.mo_ta || '', giong: x.giong_id || '', giongMau: x.giong_mau_url || '' })), coCachKe: String(tap.brief || '').includes('=== CÁCH KỂ (Studio 2 tự ghép'), mauNguoi: pd.nhanVat.filter((x) => x.loai === 'nhan_vat').map((x) => x.id) } };
 }
 /** dự án chờ: khung trống hiện trong lúc đọc phim thật */
 const duAnCho = () => ({ ten: 'Đang mở phim…', loai: 'hinh', tile: '9:16', kieu: 'chart-chapters', giong: GIONG[0], toc: 'Vừa', nhac: NHAC[2], am: 55, nhoLai: true, kieuChu: KCHU[0], nvs: [], canh: [canhMoi({ nhan: 'Đang mở', anh: TRONG, tg: 4 })], cho: true });
@@ -639,7 +640,7 @@ $('#tlKeo').addEventListener('dblclick', () => { E.tlCao = 0; datTlCao(); luu();
 //    Mỗi nút gọi đúng một bước của studio qua đường ghi; studio tự gác cổng quy trình + cổng tiền, từ chối thì câu của studio hiện ngay dưới nút.
 //    Bước tốn tiền: bấm lần đầu hiện giá ước, bấm lần nữa mới chạy — mỗi lần bấm một bước, xem kết quả rồi mới bấm bước kế (không chạy chuỗi).
 const GIA_CHU = { sua: 0.05, viet: 0.05, tach: 0.06, nx: 0.02, nxSua: 0.05, pc: 3.7, anchor: 0.1 };   // ¢ mỗi lượt máy viết, chỉ để báo trước; tiền thật xem ở Nhật ký. Viết kịch bản + tách cảnh: số thật của ba lượt 20/11/2026 trên đường chữ studio đang đi (donk:claude-opus-5-5: 0,05¢ · 0,05¢ · 0,06¢); con số cũ 7¢ / 43¢ là của đường Claude chính hãng, đường ấy giờ chỉ chạy khi các cổng rẻ đều hỏng
-const TEN_BUOC = { sua: 'Máy sửa mục này', astro: 'Hỏi Astrolas', brief: 'Lưu ý tưởng', viet: 'Máy viết kịch bản', tach: 'Máy tách thành cảnh', nx: 'Thử người xem', nxSua: 'Máy sửa theo góp ý người xem', vaiTt: 'Đặt shot tổng thể cho phân cảnh còn thiếu', ganNguoi: 'Gắn mẫu người vào các cảnh có người', boKhuon: 'Bỏ khuôn dựng phim truyện của tập này', kiemKhung: 'Máy kiểm khung các ảnh', soiBo: 'Nhận các clip máy soi báo lỗi', uvMoi: 'Dùng ảnh mới vẽ cho các cảnh', mauVe: 'Vẽ lại ảnh mẫu', kfMau: 'Vẽ lại các cảnh dùng mẫu này', giong1: 'Đọc lại lời cảnh này', td1: 'Sinh lại tiếng động cảnh này', nhac1: 'Sinh lại nhạc nền', traPhi: 'Cho phép video trả phí cho tập này', kfLech: 'Vẽ lại các ảnh máy báo lệch', khungNhan: 'Nhận các ảnh máy báo lệch', nxNhan: 'Tôi nhận kịch bản này', pc: 'Máy gợi ý phong cách', pcDung: 'Dùng gợi ý này', anchor: 'Máy đề xuất nhân vật, bối cảnh', anhMau: 'Vẽ ảnh mẫu còn thiếu',
+const TEN_BUOC = { vietY: 'Viết theo ý này', vietN: 'Máy viết nhiều tập liền', sua: 'Máy sửa mục này', astro: 'Hỏi Astrolas', brief: 'Lưu ý tưởng', viet: 'Máy viết kịch bản', tach: 'Máy tách thành cảnh', nx: 'Thử người xem', nxSua: 'Máy sửa theo góp ý người xem', vaiTt: 'Đặt shot tổng thể cho phân cảnh còn thiếu', ganNguoi: 'Gắn mẫu người vào các cảnh có người', boKhuon: 'Bỏ khuôn dựng phim truyện của tập này', kiemKhung: 'Máy kiểm khung các ảnh', soiBo: 'Nhận các clip máy soi báo lỗi', uvMoi: 'Dùng ảnh mới vẽ cho các cảnh', mauVe: 'Vẽ lại ảnh mẫu', kfMau: 'Vẽ lại các cảnh dùng mẫu này', giong1: 'Đọc lại lời cảnh này', td1: 'Sinh lại tiếng động cảnh này', nhac1: 'Sinh lại nhạc nền', traPhi: 'Cho phép video trả phí cho tập này', kfLech: 'Vẽ lại các ảnh máy báo lệch', khungNhan: 'Nhận các ảnh máy báo lệch', nxNhan: 'Tôi nhận kịch bản này', pc: 'Máy gợi ý phong cách', pcDung: 'Dùng gợi ý này', anchor: 'Máy đề xuất nhân vật, bối cảnh', anhMau: 'Vẽ ảnh mẫu còn thiếu',
   kf: 'Vẽ ảnh các cảnh chưa có', kf1: 'Vẽ lại ảnh cảnh này', duyet: 'Duyệt các ảnh đã có', duyet1: 'Duyệt ảnh cảnh này', giong: 'Đọc lời cả tập', animatic: 'Chốt nhịp trước khi dựng clip', clip: 'Dựng clip các cảnh đã duyệt', clip1: 'Dựng clip cảnh này', nhac: 'Sinh nhạc nền', xuat: 'Xuất video' };
 /** mục có nút sinh riêng là cách sửa bằng máy của nó — không thêm "Máy sửa" (giữ khớp sua-quy-trinh.ts › QT_CO_NUT_RIENG) */
 const QT_NUT_RIENG = new Set(['keyframe', 'giong', 'mau_doi_tuong', 'mau_boi_canh', 'nguoi_xem']);
@@ -656,6 +657,7 @@ const canhMau = (id) => canhThat().filter((c) => (Array.isArray(c.nhan_vat) ? c.
 function giaBuoc(k) { const g = E.gia || {}, [b, sid] = k.split(':'), giay = (ds) => ds.reduce((a, c) => a + (+c.thoi_luong_s || 0), 0);
   switch (b) { case 'soiBo': case 'uvMoi': case 'traPhi': case 'khungNhan': case 'vaiTt': case 'ganNguoi': case 'boKhuon': case 'brief': case 'nxNhan': case 'pcDung': case 'duyet': case 'duyet1': case 'animatic': case 'xuat': return 0;
     case 'sua': return sid === 'tieng' ? 0 : GIA_CHU.sua;
+    case 'vietY': return GIA_CHU.viet; case 'vietN': return GIA_CHU.viet * (E.kb.soTap || 3);
     case 'viet': case 'tach': case 'nx': case 'nxSua': case 'pc': case 'anchor': return GIA_CHU[b];
     case 'kf': return g.anh1 ? g.anh1 * canhThieu('kf').length : null; case 'kfLech': return g.anh1 ? g.anh1 * canhThieu('lech').length : null; case 'mauVe': return g.anh1 || null; case 'kfMau': return g.anh1 ? g.anh1 * canhMau(sid).length : null; case 'kf1': return g.anh1 || null;
     case 'clip': return xepHang() ? 0 : g.giay1 ? g.giay1 * giay(canhThieu('clip')) : null; case 'clip1': return xepHang() ? 0 : g.giay1 && GOC[sid] ? g.giay1 * (+GOC[sid].thoi_luong_s || 0) : null;
@@ -674,7 +676,10 @@ async function apUvMoi() { const cho = E.thayUv || {}; let doi = 0;
 const BUOC_SV = {
   brief: (t) => { if (t.coCachKe && E.coSo === undefined) throw new Error('đang đọc cơ sở Astrolas của video, bấm lại sau vài giây'); return ghiSv('suaTap', t.tap, { brief: t.coCachKe ? briefDayDu() : E.kb.brief.trim(), thoi_luong_s: E.kb.giay }); },   // độ dài lưu cùng ý tưởng vào tập: mở lại video không về 45s
   astro: async (t) => { const q = (E.cs.cauHoi || E.kb.brief).trim(); if (q.length < 8) throw new Error('gõ điều bạn muốn Astrolas phân tích'); E.coSo = await ghiSv('phanTichAstrolasS2', t.tap, { cauHoi: q, nguoi: E.cs.nguoi, ngonNgu: t.kt.ngon_ngu || 'vi' }); },
-  viet: (t) => { if (!E.kb.brief.trim()) throw new Error('chưa có ý tưởng: gõ video nói về gì, cho ai xem'); return ghiSv('vietKichBanTap', t.tap, laChiemTinh(t) ? briefDayDu() : E.kb.brief.trim(), E.kb.giay, null, !laChiemTinh(t)); },   // phim kể chuyện: đấu ý tưởng trước khi viết (y-tuong-dau.ts, anh 03/12/2026)
+  viet: (t) => { if (!E.kb.brief.trim()) throw new Error('chưa có ý tưởng: gõ video nói về gì, cho ai xem'); return ghiSv('vietKichBanTap', t.tap, laChiemTinh(t) ? briefDayDu() : E.kb.brief.trim(), E.kb.giay, null, !laChiemTinh(t) && E.kb.dau !== false, null, !laChiemTinh(t)); },
+  // THAO TÁC TAY (anh 03/12/2026 "mọi thứ ở s2 phải có cho người dùng thao tác thủ công"): chọn một ý khác trong bảng đấu rồi viết đúng ý đó · viết nhiều tập liền
+  vietY: (t, i) => ghiSv('vietKichBanTap', t.tap, E.kb.brief.trim() || t.brief, E.kb.giay, null, false, +i, true),
+  vietN: async (t) => { if (!E.kb.brief.trim()) throw new Error('gõ ý tưởng chung của bộ phim ở mục Ý tưởng trước'); const r = await ghiSv('vietNhieuTapS2', t.phim, E.kb.soTap || 3, E.kb.brief.trim(), E.kb.giay); E.viecVn = { id: +r?.viec || 0, bao: 'bắt đầu…' }; theoVn(); },   // phim kể chuyện: đấu ý tưởng trước khi viết (y-tuong-dau.ts, anh 03/12/2026)
   tach: (t) => ghiSv('tachCanhTap', t.tap, 0, E.kb.giay),
   nx: async (t) => { E.viecNx = await ghiSv('batDauNguoiXem', t.tap); },
   nxSua: async (t) => { E.nxSua = { tap: t.tap, ...(await ghiSv('suaTheoNguoiXem', t.tap)) }; },
@@ -978,6 +983,19 @@ function veBaoGia() {
     <p><b>Ảnh khung</b> · ${kf.length} cảnh · ${tKf}</p><div class="qt-nut">${nutBuoc('kf')}</div>
     <p><b>Clip</b> · ${ds.length} cảnh, ${Math.round(giay)} giây · ${tClip}. Dựng sau khi ảnh đã duyệt.</p></div>`;
 }
+/** BẢNG ĐẤU Ý + SỔ SỰ THẬT + RÀ CẢ BỘ + VIẾT NHIỀU TẬP — mọi việc máy tự làm ở bước kịch bản đều có chỗ xem và bấm tay */
+function veTuyen(t) { const ty = t.tuyen || {}, ds = Array.isArray(ty.y) ? ty.y : [], chon = ty.chon ?? (ds.length ? 0 : -1); let h = '';
+  if (ds.length) h += `<details class="nk-ct"${t.kichBan ? '' : ' open'}><summary>Bảng đấu ý tưởng (${ds.length} ý)</summary>${ty.ly ? `<p class="nho">${esc(ty.ly)}</p>` : ''}${ds.map((y, i) => `<div class="qt-y"><b>${i + 1}. ${esc(y.ten)}</b> <span class="nho">Elo ${Math.round(+y.elo || 0)}${i === chon ? ' · đang dùng' : ''}</span><br>${esc(y.logline)}${y.nut ? `<br><span class="nho">Nút: ${esc(y.nut)}</span>` : ''}${i === chon ? '' : `<div class="qt-nut">${nutBuoc(`vietY:${i}`)}</div>`}</div>`).join('')}</details>`;
+  const so = ty.so; if (so || t.kichBan) { const o = so || {}, o4 = [['su_that', 'Sự thật đã chốt sau tập này'], ['gai_mo', 'Chi tiết gài, chưa trả lời'], ['gai_tra', 'Chi tiết gài của tập trước, tập này đã trả'], ['mo_tip', 'Mô-típ tập này dùng (tập sau tránh lặp)']];
+    h += `<details class="nk-ct"><summary>Sổ sự thật của tập (tập sau đọc sổ này)</summary>${o4.map(([k, n]) => `<label class="nho">${n} · mỗi dòng một ý</label><textarea id="so_${k}" rows="3">${esc((o[k] || []).join('\n'))}</textarea>`).join('')}<div class="qt-nut"><button type="button" class="bt" data-d="soLuu">Lưu sổ</button></div></details>`; }
+  if (ty.ra_ca_bo) h += `<details class="nk-ct"><summary>Rà cả bộ (máy rà mỗi 10 tập)</summary><pre>${esc(Object.entries(ty.ra_ca_bo).map(([k, v]) => `${k}:\n${(Array.isArray(v) ? v : [v]).map((x) => `- ${typeof x === 'string' ? x : JSON.stringify(x)}`).join('\n')}`).join('\n\n'))}</pre></details>`;
+  h += `<details class="nk-ct"><summary>Viết nhiều tập liền</summary><span class="nho">Máy tạo tập mới, đấu ý, viết, ghi sổ cho từng tập, lấy ý tưởng chung ở mục Ý tưởng.</span>${E.viecVn ? `<div class="qt-chay"><i></i>${esc(E.viecVn.bao)}</div>` : `<label class="nho">Số tập <input id="qtSoTap" type="number" min="1" max="20" value="${E.kb.soTap || 3}" style="width:4em"></label>${nut(['vietN'])}`}</details>`;
+  return h; }
+async function luuSoTay() { const t = D.that; if (!t?.tap) return; const doc = (k) => ($(`#so_${k}`)?.value || '').split('\n').map((x) => x.trim()).filter(Boolean);
+  try { await ghiSv('suaSoTapS2', t.tap, { su_that: doc('su_that'), gai_mo: doc('gai_mo'), gai_tra: doc('gai_tra'), mo_tip: doc('mo_tip') }); bao('Đã lưu sổ sự thật của tập.'); await taiLai(true); } catch (e) { bao(`Không lưu được sổ: ${e.message}`, true, 9000); } }
+let hVn = 0; function theoVn() { clearInterval(hVn); if (!E.viecVn?.id) return; hVn = setInterval(async () => { const v = await goi('docViecNen', { id: E.viecVn.id }).catch(() => null);
+  if (v?.trang_thai === 'chay') { E.viecVn.bao = `Máy đang viết: ${v.buoc || '…'}`; return veQt(); }
+  clearInterval(hVn); const loi = v?.trang_thai === 'loi' ? v.loi : ''; E.viecVn = null; bao(loi ? `Viết nhiều tập dừng: ${loi}` : 'Máy viết xong các tập mới. Mở tập ở danh sách tập.', !!loi, 12000); veQt(); }, 8000); }
 function veQt() {
   if (!co('mu') && muDangGo()) return;   // Gọn: đang gõ ô thêm / sửa mẫu nằm trong Quy trình thì không vẽ lại cả khung dưới tay người dùng
   const el = $('#dQt'), t = D.that; if (!t) { el.innerHTML = D.trongTrang ? `<div class="qt-trong"><b>${E.dangMo ? 'Đang mở…' : 'Bắt đầu video đầu tiên'}</b><span class="nho">Chọn loại video, kể ý tưởng bằng lời thường. Máy viết kịch bản rồi chia thành cảnh; bạn duyệt từng bước: ảnh, giọng đọc, nhạc, rồi xuất video.</span><button type="button" class="bt chinh" data-d="taoThat">＋ Tạo video mới</button></div>` : '<div class="trong-w sang">Quy trình chỉ có ở phim của studio.<br>Bấm ＋ trên thanh trên để tạo video mới.</div>'; return; }
@@ -996,7 +1014,8 @@ function veQt() {
     <div class="qt-buoc"><h3>2 · Cơ sở từ Astrolas</h3>${veCoSo()}</div>
     <div class="qt-buoc"><h3>3 · Kịch bản</h3>${kb || '<span class="nho">Chưa có kịch bản. Máy viết theo góc nhìn của bạn, lấy phần Astrolas phân tích làm căn cứ, rồi tự chấm.</span>'}${nut(['viet'])}</div>
     <div class="qt-buoc"><h3>4 · Tách thành cảnh</h3>` : `<div class="qt-buoc"><h3>1 · Ý tưởng</h3>${yTuong}${nut(['brief'])}${astro}</div>
-    <div class="qt-buoc"><h3>2 · Kịch bản</h3>${kb || '<span class="nho">Chưa có kịch bản. Máy viết theo ý tưởng và độ dài bạn chọn, rồi tự chấm.</span>'}${nut(['viet'])}</div>
+    <div class="qt-buoc"><h3>2 · Kịch bản</h3>${kb || '<span class="nho">Chưa có kịch bản. Máy viết theo ý tưởng và độ dài bạn chọn, rồi tự chấm.</span>'}
+      <label class="nho"><input type="checkbox" data-d="kbDau"${E.kb.dau === false ? '' : ' checked'}> Máy đấu 6 ý tưởng rồi viết ý thắng (bỏ chọn: viết đúng ý bạn gõ)</label>${nut(['viet'])}${veTuyen(t)}</div>
     <div class="qt-buoc"><h3>3 · Tách thành cảnh</h3><span class="nho">Máy chia kịch bản thành từng cảnh có hình, lời, cỡ máy. Xong thì cảnh hiện lên timeline và các bước kế mở ra ở đây.</span>${t.kichBan ? nut(['tach']) : '<span class="nho">Cần có kịch bản trước.</span>'}</div>`;
   else if (!E.qt?.ds) h += '<span class="nho">Đang đọc quy trình từ studio…</span>';
   else { const ds = E.qt.ds, mo = E.qtMo || ds.find((m) => !m.ok)?.key || '', coClip = canhThat().filter((c) => c.video_url || c.video_cuoi_url).length, CONG = { keyframe: 'vẽ ảnh', video: 'dựng clip', xuat: 'xuất' };
@@ -2225,6 +2244,8 @@ function lamD(a, d = {}, nut) {
     case 'qtMo': E.qtMo = E.qtMo === g ? '-' : g; return veQt();
     case 'qtTai': E.loiBuoc = null; return void taiLai(true);
     case 'qtGiay': E.kb.giay = +g; return veQt();
+    case 'kbDau': E.kb.dau = E.kb.dau === false; return veQt();
+    case 'soLuu': return void luuSoTay();
     case 'csThem': if (E.cs.nguoi.length < 3) E.cs.nguoi.push({}); return veQt();
     case 'qtBat': { const ds = E.bc[D.loai]; if (!ds.includes('qt')) ds.unshift('qt'); delete E.luoi.ten[D.loai]; luu(); return veD(); }
     case 'taoThat': dungChay(); E.menu = null; E.xuat = null; E.tao = { ten: '', loai: 'short', y: '', dang: false, loi: '', mau: null, mauCho: '', tab: 'moi', goi: '', goiDs: null, timGoi: '', tplDs: null, tpl: null }; vePhu(); goi('dsGoiTheLoai').then((ds) => { if (E.tao) { E.tao.goiDs = ds || []; const o = $('#taoGoi'); if (o) o.innerHTML = veGoiTao(); } }).catch(() => { if (E.tao) E.tao.goiDs = []; }); veTren(); veMenu(); $('#taoTen')?.focus(); goi('dsMauPhim').then((ds) => { if (E.tao) { E.tao.mau = ds || []; const o = $('#taoMau'); if (o) o.innerHTML = veMauTao(); } }).catch(() => { if (E.tao) E.tao.mau = []; }); return;

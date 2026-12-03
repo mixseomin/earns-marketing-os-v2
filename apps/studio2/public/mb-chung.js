@@ -48,9 +48,24 @@ export function khoaDs(may, loai) { const a = loai === 'nhin' ? may.nhin : may.d
 export function mayTai(may, u) { const dat = duongTai(khoaDs(may, 'dat'), u), nhin = duongTai(khoaDs(may, 'nhin'), u), v = may.nham && (may.vi_tri || []).find((x) => x.ten === may.nham && Array.isArray(x.tam));
   // nham_tu = mốc bắt đầu bám (pick-up): trước mốc ngắm theo khoá, sau mốc chuyển êm sang người trong 0,12 thời lượng rồi bám hẳn
   if (v) { const p = choTai(v, u), tu = +may.nham_tu || 0, x = tu > 0 ? Math.min(1, Math.max(0, (u - tu) / 0.12)) : 1, w = x * x * (3 - 2 * x);
-    nhin[0] += (p[0] - nhin[0]) * w; nhin[1] += (p[1] - nhin[1]) * w; } return { dat, nhin }; }
+    nhin[0] += (p[0] - nhin[0]) * w; nhin[1] += (p[1] - nhin[1]) * w; }
+  // người được ngắm tự đi theo dáng (diTuDang): máy đi kèm cùng quãng (tracking) — khung hình giữ như đã đặt, cảnh sau trôi qua, máy không đâm vào người
+  const n0 = duongTai(khoaDs(may, 'nhin'), 0), ta = (may.vi_tri || []).filter((x) => diTuDang(x)).map((x) => [x, x.ten === may.nham ? -1 : Math.hypot(x.tam[0] - n0[0], x.tam[1] - n0[1])]).filter((x) => x[1] < 80).sort((a, b) => a[1] - b[1])[0]?.[0];
+  if (ta) { const p = choTai(ta, u), dx = p[0] - ta.tam[0], dy = p[1] - ta.tam[1]; dat[0] += dx; dat[1] += dy; if (!v) { nhin[0] += dx; nhin[1] += dy; } }
+  return { dat, nhin }; }
+/** DÁNG ĐI MÀ KHÔNG CÓ CHỖ KẾT (góp ý #2032 "dáng đi nhưng không đi thì cảnh sau không thật"): người mang dáng đi tới (vòng bước / mocap đi) mà chưa đặt
+ *  chỗ kết hay điểm giữa thì tự đi thẳng theo hướng mặt — quãng QUANG_DI cm (đúng 2 vòng bước của tu-the.js › soVong) trong lúc đang đi:
+ *  đi cả shot = 0→1; đi rồi dừng = 0 → giữa khoảng chuyển; đứng rồi đi = giữa khoảng chuyển → 1. "Đi đi lại" (đi quanh) giữ tại chỗ. */
+const DI_TOI = /^(buoc_di|mc_sai_buoc|mc_di_(bo|cham|thuong|buon|rau_ru|voi|tu_tin|gian))$/, QUANG_DI = 220;
+export function diTuDang(v) {
+  if (!v || !Array.isArray(v.tam) || Array.isArray(v.den) || v.nhip?.length) return null;
+  const d0 = DI_TOI.test(v.dang || ''), d1 = DI_TOI.test(v.dang_den ?? v.dang ?? ''); if (!d0 && !d1) return null;
+  const a = Number.isFinite(+v.dang_tu) && v.dang_tu != null ? +v.dang_tu : 0.2, b = Number.isFinite(+v.dang_xong) && v.dang_xong != null ? +v.dang_xong : 0.8, g = b > a ? (a + b) / 2 : 0.5;
+  const cua = d0 && d1 ? [0, 1] : d0 ? [0, g] : [g, 1], h = ((v.huong ?? 0) * Math.PI) / 180, L = QUANG_DI * (cua[1] - cua[0]);
+  return { cua, den: [v.tam[0] + Math.sin(h) * L, v.tam[1] - Math.cos(h) * L, v.tam[2] ?? 0] }; }
 /** chỗ của người / đồ ở mốc u: chỗ mở → điểm giữa (nhip.u) → chỗ kết, cong qua các điểm */
 export function choTai(v, u) { const z = v.tam[2] ?? 0, p3 = (p) => [p[0], p[1], p[2] ?? z];
+  const tu = diTuDang(v); if (tu) { const [a, b] = tu.cua, k = Math.min(1, Math.max(0, (u - a) / Math.max(1e-6, b - a))); return [0, 1, 2].map((i) => (v.tam[i] ?? 0) + ((tu.den[i] ?? 0) - (v.tam[i] ?? 0)) * k); }
   return duongTai([[0, p3(v.tam), v.noi || 'cong'], ...(v.nhip || []).filter((q) => Array.isArray(q.p)).map((q) => [+q.u || 0, p3(q.p), q.noi || 'cong']).sort((a, b) => a[0] - b[0]), [1, p3(Array.isArray(v.den) ? v.den : v.tam)]], u); }
 /** n điểm dọc đường (vẽ đường cong trên 2D / 3D) */
 export const mauDuong = (ds, n = 40) => (ds.length < 3 && !ds.some((x) => x[2] === 'dung') ? ds.map((x) => x[1]) : [...Array(n + 1)].map((_, j) => duongTai(ds, j / n)));

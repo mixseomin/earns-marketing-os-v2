@@ -9,7 +9,7 @@ import { TransformControls } from './lib/three-0.169.0/TransformControls.js';
 export const V = (p) => new THREE.Vector3(p[0] ?? 0, p[2] ?? 0, -(p[1] ?? 0));
 const raV = (v) => [Math.round(v.x), Math.round(-v.z), Math.round(v.y)];
 export { laKinh, vatHien, fovMay } from './mb-chung.js?v=__BAN__';
-import { laKinh, vatHien, fovMay, khoaDs, mayTai, choTai, mauDuong, huongTai } from './mb-chung.js?v=__BAN__';
+import { laKinh, vatHien, fovMay, khoaDs, mayTai, choTai, mauDuong, huongTai, diTuDang } from './mb-chung.js?v=__BAN__';
 import { dangTai, coDongDang } from './tu-the.js?v=__BAN__';
 
 const vl = new Map();
@@ -147,7 +147,7 @@ export function moMb3d(el, o, cb) {
   const bo = (x) => { canh.remove(x); x.traverse?.((q) => q.geometry?.dispose()); const j = keoDuoc.indexOf(x); if (j >= 0) keoDuoc.splice(j, 1); };
   function dungDong() { const giu = chon?.userData.keo; for (const x of nvG) bo(x.g); for (const g of diemG) bo(g); for (const l of duongNv) bo(l); nvG = []; diemG = []; duongNv = [];
     may.vi_tri.forEach((v, i) => { if (!Array.isArray(v.tam)) return; const g = nhanVat(khoiCua(v.ten), v); g.userData.keo = `nv:${i}`; canh.add(g); keoDuoc.push(g); nvG.push({ g, i });
-      if (v.den || v.nhip?.length) { const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints([...Array(41)].map((_, j) => { const p = choTai(v, j / 40); return V([p[0], p[1], 3]); })), new THREE.LineBasicMaterial({ color: '#f2a23a' })); canh.add(l); duongNv.push(l); } });
+      if (v.den || v.nhip?.length || diTuDang(v)) { const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints([...Array(41)].map((_, j) => { const p = choTai(v, j / 40); return V([p[0], p[1], 3]); })), new THREE.LineBasicMaterial({ color: '#f2a23a' })); canh.add(l); duongNv.push(l); } });
     for (const n of may.ve || []) if (Array.isArray(n?.d) && n.d.length > 1) { const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(n.d.map((p) => V([p[0], p[1], 3]))), new THREE.LineBasicMaterial({ color: n.mau || '#e0457b' })); canh.add(l); duongNv.push(l); }
     // hình thoi: đầu shot, từng khoá giữa, cuối shot (chỉ khi máy có chuyển động)
     const thoi = (keo) => { const g = new THREE.Mesh(new THREE.OctahedronGeometry(7), chat('#f2c770', 1.2)); g.userData.keo = keo; canh.add(g); keoDuoc.push(g); diemG.push(g); };

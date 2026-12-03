@@ -150,8 +150,8 @@ export function suaKhung(may, vat, o = {}) {
       dat(x, p); if (!loiTai(x[1]).length) { tot = { p, n, dg, dz }; break; } } if (tot) break; }
     if (tot) sua.push(`khoá máy ${Math.round(x[1] * 100)}%: ${tot.n ? `lùi ${Math.round(r0 * (1.15 ** tot.n - 1))} cm` : ''}${tot.n && tot.dg ? ', ' : ''}${tot.dg ? `xoay ${tot.dg}° quanh điểm ngắm` : ''}${tot.dz ? ` · ${tot.dz > 0 ? 'nâng' : 'hạ'} máy ${Math.abs(tot.dz)} cm` : ''}`); else dat(x, p0); }
   // lệch GIỮA shot (người đi ra khỏi khung trong lúc máy chạy giữa hai khoá): đặt THÊM một khoá máy ở đúng mốc lệch (như thêm keyframe), rồi sửa khoá đó
-  if (!o._lan) { const con = soatKhung(m, vat, o), coKhoa = (u) => u <= 0.05 || u >= 0.95 || (m.khoa || []).some((k) => Math.abs(+k.u - u) < 0.13);
+  if ((o._lan || 0) < 3) { const con = soatKhung(m, vat, o), coKhoa = (u) => u <= 0.05 || u >= 0.95 || (m.khoa || []).some((k) => Math.abs(+k.u - u) < 0.13);
     const moi = [...new Set(con.map((l) => l.u).filter((u) => !coKhoa(u)))]; if (moi.length) { const { dat: _d, ...goc } = m; void _d; m.khoa = [...(m.khoa || []), ...moi.map((u) => { const t = mayTai(m, u); return { u, dat: t.dat.map(Math.round), nhin: t.nhin.map(Math.round) }; })].sort((a, b) => a.u - b.u); void goc;
-      const k2 = suaKhung(m, vat, { ...o, _lan: 1 }); return { may: k2.may, sua: [...sua, ...moi.map((u) => `thêm khoá máy ở ${Math.round(u * 100)}%`), ...k2.sua], con: k2.con }; } }
+      const k2 = suaKhung(m, vat, { ...o, _lan: (o._lan || 0) + 1 }); return { may: k2.may, sua: [...sua, ...moi.map((u) => `thêm khoá máy ở ${Math.round(u * 100)}%`), ...k2.sua], con: k2.con }; } }
   return { may: m, sua, con: soatKhung(m, vat, o) };
 }

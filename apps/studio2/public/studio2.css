@@ -687,3 +687,10 @@ body.ai-mo{padding-right:360px}
 
 /* vùng phát nhiều shot (Shift / ⌘ + bấm) */
 .pc-o.vung, #dTl .clip.vung { outline: 2px solid #f2c770; outline-offset: 1px }
+
+/* hộp xác nhận bỏ khỏi cảnh (góp ý #2034) */
+.d-xn { border: 0; border-radius: 12px; padding: 18px 20px; max-width: min(92vw, 420px); background: var(--mat, #fff); color: inherit; box-shadow: 0 12px 40px rgba(0,0,0,.3); font-size: 14px }
+.d-xn::backdrop { background: rgba(0,0,0,.35) }
+.d-xn p { margin: 0 0 16px; line-height: 1.45 }
+.d-xn div { display: flex; justify-content: flex-end; gap: 8px }
+.d-xn .xn-ok { background: #c0392b; color: #fff; border-color: #c0392b }

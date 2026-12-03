@@ -464,6 +464,11 @@ const khoHinh = () => [...new Set([...D.canh.map((c) => c.anh), ...KHO_HINH])].s
 const ghi = () => { E.lui.push(JSON.stringify(D)); if (E.lui.length > 80) E.lui.shift(); E.toi = []; };
 function hoan(tu, sang) { if (!tu.length) return; sang.push(JSON.stringify(D)); D = JSON.parse(tu.pop()); if (E.chon && E.chon.id !== 'nhac' && !canh(E.chon.id)) E.chon = null; E.t = Math.min(E.t, tong()); veD(); }
 let hBao = 0;
+/** hộp xác nhận của studio (thay confirm() mặc định của trình duyệt): trả Promise true khi bấm nút đồng ý; Esc / bấm nền / Huỷ = false */
+function hoiXn(chu, dong = "Bỏ khỏi cảnh") { return new Promise((xong) => { const d = document.createElement("dialog"); d.className = "d-xn"; d.innerHTML = `<p>${esc(chu)}</p><div><button type="button" class="bt" data-xn="0">Huỷ</button><button type="button" class="bt xn-ok" data-xn="1">${esc(dong)}</button></div>`;
+  const tat = (v) => { d.close(); d.remove(); xong(v); }; d.addEventListener("click", (e) => { e.stopPropagation(); const b = e.target.closest("[data-xn]"); if (b) tat(b.dataset.xn === "1"); else if (e.target === d) tat(false); }); d.addEventListener("cancel", (e) => { e.preventDefault(); tat(false); }); document.body.append(d); d.showModal(); d.querySelector(".xn-ok").focus(); }); }
+/** bỏ người / đồ khỏi cảnh: hỏi trước (góp ý #2034) */
+async function boNv(c, g, ten) { if (!c) return; ten ||= mauNv(g)?.ten || D.nvs.find((n) => n.id === g)?.ten || "mục này"; if (await hoiXn(`Bỏ ${ten} khỏi cảnh ${D.canh.indexOf(c) + 1}? Bấm Hoàn tác (↶) nếu đổi ý.`)) return nvShot(c, g, false); }
 function bao(chu, hoanTac, lau) { const b = $('#dBao'); b.innerHTML = `<span>${esc(chu)}</span>${hoanTac ? '<button type="button" data-d="lui">Hoàn tác</button>' : ''}`; b.hidden = false; clearTimeout(hBao); hBao = setTimeout(() => { b.hidden = true; }, lau || 4500); }
 function moDuAn(k) { D = DU_AN[k].tao(); GOC = {}; E.nk = null; E.nkCt = {}; E.qt = null; E.gia = null; E.cho = ''; E.dangBuoc = {}; E.loiBuoc = null; E.xuatThat = null; dungTheo(); E.da = k; E.tap = null; E.lui = []; E.toi = []; E.chon = null; E.t = 0; E.canhDang = null; E.nguon = nguonDau(); E.solo = null; E.tab = 'Mẫu'; luu(); }
 
@@ -2227,7 +2232,7 @@ function lamD(a, d = {}, nut) {
     case 'mbToi': return void apLs(1);
     case 'mbVua': E.mbV = null; E.m3Xem = null; E.m3v = (E.m3v || 0) + 1; return veMb();
     case 'mbThem': return void nvShot(canhMb(), g, true);
-    case 'mbBo': if (E.mbNv && mauNv(g)?.ten === E.mbNv) E.mbNv = null; return void nvShot(canhMb(), g, false);
+    case 'mbBo': if (E.mbNv && mauNv(g)?.ten === E.mbNv) E.mbNv = null; return void boNv(canhMb(), g);
     case 'mbThemSet': return suaSet({ dataset: { ms: 'them' }, value: String(g) });
     case 'mbChonSet': E.mbSet = +g; E.mbNv = null; return veMb();
     case 'mbDungBc': { if (!D.that) return; const k = khoaSet(canhMb()), so = (setVat() || []).length;
@@ -2264,7 +2269,7 @@ function lamD(a, d = {}, nut) {
       if (a === 'mmDi') { const L0 = Math.hypot(m.nhin[0] - m.dat[0], m.nhin[1] - m.dat[1]) || 1; E.mbLuc = 'ket'; return void luu3(c0, { dat_den: [Math.round(m.dat[0] + ((m.nhin[0] - m.dat[0]) / L0) * 100), Math.round(m.dat[1] + ((m.nhin[1] - m.dat[1]) / L0) * 100), m.dat[2]] }); }
       if (a === 'mmYen') return void luu3(c0, { dat_den: null, nhin_den: null, chuyen_may: null });
       const v = m.vt.find((x) => x.ten === E.mbNv); if (!v) return;
-      if (a === 'mpBo') { const id = D.that ? (mauTen(v.ten) ? `n${mauTen(v.ten).id}` : '') : D.nvs.find((n) => n.ten === v.ten)?.id; E.mbNv = null; return id ? void nvShot(c0, id, false) : bao(`${v.ten} không có trong danh sách người / đồ của phim.`); }
+      if (a === 'mpBo') { const id = D.that ? (mauTen(v.ten) ? `n${mauTen(v.ten).id}` : '') : D.nvs.find((n) => n.ten === v.ten)?.id; E.mbNv = null; return id ? void boNv(c0, id, v.ten) : bao(`${v.ten} không có trong danh sách người / đồ của phim.`); }
       if (a === 'mpYen') return void luu3(c0, { vi_tri: [{ ten: v.ten, den: null, nhip: null, huong_den: null }] });
       if (a === 'mpDi') { const r = (v.h * Math.PI) / 180; E.mbLuc = 'ket'; return void luu3(c0, { vi_tri: [{ ten: v.ten, den: [Math.round(v.x + Math.sin(r) * 150), Math.round(v.y - Math.cos(r) * 150)], huong_den: v.h }] }); }
       const dau = v.nhip.length ? v.nhip[v.nhip.length - 1] : [v.x, v.y], cuoi = v.den || [v.x, v.y], giua = [Math.round((dau[0] + cuoi[0]) / 2 + 30), Math.round((dau[1] + cuoi[1]) / 2)];
@@ -2299,8 +2304,8 @@ function lamD(a, d = {}, nut) {
     case 'cd': return doi(() => { c.cd = g; });
     case 'chuyen': return doi(() => { c.chuyen = g; });
     case 'viTri': return doi(() => { c.viTri = g; });
-    case 'nvCanh': return nvShot(c, g, !c.nv.includes(g));
-    case 'nvLech': return nvShot(canhTai(Math.min(E.t, tong() - 0.001)).c, g, d.co === '1');   // dải lệch ở mặt bằng: shot đang hiện trên mặt bằng
+    case 'nvCanh': return c.nv.includes(g) ? boNv(c, g) : nvShot(c, g, true);
+    case 'nvLech': return d.co === '1' ? nvShot(canhTai(Math.min(E.t, tong() - 0.001)).c, g, true) : boNv(canhTai(Math.min(E.t, tong() - 0.001)).c, g);   // dải lệch ở mặt bằng: shot đang hiện trên mặt bằng
     case 'tg': return doi(() => { c.tg = Math.max(1, Math.min(30, lam2(c.tg + +g))); });
     case 'doiCho': return doi(() => { const i = vt(c.id); D.canh.splice(i, 1); D.canh.splice(i + +g, 0, c); });
     case 'vuaLoi': return doi(() => { c.tg = canDai(c); });
@@ -2443,7 +2448,7 @@ mbEl.addEventListener('change', (e) => {
     if (u < 0.02) return void luu3(c0, { vi_tri: [{ ten: v.ten, tam: p }] }); if (u > 0.98) return void luu3(c0, { vi_tri: [{ ten: v.ten, den: p }] });
     const moi = [...ds.filter((q) => Math.abs(q.u - u0) > 0.02), { u: u0, p }].sort((x, y) => x.u - y.u);
     return void luu3(c0, { vi_tri: [{ ten: v.ten, nhip: moi, ...(v.den ? {} : { den: [v.x, v.y] }) }] }); }
-  const nv = e.target.closest('select[data-mbnv]'); if (nv) { if (nv.value) nvShot(canhTai(Math.min(E.t, tong() - 0.001)).c, nv.value, nv.dataset.mbnv === 'them'); return; }
+  const nv = e.target.closest('select[data-mbnv]'); if (nv) { if (nv.value) { const c1 = canhTai(Math.min(E.t, tong() - 0.001)).c; if (nv.dataset.mbnv === 'them') nvShot(c1, nv.value, true); else { const g1 = nv.value; nv.value = ''; boNv(c1, g1); } } return; }
   const ms = e.target.closest('[data-ms]'); if (ms) return suaSet(ms);
   const mp = e.target.closest('[data-mp]'), mm = e.target.closest('[data-mm]'), c0 = canhTai(Math.min(E.t, tong() - 0.001)).c, bc = e.target.closest('[data-mbbc]');
   if (bc) return void doiBoiCanh(c0, bc.value);

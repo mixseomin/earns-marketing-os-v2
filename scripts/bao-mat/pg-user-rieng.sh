@@ -9,7 +9,8 @@
 #   · mật khẩu ngẫu nhiên, URL cất ở /root/.secrets/pg-<user>.env (DATABASE_URL=…) rồi đưa vào chế độ RAM
 #
 #   pg-user-rieng.sh <user> <db> <mẫu-bảng>…      vd: pg-user-rieng.sh mos2_store mos2_prod 'shop\_%' phu_su_kien
-#   pg-user-rieng.sh --kiem <user> <db> <bảng-được> <bảng-cấm>   thử: bảng được đọc OK, bảng cấm bị từ chối
+#                                                 mẫu `doc:<mẫu>` = chỉ đọc, vd: … 'outreach\_%' doc:auth_sessions doc:users
+#   pg-user-rieng.sh --kiem <user> <db> <bảng-được> <bảng-cấm> [<bảng-chỉ-đọc có cột user_id>]   thử: được đọc OK, cấm bị từ chối, chỉ-đọc không ghi được
 # Chạy lại an toàn: user có rồi thì giữ mật khẩu, chỉ cấp lại quyền (bảng mới khớp mẫu).
 set -euo pipefail
 TU=$(cd "$(dirname "$0")" && pwd)
@@ -21,6 +22,12 @@ if [ "${1:-}" = --kiem ]; then
   # Bắt chữ trước rồi mới grep: với pipefail, `psql … | grep -q` mang mã lỗi của psql → báo HỎNG oan (03/12/2026).
   RA=$(psql "$URL" -tAc "select 1 from $CAM limit 1" 2>&1 || true)
   case "$RA" in *"permission denied"*) echo "đọc $CAM: bị từ chối";; *) echo "HỎNG: $U đọc được $CAM ($RA)"; exit 1;; esac
+  # tuỳ chọn thứ 6: bảng CHỈ ĐỌC — đọc được, ghi phải bị từ chối (UPDATE … WHERE false: quyền kiểm trước, không đổi dòng nào)
+  if [ -n "${6:-}" ]; then
+    psql "$URL" -tAc "select count(*) from $6" >/dev/null || { echo "HỎNG: $U không đọc được $6"; exit 1; }
+    RA=$(psql "$URL" -tAc "update $6 set user_id = user_id where false" 2>&1 || true)
+    case "$RA" in *"permission denied"*) echo "ghi $6: bị từ chối (chỉ đọc)";; *) echo "HỎNG: $U ghi được $6 ($RA)"; exit 1;; esac
+  fi
   exit 0
 fi
 
@@ -37,6 +44,19 @@ if [ "$(Q postgres "select count(*) from pg_roles where rolname='$U'")" = 0 ]; t
 fi
 Q "$DB" "grant connect on database \"$DB\" to $U; grant usage on schema public to $U" >/dev/null
 
+# Mẫu `doc:<mẫu>` = CHỈ ĐỌC (SELECT): bảng của app khác mà app này chỉ tra — vd outreach tra auth_sessions/users để kiểm phiên SSO;
+# cấp ghi ở đó thì lộ khoá app = tự đúc được phiên đăng nhập mos2 (04/12/2026). Mẫu thường = đọc + ghi.
+GHI=(); DOC=(); for m in "$@"; do case "$m" in doc:*) DOC+=("${m#doc:}");; *) GHI+=("$m");; esac; done
+if [ ${#DOC[@]} -gt 0 ]; then
+  DKD=$(for m in "${DOC[@]}"; do printf " or c.relname like '%s'" "$m"; done); DKD=${DKD# or }
+  ND=$(Q "$DB" "do \$\$ declare r record; n int := 0; begin
+  for r in select c.relname from pg_class c join pg_namespace s on s.oid=c.relnamespace where s.nspname='public' and c.relkind in ('r','p','v') and ($DKD) loop
+    execute format('revoke insert, update, delete, truncate on public.%I from $U', r.relname);
+    execute format('grant select on public.%I to $U', r.relname); n := n + 1; end loop; raise notice '%', n; end \$\$;" 2>&1 | grep -oE '[0-9]+$' | tail -1)
+  echo "$U: CHỈ ĐỌC $ND bảng: ${DOC[*]}"
+fi
+[ ${#GHI[@]} -gt 0 ] || exit 0
+set -- "${GHI[@]}"
 # Cấp quyền bảng + sequence khớp mẫu (bảng hiện có).
 DK=$(for m in "$@"; do printf " or c.relname like '%s'" "$m"; done); DK=${DK# or }
 N=$(Q "$DB" "do \$\$ declare r record; n int := 0; begin

@@ -33,7 +33,7 @@ if [ -n "${1:-}" ]; then
   GHI=$(printf '%s\n' "$R" | awk -F'\t' '$2=="WRITE"{print $3}' | sort -u)
   DOC=$(printf '%s\n' "$R" | awk -F'\t' '$2=="READ"{print $3}' | sort -u | grep -vxF -f <(printf '%s\n' "$GHI") || true)
   echo "app $A: ghi $(printf '%s\n' "$GHI" | grep -c . || true) bảng · chỉ đọc $(printf '%s\n' "$DOC" | grep -c . || true) bảng"
-  echo "$(dirname "$0")/pg-user-rieng.sh mos2_$(echo "$A" | tr - _) mos2_prod $(printf '%s\n' "$GHI" | sed 's/^public\.//' | tr '\n' ' ')$(printf '%s\n' "$DOC" | sed '/^$/d; s/^public\./doc:/' | tr '\n' ' ')"
+  echo "$(dirname "$0")/pg-user-rieng.sh mos2_$(echo "$A" | tr - _) mos2_prod $(printf '%s\n' "$GHI" | sed 's/^public\.//' | tr '\n' ' ')$(printf '%s\n' "$DOC" | sed '/^$/d; s/^public\.//; s/^/doc:/' | tr '\n' ' ')"
   exit 0
 fi
 echo "khoảng đo: $(doc | grep -m1 'AUDIT: SESSION' | cut -c1-16) → $(doc | grep 'AUDIT: SESSION' | tail -1 | cut -c1-16) UTC"

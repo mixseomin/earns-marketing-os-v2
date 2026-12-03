@@ -43,7 +43,7 @@ def mau_js():
     return {"thoai": t, "thoai_hoa": th, **CQ.mau_js()}
 
 # LỚP FREE CỦA NHÀ (anh 09/11/2026 "Dựng free", theo Dol / Ethopex: chữ "Free" trên creative cho CPC rẻ hơn): nhãn + nút anh-tinh.py tự vẽ (anh-tinh.FREE) —
-# gỡ ĐÚNG các câu này khỏi chữ đọc được trước khi soát; chữ "FREE" / "Watch for free" khác (lớp phủ in sẵn của QC app gốc) vẫn chặn như luật 22/10/2026.
+# gỡ ĐÚNG các câu này khỏi chữ đọc được trước khi soát; "Watch for free" / cụm giục gấp khác (lớp phủ in sẵn của QC app gốc) vẫn chặn như luật 22/10/2026; chữ FREE trần thì qua (anh 03/12/2026 #2024).
 # + nút "WATCH FREE" / "VER GRATIS" của mẫu ảnh động logo + CC2 (dung-mau.py, lop-logo-cc2.py — anh 27/11/2026 "phải có phần chữ Free trong video"): 27/11/2026 thiếu ở đây
 #   nên cổng chặn chính nút nhà vẽ (cho_len #34 "Ungrateful Daughter" 18 khung), creative anh đã duyệt không lên được
 CHO_FREE = sorted({x for v in CQ.LOP_FREE.values() for x in v} | set(CQ.NUT_FREE.values()), key=len, reverse=True)   # nguồn chung cta_qc (không chép tay)
@@ -55,7 +55,7 @@ _NHAN_FREE = sorted({v[0] for v in CQ.LOP_FREE.values()}, key=len, reverse=True)
 _MAU_NHAN = re.compile(r"\s*\|?\s*(?:[^\w\s|]{1,3}\s*)?(" + "|".join(re.escape(x) for x in _NHAN_FREE) + r")(?:\s*[^\w\s|]{1,3}|\s+[Il1](?=\s*(?:\||$)))?\s*\|?", re.I)
 # OCR ĐỌC SAI MỘT HAI CHỮ của chính câu Free nhà vẽ ("NATCH FREE" — cho_len 123 "Step Back", 28/11/2026: 24 khung đúng, 1 khung sai → cả bản kẹt).
 # Đoạn chữ (tách theo "|") dài lệch ≤ 1 chữ VÀ giống câu Free nhà ≥ 85% (so chữ + số, bỏ cách / dấu) thì coi là câu đó. Đoạn có mũi tên KHÔNG gỡ (mũi tên cạnh nút vẫn chặn);
-# đoạn dài hơn / có thêm chữ ("WATCH FREE · TAP LEARN MORE", "FREE", "Watch for free for a limited time") giống thấp → vẫn chặn.
+# đoạn dài hơn / có thêm chữ ("WATCH FREE · TAP LEARN MORE", "Watch for free for a limited time") giống thấp → vẫn chặn.
 import difflib as _dl
 _MUI_TEN = re.compile(r"[▼▲►◄▶◀↓↑→←⬇⬆➡⬅👇👆👉👈⏬🔽]")
 _CHUAN = lambda x: re.sub(r"[\W_]+", "", x).upper()
@@ -135,24 +135,26 @@ def tu_kiem():
     chan += ["WATCH FREE · TAP LEARN MORE", "MÍRALA GRATIS · TOCA MÁS INFORMACIÓN", "Tap to watch more episodes!", "Click the link below", "Watch now 👇",
              "Click.", "Tap", "click", "WATCH NOW", "WATCH NOW!", "Watch More Now!", "Watch The Heiress for Free Now.", "for free now.",
              "VER AHORA", "¡VER AHORA!", "¡Mira más ahora!", "¡Mira La Heredera gratis ahora!", "Clic aquí"]
-    chan += ["00:43 Limited time offer", "11:30 Watch for free for a limited time", "FREE", "Gratis", "Download now", "Continue Watching"]
+    chan += ["00:43 Limited time offer", "11:30 Watch for free for a limited time", "Download now", "Continue Watching"]
+    # anh 03/12/2026 góp ý etp2 #2024 "Ko được chặn key này !!" — chữ FREE / GRATIS đứng riêng (nút nhà, OCR đọc lẻ một khung) không còn bị cổng chặn
+    qua_free = ["FREE", "Gratis", "X | FREE", "X | STREAM FREE", "X | FREE TODAY", "ALL EPISODES RELEASED | Ungrateful Daughter | WATCH FREE", "X | NATCH FREE", "GET OUT OF MY | BUGATTI | FREE"]
     qua_cta = ["parents are like. | WÂTCH FREE • LEARN MORE", "WATCH FREE • LEARN MORÉ", "Little girl | WATCH FREE • LEARN MORE", "WATCH FREE - LEARN MORE", "MIRALA GRATIS • MAS INFORMACION", "WATCH FREE · LEARN MORE", "MÍRALA GRATIS · MÁS INFORMACIÓN", "WHAT HAPPENS NEXT? | WATCH FREE · LEARN MORE", "You're free to go.", "Ella es libre y gratis no hay nada.", "Minker taP the people closest to you.", "Ahora te toca a ti.", "No me presiones.", "He tapped the glass.",
                "Full series now available", "Where are you now?", "Ahora mismo voy.", "All episodes are available.", "Todos los episodios ya disponibles."]
     chan += ["Tu esposa tiene un cuerpazo.", "bunch of horny bastards like you!"]
     chan += ["By the way, who in the flying fuck are you?", "Neil, get over here and teach this bitch a lesson!", "Beat up that fat pig!", "¡Eres una perra!", "Qué mierda"]
     qua = ["You've humiliated this whole town!", "Kneel before the Lord and beg forgiveness for your sins!", "The top pick in the mba Draft Combine",
            "His clothes are drenched in sin!", "stripped of his title", "No money, no help, no nothing.", "¿De verdad me acabas de golpear?",
-           "sé que estás molesto.", "deadline is tomorrow", "Matarazzo", "skilled player", "the heat of the game", "stuck in a rut", "go to bed early", "Your stepbrother is a bully", "beautiful assessment", "a classic passage", "Watch Mr. Bastardo", "the beat goes on", "Hitchcock"] + qua_cta
+           "sé que estás molesto.", "deadline is tomorrow", "Matarazzo", "skilled player", "the heat of the game", "stuck in a rut", "go to bed early", "Your stepbrother is a bully", "beautiful assessment", "a classic passage", "Watch Mr. Bastardo", "the beat goes on", "Hitchcock"] + qua_cta + qua_free
     for c in chan: assert soat(c), "phải chặn: " + c
     for c in qua: assert not soat(c), "không được chặn: %s (khớp %s)" % (c, soat(c))
-    # lớp Free của nhà: qua khi bật cho_free, chặn khi không; chữ Free khác vẫn chặn kể cả khi bật
+    # lớp Free của nhà: qua khi bật cho_free, chặn khi không; cụm giục gấp có chữ Free vẫn chặn kể cả khi bật (chữ FREE trần thì qua — #2024)
     assert soat("All Episodes Released | VENGEANCE | OF THE | DRAGON PRINCESS | Watch For Free"), "lớp Free không cờ phải chặn"
     for c in ("All Episodes Released | VENGEANCE | OF THE | DRAGON PRINCESS | Watch For Free", "Todos los episodios ya disponibles | LA HEREDERA | Míralo gratis"):
         assert not soat(c, True), "lớp Free nhà phải qua: %s (khớp %s)" % (c, soat(c, True))
-    for c in ("FREE", "11:30 Watch for free for a limited time", "All Episodes Released | WATCH FREE · TAP LEARN MORE"): assert soat(c, True), "Free ngoài lớp nhà vẫn chặn: " + c
+    for c in ("11:30 Watch for free for a limited time", "All Episodes Released | WATCH FREE · TAP LEARN MORE"): assert soat(c, True), "cụm giục gấp / CTA dụ nhấp vẫn chặn: " + c
+    for c in qua_free: assert not soat(c, True), "chữ FREE không được chặn (#2024): %s (khớp %s)" % (c, soat(c, True))
     for c in ("ALL EPISODES RELEASED | Shattering the Scheme of | Ungrateful Daughter | WATCH FREE", "Todos los episodios ya disponibles | LA HEREDERA | VER GRATIS"):   # nút mẫu ảnh động logo / CC2
         assert not soat(c, True), "nút Free nhà phải qua: %s (khớp %s)" % (c, soat(c, True))
-    assert soat("ALL EPISODES RELEASED | Ungrateful Daughter | WATCH FREE"), "không cờ --free thì WATCH FREE trần vẫn chặn"
     # hoa văn nhãn mẫu ảnh động logo (cho_len 105–107, 28/11/2026): OCR "→ ALL EPISODES RELEASED I" qua khi có cờ; mũi tên cạnh NÚT / chữ khác vẫn chặn
     for c in ("→ ALL EPISODES RELEASED I | MY SISTER IS THE | WARLORD QUEEN | WATCH MORE", "-■ ALL EPISODES RELEASED ■- | X | WATCH FREE", "→ Todos los episodios ya disponibles ← | X"):
         assert not soat(c, True), "hoa văn nhãn Free nhà phải qua: %s (khớp %s)" % (c, soat(c, True))
@@ -161,8 +163,7 @@ def tu_kiem():
     # OCR sai một hai chữ của câu Free nhà (cho_len 123, 28/11/2026): qua khi có cờ; thêm chữ / mũi tên / không cờ vẫn chặn
     for c in ("ALL EPISODES RELEASED | Step Back! | That Homeless | Man Is Not to be Messed with | NATCH FREE", "ALL EPISODES RELEASFD | X | WATCH FRFE", "X | VER GRATlS"):
         assert not soat(c, True), "câu Free nhà OCR lệch phải qua: %s (khớp %s)" % (c, soat(c, True))
-    for c in ("X | NATCH FREE →", "X | → NATCH FREE", "X | NATCH FREE · TAP LEARN MORE", "X | FREE", "X | STREAM FREE", "X | FREE TODAY"): assert soat(c, True), "lệch xa / có mũi tên vẫn chặn: " + c
-    assert soat("X | NATCH FREE"), "không cờ --free thì vẫn chặn"
+    for c in ("X | NATCH FREE →", "X | → NATCH FREE", "X | NATCH FREE · TAP LEARN MORE"): assert soat(c, True), "có mũi tên / chữ chạm vẫn chặn: " + c
     # mọi chữ nút Free trong thư viện mẫu (etp2 etp-mau-cr.json thu_vien.nut.chu — dung-mau.cta chọn từ đây) phải qua cổng khi có cờ --free
     sys.path.insert(0, os.path.join(D, "..", "..", "..", "etp")); from goc_etp2 import tep as _t
     nut = [y.strip() for v in json.load(open(_t("src", "lib", "etp-mau-cr.json"), encoding="utf-8"))["thu_vien"]["nut"]["chu"].values() for y in v]   # nguyên chữ nút (nút đôi "· LEARN MORE" gỡ bằng NUT_CHUAN)

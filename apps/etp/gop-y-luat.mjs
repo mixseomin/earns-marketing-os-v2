@@ -2182,4 +2182,7 @@ export const LUAT = [
   { card: 'doc-tuong-tac-2023', tep: 'apps/cty/cong-ty/viec-nen.json', co: '"ten": "Ethopex - đọc tương tác bài post camp (06:00 + 18:00)",', vi: '#2023: đọc tương tác bài post hai lần mỗi ngày (06:00 + 18:00), không về một lần' },
   { card: 'doc-tuong-tac-2023', tep: 'apps/cty/cong-ty/viec-nen.json', co: "#2023 'tăng lượt đọc tương tác bài thêm 1 lần nữa trong ngày'): thêm lượt 18:00", vi: '#2023: ghi chú lịch hai lượt còn nguyên' },
   { card: 'thieu-cr-2020', tep: 'apps/etp/dong-bo.py', co: 'union all select camp_id, null::int, creative_id from etp.camp_ngoai) g on g.camp_id = t.goc where coalesce(t.creative_id, 0) = 0', vi: '#2020: camp nhân bản bài Đội leo chuỗi gốc lấy MÃ CREATIVE cả trong etp.camp_ngoai (không thì ô creative trống)' },
+  { card: 'free-2024', tep: 'apps/xuong-video/scripts/ethopex/cta_qc.py', cam: '(?-i:\\bFREE\\b)', vi: '#2024 "Ko được chặn key này": cổng chữ nhà không chặn chữ FREE đứng riêng' },
+  { card: 'free-2024', tep: 'apps/xuong-video/scripts/ethopex/cta_qc.py', cam: '(?-i:\\bGRATIS\\b)', vi: '#2024: cùng lớp, chữ GRATIS (bản ES) đứng riêng không chặn' },
+  { card: 'free-2024', tep: 'apps/xuong-video/scripts/ethopex/kiem-thoai.py', co: 'for c in qua_free: assert not soat(c, True)', vi: '#2024: tự kiểm cổng chữ phải giữ bài "FREE / GRATIS / X | FREE qua cổng"' },
 ];

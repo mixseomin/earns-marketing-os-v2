@@ -29,10 +29,13 @@ MAU_CTA = re.compile(r"(?-i:\b(?:tap|Tap|TAP|taps|Taps|TAPS|click|Click|CLICK|cl
                      r"[▼▲►◄▶◀↓↑→←⬇⬆➡⬅👇👆👉👈⏬🔽]", re.I)
 
 # LỚP PHỦ CTA KÍCH THÍCH của QC app gốc (anh 22/10/2026: "bỏ hết các mũi tên, các CTA kích thích quá mức… traffic về AFS nên phải tuân thủ rule triệt để"):
-# đồng hồ đếm ngược, "limited time", nhãn FREE / GRATIS, download / install. Nút chuẩn của mình (CTA[*]["nut"]) được gỡ ra trước khi xét.
+# đồng hồ đếm ngược, "limited time", download / install. Nút chuẩn của mình (CTA[*]["nut"]) được gỡ ra trước khi xét.
+# TỪ KHOÁ FREE / GRATIS ĐỨNG RIÊNG KHÔNG CHẶN NỮA (anh 03/12/2026 góp ý etp2 #2024 "Ko được chặn key này !!": cho_len #339 "Get Out of My Bugatti"
+# đã duyệt mà kẹt Chờ lên vì một khung OCR đọc chữ "FREE" của chính nút nhà) — chữ Free là thứ Dol / Ethopex bảo đặt lên creative (CPC rẻ hơn).
+# Vẫn chặn cụm giục gấp có chữ free: "free now", "for free … limited time", đồng hồ đếm ngược cạnh free, "watch for free" của lớp phủ app gốc.
 MAU_PHU = re.compile(r"limited[- ]time|tiempo limitado|por tiempo limitado|oferta limitada|\bwatch (?:it )?for free\b|\bfree for (?:a )?limited|"
                      r"\bdownload\b|\bdescarga|\binstall\b|\binstala|\bcontinue watching\b|\bsigue viendo\b|"
-                     r"(?-i:\bFREE\b)|(?-i:\bGRATIS\b)|^\s*(?:free|gratis)\s*!*\s*$|\b\d{2}:\d{2}\b(?=.{0,40}(?:free|gratis|limit))", re.I)
+                     r"\b\d{2}:\d{2}\b(?=.{0,40}(?:free|gratis|limit))", re.I)
 # 26/10/2026: nút xuống dòng giữa hai vế (tên phim ES dài) → OCR " • | " / " P | " — chặn oan creative kể chuyện Atravesando; nới phần nối giữa hai vế.
 # nút chuẩn khi OCR đọc lại: dấu "·" ra "•" / "-" / "." / mất — gỡ bằng mẫu nới (22/10/2026 chặn oan cả lô cta3 vì "WATCH FREE • LEARN MORE")
 NUT_CHUAN = re.compile(r"WATCH\W{0,4}FREE(?:[\W_]{0,8}\w?[\W_]{0,8})LEARN\W{0,4}MORE|M[IÍ]RALA\W{0,4}GRATIS(?:[\W_]{0,8}\w?[\W_]{0,8})M[AÁ]S\W{0,4}INFORMACI[OÓ]N|WHAT HAPPENS NEXT\W?|\W?QU[EÉ] PASA DESPU[EÉ]S\W?", re.I)

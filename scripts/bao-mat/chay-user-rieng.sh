@@ -63,6 +63,20 @@ for i in $(seq 1 30); do
   MA=$(curl -s -o /dev/null -m 3 -w '%{http_code}' "http://127.0.0.1:$CONG/" 2>/dev/null || true)
   [[ "$MA" =~ ^[1-4][0-9][0-9]$ ]] && break; sleep 2
 done
+# Biến môi trường trỏ tới TỆP mà user mới không đọc được (khoá DKIM /etc/x.pem… — 03/12/2026 examweight
+# và earns-io mất quyền đọc khoá ký thư, trang vẫn 200 nên kiểm HTTP không thấy). Cấp quyền đọc đúng tệp đó
+# bằng ACL (giữ chủ root), không mở cả thư mục.
+CAP=0
+for pid in $(systemctl show "$UNIT" -p MainPID --value) $(pgrep -P "$(systemctl show "$UNIT" -p MainPID --value)" 2>/dev/null); do
+  tr '\0' '\n' < /proc/$pid/environ 2>/dev/null | sed -nE 's/^[A-Z0-9_]+=(\/[^:]+)$/\1/p'
+done | sort -u | while read -r f; do
+  [ -f "$f" ] || continue; case "$f" in "$DIR"/*|/usr/*|/proc/*) continue;; esac
+  # Đọc thật 1 byte: `test -r` của coreutils bản Rust (Ubuntu 26) bỏ qua ACL, báo sai (03/12/2026).
+  sudo -u "$USR" head -c1 "$f" >/dev/null 2>&1 && continue
+  setfacl -m "u:$USR:r" "$f"; d=$(dirname "$f"); while [ "$d" != / ]; do setfacl -m "u:$USR:x" "$d" 2>/dev/null || true; d=$(dirname "$d"); done
+  echo "  cấp quyền đọc $f cho $USR (ACL)"; touch /run/chay-user-rieng.cap
+done
+[ -f /run/chay-user-rieng.cap ] && { rm -f /run/chay-user-rieng.cap; systemctl restart "$UNIT"; sleep 3; }
 if systemctl is-active -q "$UNIT" && [[ "$MA" =~ ^[1-4][0-9][0-9]$ ]]; then
   echo "OK $UNIT: user=$USR · HTTP $MA trên $CONG"
 else

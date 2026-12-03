@@ -674,7 +674,7 @@ async function apUvMoi() { const cho = E.thayUv || {}; let doi = 0;
 const BUOC_SV = {
   brief: (t) => { if (t.coCachKe && E.coSo === undefined) throw new Error('đang đọc cơ sở Astrolas của video, bấm lại sau vài giây'); return ghiSv('suaTap', t.tap, { brief: t.coCachKe ? briefDayDu() : E.kb.brief.trim(), thoi_luong_s: E.kb.giay }); },   // độ dài lưu cùng ý tưởng vào tập: mở lại video không về 45s
   astro: async (t) => { const q = (E.cs.cauHoi || E.kb.brief).trim(); if (q.length < 8) throw new Error('gõ điều bạn muốn Astrolas phân tích'); E.coSo = await ghiSv('phanTichAstrolasS2', t.tap, { cauHoi: q, nguoi: E.cs.nguoi, ngonNgu: t.kt.ngon_ngu || 'vi' }); },
-  viet: (t) => { if (!E.kb.brief.trim()) throw new Error('chưa có ý tưởng: gõ video nói về gì, cho ai xem'); return ghiSv('vietKichBanTap', t.tap, laChiemTinh(t) ? briefDayDu() : E.kb.brief.trim(), E.kb.giay); },
+  viet: (t) => { if (!E.kb.brief.trim()) throw new Error('chưa có ý tưởng: gõ video nói về gì, cho ai xem'); return ghiSv('vietKichBanTap', t.tap, laChiemTinh(t) ? briefDayDu() : E.kb.brief.trim(), E.kb.giay, null, !laChiemTinh(t)); },   // phim kể chuyện: đấu ý tưởng trước khi viết (y-tuong-dau.ts, anh 03/12/2026)
   tach: (t) => ghiSv('tachCanhTap', t.tap, 0, E.kb.giay),
   nx: async (t) => { E.viecNx = await ghiSv('batDauNguoiXem', t.tap); },
   nxSua: async (t) => { E.nxSua = { tap: t.tap, ...(await ghiSv('suaTheoNguoiXem', t.tap)) }; },

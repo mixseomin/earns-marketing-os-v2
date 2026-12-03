@@ -62,7 +62,12 @@ soi)
   [ -n "$DS" ] || exit 0
   NGO=$(printf '%s\n' "$DS" | awk -F, 'NR>1 && ($0 ~ /\/(tmp|var\/tmp|dev\/shm)\/|memfd|\(deleted\)/ || $0 ~ /,(web-[a-z0-9-]+|examweight),/)' | head -20)
   [ -n "$NGO" ] || exit 0
-  TIN="${SOI_THU:+[TỰ KIỂM, bỏ qua] }Đọc tệp khoá ĐÁNG NGỜ trên $(hostname): $(printf '%s' "$NGO" | wc -l) lần. Mẫu: $(printf '%s' "$NGO" | head -3 | cut -c1-300 | tr '\n' ' ')"
+  # Dòng csv của ausearch: ,SYSCALL,ngày,giờ(UTC),số,…,user(9),…,tệp(13),…,tiến trình(cuối) → câu đọc được, giờ VN.
+  DONG=$(printf '%s\n' "$NGO" | head -5 | awk -F, '{ cmd="TZ=Asia/Ho_Chi_Minh date -d \"" $3 " " $4 " UTC\" +\"%H:%M %d/%m\""; cmd | getline g; close(cmd)
+    printf "· %s — %s đọc %s (user %s)\n", g, $NF, $13, $9 }')
+  TIN="${SOI_THU:+[TỰ KIỂM, bỏ qua] }Có tiến trình lạ đọc tệp khoá trên $(hostname): $(printf '%s\n' "$NGO" | wc -l) lần.
+$DONG
+Tra đủ: $TU/canh-doc-khoa.sh xem 24"
   echo "$TIN"
   ( set -a; . /opt/earns-marketing-os-v2/.env.production; set +a; cd /opt/cty
     printf '%s' "{\"loai\":\"canh_bao\",\"platform\":\"$(hostname)\",\"may\":\"$(hostname)\",\"noi_dung\":$(printf '%s' "$TIN" | python3 -c 'import json,sys;print(json.dumps(sys.stdin.read()))'),\"nguon\":\"soi-doc-khoa\"}" \

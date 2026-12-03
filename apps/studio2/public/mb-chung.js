@@ -70,7 +70,13 @@ export function choTai(v, u) { const z = v.tam[2] ?? 0, p3 = (p) => [p[0], p[1],
 /** n điểm dọc đường (vẽ đường cong trên 2D / 3D) */
 export const mauDuong = (ds, n = 40) => (ds.length < 3 && !ds.some((x) => x[2] === 'dung') ? ds.map((x) => x[1]) : [...Array(n + 1)].map((_, j) => duongTai(ds, j / n)));
 /** hướng mặt (độ) của người / đồ ở mốc u: đầu → các khoá có ghi hướng (nhip.h) → cuối, xoay theo đường ngắn nhất; đoạn "Đứng" giữ nguyên hướng */
-export function huongTai(v, u) { const h0 = v.huong ?? 0, h1 = v.huong_den ?? h0, giua = (v.nhip || []).filter((q) => Number.isFinite(+q.u)).sort((a, b) => a.u - b.u);
+/** HƯỚNG THEO ĐƯỜNG ĐI (anh 03/12/2026 "cô bé vừa đi lại vừa xoay người — chỉ xoay đầu thôi"): người / đồ đang di chuyển thì thân quay theo chiều đi
+ *  (ngành: Follow Path / orient to motion path). Đoạn đứng lại giữ hướng của chỗ đi gần nhất. Không đi đâu → null (dùng hướng tay đặt). v.huong_tu_do = true thì bỏ luật này (đi lùi, đi ngang). */
+export function huongDuong(v, u) { if (v.huong_tu_do || (!Array.isArray(v.den) && !v.nhip?.length && !diTuDang(v))) return null;
+  const goc = (a, b) => { const p = choTai(v, Math.max(0, Math.min(1, a))), q = choTai(v, Math.max(0, Math.min(1, b))), dx = q[0] - p[0], dy = q[1] - p[1]; return Math.hypot(dx, dy) > 0.3 ? ((Math.atan2(dx, -dy) * 180) / Math.PI + 360) % 360 : null; };
+  for (let k = 0; k <= 50; k++) { const d = k * 0.02; const g = goc(u - 0.01 + d, u + 0.01 + d) ?? goc(u - 0.01 - d, u + 0.01 - d); if (g != null) return g; }
+  return null; }
+export function huongTai(v, u) { const hd = huongDuong(v, u); if (hd != null) return hd; const h0 = v.huong ?? 0, h1 = v.huong_den ?? h0, giua = (v.nhip || []).filter((q) => Number.isFinite(+q.u)).sort((a, b) => a.u - b.u);
   const ds = [[0, h0, v.noi || 'cong'], ...giua.map((q) => [+q.u, q.h, q.noi || 'cong']), [1, h1]];
   // khoá không ghi hướng: lấy theo đường nối hai mốc có hướng hai bên
   const co = ds.filter((x) => x[1] != null && Number.isFinite(+x[1])), noiSuy = (uu) => { let i = 1; while (i < co.length - 1 && uu > co[i][0]) i++; const [a0, g0] = co[i - 1], [a1, g1] = co[i], t = a1 > a0 ? Math.min(1, Math.max(0, (uu - a0) / (a1 - a0))) : 1; return g0 + ((((g1 - g0) % 360) + 540) % 360 - 180) * t; };

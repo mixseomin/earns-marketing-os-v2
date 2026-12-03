@@ -423,6 +423,9 @@ const dai = (c) => (c.khop != null ? c.tg < c.khop - 0.05 : docS(c) > c.tg + 0.3
 /** LIỀN MẠCH cả tập của một shot (studio machTapS2 = loiMachTap đỏ + canhBaoMachTap vàng, cùng luật Lưới studio): bỏ câu đã có ở loi3 (mặt bằng) */
 const machCua = (c) => { const id = GOC[c.id]?.id, l3 = new Set(c.loi3 || []); return { do: ((id && D.mach?.loi?.[id]) || []).filter((s) => !l3.has(s)), vang: ((id && D.mach?.canhBao?.[id]) || []).filter((s) => !l3.has(s)) }; };
 /** cảnh liền trước có mặt bằng (bóng mờ + "Giữ chỗ như shot trước") */
+/** TRẠNG THÁI CUỐI SHOT của một người / đồ (chỗ + hướng lúc u = 1) — nối shot sau phải bắt đầu ĐÚNG ở đây (ngành: match on action / continuity), không phải chỗ đầu shot trước */
+const cuoiNv = (w) => { if (!MBC?.choTai) return { x: w.den?.[0] ?? w.x, y: w.den?.[1] ?? w.y, z: w.z, h: w.hd ?? w.h }; const t = nvTho(w), p = MBC.choTai(t, 1);
+  return { x: Math.round(p[0]), y: Math.round(p[1]), z: w.z, h: Math.round(((MBC.huongTai(t, 1) % 360) + 360) % 360) }; };
 const truocMb = (c) => { const k = D.canh.indexOf(c); for (let j = k - 1; j >= 0; j--) if (D.canh[j].m3) return D.canh[j]; return null; };
 /** ĐỒ Ở TAY AI (docs/blocking-3d.md: "Động tác quan trọng (trao đồ) phải có cận tay nối hành động"): đồ vật của shot → người cầm (may_3d.vi_tri[].cam);
  *  đồ đổi từ tay người này sang tay người kia so với shot gần nhất trước có đồ đó mà cả hai shot không phải cỡ cận (cu/ecu/insert/mcu) → báo */
@@ -1786,7 +1789,7 @@ function veMb0() {
   const LK = E.mbLuc === 'ket', m = LK ? mKet(c.m3) : c.m3, doc = D.tile === '9:16', raw = rawCua(c), mc = machCua(c), loi = [...(c.loi3 || []), ...mc.do, ...mc.vang, ...(D.that ? tayCua(c).loi : [])];
   // bóng shot trước + nút giữ chỗ: người / đồ chung với cảnh liền trước có mặt bằng, chưa đứng y chỗ cũ (đồ đang trong tay ai thì đi theo tay, bỏ qua)
   const tr0 = truocMb(c), camT = (x, ten) => !!GOC[x.id]?.may_3d?.vi_tri?.find((v) => v.ten === ten)?.cam;
-  const giu = tr0 ? m.vt.filter((v) => !camT(c, v.ten)).map((v) => [v, tr0.m3.vt.find((w) => w.ten === v.ten && !camT(tr0, w.ten))]).filter(([v, w]) => w && (Math.hypot(v.x - w.x, v.y - w.y) > 2 || Math.abs(v.h - w.h) > 2)) : [];
+  const giu = tr0 ? m.vt.filter((v) => !camT(c, v.ten)).map((v) => [v, tr0.m3.vt.find((w) => w.ten === v.ten && !camT(tr0, w.ten))]).map(([v, w]) => [v, w && cuoiNv(w)]).filter(([v, w]) => w && (Math.hypot(v.x - w.x, v.y - w.y) > 2 || Math.abs((((gocU(v, 0) - w.h) % 360) + 540) % 360 - 180) > 2)) : [];
   const ngh = Math.round((Math.atan2(m.nhin[2] - m.dat[2], Math.hypot(m.nhin[0] - m.dat[0], m.nhin[1] - m.dat[1]) || 1) * 180) / Math.PI);
   const cbm = GOC[c.id]?.mb_canh_bao || [], loiT = [...loi, ...cbm];
   const tieu = `<div class="mb-tieu${E.mb3 ? ' o3' : ''}${loiT.length ? ' loi' : ''}"${loiT.length ? ` title="${esc(loiT.join(' · '))}"` : ''}>Cảnh ${i + 1} · ${esc(setCua(c)?.ten || '')}${loiT.length ? ` · ${loiT.length} điểm cần xem` : ''}`
@@ -2310,7 +2313,7 @@ function lamD(a, d = {}, nut) {
     case 'msBo': E.mbSet = null; return veMb();
     case 'giuCho': { const c = canhTai(Math.min(E.t, tong() - 0.001)).c, tr = truocMb(c); if (!tr || !c.m3) return;   // đặt người / đồ chung y chỗ + hướng cảnh trước
       const cam = (x, t) => !!GOC[x.id]?.may_3d?.vi_tri?.find((v) => v.ten === t)?.cam, vt = c.m3.vt.filter((v) => !cam(c, v.ten)).map((v) => tr.m3.vt.find((w) => w.ten === v.ten && !cam(tr, w.ten))).filter(Boolean);
-      return vt.length ? luu3(c, { vi_tri: vt.map((w) => ({ ten: w.ten, tam: [w.x, w.y, w.z], huong: w.h })) }) : bao('Cảnh trước không có người hay đồ chung với cảnh này để giữ chỗ.'); }
+      return vt.length ? luu3(c, { vi_tri: vt.map((w) => { const e = cuoiNv(w); return { ten: w.ten, tam: [e.x, e.y, e.z], huong: e.h }; }) }) : bao('Cảnh trước không có người hay đồ chung với cảnh này để giữ chỗ.'); }
     case 'boSoi': return doi(() => { c.soi.splice(+g, 1); });
     case 'chuThoai': return doi(() => { c.chu = giongThoai(c) ? '' : c.loi.trim(); });
     case 'amDong': E.amL = null; if (!AM_NGHE.a.paused) AM_NGHE.a.pause(); AM_NGHE.url = ''; return veAm();

@@ -61,6 +61,15 @@ export function datDang(g, khop) { const rig = g?.userData?.rig; if (!rig) retur
 /** tìm ma-nơ-canh có khớp bên trong một nhóm (nhanVat) */
 const rigTrong = (g) => { let r = null; g.traverse((x) => { if (!r && x.userData?.rig) r = x; }); return r; };
 export function datDangNv(g, khop) { const r = rigTrong(g); if (r) datDang(r, khop); }
+/** QUAY ĐẦU THEO NHÌN AI (vi_tri.nhin_ai lúc đầu → nhin_ai_den lúc cuối): thân giữ hướng (theo đường đi), chỉ cổ + đầu quay về phía người / đồ đó, tối đa ±80°.
+ *  ds = [{ v, g }] mọi người / đồ của cảnh ở mốc u (g đã đặt chỗ + dáng). */
+function quayDau(ds, u) { const theo = new Map(ds.map((x) => [x.v.ten, x.g])), r = (d) => (((d % 360) + 540) % 360) - 180;
+  for (const { v, g } of ds) { const R = rigTrong(g)?.userData.rig; if (!R || (!v.nhin_ai && !v.nhin_ai_den)) continue;
+    const lech = (ten) => { const t = ten && theo.get(ten); if (!t || t === g) return null; const a = t.getWorldPosition(new THREE.Vector3()), b = g.getWorldPosition(new THREE.Vector3());
+      return Math.max(-80, Math.min(80, r((Math.atan2(a.x - b.x, a.z - b.z) * 180) / Math.PI - (g.rotation.y * 180) / Math.PI))); };
+    const a = lech(v.nhin_ai), b = lech(v.nhin_ai_den), s0 = u * u * (3 - 2 * u), d = a != null && b != null ? a + (b - a) * s0 : a != null ? a * (v.nhin_ai_den ? 1 - s0 : 1) : (b ?? 0) * s0;
+    if (Math.abs(d) < 0.5) continue; const Y = new THREE.Vector3(0, 1, 0);
+    R.J.co?.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(Y, (0.4 * d * Math.PI) / 180)); R.J.dau?.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(Y, (0.6 * d * Math.PI) / 180)); } }
 /** khung soạn: vật đang 'trong' (chui vào áo / túi) vẽ MỜ để người soạn vẫn thấy chỗ; ảnh xuất thì ẩn hẳn (gan.js) */
 const vlMo = new Map();
 function moTrong(g, tt) { g.traverse((x) => { if (!x.isMesh) return; const goc = x.userData.vlGoc || x.material; x.userData.vlGoc = goc;
@@ -172,6 +181,7 @@ export function moMb3d(el, o, cb) {
   function datTatCa(m) { const uu = uChot();
     for (const x of nvG) { const v = m.vi_tri[x.i]; if (!v) continue; const c = choTai(v, uu); x.g.position.copy(V([c[0], c[1], c[2] ?? v.tam[2] ?? 0])); x.g.rotation.set(0, (huongTai(v, uu) * Math.PI) / 180, 0); datDangNv(x.g, dangTai(v, uu, khoiCua(v.ten).tu_the === 'ngoi' ? 'ngoi_ghe' : null)); }
     apGan(nvG.filter((x) => m.vi_tri[x.i]).map((x) => ({ v: m.vi_tri[x.i], g: x.g })), uu, (t) => khoiCua(t).co ?? [10, 10, 10], moTrong);
+    quayDau(nvG.filter((x) => m.vi_tri[x.i]).map((x) => ({ v: m.vi_tri[x.i], g: x.g })), uu);
     const t = mayTai(m, uu); mayG.position.copy(V(t.dat)); nhinG.position.copy(V(t.nhin)); mayG.lookAt(nhinG.position);
     camShot.position.copy(mayG.position); camShot.lookAt(nhinG.position); camShot.updateMatrixWorld(); camHelper.update(); tia.geometry.setFromPoints([mayG.position, nhinG.position]); tia.computeLineDistances();
     for (const g of diemG) { const k = g.userData.keo, p = k === 'kd:0' ? m.dat : k === 'kd:1' ? m.dat_den || m.dat : m.khoa?.[+k.slice(3)]?.dat; if (p) g.position.copy(V(p)); }
@@ -336,6 +346,7 @@ export function chupShot(o) {
     const g = nhanVat(khoiCua(v.ten), { ...v, tam: [cho[0], cho[1], cho[2] ?? 0], huong: h }, 1, u); nguoiDau.set(v.ten, g); canh.add(g); }
   // đồ đang trong tay ai: vào lòng bàn tay người cầm
   apGan((may.vi_tri || []).filter((v) => nguoiDau.has(v.ten)).map((v) => ({ v, g: nguoiDau.get(v.ten) })), u, (t) => khoiCua(t).co ?? [10, 10, 10], (g, tt) => { g.visible = tt !== 'trong'; });
+  quayDau((may.vi_tri || []).filter((v) => nguoiDau.has(v.ten)).map((v) => ({ v, g: nguoiDau.get(v.ten) })), u);
   const { dat, nhin } = mayTai(may, u);
   const cam = new THREE.PerspectiveCamera(fovMay(+may.ong_kinh || 35, o.doc), W / H, 1, 50000); cam.position.copy(V([dat[0], dat[1], dat[2] ?? 150])); cam.lookAt(V([nhin[0], nhin[1], nhin[2] ?? 150])); cam.updateMatrixWorld();
   catLop(canh, cam); BV.r.render(canh, cam);

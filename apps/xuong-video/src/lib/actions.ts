@@ -29,6 +29,7 @@ import { dsMoHinhGiong, giongCua, dauVaoGiongTheoModel, type MoHinhGiong } from 
 import { boVaoThungRac, boAnhVaoThungRac, dsRac, khoiPhucRac, type MucRac } from '@/lib/xuong-video/thung-rac';
 import { batDauNangCap, danhMucFal, guiFal, type ModelFal } from '@/lib/xuong-video/fal';
 import { type DungChu } from '@/lib/xuong-video/claude';
+import { sinhYTuong, dauLoai, bienTapDoiKhang } from '@/lib/xuong-video/y-tuong-dau';
 import { docTrangSanPham, doiChieuAnchor as doiChieuAnchorClaude } from '@/lib/xuong-video/claude';
 import { kiemNguoiXemTap, kiemNguoiXemCanh, suaTheoNguoiXemTap, duyetNguoiXemTay } from '@/lib/xuong-video/kiem-nguoi-xem';
 import { soiMatTap, duyetMatTay, suaMatCanh } from './xuong-video/soi-mat';
@@ -743,7 +744,8 @@ function nvChoVietLai<T extends { loai?: string | null; ten: string }>(ds: T[], 
   return ds.filter((n) => n.loai === 'phong_cach' || (n.ten.trim().length > 1 && b.includes(n.ten.trim().toLowerCase())));
 }
 
-export async function vietKichBanTap(tapId: number, brief: string, thoiLuongS: number, /** góp ý của lần thử trước (người xem) — viết lại khắc phục, KHÔNG ghi vào brief */ gopY?: string): Promise<Kq<string>> {
+export async function vietKichBanTap(tapId: number, brief: string, thoiLuongS: number, /** góp ý của lần thử trước (người xem) — viết lại khắc phục, KHÔNG ghi vào brief */ gopY?: string,
+  /** ĐẤU Ý TƯỞNG trước khi viết (y-tuong-dau.ts — khuôn autonovel / Dramatron): 6 hướng tránh khuôn sáo → hội đồng 4 vai đấu Elo → viết ý thắng → biên tập đối kháng */ dauY?: boolean): Promise<Kq<string>> {
   const db = getDb();
   if (!db) return loi('no db');
   if (!(await admin())) return loi('không có quyền');
@@ -756,10 +758,25 @@ export async function vietKichBanTap(tapId: number, brief: string, thoiLuongS: n
   const gan = docGocSpy(((await db.execute(sql`SELECT goc_spy FROM xv_phim WHERE id = ${bc.tap.phim_id}`)) as unknown as Row[])[0]?.goc_spy);
   // Viết lại theo người xem = viết MỚI từ brief: logline + chủ đề trong kinh thánh tóm từ bản cũ (heThong nhét vào mọi lượt viết) kéo bản mới
   // về đúng cốt bản cũ — phim 8659 viết lại 2 lần vẫn tiệm bánh / Tí / Bà Vân, người xem kẹt 5/10. Bỏ hai dòng đó cho lượt viết lại; logline tóm lại sau khi tách cảnh.
-  const kq = await vietVaCham({ loai: bc.loai, kinhThanh: gopY?.trim() ? { ...bc.kt, logline: '', chu_de: '' } : bc.kt, nhanVat: gopY?.trim() && bc.loai !== 'phim' ? nvChoVietLai(bc.nhanVat, brief) : bc.nhanVat, brief: gopY?.trim() ? `${brief}\n\n${gopY.trim()}` : brief, tapSo: bc.loai === 'phim' ? bc.tap.so : undefined, tapTruoc: bc.tapTruoc, thoiLuongS, gocSpy: await vanGocSpyKb(gan) });
+  // ĐẤU Ý TƯỞNG (anh 03/12/2026 "cốt truyện nhảm nhí"): chọn hướng bằng đấu loại thay vì viết thẳng ý đầu tiên của brief
+  let briefViet = brief, tuyen: Record<string, unknown> | null = null; const moHinh = docKinhThanh(bc.kt).mo_hinh_chu || undefined;
+  if (dauY) {
+    const boiCanh = bc.nhanVat.map((v) => `${v.ten} (${v.loai}): ${String(v.mo_ta ?? '').slice(0, 160)}`).join('\n');
+    const y = await sinhYTuong({ brief, boiCanh, thoiLuongS, model: moHinh }); if (!y.ok) return loi(`sinh ý tưởng: ${y.loi}`);
+    await ghiChu(bc.tap.phim_id, `Sinh ${y.data.y.length} ý tưởng · tập ${bc.tap.so}`, y);
+    const d = await dauLoai(y.data.y, { model: moHinh }); if (!d.soVai) return loi('hội đồng người đọc không chấm được');
+    await ghiChu(bc.tap.phim_id, `Đấu loại ý tưởng (${d.soVai} vai) · tập ${bc.tap.so}`, { ok: true, model: y.model, tokens: d.tokens });
+    const w = d.xep[0]!.y;
+    briefViet = `${brief}\n\nÝ TƯỞNG ĐÃ CHỌN (thắng đấu loại của ${d.soVai} vai người đọc — viết ĐÚNG ý này, không quay về ý quen):\n«${w.ten}» — ${w.logline}\nNút bất ngờ: ${w.nut}\nKể bằng hình (tắt tiếng vẫn hiểu): ${w.hinh}\nĐọng lại: ${w.cam}`;
+    tuyen = { y: d.xep.map((x) => ({ ...x.y, elo: x.elo })), ly: d.ly };
+  }
+  const kq = await vietVaCham({ loai: bc.loai, kinhThanh: gopY?.trim() ? { ...bc.kt, logline: '', chu_de: '' } : bc.kt, nhanVat: gopY?.trim() && bc.loai !== 'phim' ? nvChoVietLai(bc.nhanVat, brief) : bc.nhanVat, brief: gopY?.trim() ? `${briefViet}\n\n${gopY.trim()}` : briefViet, tapSo: bc.loai === 'phim' ? bc.tap.so : undefined, tapTruoc: bc.tapTruoc, thoiLuongS, gocSpy: await vanGocSpyKb(gan) });
   if (!kq.ok) return loi(kq.loi);
   await ghiChu(bc.tap.phim_id, `Viết + tự chấm kịch bản · tập ${bc.tap.so}`, kq);
-  await db.execute(sql`UPDATE xv_tap SET brief = ${brief}, kich_ban = ${kq.kichBan}, cham_kich_ban = ${JSON.stringify(kq.cham)}::jsonb, updated_at = now() WHERE id = ${tapId}`);
+  if (dauY && tuyen) { const b = await bienTapDoiKhang({ kichBan: kq.kichBan, brief: briefViet, model: moHinh });
+    if (b.ok) { await ghiChu(bc.tap.phim_id, `Biên tập đối kháng · tập ${bc.tap.so}`, b); kq.kichBan = b.data.kich_ban; tuyen.cat = b.data.cat; } else tuyen.cat_loi = b.loi; }
+  const cham = tuyen ? { ...kq.cham, tuyen } : kq.cham;
+  await db.execute(sql`UPDATE xv_tap SET brief = ${brief}, kich_ban = ${kq.kichBan}, cham_kich_ban = ${JSON.stringify(cham)}::jsonb, updated_at = now() WHERE id = ${tapId}`);
   return { ok: true, data: kq.kichBan };
 }
 

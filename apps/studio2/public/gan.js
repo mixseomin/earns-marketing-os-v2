@@ -11,6 +11,7 @@ import * as THREE from './lib/three-0.169.0/three.module.min.js';
 
 /** điểm trên NGƯỜI: khớp (rig.J), thứ tự khối trong khớp (0 = đoạn thân, 1 = bàn tay / bàn chân), tên đọc */
 export const DIEM_NGUOI = {
+  hai_tay: ['nguc', 0, 'Hai tay (ôm / bưng)'],
   tay_p: ['khuyu_p', 1, 'Bàn tay phải'], tay_t: ['khuyu_t', 1, 'Bàn tay trái'],
   cang_tay_p: ['khuyu_p', 0, 'Cẳng tay phải'], cang_tay_t: ['khuyu_t', 0, 'Cẳng tay trái'],
   bap_tay_p: ['vai_p', 0, 'Bắp tay phải'], bap_tay_t: ['vai_t', 0, 'Bắp tay trái'],
@@ -71,13 +72,36 @@ function datTheoDoan(gv, gCha, d, u, cao) {
   return tt;
 }
 
+/** CẦM HAI TAY (anh 03/12/2026 "cầm = 2 tay thì vị trí + cô bé cũng phải khác"): đồ đặt trước ngực người, hai tay tự vươn tới hai mép đồ
+ *  bằng IK hai đoạn (Two-Bone IK như Unreal / Blender: vai → khuyu → bàn tay), khuỷu tay chĩa xuống + ra ngoài. w = độ hoà (0 → dáng cũ, 1 → tay chạm đồ). */
+const XUONG = new THREE.Vector3(0, -1, 0);
+function ikTay(rig, b, T, w) { const vai = rig.J[`vai_${b}`], kh = rig.J[`khuyu_${b}`], tay = rig.tay?.[b]; if (!vai || !kh || !tay || w <= 0) return;
+  const L1 = kh.position.length(), L2 = tay.position.length(), S = vai.getWorldPosition(new THREE.Vector3()), qN = vai.parent.getWorldQuaternion(new THREE.Quaternion());
+  let d = T.clone().sub(S); const dd = Math.min(Math.max(d.length(), Math.abs(L1 - L2) + 0.01), (L1 + L2) * 0.999); const u = d.normalize();
+  const ben = new THREE.Vector3(b === 't' ? 1 : -1, 0, 0).applyQuaternion(qN), pole = new THREE.Vector3(0, -1, 0).addScaledVector(ben, 0.6).add(new THREE.Vector3(0, 0, -0.3).applyQuaternion(qN));
+  const wv = pole.addScaledVector(u, -pole.dot(u)).normalize(), a = Math.acos(Math.min(1, Math.max(-1, (L1 * L1 + dd * dd - L2 * L2) / (2 * L1 * dd))));
+  const E = S.clone().addScaledVector(u, L1 * Math.cos(a)).addScaledVector(wv, L1 * Math.sin(a)), Tt = S.clone().addScaledVector(u, dd);
+  const q1 = new THREE.Quaternion().setFromUnitVectors(XUONG, E.clone().sub(S).normalize().applyQuaternion(qN.clone().invert())); vai.quaternion.slerp(q1, w); vai.updateMatrixWorld(true);
+  const qV = vai.getWorldQuaternion(new THREE.Quaternion()), q2 = new THREE.Quaternion().setFromUnitVectors(XUONG, Tt.clone().sub(E).normalize().applyQuaternion(qV.invert())); kh.quaternion.slerp(q2, w); kh.updateMatrixWorld(true); }
+function datHaiTay(gv, gCha, d, u, co) { const rig = rigCua(gCha); if (!rig) return null; gCha.updateMatrixWorld(true);
+  const R = rig.userData.rig, nguc = R.J.nguc, qN = nguc.getWorldQuaternion(new THREE.Quaternion()), H = R.zH / 0.53, [w0, d0, h0] = co;
+  const truoc = new THREE.Vector3(0, 0, 1).applyQuaternion(qN), ben = new THREE.Vector3(1, 0, 0).applyQuaternion(qN), len = new THREE.Vector3(0, 1, 0).applyQuaternion(qN);
+  // tâm đồ: trước ngực, cao ngang bụng trên (đồ to thì xa người hơn để tay ôm được)
+  const tam = nguc.getWorldPosition(new THREE.Vector3()).addScaledVector(len, 0.02 * H).addScaledVector(truoc, 0.1 * H + d0 / 2);
+  gv.quaternion.copy(qN); gv.position.copy(tam).addScaledVector(len, -h0 / 2);
+  // hoà vào / ra ở hai mép đoạn (8% shot) cho tay không giật
+  const mep = 0.08, w = Math.min(1, (u - d.tu) / mep + (d.tu <= 0 ? 1 : 0), (d.den - u) / mep + (d.den >= 1 ? 1 : 0));
+  const nua = Math.max(w0 / 2, 0.06 * H);
+  ikTay(R, 't', tam.clone().addScaledVector(ben, nua), Math.max(0, w)); ikTay(R, 'p', tam.clone().addScaledVector(ben, -nua), Math.max(0, w));
+  return d.tt || 'ngoai'; }
+
 /** ÁP MỌI ĐOẠN GẮN của một cảnh ở mốc u. ds = [{ v (vi_tri thô), g (nhóm three) }]; cao(ten) = chiều cao vật; an(g, tt) = cách hiện trạng thái trong / lộ.
  *  Cha được đặt TRƯỚC con (gắn lồng: que diêm trong hộp, hộp trong tay), vòng lặp A↔B thì bỏ qua đoạn khép vòng. Trả số vật đang gắn. */
 export function apGan(ds, u, cao = () => 10, an = () => {}) {
   const theo = new Map(ds.map((x) => [x.v.ten, x])), xong = new Set(), dang = new Set(); let so = 0;
   const lam = (x) => { if (xong.has(x.v.ten)) return; if (dang.has(x.v.ten)) return; dang.add(x.v.ten);
     const d = doanTai(x.v, u), cha = d && theo.get(d.cha);
-    if (d && cha && cha !== x) { lam(cha); if (!dang.has(cha.v.ten) || xong.has(cha.v.ten)) { const tt = datTheoDoan(x.g, cha.g, d, u, cao(x.v.ten)); if (tt) { so++; an(x.g, tt); } } }
+    if (d && cha && cha !== x) { lam(cha); if (!dang.has(cha.v.ten) || xong.has(cha.v.ten)) { const c0 = cao(x.v.ten), co = Array.isArray(c0) ? c0 : [c0, c0, c0], tt = d.diem.some((q) => q.k === 'hai_tay') ? datHaiTay(x.g, cha.g, d, u, co) : datTheoDoan(x.g, cha.g, d, u, co[2]); if (tt) { so++; an(x.g, tt); } } }
     else an(x.g, 'ngoai');
     dang.delete(x.v.ten); xong.add(x.v.ten); };
   for (const x of ds) lam(x);

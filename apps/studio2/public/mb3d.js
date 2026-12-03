@@ -171,7 +171,7 @@ export function moMb3d(el, o, cb) {
   // ĐẶT MỌI THỨ đúng chỗ lúc kim theo bản thô m (đang kéo thì m = bản xem trước)
   function datTatCa(m) { const uu = uChot();
     for (const x of nvG) { const v = m.vi_tri[x.i]; if (!v) continue; const c = choTai(v, uu); x.g.position.copy(V([c[0], c[1], c[2] ?? v.tam[2] ?? 0])); x.g.rotation.set(0, (huongTai(v, uu) * Math.PI) / 180, 0); datDangNv(x.g, dangTai(v, uu, khoiCua(v.ten).tu_the === 'ngoi' ? 'ngoi_ghe' : null)); }
-    apGan(nvG.filter((x) => m.vi_tri[x.i]).map((x) => ({ v: m.vi_tri[x.i], g: x.g })), uu, (t) => khoiCua(t).co?.[2] ?? 10, moTrong);
+    apGan(nvG.filter((x) => m.vi_tri[x.i]).map((x) => ({ v: m.vi_tri[x.i], g: x.g })), uu, (t) => khoiCua(t).co ?? [10, 10, 10], moTrong);
     const t = mayTai(m, uu); mayG.position.copy(V(t.dat)); nhinG.position.copy(V(t.nhin)); mayG.lookAt(nhinG.position);
     camShot.position.copy(mayG.position); camShot.lookAt(nhinG.position); camShot.updateMatrixWorld(); camHelper.update(); tia.geometry.setFromPoints([mayG.position, nhinG.position]); tia.computeLineDistances();
     for (const g of diemG) { const k = g.userData.keo, p = k === 'kd:0' ? m.dat : k === 'kd:1' ? m.dat_den || m.dat : m.khoa?.[+k.slice(3)]?.dat; if (p) g.position.copy(V(p)); }
@@ -335,7 +335,7 @@ export function chupShot(o) {
   for (const v of may.vi_tri || []) { if (!Array.isArray(v.tam)) continue; const cho = choTai(v, u), h = huongTai(v, u);
     const g = nhanVat(khoiCua(v.ten), { ...v, tam: [cho[0], cho[1], cho[2] ?? 0], huong: h }, 1, u); nguoiDau.set(v.ten, g); canh.add(g); }
   // đồ đang trong tay ai: vào lòng bàn tay người cầm
-  apGan((may.vi_tri || []).filter((v) => nguoiDau.has(v.ten)).map((v) => ({ v, g: nguoiDau.get(v.ten) })), u, (t) => khoiCua(t).co?.[2] ?? 10, (g, tt) => { g.visible = tt !== 'trong'; });
+  apGan((may.vi_tri || []).filter((v) => nguoiDau.has(v.ten)).map((v) => ({ v, g: nguoiDau.get(v.ten) })), u, (t) => khoiCua(t).co ?? [10, 10, 10], (g, tt) => { g.visible = tt !== 'trong'; });
   const { dat, nhin } = mayTai(may, u);
   const cam = new THREE.PerspectiveCamera(fovMay(+may.ong_kinh || 35, o.doc), W / H, 1, 50000); cam.position.copy(V([dat[0], dat[1], dat[2] ?? 150])); cam.lookAt(V([nhin[0], nhin[1], nhin[2] ?? 150])); cam.updateMatrixWorld();
   catLop(canh, cam); BV.r.render(canh, cam);

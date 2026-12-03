@@ -94,3 +94,54 @@ export function tuTheBay(v, u) { if (!v.bay) return { chui: 0, nghieng: 0 }; con
   const chui = ngang + Math.abs((b[2] ?? 0) - (a[2] ?? 0)) < 0.2 ? 0 : (Math.atan2((b[2] ?? 0) - (a[2] ?? 0), ngang) * 180) / Math.PI;
   const h0 = huongTai(v, Math.max(0, u - 0.02)), h1 = huongTai(v, Math.min(1, u + 0.02)), re = ((((h1 - h0) % 360) + 540) % 360) - 180;
   return { chui: Math.max(-80, Math.min(80, chui)), nghieng: Math.max(-45, Math.min(45, re * 1.5)) }; }
+
+/** SOÁT KHUNG HÌNH (khuôn ngành: subject-in-frame / safe frame của Unreal Cine Camera + camera collision "spring arm" của game engine; anh 04/12/2026 "cô bé mất hình — dùng tiêu chuẩn sửa triệt để vị trí máy, lệch phải cảnh báo").
+ *  Ba lỗi, soát ở mốc 0 · ¼ · ½ · ¾ · 1 và mọi khoá máy giữa:
+ *   - sat_may: một người đứng cách máy dưới 50 cm (thân người che ống kính — khối màu tràn khung);
+ *   - ngoai_khung: người chính (may.nham, không có thì người gần điểm ngắm nhất) có cả đầu lẫn ngực ra ngoài khung;
+ *   - bi_che: khối bộ set (cao hơn tầm ngực người chính) nằm chắn đường từ máy tới ngực người chính; hoặc máy đặt TRONG khối.
+ *  o = { doc, cao: { ten: cm }, mm } → [{ u, loai, ten, ghi }] */
+export function soatKhung(may, vat, o = {}) {
+  if (!may?.dat || !may?.nhin) return [];
+  const ng = (may.vi_tri || []).filter((v) => Array.isArray(v.tam) && !v.cam && (o.laNguoi ? o.laNguoi(v.ten) : true)); if (!ng.length) return [];
+  const mm = +may.ong_kinh || o.mm || 35, khoi = khoiChan(vat || []), us = [...new Set([0, 0.25, 0.5, 0.75, 1, ...(may.khoa || []).map((k) => +k.u).filter((u) => u > 0 && u < 1)])].sort((a, b) => a - b), ra = [], da = new Set();
+  const them = (u, loai, ten, ghi) => { const k = `${loai}|${ten}`; if (da.has(k)) return; da.add(k); ra.push({ u, loai, ten, ghi }); };
+  for (const u of us) { const { dat, nhin } = mayTai(may, u), d3 = [dat[0], dat[1], dat[2] ?? 150], n3 = [nhin[0], nhin[1], nhin[2] ?? 150];
+    for (const k of khoi) if (k.cao > d3[2] && trongDaGiac(d3, k.q)) them(u, 'bi_che', '', `máy đặt trong khối bộ set (${Math.round(u * 100)}% shot)`);
+    const chinh = (may.nham && ng.find((v) => v.ten === may.nham)) || ng.map((v) => [v, Math.hypot(choTai(v, u)[0] - n3[0], choTai(v, u)[1] - n3[1])]).sort((a, b) => a[1] - b[1])[0][0];
+    for (const v of ng) { const p = choTai(v, u), h = o.cao?.[v.ten] || 160, gan = Math.hypot(p[0] - d3[0], p[1] - d3[1]);
+      if (gan < 50 && d3[2] > p[2] - 10 && d3[2] < p[2] + h + 20) them(u, 'sat_may', v.ten, `${v.ten} cách máy ${Math.round(gan)} cm — thân che ống kính (${Math.round(u * 100)}% shot)`);
+      if (v !== chinh) continue;
+      const dau = chieu(d3, n3, mm, o.doc, [p[0], p[1], p[2] + h * 0.92]), nguc = chieu(d3, n3, mm, o.doc, [p[0], p[1], p[2] + h * 0.6]), trong = (q) => q && Math.abs(q[0]) <= 1 && Math.abs(q[1]) <= 1;
+      if (!trong(dau) && !trong(nguc)) them(u, 'ngoai_khung', v.ten, `${v.ten} ra ngoài khung (${Math.round(u * 100)}% shot)`);
+      const ng3 = [p[0], p[1], p[2] + h * 0.6];
+      for (const k of khoi) { const t = catDoan(d3, ng3, k.q); if (t == null) continue; const z = d3[2] + (ng3[2] - d3[2]) * t; if (z < k.cao) { them(u, 'bi_che', v.ten, `${v.ten} bị khối bộ set che (${Math.round(u * 100)}% shot)`); break; } } } }
+  return ra;
+}
+/** khối chân (đa giác mặt bằng + đỉnh cao) của bộ set — bỏ kính, người, dây */
+function khoiChan(vat) { const ra = [];
+  for (const v of vat) { if (laKinh(v)) continue; const ds = 'phan' in v ? v.phan.map((p) => [p, v.goc || [0, 0], v.xoay || 0]) : [[v, [0, 0], 0]];
+    for (const [p, g, xo] of ds) { if (p.hinh === 'nguoi' || p.hinh === 'day') continue;       const a = (xo * Math.PI) / 180, b = ((xo + (p.xoay ?? 0)) * Math.PI) / 180, [x, y] = [p.tam?.[0] ?? 0, p.tam?.[1] ?? 0], [w, d, c] = [p.co?.[0] ?? 1, p.co?.[1] ?? 1, p.co?.[2] ?? 1];
+      if (w < 15 && d < 15) continue;   // đồ nhỏ (cốc, que…) không tính là vật chắn
+      const cx = g[0] + x * Math.cos(a) - y * Math.sin(a), cy = g[1] + x * Math.sin(a) + y * Math.cos(a), day = p.tam?.[2] ?? 0;   // khối hộp: đáy ở tam z, đỉnh ở z + cao (mb3d.js › khoi)
+      ra.push({ cao: day + c, q: [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sx, sy]) => [cx + (sx * w / 2) * Math.cos(b) - (sy * d / 2) * Math.sin(b), cy + (sx * w / 2) * Math.sin(b) + (sy * d / 2) * Math.cos(b)]) }); } }
+  return ra; }
+function trongDaGiac(p, q) { let t = false; for (let i = 0, j = q.length - 1; i < q.length; j = i++) if ((q[i][1] > p[1]) !== (q[j][1] > p[1]) && p[0] < ((q[j][0] - q[i][0]) * (p[1] - q[i][1])) / (q[j][1] - q[i][1]) + q[i][0]) t = !t; return t; }
+/** đoạn a→b (mặt bằng) cắt đa giác q: trả tỉ lệ t đầu tiên trên đoạn, hoặc null */
+function catDoan(a, b, q) { let tMin = null;
+  for (let i = 0; i < q.length; i++) { const c = q[i], d = q[(i + 1) % q.length], r = [b[0] - a[0], b[1] - a[1]], s = [d[0] - c[0], d[1] - c[1]], den = r[0] * s[1] - r[1] * s[0]; if (Math.abs(den) < 1e-9) continue;
+    const t = ((c[0] - a[0]) * s[1] - (c[1] - a[1]) * s[0]) / den, w = ((c[0] - a[0]) * r[1] - (c[1] - a[1]) * r[0]) / den; if (t > 0.02 && t < 0.98 && w >= 0 && w <= 1 && (tMin == null || t < tMin)) tMin = t; }
+  return tMin; }
+/** SỬA MÁY THEO CHUẨN (0₫, không AI): mỗi khoá máy đang lỗi → thử lùi máy dọc trục ngắm (×1,15 mỗi nấc) và xoay quanh điểm ngắm (±15° … ±90°), lấy chỗ gần chỗ cũ nhất mà hết lỗi.
+ *  Trả { may (bản đã sửa), sua: [mô tả], con: [lỗi không sửa được] } */
+export function suaKhung(may, vat, o = {}) {
+  const m = JSON.parse(JSON.stringify(may)), sua = [];
+  const khoa = [['dat', 0, null], ...(m.khoa || []).map((k, i) => ['khoa', +k.u, i]).filter((x) => x[1] > 0 && x[1] < 1), [m.dat_den ? 'dat_den' : null, 1, null]].filter((x) => x[0]);
+  const lay = (x) => (x[0] === 'khoa' ? m.khoa[x[2]].dat : m[x[0]]), dat = (x, p) => { if (x[0] === 'khoa') m.khoa[x[2]].dat = p; else m[x[0]] = p; };
+  const loiTai = (u) => soatKhung({ ...m, khoa: m.khoa }, vat, o).filter((l) => Math.abs(l.u - u) < 0.13 || (u === 0 && l.u <= 0.25) || (u === 1 && l.u >= 0.75));
+  for (const x of khoa) { if (!loiTai(x[1]).length) continue; const p0 = lay(x), { nhin } = mayTai(m, x[1]), dx = p0[0] - nhin[0], dy = p0[1] - nhin[1], r0 = Math.hypot(dx, dy) || 1, g0 = Math.atan2(dy, dx); let tot = null;
+    for (let n = 0; n <= 8 && !tot; n++) for (const dg of [0, 15, -15, 30, -30, 45, -45, 60, -60, 90, -90]) { const r = r0 * 1.15 ** n, g = g0 + (dg * Math.PI) / 180, p = [Math.round(nhin[0] + r * Math.cos(g)), Math.round(nhin[1] + r * Math.sin(g)), p0[2]];
+      dat(x, p); if (!loiTai(x[1]).length) { tot = { p, n, dg }; break; } }
+    if (tot) sua.push(`khoá máy ${Math.round(x[1] * 100)}%: ${tot.n ? `lùi ${Math.round(r0 * (1.15 ** tot.n - 1))} cm` : ''}${tot.n && tot.dg ? ', ' : ''}${tot.dg ? `xoay ${tot.dg}° quanh điểm ngắm` : ''}`); else dat(x, p0); }
+  return { may: m, sua, con: soatKhung(m, vat, o) };
+}

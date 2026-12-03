@@ -423,6 +423,18 @@ const docS = (c) => c.loi.trim().split(/\s+/).filter(Boolean).length / (2.6 * TO
 /** lời dài hơn cảnh: cảnh từ phim thật so với độ dài đã khớp tiếng, cảnh tự viết thì ước theo số từ */
 const dai = (c) => (c.khop != null ? c.tg < c.khop - 0.05 : docS(c) > c.tg + 0.3), canDai = (c) => (c.khop != null ? c.khop : Math.ceil(docS(c) * 2) / 2);
 /** LIỀN MẠCH cả tập của một shot (studio machTapS2 = loiMachTap đỏ + canhBaoMachTap vàng, cùng luật Lưới studio): bỏ câu đã có ở loi3 (mặt bằng) */
+/** SOÁT KHUNG HÌNH của shot (mb-chung.js › soatKhung: người chính trong khung, không ai sát ống kính, không bị bộ set che) — nhớ theo bản mặt bằng */
+const KHUNG_NHO = new Map();
+function khungOpt(c) { const k = D.b3?.khoi || {}; return { doc: D.tile === '9:16', cao: Object.fromEntries(Object.entries(k).map(([t, x]) => [t, +x?.co?.[2] || 160])), laNguoi: (t) => { const x = k[t]; return !x || x.hinh === 'nguoi'; } }; }
+function khungLoi(c) { const raw = rawCua(c); if (!MBC?.soatKhung || !raw?.dat || !D.that) return []; const set = setCua(c), key = `${JSON.stringify(raw)}|${set?.id}|${D.tile}`, cu = KHUNG_NHO.get(c.id);
+  if (cu?.key === key) return cu.ds; let ds = []; try { ds = MBC.soatKhung(raw, MBC.vatHien(set?.du_lieu?.vat || [], raw.them), khungOpt(c)); } catch (e) { console.error('[soát khung]', e); } KHUNG_NHO.set(c.id, { key, ds }); return ds; }
+/** SỬA MÁY THEO CHUẨN cho một hay nhiều shot (0₫, không AI): lùi / xoay máy quanh điểm ngắm tới khi hết lỗi khung; lưu như sửa tay (↶ hoàn tác được) */
+async function suaMayChuan(ds) { let n = 0; const con = [];
+  for (const c of ds) { const raw = rawCua(c); if (!raw?.dat || !khungLoi(c).length) continue; const set = setCua(c), kq = MBC.suaKhung(raw, MBC.vatHien(set?.du_lieu?.vat || [], raw.them), khungOpt(c));
+    if (kq.sua.length) { await luu3(c, { dat: kq.may.dat, ...(raw.dat_den ? { dat_den: kq.may.dat_den } : {}), ...(raw.khoa?.length ? { khoa: kq.may.khoa } : {}) }); n++; }
+    if (kq.con.length) con.push(`shot ${D.canh.indexOf(c) + 1}: ${kq.con.map((x) => x.ghi).join(', ')}`); }
+  KHUNG_NHO.clear(); anim3d(); veD();
+  bao(`${n ? `Đã sửa máy ${n} shot theo chuẩn khung hình (↶ hoàn tác được).` : 'Không shot nào sửa được bằng lùi / xoay máy.'}${con.length ? ` Còn lệch, cần đổi chỗ người hoặc bộ set: ${con.join(' · ')}` : ''}`, !!con.length, 14000); }
 const machCua = (c) => { const id = GOC[c.id]?.id, l3 = new Set(c.loi3 || []); return { do: ((id && D.mach?.loi?.[id]) || []).filter((s) => !l3.has(s)), vang: ((id && D.mach?.canhBao?.[id]) || []).filter((s) => !l3.has(s)) }; };
 /** cảnh liền trước có mặt bằng (bóng mờ + "Giữ chỗ như shot trước") */
 /** TRẠNG THÁI CUỐI SHOT của một người / đồ (chỗ + hướng lúc u = 1) — nối shot sau phải bắt đầu ĐÚNG ở đây (ngành: match on action / continuity), không phải chỗ đầu shot trước */
@@ -1393,7 +1405,7 @@ const veCb = (c) => (dai(c) ? `<div class="bao">${c.khop != null ? `Cảnh đang
   : c.loi.trim() ? `<span class="nho">${c.khop != null ? 'Lời đã thu, vừa với cảnh' : `Đọc hết khoảng ${docS(c).toFixed(1)} giây · cảnh dài ${c.tg} giây`}</span>` : '');
 function canhBao() {
   const o = D.canh.map((c, i) => (dai(c) ? `Cảnh ${i + 1} (${c.nhan}): lời dài hơn cảnh` : !c.loi.trim() && ['hinh', 'tailieu', 'may'].includes(D.loai) ? `Cảnh ${i + 1} (${c.nhan}): chưa có lời đọc` : null)).filter(Boolean);
-  if (pro()) { const n = D.canh.filter((c) => c.soi?.length || c.loi3?.length || machCua(c).do.length || machCua(c).vang.length || tayCua(c).loi.length).length; if (n) o.push(`${n} cảnh còn điểm cần xem ở thẻ Soát`); }
+  if (pro()) { const n = D.canh.filter((c) => c.soi?.length || c.loi3?.length || khungLoi(c).length || machCua(c).do.length || machCua(c).vang.length || tayCua(c).loi.length).length; if (n) o.push(`${n} cảnh còn điểm cần xem ở thẻ Soát`); }
   if (D.tile === '9:16' && tong() > 60) o.push(`Video dài ${Math.round(tong())} giây: Shorts và Reels chỉ nhận tới 60 giây`);
   return o;
 }
@@ -1863,13 +1875,15 @@ function veMb0() {
   D.set ||= { vat: [], khoi: {} };
   const a0 = document.activeElement; if (a0?.matches?.('input[data-mb], input[data-ms], input[data-mp], input[data-gan]') && el.contains(a0) && E.mbK?.id === c.id) return;   // đang gõ số ở chân: không vẽ đè ô
   taiB3();
-  const LK = E.mbLuc === 'ket', m = LK ? mKet(c.m3) : c.m3, doc = D.tile === '9:16', raw = rawCua(c), mc = machCua(c), loi = [...(c.loi3 || []), ...mc.do, ...mc.vang, ...(D.that ? tayCua(c).loi : [])];
+  const LK = E.mbLuc === 'ket', m = LK ? mKet(c.m3) : c.m3, doc = D.tile === '9:16', raw = rawCua(c), mc = machCua(c), kl = khungLoi(c), loi = [...(c.loi3 || []), ...mc.do, ...mc.vang, ...(D.that ? tayCua(c).loi : []), ...kl.map((x) => `Khung: ${x.ghi}`)];
+  const lechTap = D.that ? D.canh.filter((x) => x.m3 && khungLoi(x).length).length : 0;
   // bóng shot trước + nút giữ chỗ: người / đồ chung với cảnh liền trước có mặt bằng, chưa đứng y chỗ cũ (đồ đang trong tay ai thì đi theo tay, bỏ qua)
   const tr0 = truocMb(c), camT = (x, ten) => !!GOC[x.id]?.may_3d?.vi_tri?.find((v) => v.ten === ten)?.cam;
   const giu = tr0 ? m.vt.filter((v) => !camT(c, v.ten)).map((v) => [v, tr0.m3.vt.find((w) => w.ten === v.ten && !camT(tr0, w.ten))]).map(([v, w]) => [v, w && cuoiNv(w)]).filter(([v, w]) => w && (Math.hypot(v.x - w.x, v.y - w.y) > 2 || Math.abs((((gocU(v, 0) - w.h) % 360) + 540) % 360 - 180) > 2)) : [];
   const ngh = Math.round((Math.atan2(m.nhin[2] - m.dat[2], Math.hypot(m.nhin[0] - m.dat[0], m.nhin[1] - m.dat[1]) || 1) * 180) / Math.PI);
   const cbm = GOC[c.id]?.mb_canh_bao || [], loiT = [...loi, ...cbm];
   const tieu = `<div class="mb-tieu${E.mb3 ? ' o3' : ''}${loiT.length ? ' loi' : ''}"${loiT.length ? ` title="${esc(loiT.join(' · '))}"` : ''}>Cảnh ${i + 1} · ${esc(setCua(c)?.ten || '')}${loiT.length ? ` · ${loiT.length} điểm cần xem` : ''}`
+    + `${kl.length ? ' <button type="button" class="bt mb-ai-sua" data-d="mbSuaKhung" title="Máy lùi / xoay máy quay quanh điểm ngắm tới khi người chính vào khung, không ai sát ống kính, không bị che (0₫, ↶ hoàn tác được)">Sửa máy theo chuẩn</button>' : ''}${lechTap > (kl.length ? 1 : 0) ? ` <button type="button" class="bt mb-ai-sua" data-d="mbSuaKhungTap" title="Soát và sửa máy mọi shot lệch khung của tập (0₫)">Sửa máy cả tập (${lechTap} shot lệch)</button>` : ''}`
     + `${cbm.length && D.that ? ' <button type="button" class="bt mb-ai-sua" data-d="mbAiSua" title="Gửi các điểm bất thường cho Lệnh AI để đưa về hợp lý (↶ hoàn tác được)">✦ Nhờ AI sửa</button>' : ''}</div>`;
   // 3D: bảng chi tiết không nổi đè lên khung (che mất người / quả cầu ngắm, bấm trúng bảng thay vì vật) — ở cột ▤ / Thuộc tính
   const chan = `${tieu}<div class="mb-chan">${benBat() || E.mb3 ? '' : veNoi(c)}<div class="mb-hang">${veHang(c, { giu, tr0, loi, i })}</div>`
@@ -2055,6 +2069,9 @@ function veKhung() {
   const T = tong(), { c, s } = canhTai(Math.min(E.t, T - 0.001)), p = Math.min(1, Math.max(0, (E.t - s) / c.tg)), a = $('#kA'), v = $('#kV');
   const ng = pro() && nguonCo().includes(E.nguon) ? E.nguon : 'anh', rieng = ng === 'clip' ? c.vid : ng === '3d' ? c.vid3 : null, src = rieng || (ng === 'clip' ? vidTap(c) : ng === '3d' ? D.vid3 : null), tu0 = rieng ? (ng === 'clip' ? c.tuV : c.tu3) : c.tu, hopBat = pro() && E.hop && ng === '3d' && !E.chay && !!c.hop && Math.abs(E.t - s) < 0.05, coVid = !!src && tu0 != null && !hopBat, laLop = ng === 'lop' && !!c.lop, anh = laLop ? c.nen : ng === '3d' && c.k3 ? c.k3 : ng === 'pass' ? passTai(c, p) : hinh(c, p);
   $('#w-xem').style.setProperty('--r', TILE[D.tile]);
+  // cảnh báo lệch khung ngay trên Khung xem (soát theo chuẩn — mb-chung.js › soatKhung)
+  { const kl = khungLoi(c); let bl = $('#kLech'); if (!bl && a.parentElement) { bl = document.createElement('div'); bl.id = 'kLech'; bl.style.cssText = 'position:absolute;left:6px;right:6px;bottom:6px;z-index:5;padding:4px 8px;border-radius:6px;background:rgba(180,40,30,.88);color:#fff;font:600 12px system-ui;pointer-events:none'; a.parentElement.append(bl); }
+    if (bl) { bl.hidden = !kl.length; if (kl.length) bl.textContent = `⚠ Lệch khung: ${kl.map((x) => x.ghi).join(' · ')} — Mặt bằng › Sửa máy theo chuẩn`; } }
   doiAnh(a, anh); const kk = D.canh[D.canh.indexOf(c) + 1]; if (kk) napAnh(ng === 'lop' && kk.nen ? kk.nen : ng === '3d' && kk.k3 ? kk.k3 : hinh(kk));
   a.style.transform = ng !== 'anh' && !(ng === 'lop' && !laLop) ? 'none' : { 'Phóng gần': `scale(${1 + 0.14 * p})`, 'Lùi xa': `scale(${1.14 - 0.14 * p})`, 'Lia ngang': `scale(1.12) translateX(${(p - 0.5) * 7}%)`, 'Đứng yên': 'none' }[c.cd];
   // HOÀ TAN thật (dissolve): ảnh cuối shot trước nằm dưới, shot mới hiện dần lên trên — không mờ từ nền đen (thấy như nháy tối)
@@ -2338,6 +2355,8 @@ function lamD(a, d = {}, nut) {
     case 'mbBoKhoa': { const c0 = canhMb(); if (!c0?.m3?.kh) return; const ks = c0.m3.kh.filter((_, j) => j !== +g); return void luu3(c0, { khoa: ks.length ? ks : null }); }
     case 'kfTua': { const [id, uu] = String(g).split('|'), j = D.canh.findIndex((x) => String(x.id) === id); if (j < 0) return; const c0 = D.canh[j], u0 = +uu, s0 = batDau(j);
       if (u0 <= 0) E.mbLuc = 'dau'; else if (u0 >= 1) E.mbLuc = 'ket'; E.mbNv = '__may'; E.mbSet = null; tua(s0 + Math.min(c0.tg - 0.05, Math.max(0.001, u0 * c0.tg))); luuSau(); return veMb(); }
+    case 'mbSuaKhung': return void suaMayChuan([canhMb()]);
+    case 'mbSuaKhungTap': return void suaMayChuan(D.canh.filter((x) => x.m3));
     case 'mbAiSua': { const c0 = canhMb(), cb0 = GOC[c0.id]?.mb_canh_bao || []; if (!cb0.length) return; if (!AI.mo) document.getElementById('aiMoNut')?.click();
       return void aiGui(`Sửa các điểm bất thường trên mặt bằng cảnh ${D.canh.indexOf(c0) + 1}: ${cb0.join('; ')}. Đưa về mức hợp lý, giữ ý chuyển động.`); }
     case 'mbLui': return void apLs(-1);

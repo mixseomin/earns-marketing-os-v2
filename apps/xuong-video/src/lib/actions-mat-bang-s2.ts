@@ -6,7 +6,7 @@
 import { sql } from 'drizzle-orm';
 import { getDb } from '@mos2/db';
 import { getCurrentUser } from './auth';
-import { dsCanh } from './actions';
+import { dsCanh, boSetCuaTap } from './actions';
 import { duocS2 } from './quyen-s2';
 import { mapCanh, mapNhanVat } from './xuong-video/doc-db';
 import { mapBoSet } from './xuong-video/bo-set-3d-may';
@@ -304,4 +304,24 @@ export async function luuSoatS2(canhId: number, khoa: 'khung', kq: { dat: boolea
   const v = { dat: !!kq?.dat, loi: (Array.isArray(kq?.loi) ? kq.loi : []).map(String).slice(0, 40), ...(Array.isArray(kq?.sua) && kq.sua.length ? { sua: kq.sua.map(String).slice(0, 20) } : {}), luc: new Date().toISOString() };
   await db.execute(sql`UPDATE xv_canh SET soat = jsonb_set(coalesce(soat, '{}'::jsonb), ${`{${khoa}}`}::text[], ${JSON.stringify(v)}::jsonb) WHERE id = ${canhId}`);
   return { ok: true, data: true };
+}
+
+/** SỔ ĐIỂM CỦA MỌI SHOT trong tập (anh 04/12/2026 "phải có chỗ lưu mọi điểm số chấm… mọi thứ của mỗi shot giống bên studio.on") — tính bằng ĐÚNG thư viện studio.on dùng,
+ *  không chép công thức sang Studio 2: điểm Murch 6 tiêu chí (diem-murch.ts) · điểm prompt + từng lỗi trừ (xv_canh.diem_prompt) · kiểm khung ảnh · soi mặt ·
+ *  soát keyframe / clip / máy chấm clip (qc-cam-xuc.ts) · cảm xúc đo được · biểu cảm còn thiếu · soi clip · soát khung (Studio 2) · trung bình Murch theo phân cảnh + cả tập. */
+export async function soShotS2(tapId: number): Promise<Kq<{ tieu_chi: Record<string, { ten: string; trong_so: number }>; tap: number | null; canh: Record<string, number>; shot: Record<number, Record<string, unknown>> }>> {
+  const db = getDb(); if (!db || !(await laAdmin())) return { ok: false, loi: 'không có quyền' };
+  const t = ((await db.execute(sql`SELECT t.phim_id, t.phan_canh, t.khong_gian, p.loai FROM xv_tap t JOIN xv_phim p ON p.id = t.phim_id WHERE t.id = ${tapId}`)) as unknown as Row[])[0]; if (!t) return { ok: false, loi: 'không thấy tập' };
+  const [ds, nv, sets] = await Promise.all([dsCanh(tapId), nvPhim(db, Number(t.phim_id)), boSetCuaTap(tapId)]);
+  const { diemMurchTap, diemMurchCanh, TEN_TIEU_CHI, TRONG_SO } = await import('./xuong-video/diem-murch');
+  const { soatKeyframe, soatClip, mayClip, camXucDo, thieuBieuCam } = await import('./xuong-video/qc-cam-xuc');
+  let murch: Record<number, unknown> = {}, tb: { canh: Record<string, number>; tap: number | null } = { canh: {}, tap: null };
+  try { const m = diemMurchTap(ds as never, nv as never, sets.ok ? sets.data : [], { phanCanh: (t.phan_canh as never) ?? [], laQc: t.loai === 'quang_cao', kg: t.khong_gian as never }); murch = m; const c = diemMurchCanh(ds as never, m); tb = { canh: c.canh, tap: c.tap }; } catch { /* thiếu dữ liệu tính Murch: để trống, các điểm đã lưu vẫn hiện */ }
+  const shot: Record<number, Record<string, unknown>> = {};
+  for (const c of ds as (Canh & Record<string, unknown>)[]) { const x = c as never;
+    shot[c.id] = { murch: murch[c.id] ?? null, prompt: c.diem_prompt ?? null, kiem_khung: c.kiem_khung ?? null, soi_mat: c.soi_mat ?? null, soi_clip: c.soi_clip ?? null,
+      soat_keyframe: soatKeyframe(x), soat_clip: soatClip(x), may_clip: mayClip(x), cam_xuc: camXucDo(x), thieu_bieu_cam: (() => { try { return thieuBieuCam(x, nv as never); } catch { return []; } })(),
+      khung: (c.soat as Record<string, unknown> | null)?.khung ?? null };
+  }
+  return { ok: true, data: { tieu_chi: Object.fromEntries(Object.entries(TEN_TIEU_CHI).map(([k, ten]) => [k, { ten, trong_so: (TRONG_SO as Record<string, number>)[k] }])), tap: tb.tap, canh: tb.canh, shot } };
 }

@@ -464,7 +464,7 @@ async function napMach() { const t = D.that; if (!t?.tap) return;
 /** BẢN 2D + ANIMATIC 0đ (anh 30/11/2026): shot chưa có keyframe vẫn có hình — hai khung vẽ máy ĐẦU / CUỐI shot (người, tên, bối cảnh, hành động, lời)
  *  từ studio (bang2dTapS2, không gọi AI). Nằm NGOÀI D (sổ hoàn tác chép cả D). Lưới + trình phát dùng qua hinh(c, p): nửa đầu shot = khung đầu, nửa sau = khung cuối. */
 let B2D = {}, B2D_TAP = null, B2P = {}, SO = null;   // SO: sổ điểm mọi shot của tập (soShotS2 — cùng thư viện chấm của studio.on)
-function napSo(tap) { if (!tap) return; goi('soShotS2', tap).then((r) => { if (D.that?.tap !== tap) return; SO = { ...r, tapId: tap };   /* r.tap = điểm Murch trung bình cả tập — mã tập giữ ở tapId */ veD(); }).catch((e) => bao(`Không đọc được sổ điểm các shot: ${e.message}`, false, 9000)); }   // B2P: khung PASS điều khiển (độ sâu + màu nhân vật) — chỉ chụp khi đang xem nguồn Pass
+function napSo(tap) { if (!tap) return; window.s2SoLan = (window.s2SoLan || 0) + 1; goi('soShotS2', tap).then((r) => { if (D.that?.tap !== tap) return; SO = { ...r, tapId: tap }; window.s2So = SO;   /* r.tap = điểm Murch trung bình cả tập — mã tập giữ ở tapId */ veD(); }).catch((e) => bao(`Không đọc được sổ điểm các shot: ${e.message}`, false, 9000)); }   // B2P: khung PASS điều khiển (độ sâu + màu nhân vật) — chỉ chụp khi đang xem nguồn Pass
 async function nap2d(tap) { if (D.that?.tap !== tap) return; napSo(tap); if (B2D_TAP !== tap) { B2D = {}; B2P = {}; } B2D_TAP = tap; taiB3(); anim3d(); tuTaoMb(tap); }
 /** CHUẨN HOÁ (anh 01/12/2026 "2 dạng này đang lẫn lộn"): mọi khung nháp đều chụp từ mặt bằng 3D — shot nào chưa có mặt bằng thì máy tự đặt khi mở tập (0₫), rồi dựng các bối cảnh còn trống */
 const daTuTao = new Set();

@@ -8,7 +8,8 @@
  *  Cắt shot ra rồi sửa rồi GHÉP lại: khoá ở mép shot là CHUNG cho hai shot liền nhau, nên cuối shot trước = đầu shot sau, luôn luôn. */
 import { duongTai, huongTai } from './mb-chung.js?v=__BAN__';
 
-const E = 1e-6, so = (x) => Math.round(+x || 0), r3 = (x) => Math.round(x * 1000) / 1000;
+// mốc thời gian giữ 5 số lẻ: mép shot tính tới 4 số lẻ (0,6667) — làm tròn 3 số (0,667) đẩy khoá / đoạn gắn lệch 0,1% shot, khung đầu shot vật rơi khỏi tay
+const E = 2e-5, so = (x) => Math.round(+x || 0), r3 = (x) => Math.round(x * 100000) / 100000;
 const ds3 = (sv) => sv.k.map((q) => [q.u, q.p, q.noi || 'cong']);
 const pTai = (sv, u) => (sv.k.length ? duongTai(ds3(sv), u).map(so) : [0, 0, 0]);
 /** hướng ở mốc u của bản diễn cảnh (thân theo đường đi; đứng yên thì hướng khoá gần nhất trước đó) */

@@ -1856,7 +1856,7 @@ function veMb0() {
   const { c, i } = canhTai(Math.min(E.t, tong() - 0.001)), el = $('#dMb');
   // góp ý #2001: chọn trên mặt bằng (máy · người · đồ set) → Thuộc tính nhảy theo: máy → thẻ Máy, người → Diễn, đồ set → Hình
   const kMb = E.mbNv ? `nv:${E.mbNv}` : E.mbSet != null ? `set:${E.mbSet}` : '';
-  if (kMb !== mbDaChon) { mbDaChon = kMb; if (kMb && pro()) { E.ttTab = E.mbNv === '__may' ? 'may' : E.mbNv ? 'dien' : 'hinh'; if (!E.chon || E.chon.id !== c.id) E.chon = { id: c.id, loai: 'canh' }; E.moDoi = false; } try { veTt(); } catch {} }
+  if (kMb !== mbDaChon) { mbDaChon = kMb; if (kMb && pro()) { E.ttTab = E.mbNv === '__may' ? 'may' : E.mbNv ? 'dien' : 'hinh'; if (!E.chon || E.chon.id !== c.id) E.chon = { id: c.id, loai: 'canh', tu: true }; E.moDoi = false; } try { veTt(); } catch {} }
   if (!c.m3) { huyMb3(); const thieu = D.canh.filter((x) => !x.m3 && (!D.that || GOC[x.id])).length;
     el.innerHTML = `<div class="trong-w">Cảnh ${i + 1} chưa có mặt bằng.<br>Máy đặt người, đồ của cảnh và máy quay theo cỡ cảnh (0₫) — sau đó kéo thả, thêm bớt người, sửa bộ set tuỳ ý.`
       + `<div class="mb-tao"><button type="button" class="bt chinh" data-d="mbTao" data-g="1">Tạo mặt bằng cảnh này</button>${thieu > 1 ? `<button type="button" class="bt" data-d="mbTao" data-g="all">Tạo cho ${thieu} cảnh chưa có</button>` : ''}</div></div>`; return; }
@@ -2186,7 +2186,8 @@ function chay() {
   rf = requestAnimationFrame(vong);
 }
 /** các đoạn [đầu, cuối] (giây) của vùng phát: shot chọn nhiều (E.vung) hoặc một shot đang chọn; null = cả phim. Shot liền nhau gộp thành một đoạn. */
-function doanVung() { const ids = E.vung?.length ? E.vung : E.chon && E.chon.id !== 'nhac' && canh(E.chon.id) ? [E.chon.id] : null; if (!ids) return null;
+// E.chon.tu = máy tự chọn shot theo đối tượng bấm ở mặt bằng: không thành vùng phát (chỉ shot người dùng tự bấm mới giới hạn Phát)
+function doanVung() { const ids = E.vung?.length ? E.vung : E.chon && !E.chon.tu && E.chon.loai === 'canh' && canh(E.chon.id) ? [E.chon.id] : null; if (!ids) return null;
   const ds = ids.map((id) => vt(id)).filter((i) => i >= 0).sort((a, b) => a - b), r = []; for (const i of ds) { const a = batDau(i), b = a + D.canh[i].tg; if (r.length && Math.abs(r.at(-1)[1] - a) < 0.01) r.at(-1)[1] = b; else r.push([a, b]); } return r.length ? r : null; }
 /** chọn thêm shot: 'dai' (Shift) = cả dải từ shot đang chọn tới shot bấm; 'le' (⌘ / Ctrl) = bật / tắt riêng shot bấm */
 function chonVung(id, kieu) { const goc = E.vung?.length ? E.vung : E.chon && E.chon.id !== 'nhac' && canh(E.chon.id) ? [E.chon.id] : [];
@@ -2206,6 +2207,8 @@ function chon(id, loai) {
   E.aiMau = null; E.amL = ['giong', 'td', 'nhac'].includes(loai) ? loai : null;
   if (loai === 'k3') { loai = 'canh'; E.ttTab = 'hinh'; if (nguonCo().includes('3d')) E.nguon = '3d'; } else if (loai === 'lp') { loai = 'canh'; E.nguon = 'lop'; } else if (loai === 'td') { loai = 'giong'; E.ttTab = 'thoai'; }
   else if (loai !== 'canh') E.ttTab = 'thoai'; else if (E.ttTab === 'thoai') E.ttTab = 'may';
+  // BẤM LẠI shot đang chọn = BỎ CHỌN (anh 04/12/2026 "không thể bỏ chọn shot hiện tại") → Phát chạy cả phim
+  if (loai === 'canh' && E.chon?.id === id && E.chon.loai === 'canh' && !E.chon.tu && !E.vung?.length) { E.chon = null; luu(); veD(); window.aiChon?.(); return bao('Đã bỏ chọn shot · Phát chạy cả phim.'); }
   E.chon = { id, loai }; E.moDoi = false; E.o = 'tt'; E.mbNv = null; E.mbSet = null; E.vung = null;   // góp ý #2001: chọn trên timeline thì bỏ chọn ở mặt bằng — Thuộc tính theo thứ vừa bấm
   if (id !== 'nhac') { const i = vt(id), s = batDau(i); if (E.t < s || E.t >= s + D.canh[i].tg) E.t = s + 0.001; }
   luu(); veD(); window.aiChon?.();
@@ -2595,6 +2598,7 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && E.amL && !E.menu && !e.target.closest?.('textarea, input')) { E.amL = null; return veAm(); }
   if (e.key === 'Escape' && E.menu) { E.menu = null; veTren(); return veMenu(); }
   if (e.key === 'Escape' && E.xuat) return lamD('dong');
+  if (e.key === 'Escape' && (E.chon || E.vung?.length) && !e.target.closest?.('textarea, input, select, [contenteditable]')) { E.chon = null; E.vung = null; luu(); return veD(); }   // Esc = bỏ chọn shot / vùng → Phát cả phim
   if (go || E.xuat) return;
   if (e.key === 'Enter' && a?.dataset.clip) { e.preventDefault(); return chon(a.dataset.clip, a.dataset.loai); }
   if (e.key === ' ' && a?.tagName !== 'BUTTON') { e.preventDefault(); return chay(); }

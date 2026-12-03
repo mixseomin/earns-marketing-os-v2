@@ -22,6 +22,10 @@ export const NHOM_DANG = [
   { key: 'ngoi', ten: 'Ngồi / quỳ' },
   { key: 'cam_xuc', ten: 'Cảm xúc' },
   { key: 'hanh_dong', ten: 'Hành động / siêu anh hùng' },
+  { key: 'doi_thoai', ten: 'Đối thoại / đời thường' },
+  { key: 'tinh_cam', ten: 'Tình cảm' },
+  { key: 'kinh_di', ten: 'Kinh dị / hồi hộp' },
+  { key: 'hai', ten: 'Hài' },
   { key: 'mc', ten: 'Chuyển động thật (mocap)' },
 ];
 
@@ -61,6 +65,21 @@ export const DANG = [
   { key: 'the_thu', nhom: 'hanh_dong', ten: 'Thế thủ (sẵn sàng đánh)', mo_ta: 'Chùng gối, chân trước chân sau, hai nắm tay đưa lên trước mặt.', khop: { than: [10, 0, 0], dau: [-6, 0, 0], vai_t: [-58, 0, -8], khuyu_t: [-110, 0, 0], vai_p: [-40, 0, 6], khuyu_p: [-120, 0, 0], dui_t: [-28, 0, 4], goi_t: [30, 0, 0], dui_p: [16, 0, -6], goi_p: [24, 0, 0] } },
   { key: 'dam', nhom: 'hanh_dong', ten: 'Đấm thẳng', mo_ta: 'Tay phải đấm thẳng ra trước ngang vai, tay trái thu về sát cằm, thân xoay theo cú đấm.', khop: { than: [6, -14, 0], nguc: [0, -16, 0], vai_p: [-88, 0, -4], khuyu_p: [-2, 0, 0], vai_t: [-50, 0, -10], khuyu_t: [-125, 0, 0], dui_t: [-24, 0, 4], goi_t: [20, 0, 0], dui_p: [14, 0, -4], goi_p: [10, 0, 0] } },
   { key: 'phong_lua', nhom: 'hanh_dong', ten: 'Phóng lửa (hai tay đẩy ra)', mo_ta: 'Hai cánh tay đẩy thẳng ra trước, bàn tay sát nhau, chân trụ vững — tung chiêu, phóng lửa que diêm.', khop: doi({ than: [8, 0, 0], vai_t: [-86, 0, -14], khuyu_t: [-6, 0, 0], dui_t: [-18, 0, 6], goi_t: [16, 0, 0] }) },
+  // THEO THỂ LOẠI (anh 03/12/2026 "bổ sung một lượt cho các dạng phim khác nhau")
+  { key: 'khoanh_tay', nhom: 'doi_thoai', ten: 'Khoanh tay', mo_ta: 'Hai tay khoanh trước ngực — nghe, nghi ngờ, giữ khoảng cách.', khop: doi({ vai_t: [-35, 0, -14], khuyu_t: [-112, -70, 0] }) },
+  { key: 'chi_tay', nhom: 'doi_thoai', ten: 'Chỉ tay', mo_ta: 'Tay phải chỉ thẳng ra trước — buộc tội, ra lệnh, chỉ đường.', khop: { vai_t: [0, 0, 5], vai_p: [-82, 0, -6], khuyu_p: [-3, 0, 0], than: [4, 0, 0] } },
+  { key: 'noi_tay_dien', nhom: 'doi_thoai', ten: 'Nói kèm tay diễn', mo_ta: 'Hai bàn tay ngửa ra trước bụng như đang giải thích.', khop: doi({ vai_t: [-30, 0, 10], khuyu_t: [-70, 30, 0], dau: [-4, 0, 0] }) },
+  { key: 'chong_cam', nhom: 'doi_thoai', ten: 'Chống cằm suy nghĩ', mo_ta: 'Tay phải đưa lên cằm, tay trái đỡ khuỷu — trầm ngâm.', khop: { vai_p: [-55, 0, -8], khuyu_p: [-140, 0, 0], vai_t: [-30, 0, -10], khuyu_t: [-100, -60, 0], dau: [6, -8, 0] } },
+  { key: 'goi_dien', nhom: 'doi_thoai', ten: 'Nghe điện thoại', mo_ta: 'Tay phải áp lên tai, đầu hơi nghiêng.', khop: { vai_t: [0, 0, 5], vai_p: [-30, 0, -40], khuyu_p: [-150, 0, 0], dau: [0, 0, -8] } },
+  { key: 'om_nhau', nhom: 'tinh_cam', ten: 'Ôm (hai tay vòng ra trước)', mo_ta: 'Hai tay vòng ra trước như ôm một người, đầu nghiêng — đặt sát người kia.', khop: doi({ than: [6, 0, 0], vai_t: [-75, 0, -20], khuyu_t: [-70, 0, 0], dau: [4, 18, 0] }) },
+  { key: 'nam_tay', nhom: 'tinh_cam', ten: 'Đưa tay nắm tay', mo_ta: 'Tay phải đưa ngang hông ra phía bên như đang nắm tay người đi cạnh.', khop: { vai_t: [0, 0, 5], vai_p: [-12, 0, -22], khuyu_p: [-14, 0, 0] } },
+  { key: 'tua_vai', nhom: 'tinh_cam', ten: 'Tựa đầu', mo_ta: 'Đầu nghiêng hẳn sang trái như tựa vai người bên cạnh, tay buông.', khop: doi({ vai_t: [0, 0, 5], co: [0, 0, 14], dau: [6, 10, 22] }) },
+  { key: 'ron_ren', nhom: 'kinh_di', ten: 'Rón rén', mo_ta: 'Khom người, gối chùng, hai tay hờ trước ngực, đầu ngó tới — đi trong bóng tối.', khop: doi({ than: [20, 0, 0], co: [-10, 0, 0], dau: [-14, 0, 0], vai_t: [-40, 0, 6], khuyu_t: [-70, 0, 0], dui_t: [-22, 0, 0], goi_t: [36, 0, 0] }) },
+  { key: 'bit_mieng', nhom: 'kinh_di', ten: 'Bịt miệng hoảng hốt', mo_ta: 'Hai tay bịt miệng, người ngả ra sau, mắt mở to.', khop: doi({ than: [-8, 0, 0], vai_t: [-50, 0, -18], khuyu_t: [-140, 0, 0], dau: [-6, 0, 0] }) },
+  { key: 'nap_sau', nhom: 'kinh_di', ten: 'Nấp sát tường', mo_ta: 'Lưng ép tường, hai tay áp sát hai bên, đầu ngoái sang trái nghe ngóng.', khop: doi({ than: [-4, 0, 0], vai_t: [12, 0, 18], khuyu_t: [-10, 0, 0], co: [0, 30, 0], dau: [0, 40, 0] }) },
+  { key: 'gai_dau', nhom: 'hai', ten: 'Gãi đầu ngượng', mo_ta: 'Tay phải gãi sau gáy, đầu cúi lệch — bối rối, xấu hổ.', khop: { vai_t: [0, 0, 5], vai_p: [-150, 0, -30], khuyu_p: [-120, 0, 0], dau: [12, 0, 10] } },
+  { key: 'te_nga', nhom: 'hai', ten: 'Té ngửa', mo_ta: 'Ngã ngửa ra đất, hai tay hai chân vung lên.', khop: doi({ hong: [-80, 0, 0], vai_t: [-150, 0, 40], khuyu_t: [-20, 0, 0], dui_t: [-70, 0, 10], goi_t: [30, 0, 0] }) },
+  { key: 'nhun_vai', nhom: 'hai', ten: 'Nhún vai "chịu"', mo_ta: 'Hai tay ngửa sang hai bên, vai nhô, đầu nghiêng.', khop: doi({ vai_t: [-10, 0, 30], khuyu_t: [-80, 60, 0], dau: [0, 0, 12] }) },
   { key: 'vui_mung', nhom: 'cam_xuc', ten: 'Vui mừng, dang tay', mo_ta: 'Ngẩng đầu, dang rộng hai tay — gặp lại bà, thấy bữa tiệc.', khop: doi({ than: [-6, 0, 0], co: [-8, 0, 0], dau: [-14, 0, 0], vai_t: [-30, 0, 70], khuyu_t: [-15, 0, 0] }) },
 ];
 

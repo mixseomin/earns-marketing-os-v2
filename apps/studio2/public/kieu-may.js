@@ -20,6 +20,7 @@ export const NHOM_KIEU = [
   { key: 'cam_xuc', ten: 'Cảm xúc / nhấn' },
   { key: 'ket', ten: 'Kết cảnh' },
   { key: 'hanh_dong', ten: 'Hành động / siêu anh hùng' },
+  { key: 'khac', ten: 'Kỹ thuật khác (theo thể loại)' },
 ];
 
 export const KIEU_MAY = [
@@ -135,6 +136,43 @@ export const KIEU_MAY = [
     pha: [[0, 1, 'Từ sát đất ngước lên, tiến chậm']],
     dung(ctx) { const dm = huongMat(ctx), a = ctx.p(0), b = ctx.p(1), z0 = ctx.z?.(0) ?? 0, z1 = ctx.z?.(1) ?? 0;
       return { dat: cach(a, dm, -260, 50, z0 + 25), nhin: ngam(a, z0 + ctx.mat * 0.95), dat_den: cach(b, dm, -170, 35, z1 + 30), nhin_den: ngam(b, z1 + ctx.mat * 0.95), khoa: null, noi: null, nham: ctx.ten, nham_tu: null }; } },
+
+  // KỸ THUẬT KHÁC theo thư viện điện ảnh studio.on.tc (dien-anh-nganh.ts › chuyen_dong.*) — các kiểu dựng được bằng chỗ máy + điểm ngắm
+  { key: 'pov_di', nhom: 'khac', ten: 'Mắt nhân vật (POV đi)', nganh: 'POV walk', yt: 'chuyen_dong.pov_di',
+    mo_ta: 'Máy ở ngay mắt nhân vật, đi theo đường của họ, nhìn về phía trước — người xem thành nhân vật. Kinh dị, phiêu lưu, tình cảm (nhìn người yêu).',
+    khi_dung: 'Nhân vật khám phá nơi lạ, đi trong bóng tối, nhìn thấy điều gì đó.', pha: [[0, 1, 'Máy là mắt nhân vật, đi theo đường']],
+    dung(ctx) { const d = huongDi(ctx), o = (u) => { const q = ctx.p(u); return [r(q[0] + d[0] * 12), r(q[1] + d[1] * 12), r((ctx.z?.(u) ?? 0) + ctx.mat + 8)]; }, t = (u) => { const q = ctx.p(u); return ngam([q[0] + d[0] * 400, q[1] + d[1] * 400], (ctx.z?.(u) ?? 0) + ctx.mat); };
+      return { dat: o(0), nhin: t(0), khoa: [{ u: 0.5, dat: o(0.5), nhin: t(0.5) }], noi: null, dat_den: o(1), nhin_den: t(1), nham: null, nham_tu: null }; } },
+  { key: 'tu_tren_xuong', nhom: 'khac', ten: 'Nhìn thẳng từ trên xuống xoay', nganh: 'Top-down rotating (God’s eye)', yt: 'chuyen_dong.xoay_tren_xuong',
+    mo_ta: 'Máy treo thẳng trên đầu nhìn xuống, xoay chậm — nhân vật nhỏ bé, lạc lõng, định mệnh. Chính kịch, kinh dị, kết cảnh.',
+    khi_dung: 'Nhân vật nằm / ngồi một mình, khoảnh khắc buông xuôi.', pha: [[0, 1, 'Từ trên cao nhìn thẳng xuống, xoay chậm']],
+    dung(ctx) { const q = ctx.p(0.5), z = (ctx.z?.(0.5) ?? 0) + 520, o = (g) => [r(q[0] + Math.cos(g) * 6), r(q[1] + Math.sin(g) * 6), r(z)];
+      return { dat: o(0), nhin: ngam(q, 0), khoa: [{ u: 0.5, dat: o(Math.PI / 2) }], noi: null, dat_den: o(Math.PI), nhin_den: ngam(q, 0), nham: null, nham_tu: null }; } },
+  { key: 'qua_tien_canh', nhom: 'khac', ten: 'Trượt qua tiền cảnh', nganh: 'Foreground pass / wipe reveal', yt: 'chuyen_dong.vuot_tien_canh',
+    mo_ta: 'Máy trượt ngang sát một vật ở tiền cảnh rồi lộ nhân vật phía sau — hé lộ, theo dõi lén, tình cảm (nhìn trộm).',
+    khi_dung: 'Mở cảnh, nhìn trộm, đổi góc nhìn.', pha: [[0, 1, 'Trượt ngang, tiền cảnh lướt qua khung']],
+    dung(ctx) { const d = huongMat(ctx), q = ctx.p(0.5);
+      return { dat: cach(q, d, -260, 160, ctx.mat), nhin: ngam(q, ctx.mat), dat_den: cach(q, d, -260, -160, ctx.mat), nhin_den: ngam(q, ctx.mat), khoa: null, noi: null, nham: ctx.ten, nham_tu: null }; } },
+  { key: 'lia_nhanh', nhom: 'khac', ten: 'Lia vụt giữa hai người', nganh: 'Whip pan', yt: 'chuyen_dong.lia_qua_lai',
+    mo_ta: 'Máy đứng yên, điểm ngắm giật vụt từ nhân vật sang khung cảnh / người kia — hài, hành động, đối đầu.',
+    khi_dung: 'Phản ứng bất ngờ, đối đáp nhanh, chuyển chú ý.', pha: [[0, 0.4, 'Giữ nhân vật'], [0.4, 0.5, 'Lia vụt'], [0.5, 1, 'Giữ chỗ mới']],
+    dung(ctx) { const d = huongMat(ctx), a = ctx.p(0), m = cach(a, d, -320, -220, ctx.mat), n0 = ngam(a, ctx.mat), n1 = ngam(ctx.canh, ctx.mat);
+      return { dat: m, nhin: n0, khoa: [{ u: 0.4, dat: m, nhin: n0 }, { u: 0.5, dat: m, nhin: n1, noi: 'dung' }], noi: 'thang', dat_den: m, nhin_den: n1, nham: null, nham_tu: null }; } },
+  { key: 'nghieng_len', nhom: 'khac', ten: 'Ngước từ chân lên mặt', nganh: 'Tilt up reveal', yt: 'chuyen_dong.nghieng_len',
+    mo_ta: 'Máy đứng yên, điểm ngắm đi từ chân lên mặt nhân vật — giới thiệu nhân vật ngầu, bí ẩn, quyền lực.',
+    khi_dung: 'Nhân vật xuất hiện lần đầu.', pha: [[0, 1, 'Ngắm từ chân lên mặt']],
+    dung(ctx) { const d = huongMat(ctx), a = ctx.p(0), z = ctx.z?.(0) ?? 0;
+      return { dat: cach(a, d, -230, 30, z + ctx.mat * 0.55), nhin: ngam(a, z + 15), dat_den: cach(a, d, -230, 30, z + ctx.mat * 0.55), nhin_den: ngam(a, z + ctx.mat), khoa: null, noi: null, nham: null, nham_tu: null }; } },
+  { key: 'cam_tay_run', nhom: 'khac', ten: 'Máy cầm tay rung', nganh: 'Handheld', yt: 'chuyen_dong.cam_tay',
+    mo_ta: 'Máy cầm tay theo sát, chòng chành nhẹ — chân thực, hoảng loạn, tài liệu, hành động.',
+    khi_dung: 'Cảnh căng thẳng, rượt đuổi, cãi vã.', pha: [[0, 1, 'Theo sát, rung nhẹ']],
+    dung(ctx) { const d = huongMat(ctx), o = (u, j) => { const q = ctx.p(u); return cach(q, d, -150 + j * 6, 25 + j * 8, (ctx.z?.(u) ?? 0) + ctx.mat + j * 5); };
+      return { dat: o(0, 0), nhin: ngam(ctx.p(0), ctx.mat), khoa: [0.2, 0.4, 0.6, 0.8].map((u, i) => ({ u, dat: o(u, i % 2 ? 1 : -1) })), noi: null, dat_den: o(1, 0), nhin_den: ngam(ctx.p(1), ctx.mat), nham: ctx.ten, nham_tu: null }; } },
+  { key: 'drone_lui', nhom: 'khac', ten: 'Flycam lùi lên cao', nganh: 'Drone pull-back', yt: 'chuyen_dong.drone_lui',
+    mo_ta: 'Máy lùi ra sau và lên cao liên tục, nhân vật nhỏ dần giữa bối cảnh rộng — sử thi, kết, cô đơn.',
+    khi_dung: 'Kết cảnh lớn, mở bối cảnh hùng vĩ.', pha: [[0, 1, 'Lùi + lên cao']],
+    dung(ctx) { const d = huongMat(ctx), a = ctx.p(0), b = ctx.p(1);
+      return { dat: cach(a, d, -200, 0, ctx.mat + 40), nhin: ngam(a, ctx.mat * 0.8), dat_den: cach(b, d, -900, 0, 900), nhin_den: ngam(b, 0), khoa: null, noi: null, nham: ctx.ten, nham_tu: null }; } },
 ];
 
 export const kieuTheoKey = (k) => KIEU_MAY.find((x) => x.key === k) || null;

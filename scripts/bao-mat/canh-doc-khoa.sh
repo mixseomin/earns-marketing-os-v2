@@ -69,6 +69,16 @@ soi)
   [ -z "$RAO" ] || bao "Rào chặn một lần ghi trên $(hostname) (kẻ lạ thử bám trụ, hoặc rào chặn oan việc thật — xem ngay):
 $RAO
 Gỡ rào nếu chặn oan: $TU/rao-root.sh --go <unit>"
+  # Postgres: mỗi DB chỉ chủ của nó CONNECT được (thu quyền PUBLIC 03/12/2026). Bị từ chối / sai mật khẩu = có thứ
+  # cầm khoá một app mò sang DB khác, hoặc một việc thật cần cấp quyền. Đọc phần nhật ký mới từ lần soi trước.
+  PGLOG=$(ls -t /var/log/postgresql/postgresql-*-main.log 2>/dev/null | head -1)
+  if [ -n "$PGLOG" ]; then
+    PGMOC=/var/lib/canh-pg.moc; co=$(stat -c %s "$PGLOG"); cu=$(cat "$PGMOC" 2>/dev/null || echo "$co")
+    [ "$cu" -le "$co" ] || cu=0; echo "$co" > "$PGMOC"
+    PG=$(tail -c +$((cu+1)) "$PGLOG" | head -c $((co-cu)) | grep -E 'permission denied for (database|table|schema|relation)|password authentication failed' | sort | uniq -c | head -5 | cut -c1-220 || true)
+    [ -z "$PG" ] || bao "Postgres trên $(hostname) từ chối truy cập (khoá một app mò sang DB khác, hoặc việc thật cần cấp quyền):
+$PG"
+  fi
   TU_LUC=$(cat "$MOC" 2>/dev/null || date -d '-10 min' '+%m/%d/%y %H:%M:%S')
   BAY_GIO=$(date '+%m/%d/%y %H:%M:%S')
   # Không dùng -i: ausearch 4.1 gặp -i + --format csv thì in RỖNG (03/12/2026). csv vẫn có tên user. Không có sự kiện → ausearch trả 1.

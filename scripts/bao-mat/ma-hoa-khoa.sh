@@ -34,7 +34,8 @@ cai_bo_chay() {
 # Nạp mọi khoá đã giải ($CREDENTIALS_DIRECTORY/*, systemd LoadCredentialEncrypted) vào môi trường rồi chạy lệnh gốc.
 # Sinh bởi mos2 scripts/bao-mat/ma-hoa-khoa.sh.
 [ -d "$CREDENTIALS_DIRECTORY" ] || { echo "chay-voi-khoa: thiếu khoá đã giải" >&2; exit 1; }
-set -a; for f in "$CREDENTIALS_DIRECTORY"/*; do [ -r "$f" ] && . "$f"; done; set +a
+# Tệp PEM (khoá DKIM… nạp bằng LoadCredential=, dịch vụ đọc theo đường dẫn %d/<tên>) không phải KEY=giá-trị → bỏ qua.
+set -a; for f in "$CREDENTIALS_DIRECTORY"/*; do [ -r "$f" ] || continue; case "$(head -c 5 "$f")" in -----) continue;; esac; . "$f"; done; set +a
 exec "$@"
 EOF
   chmod 755 "$BO"

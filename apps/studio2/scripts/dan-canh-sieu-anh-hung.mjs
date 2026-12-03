@@ -14,21 +14,21 @@ const an = (cha, tu, den) => ({ cha, diem: [{ k: 'nguc' }], tu, den, tt: 'trong'
 const may = (dat, nhin, dat_den, nhin_den, ong_kinh = 35) => ({ ong_kinh, dat, nhin, dat_den: dat_den ?? null, nhin_den: nhin_den ?? null, khoa: null, noi: null, nham: null, nham_tu: null, chuyen_may: null });
 const S = [
   // 1 · bị ngó lơ: em chìa diêm mời, người lớn đi lướt qua không nhìn, em rũ vai. Lũ trẻ co ro phía xa (gieo trước)
-  { id: 21767, tg: 4, pd: 'Que cuối trong đêm', chinh: CB, may: may([60, 80, 240], [40, 760, 80], [60, 170, 170], [20, 760, 80], 24), vt: [{ ten: CB, tam: [-200, 760, 0], huong: 340, dang: 'chia_tay', dang_den: 'u_ru', dang_tu: 0.55, dang_xong: 0.85, nhin_ai: Q1 },
+  { id: 21767, tg: 4, pd: 'Que cuối trong đêm', chinh: CB, may: may([-20, 300, 190], [-40, 760, 95], [-40, 380, 150], [-80, 760, 90], 24), vt: [{ ten: CB, tam: [-200, 760, 0], huong: 340, dang: 'chia_tay', dang_den: 'u_ru', dang_tu: 0.55, dang_xong: 0.85, nhin_ai: Q1 },
       { ten: 'Hộp diêm đỏ', tam: [-180, 740, 0], huong: 0, doan: tay(CB) },
       { ten: Q1, tam: [-700, 600, 0], huong: 90, den: [500, 560, 0], dang: 'buoc_di', dang_den: 'buoc_di' }, { ten: Q2, tam: [650, 650, 0], huong: 270, den: [-550, 640, 0], dang: 'buoc_di', dang_den: 'buoc_di' }, ...tre()] },
   // 2 · em ngồi xuống góc tường, ngoái nhìn lũ trẻ co ro bên kia hẻm (máy sau vai em, thấy lũ trẻ)
-  { id: 21768, tg: 4, pd: 'Que cuối trong đêm', chinh: CB, may: may([-330, 700, 120], [150, 900, 60], [-330, 760, 110], [200, 880, 60], 24), vt: [{ ten: CB, tam: [-200, 760, 0], huong: 0, den: [-200, 850, 0], dang: 'u_ru', dang_den: 'ngoi_bo_goi', dang_tu: 0.1, dang_xong: 0.45, nhin_ai_den: T1 },
+  { id: 21768, tg: 4, pd: 'Que cuối trong đêm', chinh: CB, may: may([-340, 700, 110], [100, 880, 60], [-330, 755, 90], [130, 880, 55], 24), vt: [{ ten: CB, tam: [-200, 760, 0], huong: 0, den: [-200, 850, 0], dang: 'u_ru', dang_den: 'ngoi_bo_goi', dang_tu: 0.1, dang_xong: 0.45, nhin_ai_den: T1 },
       { ten: 'Hộp diêm đỏ', tam: [-180, 820, 0], huong: 0, doan: tay(CB) }, { ten: 'Que diêm', tam: [-220, 820, 0], huong: 0, doan: tay(CB, 'tay_t') }, ...tre()] },
   // 3 · quẹt que cuối: ngọn lửa sáng trong tay, lũ trẻ ngẩng lên nhìn ánh lửa
-  { id: 21769, tg: 4, pd: 'Que cuối trong đêm', chinh: CB, may: may([-170, 640, 80], [-200, 850, 62], [-185, 740, 70], [-205, 850, 62], 35), vt: [{ ten: CB, tam: [-200, 850, 0], huong: 0, dang: 'ngoi_bo_goi', dang_den: 'ho_tay', dang_tu: 0.15, dang_xong: 0.4, nhin_ai: T1 },
+  { id: 21769, tg: 4, pd: 'Que cuối trong đêm', chinh: CB, may: may([-170, 640, 80], [-200, 850, 62], [-185, 740, 70], [-205, 850, 62], 35), vt: [{ ten: CB, tam: [-200, 850, 0], huong: 0, dang: 'ngoi_bo_goi', dang_den: 'ngoi_ho_tay', dang_tu: 0.15, dang_xong: 0.4, nhin_ai: T1 },
       { ten: 'Que diêm', tam: [-220, 820, 0], huong: 0, doan: tay(CB, 'tay_t') }, { ten: LUA, tam: [-220, 820, 0], huong: 0, doan: [{ ...an(CB, 0, 0.3), diem: [{ k: 'tay_t' }] }, { cha: CB, diem: [{ k: 'tay_t' }], tu: 0.3, den: 1 }] },
       ...tre('co_ro_lanh', 'ngang_len', { dang_tu: 0.45, dang_xong: 0.7, nhin_ai_den: CB })] },
   // 4 · lửa thức tỉnh: em đứng dậy rồi vút lên khỏi góc tường (máy sát đất ngước lên), lũ trẻ ngước theo
-  { id: 21770, tg: 4, pd: 'Hơi ấm trao đi', chinh: CB, may: may([-110, 620, 25], [-200, 840, 110], [-60, 470, 40], [-30, 620, 360], 24), vt: [{ ten: CB, tam: [-200, 850, 0], huong: 0, noi: 'dung', bay: true, den: [0, 600, 380], nhip: [{ u: 0.3, p: [-200, 850, 0] }, { u: 0.55, p: [-160, 800, 140] }], dang: 'ho_tay', dang_den: 'bay_len', dang_tu: 0.05, dang_xong: 0.3 },
+  { id: 21770, tg: 4, pd: 'Hơi ấm trao đi', chinh: CB, may: may([-110, 620, 25], [-200, 840, 110], [-60, 470, 40], [-30, 620, 360], 24), vt: [{ ten: CB, tam: [-200, 850, 0], huong: 0, noi: 'dung', bay: true, den: [0, 600, 380], nhip: [{ u: 0.3, p: [-200, 850, 0] }, { u: 0.55, p: [-160, 800, 140] }], dang: 'ngoi_ho_tay', dang_den: 'bay_len', dang_tu: 0.05, dang_xong: 0.3 },
       { ten: LUA, tam: [0, 0, 0], huong: 0, doan: tay(CB) }, ...tre('ngang_len', 'ngang_len', { nhin_ai: CB })] },
   // 5 · em lượn trên hẻm, phóng quả cầu lửa xuống lũ trẻ — chúng bật dậy dang tay vui mừng (nhân quả trong CÙNG một khung)
-  { id: 21771, tg: 4, pd: 'Hơi ấm trao đi', chinh: CB, may: may([40, 230, 160], [190, 760, 150], null, null, 24), vt: [{ ten: CB, tam: [0, 600, 380], huong: 0, bay: true, den: [120, 640, 260], dang: 'bay_ngang', dang_den: 'phong_lua', dang_tu: 0.25, dang_xong: 0.45, nhin_ai: T1 },
+  { id: 21771, tg: 4, pd: 'Hơi ấm trao đi', chinh: CB, may: may([110, 400, 150], [210, 780, 170], null, null, 24), vt: [{ ten: CB, tam: [0, 600, 380], huong: 0, bay: true, den: [120, 640, 260], dang: 'bay_ngang', dang_den: 'phong_lua', dang_tu: 0.25, dang_xong: 0.45, nhin_ai: T1 },
       { ten: CAU, tam: [130, 640, 260], huong: 0, noi: 'dung', nhip: [{ u: 0.45, p: [130, 640, 260] }], den: [300, 860, 50], doan: [{ ...an(CB, 0, 0.45) }] },
       ...tre('ngang_len', 'vui_mung', { dang_tu: 0.75, dang_xong: 0.95, nhin_ai: CB })] },
   // 6 · em đáp đất trước lũ trẻ; trong ánh lửa tàn, Bà hiện ra
@@ -42,7 +42,7 @@ const S = [
   // 9 · rạng sáng — sự thật: em ngồi bất động ở góc tường cũ, hộp diêm mở, que cháy dở
   { id: 21775, tg: 6, pd: 'Hơi ấm còn lại', km: 'tu_tren_xuong', chinh: CB, vt: [{ ten: CB, tam: [-200, 850, 0], huong: 0, dang: 'ngoi_bo_goi', dang_den: 'ngoi_bo_goi' }, { ten: 'Hộp diêm đỏ', tam: [-140, 790, 0], huong: 30 }, { ten: 'Que diêm cháy dở', tam: [-110, 800, 0], huong: 0 }] },
   // 10 · đứa trẻ được sưởi ấm đi tới, quỳ xuống bên em; đứa nhỏ đứng nhìn — hơi ấm còn lại
-  { id: 21776, tg: 6, pd: 'Hơi ấm còn lại', chinh: CB, may: may([60, 380, 160], [40, 850, 55], [60, 260, 200], [40, 850, 55], 24), vt: [{ ten: CB, tam: [-200, 850, 0], huong: 0, dang: 'ngoi_bo_goi', dang_den: 'ngoi_bo_goi' },
+  { id: 21776, tg: 6, pd: 'Hơi ấm còn lại', chinh: CB, may: may([120, 560, 140], [-40, 850, 55], [140, 470, 170], [-20, 850, 55], 24), vt: [{ ten: CB, tam: [-200, 850, 0], huong: 0, dang: 'ngoi_bo_goi', dang_den: 'ngoi_bo_goi' },
       { ten: 'Que diêm cháy dở', tam: [-110, 800, 0], huong: 0 }, { ten: 'Hộp diêm đỏ', tam: [-140, 790, 0], huong: 30 },
       { ten: T1, tam: [270, 860, 0], huong: 260, den: [-110, 830, 0], dang: 'buoc_di', dang_den: 'quy_mot_goi', dang_tu: 0.6, dang_xong: 0.8, nhin_ai: CB }, { ten: T2, tam: [340, 880, 0], huong: 260, dang: 'dung', dang_den: 'cui_dau', dang_tu: 0.6, dang_xong: 0.9, nhin_ai: CB }] },
 ];

@@ -50,6 +50,7 @@ export const DANG = [
   { key: 'ngoi_ghe', nhom: 'ngoi', ten: 'Ngồi ghế', mo_ta: 'Ngồi trên ghế / bậc cao ngang gối, tay đặt lên đùi.', khop: doi({ vai_t: [-22, 0, 4], khuyu_t: [-48, 0, 0], dui_t: [-88, 0, 3], goi_t: [88, 0, 0] }) },
   { key: 'ngoi_bet', nhom: 'ngoi', ten: 'Ngồi bệt dưới đất', mo_ta: 'Ngồi thẳng trên nền, chân duỗi ra trước, tay chống sau.', khop: doi({ than: [-10, 0, 0], vai_t: [48, 0, 18], khuyu_t: [-6, 0, 0], dui_t: [-84, 0, 4], goi_t: [6, 0, 0] }) },
   { key: 'ngoi_bo_goi', nhom: 'ngoi', ten: 'Ngồi bó gối co ro', mo_ta: 'Ngồi bệt nép góc tường, co gối sát ngực, hai tay ôm gối, cúi đầu — lạnh, cô đơn.', khop: doi({ than: [22, 0, 0], nguc: [12, 0, 0], co: [12, 0, 0], dau: [18, 0, 0], vai_t: [-55, 0, -6], khuyu_t: [-70, 0, 0], dui_t: [-125, 0, 6], goi_t: [140, 0, 0] }) },
+  { key: 'ngoi_ho_tay', nhom: 'ngoi', ten: 'Ngồi bệt hơ tay', mo_ta: 'Ngồi co gối nép tường, hai bàn tay đưa ra trước mặt hơ ngọn lửa nhỏ, cúi nhìn lửa.', khop: doi({ than: [16, 0, 0], co: [10, 0, 0], dau: [14, 0, 0], vai_t: [-62, 0, -14], khuyu_t: [-70, 0, 0], dui_t: [-118, 0, 6], goi_t: [128, 0, 0] }) },
   { key: 'quy', nhom: 'ngoi', ten: 'Quỳ hai gối', mo_ta: 'Quỳ thẳng lưng trên hai gối, tay buông.', khop: doi({ vai_t: [-8, 0, 5], dui_t: [-4, 0, 0], goi_t: [92, 0, 0] }) },
   { key: 'quy_mot_goi', nhom: 'ngoi', ten: 'Quỳ một gối', mo_ta: 'Gối phải chạm đất, chân trái co phía trước.', khop: { vai_t: [-20, 0, 5], khuyu_t: [-40, 0, 0], vai_p: [-5, 0, -5], dui_t: [-88, 0, 0], goi_t: [90, 0, 0], dui_p: [-6, 0, 0], goi_p: [96, 0, 0] } },
 

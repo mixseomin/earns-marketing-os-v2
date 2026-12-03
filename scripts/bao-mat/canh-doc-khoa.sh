@@ -13,7 +13,7 @@
 # độc 03/12; hoặc (b) tiến trình của user web-* / examweight (web không bao giờ được đọc kho khoá
 # chung — khoá của nó systemd đã nạp sẵn). Đọc bởi root từ cron/ssh là việc thường, chỉ ghi nhật ký.
 set -euo pipefail
-KHOA=(/root/.secrets /etc/khoa /run/khoa /etc/credstore.encrypted /var/lib/systemd/credential.secret
+KHOA=(/root/.secrets /etc/khoa /run/khoa /run/khoa-may /etc/credstore.encrypted /var/lib/systemd/credential.secret
       /etc/letsencrypt/cloudflare.ini /etc/letsencrypt/cloudflare.ini.global-20261203 /etc/examweight.mail.env /etc/examweight.dkim.pem /opt/earns-io-secret
       /opt/earns-marketing-os-v2/.env.production /opt/adfond/.env.production /opt/earns-io/.env.production
       /opt/yieldboard-web/.env /opt/dantranh/.env /opt/hotel-arb/.env /root/steamsolo/.env /root/steamsolo/.env.local)

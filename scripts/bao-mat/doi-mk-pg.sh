@@ -64,7 +64,12 @@ done
 printf "alter role %s password '%s';\n" "$U" "$MOI" | sudo -u postgres psql -X -q -v ON_ERROR_STOP=1 >/dev/null
 echo "đã đổi mật khẩu $U trong Postgres + ${#RAMF[@]} tệp RAM + ${#CRED[@]} .cred"
 # 5. khởi động lại dịch vụ đang mang mật khẩu cũ
-for u in "${DV[@]}"; do systemctl restart "$u" && echo "  khởi động lại $u: $(sleep 3; systemctl is-active "$u")"; done
+# Dịch vụ oneshot (việc theo lịch, vd etp-dong-bo) KHÔNG khởi động lại: restart = chạy lại cả việc và ĐỨNG CHỜ nó xong (tới 15 phút, 04/12/2026);
+# lần chạy kế theo lịch tự đọc mật khẩu mới từ kho khoá.
+for u in "${DV[@]}"; do
+  if [ "$(systemctl show -p Type --value "$u")" = oneshot ]; then echo "  bỏ qua $u (oneshot — lần chạy kế tự nhận mật khẩu mới)"; continue; fi
+  systemctl restart "$u" && echo "  khởi động lại $u: $(sleep 3; systemctl is-active "$u")"
+done
 # 6. kiểm
 PGPASSWORD="$MOI" psql -X -h 127.0.0.1 -U "$U" -d "$DB" -tAc "select 1" >/dev/null 2>&1 && echo "mật khẩu mới: vào được" || { echo "HỎNG: mật khẩu mới không vào được"; exit 1; }
 R=$(PGPASSWORD="$CU" psql -X -h 127.0.0.1 -U "$U" -d "$DB" -tAc "select 1" 2>&1 || true)

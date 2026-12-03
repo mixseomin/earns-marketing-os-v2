@@ -1112,3 +1112,26 @@ export async function chonGiongS2(phimId: number, nhanVatId: number, voice: stri
   const v = String(voice ?? ''); if (!v) return { ok: false, loi: 'chọn một giọng' };
   const k = await chonGiong(Number(nhanVatId), g.model, v); return k.ok ? { ok: true, data: undefined } : { ok: false, loi: k.loi || 'không lưu được giọng' };
 }
+
+/** VIẾT NHIỀU TẬP LIỀN (anh 03/12/2026 "viết tiếp 100 tập… tự động"): việc nền — tạo lần lượt `soTap` tập mới cuối phim, mỗi tập viết bằng đường đấu ý
+ *  (y-tuong-dau.ts: sổ sự thật + chi tiết gài + chống lặp + khuôn sáo tự lớn + rà cả bộ mỗi 10 tập). Tập sau chỉ bắt đầu khi tập trước ghi xong sổ.
+ *  Tối đa 20 tập một lượt (mỗi tập ~6–7 phút, ~25₫ theo cổng donk). Tập hỏng thì dừng, báo tập nào. */
+export async function vietNhieuTapS2(phimId: number, soTap: number, brief: string, giay = 35): Promise<{ ok: true; viec: number } | { ok: false; loi: string }> {
+  const db = getDb(), me = await getCurrentUser(); if (!db || !me) return { ok: false, loi: 'không có quyền' };
+  const n = Math.max(1, Math.min(20, Math.round(Number(soTap) || 0))); if (!String(brief ?? '').trim()) return { ok: false, loi: 'thiếu ý tưởng chung của bộ phim' };
+  const p = ((await db.execute(sql`SELECT ten FROM xv_phim WHERE id = ${phimId}`)) as unknown as { ten: string }[])[0]; if (!p) return { ok: false, loi: 'không thấy phim' };
+  const viec = await chayViecNen(db, { phimId, tapId: null, viec: 'viet_nhieu_tap', nhan: `Viết ${n} tập liền` }, async (buoc) => {
+    for (let i = 1; i <= n; i++) {
+      await buoc(`Tập ${i}/${n}: tạo tập…`);
+      const t = await taoTap(phimId, `${p.ten} — tập mới`); if (!t.ok) return { ok: false, loi: `tạo tập ${i}: ${t.loi}` };
+      const so = ((await db.execute(sql`SELECT so FROM xv_tap WHERE id = ${t.data}`)) as unknown as { so: number }[])[0]?.so;
+      await db.execute(sql`UPDATE xv_tap SET ten = ${`${p.ten} — tập ${so}`}, brief = ${brief}, thoi_luong_s = ${giay} WHERE id = ${t.data}`);
+      await buoc(`Tập ${i}/${n} (tập ${so}): đấu ý tưởng + viết…`);
+      const v = await vietKichBanTap(t.data, brief, giay, undefined, true); if (!v.ok) return { ok: false, loi: `viết tập ${so}: ${v.loi}` };
+      const ten = ((await db.execute(sql`SELECT cham_kich_ban->'tuyen'->'y'->0->>'ten' AS t FROM xv_tap WHERE id = ${t.data}`)) as unknown as { t: string | null }[])[0]?.t;
+      if (ten) await db.execute(sql`UPDATE xv_tap SET ten = ${`${p.ten} — tập ${so}: ${ten}`} WHERE id = ${t.data}`);
+    }
+    return { ok: true };
+  });
+  return { ok: true, viec };
+}

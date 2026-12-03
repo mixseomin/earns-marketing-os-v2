@@ -52,6 +52,15 @@ def _giu_khe(cho_toi_da):
         if time.time() >= het:
             print(f"nhan-ban: chờ khe quá {cho_toi_da}s ({SONG_SONG} bản đang chạy) — chạy luôn", file=sys.stderr); return None
         time.sleep(0.5)
+_KHE = None
+def tha_khe():
+    """NHẢ KHE ngay sau lệnh tạo camp (anh 03/12/2026 "bên etho cho phép đẩy đồng thời mà sao phải tuần tự"): trần SONG_SONG chỉ để giữ CPU lúc nạp + dựng
+    payload; phần còn lại (chờ Meta đồng bộ 3–20 phút, ngủ 5–8s mỗi nhịp) không ăn CPU — giữ khe suốt lúc đó làm 70 camp nhân bản chạy thành hàng 2, ~72 phút (02/12)."""
+    global _KHE
+    if _KHE:
+        try: _KHE.close()
+        except Exception: pass
+        _KHE = None
 if __name__ == "__main__":
     if sys.platform.startswith("linux") and os.nice(0) < 10: os.nice(10 - os.nice(0))
     if sys.platform.startswith("linux"): _KHE = _giu_khe(20 if "--anh" in sys.argv else 90)
@@ -824,7 +833,7 @@ def main(a):
         if ly: raise ChanLuat(ly)
         if not that:
             print(json.dumps({**kq, "ok": True, "chay_kho": True, "payload": pl}, ensure_ascii=False)); return
-        r = api("/api/v1/campaigns/facebook", pl)
+        r = api("/api/v1/campaigns/facebook", pl); tha_khe()   # đã gửi tạo — phần sau chỉ chờ đồng bộ, nhường khe cho camp kế
         moi = r.get("id") or (r.get("data") or {}).get("id") or (r.get("campaign") or {}).get("id")
         if not moi:   # đọc lại theo tên nếu API không trả id
             time.sleep(3); moi = next((x["id"] for x in api("/api/v1/campaigns?page_size=20")["data"] if x.get("name") == ten), None)
@@ -964,7 +973,7 @@ def roas_main(goc, roas, ns, lich, that, tam_dung, luat, ai, nhan=None, mien_cha
         kq["gio_anh"] = dat_gio(pl, gio, "khung lên 22h VN") if gio else None   # khung cố định (gio_len) — mọi đường trừ --ngay của vé trực tiếp   # gốc nhánh thu A/B → camp ★ mang cùng mã (Ad Set chép từ gốc đã mang tham số nhánh); creative mới trên khuôn không thuộc A/B của khuôn
         if not that:
             print(json.dumps({**kq, "ok": True, "chay_kho": True, "payload": pl}, ensure_ascii=False)); return
-        r = api("/api/v1/campaigns/facebook", pl)
+        r = api("/api/v1/campaigns/facebook", pl); tha_khe()   # đã gửi tạo — phần sau chỉ chờ đồng bộ, nhường khe cho camp kế
         moi = r.get("id") or (r.get("data") or {}).get("id") or (r.get("campaign") or {}).get("id")
         if not moi:
             time.sleep(3); moi = next((x["id"] for x in api("/api/v1/campaigns?page_size=20")["data"] if x.get("name") == ten), None)

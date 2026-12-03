@@ -11,7 +11,9 @@ Mọi con số lấy từ dữ liệu, không gõ tay:
   · K/D theo link bài của creative camp gốc (etp.bai_cr: form-chu.json = D, chu-kieu.json kien = K), cùng nguồn bao-plan.py
 CHỈ ĐỌC mặc định. Lên camp chỉ khi anh ra lệnh trong chat:
   python3 apps/etp/plan-nhan-ban.py [--so 70] [--ns 5]           → bảng plan + ghi /root/plan-nhan-ban/<ngày>.json   (box3)
-  python3 apps/etp/plan-nhan-ban.py --chay --lenh "<câu anh>" [--luong 7]  → lên đúng tệp plan hôm nay, song song, ghi <ngày>-ketqua.jsonl
+  python3 apps/etp/plan-nhan-ban.py --chay --lenh "<câu anh>" [--luong 15] [--qua-khung]  → lên đúng tệp plan hôm nay, song song, ghi <ngày>-ketqua.jsonl
+    GIỜ: camp hẹn khung 22:00 VN (nhan-ban.gio_len), tạo sau 21:50 là sang khung 22h HÔM SAU; 15 luồng song song (nhan-ban nhả khe CPU sau lệnh tạo) → 70 camp ~35 phút,
+    bắt đầu trước ~21:00. Tới chốt 21:48 máy dừng nhận camp mới (trừ --qua-khung)
   python3 apps/etp/plan-nhan-ban.py --tu-kiem
 tra-repo-ok: mã dán keo nội bộ etp (sổ etp.* + cong.py + nhan-ban.py của nhà)"""
 import datetime as dt, json, os, re, subprocess, sys, threading
@@ -19,6 +21,8 @@ D = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, D)
 R = os.path.dirname(os.path.dirname(D))
 NB = os.path.join(R, "apps/xuong-video/scripts/ethopex/nhan-ban.py")
 THU_MUC = "/root/plan-nhan-ban"
+PHUT_MOI_CAMP = 7      # một camp từ gửi tới Meta đồng bộ xong ~3–7 phút (đo 02/12/2026); tổng ≈ ⌈số camp ÷ luồng⌉ × 7 phút
+LUONG = 15             # 02/12: 7 luồng nhưng nhan-ban giữ khe SONG_SONG=2 suốt lúc chờ đồng bộ → 69 camp 72 phút; nay nhả khe sau lệnh tạo
 MUC = (0.9, 1.0, 1.1, 1.2)
 TRAN_PHIM = 0.15
 COT = ("#", "Phim", "Kiểu", "K/D", "Clone từ camp", "Bộ gốc", "ROI gốc 3 ngày", "ROI gốc hôm nay", "ROAS", "Bộ tk lên", "Ngân sách $")
@@ -41,6 +45,7 @@ def chia(tong, trong_so):
 def xep(goc, so, muc_w, bo_dem, da_dung, dang_chay=None, tran=TRAN_PHIM):
     """hàm thuần. goc: [{phim, camp, bo ('' = Đội), lai}] · muc_w {mức: trọng số} · bo_dem {bộ: số camp ACTIVE} · da_dung {(camp, mức)}
     dang_chay {phim: số camp nhà ACTIVE} — chia giỏ: trọng số phim = lãi ÷ (1 + dang_chay), trần mỗi phim `tran` × so
+    dang_chay {phim: số camp nhà ACTIVE không âm} (camp âm sẽ bị máy luật cắt nên không tính)
     → danh sách {phim, goc, goc_bo, roas, bo}"""
     dang_chay = dang_chay or {}
     da_dung = set(da_dung)
@@ -97,6 +102,9 @@ def tu_kiem():
     assert sum(x["phim"] == 2 for x in p2) > sum(x["phim"] == 1 for x in p2) >= 1, p2
     p3 = xep(goc2, 10, {1.0: 1, 1.1: 1}, {"1": 0}, set(), {}, tran=0.5)
     assert sum(x["phim"] == 1 for x in p3) == 5                                         # trần mỗi phim giữ dù lãi áp đảo
+    k, c = moc_khung(dt.datetime(2026, 12, 3, 20, 30))
+    assert (k, c) == (dt.datetime(2026, 12, 3, 22), dt.datetime(2026, 12, 3, 21, 50)), (k, c)
+    assert moc_khung(dt.datetime(2026, 12, 3, 21, 55))[0] == dt.datetime(2026, 12, 4, 22)       # quá 21:50 → khung 22h hôm sau
     print("tự kiểm: đạt")
 
 
@@ -132,7 +140,11 @@ def doc_du_lieu(so):
     da = set()
     for (t,) in q(r"select ten from etp.camp where ten ~ 'roas [0-9.]+ duplicate by [0-9]+'"):
         m = re.search(r"roas ([0-9.]+) duplicate by (\d+)", t); da.add((int(m.group(2)), float(m.group(1))))
-    dang_chay = {int(r[0]): int(r[1]) for r in q("select content_id, count(*) from etp.camp where trang_thai='ACTIVE' and content_id is not null group by 1")}
+    # camp nhà đang chạy của phim, TRỪ camp đang âm (3 ngày khép chi ≥ $3, thu < chi) — máy luật sẽ cắt / dừng chúng nên không tính là giỏ đã đầy (anh 03/12/2026)
+    dang_chay = {int(r[0]): int(r[1]) for r in q("""with s as (select camp_id, sum(chi) chi, sum(thu) thu from etp.so_ngay
+            where ngay >= current_date-3 and ngay < current_date group by 1)
+            select c.content_id, count(*) from etp.camp c left join s using(camp_id)
+            where c.trang_thai='ACTIVE' and c.content_id is not null and not (coalesce(s.chi,0) >= 3 and s.thu < s.chi) group by 1""")}
     return goc, muc7, muc_w, BO, bo_dem, da, dang_chay
 
 
@@ -154,13 +166,13 @@ def in_plan(so, ns):
     for p in plan: tom.setdefault(p["phim"], []).append(p)
     lp = {}
     for x in goc: lp[x["phim"]] = lp.get(x["phim"], 0) + x["lai"]
-    print("\n### Gom theo phim (chia giỏ: lãi ÷ (1 + camp nhà đang chạy))\n| Phim | K/D | Camp nhà đang chạy | Số camp mới | Gốc | ROAS | Bộ tk | Lãi 3 ngày các gốc phim | Lãi ÷ (1+đang chạy) | ROI 3 ngày |\n|---|---|---|---|---|---|---|---|---|---|")
+    print("\n### Gom theo phim (chia giỏ: lãi ÷ (1 + camp nhà đang chạy))\n| Phim | K/D | Camp nhà đang chạy (trừ âm) | Số camp mới | Gốc | ROAS | Bộ tk | Lãi 3 ngày các gốc phim | Lãi ÷ (1+đang chạy) | ROI 3 ngày |\n|---|---|---|---|---|---|---|---|---|---|")
     for ph, ps in tom.items():
         gg = {p["goc"]: g[p["goc"]] for p in ps}; c = sum(x["chi"] for x in gg.values()); t = sum(x["thu"] for x in gg.values())
         cnt = lambda k: " ".join(f"{v}×{n}" for v, n in sorted({str(p[k]): sum(1 for z in ps if str(z[k]) == str(p[k])) for p in ps}.items()))
         n0 = dang_chay.get(ph, 0)
         print(f"| {ps[0]['ten'][:34]} ({ph}) | {'/'.join(sorted({p['kd'] for p in ps}))} | {n0} | {len(ps)} | {len(gg)} | {cnt('roas')} | {cnt('bo')} | ${lp[ph]:+.0f} | {lp[ph] / (1 + n0):.1f} | {roi(c, t):+d}% |")
-    print(f"\n### Căn cứ\n- Chia giỏ: trọng số phim = lãi 3 ngày ÷ (1 + camp nhà ACTIVE của phim), trần {TRAN_PHIM:.0%} lượt mỗi phim"
+    print(f"\n### Căn cứ\n- Chia giỏ: trọng số phim = lãi 3 ngày ÷ (1 + camp nhà ACTIVE không âm của phim; camp âm 3 ngày sẽ bị cắt nên không tính), trần {TRAN_PHIM:.0%} lượt mỗi phim"
           f" ({max(-(-int(so * TRAN_PHIM * 100) // 100), 1)} camp; nới khi ít phim) — phim đang lãi vẫn lên, phim ít camp nhà nhận nhiều hơn")
     print("- Mức ROAS (7 ngày đã khép, camp ★ ROAS): " + " · ".join(
         f"{m:g}: chi ${muc7[m][0]:.0f} ROI {roi(*muc7[m]):+d}%" + ("" if m in muc_w else " (lỗ → không nhận)") for m in MUC if m in muc7))
@@ -172,10 +184,30 @@ def in_plan(so, ns):
     print(f"\nTệp plan: box3 {f} — CHƯA lên camp nào. Lên: plan-nhan-ban.py --chay --lenh \"<câu anh>\"")
 
 
-def chay(lenh, luong):
+def moc_khung(luc_vn):
+    """hàm thuần: camp tạo lúc luc_vn (giờ VN, naive) hẹn chạy khung nào — cùng phép nhan-ban.gio_len (khung_doi.len_gio, cách len_gio_cach_phut phút).
+    Trả (giờ khung, mốc chót tạo để kịp khung đó)."""
+    kd = json.load(open(os.path.join(R, "apps/web/src/lib/etp-bang-luat.json")))["khung_doi"]
+    cach = dt.timedelta(minutes=int(kd.get("len_gio_cach_phut", 10)))
+    gio_kh = [kd["len_gio_kieu"]["nhan_ban"]] if "nhan_ban" in kd.get("len_gio_kieu", {}) else kd["len_gio"]   # khung theo kiểu camp (nhan-ban.gio_len kieu=nhan_ban)
+    for n in range(3):
+        for h in sorted(int(x) for x in gio_kh):
+            k = dt.datetime.combine(luc_vn.date() + dt.timedelta(days=n), dt.time(h))
+            if k >= luc_vn + cach: return k, k - cach
+    raise ValueError("khung_doi.len_gio rỗng")
+
+
+def chay(lenh, luong, qua_khung=False):
     f = f"{THU_MUC}/{dt.date.today().isoformat()}.json"
     plan = json.load(open(f)); claim = f"{f[:-5]}-claim"; out = f"{f[:-5]}-ketqua.jsonl"; os.makedirs(claim, exist_ok=True)
     khoa = threading.Lock()
+    vn = lambda: dt.datetime.now(dt.timezone.utc).replace(tzinfo=None) + dt.timedelta(hours=7)
+    khung, chot = moc_khung(vn()); chot -= dt.timedelta(minutes=2)
+    xong_du_kien = vn() + dt.timedelta(minutes=-(-len(plan) // max(luong, 1)) * PHUT_MOI_CAMP)
+    print(f"{len(plan)} camp · {luong} luồng · ~{PHUT_MOI_CAMP:g} phút/camp → dự kiến xong {xong_du_kien:%H:%M} · khung chạy {khung:%H:%M %d/%m} · chốt tạo {chot:%H:%M}", flush=True)
+    if xong_du_kien > chot and not qua_khung:
+        print(f"⚠ không kịp hết: camp tạo sau {chot:%H:%M} sẽ hẹn khung kế (24 giờ sau) — tới {chot:%H:%M} máy DỪNG, phần còn lại chạy lại sau "
+              f"(--qua-khung: vẫn tạo, hẹn khung kế)", flush=True)
 
     def ve(goc, ns):
         a = ["python3", os.path.join(D, "cong.py"), "--ve-truc-tiep", "nhan_ban", "--camp", str(goc), "--lenh", lenh, "--ns", str(ns)]
@@ -205,6 +237,9 @@ def chay(lenh, luong):
         while True:
             with khoa:
                 if not viec: return
+                if not qua_khung and vn() >= chot:
+                    print(f"⏹ {vn():%H:%M} quá chốt {chot:%H:%M} — dừng, còn {len(viec)} camp chưa tạo (chạy lại --chay sau khung, hoặc --qua-khung)", flush=True)
+                    viec.clear(); return
                 i, p = viec.pop(0)
             mot(i, p)
     for _ in range(luong): t = threading.Thread(target=tho); t.start(); ts.append(t)
@@ -219,5 +254,5 @@ if __name__ == "__main__":
     if "--tu-kiem" in a: tu_kiem()
     elif "--chay" in a:
         if not o("--lenh"): raise SystemExit('--chay cần --lenh "<nguyên văn câu anh>"')
-        chay(o("--lenh"), int(o("--luong", 7)))
+        chay(o("--lenh"), int(o("--luong", LUONG)), "--qua-khung" in a)
     else: in_plan(int(o("--so", 70)), int(o("--ns", 5)))

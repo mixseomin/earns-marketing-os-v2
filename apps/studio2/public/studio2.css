@@ -661,7 +661,7 @@ body.ai-mo{padding-right:360px}
 
 /* thư viện kiểu máy */
 .km-nen { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.55); display: flex; align-items: center; justify-content: center; padding: 16px }
-.km-hop { width: min(980px, 100%); max-height: 92vh; display: flex; flex-direction: column; background: var(--nen, #1b1d22); color: var(--chu, #e8e8e8); border-radius: 8px; overflow: hidden; box-shadow: 0 10px 40px rgba(0,0,0,.5) }
+.km-hop { width: min(980px, 100%); height: min(760px, 92vh); display: flex; flex-direction: column; background: var(--nen, #1b1d22); color: var(--chu, #e8e8e8); border-radius: 8px; overflow: hidden; box-shadow: 0 10px 40px rgba(0,0,0,.5) }
 .km-dau { display: flex; gap: 10px; align-items: center; padding: 8px 12px; border-bottom: 1px solid rgba(255,255,255,.1) } .km-dau .bt { margin-left: auto }
 .km-than { display: flex; min-height: 0; flex: 1 } .km-ds { width: 250px; flex: none; overflow: auto; border-right: 1px solid rgba(255,255,255,.1); padding: 6px }
 .km-nhom { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; opacity: .6; margin: 10px 6px 4px }
@@ -669,5 +669,6 @@ body.ai-mo{padding-right:360px}
 .km-muc:hover { background: rgba(255,255,255,.06) } .km-muc.on { background: rgba(242,199,112,.18) }
 .km-ct { flex: 1; min-width: 0; overflow: auto; padding: 10px 16px } .km-ct h3 { margin: 0 } .km-ct p { margin: 8px 0; line-height: 1.5 } .km-ct a { color: #f2c770 }
 .km-pha { margin: 6px 0; padding-left: 20px } .km-demo { width: 100%; max-width: 520px; border-radius: 4px; display: block; margin-top: 6px }
+.km-vd { width: 100%; max-width: 520px; aspect-ratio: 16 / 9; border-radius: 4px; overflow: hidden; background: #000 } .km-vd iframe { width: 100%; height: 100%; border: 0; display: block }
 .km-ap { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 10px 0 }
 @media (max-width: 700px) { .km-than { flex-direction: column } .km-ds { width: auto; max-height: 30vh; border-right: 0 } }

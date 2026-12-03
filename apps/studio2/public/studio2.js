@@ -2898,14 +2898,14 @@ function dongKieu() { const h = document.getElementById('kmHop'); if (h) h.hidde
 function veKieu(key) { const hop = document.getElementById('kmHop'), c = D.canh.find((x) => x.id === E.kmCanh); if (!hop || !c?.m3) return; E.kmKey = key;
   const k = KM.kieuTheoKey(key) || KM.KIEU_MAY[0], nvSel = hop.querySelector('[data-kmnv]')?.value, ctx = ctxKieu(c, nvSel), so = D.canh.indexOf(c) + 1, vd = KM.VI_DU[k.yt];
   const ds = KM.NHOM_KIEU.map((n) => `<div class="km-nhom">${esc(n.ten)}</div>` + KM.KIEU_MAY.filter((x) => x.nhom === n.key).map((x) => `<button type="button" class="km-muc${x.key === k.key ? ' on' : ''}" data-km="${x.key}"><b>${esc(x.ten)}</b><span>${esc(x.nganh)}</span></button>`).join('')).join('');
-  const tg = +(c.phat_s || c.thoi_luong_s || 4);
+  const tg = +(c.phat_s || c.thoi_luong_s || 4), cuon = hop.querySelector('.km-ds')?.scrollTop || 0;
   hop.innerHTML = `<div class="km-hop" role="dialog" aria-label="Thư viện kiểu máy"><div class="km-dau"><b>🎬 Thư viện kiểu máy</b><span class="nho">shot ${so} · ${tg}s</span><button type="button" class="bt" data-kmdong>✕</button></div>`
     + `<div class="km-than"><nav class="km-ds">${ds}</nav><section class="km-ct"><h3>${esc(k.ten)}</h3><div class="nho">${esc(k.nganh)}</div><p>${esc(k.mo_ta)}</p><p><b>Khi dùng:</b> ${esc(k.khi_dung)}</p>`
     + `<ol class="km-pha">${k.pha.map(([a, b, t]) => `<li><b>${(a * tg).toFixed(1)}–${(b * tg).toFixed(1)}s</b> ${esc(t)}</li>`).join('')}</ol>`
     + `<canvas class="km-demo" width="520" height="300" aria-label="Demo nhìn từ trên xuống: chấm cam = máy, chấm trắng = nhân vật"></canvas><div class="nho">Demo trên đúng shot ${so} (nhìn từ trên xuống): ● cam = máy + khung nhìn, ● trắng = ${esc(ctx?.ten || 'nhân vật')}, ✕ = giữa khung cảnh. Số góc trái = độ cao máy.</div>`
-    + (vd ? `<p>▶ Ví dụ: <a href="https://www.youtube.com/watch?v=${vd.yt}&t=${vd.tu}s" target="_blank" rel="noopener">${esc(vd.ten)} (${Math.floor(vd.tu / 60)}:${String(vd.tu % 60).padStart(2, '0')})</a></p>` : '')
+    + (vd ? `<p class="km-vd-ten">▶ Ví dụ: <b>${esc(vd.ten)}</b> <span class="nho">từ ${Math.floor(vd.tu / 60)}:${String(vd.tu % 60).padStart(2, '0')}</span> · <a href="https://www.youtube.com/watch?v=${vd.yt}&t=${vd.tu}s" target="_blank" rel="noopener">mở YouTube ↗</a></p><div class="km-vd"><iframe src="https://www.youtube-nocookie.com/embed/${vd.yt}?start=${vd.tu}&rel=0" title="${esc(vd.ten)}" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>` : '')
     + `<div class="km-ap"><label>Nhân vật <select data-kmnv>${c.m3.vt.map((v) => `<option${v.ten === ctx?.ten ? ' selected' : ''}>${esc(v.ten)}</option>`).join('')}</select></label><button type="button" class="bt chinh" data-kmap>Áp vào shot ${so}</button><span class="nho" id="kmTb"></span></div></section></div></div>`;
-  demoKieu(hop.querySelector('canvas'), k, ctx, tg); }
+  hop.querySelector('.km-ds').scrollTop = cuon; demoKieu(hop.querySelector('canvas'), k, ctx, tg); }
 function demoKieu(cv, k, ctx, tg) { cancelAnimationFrame(KM_HEN); if (!cv || !ctx) return; const g = cv.getContext('2d'), p = k.dung(ctx), may = { ...p, vi_tri: [{ ten: ctx.ten, ...ctx.tho }] };
   const ds = MBC.mauDuong(MBC.khoaDs(may, 'dat'), 60), nv = [...Array(41)].map((_, j) => ctx.p(j / 40)), all = [...ds, ...nv, ctx.canh];
   const xs = all.map((q) => q[0]), ys = all.map((q) => q[1]), x0 = Math.min(...xs) - 80, x1 = Math.max(...xs) + 80, y0 = Math.min(...ys) - 80, y1 = Math.max(...ys) + 80, s = Math.min(cv.width / (x1 - x0), cv.height / (y1 - y0));
@@ -2929,9 +2929,13 @@ async function apKieu() { const c = D.canh.find((x) => x.id === E.kmCanh), hop =
 const POP_SEL = 'details.tl-hang[open], details.mb-menu[open]';
 const dongPop = (tru) => { let co = false; for (const d of document.querySelectorAll(POP_SEL)) if (!tru || !d.contains(tru)) { d.open = false; co = true; } return co; };
 document.addEventListener('pointerdown', (e) => { dongPop(e.target); }, true);
-/* mở ra mà bị khung cắt mép (hàng nút xuống dòng, khung hẹp) thì lật canh sang mép còn chỗ */
-const giuPopTrongKhung = (d) => { const m = d.querySelector(':scope > .tl-hang-ds, :scope > .mb-menu-ds'); if (!m) return; m.style.left = m.style.right = '';
-  let k = d.parentElement; while (k && k !== document.body && getComputedStyle(k).overflow === 'visible') k = k.parentElement;
-  const b = (k || document.body).getBoundingClientRect(), r = m.getBoundingClientRect(); if (r.left < b.left) { m.style.left = '0'; m.style.right = 'auto'; } else if (r.right > b.right) { m.style.right = '0'; m.style.left = 'auto'; } };
+/* menu thả đặt theo MÀN HÌNH (position fixed, như popover mos2): không khung nào cắt hay ngăn bên cạnh nào đè lên được.
+   Mở về phía còn nhiều chỗ (trên / dưới nút), canh phải theo nút, kẹp trong màn; cao tối đa = chỗ còn lại. Cuộn / đổi cỡ màn thì đặt lại. */
+const giuPopTrongKhung = (d) => { const m = d.querySelector(':scope > .tl-hang-ds, :scope > .mb-menu-ds'), s = d.querySelector(':scope > summary'); if (!m || !s) return;
+  const r = s.getBoundingClientRect(), W = innerWidth, H = innerHeight, gap = 6; m.style.position = 'fixed'; m.style.zIndex = '1000'; m.style.top = m.style.bottom = 'auto'; m.style.left = '0'; m.style.right = 'auto';
+  const tren = r.top - gap - 8, duoi = H - r.bottom - gap - 8, len = tren > duoi; m.style.maxHeight = Math.max(120, Math.min(420, len ? tren : duoi)) + 'px';
+  const w = m.offsetWidth, h = m.offsetHeight; m.style.left = Math.max(8, Math.min(W - w - 8, r.right - w)) + 'px'; m.style.top = (len ? Math.max(8, r.top - gap - h) : r.bottom + gap) + 'px'; };
 document.addEventListener('toggle', (e) => { const d = e.target; if (d.open && d.matches?.('details.tl-hang, details.mb-menu')) { dongPop(d); giuPopTrongKhung(d); } }, true);
+const datLaiPop = () => document.querySelectorAll(POP_SEL).forEach(giuPopTrongKhung);
+addEventListener('resize', datLaiPop); document.addEventListener('scroll', (e) => { if (!e.target?.closest?.('.tl-hang-ds, .mb-menu-ds')) datLaiPop(); }, true);
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && dongPop(null)) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);

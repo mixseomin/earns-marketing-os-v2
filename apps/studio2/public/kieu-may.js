@@ -19,6 +19,7 @@ export const NHOM_KIEU = [
   { key: 'theo', ten: 'Đi theo nhân vật' },
   { key: 'cam_xuc', ten: 'Cảm xúc / nhấn' },
   { key: 'ket', ten: 'Kết cảnh' },
+  { key: 'hanh_dong', ten: 'Hành động / siêu anh hùng' },
 ];
 
 export const KIEU_MAY = [
@@ -108,6 +109,32 @@ export const KIEU_MAY = [
     pha: [[0, 1, 'Từ tầm người bay lên cao, nhân vật nhỏ dần']],
     dung(ctx) { const d = huongDi(ctx), a = ctx.p(0), b = ctx.p(1);
       return { dat: cach(a, d, 180, -60, ctx.mat + 20), nhin: ngam(a, ctx.mat), dat_den: cach(b, d, 420, -140, 700), nhin_den: ngam(b, 0), khoa: null, noi: null, nham: ctx.ten, nham_tu: null }; } },
+
+  // HÀNH ĐỘNG / SIÊU ANH HÙNG (anh 03/12/2026): ctx.z(u) = độ cao nhân vật (bay), thiếu thì 0
+  { key: 'xoay_cham', nhom: 'hanh_dong', ten: 'Xoáy quanh khoảnh khắc đứng hình', nganh: 'Bullet-time orbit (The Matrix)', yt: 'chuyen_dong.cung',
+    mo_ta: 'Máy quét nhanh nửa vòng 180° quanh nhân vật ở khoảnh khắc đỉnh (đáp đất, tung chiêu), điểm ngắm khoá vào họ.',
+    khi_dung: 'Khoảnh khắc đỉnh của pha hành động — nên kèm dáng "Đáp đất" hoặc "Phóng lửa".',
+    pha: [[0, 1, 'Máy quét 180° quanh nhân vật, ngang tầm ngực']],
+    dung(ctx) { const d = huongDi(ctx), q = ctx.p(0.5), z = ctx.z?.(0.5) ?? 0, R = 170, o = (g) => { const a = Math.atan2(d[1], d[0]) + (g * Math.PI) / 180; return [r(q[0] + Math.cos(a) * R), r(q[1] + Math.sin(a) * R), r(z + ctx.mat * 0.75)]; };
+      return { dat: o(-90), nhin: ngam(q, z + ctx.mat * 0.7), khoa: [{ u: 0.33, dat: o(-30) }, { u: 0.66, dat: o(30) }], noi: null, dat_den: o(90), nhin_den: ngam(q, z + ctx.mat * 0.7), nham: ctx.ten, nham_tu: null }; } },
+  { key: 'giat_vao', nhom: 'hanh_dong', ten: 'Giật vào mặt', nganh: 'Crash zoom / snap push-in', yt: 'chuyen_dong.day_vao',
+    mo_ta: 'Máy lao vút từ toàn cảnh vào cận mặt trong tích tắc rồi đứng yên — sốc, phát hiện, sức mạnh bùng lên.',
+    khi_dung: 'Ngay lúc nhân vật nhận ra / sức mạnh thức tỉnh.',
+    pha: [[0, 0.15, 'Toàn cảnh, giữ'], [0.15, 0.3, 'Lao vút vào cận mặt'], [0.3, 1, 'Giữ cận mặt']],
+    dung(ctx) { const dm = huongMat(ctx), a = ctx.p(0), z = ctx.z?.(0) ?? 0, xa = cach(a, dm, -520, 30, z + ctx.mat), gan = cach(a, dm, -75, 5, z + ctx.mat);
+      return { dat: xa, nhin: ngam(a, z + ctx.mat), khoa: [{ u: 0.15, dat: xa }, { u: 0.3, dat: gan, noi: 'dung' }], noi: 'thang', dat_den: gan, nhin_den: ngam(ctx.p(1), (ctx.z?.(1) ?? 0) + ctx.mat), nham: ctx.ten, nham_tu: null }; } },
+  { key: 'bam_bay', nhom: 'hanh_dong', ten: 'Bám theo người đang bay', nganh: 'Aerial chase / follow-flight', yt: 'chuyen_dong.theo',
+    mo_ta: 'Máy bay song song, chếch sau nhân vật, cùng độ cao suốt đường bay — thấy tốc độ và thành phố lướt bên dưới.',
+    khi_dung: 'Nhân vật bật 🕊 Bay, có đường đi + độ cao.',
+    pha: [[0, 1, 'Máy bám chếch sau, ngang độ cao người bay']],
+    dung(ctx) { const d = huongDi(ctx), o = (u) => { const q = ctx.p(u); return cach(q, d, 220, -140, (ctx.z?.(u) ?? 0) + ctx.mat * 0.6 + 40); };
+      return { dat: o(0), nhin: ngam(ctx.p(0), (ctx.z?.(0) ?? 0) + ctx.mat * 0.5), khoa: [{ u: 0.5, dat: o(0.5) }], noi: null, dat_den: o(1), nhin_den: ngam(ctx.p(1), (ctx.z?.(1) ?? 0) + ctx.mat * 0.5), nham: ctx.ten, nham_tu: null }; } },
+  { key: 'nguoc_hung', nhom: 'hanh_dong', ten: 'Ngước nhìn người hùng', nganh: 'Hero low-angle shot', yt: 'vai.thiet_lap',
+    mo_ta: 'Máy đặt sát đất, ngước lên nhân vật, tiến chậm vào — nhân vật trông cao lớn, quyền năng.',
+    khi_dung: 'Xuất hiện, tạo dáng anh hùng, sau cú đáp đất.',
+    pha: [[0, 1, 'Từ sát đất ngước lên, tiến chậm']],
+    dung(ctx) { const dm = huongMat(ctx), a = ctx.p(0), b = ctx.p(1), z0 = ctx.z?.(0) ?? 0, z1 = ctx.z?.(1) ?? 0;
+      return { dat: cach(a, dm, -260, 50, z0 + 25), nhin: ngam(a, z0 + ctx.mat * 0.95), dat_den: cach(b, dm, -170, 35, z1 + 30), nhin_den: ngam(b, z1 + ctx.mat * 0.95), khoa: null, noi: null, nham: ctx.ten, nham_tu: null }; } },
 ];
 
 export const kieuTheoKey = (k) => KIEU_MAY.find((x) => x.key === k) || null;

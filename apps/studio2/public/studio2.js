@@ -3012,7 +3012,7 @@ function ctxKieu(c, ten) { const m = c.m3, v = m.vt.find((x) => x.ten === ten) |
   const tho = nvTho(v), p = (u) => MBC.choTai(tho, u).slice(0, 2), a = p(0.5), cn = Math.hypot(m.nhin[0] - a[0], m.nhin[1] - a[1]) > 150 ? m.nhin.slice(0, 2) : [a[0], a[1] + 500];
   const k3 = (D.that ? D.b3?.khoi : khoiMau())?.[v.ten], cao = k3?.hinh === 'nguoi' ? +(k3.co?.[2] || 170) : +(k3?.co?.[2] || 0);   // chiều cao THẬT của hình 3D (co[2]); D.set.khoi.h là cỡ chiếm sàn 2D, không phải chiều cao
   const f = (u) => { const h = ((MBC.huongTai ? MBC.huongTai(tho, u) : v.h || 0) * Math.PI) / 180; return [Math.sin(h), -Math.cos(h)]; };
-  return { ten: v.ten, p, canh: cn, mat: cao > 40 ? Math.round(cao * 0.92) : 130, tho, f }; }
+  return { ten: v.ten, p, z: (u) => MBC.choTai(tho, u)[2] ?? 0, canh: cn, mat: cao > 40 ? Math.round(cao * 0.92) : 130, tho, f }; }
 async function moKieuMay(key) {
   if (!KM) KM = await import('./kieu-may.js?v=__BAN__');
   const c = canhTai(Math.min(E.t, tong() - 0.001)).c; if (!c?.m3) return;

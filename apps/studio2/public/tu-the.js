@@ -21,6 +21,7 @@ export const NHOM_DANG = [
   { key: 'tay', ten: 'Tay' },
   { key: 'ngoi', ten: 'Ngồi / quỳ' },
   { key: 'cam_xuc', ten: 'Cảm xúc' },
+  { key: 'hanh_dong', ten: 'Hành động / siêu anh hùng' },
   { key: 'mc', ten: 'Chuyển động thật (mocap)' },
 ];
 
@@ -52,6 +53,14 @@ export const DANG = [
   { key: 'u_ru', nhom: 'cam_xuc', ten: 'Ủ rũ, vai sụp', mo_ta: 'Vai trĩu xuống, đầu cúi, tay buông thõng — thất vọng, không ai mua.', khop: doi({ than: [10, 0, 0], nguc: [10, 0, 0], co: [14, 0, 0], dau: [24, 0, 0], vai_t: [-18, 0, 3] }) },
   { key: 'khoc', nhom: 'cam_xuc', ten: 'Khóc, tay che mặt', mo_ta: 'Hai bàn tay đưa lên che mặt, đầu cúi.', khop: doi({ than: [8, 0, 0], co: [12, 0, 0], dau: [20, 0, 0], vai_t: [-62, 0, -20], khuyu_t: [-135, 0, 0] }) },
   { key: 'so_hai', nhom: 'cam_xuc', ten: 'Sợ hãi lùi lại', mo_ta: 'Ngả người ra sau, hai tay co lên trước ngực che chắn.', khop: doi({ than: [-10, 0, 0], dau: [-6, 0, 0], vai_t: [-40, 0, -10], khuyu_t: [-110, 0, 0], dui_t: [6, 0, 0], goi_t: [14, 0, 0] }) },
+  // HÀNH ĐỘNG / SIÊU ANH HÙNG (anh 03/12/2026 "bản siêu anh hùng thì sao"): dáng chuẩn của thể loại — bay thì bật 🕊 Bay + đặt Cao ở khoá
+  { key: 'bay_ngang', nhom: 'hanh_dong', ten: 'Bay ngang (vươn tay trước)', mo_ta: 'Thân nằm ngang lướt tới, tay phải vươn thẳng trước đầu, tay trái ép sát thân, chân duỗi — kiểu bay siêu anh hùng. Kèm 🕊 Bay + độ cao.', khop: { hong: [78, 0, 0], than: [6, 0, 0], co: [-40, 0, 0], dau: [-30, 0, 0], vai_p: [-178, 0, -4], khuyu_p: [-4, 0, 0], vai_t: [8, 0, 6], khuyu_t: [-6, 0, 0], dui_t: [6, 0, 2], goi_t: [8, 0, 0], dui_p: [2, 0, -2], goi_p: [4, 0, 0] } },
+  { key: 'bay_len', nhom: 'hanh_dong', ten: 'Phóng lên (hai tay giơ thẳng)', mo_ta: 'Hai tay giơ thẳng qua đầu, người duỗi dài, mũi chân chúc xuống — cất cánh bay lên.', khop: doi({ vai_t: [-176, 0, 6], khuyu_t: [-4, 0, 0], co: [-12, 0, 0], dau: [-20, 0, 0], dui_t: [4, 0, 2], goi_t: [6, 0, 0] }) },
+  { key: 'dap_dat', nhom: 'hanh_dong', ten: 'Đáp đất một gối (superhero landing)', mo_ta: 'Gối phải chạm đất, chân trái co, nắm tay phải chống xuống đất, tay trái dang ra sau, đầu ngẩng — cú đáp kinh điển.', khop: { than: [38, 0, 0], nguc: [10, 0, 0], co: [-22, 0, 0], dau: [-26, 0, 0], vai_p: [-40, 0, -6], khuyu_p: [-8, 0, 0], vai_t: [30, 0, 40], khuyu_t: [-10, 0, 0], dui_t: [-80, 0, 6], goi_t: [110, 0, 0], dui_p: [18, 0, -4], goi_p: [112, 0, 0] } },
+  { key: 'tao_dang', nhom: 'hanh_dong', ten: 'Tạo dáng anh hùng (chống hông)', mo_ta: 'Đứng dạng chân, hai tay chống hông, ưỡn ngực, cằm hơi ngẩng — xuất hiện, chiến thắng.', khop: doi({ nguc: [-6, 0, 0], co: [-6, 0, 0], dau: [-8, 0, 0], vai_t: [-10, 0, 42], khuyu_t: [-105, 0, 0], dui_t: [0, 0, 10] }) },
+  { key: 'the_thu', nhom: 'hanh_dong', ten: 'Thế thủ (sẵn sàng đánh)', mo_ta: 'Chùng gối, chân trước chân sau, hai nắm tay đưa lên trước mặt.', khop: { than: [10, 0, 0], dau: [-6, 0, 0], vai_t: [-58, 0, -8], khuyu_t: [-110, 0, 0], vai_p: [-40, 0, 6], khuyu_p: [-120, 0, 0], dui_t: [-28, 0, 4], goi_t: [30, 0, 0], dui_p: [16, 0, -6], goi_p: [24, 0, 0] } },
+  { key: 'dam', nhom: 'hanh_dong', ten: 'Đấm thẳng', mo_ta: 'Tay phải đấm thẳng ra trước ngang vai, tay trái thu về sát cằm, thân xoay theo cú đấm.', khop: { than: [6, -14, 0], nguc: [0, -16, 0], vai_p: [-88, 0, -4], khuyu_p: [-2, 0, 0], vai_t: [-50, 0, -10], khuyu_t: [-125, 0, 0], dui_t: [-24, 0, 4], goi_t: [20, 0, 0], dui_p: [14, 0, -4], goi_p: [10, 0, 0] } },
+  { key: 'phong_lua', nhom: 'hanh_dong', ten: 'Phóng lửa (hai tay đẩy ra)', mo_ta: 'Hai cánh tay đẩy thẳng ra trước, bàn tay sát nhau, chân trụ vững — tung chiêu, phóng lửa que diêm.', khop: doi({ than: [8, 0, 0], vai_t: [-86, 0, -14], khuyu_t: [-6, 0, 0], dui_t: [-18, 0, 6], goi_t: [16, 0, 0] }) },
   { key: 'vui_mung', nhom: 'cam_xuc', ten: 'Vui mừng, dang tay', mo_ta: 'Ngẩng đầu, dang rộng hai tay — gặp lại bà, thấy bữa tiệc.', khop: doi({ than: [-6, 0, 0], co: [-8, 0, 0], dau: [-14, 0, 0], vai_t: [-30, 0, 70], khuyu_t: [-15, 0, 0] }) },
 ];
 

@@ -30,8 +30,8 @@ export const DANG = [
   { key: 'buoc_di', nhom: 'dung', ten: 'Đang bước đi', mo_ta: 'Giữa một bước chân: chân trái trước, tay phải trước.', khop: { than: [4, 0, 0], vai_t: [18, 0, 5], vai_p: [-22, 0, -5], khuyu_p: [-20, 0, 0], dui_t: [-24, 0, 0], goi_t: [6, 0, 0], dui_p: [16, 0, 0], goi_p: [24, 0, 0] } },
   { key: 'cui_nhat', nhom: 'dung', ten: 'Cúi xuống nhặt', mo_ta: 'Gập người, khuỵu gối, tay với xuống đất.', khop: doi({ than: [55, 0, 0], nguc: [15, 0, 0], dau: [-20, 0, 0], vai_t: [-55, 0, 8], khuyu_t: [-10, 0, 0], dui_t: [-45, 0, 0], goi_t: [60, 0, 0] }) },
 
-  { key: 'quay_trai', nhom: 'dau', ten: 'Quay đầu sang trái', mo_ta: 'Đầu và vai xoay sang trái người, mắt nhìn ngang.', khop: doi({ vai_t: [0, 0, 5], nguc: [0, 18, 0], co: [0, 20, 0], dau: [0, 45, 0] }) },
-  { key: 'quay_phai', nhom: 'dau', ten: 'Quay đầu sang phải', mo_ta: 'Đầu và vai xoay sang phải người.', khop: doi({ vai_t: [0, 0, 5], nguc: [0, -18, 0], co: [0, -20, 0], dau: [0, -45, 0] }) },
+  { key: 'quay_trai', nhom: 'dau', ten: 'Quay đầu sang trái', mo_ta: 'Đầu và vai xoay sang trái người, mắt nhìn ngang.', khop: doi({ vai_t: [0, 0, 5], nguc: [0, 20, 0], co: [0, 25, 0], dau: [0, 50, 0] }) },
+  { key: 'quay_phai', nhom: 'dau', ten: 'Quay đầu sang phải', mo_ta: 'Đầu và vai xoay sang phải người.', khop: doi({ vai_t: [0, 0, 5], nguc: [0, -20, 0], co: [0, -25, 0], dau: [0, -50, 0] }) },
   { key: 'ngoai_lai', nhom: 'dau', ten: 'Ngoái lại sau lưng', mo_ta: 'Xoay cả thân trên ngoái nhìn ra sau (qua vai trái).', khop: doi({ vai_t: [0, 0, 6], than: [0, 25, 0], nguc: [0, 30, 0], co: [0, 25, 0], dau: [0, 40, 0] }) },
   { key: 'cui_dau', nhom: 'dau', ten: 'Cúi đầu nhìn xuống', mo_ta: 'Cằm sát ngực, mắt nhìn xuống đất — buồn, ngượng, nhìn đồ trong tay.', khop: doi({ vai_t: [0, 0, 4], co: [15, 0, 0], dau: [32, 0, 0] }) },
   { key: 'ngang_len', nhom: 'dau', ten: 'Ngẩng nhìn lên', mo_ta: 'Ngửa đầu nhìn lên cao — trời, cửa sổ, người cao hơn.', khop: doi({ vai_t: [0, 0, 5], nguc: [-6, 0, 0], co: [-15, 0, 0], dau: [-32, 0, 0] }) },

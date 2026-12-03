@@ -350,6 +350,6 @@ export function xemDang(cv, o = {}) {
   const san = new THREE.Mesh(new THREE.CircleGeometry(70, 40), chat('#3a3d48')); san.rotation.x = -Math.PI / 2; canh.add(san);
   const H = o.cao || 130, n = nguoiKhop(H, o.da || '#d8b08c', o.ao || '#a8473c', 1); canh.add(n);
   const cam = new THREE.PerspectiveCamera(30, cv.width / cv.height, 1, 5000); cam.position.set(H * 0.95, H * 0.75, H * 1.7); cam.lookAt(0, H * 0.45, 0);
-  const ve = (khop) => { datDang(n, khop); r.render(canh, cam); };
+  const ve = (khop) => { datDang(n, khop); r.render(canh, cam); }; r.render(canh, cam); // vẽ nháp một lần: lần chụp đầu của ngữ cảnh mới hay ra ảnh trống
   return { ve, anh: (khop) => { ve(khop); return cv.toDataURL('image/jpeg', 0.8); }, huy: () => { canh.traverse((x) => x.geometry?.dispose()); r.dispose(); r.forceContextLoss(); } };
 }

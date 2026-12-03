@@ -1,0 +1,16 @@
+{
+  "_ghi": "SỔ LUẬT PLAN NHÂN BẢN ★ ROAS (anh 03/12/2026 'chuẩn hoá bước plan này vì có khả nhiều yêu cầu'): MỖI YÊU CẦU CỦA ANH = MỘT MỤC ở đây (khoá · giá trị · câu anh · ngày). apps/etp/plan-nhan-ban.py đọc sổ này, KHÔNG gõ số trong mã, và in nguyên danh sách dưới mục 'Luật plan đang áp' mỗi lần ra plan. Yêu cầu mới cùng loại = sửa giá trị; loại mới = thêm mục + một chỗ đọc trong plan-nhan-ban.py (tu_kiem đỏ khi sổ có khoá mà mã không đọc).",
+  "luat": [
+    {"khoa": "so_camp", "gia_tri": 70, "mo_ta": "số camp mỗi lượt (mặc định, --so đè)", "anh": "lượt 70 camp 02/12", "ngay": "02/12/2026"},
+    {"khoa": "ns", "gia_tri": 5, "mo_ta": "ngân sách mỗi camp $ (mặc định, --ns đè)", "anh": "camp mới đều $5", "ngay": "25/11/2026"},
+    {"khoa": "goc_chi_min", "gia_tri": 10, "mo_ta": "gốc = camp ACTIVE lãi 3 ngày đã khép, chi ≥ $X và thu > chi", "anh": "nhân bản từ camp đang lãi", "ngay": "02/12/2026"},
+    {"khoa": "nguon_nha", "gia_tri": true, "mo_ta": "lấy gốc từ camp nhà (etp.camp)", "anh": "nhân bản camp phim nhà", "ngay": "02/12/2026"},
+    {"khoa": "nguon_doi", "gia_tri": "qua_cong", "mo_ta": "lấy gốc từ camp Đội (etp.camp_ngoai) của MỌI phim qua cổng lên camp: nhóm gốc Âu-Mỹ hoặc miễn (Đội thắng / anh vượt chặn), không trong sổ phim cấm; phim chưa chấm nhóm gốc thì bỏ (cổng sẽ chặn). Giá trị 'doi_thang' = chỉ phim Đội thắng như cũ", "anh": "trong phần Phim đội cũng có nhiều camp lãi (bài post tốt) thì cũng có plan lên cả từ đó", "ngay": "03/12/2026"},
+    {"khoa": "muc_roas", "gia_tri": [0.9, 1.0, 1.1, 1.2], "mo_ta": "các mức ★ ROAS; chia theo ROI % 7 ngày đã khép của từng mức, mức lỗ không nhận; cặp (gốc, mức) đã nhân bản thì bỏ", "anh": "ROAS 0.9–1.2", "ngay": "02/12/2026"},
+    {"khoa": "tran_phim", "gia_tri": 0.15, "mo_ta": "CHIA GIỎ: trọng số phim = lãi 3 ngày ÷ (1 + camp nhà đang chạy); trần mỗi phim X × lượt (nới tới số camp ÷ số phim khi ít phim)", "anh": "cần chia bánh ra nhiều giỏ để an toàn về lâu dài. Phim đang lãi vẫn lên nhưng tỷ lệ thấp hơn với phim chưa tạo đủ camp mới", "ngay": "03/12/2026"},
+    {"khoa": "tru_am_chi", "gia_tri": 3, "mo_ta": "camp nhà đang chạy KHÔNG đếm camp âm 3 ngày đã khép (chi ≥ $X, thu < chi) — máy luật sẽ cắt chúng", "anh": "đã tính các camp đang bị âm hiện tại sẽ bị cắt và dừng ở các phim đang lãi chưa", "ngay": "03/12/2026"},
+    {"khoa": "luong", "gia_tri": 15, "mo_ta": "số camp đẩy song song (nhan-ban nhả khe CPU ngay sau lệnh tạo)", "anh": "bên etho cho phép đẩy đồng thời mà sao phải tuần tự", "ngay": "03/12/2026"},
+    {"khoa": "phut_moi_camp", "gia_tri": 7, "mo_ta": "phút một camp từ gửi tới Meta đồng bộ xong (ước giờ xong = ⌈số camp ÷ luồng⌉ × X)", "anh": "dự trù về thời gian delay khi tạo camp", "ngay": "03/12/2026"},
+    {"khoa": "chot_truoc_phut", "gia_tri": 2, "mo_ta": "dừng nhận camp mới X phút trước mốc chót của khung 22:00 (tạo sau 21:50 là sang khung 22h HÔM SAU)", "anh": "21:30 ổn ko", "ngay": "03/12/2026"}
+  ]
+}

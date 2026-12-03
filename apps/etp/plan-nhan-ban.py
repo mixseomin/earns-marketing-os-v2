@@ -2,7 +2,9 @@
 """PLAN NHÂN BẢN CAMP ★ ROAS: một lệnh ra bảng "lên kiểu gì, phim nào, clone từ camp nào, ROAS bao nhiêu, bộ tk nào" (anh 03/12/2026).
 Thay cho script tay /root/nb70.py + nb70w.py ngày 02/12 (anh: "chuẩn hoá chúng để ko phải dò nhiều lần lặp lại").
 Mọi con số lấy từ dữ liệu, không gõ tay:
-  · gốc = camp ACTIVE lãi 3 ngày đã khép (chi ≥ $10, thu > chi): camp nhà (etp.camp) + camp Đội của phim Đội thắng (cong.phim_doi_thang)
+  · SỔ LUẬT apps/etp/plan-nhan-ban-luat.json: mọi số / điều kiện dưới đây đọc từ sổ, mỗi yêu cầu anh một mục; plan in lại toàn sổ
+  · gốc = camp ACTIVE lãi 3 ngày đã khép (chi ≥ $10, thu > chi): camp nhà (etp.camp) + camp Đội (etp.camp_ngoai) của mọi phim qua cổng lên camp
+    (Âu-Mỹ hoặc miễn, không trong sổ cấm — anh 03/12/2026 "trong phần Phim đội cũng có nhiều camp lãi")
   · CHIA GIỎ (anh 03/12/2026: "chia bánh ra nhiều giỏ để an toàn về lâu dài"): số bản mỗi phim chia theo
     lãi 3 ngày ÷ (1 + số camp nhà ACTIVE của phim) — phim đã nhiều camp nhà vẫn nhận nhưng tỷ lệ thấp, phim lãi mà ít camp nhà nhận nhiều;
     trần mỗi phim TRAN_PHIM (15%) của lượt (nới tới so/số phim khi ít phim); không quá số cặp gốc × mức còn trống
@@ -21,10 +23,11 @@ D = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, D)
 R = os.path.dirname(os.path.dirname(D))
 NB = os.path.join(R, "apps/xuong-video/scripts/ethopex/nhan-ban.py")
 THU_MUC = "/root/plan-nhan-ban"
-PHUT_MOI_CAMP = 7      # một camp từ gửi tới Meta đồng bộ xong ~3–7 phút (đo 02/12/2026); tổng ≈ ⌈số camp ÷ luồng⌉ × 7 phút
-LUONG = 15             # 02/12: 7 luồng nhưng nhan-ban giữ khe SONG_SONG=2 suốt lúc chờ đồng bộ → 69 camp 72 phút; nay nhả khe sau lệnh tạo
-MUC = (0.9, 1.0, 1.1, 1.2)
-TRAN_PHIM = 0.15
+# MỌI SỐ / ĐIỀU KIỆN của plan nằm ở sổ luật plan-nhan-ban-luat.json (anh 03/12/2026 "chuẩn hoá bước plan này vì có khả nhiều yêu cầu") — mỗi yêu cầu anh một mục
+SO_LUAT = json.load(open(os.path.join(D, "plan-nhan-ban-luat.json")))["luat"]
+L = {x["khoa"]: x["gia_tri"] for x in SO_LUAT}
+PHUT_MOI_CAMP = L["phut_moi_camp"]; LUONG = L["luong"]; MUC = tuple(L["muc_roas"]); TRAN_PHIM = L["tran_phim"]
+KHOA_DOC = {"so_camp", "ns", "goc_chi_min", "nguon_nha", "nguon_doi", "muc_roas", "tran_phim", "tru_am_chi", "luong", "phut_moi_camp", "chot_truoc_phut"}   # khoá mã này đọc
 COT = ("#", "Phim", "Kiểu", "K/D", "Clone từ camp", "Bộ gốc", "ROI gốc 3 ngày", "ROI gốc hôm nay", "ROAS", "Bộ tk lên", "Ngân sách $")
 
 
@@ -105,6 +108,8 @@ def tu_kiem():
     k, c = moc_khung(dt.datetime(2026, 12, 3, 20, 30))
     assert (k, c) == (dt.datetime(2026, 12, 3, 22), dt.datetime(2026, 12, 3, 21, 50)), (k, c)
     assert moc_khung(dt.datetime(2026, 12, 3, 21, 55))[0] == dt.datetime(2026, 12, 4, 22)       # quá 21:50 → khung 22h hôm sau
+    assert {x["khoa"] for x in SO_LUAT} == KHOA_DOC, ("sổ luật lệch mã đọc", {x["khoa"] for x in SO_LUAT} ^ KHOA_DOC)   # yêu cầu ghi sổ mà mã chưa đọc → đỏ
+    assert all(x.get("anh") and x.get("ngay") and x.get("mo_ta") for x in SO_LUAT), "mục sổ luật thiếu câu anh / ngày / mô tả"
     print("tự kiểm: đạt")
 
 
@@ -116,18 +121,29 @@ def doc_du_lieu(so):
     s = iu.spec_from_file_location("bao_plan", os.path.join(D, "bao-plan.py")); bp = iu.module_from_spec(s); s.loader.exec_module(bp)
     kl = bp.kieu_link(doc("form-chu.json"), doc("chu-kieu.json"))
     if not kl: raise SystemExit("KHÔNG đọc được form-chu.json / chu-kieu.json — cột K/D sẽ sai, dừng")
-    doi_thang = sorted({int(x) for x in CG.phim_doi_thang()}) or [0]
+    mien = {int(x) for x in CG.phim_mien_au_my()}
+    nhom = {int(r[0]): r[1] for r in q("select content_id, coalesce(nhom_goc,'') from etp.phim")}
+    bo_doi = {}   # phim Đội bị bỏ: {phim: lý do}
+    def qua_cong(p):   # cùng điều kiện cổng lên camp cong.kiem: sổ phim cấm + chỉ Âu-Mỹ (trừ miễn) — không gọi ly_au_my vì nó chấm AI phim chưa chấm
+        if L["nguon_doi"] == "doi_thang" and p not in CG.phim_doi_thang(): return "không phải phim Đội thắng"
+        if CG.phim_cam(cts=[p]): return "sổ phim cấm"
+        if p in mien or nhom.get(p) == "au_my": return None
+        return f"nhóm gốc {nhom.get(p) or 'chưa chấm'}"
     S3 = "select camp_id, sum(chi) chi, sum(thu) thu from etp.{t} where ngay >= current_date-3 and ngay < current_date group by 1"
     SN = "select camp_id, sum(chi) chi, sum(thu) thu from etp.{t} where ngay = current_date group by 1"
     goc = []
-    for t, tn, la_doi in (("camp", "so_ngay", False), ("camp_ngoai", "so_ngay_ngoai", True)):
-        loc = f" and c.content_id in ({','.join(map(str, doi_thang))})" if la_doi else ""
+    nguon = ([("camp", "so_ngay", False)] if L["nguon_nha"] else []) + ([("camp_ngoai", "so_ngay_ngoai", True)] if L["nguon_doi"] else [])
+    for t, tn, la_doi in nguon:
+        loc = ""
         bo = "''" if la_doi else "coalesce(c.bo,'')"
         for r in q(f"""with s as ({S3.format(t=tn)}), h as ({SN.format(t=tn)})
             select c.content_id, c.camp_id, {bo}, s.chi, s.thu, coalesce(h.chi,0), coalesce(h.thu,0), coalesce(b.link,''), coalesce(p.ten,'')
             from etp.{t} c join s using(camp_id) left join h using(camp_id) left join etp.thu_vien_phim p on p.content_id = c.content_id
             left join etp.bai_cr b on b.creative_id = etp.creative_cua(c.creative_id, c.ten)
-            where s.chi >= 10 and s.thu > s.chi and c.trang_thai = 'ACTIVE' and c.content_id is not null{loc}"""):
+            where s.chi >= {float(L["goc_chi_min"])} and s.thu > s.chi and c.trang_thai = 'ACTIVE' and c.content_id is not null{loc}"""):
+            if la_doi:
+                ly = bo_doi.get(int(r[0])) if int(r[0]) in bo_doi else qua_cong(int(r[0]))
+                if ly: bo_doi[int(r[0])] = ly; continue
             goc.append(dict(phim=int(r[0]), camp=int(r[1]), bo=r[2], chi=float(r[3]), thu=float(r[4]), chi_h=float(r[5]), thu_h=float(r[6]),
                             kd=kl.get(bp.mien(r[7]), "?"), ten=r[8], doi=la_doi, lai=float(r[4]) - float(r[3])))
     muc7 = {float(r[0]): (float(r[1]), float(r[2])) for r in q("""with s as (select camp_id, sum(chi) chi, sum(thu) thu from etp.so_ngay
@@ -141,15 +157,15 @@ def doc_du_lieu(so):
     for (t,) in q(r"select ten from etp.camp where ten ~ 'roas [0-9.]+ duplicate by [0-9]+'"):
         m = re.search(r"roas ([0-9.]+) duplicate by (\d+)", t); da.add((int(m.group(2)), float(m.group(1))))
     # camp nhà đang chạy của phim, TRỪ camp đang âm (3 ngày khép chi ≥ $3, thu < chi) — máy luật sẽ cắt / dừng chúng nên không tính là giỏ đã đầy (anh 03/12/2026)
-    dang_chay = {int(r[0]): int(r[1]) for r in q("""with s as (select camp_id, sum(chi) chi, sum(thu) thu from etp.so_ngay
+    dang_chay = {int(r[0]): int(r[1]) for r in q(f"""with s as (select camp_id, sum(chi) chi, sum(thu) thu from etp.so_ngay
             where ngay >= current_date-3 and ngay < current_date group by 1)
             select c.content_id, count(*) from etp.camp c left join s using(camp_id)
-            where c.trang_thai='ACTIVE' and c.content_id is not null and not (coalesce(s.chi,0) >= 3 and s.thu < s.chi) group by 1""")}
-    return goc, muc7, muc_w, BO, bo_dem, da, dang_chay
+            where c.trang_thai='ACTIVE' and c.content_id is not null and not (coalesce(s.chi,0) >= {float(L["tru_am_chi"])} and s.thu < s.chi) group by 1""")}
+    return goc, muc7, muc_w, BO, bo_dem, da, dang_chay, bo_doi
 
 
 def in_plan(so, ns):
-    goc, muc7, muc_w, BO, bo_dem, da, dang_chay = doc_du_lieu(so)
+    goc, muc7, muc_w, BO, bo_dem, da, dang_chay, bo_doi = doc_du_lieu(so)
     plan = xep(goc, so, muc_w, bo_dem, da, dang_chay)
     g = {x["camp"]: x for x in goc}
     ten_bo = lambda b: f"{b} · {BO[b]['ten'].split(' · ')[0]}" if b in BO else str(b)
@@ -177,8 +193,12 @@ def in_plan(so, ns):
     print("- Mức ROAS (7 ngày đã khép, camp ★ ROAS): " + " · ".join(
         f"{m:g}: chi ${muc7[m][0]:.0f} ROI {roi(*muc7[m]):+d}%" + ("" if m in muc_w else " (lỗ → không nhận)") for m in MUC if m in muc7))
     print("- Bộ tk (camp ACTIVE hiện có → + plan): " + " · ".join(f"{ten_bo(b)}: {bo_dem[b]} → +{sum(p['bo'] == b for p in plan)}" for b in sorted(bo_dem)))
-    print(f"- Gốc đủ điều kiện: {len(goc)} camp ({sum(x['doi'] for x in goc)} của Đội) · cặp (gốc, mức) đã nhân bản trước đó bỏ qua: {len(da)}")
-    print("- Giờ chạy: lệnh trực tiếp → nhan-ban.py lên ngay (today) khi chạy; chạy sau 22:00 VN thì camp active trong 2–20 phút")
+    print(f"- Gốc đủ điều kiện: {len(goc)} camp ({sum(x['doi'] for x in goc)} của Đội, {len({x['phim'] for x in goc if x['doi']})} phim Đội) · cặp (gốc, mức) đã nhân bản trước đó bỏ qua: {len(da)}")
+    if bo_doi: print("- Phim Đội có camp lãi nhưng KHÔNG qua cổng lên camp (bỏ): " + " · ".join(f"{p} ({ly})" for p, ly in sorted(bo_doi.items())))
+    print("\n### Luật plan đang áp (sổ apps/etp/plan-nhan-ban-luat.json — yêu cầu mới thêm một mục ở đó)")
+    for x in SO_LUAT: print(f"- **{x['khoa']}** = {x['gia_tri']} · {x['mo_ta']} — anh {x['ngay']}: \"{x['anh']}\"")
+    k, c = moc_khung(dt.datetime.now(dt.timezone.utc).replace(tzinfo=None) + dt.timedelta(hours=7))
+    print(f"- Giờ chạy: camp hẹn khung {k:%H:%M %d/%m}; {len(plan)} camp · {LUONG} luồng ≈ {-(-len(plan) // LUONG) * PHUT_MOI_CAMP} phút → bắt đầu trước {c - dt.timedelta(minutes=-(-len(plan) // LUONG) * PHUT_MOI_CAMP + L['chot_truoc_phut']):%H:%M}")
     os.makedirs(THU_MUC, exist_ok=True)
     f = f"{THU_MUC}/{dt.date.today().isoformat()}.json"; json.dump(plan, open(f, "w"), ensure_ascii=False, indent=0)
     print(f"\nTệp plan: box3 {f} — CHƯA lên camp nào. Lên: plan-nhan-ban.py --chay --lenh \"<câu anh>\"")
@@ -202,7 +222,7 @@ def chay(lenh, luong, qua_khung=False):
     plan = json.load(open(f)); claim = f"{f[:-5]}-claim"; out = f"{f[:-5]}-ketqua.jsonl"; os.makedirs(claim, exist_ok=True)
     khoa = threading.Lock()
     vn = lambda: dt.datetime.now(dt.timezone.utc).replace(tzinfo=None) + dt.timedelta(hours=7)
-    khung, chot = moc_khung(vn()); chot -= dt.timedelta(minutes=2)
+    khung, chot = moc_khung(vn()); chot -= dt.timedelta(minutes=L["chot_truoc_phut"])
     xong_du_kien = vn() + dt.timedelta(minutes=-(-len(plan) // max(luong, 1)) * PHUT_MOI_CAMP)
     print(f"{len(plan)} camp · {luong} luồng · ~{PHUT_MOI_CAMP:g} phút/camp → dự kiến xong {xong_du_kien:%H:%M} · khung chạy {khung:%H:%M %d/%m} · chốt tạo {chot:%H:%M}", flush=True)
     if xong_du_kien > chot and not qua_khung:
@@ -255,4 +275,4 @@ if __name__ == "__main__":
     elif "--chay" in a:
         if not o("--lenh"): raise SystemExit('--chay cần --lenh "<nguyên văn câu anh>"')
         chay(o("--lenh"), int(o("--luong", LUONG)), "--qua-khung" in a)
-    else: in_plan(int(o("--so", 70)), int(o("--ns", 5)))
+    else: in_plan(int(o("--so", L["so_camp"])), int(o("--ns", L["ns"])))

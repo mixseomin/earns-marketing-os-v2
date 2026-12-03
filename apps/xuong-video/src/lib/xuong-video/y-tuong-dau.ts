@@ -22,7 +22,7 @@ export function theLoaiCua(chu: string): string[] { const t = chu.toLowerCase(),
   if (/siêu anh hùng|super ?hero|sức mạnh|phép|bay/.test(t)) r.push('sieu_anh_hung'); if (/tình|yêu|romance/.test(t)) r.push('tinh_cam'); if (/kinh dị|ma |horror|rùng rợn/.test(t)) r.push('kinh_di'); if (/hài|comedy|vui nhộn/.test(t)) r.push('hai');
   return r; }
 
-const YT = z.object({ ten: z.string(), logline: z.string().describe('1 câu: ai muốn gì, cản trở gì, cái giá'), nut: z.string().describe('điều KHÔNG ai đoán trước — cú xoay / góc nhìn mới'), hinh: z.string().describe('3–5 nhịp kể bằng HÌNH, không cần lời, người xem vẫn hiểu'), cam: z.string().describe('cảm xúc đọng lại cuối phim'), truc: z.string().describe('khác các ý kia ở trục nào') });
+const YT = z.object({ ten: z.string(), logline: z.string().describe('1 câu: ai muốn gì, điều gì cản trở, cái gì đổi khác sau phim'), nut: z.string().describe('điều KHÔNG ai đoán trước — cú xoay / góc nhìn mới'), hinh: z.string().describe('3–5 nhịp kể bằng HÌNH, không cần lời, người xem vẫn hiểu'), cam: z.string().describe('cảm xúc đọng lại cuối phim'), truc: z.string().describe('khác các ý kia ở trục nào') });
 export type YTuong = z.infer<typeof YT>;
 
 /** 6 hướng cốt truyện khác hẳn nhau, tránh khuôn sáo */
@@ -33,8 +33,8 @@ const taDaDung = (ds: YDaDung[]) => ds.map((d) => `Tập ${d.tap} «${d.ten}»: 
 export async function sinhYTuong(o: { brief: string; boiCanh: string; thoiLuongS: number; model?: string; n?: number; daDung?: YDaDung[]; khuonMoi?: string[]; so?: string }) {
   const ks = [...theLoaiCua(o.brief).flatMap((k) => KHUON_SAO[k] ?? []), ...(o.khuonMoi ?? [])];
   return sinhJson({ schema: z.object({ y: z.array(YT) }), max_tokens: 7000, ten: 'y-tuong-dau', model: o.model,
-    system: `Bạn là biên kịch phim ngắn đoạt giải, ghét sự tầm thường. Đưa ra ${o.n ?? 6} hướng cốt truyện KHÁC HẲN NHAU cho một phim ${o.thoiLuongS} giây — mỗi hướng khác ở ÍT NHẤT MỘT TRỤC LỚN: ai là trung tâm (có thể không phải nhân vật chính quen thuộc), biến cố / sức mạnh phải TRẢ GIÁ gì, đổi thể loại pha trộn, đổi thời điểm kể (bắt đầu từ kết), giọng phim (lặng, hài đen, ngụ ngôn...).
-Phim ngắn kể bằng HÌNH: mỗi ý phải hiểu được khi tắt tiếng. Cụ thể, có hình ảnh, có cái giá thật. TUYỆT ĐỐI KHÔNG dùng các khuôn sáo sau (kể cả biến thể):\n- ${ks.join('\n- ')}${o.daDung?.length ? `\n\nCÁC TẬP TRƯỚC CỦA PHIM ĐÃ DÙNG những lõi dưới đây — KHÔNG lặp lại lõi, cơ chế sức mạnh, kiểu cái giá hay kiểu kết của chúng; tập mới phải mở một hướng chưa đi:\n${taDaDung(o.daDung)}` : ''}\nĐừng để cả ${o.n ?? 6} ý cùng một khuôn (vd cùng 'phép màu đổi bằng hy sinh'): mỗi ý một cơ chế kịch tính khác.`,
+    system: `Bạn là biên kịch phim ngắn đoạt giải, ghét sự tầm thường. Đưa ra ${o.n ?? 6} hướng cốt truyện KHÁC HẲN NHAU cho một phim ${o.thoiLuongS} giây — mỗi hướng khác ở ÍT NHẤT MỘT TRỤC LỚN: ai là trung tâm (có thể không phải nhân vật chính quen thuộc), động cơ kịch (đánh đổi, hiểu lầm, đuổi bắt, bí mật, đối đầu, hài, lựa chọn đạo đức...) — KHÔNG để mọi ý cùng khuôn 'sức mạnh đổi bằng cái giá', tối đa MỘT ý dùng khuôn đánh đổi, đổi thể loại pha trộn, đổi thời điểm kể (bắt đầu từ kết), giọng phim (lặng, hài đen, ngụ ngôn...).
+Phim ngắn kể bằng HÌNH: mỗi ý phải hiểu được khi tắt tiếng. Cụ thể, có hình ảnh, có xung đột thật. TUYỆT ĐỐI KHÔNG dùng các khuôn sáo sau (kể cả biến thể):\n- ${ks.join('\n- ')}${o.daDung?.length ? `\n\nCÁC TẬP TRƯỚC CỦA PHIM ĐÃ DÙNG những lõi dưới đây — KHÔNG lặp lại lõi, cơ chế sức mạnh, kiểu cái giá hay kiểu kết của chúng; tập mới phải mở một hướng chưa đi:\n${taDaDung(o.daDung)}` : ''}\nĐừng để cả ${o.n ?? 6} ý cùng một khuôn (vd cùng 'phép màu đổi bằng hy sinh'): mỗi ý một cơ chế kịch tính khác.`,
     user: `Đề bài:\n${o.brief}\n\nNhân vật / bối cảnh có sẵn của phim (dùng được, không bắt buộc hết):\n${o.boiCanh}${o.so ? `\n\n${o.so}` : ''}`,
     kiem: (d) => (d.y.length < 4 ? 'quá ít ý tưởng' : null) });
 }

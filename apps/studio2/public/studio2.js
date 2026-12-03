@@ -1956,7 +1956,7 @@ function veKhung() {
   const T = tong(), { c, s } = canhTai(Math.min(E.t, T - 0.001)), p = Math.min(1, Math.max(0, (E.t - s) / c.tg)), a = $('#kA'), v = $('#kV');
   const ng = pro() && nguonCo().includes(E.nguon) ? E.nguon : 'anh', rieng = ng === 'clip' ? c.vid : ng === '3d' ? c.vid3 : null, src = rieng || (ng === 'clip' ? vidTap(c) : ng === '3d' ? D.vid3 : null), tu0 = rieng ? (ng === 'clip' ? c.tuV : c.tu3) : c.tu, hopBat = pro() && E.hop && ng === '3d' && !E.chay && !!c.hop && Math.abs(E.t - s) < 0.05, coVid = !!src && tu0 != null && !hopBat, laLop = ng === 'lop' && !!c.lop, anh = laLop ? c.nen : ng === '3d' && c.k3 ? c.k3 : hinh(c, p);
   $('#w-xem').style.setProperty('--r', TILE[D.tile]);
-  if (a.dataset.src !== anh) { a.dataset.src = anh; a.src = anh; }
+  doiAnh(a, anh); const kk = D.canh[D.canh.indexOf(c) + 1]; if (kk) napAnh(ng === 'lop' && kk.nen ? kk.nen : ng === '3d' && kk.k3 ? kk.k3 : hinh(kk));
   a.style.transform = ng !== 'anh' && !(ng === 'lop' && !laLop) ? 'none' : { 'Phóng gần': `scale(${1 + 0.14 * p})`, 'Lùi xa': `scale(${1.14 - 0.14 * p})`, 'Lia ngang': `scale(1.12) translateX(${(p - 0.5) * 7}%)`, 'Đứng yên': 'none' }[c.cd];
   a.style.opacity = ng === 'anh' && E.chay && c.chuyen === 'Mờ dần' && s > 0 && E.t - s < 0.5 ? ((E.t - s) / 0.5).toFixed(2) : 1;
   v.hidden = !coVid;
@@ -1975,6 +1975,15 @@ function veKhung() {
   veSs(c, s, ng);
   if (E.canhDang !== c.id) { E.canhDang = c.id; E.solo = null; if (pro()) { if (co('mb')) veMb(); if (co('lp')) veLp(); if (co('nk')) { E.nkMo = null; veNk(); } document.querySelectorAll('.pc-o.dang').forEach((x) => x.classList.remove('dang')); document.querySelector(`.pc-o[data-g="${c.id}"]`)?.classList.add('dang'); } }
 }
+// Đổi ảnh khung xem không nháy (góp ý #2031): gán src thẳng thì trình duyệt xoá ảnh cũ, hiện nền tối tới khi ảnh mới tải xong.
+// Giữ ảnh cũ, tải + giải mã ảnh mới ở ngoài rồi mới thay; ảnh đã nạp sẵn (shot kế) thì thay ngay.
+const ANH_SAN = new Map();
+function napAnh(src) { if (!src) return null; let x = ANH_SAN.get(src); if (!x) { x = new Image(); x.decoding = 'async'; x.src = src; x.p = x.decode().catch(() => {}); ANH_SAN.set(src, x); if (ANH_SAN.size > 24) ANH_SAN.delete(ANH_SAN.keys().next().value); } return x; }
+function doiAnh(a, src) {
+  if (a.dataset.src === src) return; a.dataset.src = src; if (!src) { a.removeAttribute('src'); return; }
+  const x = napAnh(src); if (x.complete && x.naturalWidth) { a.src = src; return; }
+  x.p.then(() => { if (a.dataset.src === src) a.src = src; });
+}
 // Nạp trước tệp video của shot kế (góp ý #2031) để lúc chuyển shot trình duyệt đã có sẵn, không chờ mạng
 const NAP_TRUOC = new Map();
 function napTruoc(ng, c) {
@@ -1992,7 +2001,7 @@ function veSs(c, s, ng) {
     ds.forEach((n) => vg.insertAdjacentHTML('beforeend', `<div class="k k-ss" data-ng="${n}" data-ten="${TEN_NG[n]}"><img alt=""><video playsinline muted preload="metadata" hidden></video></div>`)); }
   vg.querySelectorAll('.k-ss').forEach((o) => { const n = o.dataset.ng, a = o.querySelector('img'), v = o.querySelector('video');
     const rieng = n === 'clip' ? c.vid : n === '3d' ? c.vid3 : null, src = rieng || (n === 'clip' ? vidTap(c) : n === '3d' ? D.vid3 : null), tu0 = rieng ? (n === 'clip' ? c.tuV : c.tu3) : c.tu, coVid = !!src && tu0 != null;
-    const anh = n === 'lop' && c.nen ? c.nen : n === '3d' && c.k3 ? c.k3 : hinh(c, Math.min(1, Math.max(0, (E.t - s) / c.tg))); if (a.dataset.src !== anh) { a.dataset.src = anh; a.src = anh; }
+    const anh = n === 'lop' && c.nen ? c.nen : n === '3d' && c.k3 ? c.k3 : hinh(c, Math.min(1, Math.max(0, (E.t - s) / c.tg))); doiAnh(a, anh);
     v.hidden = !coVid; if (!coVid) { if (!v.paused) v.pause(); return; }
     if (v.dataset.src !== src) { v.dataset.src = src; v.src = src; } const d = tu0 + Math.min(E.t - s, c.tg);
     if (E.chay) { if (v.paused) { try { v.currentTime = d; } catch {} v.play().catch(() => {}); } else if (Math.abs(v.currentTime - d) > 0.35) v.currentTime = d; }

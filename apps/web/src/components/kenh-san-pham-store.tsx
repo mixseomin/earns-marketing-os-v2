@@ -6,7 +6,7 @@ import { useMemo } from 'react';
 import { MediaOpen, NutCay, Pager, Pill, useMediaViewer, usePaged, type MediaViewerItem } from '@/components/ui';
 import { useShallowParam } from '@/lib/url-shallow';
 import { extLinkProps } from '@/lib/external-url';
-import { nhomStore, type MucStore, type NhomStore, type Store } from '@/lib/store/so-store';
+import { nhomStore, type MucStore, type NhomStore, type SpTrang, type Store } from '@/lib/store/so-store';
 import type { DongSp } from '@/lib/tai-san/loai-sp';
 
 const phu: React.CSSProperties = { color: 'var(--fg-3)' };
@@ -52,20 +52,20 @@ function LuoiNhom({ n, mo }: { n: NhomStore; mo: (it: MediaViewerItem) => void }
   );
 }
 
-function CayStore({ st, dong, mo }: { st: Store; dong: DongSp[]; mo: (it: MediaViewerItem) => void }) {
+function CayStore({ st, dong, trang, mo }: { st: Store; dong: DongSp[]; trang: SpTrang[]; mo: (it: MediaViewerItem) => void }) {
   const [moSt, datSt] = useShallowParam('st', '');
   const [moN, datN] = useShallowParam('stn', '');
-  const nhom = useMemo(() => nhomStore(st, dong), [st, dong]);
+  const nhom = useMemo(() => nhomStore(st, dong, trang), [st, dong, trang]);
   const dangMo = moSt === st.ma || moSt === '';   // chưa chọn store nào → mở store đầu (thường chỉ một)
   return (
     <NutCay mo={dangMo} onDoi={() => datSt(dangMo ? '-' : st.ma)}
       dau={<img src={st.logo} alt={st.ten} width={36} height={36} style={{ borderRadius: 8, flex: 'none' }} />}
-      ten={<><b style={{ fontWeight: 600 }}>{st.ten}</b><Pill label={st.nen} size="xs" tone="soft" uppercase={false} mono={false} />
+      ten={<><b style={{ fontWeight: 600 }}>{st.ten}</b><Pill color="var(--fg-3)" label={st.nen} size="xs" tone="soft" uppercase={false} mono={false} />
         <a {...extLinkProps(st.url)} onClick={(e) => e.stopPropagation()} style={{ fontSize: 12, ...phu }}>{st.url.replace(/^https?:\/\//, '')} ↗</a></>}
       phu={[st.khau_hieu, st.tk ? `tài khoản vault #${st.tk}` : null, `${nhom.length} nhóm`].filter(Boolean).join(' · ')}>
       {nhom.map((n) => {
         const khoa = `${st.ma}/${n.ma}`;
-        const mo1 = moN === khoa;
+        const mo1 = moN === khoa || (moN === '' && n.ma === 'san-pham');   // chưa chọn nhóm → mở sẵn Sản phẩm
         return (
           <NutCay key={khoa} mo={mo1} onDoi={() => datN(mo1 ? '' : khoa)}
             ten={<><span style={{ fontWeight: 600 }}>{n.ten}</span><span style={{ ...phu, fontSize: 12 }}>{n.muc.length}</span></>}
@@ -78,11 +78,11 @@ function CayStore({ st, dong, mo }: { st: Store; dong: DongSp[]; mo: (it: MediaV
 }
 
 /** Widget Store: mọi store trong sổ apps/web/src/lib/store/so-store.json. */
-export function KenhSanPhamStore({ stores, dong }: { stores: Store[]; dong: DongSp[] }) {
+export function KenhSanPhamStore({ stores, dong, trang = {} }: { stores: Store[]; dong: DongSp[]; trang?: Record<string, SpTrang[]> }) {
   const v = useMediaViewer();
   return (
     <div role="tree" style={{ minWidth: 0 }}>
-      {stores.length ? stores.map((st) => <CayStore key={st.ma} st={st} dong={dong} mo={v.open} />)
+      {stores.length ? stores.map((st) => <CayStore key={st.ma} st={st} dong={dong} trang={trang[st.ma] ?? []} mo={v.open} />)
         : <div style={{ fontSize: 12, ...phu }}>chưa có store nào — thêm vào apps/web/src/lib/store/so-store.json</div>}
       {v.node}
     </div>

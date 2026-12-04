@@ -25,5 +25,11 @@ const sp = (khoaShop: string, url: string) => ({ loai: 'mo_hinh_3d', nen: 'gumro
 const ds = [sp('gumroad:jalistudio', 'https://x.com/a'), sp('gumroad:makalyn', 'https://jalistudio.gumroad.com/l/jali-star-ring'), sp('gumroad:makalyn', 'https://jalistudio2.gumroad.com/l/x')];
 assert.equal(spCuaStore(jali!, ds).length, 2, 'khớp theo khoá shop hoặc link dưới url store, không khớp tiền tố tên');
 assert.equal(nhomStore(jali!, ds)[0]!.ma, 'san-pham');
-assert.equal(nhomStore(jali!, [])[0]!.ma, 'triet-ly', 'không sản phẩm thì không có nhóm sống');
+const rong = nhomStore(jali!, []);
+assert.deepEqual(rong.slice(0, 2).map((n) => n.ma), ['san-pham', 'social'], 'nhóm sản phẩm + social luôn có');
+assert.match(rong[0]!.muc[0]!.ten, /Chưa có/, 'rỗng thì nói rõ chưa có');
+const trang = [{ url: 'https://jalistudio.gumroad.com/l/jali-star-ring?x=1', ten: 'Trùng' }, { url: 'https://jalistudio.gumroad.com/l/moi', ten: 'Mới', gia: 9 }];
+const g = nhomStore(jali!, ds, trang)[0]!.muc;
+assert.deepEqual(g.map((m) => m.ten), ['R', 'R', 'Mới'], 'trang công khai chỉ lấp món sổ bán chưa có');
+assert.match(g[2]!.phu!, /\$9/);
 console.log('so-store: đạt', STORES.length, 'store');

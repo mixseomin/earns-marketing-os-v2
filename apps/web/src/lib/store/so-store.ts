@@ -13,7 +13,11 @@ export type MucStore = {
   /** link ngoài (trang bán…) */ link?: string;
 };
 export type NhomStore = { ma: string; ten: string; mo_ta?: string; muc: MucStore[] };
-export type Store = { ma: string; ten: string; nen: string; shop: string; url: string; tk?: number; logo: string; khau_hieu?: string; nhom: NhomStore[] };
+/** Kênh social chính thức của store — chỉ ghi kênh CÓ THẬT (đã lập, đã kiểm link). */
+export type KenhSocial = { nen: string; ten: string; url: string; tk?: number };
+export type Store = { ma: string; ten: string; nen: string; shop: string; url: string; tk?: number; logo: string; khau_hieu?: string; social?: KenhSocial[]; nhom: NhomStore[] };
+/** Sản phẩm đọc từ trang công khai của store (trang-cong-khai.ts) — khai ở đây để hàm vẽ thuần, test được. */
+export type SpTrang = { url: string; ten: string; mo_ta?: string; gia?: number; tien?: string; anh?: string };
 
 type Tho = Omit<Store, 'ma'>;
 export const STORES: Store[] = Object.entries(SO as unknown as Record<string, Tho | string>)
@@ -29,11 +33,23 @@ export function spCuaStore(st: Pick<Store, 'shop' | 'url'>, dong: DongSp[]): Don
   return dong.filter((d) => d.s.khoa === st.shop || (!!g && goc(d.x.url).startsWith(g + '/')));
 }
 
-/** Nhóm của một store để vẽ: nhóm sản phẩm sống (đứng đầu, chỉ khi có) + nhóm sổ tay. */
-export function nhomStore(st: Store, dong: DongSp[]): NhomStore[] {
+const sach = (u: string | null | undefined) => goc(u).split(/[?#]/)[0]!;
+
+/** Nhóm của một store để vẽ: 🛒 Sản phẩm (sổ bán + trang công khai, khử trùng theo link; luôn có) → 📣 Kênh social (luôn có)
+ *  → nhóm sổ tay. Nhóm rỗng vẫn hiện một dòng nói rõ "chưa có" để không ai tưởng widget quên. */
+export function nhomStore(st: Store, dong: DongSp[], trang: SpTrang[] = []): NhomStore[] {
   const sp = spCuaStore(st, dong);
-  const song: NhomStore[] = sp.length ? [{ ma: 'san-pham', ten: '🛒 Sản phẩm đang có', mo_ta: 'đọc từ nền tảng bán, không ghi tay',
-    muc: sp.map((d) => ({ ten: d.x.ten, anh: d.x.anh ?? undefined, link: d.x.url ?? undefined,
-      phu: [d.x.trangThai === 'dang_ban' ? 'đang bán' : d.x.trangThai, d.x.gia != null ? `$${d.x.gia}` : null, d.x.don != null ? `${d.x.don} đơn` : null].filter(Boolean).join(' · ') })) }] : [];
-  return [...song, ...st.nhom];
+  const daCo = new Set(sp.map((d) => sach(d.x.url)));
+  const tuSo: MucStore[] = sp.map((d) => ({ ten: d.x.ten, anh: d.x.anh ?? undefined, link: d.x.url ?? undefined,
+    phu: [d.x.trangThai === 'dang_ban' ? 'đang bán' : d.x.trangThai, d.x.gia != null ? `$${d.x.gia}` : null, d.x.don != null ? `${d.x.don} đơn` : null].filter(Boolean).join(' · ') }));
+  const tuTrang: MucStore[] = trang.filter((t) => !daCo.has(sach(t.url))).map((t) => ({ ten: t.ten, anh: t.anh, link: t.url,
+    phu: ['đang bán', t.gia != null ? `${t.tien && t.tien !== 'USD' ? t.tien + ' ' : '$'}${t.gia}` : null, t.mo_ta].filter(Boolean).join(' · ') }));
+  const hang = [...tuSo, ...tuTrang];
+  const sanPham: NhomStore = { ma: 'san-pham', ten: '🛒 Sản phẩm', mo_ta: `đọc từ ${st.nen} (sổ bán + trang công khai), không ghi tay`,
+    muc: hang.length ? hang : [{ ten: 'Chưa có sản phẩm nào đang bán', chu: `Trang ${st.url} chưa liệt kê sản phẩm.` }] };
+  const ks = st.social ?? [];
+  const social: NhomStore = { ma: 'social', ten: '📣 Kênh social', mo_ta: 'kênh chính thức của store',
+    muc: ks.length ? ks.map((k) => ({ ten: `${k.nen} · ${k.ten}`, link: k.url, chu: k.url, phu: k.tk ? `vault #${k.tk}` : undefined }))
+      : [{ ten: 'Chưa có kênh social chính thức', chu: 'Store chưa có trang Pinterest / Instagram / TikTok / YouTube / Facebook nào. Lập kênh xong thì ghi vào "social" của store trong apps/web/src/lib/store/so-store.json.' }] };
+  return [sanPham, social, ...st.nhom];
 }

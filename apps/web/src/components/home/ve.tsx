@@ -21,6 +21,7 @@ import { AiUsageCard } from '@/components/ai-usage-card';
 import { TaiSanMaTran, TaiSanShop, TaiSanSo, TaiSanVideoNgan, TaiSanWeb, kySocial } from '@/components/tai-san-tab';
 import { KenhNoiDungTab } from '@/components/kenh-noi-dung-tab';
 import { KenhYTuong } from '@/components/kenh-y-tuong';
+import { KenhSanPhamBangW, KenhSanPhamSoW } from '@/components/kenh-san-pham-tab';
 import { SeoMotSite } from '@/components/seo-tab';
 import { SteamsoloLangPanel } from '@/components/steamsolo-lang-panel';
 import { MailwizzListsPanel } from '@/components/mailwizz-lists-panel';
@@ -138,6 +139,8 @@ export const VE: Record<MaWidget, Ve> = {
   D5: (n) => <TaiSanMaTran ky={kySocial(n.ky)} />,
   D6: (n) => <KenhNoiDungTab ky={n.ky} anKy />,
   D7: () => <KenhYTuong />,
+  D8: () => <KenhSanPhamSoW />,
+  D9: () => <KenhSanPhamBangW />,
   E1: () => <SeoMotSite />,
   E2: () => <SteamsoloLangPanel />,
   F1: () => <MailwizzListsPanel />,

@@ -22,6 +22,7 @@ export const TAB_TRANG = {
     { key: 'doanhthu', label: 'Doanh thu', title: 'Lịch tiền mọi nguồn · affiliate · Awin' },
     { key: 'taisan', label: 'Tài sản', title: 'Mọi thứ sinh tiền hoặc sắp sinh tiền: website · site Shopdy · shop → sản phẩm (đang làm → chờ duyệt → đang bán)' },
     { key: 'kenh', label: 'Kênh nội dung', title: 'Kênh video trọn chuyện (YouTube…): sổ kênh · mẫu · hàng chờ · lộ trình · playlist · đang sản xuất (đồng hồ từng tập) · lịch · số' },
+    { key: 'sanpham', label: 'Kênh sản phẩm', title: 'Mọi sản phẩm nhà làm ra theo loại: sách · app · extension · plugin · khoá học · mô hình 3D · tài liệu số…' },
     { key: 'seo', label: 'SEO', title: 'Chỉ số nội bộ một site: GSC/Bing 30 ngày · truy vấn · Keyword Research · SteamSolo' },
     { key: 'email', label: 'Email', title: 'MailWizz · deliverability' },
     { key: 'duan', label: 'Dự án' },

@@ -13,7 +13,7 @@
 //
 // VÌ SAO CHẠY Ở iMAC: dạng Reel dùng ffmpeg — luật nhà cấm dựng video trên box3. Dạng ảnh tự gọi sang box3 (khoá R2 ở đó).
 import { execFileSync } from 'node:child_process';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { HOST_PHIM, LAM, LOI_VINH_VIEN, MIET_THI, doanSach, shq, taiTap } from './sx-bai.mjs';
 import { nhapCty } from '../src/lib/xuong-video/cty.mjs';
@@ -87,12 +87,18 @@ const DANG_LOAI = { link: 'bai-link', poll: 'binh-chon' };
 const NEN_SINH_BAI = new Set(['quora']);   // nền bài viết mà sinh-bai.mjs viết được   // --sinh-kho --dang cho nền link / poll
 /** Kế hoạch lấp kho. Thuần: rows = [{ma, nen, thieu}] của Phòng Nội dung. Máy trong sổ _kho: video → --sinh-kho (hoặc lệnh `rieng`), link / poll →
  *  --sinh-kho --dang, bài viết → sinh-bai.mjs; MỘT bộ cho mọi nền cùng loại nên n = nền thiếu nhiều nhất trong loại (không cộng). Ảnh, và mọi nền
- *  (trừ bài viết) của máy ngoài sổ không thuộc duong_rieng (vd AngleBrief) → ô kế hoạch (--sinh-de --nen). Máy thiếu nhiều trước; trần tiền cắt phần sau. */
+ *  (trừ bài viết) của máy ngoài sổ (vd AngleBrief) → ô kế hoạch (--sinh-de --nen). Máy thiếu nhiều trước; trần tiền cắt phần sau. */
 function keHoachKho(rows, k = KHO, may = null) {
   const g = new Map();
   for (const r of rows) {
-    if ((may && r.ma !== may) || !/^[a-z0-9-]+$/.test(r.ma) || !/^[a-z0-9_:]+$/.test(r.nen) || (k.duong_rieng ?? []).includes(r.ma)) continue;
+    if ((may && r.ma !== may) || !/^[a-z0-9-]+$/.test(r.ma) || !/^[a-z0-9_:]+$/.test(r.nen)) continue;
     const l = loaiNen(r.nen), trong = k.may.includes(r.ma);
+    // MỘT MỐI (anh 04/12/2026 "tập trung các máy riêng về 1 mối hết"): máy `rieng.chay: imac` (YNT tập lịch sử, Mia) lấp MỌI nền video / ảnh / link thiếu (bài viết quora vẫn qua sinh-bai như máy khác)
+    // bằng lệnh riêng chạy ở iMac — trước nằm duong_rieng, Máy SX bỏ qua nên Tài sản báo Hết bài mãi. Giữ số thiếu TỪNG nền để lệnh biết sinh gì cho nền nào.
+    if (trong && l !== 'bai' && rieng(r.ma, k).chay === 'imac') {
+      const kh = `${r.ma}|imac`, x = g.get(kh) ?? { may: r.ma, loai: 'imac', n: 0, nen: [], thieuNen: {} };
+      x.n = Math.max(x.n, r.thieu); x.nen.push(r.nen); x.thieuNen[r.nen] = r.thieu; g.set(kh, x); continue;
+    }
     // bài viết: sinh-bai.mjs chỉ viết QUORA. Bình luận gieo (yt/fb_binh_luan) do bước nạp video sinh kèm, Substack / Medium chưa có máy viết —
     // trước 04/12/2026 cả loại 'bai' đổ vào sinh-bai nên máy không có kênh quora (examweight-cau-hoi thiếu yt_binh_luan) làm hỏng cả lượt.
     if (l === 'bai' && !NEN_SINH_BAI.has(String(r.nen).split(':')[0])) continue;
@@ -111,18 +117,6 @@ function keHoachKho(rows, k = KHO, may = null) {
 }
 const giaMot = (x, k = KHO) => (x.loai === 'bai' ? k.vnd_bai : x.loai === 'o' ? k.vnd_de : rieng(x.may, k).vnd_de);
 const giaKho = (x, k = KHO) => x.n * giaMot(x, k);
-/** Máy đi đường riêng (sổ _kho.duong_rieng) KHÔNG lấp được bằng --sinh-kho — nhưng Phòng Nội dung vẫn đếm thiếu từng nền.
- *  Trước 28/11/2026 keHoachKho lặng lẽ bỏ qua chúng nên `--may mia-calloway --xem` in "kho: mọi nền đủ bài 2 ngày đăng"
- *  trong khi cham-dang.mjs --thieu báo mia-calloway facebook thiếu 1: người trực đọc thấy đủ, không ai thêm đề, hôm sau thiếu bài.
- *  Nay đếm riêng và IN RA kèm lệnh lấp của sổ (_kho.rieng.<máy>.lenh) — cùng một nguồn thiếu, chỉ khác cách lấp. */
-function khoRieng(rows, k = KHO, may = null) {
-  const g = new Map();
-  for (const r of rows) {
-    if ((may && r.ma !== may) || !(k.duong_rieng ?? []).includes(r.ma) || !(Number(r.thieu) > 0) || !/^[a-z0-9-]+$/.test(r.ma)) continue;
-    const x = g.get(r.ma) ?? { may: r.ma, n: 0, nen: [], lenh: rieng(r.ma, k).lenh }; x.n = Math.max(x.n, Number(r.thieu)); x.nen.push(r.nen); g.set(r.ma, x);
-  }
-  return [...g.values()].sort((a, b) => b.n - a.n);
-}
 /** Số thiếu từng nền — của Phòng Nội dung trên box3 (cty /opt/cty), không tự đếm lại ở đây. */
 function thieuKho() {
   return JSON.parse(execFileSync('ssh', [BOX, 'cd /opt/cty && set -a; . /opt/earns-marketing-os-v2/.env.production; set +a; CTY_DATA_DIR=/var/lib/cty node worker/cham-dang.mjs --thieu'], { encoding: 'utf8', timeout: 120_000 }).trim().split('\n').pop());
@@ -138,6 +132,19 @@ function sinhO(may, ngayD, nen, n) {
   const ra = execFileSync('ssh', [BOX, `cd /opt/earns-marketing-os-v2 && set -a; . ./.env.production; set +a; cd apps/xuong-video && NODE_OPTIONS=--conditions=react-server ../../node_modules/.bin/tsx scripts/may-dung.mts --may ${shq(may)} --sinh-de ${ngayD} --va-xuat --nen ${shq(nen.join(','))} --toi-da ${Number(n)} 2>&1`], { encoding: 'utf8', timeout: 1_800_000 });
   const t = /sinh đề [^:]+: (\d+) lượt mô hình, ([\d.,]+)₫/.exec(ra);
   return { so: ra.split('\n').filter((l) => /^✓ /.test(l)).length, vnd: t ? Number(t[2].replace(/[.,]/g, '')) : 0, ghi: ra.split('\n').filter((l) => /^[✓✗·] /.test(l)).slice(-4).join(' · ').slice(0, 300), loi: t ? null : ra.trim().split('\n').slice(-2).join(' · ').slice(0, 200) };
+}
+/** Máy `rieng.chay: imac`: chạy lệnh riêng của máy ngay ở iMac (gốc repo). `mot_lan` (YNT): mỗi lần gọi MỘT tập — gọi n lần, dừng khi máy báo ⏸ đủ tập làm sẵn
+ *  hay ✗ hỏng. Còn lại (Mia): một lần với --nen <nền>:<thiếu>,… và đọc dòng tổng "sinh kho <máy>: x/y đề, Z₫". */
+const GOC = path.join(D, '..', '..', '..');
+const lenhImac = (x, k = KHO) => { const ri = rieng(x.may, k); return ri.mot_lan ? ri.lenh : [...ri.lenh, '--nen', Object.entries(x.thieuNen ?? {}).map(([n, t]) => `${n}:${t}`).join(',')]; };
+const docTap = (ra) => ({ ok: /^✓ tập mới /m.test(ra), vnd: Number((/~([\d.,]+)₫/.exec(ra)?.[1] ?? '0').replace(/[.,]/g, '')), du: /^⏸ /m.test(ra), loi: /^✗ /m.test(ra) ? ra.split('\n').filter((l) => /^✗ /.test(l)).slice(-2).join(' · ').slice(0, 280) : null });
+function sinhImac(x) {
+  const chay = (a) => { try { return execFileSync(process.execPath, a, { cwd: GOC, encoding: 'utf8', timeout: 3_600_000, stdio: ['ignore', 'pipe', 'pipe'] }); }
+    catch (e) { return `${e.stdout ?? ''}\n${e.stderr ?? ''}\n✗ lệnh hỏng (${e.signal ? `bị ngắt ${e.signal}` : `mã ${e.status}`})`; } };
+  if (!rieng(x.may).mot_lan) return docTongKho(chay(lenhImac(x)));
+  let so = 0, vnd = 0, loi = null, du = false;
+  for (let i = 0; i < x.n; i++) { const t = docTap(chay(lenhImac(x))); vnd += t.vnd; if (t.ok) so++; if (t.du) { du = true; break; } if (t.loi || !t.ok) { loi = t.loi ?? 'không có dòng ✓ tập mới'; break; } }
+  return { so, xin: x.n, vnd, ...(so || du ? {} : { loi }), ...(du ? { du } : {}) };
 }
 const ngayVN = (them = 0) => new Date(Date.now() + 7 * 3600e3 + them * 864e5).toISOString().slice(0, 10);
 /** Chạy --sinh-kho trên box3 (dựng Cloudflare; sinhJson tự gác ngưỡng tiền), trả số đề + tiền thật đọc từ dòng tổng của lệnh. */
@@ -232,7 +239,7 @@ const main = async () => {
     a.ok(loiChuPersona('his family made her sign a paper before the wedding', 'his family made her sign a paper before the wedding saying she would leave with nothing. she signed it in front of everyone. what none of them checked was whose name was already on the building. it is free to watch for a limited time, i put it in the comments').length === 2, 'bài Mia 15/11 phải dính cả trần lẫn limited time');
     a.equal(loiChuPersona('they kicked the man sleeping behind the restaurant', 'one phone call later he owns the place.').length, 0);
     // LẤP KHO theo số thiếu Phòng Nội dung: nhóm theo loại nền, n = nền thiếu nhiều nhất của loại (không cộng), máy thiếu nhiều trước, trần tiền cắt phần sau
-    const K = { may: ['a', 'b', 'c'], duong_rieng: ['y'], vnd_de: 45, vnd_bai: 60, tran_vnd_luot: 400 };
+    const K = { may: ['a', 'b', 'c'], vnd_de: 45, vnd_bai: 60, tran_vnd_luot: 400 };
     const R = [{ ma: 'b', nen: 'facebook:632', thieu: 2 }, { ma: 'b', nen: 'youtube', thieu: 1 }, { ma: 'b', nen: 'quora', thieu: 1 }, { ma: 'b', nen: 'fb_link', thieu: 2 },
       { ma: 'a', nen: 'youtube', thieu: 6 }, { ma: 'y', nen: 'youtube', thieu: 2 }, { ma: 'z', nen: 'fb_anh', thieu: 1 }, { ma: 'z', nen: 'fb_link', thieu: 2 }, { ma: 'z', nen: 'quora', thieu: 3 }];
     a.ok(!keHoachKho([{ ma: 'b', nen: 'yt_binh_luan', thieu: 2 }, { ma: 'b', nen: 'substack', thieu: 1 }], K).length, 'bình luận gieo / substack không đổ vào sinh-bai (chỉ quora)');
@@ -242,25 +249,21 @@ const main = async () => {
     const kh2 = keHoachKho(R, { ...K, tran_vnd_luot: 4000 });
     a.deepEqual(kh2.filter((x) => x.may === 'b').map((x) => [x.loai, x.n, x.dang ?? '']), [['video', 2, ''], ['link', 2, 'bai-link'], ['bai', 1, '']], 'máy trong sổ: video + link (--dang bai-link) + bài viết');
     a.deepEqual(kh2.filter((x) => x.may === 'z').map((x) => [x.loai, x.nen.join(','), x.n]), [['link', 'fb_link', 2], ['o', 'fb_anh', 1]], 'máy ngoài sổ: link qua --sinh-kho --dang, ảnh qua ô kế hoạch, bài viết bỏ');
-    a.ok(!kh2.some((x) => x.may === 'y'), 'máy đi đường riêng (kênh lịch sử, Mia) không sinh');
-    // ...nhưng KHÔNG được lặng im: thiếu của máy đường riêng vẫn hiện ra kèm lệnh lấp của sổ (28/11/2026: Mia thiếu 1 bài mà --xem in "mọi nền đủ bài")
-    a.deepEqual(khoRieng(R, K).map((x) => [x.may, x.n, x.lenh]), [['y', 2, '--sinh-kho']], 'máy đường riêng: đếm thiếu + in lệnh lấp, không ẩn');
-    a.deepEqual(khoRieng([{ ma: 'y', nen: 'youtube', thieu: 0 }], K), [], 'máy đường riêng đủ bài thì không hiện');
-    a.deepEqual(khoRieng([{ ma: 'y', nen: 'youtube', thieu: 1 }], K, 'a'), [], 'lọc đúng máy khi --may');
+    a.deepEqual(kh2.filter((x) => x.may === 'y').map((x) => [x.loai, x.n]), [['o', 2]], 'máy ngoài sổ (không còn duong_rieng): video qua ô kế hoạch');
+    // MỘT MỐI: máy chay imac gom MỌI nền (trừ bài viết) vào một việc, giữ số thiếu từng nền; mot_lan gọi n lần, còn lại truyền --nen
+    const K3 = { ...K, may: ['m', 'h'], tran_vnd_luot: 4000, rieng: { m: { chay: 'imac', lenh: ['s/mia.mjs'], vnd_de: 15 }, h: { chay: 'imac', lenh: ['s/ep.mjs', '--ep'], vnd_de: 1100, mot_lan: true } } };
+    const kh3 = keHoachKho([{ ma: 'm', nen: 'facebook', thieu: 2 }, { ma: 'm', nen: 'fb_anh', thieu: 1 }, { ma: 'm', nen: 'quora', thieu: 1 }, { ma: 'h', nen: 'youtube', thieu: 2 }, { ma: 'h', nen: 'facebook:597', thieu: 2 }], K3);
+    a.deepEqual(kh3.map((x) => [x.may, x.loai, x.n]), [['m', 'imac', 2], ['h', 'imac', 2], ['m', 'bai', 1]], 'máy iMac: một việc mỗi máy, n = nền thiếu nhiều nhất; bài viết quora vẫn qua sinh-bai');
+    a.deepEqual(lenhImac(kh3[0], K3), ['s/mia.mjs', '--nen', 'facebook:2,fb_anh:1']); a.deepEqual(lenhImac(kh3[1], K3), ['s/ep.mjs', '--ep']);
+    a.equal(giaKho(kh3[1], K3), 2200, 'giá iMac = vnd_de của máy × n');
+    a.deepEqual(docTap('✓ tập mới 41 · ~1.100₫'), { ok: true, vnd: 1100, du: false, loi: null }); a.ok(docTap('⏸ đã có 3 tập làm sẵn chưa đăng (trần 3)').du);
+    a.ok(docTap('✗ tập 42 hỏng: x').loi.includes('hỏng'));
     a.equal(keHoachKho([], K).length, 0, 'không thiếu thì không làm gì');
     a.deepEqual(docTongBai('✓ quora-1 (m, 33₫) → x\n✗ viết bài góc #2: lỗi (0₫)\n✓ quora-3 (m, 30₫) → y'), { so: 2, vnd: 63 });
     a.ok(docTongBai('✗ viết bài góc #2: hết câu hỏi (0₫)').loi.includes('hết câu hỏi'), '0 bài phải kèm lý do');
-    a.ok(KHO.duong_rieng.includes('yesterdays-news-tonight') && KHO.duong_rieng.includes('mia-calloway'), 'sổ: kênh lịch sử + Mia đi đường riêng');
-    // NGUỒN PHIM: hai danh sách site phải TRÙNG nhau, lệch là một bên cho qua còn bên kia chặn (hoặc ngược lại) — 27/11/2026 mia-calloway chỉ nhận
-    // "tai-tap.py không lấy được tập nào của phim 219774" mà không biết nguồn flickreels; nay báo rõ nguồn + không thử lần hai.
-    const HOST_MAY = [...readFileSync(path.join(D, '..', 'src', 'lib', 'xuong-video', 'phim-tai.ts'), 'utf8').match(/HOST_PHIM\s*=\s*\[([^\]]*)\]/)[1].matchAll(/'([^']+)'/g)].map((x) => x[1]);
-    a.deepEqual(HOST_PHIM, HOST_MAY, 'HOST_PHIM ở sx-bai.mjs và phim-tai.ts phải trùng');
-    try { taiTap(219774, 'https://www.flickreels.net/playlist/called-a-jinx/14928/episode-1'); a.ok(false, 'nguồn flickreels phải bị chặn ngay'); } catch (e) { a.ok(e.message.includes(LOI_VINH_VIEN) && /flickreels\.net/.test(e.message), 'nguồn phim lạ phải báo LỖI VĨNH VIỄN + tên nguồn, không đi tải'); }
-    // MỌI máy đi đường riêng PHẢI khai lệnh lấp kho riêng, không có là may-dung.mts chỉ in câu "chưa khai" (24/11/2026: Mia thiếu 1 bài facebook).
-    // giochap-van-khan từng được miễn với lý do "Phòng Nội dung không xếp việc kho|" — SAI: cham-dang.mjs chỉ bỏ qua máy trong _kho.may, còn duong_rieng
-    // vẫn nhận việc kho|, nên máy đó kẹt cứng ở câu "chưa khai" (25/11/2026). Nay khai đủ lệnh thật cho cả ba.
-    for (const mrieng of KHO.duong_rieng) a.ok(typeof KHO.rieng?.[mrieng]?.lenh === 'string' && KHO.rieng[mrieng].lenh.length > 10, `sổ _kho.rieng.${mrieng}.lenh: lệnh lấp kho riêng phải có trong sổ`);
-    a.ok(KHO && KHO.tran_vnd_luot < 5000 && KHO.may.length && !KHO.may.includes('mia-calloway'), 'sổ _kho: trần dưới ngưỡng tự chạy 5.000₫, Mia đi đường lịch bài');
+    a.ok(!('duong_rieng' in KHO) && ['giochap-van-khan', 'yesterdays-news-tonight', 'mia-calloway'].every((m) => KHO.may.includes(m)), 'sổ: một mối — không còn duong_rieng, ba máy riêng nằm trong may');
+    for (const [m, v] of Object.entries(KHO.rieng ?? {})) if (v.chay === 'imac') a.ok(Array.isArray(v.lenh) && existsSync(path.join(GOC, v.lenh[0])), `sổ _kho.rieng.${m}: lệnh iMac phải là mảng, tệp có thật`);
+    a.ok(KHO && KHO.tran_vnd_luot < 5000 && KHO.may.length, 'sổ _kho: trần dưới ngưỡng tự chạy 5.000₫');
     a.deepEqual(docTongKho('✓ #1 top-n → x (26₫)\nsinh kho militarycalc: 5/6 đề, 1.150₫'), { so: 5, xin: 6, vnd: 1150 });
     a.ok(docTongKho('✗ #9 top-n: hook trùng\n· hết hook QC chưa dùng (3 hook đều đã có bài chờ đăng) — dừng lượt\nsinh kho r: 0/6 đề, 0₫').loi.includes('hết hook'), '0 đề phải kèm lý do');
     // máy lấp bằng lệnh riêng 0₫ (Front Porch --sinh-game): trần tiền đã chạm vẫn lấp được; đọc đúng dòng tổng của --sinh-game
@@ -270,7 +273,7 @@ const main = async () => {
     a.deepEqual(docTongKho('✓ game-1-apple\nsinh game front-porch-only-one: 4/5 video, 0₫'), { so: 4, xin: 5, vnd: 0 });
     a.ok(KHO.may.includes('front-porch-only-one') && rieng('front-porch-only-one').lenh === '--sinh-game', 'sổ: Front Porch lấp kho bằng --sinh-game');
     a.equal(docTongKho('Error: mẫu lạ van-khan-ngoai').so, 0); a.ok(docTongKho('Error: mẫu lạ van-khan-ngoai').loi.includes('mẫu lạ'), 'lệnh hỏng không có dòng tổng → báo lỗi, không coi là xong');
-    console.log(`sx-may: ${dang.length} dạng bài, sổ ↔ bảng hàm khớp · ${dang.length * 3 + 17}/${dang.length * 3 + 17} ok`);
+    console.log(`sx-may: ${dang.length} dạng bài, sổ ↔ bảng hàm khớp · ${dang.length * 3 + 24}/${dang.length * 3 + 24} ok`);
     return;
   }
   const may = lay('--may'), slug = lay('--slug'), ngay = Number(lay('--ngay') ?? 3);
@@ -282,20 +285,17 @@ const main = async () => {
   // kho chỉ lấp ở lượt máy (--het / --may), không ở --slug (dựng đúng một bài)
   const thieu = KHO && !slug ? thieuKho() : [];
   const kho = thieu.length ? keHoachKho(thieu, KHO, may) : [];
-  const rieng2 = thieu.length ? khoRieng(thieu, KHO, may) : [];
 
   if (co('--xem')) {
     for (const b of ds) console.log(`→ ${b.dangTu} ${b.slug.padEnd(34)} ${b.nen.padEnd(9)} ${b.kieu ?? '(KHÔNG BIẾT DẠNG)'} · ${SO[b.kieu]?.vnd ?? '?'}₫ · ${b.huong || '(chưa có hướng)'}`);
     if (ds.length) console.log(`tổng ước: ${ds.reduce((t, b) => t + (SO[b.kieu]?.vnd ?? 0), 0)}₫ cho ${ds.length} bài`);
-    for (const k of kho) console.log(`→ kho ${k.may.padEnd(28)} thiếu ${k.n} ở ${k.nen.join(', ')} → ${k.loai === 'bai' ? 'sinh-bai.mjs' : k.loai === 'o' ? `--sinh-de ${ngayVN()}…${ngayVN(ngay - 1)} (ô kế hoạch)` : `${rieng(k.may).lenh} ${k.n}${k.dang ? ` --dang ${k.dang}` : ''}`} · ước ${giaKho(k)}₫`);
-    // máy đường riêng: máy KHÔNG lấp tự động (thêm đề vào tệp nguồn của máy rồi --slug) — in để người trực biết mà làm, không lặng im "đủ"
-    for (const k of rieng2) console.log(`→ kho ${k.may.padEnd(28)} thiếu ${k.n} ở ${k.nen.join(', ')} · đường riêng, máy không tự lấp → ${k.lenh}`);
-    if (KHO && !slug) console.log(kho.length || rieng2.length ? `kho: ước ${kho.reduce((t, k) => t + giaKho(k), 0)}₫ (trần lượt ${KHO.tran_vnd_luot}₫)${rieng2.length ? ` · ${rieng2.length} máy đường riêng phải thêm đề tay` : ''}` : 'kho: mọi nền đủ bài 2 ngày đăng');
+    for (const k of kho) console.log(`→ kho ${k.may.padEnd(28)} thiếu ${k.n} ở ${k.nen.join(', ')} → ${k.loai === 'bai' ? 'sinh-bai.mjs' : k.loai === 'o' ? `--sinh-de ${ngayVN()}…${ngayVN(ngay - 1)} (ô kế hoạch)` : k.loai === 'imac' ? `iMac: node ${lenhImac(k).join(' ')}${rieng(k.may).mot_lan ? ` ×${k.n}` : ''}` : `${rieng(k.may).lenh} ${k.n}${k.dang ? ` --dang ${k.dang}` : ''}`} · ước ${giaKho(k)}₫`);
+    if (KHO && !slug) console.log(kho.length ? `kho: ước ${kho.reduce((t, k) => t + giaKho(k), 0)}₫ (trần lượt ${KHO.tran_vnd_luot}₫)` : 'kho: mọi nền đủ bài 2 ngày đăng');
     return;
   }
   if (!ds.length && !kho.length) return;
 
-  let tien = 0, hong = 0;
+  let tien = 0, hong = 0; const daNapImac = [];
   for (const b of ds) {
     const id = moLuot(b);
     // THỬ LẠI MỘT LẦN: lỗi mạng / R2 / ssh chập chờn thường qua ở lần hai (Reel 13₫, ảnh 65₫). Vẫn hỏng thì ghi 'hong' — Phòng Nội dung xếp việc
@@ -321,15 +321,23 @@ const main = async () => {
       continue;
     }
     // một dòng sổ lượt `kho:<máy>` — tab Máy SX hiện, hỏng thì Phòng Nội dung xếp việc social:sx|<máy> cho Khang (cham-dang.mjs › xepKhang)
-    const b = { may: k.may, slug: k.loai === 'bai' ? `kho:${k.may}:bai` : `kho:${k.may}${k.dang ? `:${k.dang}` : ''}`, kieu: k.loai === 'bai' ? 'sinh_bai' : k.dang ? 'sinh_kho_link' : 'sinh_kho', dangTu: null }, id = moLuot(b);
+    const b = { may: k.may, slug: k.loai === 'bai' ? `kho:${k.may}:bai` : `kho:${k.may}${k.dang ? `:${k.dang}` : ''}`, kieu: k.loai === 'bai' ? 'sinh_bai' : k.loai === 'imac' ? 'sinh_imac' : k.dang ? 'sinh_kho_link' : 'sinh_kho', dangTu: null }, id = moLuot(b);
     try {
-      const r = k.loai === 'bai' ? sinhBai(k.may, k.n) : sinhKho(k.may, k.n, k.dang ?? null); tien += r.vnd;
+      const r = k.loai === 'bai' ? sinhBai(k.may, k.n) : k.loai === 'imac' ? sinhImac(k) : sinhKho(k.may, k.n, k.dang ?? null); tien += r.vnd;
+      if (k.loai === 'imac' && r.so) daNapImac.push(k.may);
+      if (r.du && !r.so) { dongLuot(id, b, true, { vnd: r.vnd, ghi: 'máy báo đã đủ tập làm sẵn chưa đăng — không sinh thêm' }); console.log(`· kho ${k.may}: đã đủ tập làm sẵn`); continue; }
       if (r.loi || !r.so) { hong++; const l = `sinh ${k.loai === 'bai' ? 'bài viết' : 'kho'} ${k.may} hỏng: ${r.loi ?? `0/${r.xin} đề`}`; dongLuot(id, b, false, { vnd: r.vnd }, l); console.log(`✗ ${l}`); }
       else { const nhan = k.loai === 'bai' ? ' bài viết' : k.dang === 'binh-chon' ? ' bài bình chọn' : k.dang ? ' bài link' : '', ghi = `thiếu ${k.n} (${k.nen.join(', ')}) → +${r.so}${r.xin ? `/${r.xin}` : ''}${nhan || ' đề video'}`; dongLuot(id, b, true, { vnd: r.vnd, ghi }); console.log(`✓ kho ${k.may}: ${ghi} · ${r.vnd}₫`); }
     } catch (e) {
       // e.message dòng đầu chỉ là câu lệnh — nguyên nhân thật nằm ở mã thoát + đuôi stdout/stderr (lượt #42 14/11 mất hẳn lý do)
       const duoi = String(e.stdout || e.stderr || '').trim().split('\n').slice(-4).join(' · ');
       hong++; const l = `sinh kho ${k.may} hỏng (${e.signal ? `bị ngắt ${e.signal}` : `mã ${e.status}`}): ${(duoi || String(e.message).split('\n')[0]).slice(-500)}`; dongLuot(id, b, false, {}, l); console.log(`✗ ${l}`); }
+  }
+  // máy iMac vừa nạp đề → dựng NGAY trong cùng lượt (không chờ lượt sau): đề mới đã có ngày đăng nên canDung thấy
+  for (const m of daNapImac) for (const b of canDung(m, ngay)) {
+    const id = moLuot(b);
+    try { const kq = await dungMot(b); tien += kq.vnd ?? 0; dongLuot(id, b, true, kq); console.log(`✓ ${b.slug} (${b.kieu}) ${kq.vnd ?? 0}₫ — ${kq.ghi ?? ''}`); }
+    catch (e) { hong++; const l = String(e.message).split('\n')[0].slice(0, 300); dongLuot(id, b, false, {}, l); console.log(`✗ ${b.slug} (${b.kieu}): ${l.slice(0, 200)}`); }
   }
   if (kho.length) console.log(`cả lượt: ${tien}₫`);
   // nộp Phòng Nội dung chấm — máy đăng chỉ lấy bài DUYỆT

@@ -327,10 +327,10 @@ if (a.includes('--nap')) {
   // LẤP KHO VIDEO cho máy (anh 29/10/2026: Page cũ #625 hết bài DUYỆT để hẹn — --sinh-de chỉ sinh theo ô kế hoạch tuần, Page cũ không có ô): N đề VIDEO
   // (dạng ra MP4 — Reel lên Page được), góc spy CHƯA DÙNG của máy trước, dạng xoay vòng; nạp + dựng; Phòng Nội dung chấm như mọi bài. TỐN TIỀN (chữ AI ckey,
   // sinhJson tự gác ngưỡng) — chạy lô lớn qua nút ✅ Duyệt trên Telegram (worker/duyet-chi.mjs) hoặc DUYET_SINH_1_LAN=1 ngay sau khi anh duyệt.
-  // máy đi ĐƯỜNG RIÊNG (kieu-sx.json › _kho.duong_rieng: kênh lịch sử làm tập đầy đủ + thumbnail, Mia theo lịch bài) không lấp bằng đề short — 19/11/2026
-  // --sinh-kho cho kênh lịch sử ra 2 bài top-n / so-sanh link trống, không thumbnail, Phòng Nội dung chặn cứng. Từ chối, in đúng lệnh của máy.
+  // máy lấp kho bằng lệnh riêng ở iMac (kieu-sx.json › _kho.rieng.<máy>.chay 'imac': kênh lịch sử làm tập đầy đủ + thumbnail, Mia đề Reel phim thật / ảnh đời thường)
+  // không lấp bằng đề short — 19/11/2026 --sinh-kho cho kênh lịch sử ra 2 bài top-n / so-sanh link trống, Phòng Nội dung chặn cứng. Từ chối, in đúng lệnh (sx-may.mjs gọi nó).
   { const K = JSON.parse((await import('node:fs')).readFileSync(new URL('../kieu-sx.json', import.meta.url), 'utf8'))._kho ?? {};
-    if ((K.duong_rieng ?? []).includes(ma)) { console.error(`✗ máy ${ma} đi đường riêng — KHÔNG --sinh-kho. Lấp kho: ${K.rieng?.[ma]?.lenh ?? 'chưa khai kieu-sx.json › _kho.rieng.' + ma + '.lenh'}`); process.exit(1); } }
+    if (K.rieng?.[ma]?.chay === 'imac') { console.error(`✗ máy ${ma} lấp kho bằng lệnh riêng ở iMac — KHÔNG --sinh-kho. Chạy: node scripts/sx-may.mjs --may ${ma} (gọi ${[K.rieng[ma].lenh].flat().join(' ')})`); process.exit(1); } }
   const N = Math.max(1, Math.min(40, Number(lay('--sinh-kho')) || 10)), m = await mayTheoMa(db, ma); if (!m) { console.error(`không có máy ${ma}`); process.exit(1); }
   const { sinhDe } = await import('../src/lib/xuong-video/may-de');
   const sp = await spCua(ma), dl = (sp.ngach ?? []).includes('du-lich');

@@ -27,7 +27,7 @@
     "mac_dinh": true
   },
   "_kho": {
-    "_ve": "LẤP KHO (anh 19/11/2026 'Thiếu thì sx chứ sao nữa' + 'chỉ sx trước vài bài so với ngày lên lịch, không sx hàng loạt'): mỗi lượt --het đọc SỐ THIẾU từng nền của Phòng Nội dung (cty worker/cham-dang.mjs --thieu: đủ 2 ngày đăng theo trần nền) — MỘT nguồn, máy không tự đếm lại (trước đây ba kiểu đếm: gộp mọi nền bù lên 6, nền link / poll đủ 7 ngày, Phòng Nội dung 2 ngày). Máy trong `may`: video thiếu → may-dung.mts --sinh-kho (hoặc lệnh `rieng`), link / poll → --sinh-kho --dang bai-link / binh-chon, bài viết (Quora / Substack / Medium) → puzzle-books sinh-bai.mjs ở iMac (giá ước `vnd_bai`); n = nền thiếu nhiều nhất trong loại (một bộ dùng cho mọi nền cùng loại). Nền ảnh, và mọi nền (trừ bài viết) của máy ngoài `may` (vd anglebrief) → sinh từ ô kế hoạch (may-dung.mts --sinh-de --nen). `duong_rieng`: máy có máy làm bài riêng theo lịch đã duyệt (Mia lịch bài persona, kênh lịch sử YNT, giochap lịch văn khấn theo ngày âm) — Máy SX không sinh cho các máy này. Máy trong `may` Phòng Nội dung không xếp việc kho| cho Khang; máy ở `duong_rieng` thì CÓ (25/11/2026 giochap kẹt vì thiếu lệnh). Cộng dồn tiền cả lượt dừng trước `tran_vnd_luot` (dưới ngưỡng tự chạy 5.000₫). `rieng`: máy lấp kho bằng LỆNH KHÁC --sinh-kho (anh 15/11/2026: Front Porch --sinh-game). MỌI máy ở `duong_rieng` PHẢI khai `rieng.<máy>.lenh` — sx-may.mjs --tu-kiem gác.",
+    "_ve": "LẤP KHO — MỘT MỐI (anh 19/11/2026 'Thiếu thì sx chứ sao nữa' + 'chỉ sx trước vài bài so với ngày lên lịch'; anh 04/12/2026 'tập trung các máy riêng về 1 mối hết'): mỗi lượt --het đọc SỐ THIẾU từng nền của Phòng Nội dung (cty worker/cham-dang.mjs --thieu: đủ 2 ngày đăng theo trần nền) — một nguồn, máy không tự đếm lại. Máy trong `may`: video thiếu → may-dung.mts --sinh-kho (hoặc lệnh `rieng`), link / poll → --sinh-kho --dang bai-link / binh-chon, bài viết Quora → puzzle-books sinh-bai.mjs ở iMac (giá ước `vnd_bai`); n = nền thiếu nhiều nhất trong loại. Nền ảnh, và mọi nền (trừ bài viết) của máy ngoài `may` (vd anglebrief) → ô kế hoạch (may-dung.mts --sinh-de --nen). `rieng`: máy lấp kho bằng LỆNH KHÁC --sinh-kho — `lenh` chuỗi = cờ may-dung.mts trên box3 (Front Porch --sinh-game); `chay: imac` + `lenh` mảng = máy sinh riêng chạy ở iMac cho MỌI nền thiếu của máy đó (YNT tập lịch sử đầy đủ + thumbnail, Mia đề Reel phim thật / ảnh đời thường), xong sx-may dựng ngay bài vừa nạp trong cùng lượt. Trước 04/12 ba máy này nằm `duong_rieng` (Máy SX bỏ qua, chờ người viết tay) nên Tài sản báo Hết bài mãi. Cộng dồn tiền cả lượt dừng trước `tran_vnd_luot` (dưới ngưỡng tự chạy 5.000₫).",
     "vnd_de": 45,
     "vnd_bai": 60,
     "tran_vnd_luot": 4000,
@@ -40,12 +40,10 @@
       "astrolas",
       "saidly",
       "sidecue",
-      "front-porch-only-one"
-    ],
-    "duong_rieng": [
-      "mia-calloway",
+      "front-porch-only-one",
+      "giochap-van-khan",
       "yesterdays-news-tonight",
-      "giochap-van-khan"
+      "mia-calloway"
     ],
     "rieng": {
       "front-porch-only-one": {
@@ -54,19 +52,24 @@
         "ve": "dạng game Only ONE, 0₫, không gọi AI (may-dung.mts --sinh-game)"
       },
       "yesterdays-news-tonight": {
-        "lenh": "iMac: node apps/xuong-video/scripts/lich-su/chay-kenh.mjs --kenh parody --ep",
+        "chay": "imac",
+        "lenh": [
+          "apps/xuong-video/scripts/lich-su/chay-kenh.mjs",
+          "--kenh",
+          "parody",
+          "--ep"
+        ],
         "vnd_de": 1100,
-        "ve": "mỗi lần MỘT tập đầy đủ + thumbnail thiết kế (~1.100₫), chạy đúng số tập thiếu"
+        "mot_lan": true,
+        "ve": "mỗi lần MỘT tập đầy đủ + thumbnail thiết kế (~1.100₫); sx-may gọi đúng số tập thiếu, dừng khi máy báo đã đủ tập làm sẵn (trần 3). Không --sinh-kho: đề short top-n / so-sanh của kênh lịch sử bị Phòng Nội dung chặn cứng (19/11/2026)"
       },
       "mia-calloway": {
-        "lenh": "iMac: node apps/xuong-video/scripts/sx-may.mjs --slug <slug mới> (dang_tu = ngày thiếu, dang_bai = facebook, kieu_sx = reel_canh9_free, phim thật chưa dùng)",
+        "chay": "imac",
+        "lenh": [
+          "apps/xuong-video/scripts/mia-de.mjs"
+        ],
         "vnd_de": 15,
-        "ve": "Mia lịch bài persona: thêm đúng MỘT đề Reel cắt cảnh 9s FREE vào mau/may/mia-reel-*.json rồi --nap-nguon + --slug dựng bài. Không --sinh-kho (19/11/2026)."
-      },
-      "giochap-van-khan": {
-        "lenh": "ssh root@167.233.241.16 'cd /opt/earns-marketing-os-v2 && set -a && . ./.env.production && set +a && cd apps/xuong-video && NODE_OPTIONS=--conditions=react-server ../../node_modules/.bin/tsx scripts/nap-lich-van-khan.mts --ngay 120'",
-        "vnd_de": 0,
-        "ve": "Lịch văn khấn theo ngày âm, chạy TRONG box3 trên mã đã lên qua GHA (scripts/nap-lich-van-khan.mts + lõi lich-am-van-khan.mjs + du-lieu / anh-nguon JSON) — trước đây tính lịch ở iMac rồi rsync/scp sang box3 nên kỹ sư không chạy được. Nạp xv_may_video; video lấy URL R2 có sẵn trong sổ, KHÔNG tải mp4 từ Mac. 0₫, không gọi AI. Bài vào sổ ở dạng lưu trữ (luu_tru) vì chuẩn Phòng Nội dung bắt goc.id + hook.qc từ spy mà lịch không có — nhả lưu trữ là quyết định của anh. --xem in lịch, không ghi DB."
+        "ve": "persona Mia: facebook = Reel cắt cảnh 9s FREE từ phim thật chưa dùng (etp.thu_vien_phim), fb_anh = ảnh đời thường AI; chữ qua cổng AI + thước persona của Phòng Nội dung; sx-may truyền --nen <nền>:<số thiếu>"
       }
     }
   }

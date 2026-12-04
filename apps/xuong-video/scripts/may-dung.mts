@@ -409,7 +409,10 @@ if (a.includes('--nap')) {
   {
     const { tieuDeGame } = await import('../src/lib/xuong-video/may-de');
     const ga = ((await db.execute(sql`SELECT v.id, v.slug, v.de->>'dich' AS dich, v.dang, v.cham->'chan_cung' AS chan FROM xv_may_video v WHERE v.may_id = ${m.id} AND NOT coalesce(v.luu_tru, false)
-      AND v.cham->>'ket' = 'SUA_LAI' AND coalesce(v.da_dang, '{}'::jsonb) = '{}'::jsonb AND v.dang->>'dang_bai' = 'only-one' ORDER BY v.id`)) as unknown as { id: number; slug: string; dich: string | null; dang: Record<string, unknown>; chan: string[] | null }[])
+      AND v.cham->>'ket' = 'SUA_LAI' AND coalesce(v.da_dang, '{}'::jsonb) = '{}'::jsonb AND v.dang->>'dang_bai' = 'only-one'
+      -- chỉ bài Phòng Nội dung đã chấm ĐÚNG bản hiện tại (dang + xuat_luc) và không chờ iMac dựng hình: chạy lại khi bản sửa chưa được chấm thì
+      -- cộng lam_lai oan (05/12/2026: 2087–2091 lên 2/3 sau hai lượt liền, bài chưa kịp chấm)
+      AND v.cham->>'dang' = md5(v.dang::text) AND v.cham->>'xuat' = v.xuat_luc::text AND coalesce(v.hinh_code->>'cho', 'false') <> 'true' ORDER BY v.id`)) as unknown as { id: number; slug: string; dich: string | null; dang: Record<string, unknown>; chan: string[] | null }[])
       .filter((v) => (v.chan ?? []).length > 0 && (v.chan ?? []).every((c) => GAME_SUA.test(c)));
     if (ga.length) {
       const tenMay = ((await db.execute(sql`SELECT id, dang->>'title' AS t FROM xv_may_video WHERE may_id = ${m.id} AND NOT coalesce(luu_tru, false) AND dang->>'title' IS NOT NULL ORDER BY id DESC LIMIT 200`)) as unknown as { id: number; t: string }[]);

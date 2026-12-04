@@ -51,6 +51,8 @@ export async function timAnhNgang(truyVan: string, daDung: Set<number>, key = pr
 // ── VIDEO NỀN THẬT (mẫu khai nenVideo — vd canh-dong, 26/10/2026): Pexels Videos, dọc, 6–30s, lấy tệp 1080×1920 (hd) — cùng luật không trùng trong máy.
 type VideoPexels = { id: number; duration: number; video_files: { width: number; height: number; link: string; quality: string }[] };
 /** id video Pexels trong URL tệp (videos.pexels.com/video-files/<id>/…). */
+/** Ảnh tĩnh (jpg/png/webp/gif) — cùng luật cham-dang (cty) đếm hàng bài link/ảnh; video .mp4/.mov/.webm KHÔNG phải ảnh. */
+export const laAnhTinh = (u: string | null | undefined): boolean => { const s = String(u ?? '').split(/[?#]/)[0]!.toLowerCase(); return /\.(jpe?g|png|webp|gif)$/.test(s) || /images\.pexels\.com\/photos\//.test(String(u ?? '')); };
 export const idPexelsVideo = (u: string | null | undefined): number | null => { const m = String(u ?? '').match(/video-files\/(\d+)\//); return m ? Number(m[1]) : null; };
 /** Tệp dọc gần 1080×1920 nhất của một video (ưu tiên đúng 1080 rộng, rồi hd). */
 export const tepDoc = (v: VideoPexels) => [...v.video_files].filter((f) => f.height > f.width).sort((a, b) => Math.abs(a.width - 1080) - Math.abs(b.width - 1080) || (b.quality === 'hd' ? 1 : 0) - (a.quality === 'hd' ? 1 : 0))[0] ?? null;

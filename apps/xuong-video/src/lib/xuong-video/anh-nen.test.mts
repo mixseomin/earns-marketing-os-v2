@@ -12,3 +12,13 @@ await assert.rejects(timAnhNen('christmas', new Set(), ''), /PEXELS_KEY/, 'thi�
 assert.strictEqual(truyVanAnhMau('do-chu-mot-dung', {} as never, 'Christmas Dinner'), 'Christmas Dinner cozy');
 assert.strictEqual(truyVanAnhMau('scam-or-real', {} as never, 'Refund bait'), 'Refund bait', 'mặc định = chủ đề');
 console.log('anh-nen: 10 ca đạt');
+
+// laAnhTinh: bài link phải mang ảnh tĩnh (04/12/2026 — nền video .mp4 làm fb_link "hết bài")
+{
+  const { laAnhTinh } = await import('./anh-nen');
+  const assert = (await import('node:assert')).default;
+  assert.equal(laAnhTinh('https://images.pexels.com/photos/123/pexels-photo-123.jpeg?auto=compress&h=1200'), true);
+  assert.equal(laAnhTinh('https://videos.pexels.com/video-files/456/456-hd_1080_1920_25fps.mp4'), false);
+  assert.equal(laAnhTinh(null), false);
+  console.log('laAnhTinh ok');
+}

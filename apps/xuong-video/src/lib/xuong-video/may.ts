@@ -8,7 +8,7 @@ import type { getDb } from '@mos2/db';
 import { catAnhTuVideo, dungVideo, timVideoNenDong } from './may-dung';
 import { BO_DUNG, truyVanAnhMau, type DeMay } from './mau-dung';
 import { loiDoc, type DeGiaiThich } from './may-dung-giai-thich';
-import { idPexels, idPexelsVideo, timAnhNen } from './anh-nen';
+import { idPexels, idPexelsVideo, laAnhTinh, timAnhNen } from './anh-nen';
 import { amTheoTruy, chonAm, type LoaiAm } from './am-nen';
 import { MAU_MAY_DUNG, type MauMayDung } from './may-dung-mau';
 import { loiPhim } from './phim-tai';
@@ -178,7 +178,11 @@ export async function xuatVideo(db: Db, videoId: number): Promise<{ ok: true; ur
   // 29/11/2026 militarycalc so-sanh-43006: đề mới vẫn dựng lại ảnh cũ dính logo Deezer + LG vì không rơi vào nhánh bài viết ở trên.
   // Áp dụng cho MỌI dạng video / link / so sánh: lần chấm trước chặn ảnh → bỏ ảnh đó, lấy ảnh thật khác theo từ khoá của đề mới.
   if (r.nen_url && hinhBiChan(r.cham)) r.nen_url = null;
-  const nenVideo = !!BO_DUNG[r.mau as MauMayDung]?.nenVideo;   // mẫu nền video (canh-dong): tìm VIDEO Pexels, so trùng theo id video
+  // BÀI LINK luôn là ẢNH TĨNH (bài FB / X đăng một ảnh): máy mẫu nền video (canh-dong) trước đây gán luôn video Pexels .mp4 cho bài link →
+  // cham-dang không tính là hàng (chỉ đếm jpg/png/webp/gif) → fb_link / x_link "hết bài" mãi dù đã DUYỆT (04/12/2026). Nền video cũ của bài link bị bỏ, lấy ảnh lại.
+  const baiLink = (r.de as { loai?: string } | null)?.loai === 'bai-link';
+  if (baiLink && r.nen_url && !laAnhTinh(String(r.nen_url))) r.nen_url = null;
+  const nenVideo = !baiLink && !!BO_DUNG[r.mau as MauMayDung]?.nenVideo;   // mẫu nền video (canh-dong): tìm VIDEO Pexels, so trùng theo id video
   // chưa có ảnh nền → tự lấy ảnh thật Pexels theo chủ đề, không trùng trong máy (luật anh 18/10/2026: mọi bài đăng có ảnh minh hoạ thật; anh-nen.ts)
   if (!r.nen_url) {
     const daDung = new Set(((await db.execute(sql`SELECT nen_url FROM xv_may_video WHERE may_id = ${Number(r.may_id)} AND nen_url IS NOT NULL`)) as unknown as Row[]).map((x) => (nenVideo ? idPexelsVideo : idPexels)(x.nen_url as string)).filter((x): x is number => x != null));
@@ -201,7 +205,7 @@ export async function xuatVideo(db: Db, videoId: number): Promise<{ ok: true; ur
   }
   // BÀI LINK (S03 bước 4, anh chọn 21/10/2026): dòng không có video — bài FB / X dẫn về trang đích, ảnh = ảnh thật nen_url (cũng là ảnh của trang đích).
   // "Xuất" = chốt bản (xuat_luc) để Phòng Nội dung chấm đúng bản, anh = [nen_url]; không dựng ffmpeg.
-  if ((r.de as { loai?: string } | null)?.loai === 'bai-link') {
+  if (baiLink) {
     await db.execute(sql`UPDATE xv_may_video SET video_url = NULL, khung = '[]'::jsonb, anh = ${JSON.stringify([r.nen_url])}::jsonb, giay = NULL, xuat_luc = now(), updated_at = now() WHERE id = ${videoId}`);
     return { ok: true, url: String(r.nen_url) };
   }

@@ -576,7 +576,7 @@ if (a.includes('--nap')) {
     const pg = pageNgach.filter((d) => new RegExp(d.uu_tien!).test(`x-${cd}-x`)); if (!pg.length) continue;
     const nenPg = pg.map((d) => d.nen);
     const con = ((await db.execute(sql`SELECT count(*)::int AS n FROM xv_may_video WHERE may_id = ${m.id} AND NOT coalesce(luu_tru, false) AND slug ~ ${`-${cd}-`}
-      AND NOT (coalesce(da_dang, '{}'::jsonb) ?| ${nenPg}::text[])`)) as unknown as { n: number }[])[0]?.n ?? 0;
+      AND NOT (coalesce(da_dang, '{}'::jsonb) ?| ${`{${nenPg.map((x) => `"${x.replace(/["\\]/g, '')}"`).join(',')}}`}::text[])`)) as unknown as { n: number }[])[0]?.n ?? 0;
     const can = Math.max(0, 2 * pg.length - con); if (!can) { console.log(`· chủ đề ${cd}: còn ${con} video cho ${nenPg.join(', ')} — đủ`); continue; }
     const daCoTu = new Set(((await db.execute(sql`SELECT DISTINCT de->>'dich' AS d FROM xv_may_video WHERE may_id = ${m.id} AND de ? 'dich'`)) as unknown as { d: string }[]).map((x) => x.d));
     const mauCu = ((await db.execute(sql`SELECT de->'mau' AS mau FROM xv_may_video WHERE may_id = ${m.id} AND slug ~ ${`^${cd}-`} AND de ? 'mau' LIMIT 1`)) as unknown as { mau: unknown }[])[0]?.mau ?? C.mau;

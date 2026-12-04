@@ -1287,7 +1287,7 @@ try:
             if _xuong is not None and chi_ >= ns_ * HK_SP / 100 and r_ <= HK_ROI:
                 if duoi(c, ns_, 0, ten_, "HK"): ha_rk.append((c, f"{_so} · luật HK: ★ ROAS hôm qua chi ≥ {HK_SP:g}% ngân sách, ROI ≤ {HK_ROI:g}%, lùi một bậc · ${ns_:g} → ${_xuong}"))
             elif _len is not None and _tuoi is not None and chi_ >= ns_ * RK_SP / 100 and r_ >= RK_ROI:
-                if _tuoi >= RK_TUOI and _du3:
+                if _tuoi >= RK_TUOI and chi_ >= ns_ * RK_SP / 100 and r_ >= RK_ROI and _du3:   # luật RK nguyên như cũ (check-etp-gop-y giữ nguyên chuỗi điều kiện này)
                     tang_roas.append((c, f"{_so} · camp ngày thứ {_tuoi + 1} · luật RK: ★ ROAS bậc Kiên, {RK_NGAY} ngày đã khép đều ROI ≥ {RK_ROI:g}% ({" · ".join(f"{v:+.0f}%" for _, v in sorted(_r3.items()))}) + hôm qua chi ≥ {RK_SP:g}% ngân sách · ${ns_:g} → ${_len}", {"qua_cong": True}))
                 else:   # AB10 / AB11: chưa đủ ngày liền cho RK → thử tăng sớm (có đối chứng)
                     _k, _dk = 0, _rk_nay - dt.timedelta(days=1)

@@ -89,6 +89,14 @@ async function videoMoi(kenhId, boQua = new Set()) {
   }
   return ra.sort((x, y) => x.bl - y.bl);
 }
+// Chữ cào từ Facebook mở bằng ~30 dòng "Facebook" (khung trang) + "Tên · Follow ·" và đuôi toàn số like (03/12/2026: video_ten = 140 ký tự đầu → hai bài khác nhau cùng tiêu đề
+// "Comment: Facebook Facebook …" → Phòng Nội dung chặn "tiêu đề trùng" và bài kẹt SỬA LẠI nhiều ngày). Làm sạch TRƯỚC khi lấy tiêu đề / đưa cho AI.
+const chuSachFb = (t) => String(t ?? '').replace(/\s+/g, ' ')
+  .replace(/(?:\bFacebook\b\s*){2,}/g, ' ').replace(/\s·\s(?:Follow|Following)\b/gi, ' ·').replace(/…?\s*See more\s*$/i, '')
+  .replace(/(?:\s+\d+(?:[.,]\d+)?[KM]?){2,}\s*$/i, '')
+  .replace(/\s*·\s*(?:·\s*)*/g, ' · ').replace(/^[\s·]+|[\s·]+$/g, '').replace(/\s+/g, ' ').trim();
+const khoaTen = (t) => String(t ?? '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim().slice(0, 60);
+
 const daCo = (sqlDk) => new Set(sql(`SELECT video_id FROM xv_seeding_bl WHERE may='${MAY.replace(/'/g, '')}' AND nen='${NEN.replace(/'/g, '')}' ${sqlDk}`).split('\n').filter(Boolean));
 
 // BÌNH LUẬN DƯỚI BÀI X / FACEBOOK (anh 29/11/2026 "chuẩn hoá việc seeding này rồi áp dụng cho các nền đăng khác"): không có sổ kênh mục tiêu như YouTube —
@@ -103,8 +111,12 @@ if (NEN !== 'youtube') {
   const tu = [...(CH[`tim_${NEN}`] ?? CH.tim)].sort(() => Math.random() - 0.5).slice(0, 3);
   const nha = kenhNha(), bo = daCo(''), han = Date.now() - TUOI_MAX * 864e5;
   const laNha = (a) => { const s = String(a ?? '').toLowerCase().replace(/^@/, ''); return nha.handle.has(s) || nha.handle.has('@' + s) || nha.ten.has(s); };
+  // tiêu đề bài bình luận = đầu chữ bài gốc: cùng một chữ (bài đăng lại dưới id khác) → cùng tiêu đề → bị chặn "trùng" → bỏ ngay từ đầu
+  const tenCo = new Set(sql(`SELECT video_ten FROM xv_seeding_bl WHERE may='${MAY.replace(/'/g, '')}'`).split('\n').map(khoaTen).filter(Boolean));
   const bai = (await timBai(NEN, k, tu, { toiDa: 40 }))
-    .filter((b) => !bo.has(b.id) && !laNha(b.tac_gia) && CH.khop(b.chu) && !moiKenh(b.tac_gia)
+    .map((b) => ({ ...b, chu: chuSachFb(b.chu) }))
+    .filter((b) => b.chu.length >= 40 && !bo.has(b.id) && !laNha(b.tac_gia) && CH.khop(b.chu) && !moiKenh(b.tac_gia)
+      && !tenCo.has(khoaTen(b.chu)) && tenCo.add(khoaTen(b.chu))
       && (!b.luc || Date.parse(b.luc) >= han) && (b.tl == null || b.tl <= BL_MAX))
     .sort((x, y) => (x.tl ?? 0) - (y.tl ?? 0) || (Date.parse(y.luc ?? 0) || 0) - (Date.parse(x.luc ?? 0) || 0));
   console.log(`· ${bai.length} bài ${NEN} hợp (đúng chủ đề, ≤${TUOI_MAX} ngày, ≤${BL_MAX} trả lời, chưa bình luận) · từ khoá: ${tu.join(' | ')}`);

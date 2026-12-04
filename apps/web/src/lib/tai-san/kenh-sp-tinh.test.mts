@@ -205,3 +205,12 @@ import { tinhTienKenh, cayNguonTien } from './kenh-sp-tinh';
   assert.deepEqual(r[0]!.o, [6, 4, 2, null, 12, 1]);
   assert.match(r[0]!.phu!, /sub \/ 100 BL 50\.0/); assert.match(r[0]!.phu!, /tốt nhất: B/);
 }
+
+{ // tài khoản bị nền cấm hiện ngay trên dòng Nền đăng (anh 04/12/2026)
+  const n = tomNenDang([{ nen: 'quora', tk: 'Astrolas', cam: { tt: 'banned', ngay: '2026-12-04', lyDo: 'Quora cấm vì spam' } }, { nen: 'x', tk: '@a' }], [], '2026-12-04');
+  const d = cayNenDang(n);
+  const q = d.find((x) => x.id === 'nen/quora')!, x = d.find((x) => x.id === 'nen/x')!;
+  assert.match(q.phu ?? '', /⛔ bị cấm .*Quora cấm vì spam/); assert.ok(q.mau?.includes('danger'));
+  assert.doesNotMatch(x.phu ?? '', /⛔/);
+  console.log('ok tài khoản bị cấm hiện trên dòng nền');
+}

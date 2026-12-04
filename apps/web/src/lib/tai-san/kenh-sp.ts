@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DANG_BAI } from '@/lib/dang-bai';
 import type { CoHoi, KhoDangKenh } from '../../../../xuong-video/src/lib/xuong-video/prompt-opus';
-import { changVideo, khoVideo, suaLaiGiaiDoan,lichKenhHs, yTuongTuSinh, soTheoPlaylist, tinhSoKenh, tomNenDang, dangCuoiKenh, tinhTrangKenh, type LuotDang, type LuotSx, type NenSo, type DangLam, type HoSoKenhLich, type KenhSp, type NguoiLaSo, type SoKenh, type SoNgayKenh, type TapCho } from './kenh-sp-tinh';
+import { changVideo, khoVideo, suaLaiGiaiDoan,lichKenhHs, yTuongTuSinh, soTheoPlaylist, tinhSoKenh, tomNenDang, dangCuoiKenh, tinhTrangKenh, type LuotDang, type LuotSx, type NenSo, type TkCam, type DangLam, type HoSoKenhLich, type KenhSp, type NguoiLaSo, type SoKenh, type SoNgayKenh, type TapCho } from './kenh-sp-tinh';
 
 /** Đọc một tệp JSON trong apps/xuong-video (đường tương đối từ gốc app) — cwd của web có thể là gốc repo hoặc apps/web. */
 function docTepXv<T>(tep: string): T | null {
@@ -113,10 +113,14 @@ export async function docKenhSp(hom: string, loai: 'sp' | 'social' = 'sp'): Prom
   // góp ý #1951: EMAIL quản lý từng nền — acct của nơi đăng → platform_accounts.email; Page không có email thì lấy tài khoản đại diện / liên kết đầu tiên có email
   const accts = [...new Set(may.flatMap((m) => (m.dang ?? []).map((x) => Number(x.br?.acct)).filter((n) => Number.isInteger(n) && n > 0)))];
   const mailRows = accts.length ? (await d.execute(sql`SELECT p.id, coalesce(nullif(p.email, ''), nullif(r.email, ''),
-      (SELECT nullif(l.email, '') FROM platform_accounts l WHERE jsonb_typeof(p.linked_accounts) = 'array' AND p.linked_accounts @> to_jsonb(l.id) AND coalesce(l.email, '') <> '' ORDER BY l.id LIMIT 1)) AS email
-    FROM platform_accounts p LEFT JOIN platform_accounts r ON r.id = p.represents_account_id WHERE p.id IN ${accts}`)) as unknown as { id: number; email: string | null }[] : [];
-  const mailAcct = new Map(mailRows.map((r) => [String(r.id), r.email]));
-  for (const m of may) for (const x of m.dang ?? []) { const a = x.br?.acct; if (a != null) (x as { email?: string | null }).email = mailAcct.get(String(a)) ?? null; }
+      (SELECT nullif(l.email, '') FROM platform_accounts l WHERE jsonb_typeof(p.linked_accounts) = 'array' AND p.linked_accounts @> to_jsonb(l.id) AND coalesce(l.email, '') <> '' ORDER BY l.id LIMIT 1)) AS email,
+      CASE WHEN p.status IN ('banned', 'blocked', 'limited') THEN p.status END AS tt,
+      (SELECT a.luc::text FROM platform_alerts a WHERE a.account_id = p.id AND a.loai IN ('khoa', 'han_che') ORDER BY a.luc DESC LIMIT 1) AS cam_luc,
+      (SELECT left(a.noi_dung, 160) FROM platform_alerts a WHERE a.account_id = p.id AND a.loai IN ('khoa', 'han_che') ORDER BY a.luc DESC LIMIT 1) AS cam_ly_do
+    FROM platform_accounts p LEFT JOIN platform_accounts r ON r.id = p.represents_account_id WHERE p.id IN ${accts}`)) as unknown as { id: number; email: string | null; tt: string | null; cam_luc: string | null; cam_ly_do: string | null }[] : [];
+  const mailAcct = new Map(mailRows.map((r) => [String(r.id), r.email])), camAcct = new Map(mailRows.map((r) => [String(r.id), r]));
+  for (const m of may) for (const x of m.dang ?? []) { const a = x.br?.acct; if (a != null) (x as { email?: string | null }).email = mailAcct.get(String(a)) ?? null;
+    const r = camAcct.get(String(a)); if (r?.tt) (x as { cam?: TkCam }).cam = { tt: r.tt, ngay: r.cam_luc?.slice(0, 10) ?? null, lyDo: r.cam_ly_do?.split('\n')[0] ?? null }; }
   // lượt máy đăng 24 giờ qua (kết cục thật) — cột Tình trạng: nền nào đang hỏng / hết bài
   const luot = (await d.execute(sql`SELECT ma, nen, ket, left(loi, 300) AS loi, bd::text AS bd FROM may_dang_so WHERE bd > now() - interval '24 hours' AND ket IN ('dang', 'hong', 'het')
     AND ma IN ${may.map((m) => m.ma)}`)) as unknown as (LuotDang & { ma: string })[];

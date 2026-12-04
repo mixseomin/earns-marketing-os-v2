@@ -83,7 +83,8 @@ const rieng = (may, k = KHO) => ({ lenh: '--sinh-kho', vnd_de: k.vnd_de, ...(k.r
 // (từng nền, đủ 2 ngày đăng theo trần nền) và làm ĐÚNG số đó. Loại nền đọc sổ nền đăng chung nen-dang.json.
 const NEN_LOAI = Object.fromEntries(Object.entries(JSON.parse(readFileSync(path.join(D, '..', 'nen-dang.json'), 'utf8')).nen).map(([k, v]) => [k, v.loai]));
 const loaiNen = (nen) => NEN_LOAI[String(nen).split(':')[0]] ?? 'video';
-const DANG_LOAI = { link: 'bai-link', poll: 'binh-chon' };   // --sinh-kho --dang cho nền link / poll
+const DANG_LOAI = { link: 'bai-link', poll: 'binh-chon' };
+const NEN_SINH_BAI = new Set(['quora']);   // nền bài viết mà sinh-bai.mjs viết được   // --sinh-kho --dang cho nền link / poll
 /** Kế hoạch lấp kho. Thuần: rows = [{ma, nen, thieu}] của Phòng Nội dung. Máy trong sổ _kho: video → --sinh-kho (hoặc lệnh `rieng`), link / poll →
  *  --sinh-kho --dang, bài viết → sinh-bai.mjs; MỘT bộ cho mọi nền cùng loại nên n = nền thiếu nhiều nhất trong loại (không cộng). Ảnh, và mọi nền
  *  (trừ bài viết) của máy ngoài sổ không thuộc duong_rieng (vd AngleBrief) → ô kế hoạch (--sinh-de --nen). Máy thiếu nhiều trước; trần tiền cắt phần sau. */
@@ -92,6 +93,9 @@ function keHoachKho(rows, k = KHO, may = null) {
   for (const r of rows) {
     if ((may && r.ma !== may) || !/^[a-z0-9-]+$/.test(r.ma) || !/^[a-z0-9_:]+$/.test(r.nen) || (k.duong_rieng ?? []).includes(r.ma)) continue;
     const l = loaiNen(r.nen), trong = k.may.includes(r.ma);
+    // bài viết: sinh-bai.mjs chỉ viết QUORA. Bình luận gieo (yt/fb_binh_luan) do bước nạp video sinh kèm, Substack / Medium chưa có máy viết —
+    // trước 04/12/2026 cả loại 'bai' đổ vào sinh-bai nên máy không có kênh quora (examweight-cau-hoi thiếu yt_binh_luan) làm hỏng cả lượt.
+    if (l === 'bai' && !NEN_SINH_BAI.has(String(r.nen).split(':')[0])) continue;
     // link / poll: --sinh-kho --dang cho MỌI máy (ô kế hoạch bai-link chưa có mẫu sinh đề — AngleBrief 19/11); ảnh + video của máy ngoài sổ: ô kế hoạch
     const loai = l === 'link' || l === 'poll' ? (rieng(r.ma, k).lenh === '--sinh-kho' ? l : null) : l === 'anh' || (!trong && l !== 'bai') ? 'o' : !trong ? null : l === 'bai' ? 'bai' : 'video';
     if (!loai) continue;
@@ -231,6 +235,7 @@ const main = async () => {
     const K = { may: ['a', 'b', 'c'], duong_rieng: ['y'], vnd_de: 45, vnd_bai: 60, tran_vnd_luot: 400 };
     const R = [{ ma: 'b', nen: 'facebook:632', thieu: 2 }, { ma: 'b', nen: 'youtube', thieu: 1 }, { ma: 'b', nen: 'quora', thieu: 1 }, { ma: 'b', nen: 'fb_link', thieu: 2 },
       { ma: 'a', nen: 'youtube', thieu: 6 }, { ma: 'y', nen: 'youtube', thieu: 2 }, { ma: 'z', nen: 'fb_anh', thieu: 1 }, { ma: 'z', nen: 'fb_link', thieu: 2 }, { ma: 'z', nen: 'quora', thieu: 3 }];
+    a.ok(!keHoachKho([{ ma: 'b', nen: 'yt_binh_luan', thieu: 2 }, { ma: 'b', nen: 'substack', thieu: 1 }], K).length, 'bình luận gieo / substack không đổ vào sinh-bai (chỉ quora)');
     const kh = keHoachKho(R, K);
     a.deepEqual(kh.map((x) => [x.may, x.loai, x.n]), [['a', 'video', 6], ['b', 'video', 2]], 'máy thiếu nhiều trước; b video = max(2,1); phần sau bị trần 400₫ cắt');
     a.ok(kh.reduce((t, x) => t + giaKho(x, K), 0) <= K.tran_vnd_luot, 'tổng ước không vượt trần');

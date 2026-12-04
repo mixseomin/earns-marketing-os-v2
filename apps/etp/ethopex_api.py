@@ -492,6 +492,14 @@ def mien_len():
     try: return (_q("select gia_tri #>> '{}' from etp.cau_hinh where khoa = 'mien_len'") or "").strip()
     except Exception: return ""
 
+def mien_nhan():
+    """MIỀN ĐƯỢC NHẬN (anh 04/12/2026 "lỗi khi lên camp clone do domain mới applodo.com. Hãy accept domain đó và mở rộng thêm ra"): mien_len + danh sách
+    etp.cau_hinh mien_nhan (migration 0519). Bài cũ / ad mang miền trong tập này đều lên được; mien_len vẫn là miền mặc định cho bài mới."""
+    m = mien_len()
+    try: ds = json.loads(_q("select gia_tri::text from etp.cau_hinh where khoa = 'mien_nhan'") or "[]")
+    except Exception: ds = []
+    return {x for x in [m, *[str(d).strip().lower() for d in ds if isinstance(d, str)]] if x}
+
 THAY_CHO = None   # camp đang bị thay (🕒 đổi giờ --thay-cho, nhan-ban gán; anh 02/12/2026) — creative của đúng camp đó không tính là cũ
 _CR_DA_GUI = set()   # creative vừa gửi tạo camp trong tiến trình này (kho etp.camp đồng bộ 10 phút mới thấy)
 
@@ -522,6 +530,8 @@ def thieu_tin(body, mien=None):
     Tài khoản + pixel bắt buộc. Trả danh sách thiếu ([] = đủ). Đọc lỗi → coi là thiếu."""
     m = mien_len() if mien is None else mien
     if not m: return ["chưa đặt miền lên camp (etp.cau_hinh mien_len)"]
+    nhan = (mien_nhan() | {m}) if mien is None else {m}   # tập miền được nhận (mien_len + mien_nhan, anh 04/12/2026)
+    ten_nhan = " / ".join(sorted(nhan))
     if not isinstance(body, dict): return ["lệnh tạo camp không phải đối tượng JSON"]
     ly = []
     if not str(body.get("ad_account_id") or "").isdigit(): ly.append("thiếu tài khoản QC")
@@ -539,12 +549,12 @@ def thieu_tin(body, mien=None):
             if not mc and str(body.get("goc_doi") or "").isdigit():
                 try: mc = _q(f"select coalesce(mien, '') from etp.camp_ngoai where camp_id = {int(body['goc_doi'])}")
                 except Exception: mc = ""
-            if mc != m: ly.append(f"bài cũ {sid} miền {mc or 'chưa biết'} ≠ {m}")
+            if not mc or any(x not in nhan for x in mc.split(",")): ly.append(f"bài cũ {sid} miền {mc or 'chưa biết'} ngoài {ten_nhan}")
             continue
         if not str(a.get("creative_id") or "").isdigit(): ly.append("ad thiếu creative")
         if not str(a.get("content_id") or "").isdigit() or not int(a.get("content_id")): ly.append("ad thiếu phim")
         if not str(a.get("facebook_page_id") or body.get("facebook_page_id") or "").isdigit(): ly.append("thiếu Page")
-        if (a.get("domain") or "") != m: ly.append(f"miền ad {a.get('domain') or 'trống'} ≠ {m}")
+        if (a.get("domain") or "") not in nhan: ly.append(f"miền ad {a.get('domain') or 'trống'} ngoài {ten_nhan}")
         if str(a.get("creative_id") or "").isdigit() and (cu := creative_cu(a["creative_id"], tru=THAY_CHO)):   # camp mới = creative mới; nhân bản chỉ bằng bài đăng (effective_object_story_id)
             ly.append(f"creative #{a['creative_id']} đã dùng ({cu}) — camp mới phải creative mới, nhân bản thì clone bài đăng")
     return ly

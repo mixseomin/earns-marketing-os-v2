@@ -510,6 +510,7 @@ BO_DANG_CHAN = {str(k): set(v) for k, v in _cau_hinh("bo_dang_chan", {}).items()
 BO_CHI_PHIM_LAI = {str(x) for x in _cau_hinh("bo_chi_phim_lai", [])}   # bộ chỉ mở camp cho phim đã lãi 7 ngày ở bộ đó (migration 0399, anh 02/11/2026 "chặn mở camp phim mới" ở bộ 2)
 ROAS_MIN, ROAS_MAX = 0.9, 1.4   # 0.9 (Dol 22/11/2026: "ngoài mức bid roas 1, lên camp test thêm mức 0.9, 1.1")
 MIEN_LEN = str(_cau_hinh("mien_len", "") or "").strip()   # miền trang đích MỌI camp mới (anh 25/11/2026 "marcusbeilby.com : tất cả đổi hết sang domain này") — rỗng thì cửa API chặn
+MIEN_NHAN = ({MIEN_LEN} | {str(x).strip().lower() for x in (_cau_hinh("mien_nhan", []) or []) if str(x).strip()}) - {""}   # miền được nhận cho bài cũ / ad (mien_len + mien_nhan, anh 04/12/2026 applodo.com)
 def mien_goc(goc_id, a):   # miền link của bài đăng camp gốc: ad.domain trên Ethopex, không có thì sổ etp.camp.mien
     return (a.get("domain") or (q(f"select mien from etp.camp where camp_id = {int(goc_id)}") if str(goc_id).isdigit() else "") or "").strip()
 KHUON_ES = 65734   # camp mẫu ES (cùng sổ lenh_cho.KHUON_CR / dot-phim-moi.KHUON) — mang locales [1002] trong targeting Ad Set
@@ -580,7 +581,7 @@ def payload(goc_id, lich, moi=None, bo=None, thang=None, roas=None, ns_roas=20, 
     # → ad dùng lại bài đăng của camp gốc (giữ tương tác), ngân sách CONG.NS_MOI ($5), không đòi CTA mới. Creative mới (--creative), sang bộ khác, camp team → đăng bài mới như cũ.
     sid_goc = (a.get("effective_object_story_id") or "").strip()
     bai = (not roas and not moi and not NGOAI and bool(re.fullmatch(r"\d+_\d+", sid_goc)) and (not bo or str(bo) == str(bo_cua_camp(c)))
-           and mien_goc(goc_id, a) == MIEN_LEN)   # bài cũ mang link miền của camp gốc → chỉ dùng lại khi đúng miền lên camp, không thì đăng bài mới miền MIEN_LEN (anh 25/11/2026)
+           and mien_goc(goc_id, a) in MIEN_NHAN)   # bài cũ mang link miền của camp gốc → chỉ dùng lại khi đúng miền lên camp, không thì đăng bài mới miền MIEN_LEN (anh 25/11/2026)
     if len(d.get("ad_groups") or []) != 1 or len(g.get("ads") or []) != 1: raise ValueError("camp gốc không đúng khuôn 1 nhóm 1 ad")
     if roas and moi:   # ★ ROAS creative mới (đợt hồi chợ): không có gốc để "duplicate by" — tên mang mức ROAS đầu + đuôi, cong.la_roas nhận bằng ★ và chiến lược thầu
         ten = f"★ ROAS {roas:g} · {moi['ten']} roas {roas:g}"; a = {**a, "creative_id": moi["creative"], "content_id": moi["content"]}
@@ -618,9 +619,9 @@ def payload(goc_id, lich, moi=None, bo=None, thang=None, roas=None, ns_roas=20, 
         sid = (a.get("effective_object_story_id") or "").strip()
         # CẤM DÙNG LẠI CREATIVE CŨ (anh 25/11/2026 "Mỗi camp mới đều phải có creative mới !! Cấm dùng lại … nhân bản thì clone post đang viral"): bỏ nhánh 22/11
         # "gốc không có bài đăng → dùng lại creative + content của gốc". ★ ROAS nhân bản = clone bài đăng của gốc (đúng miền lên camp), không có bài thì không lên.
-        if not moi and re.fullmatch(r"\d+_\d+", sid) and mien_goc(goc_id, a) != MIEN_LEN:
+        if not moi and re.fullmatch(r"\d+_\d+", sid) and mien_goc(goc_id, a) not in MIEN_NHAN:
             # LUẬT CHẶN, không phải lỗi máy (26/11/2026: plan 22h có #110239 / #109261 bài miền maybic.com → ValueError bị đếm "lệnh roas lỗi", kêu cảnh báo) — cùng lớp dòng 771 đường thường
-            raise ChanLuat(f"bài đăng {sid} của camp gốc #{goc_id} mang miền {mien_goc(goc_id, a) or 'chưa biết'} ≠ {MIEN_LEN} — không clone (creative cũ cấm dùng lại, anh 25/11/2026)")
+            raise ChanLuat(f"bài đăng {sid} của camp gốc #{goc_id} mang miền {mien_goc(goc_id, a) or 'chưa biết'} ngoài {' / '.join(sorted(MIEN_NHAN))} — không clone (creative cũ cấm dùng lại, anh 25/11/2026)")
         if moi:   # ★ ROAS creative mới: ad = creative mới (đăng bài mới, như camp mới thường) — khuôn chỉ cho cấu hình
             return d, ten, moi["content"], {
                 "name": ten, "pixel_id_arb": d.get("pixel_id"), "ad_account_id": tk, "facebook_page_id": page, "bo": str(bo) if bo else None,
@@ -685,7 +686,7 @@ def main(a):
     if m_:
         global MIEN_LEN
         if not truc: raise SystemExit("--mien chỉ đi cùng vé TRỰC TIẾP (ngăn Lên camp etp2)")
-        if not re.fullmatch(r"[a-z0-9-]+(\.[a-z0-9-]+)+", m_) or (m_ != MIEN_LEN and not q(f"select 1 from etp.camp where mien = '{m_}' limit 1")):
+        if not re.fullmatch(r"[a-z0-9-]+(\.[a-z0-9-]+)+", m_) or (m_ not in MIEN_NHAN and not q(f"select 1 from etp.camp where mien = '{m_}' limit 1")):
             raise SystemExit(f"--mien {m_!r} không phải miền nhà (mien_len / etp.camp.mien)")
         MIEN_LEN = m_
     # LÊN NGAY THEO LỆNH ANH (anh 24/11/2026 22:26 VN "Cho nhóm đó về $1 ngân sách và leen luôn bây giờ"): --ngay CHỈ đi cùng vé TRỰC TIẾP — bỏ khung gio_len, chạy ngay (today).
@@ -818,7 +819,7 @@ def main(a):
         # ko bao giờ dùng creative cũ"): gốc không có bài đăng dùng được (khác bộ / khác miền / không mã bài) hay đã phải đổi creative → không nhân bản.
         # Creative chưa từng có camp thì lên đường camp mới (--creative); cửa ethopex_api.thieu_tin chặn creative cũ ở mọi đường.
         if not moi and not bai:
-            raise ChanLuat(f"camp gốc #{goc} không clone được bài đăng (không mã bài / khác bộ / miền khác {MIEN_LEN} / đã đổi creative) — nhân bản chỉ clone bài đăng, creative cũ cấm dùng lại (anh 25/11/2026)")
+            raise ChanLuat(f"camp gốc #{goc} không clone được bài đăng (không mã bài / khác bộ / miền ngoài {' / '.join(sorted(MIEN_NHAN))} / đã đổi creative) — nhân bản chỉ clone bài đăng, creative cũ cấm dùng lại (anh 25/11/2026)")
         if bai:   # ad = CHỈ bài đăng cũ (Ethopex chặn trộn effective_object_story_id với creative_id / content_id — mã form app.ethopex.dev 11/11/2026)
             pl["campaign"]["ad_groups"][0]["ads"][0] = {"effective_object_story_id": bai, "source_payload": {"name": ten, "status": "ACTIVE"}}
             kq["bai_cu"] = bai

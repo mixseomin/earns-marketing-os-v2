@@ -103,14 +103,16 @@ if (!xem && KENH === 'astrolas') {
     if (r.status === 0) writeFileSync(dau, new Date().toISOString()); else tele(`⚠ Astrolas bảng playlist tuần hỏng (mã ${r.status ?? r.signal}):\n${ra.split('\n').slice(-3).join('\n')}`); }
 }
 const q = (c) => sqlBox(c).trim(), M = `(SELECT id FROM xv_may WHERE ma = '${KENH}')`;
-// BÀI VIẾT SUBSTACK / MEDIUM (anh 16/11/2026 mở rộng nền): ngày một bài blog của site đăng lại nguyên văn (lich-su/bai-site.mjs, 0đ) — chỉ khi hàng bài
-// đã duyệt / chờ chấm chưa lên nền bài viết nào còn dưới 2 (không dồn kho). Dấu ngày chỉ ghi khi nạp chạy xong; hỏng thì báo Telegram.
+// BÀI VIẾT SUBSTACK / MEDIUM (anh 16/11/2026 mở rộng nền): ngày một bài dài viết theo khung bài nhà — sinh-bai-dai.mjs (góc spy chưa dùng, chữ AI rẻ
+// ~2.000₫ chỉ từ su-that/astrolas.md, 3 ảnh Pexels + video nhúng, link đích UTM). 04/12/2026: bỏ lich-su/bai-site.mjs (đăng lại NGUYÊN VĂN blog site):
+// 14/14 bài bị Phòng Nội dung trả (không cảnh mở / ví dụ / khối tự thử / nút, 874 chữ một khối hình, ảnh bìa site không phải ảnh free) → Substack chưa lên bài nào.
+// Chỉ nạp khi hàng bài đã duyệt / chờ chấm chưa lên nền bài viết nào còn dưới 2 (không dồn kho). Dấu ngày chỉ ghi khi nạp chạy xong; hỏng thì báo Telegram.
 if (!xem && KENH === 'astrolas') {
-  const dauBai = join(homedir(), '.cache', `${KENH}-bai-site-${hom}.xong`);
+  const dauBai = join(homedir(), '.cache', `${KENH}-bai-dai-${hom}.xong`);
   if (!existsSync(dauBai)) {
-    const cho = Number(q(`SELECT count(*) FROM xv_may_video v JOIN xv_may m ON m.id = v.may_id WHERE m.ma = '${KENH}' AND v.slug LIKE 'bai-%' AND NOT coalesce(v.luu_tru, false) AND coalesce(v.cham->>'ket', '') <> 'SUA_LAI' AND NOT (coalesce(v.da_dang, '{}'::jsonb) ?| array['substack','medium']);`));
+    const cho = Number(q(`SELECT count(*) FROM xv_may_video v JOIN xv_may m ON m.id = v.may_id WHERE m.ma = '${KENH}' AND (v.slug LIKE 'dai-%' OR v.slug LIKE 'bai-%') AND NOT coalesce(v.luu_tru, false) AND coalesce(v.cham->>'ket', '') NOT IN ('SUA_LAI', 'KHONG_DUYET') AND NOT (coalesce(v.da_dang, '{}'::jsonb) ?| array['substack','medium']);`));
     if (cho >= 2) console.log(`· bài viết: còn ${cho} bài chờ đăng — chưa nạp thêm`);
-    else { const r = spawnSync(process.execPath, [join(DIR, 'bai-site.mjs'), '--so', '1'], { encoding: 'utf8', timeout: 10 * 60_000, killSignal: 'SIGKILL' }), ra = `${r.stdout ?? ''}${r.stderr ?? ''}`.trim();
+    else { const r = spawnSync(process.execPath, [join(DIR, '..', 'sinh-bai-dai.mjs'), '--may', KENH, '--nen', 'substack', '--so', '1'], { encoding: 'utf8', timeout: 15 * 60_000, killSignal: 'SIGKILL' }), ra = `${r.stdout ?? ''}${r.stderr ?? ''}`.trim();
       console.log(ra); if (r.status === 0) writeFileSync(dauBai, new Date().toISOString()); else tele(`⚠ Astrolas nạp bài viết hỏng (mã ${r.status ?? r.signal}):\n${ra.split('\n').slice(-3).join('\n')}`); } } }
 // QUORA (anh 16/11/2026 "Làm: Quora → …"): ngày một câu trả lời — puzzle-books sinh-bai.mjs (góc spy chưa dùng → câu hỏi Quora thật → viết chỉ từ
 // su-that/astrolas.md, ~0–250₫ qua cổng AI) → Phòng Nội dung chấm → máy đăng tự đăng. Chỉ khi câu Quora chờ đăng < 2; dấu ngày ghi khi chạy xong.

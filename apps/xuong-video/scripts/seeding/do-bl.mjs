@@ -19,7 +19,13 @@ const dongBo2 = sql(`WITH x AS (SELECT (v.dang->>'seeding_id')::int id, coalesce
     coalesce((coalesce(v.da_dang->'x_binh_luan', v.da_dang->'fb_binh_luan')->>'luc')::timestamptz, now()) luc FROM xv_may_video v JOIN xv_may m ON m.id=v.may_id
     WHERE m.ma='${MAY}' AND v.dang->>'dang_bai'='binh-luan' AND (v.da_dang ? 'x_binh_luan' OR v.da_dang ? 'fb_binh_luan'))
   UPDATE xv_seeding_bl b SET trang_thai='da_dang', bl_id=x.u, dang_luc=x.luc FROM x WHERE b.id=x.id AND b.nen<>'youtube' AND x.u IS NOT NULL AND b.bl_id IS DISTINCT FROM x.u RETURNING b.id`);
-const soDb = (dongBo + '\n' + dongBo2).split("\n").filter((x) => /^\d+$/.test(x));
+// Lượt đăng đã chạy nhưng không có mã bình luận (YouTube không trả lc, hoặc đăng hỏng "tải lại không thấy") → nháp đó đã dùng xong:
+// có link = da_dang (không đo được like vì thiếu bl_id), không link = bo. Không đóng thì nó nằm 'nhap' mãi và làm sai sổ seeding.
+const dongBo3 = sql(`UPDATE xv_seeding_bl b SET trang_thai=CASE WHEN v.da_dang->(CASE b.nen WHEN 'facebook' THEN 'fb_binh_luan' WHEN 'x' THEN 'x_binh_luan' ELSE 'yt_binh_luan' END)->>'url' IS NOT NULL THEN 'da_dang' ELSE 'bo' END,
+    dang_luc=coalesce(b.dang_luc, now()) FROM xv_may_video v JOIN xv_may m ON m.id=v.may_id
+  WHERE m.ma='${MAY}' AND v.dang->>'dang_bai'='binh-luan' AND (v.dang->>'seeding_id')::int=b.id AND b.trang_thai='nhap'
+    AND v.da_dang ? (CASE b.nen WHEN 'facebook' THEN 'fb_binh_luan' WHEN 'x' THEN 'x_binh_luan' ELSE 'yt_binh_luan' END) RETURNING b.id`);
+const soDb = (dongBo + '\n' + dongBo2 + '\n' + dongBo3).split("\n").filter((x) => /^\d+$/.test(x));
 if (soDb.length) console.log(`✓ đồng bộ bình luận đã đăng → sổ seeding: #${soDb.join(', #')}`);
 const ds = JSON.parse(sql(`SELECT coalesce(json_agg(x),'[]') FROM (SELECT id, kenh_id, video_id, video_ten, bl_id, tra_loi_cho, extract(epoch FROM now()-dang_luc)/3600 gio, like_24h, like_72h
   FROM xv_seeding_bl WHERE may='${MAY}' AND nen='youtube' AND trang_thai='da_dang' AND bl_id IS NOT NULL AND dang_luc > now()-interval '30 days') x`));

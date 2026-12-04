@@ -23,7 +23,7 @@ let hookChon: { qc: string; goc: string } | null = cuTap?.hook ?? null, tieuDeCh
 // chủ đề của bản cũ chỉ KHOÁ khi bản đó đã có hook (đã qua bước chọn đề + hook). Bản cũ chưa có hook (bản rỗng / hỏng) mà có --goc-hook → chọn lại đề + hook
 // (03/11/2026: tập Constantinople — sửa trên bản chưa có hook, chủ đề cũ bỏ qua bước chọn hook → 4 lượt viết đều bị kiểm chặn "chưa gắn hook")
 if (cuTap?.hook || !gh) chuDe ??= cuTap?.chu_de;
-if (!ra || !id || (!chuDe && !gh && !process.argv.includes('--chi-thumb') && !process.argv.includes('--chi-rut') && !process.argv.includes('--chi-sua'))) { console.error('tsx viet-tap.mts <ra.json> (--chu-de "…" | --goc-hook <tệp>) --nn en --id <id>'); process.exit(2); }
+if (!ra || !id || (!chuDe && !gh && !process.argv.includes('--chi-thumb') && !process.argv.includes('--chi-rut') && !process.argv.includes('--chi-sua') && !process.argv.includes('--chi-them'))) { console.error('tsx viet-tap.mts <ra.json> (--chu-de "…" | --goc-hook <tệp>) --nn en --id <id>'); process.exit(2); }
 // HỒ SƠ KÊNH (kenh.json): khuôn độ dài, giọng văn, thẻ kết của kênh — saga (Shorts mồi) / parody (trọn chuyện, lá cải)…
 const kenhId = arg('kenh') ?? 'saga', K0 = JSON.parse(readFileSync(new URL('./kenh.json', import.meta.url), 'utf8'))[kenhId];
 if (!K0) { console.error(`✗ không có kênh "${kenhId}" trong kenh.json`); process.exit(2); }
@@ -285,6 +285,49 @@ ${nguon.map((n, i) => `[${i}] ${n.tua}\n${n.chu.slice(0, 16000)}`).join('\n\n')}
   console.log(`✓ vá ${ghi.join(', ') || 'không câu nào'}${boQua.length ? ` · bỏ qua: ${boQua.join('; ')}` : ''} · ${r.model} ~${Math.round(r.tokens.vnd ?? 0)}₫`);
   process.exit(ghi.length ? 0 : 1);
 }
+// ---------- CHỈ THÊM CÂU KHI HỤT ĐỘ DÀI (--chi-them <đích từ>, 05/12/2026) ----------
+// YNT 20261205-2: máy viết trả 24 câu / 251 từ (khuôn parody 28–36 câu, 340–400 từ) 3 lượt liền dù được báo "thêm ít nhất 78 từ" — viết lại CẢ BẢN
+// chỉ ra bản ngắn y như cũ. Đối xứng với --chi-rut: ở đây máy viết chỉ trả CÂU MỚI chèn vào giữa (câu 1 và câu cuối khoá), mỗi câu đủ chu + su_that
+// (trích NGUYÊN VĂN nguồn) + canh; mọi câu cũ giữ nguyên → không đẻ lỗi mới ở câu đã qua kiểm. In tệp tập đã thêm ra <ra>.
+if (process.argv.includes('--chi-them')) {
+  type CauT = z.infer<typeof Ra>['cau'][number];
+  const cu = cuTap as unknown as { cau: CauT[] } & Record<string, unknown>, dich = Number(arg('chi-them'));
+  if (!cu?.cau || !dich) { console.error('--chi-them <đích từ> cần --cu <tập.json>'); process.exit(2); }
+  const dem = (t: string) => t.trim().split(/\s+/).length, tong = () => cu.cau.reduce((t, c) => t + dem(c.chu), 0);
+  const cauMin = K.cau?.[0] ?? 20, cauMax = K.cau?.[1] ?? 36, tuMax = budg?.[1] ?? dich + 60;
+  const Them = z.object({ them: z.array(z.object({ sau: z.number().int().describe('chèn SAU câu số này (1 = sau câu đầu); không được ≥ số câu hiện có'),
+    chu: z.string().describe('MỘT câu lời đọc mới'), su_that: Ra.shape.cau.element.shape.su_that, canh: Canh })) });
+  const ngonNgu = nn === 'es' ? 'tiếng Tây Ban Nha' : 'tiếng Anh';
+  let loi = '';
+  for (let lan = 1; lan <= 3 && (tong() < dich || cu.cau.length < cauMin); lan++) {
+    const thieuTu = Math.max(0, dich - tong()), thieuCau = Math.max(0, cauMin - cu.cau.length), conCho = cauMax - cu.cau.length;
+    if (conCho <= 0) { loi = 'đã đủ số câu tối đa'; break; }
+    const r = await sinhJson({ schema: Them, model: 'claude-sonnet-5-5', max_tokens: 8000, ten: 'thêm câu tập lịch sử',
+      system: `Bạn bổ sung kịch bản bản tin lá cải hài về lịch sử thật ("${K.ten}"), ${ngonNgu}. Kịch bản đang HỤT độ dài: cần thêm ít nhất ${thieuTu} từ${thieuCau ? ` và ít nhất ${thieuCau} câu` : ''} (tối đa ${conCho} câu mới, tổng không quá ${tuMax} từ). Chỉ CHÈN câu mới vào giữa, không sửa câu cũ. Luật cứng:
+- Mỗi câu mới ~${tbCau ?? 12} từ, kể thêm chi tiết THẬT từ NGUỒN mà kịch bản chưa nói (bối cảnh, nhân vật phụ, hệ quả, chi tiết lạ), nối mạch với câu trước / sau chỗ chèn, giữ giọng văn và nhịp hài. Không dùng — – → … .
+- MỌI năm / con số / tên người / so sánh nhất trong câu mới phải có một dòng su_that riêng, trich chép NGUYÊN VĂN từ NGUỒN (copy y hệt từng ký tự); nguồn không có thì không nói. Năm và số đọc thành chữ như người dẫn nói.
+- canh: chỉ dùng mã nhân vật / phương tiện / cờ có trong KHO; chữ gọi dáng / dấu (chu) phải có trong câu mới. Dáng chỉ trong: ${kho.dang_chuan.filter((d) => d !== 'goc').join(', ')}. Không thêm tranh, không ket.
+- "sau" từ 1 đến ${cu.cau.length - 1} (không chèn trước câu đầu, không chèn sau câu cuối).`,
+      user: `=== KỊCH BẢN HIỆN TẠI (${cu.cau.length} câu, ${tong()} từ) ===
+${cu.cau.map((c, k) => `${k + 1}. [năm ${c.canh.nam ?? '-'}] ${c.chu}`).join('\n')}
+=== canh mẫu (câu 2) ===
+${JSON.stringify(cu.cau[1]?.canh ?? cu.cau[0]!.canh)}
+=== KHO (mã · loại · năm đúng) ===
+${Object.entries(kho.tai_san).map(([id, t]) => `${id} · ${t.loai} · ${t.tu}–${t.den}`).join('\n')}
+=== NGUỒN ===
+${nguon.map((n, i) => `[${i}] ${n.tua}\n${n.chu.slice(0, 16000)}`).join('\n\n')}${loi ? `\nLẦN TRƯỚC: ${loi}` : ''}` });
+    if (!r.ok) { loi = r.loi; continue; }
+    const hong: string[] = [], nhan = r.data.them.filter((x) => { const l = x.sau < 1 || x.sau >= cu.cau.length ? 'vị trí sai' : /[—–→…]/.test(x.chu) ? 'có dấu cấm' : !x.su_that?.length ? 'không có su_that' : x.canh.ket ? 'có ket' : '';
+      if (l) hong.push(`sau câu ${x.sau}: ${l}`); return !l; }).slice(0, conCho);
+    let duoc = 0; for (const x of [...nhan].sort((a, b) => b.sau - a.sau)) { if (tong() + dem(x.chu) > tuMax) { hong.push(`sau câu ${x.sau}: vượt trần ${tuMax} từ`); continue; }
+      cu.cau.splice(x.sau, 0, { chu: x.chu.trim(), su_that: x.su_that, canh: { ...x.canh, tranh: null, ket: null } } as CauT); duoc++; }
+    loi = `${hong.length ? `${hong.join('; ')} — ` : ''}còn thiếu ${Math.max(0, dich - tong())} từ / ${Math.max(0, cauMin - cu.cau.length)} câu`;
+    console.log(`· thêm lượt ${lan}: +${duoc} câu → ${cu.cau.length} câu · ${tong()} từ (đích ${dich})${hong.length ? ` · bỏ ${hong.length}: ${hong.join('; ').slice(0, 200)}` : ''} (${Math.round(r.tokens.vnd ?? 0)}₫)`);
+  }
+  writeFileSync(ra, JSON.stringify(cu, null, 1) + '\n');
+  if (tong() < dich || cu.cau.length < cauMin) { console.error(`✗ thêm câu 3 lượt vẫn ${cu.cau.length} câu · ${tong()} từ (đích ${cauMin} câu · ${dich} từ)`); process.exit(1); }
+  console.log(`✓ thêm đủ: ${cu.cau.length} câu · ${tong()} từ`); process.exit(0);
+}
 const capCau = budg ? Math.round(budg[1] / (K.cau?.[0] ?? 20)) : null;
 const khoChu = Object.entries(kho.tai_san).map(([k, v]) => `- ${k} · ${v.loai} · ${v.ten} · ${v.tu}–${v.den}`).join('\n');
 const ngonNgu = nn === 'es' ? 'tiếng Tây Ban Nha (giọng trung tính Mỹ Latin, người bản ngữ viết)' : 'tiếng Anh (Mỹ, người bản ngữ viết)';
@@ -292,7 +335,7 @@ const system = `Bạn viết kịch bản ${K.do_dai} cho một kênh YouTube l�
 NGÔN NGỮ LỜI ĐỌC VÀ MỌI CHỮ TRÊN HÌNH: ${ngonNgu}. Chỉ trường "ten" của tai_san_moi viết tiếng Việt.
 KHUÔN KÊNH "${K.ten}" (bắt buộc):
 - ${K.cau_noi} câu, tổng ${K.tu_noi[nn] ?? K.tu_noi.en} từ. Mỗi câu = một cảnh.
-${budg ? `- GIỚI HẠN TỪ LÀ TUYỆT ĐỐI, KHÔNG phải gợi ý: cả kịch bản PHẢI ≤ ${budg[1]} từ. Trung bình mỗi câu ~${tbCau} từ, KHÔNG câu nào quá ${capCau} từ. Viết câu NGẮN, một ý một câu; cắt mệnh đề phụ, tính từ thừa, lời dẫn giải trước khi nộp. Thà ít chữ mà đắt — giữ đủ sự thật, nhịp hài và cú lật. ĐỪNG viết dài rồi trông máy cắt hộ: máy chỉ cắt được vài chục từ, viết quá khuôn là hỏng cả lượt (phải viết lại từ đầu, tốn tiền).` : ''}
+${budg ? `- GIỚI HẠN TỪ LÀ TUYỆT ĐỐI, KHÔNG phải gợi ý: cả kịch bản PHẢI trong khoảng ${budg[0]}–${budg[1]} từ và ${K.cau?.[0] ?? 20}–${K.cau?.[1] ?? 36} câu. THIẾU cũng hỏng y như THỪA (YNT 05/12/2026: bản 24 câu / 251 từ bị trả về 3 lượt liền). ĐẾM số câu và số từ trước khi nộp. Trung bình mỗi câu ~${tbCau} từ, KHÔNG câu nào quá ${capCau} từ. Viết câu NGẮN, một ý một câu; cắt mệnh đề phụ, tính từ thừa, lời dẫn giải trước khi nộp. Thà ít chữ mà đắt — giữ đủ sự thật, nhịp hài và cú lật. ĐỪNG viết dài rồi trông máy cắt hộ: máy chỉ cắt được vài chục từ, viết quá khuôn là hỏng cả lượt (phải viết lại từ đầu, tốn tiền).` : ''}
 ${K.khuon.map((d: string) => `- ${d.replace('{cau_cuoi}', cuoiNN ?? '').replace('{ket}', ketNN)}`).join('\n')}
 - Năm và số đọc thành CHỮ như người dẫn nói (${nn === 'es' ? '"en mil ochocientos sesenta y siete", "siete millones"' : '"in eighteen sixty-seven", "seven point two million dollars"'}) — máy đọc theo chữ, phụ đề hiện đúng chữ đó.
 - ${K.giong_van}${K.luat_hai ? `\nLUẬT VIẾT HÀI (bắt buộc cho mọi câu đùa):\n${K.luat_hai.map((l: string) => `  · ${l}`).join('\n')}\n-` : ''} CẤM: dấu gạch dài (— –), "→", "…", ngoặc kép kiểu AI, "Imagine", "Let's dive", "fascinating", "In conclusion", câu hỏi tu từ liên tiếp.

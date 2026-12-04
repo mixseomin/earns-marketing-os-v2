@@ -15,6 +15,7 @@ import { existsSync, readFileSync, writeFileSync, mkdirSync, readdirSync, copyFi
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { KHO, geo, TP, chuan, boDau, dichCua } from './dia-ly.mjs';
+import { phang, khopNguon, suaTrich } from './trich-nguon.mjs';
 import { loiHook } from '../../src/lib/xuong-video/hook-qc.mjs';
 import { BOX, box, len, ve, q, sqlBox, boxA, chay, lenA, veA, sshA, sshS, songSong, dauDangLam } from './box3.mjs';
 import { hoSoTap, playlistCuaTap, timPlaylist, tieuDeDang } from './playlist.mjs';
@@ -64,7 +65,6 @@ const kiemDich = (d) => { if (Array.isArray(d)) return null; if (typeof d !== 's
 // gọi mạng có thử lại (Wikimedia hay cắt kết nối giữa chừng: EPIPE / 429)
 const tai = async (url, lan = 7) => { for (let i = 1; ; i++) { let cho = 0; try { const r = await fetch(url, { headers: { 'User-Agent': 'studio-lich-su/1.0 (studio.on.tc)' } }); if (r.status === 429 || r.status >= 500) { cho = Math.min(45000, (Number(r.headers.get('retry-after')) || 0) * 1000); throw new Error(`HTTP ${r.status}`); } return r; }
   catch (e) { if (i >= lan) throw e; await new Promise((ok) => setTimeout(ok, cho || Math.min(45000, 1500 * 2 ** (i - 1)))); } } };
-const phang = (t) => boDau(t).toLowerCase().replace(/[‘’´`]/g, "'").replace(/[“”«»]/g, '"').replace(/\s+/g, ' ').trim();
 const commons = async (ten) => { const r = await (await tai(`https://commons.wikimedia.org/w/api.php?${new URLSearchParams({ action: 'query', titles: ten, prop: 'imageinfo', iiprop: 'url', iiurlwidth: '640', format: 'json', formatversion: '2' })}`)).json();
   const p = r.query?.pages?.[0]; return p && !p.missing && p.imageinfo?.[0] ? { thumb: p.imageinfo[0].thumburl, trang: p.imageinfo[0].descriptionurl } : null; };
 // tệp Commons đoán sai tên → máy tìm tệp có thật gần nhất để máy viết chọn (không tự chọn: cờ sai thời còn tệ hơn không có cờ)
@@ -175,7 +175,7 @@ async function tuSua(tap) { const kho = docKho().tai_san, ghi = [];
   const duyet = async (o) => { if (Array.isArray(o)) { for (let i = 0; i < o.length; i++) o[i] = typeof o[i] === 'object' && o[i] ? (await duyet(o[i]), o[i]) : await doi(o[i]); return; }
     for (const [k, v] of Object.entries(o)) { if (v && typeof v === 'object') await duyet(v); else o[k] = await doi(v); } };
   for (const c of tap.cau) await duyet(c.canh);
-  ghi.push(...suaChuGoi(tap), ...suaCanhSong(tap, tsAll));
+  ghi.push(...suaChuGoi(tap), ...suaCanhSong(tap, tsAll), ...(existsSync(join(RA, 'nguon.txt')) ? suaTrich(tap, readFileSync(join(RA, 'nguon.txt'), 'utf8')) : []));
   if (ghi.length) { writeFileSync(tepTap, JSON.stringify(tap, null, 1) + '\n'); console.log(`máy tự sửa: ${[...new Set(ghi)].join(' · ')}`); } return tap; }
 // TRẦN TỪ HIỆU LỰC = nhỏ hơn giữa trần khuôn (KENH.tu) và trần suy từ THỜI LƯỢNG kênh. Giọng dài hơn mức nén được vào toi_da_giay thì video vượt trần và
 // CHẾT ở bước dựng SAU KHI đã tốn tiền giọng + kho + tranh (12/11/2026, tập Zimmermann: ≤405 từ qua kiểm nhưng giọng gốc 211,6s, nén 1,18× + rút đuôi vẫn
@@ -207,9 +207,7 @@ async function kiem(tap, nguonChu) {
     for (const n of [cv.nam, cv.nam_sau?.nam]) if (n != null && !namNguon.has(Math.abs(n))) loi.push(`${K}: ô năm ${n} không có trong nguồn — ghi năm có nguồn hoặc null`);
     for (const cm of KENH.cam_cum || []) if (` ${phang(c.chu).replace(/[^a-z' ]/g, ' ')} `.includes(` ${cm} `)) loi.push(`${K}: cụm hài kiểu AI "${cm}" — bỏ, để cú lật tự đứng (luật viết hài của kênh)`);
     if (/[—–→…]|\.\.\./.test(c.chu)) loi.push(`${K}: còn dấu vết AI (— – → …) trong "${c.chu}"`);
-    for (const s of c.su_that || []) { const tr = phang(s.trich).replace(/^["']|["']$/g, ''); if (nguonP.includes(tr)) continue;
-      const w = tr.split(' '), sh = []; for (let i = 0; i + 6 <= w.length; i++) sh.push(w.slice(i, i + 6).join(' ')); const trung = sh.filter((x) => nguonP.includes(x)).length;
-      if (!sh.length || trung / sh.length < 0.6) loi.push(`${K}: sự thật "${s.gia_tri}" — đoạn trích không có NGUYÊN VĂN trong nguồn: "${s.trich.slice(0, 120)}"`); }
+    for (const s of c.su_that || []) { if (!khopNguon(s.trich, nguonP)) loi.push(`${K}: sự thật "${s.gia_tri}" — đoạn trích không có NGUYÊN VĂN trong nguồn: "${s.trich.slice(0, 120)}"`); }
     // MỌI con số / so sánh nhất trong câu phải có su_that riêng (giá trị nhắc đúng nó) — hook "biggest island … three thousand miles" từng lọt vì chỉ có 1 su_that cho cả câu
     if (k < ds.length - 1 || !coMoc) { const gt = (c.su_that || []).map((x) => phang(`${x.gia_tri}`)).join(' | ');
       const cum = []; let cur = []; for (const w of c.chu.split(/\s+/)) { const x = chuan(w).replace(/-/g, ' '); if (x && x.split(' ').every((y) => SO.has(y)) && !(cur.length === 0 && /^(one|a|un|una|uno)$/.test(x))) cur.push(chuan(w)); else { if (cur.length) cum.push(cur); cur = []; } } if (cur.length) cum.push(cur);
@@ -331,12 +329,22 @@ if (!existsSync(tepTap) || co('viet-lai') || sua) {
       console.log(loi.length ? `✗ sau rút gọn: ${loi.length} lỗi\n  ${loi.join('\n  ')}` : '✓ sau rút gọn: kiểm sạch');
       if (!loi.length) break;
     }
+    // HỤT ĐỘ DÀI → chèn câu mới (viet-tap --chi-them), không bắt viết lại cả bản (YNT 05/12/2026: 3 lượt viết lại đều ra 24 câu / ~251 từ, khuôn 28–36 / 340–400)
+    if (loi.some((x) => /thêm ít nhất \d+ từ/.test(x)) || JSON.parse(readFileSync(tepTap, 'utf8')).cau.length < KENH.cau[0]) {
+      const [t0, t1c] = KENH.tu[nn] ?? KENH.tu.en, dich = Math.min(t0 + 15, t1c); len(tepTap, `${tmp}/tap.json`);
+      try { console.log(await boxMang(`scripts/lich-su/viet-tap.mts ${tmp}/themc.json --id ${id} --nn ${nn} --kenh ${kenhId}${mauArg}${plMa ? ` --playlist ${q(plMa)}` : ''} --kho ${tmp}/kho.json --cu ${tmp}/tap.json ${nguonTuaF() ? ` --nguon ${q(nguonTuaF())}` : ''} --chi-them ${dich}`)); ve(`${tmp}/themc.json`, tepTap); }
+      catch (e) { console.log(`⚠ thêm câu chưa đạt đích: ${String(e.stderr || e.message).trim().split('\n').slice(-2).join(' · ').slice(0, 300)}`);
+        try { ve(`${tmp}/themc.json`, tepTap); console.log('  → giữ bản đã thêm một phần (luôn dài hơn bản cũ)'); } catch { /* chưa kịp ghi — giữ bản cũ */ } }
+      loi = await kiem(await tuSua(JSON.parse(readFileSync(tepTap, 'utf8'))), readFileSync(join(RA, 'nguon.txt'), 'utf8'));
+      console.log(loi.length ? `✗ sau thêm câu: ${loi.length} lỗi\n  ${loi.join('\n  ')}` : '✓ sau thêm câu: kiểm sạch');
+      if (!loi.length) break;
+    }
     const them = loi.length ? ` --loi ${tmp}/loi.txt --cu ${tmp}/tap.json` : '';
     if (loi.length) { writeFileSync(join(RA, 'loi.txt'), loi.map((x) => `- ${x}`).join('\n')); len(join(RA, 'loi.txt'), `${tmp}/loi.txt`); len(tepTap, `${tmp}/tap.json`); }
     // CHỈ VÁ CÂU LỖI: mọi lỗi còn lại đều cục bộ → máy viết chỉ nhận các câu đó (viet-tap --chi-sua); vá hỏng thì rơi xuống viết lại cả bản
     if (loi.length && loi.every(cucBo)) {
       let vaXong = false;
-      try { console.log(await boxMang(`scripts/lich-su/viet-tap.mts ${tmp}/sua.json --id ${id} --nn ${nn} --kenh ${kenhId}${mauArg}${plMa ? ` --playlist ${q(plMa)}` : ''} --kho ${tmp}/kho.json --cu ${tmp}/tap.json --chi-sua ${tmp}/loi.txt`)); ve(`${tmp}/sua.json`, tepTap); vaXong = true; }
+      try { console.log(await boxMang(`scripts/lich-su/viet-tap.mts ${tmp}/sua.json --id ${id} --nn ${nn} --kenh ${kenhId}${mauArg}${plMa ? ` --playlist ${q(plMa)}` : ''} --kho ${tmp}/kho.json --cu ${tmp}/tap.json ${nguonTuaF() ? ` --nguon ${q(nguonTuaF())}` : ''} --chi-sua ${tmp}/loi.txt`)); ve(`${tmp}/sua.json`, tepTap); vaXong = true; }
       catch (e) { console.log(`✗ lượt ${lan} vá câu lỗi hỏng — ${String(e.stderr || e.message).trim().split('\n').slice(-2).join(' · ').slice(0, 300)} → viết lại cả bản`); }
       if (vaXong) { loi = await kiem(await tuSua(JSON.parse(readFileSync(tepTap, 'utf8'))), readFileSync(join(RA, 'nguon.txt'), 'utf8'));
         console.log(loi.length ? `✗ lượt ${lan} (vá câu): còn ${loi.length} lỗi\n  ${loi.join('\n  ')}` : `✓ lượt ${lan} (vá câu): kiểm sạch`);

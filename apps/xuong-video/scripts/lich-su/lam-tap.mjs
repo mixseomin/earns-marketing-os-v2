@@ -125,7 +125,7 @@ export function suaNam(tap) { const ghi = [], NAY = new Date().getFullYear(); le
   const coSuThat = tap.cau.filter((c) => (c.su_that || []).length).length * 2 >= tap.cau.length;   // tập kiểu cũ không ghi su_that → không đủ căn cứ, chỉ làm (2)
   tap.cau.forEach((c, k) => { const cv = c.canh || {}, K = `câu ${k + 1}`; if (Array.isArray(cv.nam_sau)) return;
     const namCau = new Set((c.su_that || []).filter((x) => x && typeof x === 'object').flatMap((x) => namSo(`${x.gia_tri} ${x.trich}`))), coNguon = (n) => n === NAY || namCau.has(Math.abs(n)), dua = coSuThat && !(c.su_that || []).length;
-    if (dua && cv.nam != null && chay != null && cv.nam !== chay && !coNguon(cv.nam)) { ghi.push(`${K}: câu đùa không nguồn không đổi năm: bỏ ${cv.nam}, giữ ${chay}`); cv.nam = null; }
+    if (dua && cv.nam != null && chay != null && cv.nam !== chay && !coNguon(cv.nam)) { ghi.push(`${K}: câu đùa không nguồn không đổi năm: bỏ ${cv.nam}, giữ ${chay}`); cv.nam = chay; }   // GHI năm đang chạy, không để null: ban-do.html coi null = ẩn ô năm → badge tắt giữa chừng (YNT 20261205-2 câu 19)
     const dau = cv.nam ?? chay;
     if (dua && cv.nam_sau && !coNguon(cv.nam_sau.nam)) { ghi.push(`${K}: câu đùa không nguồn không đổi năm: bỏ nam_sau ${cv.nam_sau.nam}`); cv.nam_sau = null; }
     const ws = String(c.chu).split(/\s+/), noi = [];

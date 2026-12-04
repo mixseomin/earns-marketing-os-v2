@@ -24,3 +24,16 @@ def ghi(q, dong):
     q("insert into xv_khoa_ngoai (ten, gia_tri) values ('ethopex_nhat_ky', '[]'::jsonb) on conflict (ten) do nothing")
     q(f"""update xv_khoa_ngoai set gia_tri = (select coalesce(jsonb_agg(x), '[]'::jsonb) from (select x from jsonb_array_elements(gia_tri || jsonb_build_array('{v}'::jsonb)) x
           offset greatest(jsonb_array_length(gia_tri) + 1 - {GIU}, 0)) t) where ten = 'ethopex_nhat_ky' and not {lap}""")
+    # GHI THẲNG etp.nhat_ky cho lệnh THÀNH CÔNG (anh 04/12/2026 "báo cáo láo à?": Telegram báo 7 camp tăng lúc 11:50 mà bảng Logs etp2 trống —
+    # bảng đọc etp.nhat_ky, trước chỉ có dong-bo.py chép từ kho studio 10 phút / lần). Cùng cách đổi như dong-bo.py → khoá etp_nhat_ky_mot_dong
+    # trùng nên lượt chép sau không ghi đôi. Dòng không thành công vẫn chỉ qua dong-bo (kho studio đã chặn lặp).
+    if dong.get("ok") is True:
+        luc = dt.datetime.strptime(dong["luc"], LUC).replace(tzinfo=dt.timezone(dt.timedelta(hours=7))).isoformat()
+        r = {"luc": luc, "viec": dong.get("viec") or "?", "camp_id": dong.get("id"), "goc": dong.get("goc"),
+             "truoc": None if dong.get("truoc") is None else str(dong.get("truoc")), "sau": None if dong.get("sau") is None else str(dong.get("sau")),
+             "ok": True, "loi": dong.get("loi"), "luat": dong.get("luat"), "ai": dong.get("ai")}
+        j = json.dumps([r], ensure_ascii=False).replace("'", "''")
+        q(f"""insert into etp.nhat_ky (luc, viec, camp_id, goc, truoc, sau, ok, loi, luat, ai)
+              select luc, viec, camp_id, goc, truoc, sau, ok, loi, luat, ai from jsonb_to_recordset('{j}'::jsonb)
+              as x(luc timestamptz, viec text, camp_id int, goc int, truoc text, sau text, ok boolean, loi text, luat text, ai text)
+              on conflict do nothing""")

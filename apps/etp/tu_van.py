@@ -64,8 +64,14 @@ def doc_so():
                   where e->>'ket' in ('dat', 'gan') group by 1, 2, 3""")
     # NHÀ có số theo giờ (etp.so_gio_camp) → so cùng khung giờ với hôm qua / 7 ngày (team chỉ có số ngày theo người)
     gn = int(q("select coalesce(max(gio), -1) from etp.so_gio_camp where ngay = current_date") or -1)
-    nha_gio = qj(f"""select t.nguoi_id, s.ngay::text, sum(s.chi)::float chi, sum(s.thu)::float thu from etp.so_gio_camp s join etp.camp k using (camp_id) join etp.tai_khoan t using (ad_account_id)
-                    where t.nha and s.ngay >= current_date - 7 and s.gio <= {gn} group by 1, 2""") if gn >= 0 else []
+    # #2046 (anh 04/12/2026 "Số đo cùng giờ phải tính đến việc data bên etho về trễ"): ngày cũ đã chụp từ đầu ngày (etp.chup_camp_gio có giờ 0) → số NHƯ MÁY THẤY
+    #   lúc cùng giờ-phút hôm đó (etp.so_cung_luc, cùng độ trễ doanh thu với hôm nay); ngày chưa có ảnh chụp mới lùi về so_gio_camp (số đã về đủ, đẹp giả)
+    nha_gio = qj(f"""select t.nguoi_id, s.ngay::text, sum(s.chi)::float chi, sum(s.thu)::float thu from (
+                      select camp_id, ngay, chi, thu from etp.so_gio_camp g where ngay >= current_date - 7 and gio <= {gn}
+                        and (ngay = current_date or not exists (select 1 from etp.chup_camp_gio x where x.ngay = g.ngay and x.gio = 0))
+                      union all select l.camp_id, d.ngay, l.chi, l.thu from (select distinct ngay from etp.chup_camp_gio where ngay >= current_date - 7 and ngay < current_date and gio = 0) d
+                        cross join lateral etp.so_cung_luc(d.ngay) l) s join etp.camp k using (camp_id) join etp.tai_khoan t using (ad_account_id)
+                    where t.nha group by 1, 2""") if gn >= 0 else []
     tu_dong = {int(r["nguoi_id"]) for r in qj("select nguoi_id from etp.che_do_luat where che_do = 'tu_dong'")} if q("select to_regclass('etp.che_do_luat')") else set()
     return nguoi, ngay, camp, gio, tt, the, tu_dong, nha_gio
 

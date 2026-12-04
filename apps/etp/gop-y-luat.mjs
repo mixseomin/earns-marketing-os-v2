@@ -2193,4 +2193,6 @@ export const LUAT = [
   { card: 2035, tep: 'apps/etp/plan-nhan-ban.py', co: 'giu = gop_sx(dang_sx(), set(), bo_ma=ma)["cap"]', vi: 'lúc chạy vẫn bỏ dòng trùng cặp với lượt đang sản xuất (hai bản plan lập trước khi bấm)' },
   { card: 2035, tep: 'apps/etp/plan-nhan-ban.py', co: 'elif "--dang-sx" in a:', vi: 'etp2 đọc "đang sản xuất" qua đúng một định nghĩa của máy plan (chip 🏭 + ngăn Plan)' },
   { card: 'plan-ngan-0312', tep: 'apps/etp/plan-nhan-ban.py', co: 'if "--json" in a:',vi: 'ngăn 🗂 Plan etp2 đọc plan bằng --json + tệp mã ngày-giờ; Xác nhận chạy đúng bản anh đã xem (--tep)' },
+  { card: 2046, tep: 'apps/etp/dong-bo.py', co: 'insert into etp.chup_camp_gio (camp_id, ngay, gio, chi, thu, luc)', vi: 'mỗi lượt đồng bộ chụp số trong ngày như máy thấy lúc đó — so cùng giờ tính cả doanh thu Ethopex về trễ' },
+  { card: 2046, tep: 'apps/etp/tu_van.py', co: 'etp.so_cung_luc(d.ngay)', vi: 'tư vấn so cùng giờ các ngày trước bằng số như máy thấy lúc đó, không lấy số đã về đủ' },
 ];

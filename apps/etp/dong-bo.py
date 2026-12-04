@@ -504,6 +504,15 @@ def main():
                 ghi(bang, [{"content_id": c, "ngay": d, "gio": h, "chi": round(v[0], 4), "thu": round(v[1], 4), "luot_xem": int(v[2]), "xin_qc": int(v[3]), "qc_hien": int(v[4])} for (c, h), v in gg[nha].items()],
                     ["content_id", "ngay", "gio"], {"content_id": "int", "ngay": "date", "gio": "smallint", "chi": "numeric", "thu": "numeric", "luot_xem": "int", "xin_qc": "int", "qc_hien": "int"})
     except Exception as e: loi.append(f"so_gio: {e}")
+    # ── CHỤP SỐ NHƯ MÁY THẤY (#2046, anh 04/12/2026 "Số đo cùng giờ phải tính đến việc data bên etho về trễ"): so_gio_camp vừa ghi đè bằng số đã về đủ,
+    # nên hôm qua ≤ H giờ đủ doanh thu còn hôm nay thì chưa. Chụp số cộng dồn hôm nay từng camp lúc này → etp.chup_camp_gio (mỗi giờ UTC một hàng);
+    # so cùng giờ (bảng Cây etp2, tu_van) đọc etp.so_cung_luc(ngay) = số ngày đó như máy thấy lúc cùng giờ-phút → cùng độ trễ với hôm nay.
+    try:
+        q("""insert into etp.chup_camp_gio (camp_id, ngay, gio, chi, thu, luc)
+               select camp_id, ngay, extract(hour from now() at time zone 'UTC')::smallint, sum(chi), sum(thu), now() from etp.so_gio_camp
+               where ngay = (now() at time zone 'UTC')::date group by camp_id, ngay having sum(chi) > 0 or sum(thu) > 0
+             on conflict (camp_id, ngay, gio) do update set chi = excluded.chi, thu = excluded.thu, luc = excluded.luc""")
+    except Exception as e: loi.append(f"chup_camp_gio: {e}")
     # ── SỐ ĐÃ VÀO KHO → GHI `xong` NGAY (#1978 anh 29/11/2026 "Data update trễ quá"): trang etp2 đọc độ tươi số (chip "Xm"), nút làm mới, canh-bao, lich-gio
     # đều coi lượt có `xong` mới nhất là số mới nhất. Trước đây `xong` ghi gần cuối, sau trang phim / thư viện / kho thô — lượt chạm trần 900 s là systemd giết
     # trước dòng đó, số đã vào kho mà trang vẫn đứng "2h". Cuối lượt chỉ cập nhật lại lỗi + đếm (ghi_luot).

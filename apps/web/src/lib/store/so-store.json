@@ -1,0 +1,73 @@
+{
+  "_ghi_chu": "SỔ STORE (anh 04/12/2026): mỗi store là một mục, tổ chức như sổ kênh nội dung — nhiều nhóm (triết lý, mô tả, nhận diện, phân tích, mẫu sản xuất, khuôn…), mỗi nhóm phân trang trên màn Kênh sản phẩm (/home?man=sanpham, widget D10). Ảnh / tệp đặt ở apps/web/public/store/<mã store>/ rồi trỏ bằng đường /store/<mã store>/…; nhóm '🛒 Sản phẩm' máy tự gom từ dữ liệu bán (shop khớp khoá 'shop'). Kiểm: node_modules/.bin/tsx apps/web/src/lib/store/so-store.test.mts",
+  "jali-studio": {
+    "ten": "Jali Studio",
+    "nen": "gumroad",
+    "shop": "gumroad:jalistudio",
+    "url": "https://jalistudio.gumroad.com",
+    "tk": 157,
+    "logo": "/store/jali-studio/logo/o-toi.svg",
+    "khau_hieu": "Mô hình 3D in được, lấy cảm hứng từ hoa văn đá chạm jali",
+    "nhom": [
+      { "ma": "triet-ly", "ten": "🧭 Triết lý", "mo_ta": "mọi sản phẩm của store phải theo", "muc": [
+        { "ten": "Ánh sáng qua đá", "chu": "Jali là tấm đá chạm thủng trong kiến trúc Mughal và Hồi giáo: hoa văn hình học để ánh sáng và gió đi qua. Mỗi mẫu của store giữ tinh thần đó: khoảng rỗng là một phần của thiết kế, không phải trang trí dán thêm." },
+        { "ten": "Tự dựng từ đầu", "chu": "Hoa văn truyền thống (sao khatam tám cánh, lưới thoi…) là motif công cộng; hình học, kích thước, tệp đều dựng mới. Không lấy mesh, ảnh hay mẫu của người khác." },
+        { "ten": "Thông số thật, kiểm độc lập", "chu": "Mọi con số trong mô tả đến từ tệp xuất ra: mesh kín (0 cạnh hở, 0 cạnh không đa tạp), vách mỏng nhất, cân nặng theo kim loại. Không ghi điều chưa đo." },
+        { "ten": "In được ngay", "chu": "Mẫu phải in resin / đúc kim loại được mà không sửa: vách ≥ 0,8 mm, lỗ vát về tâm, có hướng dẫn đặt support và chỗ cắm đậu rót." },
+        { "ten": "Một mẫu, đủ cỡ", "chu": "Đồ đeo ra đủ cỡ, mỗi cỡ một tệp riêng; số hoa văn đổi theo cỡ để khoảng cách đều và vách vẫn chắc." }
+      ] },
+      { "ma": "mo-ta", "ten": "📝 Mô tả store", "muc": [
+        { "ten": "Store bán gì", "chu": "Mô hình 3D in được (STL, OBJ, FBX + tệp Blender) cho trang sức và đồ trang trí, lấy hoa văn từ tấm đá chạm jali. Người mua: thợ kim hoàn đúc sáp, người in resin, xưởng in 3D bán vật thật." },
+        { "ten": "Nền tảng", "chu": "Gumroad, cửa hàng con của tài khoản #157 (jalistudio.gumroad.com, dùng chung payout). Các chợ 3D khác (CGTrader, Cults3D, Printables, MyMiniFactory, TurboSquid, Sketchfab) đăng cùng mẫu khi tài khoản sẵn sàng; CGTrader chờ kích hoạt Hyperwallet." },
+        { "ten": "Giấy phép", "chu": "Royalty Free: người mua được bán vật thật in / đúc từ tệp; không được bán lại hay chia sẻ tệp số." }
+      ] },
+      { "ma": "nhan-dien", "ten": "🎨 Nhận diện · logo B \"J ổ sao\"", "mo_ta": "chữ J (Jali) ôm ngôi sao khatam như viên đá trong ổ nhẫn — làm theo skill logo-design, anh chọn hướng B 04/12/2026", "muc": [
+        { "ten": "Bảng màu", "phu": "lấy từ vật liệu tấm jali thật: cẩm thạch, sa thạch đỏ Fatehpur Sikri, vàng khảm; mực chàm cho nền tối",
+          "mau": [["Mực chàm", "#1E1A2E"], ["Vàng cổ", "#B08A34"], ["Vàng sáng", "#E3C272"], ["Cẩm thạch kem", "#F4EFE6"], ["Sa thạch đỏ", "#9E3F2A"], ["Lam công", "#1D4F4C"]] },
+        { "ten": "Tối · nền mực chàm", "phu": "ảnh đại diện mặc định (avatar store, icon app)", "anh": "/store/jali-studio/logo/o-toi.svg" },
+        { "ten": "Sáng · nền kem", "phu": "J mực + sao vàng cổ", "anh": "/store/jali-studio/logo/o-sang.svg" },
+        { "ten": "Nền trắng", "phu": "trang sản phẩm, hoá đơn", "anh": "/store/jali-studio/logo/o-trang.svg" },
+        { "ten": "Nền đen (dark mode)", "phu": "J kem mảnh hơn (w30) bù hiện tượng loá", "anh": "/store/jali-studio/logo/o-den.svg" },
+        { "ten": "Nền sa thạch đỏ", "phu": "banner, bìa", "anh": "/store/jali-studio/logo/o-do.svg" },
+        { "ten": "Nền lam công", "phu": "banner, bìa", "anh": "/store/jali-studio/logo/o-cong.svg" },
+        { "ten": "Nền vàng (một màu)", "phu": "in một màu mực", "anh": "/store/jali-studio/logo/o-vang.svg" },
+        { "ten": "Bản gốc đủ màu", "phu": "jali-b-mau.svg — nền trong suốt", "anh": "/store/jali-studio/logo/jali-b-mau.svg", "nen": "#F4EFE6" },
+        { "ten": "Bản đảo", "phu": "jali-b-dao.svg — dùng trên nền tối", "anh": "/store/jali-studio/logo/jali-b-dao.svg", "nen": "#1E1A2E" },
+        { "ten": "Một màu đen", "anh": "/store/jali-studio/logo/jali-b-den.svg", "nen": "#FFFFFF" },
+        { "ten": "Một màu trắng", "anh": "/store/jali-studio/logo/jali-b-trang.svg", "nen": "#1E1A2E" },
+        { "ten": "Một màu vàng", "anh": "/store/jali-studio/logo/jali-b-vang.svg", "nen": "#1E1A2E" },
+        { "ten": "Bản cỡ nhỏ (favicon)", "phu": "nét J dày 36, sao 15 — giữ dáng ở 16–32 px", "anh": "/store/jali-studio/logo/jali-b-nho.svg", "nen": "#FFFFFF" }
+      ] },
+      { "ma": "phan-tich", "ten": "🔍 Phân tích", "mo_ta": "brief, nghiên cứu, bảng thử của logo", "muc": [
+        { "ten": "Bảng 7 theme", "phu": "cùng một dấu trên 7 nền — kiểm tương phản từng cặp", "anh": "/store/jali-studio/phan-tich/bang-theme.jpg" },
+        { "ten": "Bảng thử logo B (phần 1)", "phu": "thang cỡ 16→256 px, thử điểm ảnh, nền, xám, một màu, nheo mắt", "anh": "/store/jali-studio/phan-tich/p1.jpg" },
+        { "ten": "Bảng thử logo B (phần 2)", "phu": "lật gương, xoay 180°, tab trình duyệt, icon app, avatar tròn, đầu trang web, danh thiếp", "anh": "/store/jali-studio/phan-tich/p2.jpg" },
+        { "ten": "Ba hướng vòng 2 (A · B · C)", "phu": "A chữ Jali, B J ổ sao (anh chọn), C sao lớp in", "anh": "/store/jali-studio/phan-tich/concepts-v2.jpg" },
+        { "ten": "Kết quả thử", "chu": "Đạt: hình J giữ dáng tới 16 px; xám vẫn tách sao khỏi J; một màu vẫn đọc ra ý \"đá trong ổ\"; bản đảo đã làm mảnh (w30, sao 16) để không nặng hơn bản sáng. Giới hạn biết trước: ở 16 px sao thành một chấm — chấp nhận, favicon dùng bản cỡ nhỏ nét dày. Bản đủ màu đặt trên nền mực / đen thì chìm: trên nền tối luôn dùng bản đảo (đã có ô theme riêng)." },
+        { "ten": "Hướng đã bỏ: vòm + sao", "chu": "Vòng 1 (vòm cửa + sao khoét âm) trùng dáng logo Auth0 (khiên có sao khoét bằng khoảng âm) khi tra thư viện logo của skill — bỏ cả hướng, làm lại từ brief." },
+        { "ten": "Ý tưởng hình học", "chu": "Sao khatam = hợp của một hình vuông (góc ±s) và một hình thoi (đỉnh R = s√2): 16 đỉnh, đỉnh ngoài trên vòng R góc 45k, đỉnh trong trên vòng s/cos22,5° góc 22,5 + 45k. Cùng sao này là lỗ thủng trên nhẫn Jali Star Ring — logo và sản phẩm dùng chung một hình." }
+      ] },
+      { "ma": "mau-sx", "ten": "💍 Mẫu sản xuất", "mo_ta": "ảnh render + thông số của từng mẫu", "muc": [
+        { "ten": "Jali Star Ring · vàng 18K", "phu": "ảnh chính", "anh": "/store/jali-studio/mau/ring-01.jpg", "link": "https://jalistudio.gumroad.com/l/jali-star-ring" },
+        { "ten": "Vàng hồng", "anh": "/store/jali-studio/mau/ring-02.jpg" },
+        { "ten": "Bạc 925", "anh": "/store/jali-studio/mau/ring-03.jpg" },
+        { "ten": "Ba màu kim loại", "anh": "/store/jali-studio/mau/ring-04.jpg" },
+        { "ten": "Cận hoa văn", "phu": "lỗ sao + lỗ thoi", "anh": "/store/jali-studio/mau/ring-05.jpg" },
+        { "ten": "Nền trắng", "anh": "/store/jali-studio/mau/ring-06.jpg" },
+        { "ten": "Nằm, nhìn trên", "anh": "/store/jali-studio/mau/ring-07.jpg" },
+        { "ten": "Nằm nghiêng", "anh": "/store/jali-studio/mau/ring-08.jpg" },
+        { "ten": "Mesh thô, vật liệu in", "anh": "/store/jali-studio/mau/ring-09.jpg" },
+        { "ten": "Chiếu thẳng · trên", "anh": "/store/jali-studio/mau/ring-10.jpg" },
+        { "ten": "Chiếu thẳng · bên", "anh": "/store/jali-studio/mau/ring-11.jpg" },
+        { "ten": "Bảng thông số", "phu": "kích thước, vách, cân nặng từng cỡ", "anh": "/store/jali-studio/mau/ring-12.jpg" },
+        { "ten": "Thông số Jali Star Ring", "chu": "US 5–12, mỗi cỡ một tệp; bản rộng 8 mm, dày 1,6 mm giữa / 1,15 mm mép; vách mỏng nhất 0,83 mm (US 7); ~46.000 tam giác / cỡ; 11–15 sao theo cỡ. US 7: bạc 925 5,25 g · vàng 14K 6,62 g · vàng 18K 7,89 g. Tệp: STL, OBJ, FBX (mm) + Blender US 7. Giá $19, Royalty Free." }
+      ] },
+      { "ma": "khuon", "ten": "📐 Khuôn (templates)", "mo_ta": "cách làm lặp lại cho mẫu kế tiếp", "muc": [
+        { "ten": "Khuôn listing mô hình 3D", "chu": "Tiêu đề: <Tên> - <dạng> - <dải cỡ> - Print Ready. Mô tả: một đoạn nguồn gốc hoa văn → gạch đầu dòng kỹ thuật (mesh kín, vách mỏng nhất, lỗ vát, kích thước) → bảng cỡ (đường kính trong, số hoa văn, cân nặng bạc 925 / vàng 14K / 18K) → tệp đi kèm + số tam giác → hướng dẫn in resin và đúc → giấy phép → câu 'motif công cộng, dựng từ đầu'. 20 thẻ." },
+        { "ten": "Bộ 12 ảnh", "chu": "01 hero vàng 18K ba phần tư · 02 vàng hồng · 03 bạc 925 · 04 ba màu cạnh nhau · 05 cận hoa văn · 06 nền trắng · 07 nằm nhìn trên · 08 nằm nghiêng · 09 mesh thô màu nhựa in · 10–11 chiếu thẳng trên / bên · 12 bảng thông số. Alt nói đúng là render." },
+        { "ten": "Gói tệp giao khách", "chu": "<tên>-STL.zip · <tên>-OBJ.zip · <tên>-FBX.zip (mọi cỡ, đơn vị mm) + <tên>-us7.blend; thư cảm ơn liệt kê từng tệp + một dòng hướng dẫn in / đúc." },
+        { "ten": "Kiểm trước khi lên", "chu": "Xuất STL từng cỡ → kiểm độc lập (cạnh hở, cạnh không đa tạp, thể tích, vách mỏng nhất) → ghi kiem/<tên>-us<N>.json → số trong mô tả lấy từ tệp kiểm, không lấy từ tham số dựng." }
+      ] }
+    ]
+  }
+}

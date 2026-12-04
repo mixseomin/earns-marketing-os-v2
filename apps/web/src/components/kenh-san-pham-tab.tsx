@@ -4,6 +4,8 @@ import { cache } from 'react';
 import { docTaiSanBan } from '@/lib/tai-san/doc';
 import { gomSanPham } from '@/lib/tai-san/loai-sp';
 import { KenhSanPhamBang, KenhSanPhamSo } from './kenh-san-pham-view';
+import { KenhSanPhamStore } from './kenh-san-pham-store';
+import { STORES } from '@/lib/store/so-store';
 
 const doc = cache(async () => {
   const ban = await docTaiSanBan();
@@ -12,6 +14,8 @@ const doc = cache(async () => {
 
 export async function KenhSanPhamSoW() { const d = await doc(); return <KenhSanPhamSo dong={d.dong} boQua={d.boQua} />; }
 export async function KenhSanPhamBangW() { const d = await doc(); return <KenhSanPhamBang dong={d.dong} loi={d.loi} />; }
+/** D10 Store: sổ store (lib/store/so-store.json) + sản phẩm sống của từng store lấy từ cùng nguồn bán. */
+export async function KenhSanPhamStoreW() { const d = await doc(); return <KenhSanPhamStore stores={STORES} dong={d.dong} />; }
 
 /** Tab cũ của trang chủ (?tab=sanpham): cả hai khối một chỗ. */
 export async function KenhSanPhamTab() {

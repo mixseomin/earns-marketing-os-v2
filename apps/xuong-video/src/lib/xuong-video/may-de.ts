@@ -217,10 +217,25 @@ export function tachTieuDe(hook: string, daDung: string[]): string | null {
 export function tieuDeGame(dich: string, khung: string, tenCu: string[]): string {
   const cu = /^Only ONE says ([A-Z]+)\./.exec(khung)?.[1];
   const t = khung.replace(/^Only ONE says [A-Z]+\./, `Only ONE says ${dich}.`);
-  const sach = (x: string) => !cu || cu === dich || !new RegExp(`\\b${cu}\\b`, 'i').test(x);
   if (!khuonTrung(t, tenCu)) return t;
-  const t2 = tachTieuDe(t, tenCu);
-  return t2 && sach(t2) ? t2 : t;
+  // KHUNG ĐÃ BÃO HOÀ → GHÉP CÂU MỞ × CÂU KẾT (05/12/2026 front-porch #2087–2091: tachTieuDe chỉ đổi câu mở, đuôi "Can you spot it in 7 seconds? #shorts"
+  // giữ nguyên → 2085/2086 "Most people guess wrong…" chung đuôi, tachTieuDe trả null, cả 5 bài về khung cũ, Phòng Nội dung chặn "cùng khung").
+  // 8 × 8 tổ hợp, hai tổ hợp khác nhau ít nhất một vế → không chung đoạn ≥5 chữ / Jaccard < 0,6 (test). Mỗi vế giữ chữ hook (one/says/spot/seconds…)
+  // để qua luật ≥35% chữ hook; chỉ dùng số 7 có sẵn trong hook. Thứ tự xoay theo từ của đề → các bài khác nhau thử tổ hợp khác nhau trước. Thuần.
+  const duoi = /#shorts\s*$/i.test(khung) ? ' #shorts' : '';
+  const mo = [`Only ONE says ${dich}.`, `Just one of these says ${dich}.`, `${dich} is spelled right only once.`, `One word here really says ${dich}.`,
+    `Somewhere in this grid, one says ${dich}.`, `Every word looks like ${dich}, but only one is.`, `There is only one true ${dich} in here.`, `Hidden in the noise: one real ${dich}.`];
+  const ket = ['Can you spot it in 7 seconds?', 'Spot it before the timer ends?', 'How fast can you find it?', 'Can your eyes catch it in time?',
+    'Spot it in 7 seconds or less?', 'Ready to find it in time?', 'Can you see it before time runs out?', 'Sharp eyes? Spot it now.'];
+  let h = 0; for (const c of dich) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  const ung: string[] = [];
+  for (let i = 0; i < mo.length * ket.length; i++) { const k = (h + i) % (mo.length * ket.length); ung.push(`${mo[Math.floor(k / ket.length)]} ${ket[k % ket.length]}${duoi}`); }
+  const dat = (x: string) => !loiHook([x], khung.replace(new RegExp(`\\b${cu ?? dich}\\b`, 'g'), dich)).length;
+  const sach = ung.filter(dat);
+  const tot = sach.find((x) => !khuonTrung(x, tenCu)); if (tot) return tot;
+  // hết tổ hợp sạch trong 80 tên gần nhất: lấy tổ hợp mà tên trùng khung nằm XA nhất (cũ nhất), không quay về khung đang bị chặn
+  const xa = (x: string) => { const k = khuonTrung(x, tenCu); return k ? tenCu.indexOf(k) : Infinity; };
+  return (sach.length ? sach : ung).reduce((a, b) => (xa(b) > xa(a) ? b : a));
 }
 /** Mã hook THẬT của tiêu đề: mô hình hay viết tiêu đề bám hook này mà khai mã hook khác (esimfares 10/11/2026: 4/4 đề làm lại trượt "sửa quá xa"
  *  so với cùng một hook "Landing in Italy…" dù chữ là hook khác). Hook đã khai mà tiêu đề trượt → lấy hook trong kho tiêu đề bám đạt (giữ nhiều chữ nhất). Thuần. */

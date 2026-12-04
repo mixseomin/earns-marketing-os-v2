@@ -400,12 +400,39 @@ if (a.includes('--nap')) {
   const SUA_DUOC = /hook|câu móc|tiêu đề trùng|tiêu đề cùng khung|chưa gắn góc|sửa quá xa|đuôi nhãn|^hình:|^hình lệch chủ đề tiêu đề|đã \d+\/\d+ lượt chấm chưa DUYỆT/;
   // Kết quả kiem-bai (SUA_LAI / KHONG_DUYET) giữ ở luồng duyệt bài dài; không được hiểu thành lỗi đề social để tự sinh bản thay thế.
   const LOI_KIEM_BAI = /^Phòng Nội dung \(kiem-bai\) chưa DUYỆT bản này: (?:SUA_LAI|KHONG_DUYET)$/;
+  // GAME "Only ONE says X" (front-porch, 05/12/2026): đề do --sinh-game dựng từ DANH SÁCH TỪ, không phải sinhDe AI. Lỗi tiêu đề cùng khung / trùng
+  // chỉ cần đặt lại tiêu đề bằng tieuDeGame (giữ từ, đổi khung); lỗi "hình:" thì xuatVideo tự bỏ nền bị chặn (nen_bo) + xếp lại lớp hình cho iMac.
+  // Trước đây nhánh này rơi vào đường sinhDe → bài game kẹt SUA_LAI mãi (2087–2091).
+  const GAME_SUA = /cùng khung|tiêu đề trùng|^hình:|^hình lệch chủ đề tiêu đề/;
+  const gameIds = new Set<number>();
+  {
+    const { tieuDeGame } = await import('../src/lib/xuong-video/may-de');
+    const ga = ((await db.execute(sql`SELECT v.id, v.slug, v.de->>'dich' AS dich, v.dang, v.cham->'chan_cung' AS chan FROM xv_may_video v WHERE v.may_id = ${m.id} AND NOT coalesce(v.luu_tru, false)
+      AND v.cham->>'ket' = 'SUA_LAI' AND coalesce(v.da_dang, '{}'::jsonb) = '{}'::jsonb AND v.dang->>'dang_bai' = 'only-one' ORDER BY v.id`)) as unknown as { id: number; slug: string; dich: string | null; dang: Record<string, unknown>; chan: string[] | null }[])
+      .filter((v) => (v.chan ?? []).length > 0 && (v.chan ?? []).every((c) => GAME_SUA.test(c)));
+    if (ga.length) {
+      const tenMay = ((await db.execute(sql`SELECT id, dang->>'title' AS t FROM xv_may_video WHERE may_id = ${m.id} AND NOT coalesce(luu_tru, false) AND dang->>'title' IS NOT NULL ORDER BY id DESC LIMIT 200`)) as unknown as { id: number; t: string }[]);
+      for (const v of ga) {
+        gameIds.add(Number(v.id));
+        const lan = Number((v.dang as { lam_lai?: number }).lam_lai ?? 0), cu = String(v.dang.title ?? '');
+        if (lan >= 3) { console.log(`✗ ${v.slug}: đã làm lại 3 lần vẫn SỬA LẠI — cần người xem (${(v.chan ?? []).join(' · ').slice(0, 160)})`); continue; }
+        if (!v.dich) { console.log(`✗ ${v.slug}: đề game thiếu từ đích`); continue; }
+        const khung = String((v.dang as { hook?: { goc?: string } }).hook?.goc ?? cu);
+        const tenCu = tenMay.filter((x) => Number(x.id) !== Number(v.id)).map((x) => x.t);
+        const moi = (v.chan ?? []).some((c) => /cùng khung|tiêu đề trùng/.test(c)) ? tieuDeGame(v.dich, khung, tenCu) : cu;
+        const o = tenMay.find((x) => Number(x.id) === Number(v.id)); if (o) o.t = moi;
+        await db.execute(sql`UPDATE xv_may_video SET dang = dang || ${JSON.stringify({ title: moi, lam_lai: lan + 1 })}::jsonb, updated_at = now() WHERE id = ${v.id}`);
+        const x = await xuatVideo(db, Number(v.id));
+        console.log(`${x.ok || /chờ iMac/.test(x.loi) ? '✓' : '✗'} ${v.slug}: ${cu === moi ? 'giữ tiêu đề' : `"${cu}" → "${moi}"`} · ${x.ok ? 'xuất lại' : x.loi.slice(0, 120)}`);
+      }
+    }
+  }
   const ds0 = ((await db.execute(sql`SELECT v.id, v.slug, v.mau, v.dang, v.cham->'chan_cung' AS chan, v.cham->'canh_bao' AS canh FROM xv_may_video v WHERE v.may_id = ${m.id} AND NOT coalesce(v.luu_tru, false)
     AND v.cham->>'ket' = 'SUA_LAI' AND coalesce(v.da_dang, '{}'::jsonb) = '{}'::jsonb ORDER BY v.id`)) as unknown as { id: number; slug: string; mau: string | null; dang: Record<string, unknown> | null; chan: string[] | null; canh: string[] | null }[])
     .filter((v) => [...(v.chan ?? []), ...(v.canh ?? [])].filter((c) => !LOI_KIEM_BAI.test(c)).length > 0 && [...(v.chan ?? []), ...(v.canh ?? [])].filter((c) => !LOI_KIEM_BAI.test(c)).every((c) => SUA_DUOC.test(c)));
   // Chỉ xét các bài đã tồn tại khi bắt đầu lượt. Bài thay thế mới tạo có thể lập tức bị chấm lại,
   // nhưng không được quay vào cùng vòng làm lại lần nữa; lượt chấm kế tiếp sẽ quyết định bước sau.
-  const idsLucDau = new Set(ds0.map((v) => Number(v.id)));
+  const idsLucDau = new Set(ds0.map((v) => Number(v.id)).filter((id) => !gameIds.has(id)));
   // Bài dài / câu trả lời đi đường puzzle-books, không có mẫu social để sinh lại ở đây.
   const { MAU_CUA_DANG, LAP_LINK } = await import('../src/lib/xuong-video/may-de');
   // DẠNG suy từ slug khi bài cũ THIẾU dang.dang_bai (bài nạp từ lô cũ / đề rút gọn): lọc chỉ đọc dang_bai thì bài đó bị bỏ IM LẶNG —

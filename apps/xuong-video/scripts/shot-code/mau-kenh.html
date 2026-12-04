@@ -227,7 +227,8 @@ SC.fpA={dur:11,build(r){
   T(q('cta'),{y:(1-eo(P(t,8.8,9.3)))*3,o:eo(P(t,8.8,9.3))});
  }}};
 
-/* ---------- front-porch B: kính lúp trên giấy ---------- */
+/* ---------- front-porch B: kính lúp trên giấy ----------
+   Kính nền TRẮNG ĐẶC: nền nửa trong để chữ lưới bên dưới lộ qua, đè chữ phóng to trong kính (front-porch #2088 05/12/2026, Phòng Nội dung chặn "chữ đè"). */
 SC.fpB={dur:11,build(r){
  const{O,n,cot,hang,dai}=luoi(),FA=C.cho,sz=88/cot,ox=6,oy=76,gh=Math.min(14,58/hang),fs=Math.min(6,(sz-3)/(dai*.52));
  let cells='';O.forEach((w,i)=>{const x=ox+(i%cot)*sz,y=oy+Math.floor(i/cot)*gh;cells+=`<div class="ab" data-k="t${i}" data-fitw="1" style="white-space:nowrap;left:${x}cqw;top:${y}cqw;width:${sz}cqw;height:${gh}cqw;display:grid;place-items:center;font-family:Archivo,sans-serif;font-stretch:68%;font-weight:700;font-size:${fs}cqw;color:#22384F;letter-spacing:.01em">${esc(w)}</div>`});
@@ -239,7 +240,7 @@ SC.fpB={dur:11,build(r){
  <div class="ab" style="left:4cqw;right:4cqw;top:72cqw;height:${day-68}cqw;background:#fff;border-radius:4cqw;box-shadow:0 1cqw 4cqw rgba(34,56,79,.12)"></div>
  ${cells}
  <div class="ab" style="left:6cqw;right:6cqw;top:${day+8}cqw;height:1.4cqw;border-radius:1cqw;background:#cfd9e3"><i data-k="bar" style="display:block;height:100%;border-radius:1cqw;background:#D9B562;transform-origin:left"></i></div>
- <div class="ab" data-k="lens" style="left:0;top:0;width:30cqw;height:30cqw;border-radius:50%;border:1.8cqw solid #22384F;background:rgba(255,255,255,.5);box-shadow:0 2cqw 5cqw rgba(34,56,79,.3);overflow:hidden;display:grid;place-items:center"><span data-k="lt" style="font-family:Archivo,sans-serif;font-stretch:65%;font-weight:800;font-size:${Math.min(5.4,40/dai)}cqw;color:#22384F"></span></div>
+ <div class="ab" data-k="lens" style="left:0;top:0;width:30cqw;height:30cqw;border-radius:50%;border:1.8cqw solid #22384F;background:#fff;box-shadow:0 2cqw 5cqw rgba(34,56,79,.3);overflow:hidden;display:grid;place-items:center"><span data-k="lt" style="white-space:nowrap;font-family:Archivo,sans-serif;font-stretch:65%;font-weight:800;font-size:${Math.min(5.4,40/dai)}cqw;color:#22384F"></span></div>
  <div class="ab" data-k="cta" style="left:6cqw;right:6cqw;top:${day+22}cqw;${GEI};font-size:4.4cqw;line-height:1.4;color:#22384F">${esc(C.cta)}<br><b style="font-size:4.6cqw">${esc(C.site)}</b></div>
  </div>`;
  const q=k=>r.querySelector(`[data-k="${k}"]`),cen=i=>[ox+(i%cot)*sz+sz/2,oy+Math.floor(i/cot)*gh+gh/2];

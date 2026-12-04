@@ -467,6 +467,25 @@ async function napMach() { const t = D.that; if (!t?.tap) return;
  *  từ studio (bang2dTapS2, không gọi AI). Nằm NGOÀI D (sổ hoàn tác chép cả D). Lưới + trình phát dùng qua hinh(c, p): nửa đầu shot = khung đầu, nửa sau = khung cuối. */
 let B2D = {}, B2D_TAP = null, B2P = {};   // SO: sổ điểm mọi shot của tập (soShotS2 — cùng thư viện chấm của studio.on)
 function napSo(tap) { if (!tap) return; goi('soShotS2', tap).then((r) => { if (D.that?.tap !== tap) return; SO = { ...r, tapId: tap };   /* r.tap = điểm Murch trung bình cả tập — mã tập giữ ở tapId */ veD(); }).catch((e) => bao(`Không đọc được sổ điểm các shot: ${e.message}`, false, 9000)); }   // B2P: khung PASS điều khiển (độ sâu + màu nhân vật) — chỉ chụp khi đang xem nguồn Pass
+/** SỬA SHOT BẰNG AI rồi CHẤM LẠI ĐỘC LẬP: (1) máy quay lệch khung → sửa theo chuẩn (0₫); (2) còn lỗi → Lệnh AI (lenhAiS2) sửa shot;
+ *  (3) chấm lại bằng soShotS2 (thư viện chấm của studio.on) + soát khung — bên chấm không phải AI vừa sửa; lưu kết quả trước → sau lên thẻ Soát */
+async function suaAiShot(c) { const tap = D.that?.tap, g = GOC[c.id]; if (!tap || !g?.id) return; const ds = E.soatLoi?.[c.id] || []; if (!ds.length) return;
+  const truoc = SO?.tapId === tap ? SO.shot?.[g.id]?.murch?.tong ?? null : null, kq = ((E.soatAi ||= {})[c.id] = { dang: true, truoc, n0: ds.length });
+  const ve = (b) => { kq.buoc = b; veD(); };
+  try {
+    if (khungLoi(c).length) { ve('sửa máy theo chuẩn khung hình'); await suaMayChuan([c]); }
+    const con = ds.filter((x) => !/^Khung hình/.test(x));
+    if (con.length) { ve('Lệnh AI sửa shot'); if (!AI.mo) document.getElementById('aiMoNut')?.click();
+      await aiGui(`Sửa shot ${D.canh.indexOf(c) + 1} (${c.nhan}) cho hết các lỗi soát sau: ${con.join('; ')}. Chỉ sửa đúng chỗ gây lỗi, giữ ý cảnh và lời thoại.`); }
+    ve('chấm lại độc lập'); KHUNG_NHO.clear();
+    const r = await goi('soShotS2', tap); if (D.that?.tap === tap) SO = { ...r, tapId: tap };
+    kq.sau = r.shot?.[g.id]?.murch?.tong ?? null; if (E.chon) E.ttTab = 'soat'; veD();
+    const c2 = D.canh.find((x) => GOC[x.id]?.id === g.id); kq.n1 = c2 ? (E.soatLoi?.[c2.id] || []).length : null;
+    kq.ghi = kq.n1 ? `còn: ${(E.soatLoi[c2.id] || []).slice(0, 3).join('; ')}` : 'hết lỗi';
+  } catch (e) { kq.ghi = `hỏng: ${e.message}`; bao(`Sửa bằng AI không xong: ${e.message}`, true, 12000); }
+  kq.dang = false; delete kq.buoc; kq.luc = new Date().toLocaleTimeString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit' });
+  if (E.chon) E.ttTab = 'soat'; veD();
+  bao(`Shot ${D.canh.indexOf(c) + 1}: ${kq.truoc != null && kq.sau != null ? `Murch ${kq.truoc} → ${kq.sau}, ` : ''}lỗi ${kq.n0} → ${kq.n1 ?? '?'} (chấm lại độc lập).`, !!kq.n1, 12000); }
 async function nap2d(tap) { if (D.that?.tap !== tap) return; napSo(tap); if (B2D_TAP !== tap) { B2D = {}; B2P = {}; } B2D_TAP = tap; taiB3(); anim3d(); tuTaoMb(tap); }
 /** CHUẨN HOÁ (anh 01/12/2026 "2 dạng này đang lẫn lộn"): mọi khung nháp đều chụp từ mặt bằng 3D — shot nào chưa có mặt bằng thì máy tự đặt khi mở tập (0₫), rồi dựng các bối cảnh còn trống */
 const daTuTao = new Set();
@@ -1509,7 +1528,12 @@ function veTtPro(c) {
       if (so?.cam_xuc) d(mau(so.cam_xuc.diem), `Cảm xúc đo được ${so.cam_xuc.diem} · ${esc(so.cam_xuc.ly_do || '')}`);
       (so?.thieu_bieu_cam || []).forEach((l) => d('canh', `Biểu cảm: ${esc(chu(l))}`));
       const sc = so?.soi_clip || g.soi_clip; if (sc && !sc.bo_qua && sc.dat) d('ok', `Soi clip: đạt${luc(sc)}`); }
-    h = (r.join('') || '<span class="nho">Chưa có gì để soát.</span>') + (D.that && !co('nk') ? '<div><button type="button" class="bt" data-d="nkBat">Xem từng bước sinh của cảnh</button></div>' : ''); }
+    // SỬA BẰNG AI (anh 04/12/2026): gom mọi dòng lỗi / cảnh báo → Lệnh AI sửa shot → chấm lại bằng bộ chấm độc lập (soShotS2 + soát khung, không phải AI vừa sửa)
+    const loiS = r.filter((x) => /class="soat (loi|canh)"/.test(x)).map((x) => x.replace(/<button[\s\S]*?<\/button>/g, '').replace(/<[^>]+>/g, '').replace(/&quot;/g, '"').replace(/&amp;/g, '&').trim()).filter(Boolean);
+    (E.soatLoi ||= {})[c.id] = loiS; const kqAi = E.soatAi?.[c.id];
+    const dauAi = kqAi ? `<div class="soat ${kqAi.dang ? 'canh' : kqAi.sau == null ? 'loi' : kqAi.sau >= kqAi.truoc ? 'ok' : 'loi'}"><i></i><span>${kqAi.dang ? `AI đang sửa${kqAi.buoc ? ` · ${esc(kqAi.buoc)}` : ''}…` : `<b>Lần sửa AI ${esc(kqAi.luc)}</b>: ${kqAi.truoc != null && kqAi.sau != null ? `Murch ${kqAi.truoc} → ${kqAi.sau} · ` : ''}lỗi ${kqAi.n0} → ${kqAi.n1 ?? '?'}${kqAi.ghi ? ` · ${esc(kqAi.ghi)}` : ''} <span class="nho">(chấm lại độc lập)</span>`}</span></div>` : '';
+    const nutAi = D.that && !chiXem() && (loiS.length || kqAi) ? `<div><button type="button" class="bt" data-d="soatAiSua" ${kqAi?.dang || !loiS.length ? 'disabled' : ''} title="Gửi ${loiS.length} điểm lỗi cho Lệnh AI sửa shot này, rồi chấm lại bằng bộ chấm độc lập (↶ hoàn tác ở Lệnh AI)">✦ Sửa bằng AI${loiS.length ? ` (${loiS.length} điểm)` : ''} · chấm lại</button></div>` : '';
+    h = nutAi + dauAi + (r.join('') || '<span class="nho">Chưa có gì để soát.</span>') + (D.that && !co('nk') ? '<div><button type="button" class="bt" data-d="nkBat">Xem từng bước sinh của cảnh</button></div>' : ''); }
   return `<div class="tt-tab" role="tablist">${T.map(([k, ten]) => `<button type="button" role="tab" data-d="ttTab" data-g="${k}" aria-selected="${t === k}" title="${ten}">${ic(ten)}<span>${ten}</span>${k === 'soat' && n ? `<u>${n}</u>` : ''}</button>`).join('')}</div><div class="tt-pro">${h}</div>`;
 }
 /** các phân cảnh liền nhau theo thứ tự timeline: [{ k = tên ('' = chưa phân cảnh), ds = các shot }] */
@@ -2379,6 +2403,7 @@ function lamD(a, d = {}, nut) {
       if (u0 <= 0) E.mbLuc = 'dau'; else if (u0 >= 1) E.mbLuc = 'ket'; E.mbNv = '__may'; E.mbSet = null; tua(s0 + Math.min(c0.tg - 0.05, Math.max(0.001, u0 * c0.tg))); luuSau(); return veMb(); }
     case 'mbSuaKhung': return void suaMayChuan([canhMb()]);
     case 'mbSuaKhungTap': return void suaMayChuan(D.canh.filter((x) => x.m3));
+    case 'soatAiSua': { const c0 = E.chon && D.canh.find((x) => x.id === E.chon.id); if (c0) suaAiShot(c0); return; }
     case 'mbAiSua': { const c0 = canhMb(), cb0 = GOC[c0.id]?.mb_canh_bao || []; if (!cb0.length) return; if (!AI.mo) document.getElementById('aiMoNut')?.click();
       return void aiGui(`Sửa các điểm bất thường trên mặt bằng cảnh ${D.canh.indexOf(c0) + 1}: ${cb0.join('; ')}. Đưa về mức hợp lý, giữ ý chuyển động.`); }
     case 'mbLui': return void apLs(-1);

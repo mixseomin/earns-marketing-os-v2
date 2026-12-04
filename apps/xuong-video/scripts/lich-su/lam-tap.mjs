@@ -115,6 +115,28 @@ export function suaChuGoi(tap) { const ghi = [];
       if (vi(cv.tranh.tu_chu) > vi(cv.tranh.den_chu)) [cv.tranh.tu_chu, cv.tranh.den_chu] = [cv.tranh.den_chu, cv.tranh.tu_chu]; }
     if (cv.nam_sau && !doi(cv.nam_sau, 'chu')) { cv.nam_sau = null; ghi.push(`${K}: bỏ nam_sau (câu không có từ nào để gọi)`); } });
   return ghi; }
+// NĂM TRÊN MÀN BÁM CÂU ĐANG KỂ (05/12/2026, YNT 20261205-2): câu 18 nói "By June nineteen sixteen" mà badge vẫn 1917, máy viết lại gắn 1916 vào câu 19
+// (câu đùa không nguồn) → badge chậm một câu rồi nhảy 1917 → 1916 → 1917. Máy tự sửa, 0₫, không trả máy viết:
+// (1) câu ĐÙA (không su_that) mà đổi năm (nam / nam_sau) → bỏ, giữ năm đang chạy (năm nay luôn hợp lệ: cảnh "hôm nay")
+// (2) câu NÓI ra đúng một năm (số 4 chữ số / "nineteen sixteen", 1000 → năm nay) có trong su_that của nó, khác năm đang chạy → đổi năm ngay ở chữ đó
+//     (đầu câu → nam, giữa câu → nam_sau). Thử trên 45 tập: luật "su_that câu phải có năm" bắt oan ~60 chỗ (câu kể tiếp một mốc mà su_that không chép năm)
+const namSo = (s) => (String(s).match(/\b\d{3,4}(?=s?\b)/g) || []).map(Number);
+export function suaNam(tap) { const ghi = [], NAY = new Date().getFullYear(); let chay = null;
+  const coSuThat = tap.cau.filter((c) => (c.su_that || []).length).length * 2 >= tap.cau.length;   // tập kiểu cũ không ghi su_that → không đủ căn cứ, chỉ làm (2)
+  tap.cau.forEach((c, k) => { const cv = c.canh || {}, K = `câu ${k + 1}`; if (Array.isArray(cv.nam_sau)) return;
+    const namCau = new Set((c.su_that || []).filter((x) => x && typeof x === 'object').flatMap((x) => namSo(`${x.gia_tri} ${x.trich}`))), coNguon = (n) => n === NAY || namCau.has(Math.abs(n)), dua = coSuThat && !(c.su_that || []).length;
+    if (dua && cv.nam != null && chay != null && cv.nam !== chay && !coNguon(cv.nam)) { ghi.push(`${K}: câu đùa không nguồn không đổi năm: bỏ ${cv.nam}, giữ ${chay}`); cv.nam = null; }
+    const dau = cv.nam ?? chay;
+    if (dua && cv.nam_sau && !coNguon(cv.nam_sau.nam)) { ghi.push(`${K}: câu đùa không nguồn không đổi năm: bỏ nam_sau ${cv.nam_sau.nam}`); cv.nam_sau = null; }
+    const ws = String(c.chu).split(/\s+/), noi = [];
+    for (let i = 0; i < ws.length; i++) { const w = chuan(ws[i]); if (/^\d{3,4}s?$/.test(w)) { noi.push({ nam: parseInt(w, 10), i }); continue; }
+      if (!(w in GIA_SO)) continue; let j = i; while (j < ws.length && (SO.has(chuan(ws[j])) || chuan(ws[j]) === 'and')) j++; const v = giaCum(ws.slice(i, j).map(chuan)); if (v != null) noi.push({ nam: v, i }); i = j - 1; }
+    const nhan = noi.filter((x) => x.nam >= 1000 && x.nam <= NAY && namCau.has(x.nam)), loai = new Set(nhan.map((x) => x.nam));
+    if (loai.size === 1 && !cv.nam_sau) { const { nam: Y, i } = nhan[0];
+      if (Y !== dau) { if (i <= 2 || dau == null) { ghi.push(`${K}: năm ${dau ?? '—'} → ${Y} (câu nói "${sach(ws[i])}")`); cv.nam = Y; }
+        else { cv.nam_sau = { chu: sach(ws[i]), nam: Y }; ghi.push(`${K}: đổi năm ${dau} → ${Y} ở chữ "${sach(ws[i])}"`); } } }
+    chay = cv.nam_sau?.nam ?? cv.nam ?? chay; });
+  return ghi; }
 const SONG = ['nguoi', 'xe', 'ten', 'co', 'dau', 'ke'];
 export const laSong = (c) => SONG.some((f) => (c.canh[f] || []).length) || !!c.canh.tranh;
 /** cảnh trơn quá luật kênh (canh_song: tỉ lệ + số câu trơn liền) → thêm chuyển động: nhân vật gần nhất ĐÚNG THỜI đổi dáng ở một từ của câu, không có thì mũi tên
@@ -145,7 +167,7 @@ async function boxMang(lenh) { for (const cho of [1, 2, 4, 8, 0]) { try { return
   const m = `${e.stderr || ''} ${e.message || ''}`; if (!cho || !LOI_MANG.test(m) || /insufficient_quota|\b402\b/.test(m)) throw e;
   console.log(`⚠ lỗi mạng cổng AI (${(m.match(LOI_MANG) || [''])[0]}) — chờ ${cho} phút rồi gọi lại, không tính lượt`); await new Promise((r) => setTimeout(r, cho * 60000)); } } }
 const NHAT = /^(biggest|largest|longest|oldest|smallest|first|only|richest|deadliest|tallest|highest|mayor|primero|primera|unico|unica)$/;
-async function tuSua(tap) { const kho = docKho().tai_san, ghi = [];
+async function tuSua(tap) { const kho = docKho().tai_san, ghi = [...suaNam(tap)];
   // MÃ VAI / NGƯỜI KHÔNG GẮN NĂM (kho dùng lại mọi tập): máy viết hay đặt "russian_soldier_1867" → bỏ đuôi năm ở mã + mọi chỗ gọi; cờ thì giữ năm (cờ đổi theo thời)
   for (const t of tap.tai_san_moi || []) { const moi = t.loai === 'co' ? t.id : t.id.replace(/_1[0-9]{3}$|_20[0-9]{2}$/, ''); if (moi === t.id) continue;
     const cu = t.id; t.id = moi; ghi.push(`mã ${cu} → ${moi}`);

@@ -99,6 +99,9 @@ async function khoGocHook(ma: string, mayId: number, sp: Awaited<ReturnType<type
   // GÓC ĐÃ CẤT (anh 10/11/2026, militarycalc #42929 "quảng cáo che phím bấm" lạc khỏi lương / quyền lợi quân đội): xv_may.nguon.goc_cat (mảng id góc) — không sinh / làm lại vào góc đó nữa
   const gocCat = new Set((((await db.execute(sql`SELECT nguon->'goc_cat' AS goc_cat FROM xv_may WHERE ma = ${ma}`)) as unknown as { goc_cat: number[] | null }[])[0]?.goc_cat ?? []).map(Number));
   gocs.splice(0, gocs.length, ...gocs.filter((g) => !gocCat.has(Number(g.id))));
+  // NHÓM CHƯA CÓ GÓC = KÊU TO (04/12/2026, govcalcs: kênh dựng 02/12 gắn goc_sp #11310 có 1.119 nguồn nhưng chưa từng qua bước GOM → 0 góc,
+  // --sinh-kho in "0/2 đề, 0₫" không một lý do, sx-may lấp hai ngày không ra bài). Góc sinh bằng spy: POST /api/goc/sinh {sp, xac_nhan} (màn spy.on.tc/goc, nút Sinh góc).
+  if (!gocs.length) { await spy.end(); console.error(`máy ${ma}: nhóm góc spy #${nhom.join(', #')} chưa có góc nào (đã cào nguồn nhưng chưa sinh góc) — sinh góc trên spy.on.tc/goc?sp=${nhom[0]} (POST /api/goc/sinh {sp:${nhom[0]}, xac_nhan:true}) rồi chạy lại`); process.exit(1); }
   // NGÔN NGỮ THEO THỊ TRƯỜNG của nhóm góc (31/10/2026, Giỗ Chạp): nhóm thị trường VN → đề + chữ đăng tiếng Việt; dạng cần giọng tiếng Anh (heygen Vincent) / câu nói ngoại ngữ thì bỏ
   const tt = ((await spy`select thi_truong from goc_sp where id = any(${nhom})`) as unknown as { thi_truong: string[] | null }[]).flatMap((x) => x.thi_truong ?? []);
   // HOOK GỐC TỪ QC THẬT (anh 31/10/2026, "rule quan trọng"): dòng đầu của QC chạy LÂU NHẤT khớp nhóm góc (biểu thức liên quan của spy, \b → \y cho Postgres),

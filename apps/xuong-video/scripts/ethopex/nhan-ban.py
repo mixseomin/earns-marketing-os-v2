@@ -580,8 +580,7 @@ def payload(goc_id, lich, moi=None, bo=None, thang=None, roas=None, ns_roas=20, 
     # NHÂN BẢN BÀI CŨ (anh 11/11/2026 "khi dup camp lãi ổn định dạng ko phải roas thì chọn Use existing post"): clone camp thường CÙNG BỘ (bài đăng thuộc Page của bộ)
     # → ad dùng lại bài đăng của camp gốc (giữ tương tác), ngân sách CONG.NS_MOI ($5), không đòi CTA mới. Creative mới (--creative), sang bộ khác, camp team → đăng bài mới như cũ.
     sid_goc = (a.get("effective_object_story_id") or "").strip()
-    bai = (not roas and not moi and not NGOAI and bool(re.fullmatch(r"\d+_\d+", sid_goc)) and (not bo or str(bo) == str(bo_cua_camp(c)))
-           and mien_goc(goc_id, a) in MIEN_NHAN)   # bài cũ mang link miền của camp gốc → chỉ dùng lại khi đúng miền lên camp, không thì đăng bài mới miền MIEN_LEN (anh 25/11/2026)
+    bai = (not roas and not moi and not NGOAI and bool(re.fullmatch(r"\d+_\d+", sid_goc)) and (not bo or str(bo) == str(bo_cua_camp(c))))   # clone bài đăng đang hiệu quả: KHÔNG giới hạn miền (anh 04/12/2026 "Camp nhân bản dựa vào post đang hiệu quả thì ko giới hạn domain")
     if len(d.get("ad_groups") or []) != 1 or len(g.get("ads") or []) != 1: raise ValueError("camp gốc không đúng khuôn 1 nhóm 1 ad")
     if roas and moi:   # ★ ROAS creative mới (đợt hồi chợ): không có gốc để "duplicate by" — tên mang mức ROAS đầu + đuôi, cong.la_roas nhận bằng ★ và chiến lược thầu
         ten = f"★ ROAS {roas:g} · {moi['ten']} roas {roas:g}"; a = {**a, "creative_id": moi["creative"], "content_id": moi["content"]}
@@ -619,7 +618,7 @@ def payload(goc_id, lich, moi=None, bo=None, thang=None, roas=None, ns_roas=20, 
         sid = (a.get("effective_object_story_id") or "").strip()
         # CẤM DÙNG LẠI CREATIVE CŨ (anh 25/11/2026 "Mỗi camp mới đều phải có creative mới !! Cấm dùng lại … nhân bản thì clone post đang viral"): bỏ nhánh 22/11
         # "gốc không có bài đăng → dùng lại creative + content của gốc". ★ ROAS nhân bản = clone bài đăng của gốc (đúng miền lên camp), không có bài thì không lên.
-        if not moi and re.fullmatch(r"\d+_\d+", sid) and mien_goc(goc_id, a) not in MIEN_NHAN:
+        if False:   # bỏ chặn miền khi clone bài đăng (anh 04/12/2026 "Camp nhân bản dựa vào post đang hiệu quả thì ko giới hạn domain")
             # LUẬT CHẶN, không phải lỗi máy (26/11/2026: plan 22h có #110239 / #109261 bài miền maybic.com → ValueError bị đếm "lệnh roas lỗi", kêu cảnh báo) — cùng lớp dòng 771 đường thường
             raise ChanLuat(f"bài đăng {sid} của camp gốc #{goc_id} mang miền {mien_goc(goc_id, a) or 'chưa biết'} ngoài {' / '.join(sorted(MIEN_NHAN))} — không clone (creative cũ cấm dùng lại, anh 25/11/2026)")
         if moi:   # ★ ROAS creative mới: ad = creative mới (đăng bài mới, như camp mới thường) — khuôn chỉ cho cấu hình
@@ -819,7 +818,7 @@ def main(a):
         # ko bao giờ dùng creative cũ"): gốc không có bài đăng dùng được (khác bộ / khác miền / không mã bài) hay đã phải đổi creative → không nhân bản.
         # Creative chưa từng có camp thì lên đường camp mới (--creative); cửa ethopex_api.thieu_tin chặn creative cũ ở mọi đường.
         if not moi and not bai:
-            raise ChanLuat(f"camp gốc #{goc} không clone được bài đăng (không mã bài / khác bộ / miền ngoài {' / '.join(sorted(MIEN_NHAN))} / đã đổi creative) — nhân bản chỉ clone bài đăng, creative cũ cấm dùng lại (anh 25/11/2026)")
+            raise ChanLuat(f"camp gốc #{goc} không clone được bài đăng (không mã bài / khác bộ / đã đổi creative) — nhân bản chỉ clone bài đăng, creative cũ cấm dùng lại (anh 25/11/2026)")
         if bai:   # ad = CHỈ bài đăng cũ (Ethopex chặn trộn effective_object_story_id với creative_id / content_id — mã form app.ethopex.dev 11/11/2026)
             pl["campaign"]["ad_groups"][0]["ads"][0] = {"effective_object_story_id": bai, "source_payload": {"name": ten, "status": "ACTIVE"}}
             kq["bai_cu"] = bai

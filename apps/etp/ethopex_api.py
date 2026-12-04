@@ -549,7 +549,7 @@ def thieu_tin(body, mien=None):
             if not mc and str(body.get("goc_doi") or "").isdigit():
                 try: mc = _q(f"select coalesce(mien, '') from etp.camp_ngoai where camp_id = {int(body['goc_doi'])}")
                 except Exception: mc = ""
-            if not mc or any(x not in nhan for x in mc.split(",")): ly.append(f"bài cũ {sid} miền {mc or 'chưa biết'} ngoài {ten_nhan}")
+            if not mc: ly.append(f"bài cũ {sid} không thuộc camp nhà / Đội nào")   # clone bài đăng: không giới hạn miền (anh 04/12/2026 "Camp nhân bản dựa vào post đang hiệu quả thì ko giới hạn domain"), chỉ cần bài của camp đã biết
             continue
         if not str(a.get("creative_id") or "").isdigit(): ly.append("ad thiếu creative")
         if not str(a.get("content_id") or "").isdigit() or not int(a.get("content_id")): ly.append("ad thiếu phim")

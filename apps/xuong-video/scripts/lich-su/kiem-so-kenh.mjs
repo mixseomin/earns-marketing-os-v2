@@ -19,6 +19,8 @@ const TT_Y = new Set(['chua', 'san_sang', 'demo', 'da_lam', 'da_dang']);
 /** Tự kiểm một kênh trong sổ → danh sách lỗi (rỗng = đạt). Kênh chưa khai mẫu thì chỉ kiểm phần đã có. Thuần. */
 export function kiemSo(k, ma) {
   const loi = [], pl = new Set((k.playlist ?? []).map((p) => p.ma)), mau = new Map();
+  // LỘ TRÌNH bắt buộc: mos2 › tab 📺 Kênh nội dung chỉ hiện kênh có giai_doan[] — thiếu là kênh biến mất khỏi tab mà không ai biết (govcalcs 02→04/12/2026)
+  if (!Array.isArray(k.giai_doan) || !k.giai_doan.length) loi.push(`${ma}: thiếu giai_doan[] — tab Kênh nội dung sẽ không hiện kênh này`);
   for (const m of k.mau ?? []) {
     if (!m.ma || !m.ten) loi.push(`${ma}: mẫu thiếu ma / ten`);
     if (mau.has(m.ma)) loi.push(`${ma}: mẫu trùng mã ${m.ma}`); mau.set(m.ma, m);
@@ -105,6 +107,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   // MỘT NGUỒN: sổ kênh chỉ ở so-kenh.json. lo-trinh.json (tên cũ, đổi 04/11/2026) quay lại = hai bản song song, người sửa nhầm bản không ai đọc
   // (04/11/2026 một phiên khôi phục nó từ git sau khi commit khác gom nhầm phần đổi tên) → chặn, deploy.sh chạy máy gác này trước khi build
   for (const cu of ['lo-trinh.json']) if (existsSync(join(DIR, cu))) { console.log(`✗ ${cu} xuất hiện lại cạnh so-kenh.json — sổ kênh chỉ có MỘT tệp: so-kenh.json (xoá ${cu}, gộp nội dung vào so-kenh.json nếu có gì mới)`); tong++; }
+  // LỘ TRÌNH CHUYỂN SOCIAL: máy nào đã vào lộ trình (đang / xong) phải có mục loai 'social' trong sổ, không thì tab Kênh nội dung thiếu kênh đó
+  for (const x of so._chuyen_social?.thu_tu ?? []) if (x.trang_thai !== 'chua' && so[x.may]?.loai !== 'social') { console.log(`✗ _chuyen_social: ${x.may} trạng thái ${x.trang_thai} nhưng sổ chưa có mục loai 'social'`); tong++; }
   for (const [ma, k] of Object.entries(so)) { if (ma.startsWith('_') || typeof k !== 'object') continue; const loi = kiemSo(k, ma); tong += loi.length;
     console.log(loi.length ? `✗ ${ma}\n${loi.map((l) => `   · ${l}`).join('\n')}` : `✓ ${ma}: ${(k.mau ?? []).length} mẫu · ${(k.hang_cho ?? []).length} ý tưởng · ${(k.playlist ?? []).length} playlist`); }
   // phá thử: tập sai phải bị chặn (máy gác không được im)

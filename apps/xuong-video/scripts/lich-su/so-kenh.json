@@ -1407,6 +1407,7 @@
       {
         "ma": "dai-ghep-giay",
         "ten": "Tập dài ghép giấy (The ENTIRE Story, 12–15 phút)",
+        "playlist": "full-stories",
         "loai": "dai",
         "khung": "16:9",
         "nhip": "đề xuất 1 tập / tuần — CHƯA chạy tự động: mỗi tập tốn ~15.000₫ (ảnh lớp ~10.500₫ + giọng ~1.900₫ + chữ), vượt ngưỡng tự chạy 5.000₫ → chờ anh duyệt chi cố định",
@@ -1664,27 +1665,27 @@
       },
       {
         "may": "front-porch-only-one",
-        "trang_thai": "chua"
+        "trang_thai": "dang"
       },
       {
         "may": "examweight-cau-hoi",
-        "trang_thai": "chua"
+        "trang_thai": "dang"
       },
       {
         "may": "sidecue",
-        "trang_thai": "chua"
+        "trang_thai": "dang"
       },
       {
         "may": "saidly",
-        "trang_thai": "chua"
+        "trang_thai": "dang"
       },
       {
         "may": "mia-calloway",
-        "trang_thai": "chua"
+        "trang_thai": "dang"
       },
       {
         "may": "giochap-van-khan",
-        "trang_thai": "chua"
+        "trang_thai": "dang"
       }
     ]
   },
@@ -2117,6 +2118,414 @@
       "Chỉ quảng bá công cụ đang LIVE",
       "Mỗi bài qua Phòng Nội dung chấm trước khi máy đăng lấy",
       "Nhịp an toàn tính theo tài khoản: chung trần với militarycalc trên Page Military Markdown"
+    ],
+    "giai_doan": [
+      {
+        "ma": "G0",
+        "ten": "Dựng máy + nền đăng",
+        "viec": "Máy dựng 02/12/2026: Facebook Reels + bài ảnh + bài link trên Page Military Markdown (chung với militarycalc)",
+        "anh": "không",
+        "trang_thai": "xong"
+      },
+      {
+        "ma": "G1",
+        "ten": "Chuyển sang sổ kênh",
+        "viec": "Mục sổ kênh + nền đăng + mẫu nội dung hiện trong mos2 › tab 📺 Kênh nội dung (04/12/2026, nguồn sự thật mới)",
+        "anh": "xem và góp ý",
+        "trang_thai": "cho_anh"
+      },
+      {
+        "ma": "G2",
+        "ten": "Đo số theo nền",
+        "viec": "Người theo dõi + lượt xem từng tài khoản mỗi ngày (chay-kenh › --so-kenh --social)",
+        "anh": "không",
+        "trang_thai": "chua"
+      },
+      {
+        "ma": "G3",
+        "ten": "Đang sản xuất sống",
+        "viec": "Máy SX ghi dấu dang_lam_ds → khối ▶ Đang sản xuất hiện từng bài trong lò",
+        "anh": "không",
+        "trang_thai": "chua"
+      },
+      {
+        "ma": "G4",
+        "ten": "Nối góc spy",
+        "viec": "Bài ghi góc spy (dang.goc.id) → đếm khách về site theo góc, bỏ góc không ra khách",
+        "anh": "không",
+        "trang_thai": "chua"
+      },
+      {
+        "ma": "G5",
+        "ten": "Tự vận hành",
+        "viec": "Máy tự chọn dạng bài + góc theo số khách, Claude chỉ vào khi Telegram báo kẹt",
+        "anh": "không",
+        "trang_thai": "chua"
+      }
+    ]
+  },
+  "front-porch-only-one": {
+    "loai": "social",
+    "dang_mac_dinh": "only-one",
+    "ten": "Only ONE · Front Porch Puzzles",
+    "cap_nhat": "2026-12-04",
+    "muc_tieu": "kênh tự vận hành: máy làm câu đố hình (Only ONE is spelled right, đoán năm, vật lạc loài…) theo chủ đề 3 cuốn sách (nostalgia, christmas, bible) → Phòng Nội dung chấm → máy đăng TikTok / YouTube Shorts / Facebook / Instagram + 3 Page xe cổ → khách vào pickjot.com",
+    "dinh_vi": {
+      "cho_ai": "người lớn tuổi Mỹ thích câu đố hoài niệm — tiếng Anh, Mỹ",
+      "dich": "pickjot.com (sách câu đố Front Porch Puzzles)",
+      "ngon_ngu": "EN"
+    },
+    "luat": [
+      "Mỗi bài qua Phòng Nội dung chấm trước khi máy đăng lấy",
+      "Nhịp an toàn theo tài khoản (nhip-an-toan.mjs): kênh mới 1 bài / nền / ngày, cách nhau ≥ 3 giờ — không nới trần, thiếu bài thì thêm dạng bài",
+      "Đăng qua máy Front Porch (dang-short.mjs + pin-hang.mjs cho Pinterest), cùng sổ nền nen-dang.json"
+    ],
+    "giai_doan": [
+      {
+        "ma": "G0",
+        "ten": "Dựng máy + nền đăng",
+        "viec": "Máy chạy từ tháng 10/2026: 10 nơi đăng (TikTok, YouTube Shorts, Facebook + Instagram Reels, 3 Page xe cổ, Instagram carousel, bình luận YouTube / Facebook) qua máy đăng chung",
+        "anh": "không",
+        "trang_thai": "xong"
+      },
+      {
+        "ma": "G1",
+        "ten": "Chuyển sang sổ kênh",
+        "viec": "Mục sổ kênh + nền đăng + mẫu nội dung hiện trong mos2 › tab 📺 Kênh nội dung (04/12/2026, nguồn sự thật mới)",
+        "anh": "xem và góp ý",
+        "trang_thai": "cho_anh"
+      },
+      {
+        "ma": "G2",
+        "ten": "Đo số theo nền",
+        "viec": "Người theo dõi + lượt xem từng tài khoản mỗi ngày (chay-kenh › --so-kenh --social)",
+        "anh": "không",
+        "trang_thai": "chua"
+      },
+      {
+        "ma": "G3",
+        "ten": "Đang sản xuất sống",
+        "viec": "Máy SX ghi dấu dang_lam_ds → khối ▶ Đang sản xuất hiện từng bài trong lò",
+        "anh": "không",
+        "trang_thai": "chua"
+      },
+      {
+        "ma": "G4",
+        "ten": "Nối góc spy",
+        "viec": "Bài ghi góc spy (dang.goc.id) → đếm khách về site theo góc, bỏ góc không ra khách",
+        "anh": "không",
+        "trang_thai": "chua"
+      },
+      {
+        "ma": "G5",
+        "ten": "Tự vận hành",
+        "viec": "Máy tự chọn dạng bài + góc theo số khách, Claude chỉ vào khi Telegram báo kẹt",
+        "anh": "không",
+        "trang_thai": "chua"
+      }
+    ]
+  },
+  "examweight-cau-hoi": {
+    "loai": "social",
+    "dang_mac_dinh": "cau-do-meo",
+    "ten": "Câu hỏi luyện thi · ExamWeight",
+    "cap_nhat": "2026-12-04",
+    "muc_tieu": "kênh tự vận hành: máy lấy câu hỏi thật từ ngân hàng đề ExamWeight (PTCB · NREMT · TEAS) làm video đố → Phòng Nội dung chấm → máy đăng Page Trust Reviews + YouTube Shorts → khách vào examweight.com",
+    "dinh_vi": {
+      "cho_ai": "người Mỹ đang ôn thi chứng chỉ y tế (dược, cấp cứu, điều dưỡng) — tiếng Anh, Mỹ",
+      "dich": "examweight.com (đề luyện miễn phí)",
+      "ngon_ngu": "EN"
+    },
+    "luat": [
+      "Câu hỏi + đáp án chỉ lấy nguyên văn từ ngân hàng đề ExamWeight, không tự đặt câu",
+      "Mỗi bài qua Phòng Nội dung chấm trước khi máy đăng lấy",
+      "Nhịp an toàn theo tài khoản (nhip-an-toan.mjs): kênh mới 1 bài / nền / ngày, cách nhau ≥ 3 giờ — không nới trần, thiếu bài thì thêm dạng bài"
+    ],
+    "giai_doan": [
+      {
+        "ma": "G0",
+        "ten": "Dựng máy + nền đăng",
+        "viec": "Máy chạy: Page Facebook Trust Reviews (ExamWeight) + YouTube Shorts + bình luận YouTube qua máy đăng chung",
+        "anh": "không",
+        "trang_thai": "xong"
+      },
+      {
+        "ma": "G1",
+        "ten": "Chuyển sang sổ kênh",
+        "viec": "Mục sổ kênh + nền đăng + mẫu nội dung hiện trong mos2 › tab 📺 Kênh nội dung (04/12/2026, nguồn sự thật mới)",
+        "anh": "xem và góp ý",
+        "trang_thai": "cho_anh"
+      },
+      {
+        "ma": "G2",
+        "ten": "Đo số theo nền",
+        "viec": "Người theo dõi + lượt xem từng tài khoản mỗi ngày (chay-kenh › --so-kenh --social)",
+        "anh": "không",
+        "trang_thai": "chua"
+      },
+      {
+        "ma": "G3",
+        "ten": "Đang sản xuất sống",
+        "viec": "Máy SX ghi dấu dang_lam_ds → khối ▶ Đang sản xuất hiện từng bài trong lò",
+        "anh": "không",
+        "trang_thai": "chua"
+      },
+      {
+        "ma": "G4",
+        "ten": "Nối góc spy",
+        "viec": "Bài ghi góc spy (dang.goc.id) → đếm khách về site theo góc, bỏ góc không ra khách",
+        "anh": "không",
+        "trang_thai": "chua"
+      },
+      {
+        "ma": "G5",
+        "ten": "Tự vận hành",
+        "viec": "Máy tự chọn dạng bài + góc theo số khách, Claude chỉ vào khi Telegram báo kẹt",
+        "anh": "không",
+        "trang_thai": "chua"
+      }
+    ]
+  },
+  "giochap-van-khan": {
+    "loai": "social",
+    "dang_mac_dinh": "canh-dong",
+    "ten": "Văn khấn theo ngày âm · Giỗ Chạp",
+    "cap_nhat": "2026-12-04",
+    "muc_tieu": "kênh tự vận hành: máy đọc lịch âm (lõi app Giỗ Chạp) → bài văn khấn cho các dịp sắp tới → Phòng Nội dung chấm → máy đăng Facebook Reels → khách vào giochap.com",
+    "dinh_vi": {
+      "cho_ai": "người Việt cúng giỗ, rằm, mùng một — tiếng Việt",
+      "dich": "giochap.com (app nhắc ngày giỗ)",
+      "ngon_ngu": "VI"
+    },
+    "luat": [
+      "Ngày âm chỉ lấy từ lịch Hồ Ngọc Đức trong lõi app (Tools/van-khan/lich-dang.mjs), không tự tính",
+      "Mỗi bài qua Phòng Nội dung chấm trước khi máy đăng lấy",
+      "Nhịp an toàn theo tài khoản (nhip-an-toan.mjs): kênh mới 1 bài / nền / ngày, cách nhau ≥ 3 giờ — không nới trần, thiếu bài thì thêm dạng bài"
+    ],
+    "giai_doan": [
+      {
+        "ma": "G0",
+        "ten": "Dựng máy + nền đăng",
+        "viec": "Máy chạy: Facebook Reels; lịch bài sinh bằng Tools/van-khan/lich-dang.mjs (đường riêng, chưa vào kho máy SX chung)",
+        "anh": "không",
+        "trang_thai": "xong"
+      },
+      {
+        "ma": "G1",
+        "ten": "Chuyển sang sổ kênh",
+        "viec": "Mục sổ kênh + nền đăng + mẫu nội dung hiện trong mos2 › tab 📺 Kênh nội dung (04/12/2026, nguồn sự thật mới)",
+        "anh": "xem và góp ý",
+        "trang_thai": "cho_anh"
+      },
+      {
+        "ma": "G2",
+        "ten": "Đo số theo nền",
+        "viec": "Người theo dõi + lượt xem từng tài khoản mỗi ngày (chay-kenh › --so-kenh --social)",
+        "anh": "không",
+        "trang_thai": "chua"
+      },
+      {
+        "ma": "G3",
+        "ten": "Đang sản xuất sống",
+        "viec": "Máy SX ghi dấu dang_lam_ds → khối ▶ Đang sản xuất hiện từng bài trong lò",
+        "anh": "không",
+        "trang_thai": "chua"
+      },
+      {
+        "ma": "G4",
+        "ten": "Nối góc spy",
+        "viec": "Bài ghi góc spy (dang.goc.id) → đếm khách về site theo góc, bỏ góc không ra khách",
+        "anh": "không",
+        "trang_thai": "chua"
+      },
+      {
+        "ma": "G5",
+        "ten": "Tự vận hành",
+        "viec": "Máy tự chọn dạng bài + góc theo số khách, Claude chỉ vào khi Telegram báo kẹt",
+        "anh": "không",
+        "trang_thai": "chua"
+      }
+    ]
+  },
+  "sidecue": {
+    "loai": "social",
+    "dang_mac_dinh": "canh-dong",
+    "ten": "Sidecue · Page Sidecue",
+    "cap_nhat": "2026-12-04",
+    "muc_tieu": "kênh tự vận hành: máy làm bài ngắn về app Sidecue → Phòng Nội dung chấm → máy đăng Page Sidecue → khách vào clane.app/sidecue",
+    "dinh_vi": {
+      "cho_ai": "người dùng app — tiếng Anh, toàn cầu",
+      "dich": "clane.app/sidecue",
+      "ngon_ngu": "EN"
+    },
+    "luat": [
+      "Mỗi bài qua Phòng Nội dung chấm trước khi máy đăng lấy",
+      "Nhịp an toàn theo tài khoản (nhip-an-toan.mjs): kênh mới 1 bài / nền / ngày, cách nhau ≥ 3 giờ — không nới trần, thiếu bài thì thêm dạng bài",
+      "Chung Page facebook:678 với Saidly → chung trần 1 bài / ngày của Page"
+    ],
+    "giai_doan": [
+      {
+        "ma": "G0",
+        "ten": "Dựng máy + nền đăng",
+        "viec": "Máy chạy: Page Facebook facebook:678 (chung với Saidly)",
+        "anh": "không",
+        "trang_thai": "xong"
+      },
+      {
+        "ma": "G1",
+        "ten": "Chuyển sang sổ kênh",
+        "viec": "Mục sổ kênh + nền đăng + mẫu nội dung hiện trong mos2 › tab 📺 Kênh nội dung (04/12/2026, nguồn sự thật mới)",
+        "anh": "xem và góp ý",
+        "trang_thai": "cho_anh"
+      },
+      {
+        "ma": "G2",
+        "ten": "Đo số theo nền",
+        "viec": "Người theo dõi + lượt xem từng tài khoản mỗi ngày (chay-kenh › --so-kenh --social)",
+        "anh": "không",
+        "trang_thai": "chua"
+      },
+      {
+        "ma": "G3",
+        "ten": "Đang sản xuất sống",
+        "viec": "Máy SX ghi dấu dang_lam_ds → khối ▶ Đang sản xuất hiện từng bài trong lò",
+        "anh": "không",
+        "trang_thai": "chua"
+      },
+      {
+        "ma": "G4",
+        "ten": "Nối góc spy",
+        "viec": "Bài ghi góc spy (dang.goc.id) → đếm khách về site theo góc, bỏ góc không ra khách",
+        "anh": "không",
+        "trang_thai": "chua"
+      },
+      {
+        "ma": "G5",
+        "ten": "Tự vận hành",
+        "viec": "Máy tự chọn dạng bài + góc theo số khách, Claude chỉ vào khi Telegram báo kẹt",
+        "anh": "không",
+        "trang_thai": "chua"
+      }
+    ]
+  },
+  "saidly": {
+    "loai": "social",
+    "dang_mac_dinh": "canh-dong",
+    "ten": "Saidly · Page Clane",
+    "cap_nhat": "2026-12-04",
+    "muc_tieu": "kênh tự vận hành: máy làm bài ngắn về app Saidly → Phòng Nội dung chấm → máy đăng Page Clane → khách vào clane.app/saidly",
+    "dinh_vi": {
+      "cho_ai": "người dùng app — tiếng Anh, toàn cầu",
+      "dich": "clane.app/saidly",
+      "ngon_ngu": "EN"
+    },
+    "luat": [
+      "Mỗi bài qua Phòng Nội dung chấm trước khi máy đăng lấy",
+      "Nhịp an toàn theo tài khoản (nhip-an-toan.mjs): kênh mới 1 bài / nền / ngày, cách nhau ≥ 3 giờ — không nới trần, thiếu bài thì thêm dạng bài",
+      "Chung Page facebook:678 với Sidecue → chung trần 1 bài / ngày của Page"
+    ],
+    "giai_doan": [
+      {
+        "ma": "G0",
+        "ten": "Dựng máy + nền đăng",
+        "viec": "Máy chạy: Page Facebook facebook:678 (chung với Sidecue)",
+        "anh": "không",
+        "trang_thai": "xong"
+      },
+      {
+        "ma": "G1",
+        "ten": "Chuyển sang sổ kênh",
+        "viec": "Mục sổ kênh + nền đăng + mẫu nội dung hiện trong mos2 › tab 📺 Kênh nội dung (04/12/2026, nguồn sự thật mới)",
+        "anh": "xem và góp ý",
+        "trang_thai": "cho_anh"
+      },
+      {
+        "ma": "G2",
+        "ten": "Đo số theo nền",
+        "viec": "Người theo dõi + lượt xem từng tài khoản mỗi ngày (chay-kenh › --so-kenh --social)",
+        "anh": "không",
+        "trang_thai": "chua"
+      },
+      {
+        "ma": "G3",
+        "ten": "Đang sản xuất sống",
+        "viec": "Máy SX ghi dấu dang_lam_ds → khối ▶ Đang sản xuất hiện từng bài trong lò",
+        "anh": "không",
+        "trang_thai": "chua"
+      },
+      {
+        "ma": "G4",
+        "ten": "Nối góc spy",
+        "viec": "Bài ghi góc spy (dang.goc.id) → đếm khách về site theo góc, bỏ góc không ra khách",
+        "anh": "không",
+        "trang_thai": "chua"
+      },
+      {
+        "ma": "G5",
+        "ten": "Tự vận hành",
+        "viec": "Máy tự chọn dạng bài + góc theo số khách, Claude chỉ vào khi Telegram báo kẹt",
+        "anh": "không",
+        "trang_thai": "chua"
+      }
+    ]
+  },
+  "mia-calloway": {
+    "loai": "social",
+    "ten": "Mia Calloway · phim ngắn + đời thường",
+    "cap_nhat": "2026-12-04",
+    "muc_tieu": "hồ sơ nhân vật Mia Calloway: Reels phim ngắn + ảnh đời thường lên Facebook qua máy đăng chung",
+    "dinh_vi": {
+      "cho_ai": "người xem phim ngắn Facebook — tiếng Anh",
+      "dich": "chưa gắn site đích",
+      "ngon_ngu": "EN"
+    },
+    "luat": [
+      "Mỗi bài qua Phòng Nội dung chấm trước khi máy đăng lấy",
+      "Nhịp an toàn theo tài khoản (nhip-an-toan.mjs): kênh mới 1 bài / nền / ngày, cách nhau ≥ 3 giờ — không nới trần, thiếu bài thì thêm dạng bài"
+    ],
+    "giai_doan": [
+      {
+        "ma": "G0",
+        "ten": "Dựng máy + nền đăng",
+        "viec": "Máy chạy: Facebook Reel + Facebook bài ảnh của hồ sơ Mia Calloway",
+        "anh": "không",
+        "trang_thai": "xong"
+      },
+      {
+        "ma": "G1",
+        "ten": "Chuyển sang sổ kênh",
+        "viec": "Mục sổ kênh + nền đăng + mẫu nội dung hiện trong mos2 › tab 📺 Kênh nội dung (04/12/2026, nguồn sự thật mới)",
+        "anh": "xem và góp ý",
+        "trang_thai": "cho_anh"
+      },
+      {
+        "ma": "G2",
+        "ten": "Đo số theo nền",
+        "viec": "Người theo dõi + lượt xem từng tài khoản mỗi ngày (chay-kenh › --so-kenh --social)",
+        "anh": "không",
+        "trang_thai": "chua"
+      },
+      {
+        "ma": "G3",
+        "ten": "Đang sản xuất sống",
+        "viec": "Máy SX ghi dấu dang_lam_ds → khối ▶ Đang sản xuất hiện từng bài trong lò",
+        "anh": "không",
+        "trang_thai": "chua"
+      },
+      {
+        "ma": "G4",
+        "ten": "Nối góc spy",
+        "viec": "Bài ghi góc spy (dang.goc.id) → đếm khách về site theo góc, bỏ góc không ra khách",
+        "anh": "không",
+        "trang_thai": "chua"
+      },
+      {
+        "ma": "G5",
+        "ten": "Tự vận hành",
+        "viec": "Máy tự chọn dạng bài + góc theo số khách, Claude chỉ vào khi Telegram báo kẹt",
+        "anh": "không",
+        "trang_thai": "chua"
+      }
     ]
   }
 }

@@ -116,6 +116,8 @@ jobs:
           node scripts/check-ethopex-cong.mjs
           node scripts/check-mos2-host.mjs --tu-kiem
           node scripts/check-mos2-host.mjs
+          # sổ kênh (tab 📺 Kênh nội dung đọc tệp này) — trước 04/12/2026 cổng chỉ nằm ở deploy.sh nhánh dựng-trên-máy-chủ, đường GHA chưa từng chạy nên sổ hỏng vẫn lên bản
+          node apps/xuong-video/scripts/lich-su/kiem-so-kenh.mjs
           node scripts/check-tab-trang.mjs --tu-kiem
           node scripts/check-tab-trang.mjs
           node scripts/check-client-db.mjs --tu-kiem

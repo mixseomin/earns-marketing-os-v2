@@ -49,7 +49,9 @@ function docSoNen(): NenSo[] {
 /** Sổ kênh theo mã máy (so-kenh.json — chung mọi kênh studio; Studio + máy gác lich-su/kiem-so-kenh.mjs đọc cùng tệp). */
 function soKenh(): Record<string, SoKenh> {
   const k = docTepLichSu<Record<string, SoKenh | string>>('so-kenh.json') ?? {};
-  return Object.fromEntries(Object.entries(k).filter((e): e is [string, SoKenh] => !e[0].startsWith('_') && typeof e[1] === 'object' && Array.isArray(e[1]?.giai_doan)));
+  // Mọi mục kênh (khoá không '_') đều hiện — thiếu giai_doan thì lộ trình rỗng chứ không giấu cả kênh (govcalcs biến khỏi tab 02→04/12/2026); máy gác kiem-so-kenh.mjs bắt thiếu giai_doan trước khi lên bản.
+  return Object.fromEntries(Object.entries(k).filter((e): e is [string, SoKenh] => !e[0].startsWith('_') && !!e[1] && typeof e[1] === 'object')
+    .map(([ma, x]) => [ma, Array.isArray(x.giai_doan) ? x : { ...x, giai_doan: [] }]));
 }
 
 /** Tệp nguồn ý tưởng tự sinh mà các sổ khai (vd lich-troi.json — lich-su/lich-troi.mjs sinh): { tệp: su_kien[] }. */

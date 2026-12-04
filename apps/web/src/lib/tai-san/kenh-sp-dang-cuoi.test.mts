@@ -25,4 +25,11 @@ const t2 = tinhTrangKenh({ dangLam: [], dangCuoi: H, hom: H, luot: [], sx: [sx('
 assert.deepEqual([t2.t, t2.chu], [['loisx'], ['🟠 lỗi sx sinh_de']]);
 assert.deepEqual(tinhTrangKenh({ dangLam: [], dangCuoi: H, hom: H, luot: [], sx: [sx('sinh_kho', 'dang', '2026-12-04 01:00', 90)] }).ly, ['lỗi sx sinh_kho: mất dấu (mở 90 phút chưa xong)']);
 assert.deepEqual(tinhTrangKenh({ dangLam: [], dangCuoi: H, hom: H, luot: [], sx: [sx('sinh_kho', 'dang', '2026-12-04 01:00', 10)] }).t, ['ok']);
-console.log('dangCuoiKenh + tinhTrangKenh: 11/11 đạt');
+// kết luận kho của lượt dừng nhịp MỚI HƠN dòng het: còn bài = bỏ cờ hết; hết thật = giữ, lý do mới; kho cũ hơn het = không đè; không đè lỗi đăng
+const het = { nen: 'facebook', ket: 'het', loi: 'Hết video', bd: '2026-12-04 02:00' };
+assert.deepEqual(tinhTrangKenh({ dangLam: [], dangCuoi: H, hom: H, luot: [het, { nen: 'facebook', ket: 'kho', loi: 'còn bài', bd: '2026-12-04 05:00' }] }).t, ['ok']);
+const kh = tinhTrangKenh({ dangLam: [], dangCuoi: H, hom: H, luot: [het, { nen: 'facebook', ket: 'kho_het', loi: 'Hết bài đăng được', bd: '2026-12-04 05:00' }] });
+assert.deepEqual(kh.t, ['het']); assert.match(kh.ly[0]!, /Hết bài đăng được/);
+assert.deepEqual(tinhTrangKenh({ dangLam: [], dangCuoi: H, hom: H, luot: [het, { nen: 'facebook', ket: 'kho', loi: 'còn bài', bd: '2026-12-04 01:00' }] }).t, ['het']);
+assert.deepEqual(tinhTrangKenh({ dangLam: [], dangCuoi: H, hom: H, luot: [{ nen: 'pinterest', ket: 'hong', loi: 'kẹt', bd: '1' }, { nen: 'pinterest', ket: 'kho', loi: 'còn bài', bd: '2' }] }).t, ['loi']);
+console.log('dangCuoiKenh + tinhTrangKenh: 16/16 đạt');

@@ -502,7 +502,7 @@ export function dangCuoiKenh(dang: { nen: string }[], bs: { dd: Record<string, u
   return { dangCuoi: Object.values(dangNen).sort().at(-1) ?? null, dangNen, nenChinh: null };
 }
 
-/** Một lượt máy đăng (may_dang_so) trong 24 giờ: chỉ các kết cục thật (dang / hong / het) — dung / bo là luật nhịp, không nói gì về sức khoẻ kênh. */
+/** Một lượt máy đăng (may_dang_so) trong 24 giờ: các kết cục thật (dang / hong / het) + kết luận kho của lượt dừng nhịp (kho = còn bài, kho_het = hết thật — từ buoc.kho). */
 export type LuotDang = { nen: string; ket: string; loi: string | null; bd: string };
 /** TÌNH TRẠNG KÊNH (anh 02/12/2026: "nhìn vào man=kenh thì biết kênh nào đang sx, đang chết không sx, hoặc đăng gặp vấn đề"):
  *  sx = có tập đang dựng · chet = nền chính không ra bài > 3 ngày · loi = lượt gần nhất của nền hỏng · het = lượt gần nhất của nền báo hết bài · ok = không có gì ở trên.
@@ -515,8 +515,11 @@ export function tinhTrangKenh(x: { dangLam: DangLam[]; dangCuoi: string | null; 
   if (x.dangLam.length) { t.push('sx'); chu.push(`⚙ đang sx ${x.dangLam.length}`); ly.push(...x.dangLam.map((d) => `đang sx: ${d.ten ?? d.id}${d.buoc ? ` · ${d.buoc}` : ''}${d.loi ? ` · lỗi: ${d.loi}` : ''}`)); }
   const ngay = x.dangCuoi ? Math.round((Date.parse(`${x.hom}T00:00:00Z`) - Date.parse(`${x.dangCuoi}T00:00:00Z`)) / 86_400_000) : null;
   if (ngay == null || ngay > 3) { t.push('chet'); chu.push(ngay == null ? '🔴 chưa đăng bài nào' : `🔴 ${ngay} ngày không đăng`); ly.push(`bài cuối trên ${x.nenChinh ?? 'mọi nền'}: ${x.dangCuoi ?? 'chưa có'}`); }
-  const cuoi = new Map<string, LuotDang>();
-  for (const l of x.luot) { const n = l.nen.split(':')[0]!, c = cuoi.get(n); if (!c || l.bd > c.bd) cuoi.set(n, { ...l, nen: n }); }
+  const cuoi = new Map<string, LuotDang>(), kho = new Map<string, LuotDang>();
+  for (const l of x.luot) { const n = l.nen.split(':')[0]!, m = l.ket === 'kho' || l.ket === 'kho_het' ? kho : cuoi, c = m.get(n); if (!c || l.bd > c.bd) m.set(n, { ...l, nen: n }); }
+  // Lượt dừng ở nhịp không tới bước chọn nên dòng 'het' cũ đứng 24 giờ (04/12/2026: 20 kênh "hết bài" giả). Máy đăng ghi kết luận kho ở mọi lượt dừng nhịp
+  // (buoc.kho) → kết luận kho MỚI HƠN dòng het thắng: còn bài = bỏ cờ hết; hết thật = giữ cờ, lý do mới. Chỉ đè 'het' — lỗi đăng (hong) giữ nguyên tới lượt đăng được.
+  for (const [n, l] of cuoi) { const k = kho.get(n); if (l.ket === 'het' && k && k.bd > l.bd) cuoi.set(n, k.ket === 'kho' ? { ...l, ket: 'kho' } : { ...l, loi: k.loi, bd: k.bd }); }
   const loi = [...cuoi.values()].filter((l) => l.ket === 'hong'), het = [...cuoi.values()].filter((l) => l.ket === 'het');
   if (loi.length) { t.push('loi'); chu.push(`🟠 lỗi đăng ${loi.map((l) => l.nen).join(', ')}`); ly.push(...loi.map((l) => `lỗi ${l.nen}: ${l.loi ?? '?'}`)); }
   // HỆ SẢN XUẤT (anh 04/12/2026 "lỗi mà giờ vẫn ko tự sửa"): lượt Máy SX CUỐI của từng kiểu hỏng / mất dấu → kênh báo lỗi sx ngay trên dòng, không phải mở tab Máy SX

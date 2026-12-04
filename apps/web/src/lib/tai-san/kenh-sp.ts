@@ -122,7 +122,9 @@ export async function docKenhSp(hom: string, loai: 'sp' | 'social' = 'sp'): Prom
   for (const m of may) for (const x of m.dang ?? []) { const a = x.br?.acct; if (a != null) (x as { email?: string | null }).email = mailAcct.get(String(a)) ?? null;
     const r = camAcct.get(String(a)); if (r?.tt) (x as { cam?: TkCam }).cam = { tt: r.tt, ngay: r.cam_luc?.slice(0, 10) ?? null, lyDo: r.cam_ly_do?.split('\n')[0] ?? null }; }
   // lượt máy đăng 24 giờ qua (kết cục thật) — cột Tình trạng: nền nào đang hỏng / hết bài
-  const luot = (await d.execute(sql`SELECT ma, nen, ket, left(loi, 300) AS loi, bd::text AS bd FROM may_dang_so WHERE bd > now() - interval '24 hours' AND ket IN ('dang', 'hong', 'het')
+  const luot = (await d.execute(sql`SELECT ma, nen, CASE WHEN ket IN ('dang', 'hong', 'het') THEN ket WHEN buoc->'kho'->>'t' = 'loi' THEN 'kho_het' ELSE 'kho' END AS ket,
+       left(CASE WHEN ket IN ('dang', 'hong', 'het') THEN loi ELSE buoc->'kho'->>'ly' END, 300) AS loi, bd::text AS bd
+     FROM may_dang_so WHERE bd > now() - interval '24 hours' AND (ket IN ('dang', 'hong', 'het') OR buoc ? 'kho')
     AND ma IN ${may.map((m) => m.ma)}`)) as unknown as (LuotDang & { ma: string })[];
   // lượt Máy SX 24 giờ qua (sx-may.mjs tự tạo bảng → chưa có bảng thì coi như không có lượt)
   const luotSx = (await d.execute(sql`SELECT may, coalesce(kieu, '?') AS kieu, coalesce(trang_thai, CASE WHEN ok THEN 'xong' ELSE 'hong' END) AS trang_thai, left(loi, 300) AS loi,

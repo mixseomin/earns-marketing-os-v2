@@ -1901,6 +1901,25 @@ if JSON:
             giu_tt += [(int(x[0]), f"TRỰC TIẾP — anh lệnh trong 24 giờ, máy luật không hạ / tắt (bỏ: {str(x[1] if len(x) > 1 else '')[:80]})") for x in _bo]
             _L[:] = [x for x in _L if x not in _bo]
     ra_ = {"luc":f"{vn:%H:%M %d/%m}", "tat_d24": m(tat_d24), "tat_l3": m(tat_l3), "tat_l4": m(tat_l4), "tat_l0": m(tat_l0), "tat_pl": m(tat_pl), "tat": m(tat_l), "tat2": m(tat2), "tat1": m(tat1), "tat_t8": m(tat_t8), "tat_tv": m(tat_tv), "tat_cx": m(tat_cx), "t1_cho": m(t1_cho), "giu_cuoi": m(giu_cuoi), "tat_roas": m(tat_roas), "tat_r0": m(tat_r0), "tat_rs": m(tat_rs), "tat_r15": m(tat_r15), "g10": m(g10), "h2": m(h2), "h3": m(h3), "lui": m(lui), "ha_rk": m(ha_rk), "tat_g10": m(tat_g10), "g10_theo": m(g10_theo), "cho_duoi": m(cho_duoi), "tu_choi": m(tu_choi), "loi_may": m(loi_may), "dau_phien": m(dau_phien), "tang": m(_dat_ab()), "giam": m(giam), "ha": m(ha), "nb": m(nb), "thang_nb": m(thang_nb), "thang_tat": m(thang_tat), "dung_dem": m(dung_dem), "moc30": m(moc30), "tang30": m(tang30), "tang_roas": m(tang_roas), "dong": m(dong_l), "gan": m(theo), "hoi_g10": m(hoi_g10), "giu_truc_tiep": m(giu_tt)}
+    # TĂNG ĐÃ CHỐT, CHƯA CHẠY (anh 04/12/2026 "nếu chạy ở nhịp kế thì lúc bắt đầu chốt phải show ra (mờ), đến khi tăng thật thì ẩn cái mờ"):
+    # mỗi lượt ghi lại danh sách tăng máy vừa chốt vào etp.cho_tang (luc_chot giữ từ lần chốt đầu); camp rời danh sách thì xoá dòng.
+    # etp2 Logs hiện dòng này mờ ở cột Tăng tại giờ chốt, ẩn khi etp.nhat_ky có lượt tăng ok sau luc_chot.
+    if not EA.XEM:
+        try:
+            _ct = {}
+            for k_ in ("hoi_g10", "dau_phien", "tang", "tang30", "tang_roas"):
+                for d_ in ra_[k_]:
+                    if d_.get("id") and int(d_["id"]) not in _ct: _ct[int(d_["id"])] = {"c": int(d_["id"]), "k": k_, "chu": str(d_.get("chu") or "")}
+            _j = json.dumps(list(_ct.values()), ensure_ascii=False).replace("'", "''")
+            _p = subprocess.run(["psql", os.environ["DATABASE_URL"], "-qtA", "-v", "ON_ERROR_STOP=1"], capture_output=True, text=True, timeout=30, input=
+                "begin; create table if not exists etp.cho_tang (camp_id integer primary key, viec text not null, chu text, luc_chot timestamptz not null default now(), luc timestamptz not null default now());"
+                f" create temp table _c on commit drop as select (e->>'c')::int c, e->>'k' k, e->>'chu' chu from jsonb_array_elements('{_j}'::jsonb) e;"
+                " delete from etp.cho_tang where camp_id not in (select c from _c);"
+                " insert into etp.cho_tang (camp_id, viec, chu) select c, k, chu from _c on conflict (camp_id) do update set viec = excluded.viec, chu = excluded.chu, luc = now(),"
+                " luc_chot = case when exists (select 1 from etp.nhat_ky n where n.camp_id = etp.cho_tang.camp_id and n.viec = 'tang' and n.ok and n.luc >= etp.cho_tang.luc_chot) then now() else etp.cho_tang.luc_chot end; commit;")
+            if _p.returncode: loi_may.append((0, f"ghi chờ tăng lỗi: {_p.stderr.strip()[:80]}"))
+        except Exception as e:
+            loi_may.append((0, f"chờ tăng lỗi: {str(e)[:80]}"))
     # SỔ LUẬT CHUNG (apps/web/src/lib/etp-bang-luat.json): mọi danh sách máy luật xuất ra phải có mục ở sổ — thiếu là trang etp / bộ lọc / worker không biết luật đó (gốc vụ G10 01/11/2026)
     _thieu = sorted(k for k in ra_ if k != "luc" and k not in BANG_LUAT["khoa"])
     if _thieu: ra_["loi_may"] = ra_.get("loi_may", []) + [{"id": 0, "chu": f"luật chưa có trong sổ luật chung etp-bang-luat.json: {', '.join(_thieu)}"}]

@@ -403,7 +403,8 @@ if (a.includes('--nap')) {
   // GAME "Only ONE says X" (front-porch, 05/12/2026): đề do --sinh-game dựng từ DANH SÁCH TỪ, không phải sinhDe AI. Lỗi tiêu đề cùng khung / trùng
   // chỉ cần đặt lại tiêu đề bằng tieuDeGame (giữ từ, đổi khung); lỗi "hình:" thì xuatVideo tự bỏ nền bị chặn (nen_bo) + xếp lại lớp hình cho iMac.
   // Trước đây nhánh này rơi vào đường sinhDe → bài game kẹt SUA_LAI mãi (2087–2091).
-  const GAME_SUA = /cùng khung|tiêu đề trùng|^hình:|^hình lệch chủ đề tiêu đề/;
+  // "hook hứa điều thương hiệu không có" trên bài game = câu tự nhận ("Most people guess wrong…", 2085/2086) — khung tieuDeGame không hứa gì nên đặt lại tiêu đề là xử.
+  const GAME_SUA = /cùng khung|tiêu đề trùng|hứa điều thương hiệu không có|^hình:|^hình lệch chủ đề tiêu đề/;
   const gameIds = new Set<number>();
   {
     const { tieuDeGame } = await import('../src/lib/xuong-video/may-de');
@@ -419,7 +420,7 @@ if (a.includes('--nap')) {
         if (!v.dich) { console.log(`✗ ${v.slug}: đề game thiếu từ đích`); continue; }
         const khung = String((v.dang as { hook?: { goc?: string } }).hook?.goc ?? cu);
         const tenCu = tenMay.filter((x) => Number(x.id) !== Number(v.id)).map((x) => x.t);
-        const moi = (v.chan ?? []).some((c) => /cùng khung|tiêu đề trùng/.test(c)) ? tieuDeGame(v.dich, khung, tenCu) : cu;
+        const moi = (v.chan ?? []).some((c) => /cùng khung|tiêu đề trùng|hứa điều thương hiệu không có/.test(c)) ? tieuDeGame(v.dich, khung, tenCu) : cu;
         const o = tenMay.find((x) => Number(x.id) === Number(v.id)); if (o) o.t = moi;
         await db.execute(sql`UPDATE xv_may_video SET dang = dang || ${JSON.stringify({ title: moi, lam_lai: lan + 1 })}::jsonb, updated_at = now() WHERE id = ${v.id}`);
         const x = await xuatVideo(db, Number(v.id));
@@ -442,7 +443,8 @@ if (a.includes('--nap')) {
     || (v.dang?.loai === 'bai' && v.dang?.nen_bl ? 'binh-luan' : '')
     || Object.keys(MAU_CUA_DANG).find((k) => v.slug.startsWith(`${k}-`)) || (v.mau && v.mau in MAU_CUA_DANG ? v.mau : '');
   const ds = ds0.filter((v) => idsLucDau.has(Number(v.id)) && (() => { const dang = dangCua(v); return dang === 'binh-luan' || dang === LAP_LINK || Boolean(MAU_CUA_DANG[dang]); })());
-  if (!ds.length) { console.log(`làm lại ${ma}: không có bài SỬA LẠI sửa được bằng đề mới${ds0.length ? ` — ${ds0.length} bài là dạng dài / trả lời, đi đường puzzle-books: ${ds0.map((v) => `${v.slug} (${String(v.dang?.dang_bai ?? v.mau ?? '?')})`).join(', ')}` : ''}`); process.exit(0); }
+  const ds0Con = ds0.filter((v) => !gameIds.has(Number(v.id)));
+  if (!ds.length) { console.log(`làm lại ${ma}: không có bài SỬA LẠI sửa được bằng đề mới${ds0Con.length ? ` — ${ds0Con.length} bài là dạng dài / trả lời, đi đường puzzle-books: ${ds0Con.map((v) => `${v.slug} (${String(v.dang?.dang_bai ?? v.mau ?? '?')})`).join(', ')}` : ''}`); process.exit(0); }
   const { sinhDe } = await import('../src/lib/xuong-video/may-de');
   const sp = await spCua(ma), { tt, gocs, hooksCho, hookDaDung, hookCho } = await khoGocHook(ma, Number(m.id), sp), xetHook = await xetHookNhuCham(ma);
   if (tt.length && tt.every((t) => /^VN/i.test(t))) (sp as { ngon_ngu?: 'vi' }).ngon_ngu = 'vi';

@@ -328,6 +328,7 @@ if (!existsSync(tepTap) || co('viet-lai') || sua) {
       loi = await kiem(await tuSua(JSON.parse(readFileSync(tepTap, 'utf8'))), readFileSync(join(RA, 'nguon.txt'), 'utf8'));
       console.log(loi.length ? `✗ sau rút gọn: ${loi.length} lỗi\n  ${loi.join('\n  ')}` : '✓ sau rút gọn: kiểm sạch');
       if (!loi.length) break;
+      continue;   // còn lỗi → lượt kế bắt đầu lại từ rút / thêm / vá câu; KHÔNG rơi xuống viết lại cả bản (05/12: 401 từ + 1 lỗi câu → viết lại → 289 từ + 2 lỗi mới)
     }
     // HỤT ĐỘ DÀI → chèn câu mới (viet-tap --chi-them), không bắt viết lại cả bản (YNT 05/12/2026: 3 lượt viết lại đều ra 24 câu / ~251 từ, khuôn 28–36 / 340–400)
     if (loi.some((x) => /thêm ít nhất \d+ từ/.test(x)) || JSON.parse(readFileSync(tepTap, 'utf8')).cau.length < KENH.cau[0]) {
@@ -338,6 +339,7 @@ if (!existsSync(tepTap) || co('viet-lai') || sua) {
       loi = await kiem(await tuSua(JSON.parse(readFileSync(tepTap, 'utf8'))), readFileSync(join(RA, 'nguon.txt'), 'utf8'));
       console.log(loi.length ? `✗ sau thêm câu: ${loi.length} lỗi\n  ${loi.join('\n  ')}` : '✓ sau thêm câu: kiểm sạch');
       if (!loi.length) break;
+      continue;   // còn lỗi → lượt kế bắt đầu lại từ rút / thêm / vá câu; KHÔNG rơi xuống viết lại cả bản (05/12: 401 từ + 1 lỗi câu → viết lại → 289 từ + 2 lỗi mới)
     }
     const them = loi.length ? ` --loi ${tmp}/loi.txt --cu ${tmp}/tap.json` : '';
     if (loi.length) { writeFileSync(join(RA, 'loi.txt'), loi.map((x) => `- ${x}`).join('\n')); len(join(RA, 'loi.txt'), `${tmp}/loi.txt`); len(tepTap, `${tmp}/tap.json`); }

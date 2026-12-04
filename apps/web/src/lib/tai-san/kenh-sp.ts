@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DANG_BAI } from '@/lib/dang-bai';
 import type { CoHoi, KhoDangKenh } from '../../../../xuong-video/src/lib/xuong-video/prompt-opus';
-import { changVideo, khoVideo, suaLaiGiaiDoan,lichKenhHs, yTuongTuSinh, soTheoPlaylist, tinhSoKenh, tomNenDang, dangCuoiKenh, tinhTrangKenh, type LuotDang, type NenSo, type DangLam, type HoSoKenhLich, type KenhSp, type NguoiLaSo, type SoKenh, type SoNgayKenh, type TapCho } from './kenh-sp-tinh';
+import { changVideo, khoVideo, suaLaiGiaiDoan,lichKenhHs, yTuongTuSinh, soTheoPlaylist, tinhSoKenh, tomNenDang, dangCuoiKenh, tinhTrangKenh, type LuotDang, type LuotSx, type NenSo, type DangLam, type HoSoKenhLich, type KenhSp, type NguoiLaSo, type SoKenh, type SoNgayKenh, type TapCho } from './kenh-sp-tinh';
 
 /** Đọc một tệp JSON trong apps/xuong-video (đường tương đối từ gốc app) — cwd của web có thể là gốc repo hoặc apps/web. */
 function docTepXv<T>(tep: string): T | null {
@@ -120,6 +120,10 @@ export async function docKenhSp(hom: string, loai: 'sp' | 'social' = 'sp'): Prom
   // lượt máy đăng 24 giờ qua (kết cục thật) — cột Tình trạng: nền nào đang hỏng / hết bài
   const luot = (await d.execute(sql`SELECT ma, nen, ket, left(loi, 300) AS loi, bd::text AS bd FROM may_dang_so WHERE bd > now() - interval '24 hours' AND ket IN ('dang', 'hong', 'het')
     AND ma IN ${may.map((m) => m.ma)}`)) as unknown as (LuotDang & { ma: string })[];
+  // lượt Máy SX 24 giờ qua (sx-may.mjs tự tạo bảng → chưa có bảng thì coi như không có lượt)
+  const luotSx = (await d.execute(sql`SELECT may, coalesce(kieu, '?') AS kieu, coalesce(trang_thai, CASE WHEN ok THEN 'xong' ELSE 'hong' END) AS trang_thai, left(loi, 300) AS loi,
+      luc::text AS luc, (extract(epoch FROM now() - luc) / 60)::int AS phut FROM may_sx_luot WHERE luc > now() - interval '24 hours' AND may IN ${may.map((m) => m.ma)}`)
+    .catch((e: unknown) => { if (/may_sx_luot.*does not exist/.test(String(e))) return []; throw e; })) as unknown as (LuotSx & { may: string })[];
   const hs = hoSoKenh(), nguonY = docNguonYTuong(lt), gioNay = new Date().toLocaleTimeString('en-GB', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit' });
   return may.map((m) => {
     const ds: SoNgayKenh[] = so.filter((r) => r.san_pham === `may:${m.ma}`).map((r) => ({ ngay: r.ngay.slice(0, 10), xem: Number(r.hien), daDang: Number(r.so_muc), nguoiDk: r.nguoi_dk == null ? null : Number(r.nguoi_dk) }));
@@ -165,6 +169,6 @@ export async function docKenhSp(hom: string, loai: 'sp' | 'social' = 'sp'): Prom
             o: [b.trang_thai === 'da_dang' ? 1 : 0, b.con_hien == null ? null : b.con_hien ? 1 : 0, b.con_hien == null ? null : b.con_hien ? 0 : 1, b.l24, b.l72, b.so_tl] })) })) }; })(),
       videos, nen: tomNenDang(m.dang ?? [], cua, hom, SO_NEN), ...xa,
       tinhTrang: tinhTrangKenh({ dangLam: [...(m.dang_lam?.id ? [m.dang_lam] : []), ...Object.values(m.dang_lam_ds ?? {})], dangCuoi: moiNen.dangCuoi, nenChinh: moiNen.nenChinh, hom,
-        luot: luot.filter((l) => l.ma === m.ma) }) };
+        luot: luot.filter((l) => l.ma === m.ma), sx: luotSx.filter((l) => l.may === m.ma) }) };
   });
 }

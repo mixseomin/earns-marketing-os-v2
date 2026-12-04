@@ -19,4 +19,10 @@ const tt = tinhTrangKenh({ dangLam: [{ id: 'ynt-1', luc: '2026-12-02T12:00:00Z' 
 assert.deepEqual(tt.t, ['sx', 'chet', 'het']);
 assert.deepEqual(tinhTrangKenh({ dangLam: [], dangCuoi: H, hom: H, luot: [{ nen: 'pinterest', ket: 'hong', loi: 'kẹt', bd: '1' }] }).t, ['loi']);
 assert.deepEqual(tinhTrangKenh({ dangLam: [], dangCuoi: H, hom: H, luot: [] }).t, ['ok']);
-console.log('dangCuoiKenh + tinhTrangKenh: 8/8 đạt');
+// lượt Máy SX: kiểu cuối hỏng → loisx; hỏng rồi xong = không lỗi; 'dang' quá 40 phút = mất dấu; 'dang' mới = chưa tính
+const sx = (kieu: string, trang_thai: string, luc: string, phut = 5) => ({ kieu, trang_thai, loi: trang_thai === 'hong' ? 'cổng AI hỏng' : null, luc, phut });
+const t2 = tinhTrangKenh({ dangLam: [], dangCuoi: H, hom: H, luot: [], sx: [sx('sinh_kho', 'hong', '2026-12-04 01:00'), sx('sinh_kho', 'xong', '2026-12-04 02:00'), sx('sinh_de', 'hong', '2026-12-04 03:00')] });
+assert.deepEqual([t2.t, t2.chu], [['loisx'], ['🟠 lỗi sx sinh_de']]);
+assert.deepEqual(tinhTrangKenh({ dangLam: [], dangCuoi: H, hom: H, luot: [], sx: [sx('sinh_kho', 'dang', '2026-12-04 01:00', 90)] }).ly, ['lỗi sx sinh_kho: mất dấu (mở 90 phút chưa xong)']);
+assert.deepEqual(tinhTrangKenh({ dangLam: [], dangCuoi: H, hom: H, luot: [], sx: [sx('sinh_kho', 'dang', '2026-12-04 01:00', 10)] }).t, ['ok']);
+console.log('dangCuoiKenh + tinhTrangKenh: 11/11 đạt');

@@ -502,8 +502,10 @@ export type LuotDang = { nen: string; ket: string; loi: string | null; bd: strin
 /** TÌNH TRẠNG KÊNH (anh 02/12/2026: "nhìn vào man=kenh thì biết kênh nào đang sx, đang chết không sx, hoặc đăng gặp vấn đề"):
  *  sx = có tập đang dựng · chet = nền chính không ra bài > 3 ngày · loi = lượt gần nhất của nền hỏng · het = lượt gần nhất của nền báo hết bài · ok = không có gì ở trên.
  *  Mỗi nền xét LƯỢT GẦN NHẤT của nó: hỏng rồi đăng được thì đã ổn. Thuần — tự kiểm kenh-sp-dang-cuoi.test.mts. */
-export type TinhTrang = { t: ('sx' | 'chet' | 'loi' | 'het' | 'ok')[]; chu: string[]; ly: string[] };
-export function tinhTrangKenh(x: { dangLam: DangLam[]; dangCuoi: string | null; nenChinh?: string | null; hom: string; luot: LuotDang[] }): TinhTrang {
+export type TinhTrang = { t: ('sx' | 'chet' | 'loi' | 'loisx' | 'het' | 'ok')[]; chu: string[]; ly: string[] };
+/** Lượt Máy SX 24 giờ qua (bảng may_sx_luot, sx-may.mjs ghi): `phut` = số phút kể từ lúc mở lượt (dòng 'dang' quá 40 phút = lượt bị ngắt). */
+export type LuotSx = { kieu: string; trang_thai: string; loi: string | null; luc: string; phut: number };
+export function tinhTrangKenh(x: { dangLam: DangLam[]; dangCuoi: string | null; nenChinh?: string | null; hom: string; luot: LuotDang[]; sx?: LuotSx[] }): TinhTrang {
   const t: TinhTrang['t'] = [], chu: string[] = [], ly: string[] = [];
   if (x.dangLam.length) { t.push('sx'); chu.push(`⚙ đang sx ${x.dangLam.length}`); ly.push(...x.dangLam.map((d) => `đang sx: ${d.ten ?? d.id}${d.buoc ? ` · ${d.buoc}` : ''}${d.loi ? ` · lỗi: ${d.loi}` : ''}`)); }
   const ngay = x.dangCuoi ? Math.round((Date.parse(`${x.hom}T00:00:00Z`) - Date.parse(`${x.dangCuoi}T00:00:00Z`)) / 86_400_000) : null;
@@ -512,6 +514,11 @@ export function tinhTrangKenh(x: { dangLam: DangLam[]; dangCuoi: string | null; 
   for (const l of x.luot) { const n = l.nen.split(':')[0]!, c = cuoi.get(n); if (!c || l.bd > c.bd) cuoi.set(n, { ...l, nen: n }); }
   const loi = [...cuoi.values()].filter((l) => l.ket === 'hong'), het = [...cuoi.values()].filter((l) => l.ket === 'het');
   if (loi.length) { t.push('loi'); chu.push(`🟠 lỗi đăng ${loi.map((l) => l.nen).join(', ')}`); ly.push(...loi.map((l) => `lỗi ${l.nen}: ${l.loi ?? '?'}`)); }
+  // HỆ SẢN XUẤT (anh 04/12/2026 "lỗi mà giờ vẫn ko tự sửa"): lượt Máy SX CUỐI của từng kiểu hỏng / mất dấu → kênh báo lỗi sx ngay trên dòng, không phải mở tab Máy SX
+  const sxCuoi = new Map<string, LuotSx>();
+  for (const l of x.sx ?? []) { const c = sxCuoi.get(l.kieu); if (!c || l.luc > c.luc) sxCuoi.set(l.kieu, l); }
+  const sxHong = [...sxCuoi.values()].filter((l) => l.trang_thai === 'hong' || (l.trang_thai === 'dang' && l.phut > 40));
+  if (sxHong.length) { t.push('loisx'); chu.push(`🟠 lỗi sx ${sxHong.map((l) => l.kieu).join(', ')}`); ly.push(...sxHong.map((l) => `lỗi sx ${l.kieu}: ${l.trang_thai === 'dang' ? `mất dấu (mở ${l.phut} phút chưa xong)` : l.loi ?? '?'}`)); }
   if (het.length) { t.push('het'); chu.push(`⚪ hết bài ${het.map((l) => l.nen).join(', ')}`); ly.push(...het.map((l) => `hết bài ${l.nen}: ${l.loi ?? 'máy đăng không còn bài chờ'}`)); }
   if (!t.length) { t.push('ok'); chu.push('🟢 ổn'); ly.push(`bài cuối ${x.dangCuoi}`); }
   return { t, chu, ly };

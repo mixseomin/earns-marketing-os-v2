@@ -331,8 +331,8 @@ if (!existsSync(tepTap) || co('viet-lai') || sua) {
     }
     // HỤT ĐỘ DÀI → chèn câu mới (viet-tap --chi-them), không bắt viết lại cả bản (YNT 05/12/2026: 3 lượt viết lại đều ra 24 câu / ~251 từ, khuôn 28–36 / 340–400)
     if (loi.some((x) => /thêm ít nhất \d+ từ/.test(x)) || JSON.parse(readFileSync(tepTap, 'utf8')).cau.length < KENH.cau[0]) {
-      const [t0, t1c] = KENH.tu[nn] ?? KENH.tu.en, dich = Math.min(t0 + 15, t1c); len(tepTap, `${tmp}/tap.json`);
-      try { console.log(await boxMang(`scripts/lich-su/viet-tap.mts ${tmp}/themc.json --id ${id} --nn ${nn} --kenh ${kenhId}${mauArg}${plMa ? ` --playlist ${q(plMa)}` : ''} --kho ${tmp}/kho.json --cu ${tmp}/tap.json ${nguonTuaF() ? ` --nguon ${q(nguonTuaF())}` : ''} --chi-them ${dich}`)); ve(`${tmp}/themc.json`, tepTap); }
+      const [t0, t1c] = KENH.tu[nn] ?? KENH.tu.en, tran = Math.min(t1c, tranTuHieu(JSON.parse(readFileSync(tepTap, 'utf8'))) - 10), dich = Math.min(t0 + 15, tran - 5); len(tepTap, `${tmp}/tap.json`);   // đích + trần theo trần GIÂY, không chỉ khuôn từ
+      try { console.log(await boxMang(`scripts/lich-su/viet-tap.mts ${tmp}/themc.json --id ${id} --nn ${nn} --kenh ${kenhId}${mauArg}${plMa ? ` --playlist ${q(plMa)}` : ''} --kho ${tmp}/kho.json --cu ${tmp}/tap.json ${nguonTuaF() ? ` --nguon ${q(nguonTuaF())}` : ''} --chi-them ${dich} --tran ${tran}`)); ve(`${tmp}/themc.json`, tepTap); }
       catch (e) { console.log(`⚠ thêm câu chưa đạt đích: ${String(e.stderr || e.message).trim().split('\n').slice(-2).join(' · ').slice(0, 300)}`);
         try { ve(`${tmp}/themc.json`, tepTap); console.log('  → giữ bản đã thêm một phần (luôn dài hơn bản cũ)'); } catch { /* chưa kịp ghi — giữ bản cũ */ } }
       loi = await kiem(await tuSua(JSON.parse(readFileSync(tepTap, 'utf8'))), readFileSync(join(RA, 'nguon.txt'), 'utf8'));

@@ -294,7 +294,7 @@ if (process.argv.includes('--chi-them')) {
   const cu = cuTap as unknown as { cau: CauT[] } & Record<string, unknown>, dich = Number(arg('chi-them'));
   if (!cu?.cau || !dich) { console.error('--chi-them <đích từ> cần --cu <tập.json>'); process.exit(2); }
   const dem = (t: string) => t.trim().split(/\s+/).length, tong = () => cu.cau.reduce((t, c) => t + dem(c.chu), 0);
-  const cauMin = K.cau?.[0] ?? 20, cauMax = K.cau?.[1] ?? 36, tuMax = budg?.[1] ?? dich + 60;
+  const cauMin = K.cau?.[0] ?? 20, cauMax = K.cau?.[1] ?? 36, tuMax = Number(arg('tran')) || (budg?.[1] ?? dich + 60);   // --tran = trần từ HIỆU LỰC theo thời lượng (lam-tap tranTuHieu), chặt hơn khuôn (YNT 05/12: thêm vọt 401 > trần giây ~358)
   const Them = z.object({ them: z.array(z.object({ sau: z.number().int().describe('chèn SAU câu số này (1 = sau câu đầu); không được ≥ số câu hiện có'),
     chu: z.string().describe('MỘT câu lời đọc mới'), su_that: Ra.shape.cau.element.shape.su_that, canh: Canh })) });
   const ngonNgu = nn === 'es' ? 'tiếng Tây Ban Nha' : 'tiếng Anh';
@@ -319,7 +319,7 @@ ${nguon.map((n, i) => `[${i}] ${n.tua}\n${n.chu.slice(0, 16000)}`).join('\n\n')}
     if (!r.ok) { loi = r.loi; continue; }
     const hong: string[] = [], nhan = r.data.them.filter((x) => { const l = x.sau < 1 || x.sau >= cu.cau.length ? 'vị trí sai' : /[—–→…]/.test(x.chu) ? 'có dấu cấm' : !x.su_that?.length ? 'không có su_that' : x.canh.ket ? 'có ket' : '';
       if (l) hong.push(`sau câu ${x.sau}: ${l}`); return !l; }).slice(0, conCho);
-    let duoc = 0; for (const x of [...nhan].sort((a, b) => b.sau - a.sau)) { if (tong() + dem(x.chu) > tuMax) { hong.push(`sau câu ${x.sau}: vượt trần ${tuMax} từ`); continue; }
+    let duoc = 0; for (const x of [...nhan].sort((a, b) => b.sau - a.sau)) { if (tong() >= dich && cu.cau.length >= cauMin) break; if (cu.cau.length >= cauMax) { hong.push(`sau câu ${x.sau}: đủ ${cauMax} câu`); continue; } if (tong() + dem(x.chu) > tuMax) { hong.push(`sau câu ${x.sau}: vượt trần ${tuMax} từ`); continue; }
       cu.cau.splice(x.sau, 0, { chu: x.chu.trim(), su_that: x.su_that, canh: { ...x.canh, tranh: null, ket: null } } as CauT); duoc++; }
     loi = `${hong.length ? `${hong.join('; ')} — ` : ''}còn thiếu ${Math.max(0, dich - tong())} từ / ${Math.max(0, cauMin - cu.cau.length)} câu`;
     console.log(`· thêm lượt ${lan}: +${duoc} câu → ${cu.cau.length} câu · ${tong()} từ (đích ${dich})${hong.length ? ` · bỏ ${hong.length}: ${hong.join('; ').slice(0, 200)}` : ''} (${Math.round(r.tokens.vnd ?? 0)}₫)`);

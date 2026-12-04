@@ -35,7 +35,7 @@ import { sql } from 'drizzle-orm';
 import { readFileSync } from 'node:fs';
 import { bucAnh, dsMay, dsVideoDang, ghiDang, ghiNguon, ghiNhatKy, mayTheoMa, napVideo, xuatVideo } from '../src/lib/xuong-video/may';
 import { BO_DUNG } from '../src/lib/xuong-video/mau-dung';
-import { CHU_VIET, tachTieuDe, vietBinhLuan } from '../src/lib/xuong-video/may-de';
+import { CHU_VIET, tachTieuDe, tieuDeGame, vietBinhLuan } from '../src/lib/xuong-video/may-de';
 import { sachHook, cauHook, TRAN_HOOK } from '../src/lib/xuong-video/hook-qc.mjs';
 import { ctyTep, nhapCty } from '../src/lib/xuong-video/cty.mjs';
 
@@ -558,7 +558,9 @@ if (a.includes('--nap')) {
   // 1 bài kẹt SỬA LẠI quá 1 giờ). Khung đã dùng → đổi câu mở bằng mã (tachTieuDe), vẫn giữ ≥35% chữ hook.
   const { khuonTrung } = await import('../src/lib/xuong-video/hook-qc.mjs');
   const tenCu = ((await db.execute(sql`SELECT dang->>'title' AS t FROM xv_may_video WHERE may_id = ${m.id} AND NOT coalesce(luu_tru, false) AND dang->>'title' IS NOT NULL ORDER BY id DESC LIMIT 80`)) as unknown as { t: string }[]).map((x) => x.t);
-  const tieuDeMoi = (hook: string, cu: string) => { const t = cu.replace(/^Only ONE says [A-Z]+\./, `Only ONE says ${hook}.`); return khuonTrung(t, tenCu) ? (tachTieuDe(cu, tenCu) ?? t) : t; };
+  // từ của ĐỀ, không bao giờ từ của khung cũ (may-de.ts › tieuDeGame); tên vừa sinh vào đầu tenCu ngay → các bài CÙNG LƯỢT không trùng câu mở
+  // (front-porch #2087–2091 05/12/2026: 5 bài một lượt cùng "Most people guess wrong on this one." → Phòng Nội dung chặn "cùng khung" cả 5)
+  const tieuDeMoi = (dich: string, khung: string) => { const t = tieuDeGame(dich, khung, tenCu); tenCu.unshift(t); return t; };
   const dem = new Map<number, number>(); for (const x of daCo) if (x.goc) dem.set(Number(x.goc), (dem.get(Number(x.goc)) ?? 0) + 1);
   const thuTu = [...gocs].sort((g1, g2) => (dem.get(g1.id) ?? 0) - (dem.get(g2.id) ?? 0));
   if (!thuTu.length) { console.error(`máy ${ma} chưa có góc spy (goc_sp)`); process.exit(1); }

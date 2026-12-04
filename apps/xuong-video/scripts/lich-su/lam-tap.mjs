@@ -89,6 +89,61 @@ const giaCum = (q) => { const w = q.flatMap((x) => x.split('-')).filter((x) => x
   if (!w.some((x) => /^(hundred|thousand|million|billion)$/.test(x)) && w.length >= 2 && GIA_SO[w[0]] >= 10 && !(GIA_SO[w[0]] >= 20 && w.length === 2 && GIA_SO[w[1]] < 10)) { const sau = w.slice(1).reduce((t, x) => t + GIA_SO[x], 0); if (sau < 100) return GIA_SO[w[0]] * 100 + sau; }
   let tong = 0, nay = 0; for (const x of w) { if (x === 'hundred') nay = (nay || 1) * 100; else if (x === 'thousand' || x === 'million' || x === 'billion') { tong += (nay || 1) * { thousand: 1e3, million: 1e6, billion: 1e9 }[x]; nay = 0; } else nay += GIA_SO[x]; }
   return tong + nay; };
+// CHỮ GỌI LỆCH CÂU + CẢNH TRƠN LIỀN (05/12/2026, anh: "lỗi của YNT phải fix triệt để"): 52/80 lỗi kiểm của YNT là hai loại này — chữ gọi dáng / dấu / tranh / năm
+// không nằm trong câu (máy viết gõ "stopped" cho câu "stops"), và hai câu liền chỉ có bản đồ trơn. Cả hai là sổ sách của cảnh, không phải chuyện → máy tự sửa
+// (0đ, tất định) thay vì trả máy viết rồi đốt lượt viết lại. Thuần, có test: lam-tap-tu-sua.test.mjs.
+const TU_RONG = new Set(('a an the of to in on at by for and or but nor so yet is was were be been being are am it its this that these those with from as into onto than then not no '
+  + 'his her hers their theirs they them he she him we us you your i me my our who whom which what when where while had has have did do does just only also very '
+  + 'el la los las un una de del y o en con por para que se su sus es fue era').split(' '));
+const sach = (w) => String(w).replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
+/** từ nội dung của câu (bỏ dấu câu hai đầu, bỏ hư từ), theo thứ tự trong câu */
+export const tuNoi = (chu) => String(chu).split(/\s+/).map(sach).filter((w) => chuan(w) && !TU_RONG.has(chuan(w)));
+const coCumTrong = (cau, w) => { const cw = String(cau).split(/\s+/).map(chuan).filter(Boolean), q = String(w).split(/\s+/).map(chuan).filter(Boolean);
+  return q.length > 0 && cw.some((_, i) => q.every((x, j) => cw[i + j] === x)); };
+/** chữ thay cho chữ gọi lệch: cùng gốc (4 ký tự đầu) › vị trí (đầu / cuối cho tranh) › từ dài nhất; không có từ nội dung → null */
+const thayChu = (w, cau, vt) => { const ds = tuNoi(cau); if (!ds.length) return null;
+  for (const goc of String(w).split(/\s+/).map(chuan).filter((x) => x.length >= 4)) { const g = ds.find((x) => chuan(x).slice(0, 4) === goc.slice(0, 4)); if (g) return g; }
+  if (vt === 'dau') return ds[0]; if (vt === 'cuoi') return ds.at(-1); return [...ds].sort((a, b) => b.length - a.length)[0]; };
+export function suaChuGoi(tap) { const ghi = [];
+  tap.cau.forEach((c, k) => { const cv = c.canh, K = `câu ${k + 1}`;
+    const doi = (o, khoa, vt) => { if (!o || o[khoa] == null || coCumTrong(c.chu, o[khoa])) return true; const m = thayChu(o[khoa], c.chu, vt); if (!m) return false;
+      ghi.push(`${K}: chữ gọi "${o[khoa]}" → "${m}"`); o[khoa] = m; return true; };
+    for (const n of cv.nguoi || []) n.dang = (n.dang || []).filter((d) => doi(d, 'chu'));
+    if (cv.dau) cv.dau = cv.dau.filter((d) => doi(d, 'chu'));
+    if (cv.tranh) { doi(cv.tranh, 'tu_chu', 'dau'); doi(cv.tranh, 'den_chu', 'cuoi');
+      const ws = String(c.chu).split(/\s+/).map(chuan), vi = (x) => ws.indexOf(String(x).split(/\s+/).map(chuan)[0]);
+      if (vi(cv.tranh.tu_chu) > vi(cv.tranh.den_chu)) [cv.tranh.tu_chu, cv.tranh.den_chu] = [cv.tranh.den_chu, cv.tranh.tu_chu]; }
+    if (cv.nam_sau && !doi(cv.nam_sau, 'chu')) { cv.nam_sau = null; ghi.push(`${K}: bỏ nam_sau (câu không có từ nào để gọi)`); } });
+  return ghi; }
+const SONG = ['nguoi', 'xe', 'ten', 'co', 'dau', 'ke'];
+export const laSong = (c) => SONG.some((f) => (c.canh[f] || []).length) || !!c.canh.tranh;
+/** cảnh trơn quá luật kênh (canh_song: tỉ lệ + số câu trơn liền) → thêm chuyển động: nhân vật gần nhất ĐÚNG THỜI đổi dáng ở một từ của câu, không có thì mũi tên
+ *  từ chỗ camera câu trước tới chỗ camera câu này. Câu cuối (thẻ kết) và câu 1 (hook) không đụng. */
+export function suaCanhSong(tap, tsAll, luat = KENH?.canh_song, dangDs = docKho().dang_chuan) { const ghi = []; if (!luat) return ghi;
+  const ds = tap.cau, n = ds.length, dang = dangDs.filter((d) => d !== 'goc'), namC = []; let nm = null; for (const c of ds) { nm = c.canh.nam ?? nm; namC.push(c.canh.nam_sau?.nam ?? nm); }
+  const thu = (k) => { const c = ds[k], ws = tuNoi(c.chu); if (!ws.length) return null;
+    for (const d of [-1, 1, -2, 2, -3, 3, -4, 4, -5, 5]) for (const ng of ds[k + d]?.canh.nguoi || []) { const t = tsAll[ng.anh];
+      if (!t || namC[k] == null || namC[k] < t.tu || namC[k] > t.den) continue;
+      c.canh.nguoi = [{ anh: ng.anh, ten: ng.ten, dang: [{ chu: [...ws].sort((a, b) => b.length - a.length)[0], dang: dang[k % dang.length] }] }]; return `nhân vật ${ng.anh}`; }
+    const a = (ds[k - 1]?.canh.nhin || []).find((x) => typeof x === 'string'), b = (c.canh.nhin || []).find((x) => typeof x === 'string');
+    if (a && b && a !== b && !kiemDich(a) && !kiemDich(b)) { c.canh.ten = [{ tu: a, den: b }]; return `mũi tên ${a} → ${b}`; } return null; };
+  const hong = new Set();
+  for (let vong = 0; vong < n; vong++) { const song = ds.map(laSong);
+    // ứng viên: câu giữa của chuỗi trơn quá dài, rồi (nếu tỉ lệ còn thiếu) câu trơn xa cảnh sống nhất
+    let chon = null, lien = [];
+    for (let k = 0; k <= n; k++) { if (k < n && !song[k]) { lien.push(k); continue; }
+      if (lien.length > luat.tron_lien_toi_da) { const tot = lien.filter((x) => x > 0 && x < n - 1 && !hong.has(x)); chon = tot[Math.floor(tot.length / 2)] ?? null; if (chon != null) break; } lien = []; }
+    if (chon == null && song.filter(Boolean).length / n < luat.ti_le) { const xa = (k) => Math.min(...song.map((v, j) => (v ? Math.abs(j - k) : n)));
+      chon = ds.map((_, k) => k).filter((k) => !song[k] && k > 0 && k < n - 1 && !hong.has(k)).sort((p, q2) => xa(q2) - xa(p))[0] ?? null; }
+    if (chon == null) break;
+    const ra = thu(chon); if (ra) ghi.push(`câu ${chon + 1}: cảnh trơn → ${ra}`); else hong.add(chon); }
+  return ghi; }
+// LỖI MẠNG KHÔNG ĐỐT LƯỢT (05/12/2026): "fetch failed" / 5xx / 429 của cổng AI làm lượt viết hỏng → vòng viết cũ tính luôn là một lượt (và một lần viết lại cả bản),
+// 20261205-2 chết vì thế. Nay lỗi mạng chờ 1/2/4/8 phút rồi gọi lại đúng lệnh đó; lỗi khác (402 hết hạn mức, kiểm) ném ra như cũ.
+const LOI_MANG = /fetch failed|ECONNRESET|ETIMEDOUT|ENOTFOUND|EAI_AGAIN|socket hang up|overloaded|Connection closed|HTTP 5\d\d|\b(429|529)\b/i;
+async function boxMang(lenh) { for (const cho of [1, 2, 4, 8, 0]) { try { return box(lenh); } catch (e) {
+  const m = `${e.stderr || ''} ${e.message || ''}`; if (!cho || !LOI_MANG.test(m) || /insufficient_quota|\b402\b/.test(m)) throw e;
+  console.log(`⚠ lỗi mạng cổng AI (${(m.match(LOI_MANG) || [''])[0]}) — chờ ${cho} phút rồi gọi lại, không tính lượt`); await new Promise((r) => setTimeout(r, cho * 60000)); } } }
 const NHAT = /^(biggest|largest|longest|oldest|smallest|first|only|richest|deadliest|tallest|highest|mayor|primero|primera|unico|unica)$/;
 async function tuSua(tap) { const kho = docKho().tai_san, ghi = [];
   // MÃ VAI / NGƯỜI KHÔNG GẮN NĂM (kho dùng lại mọi tập): máy viết hay đặt "russian_soldier_1867" → bỏ đuôi năm ở mã + mọi chỗ gọi; cờ thì giữ năm (cờ đổi theo thời)
@@ -120,6 +175,7 @@ async function tuSua(tap) { const kho = docKho().tai_san, ghi = [];
   const duyet = async (o) => { if (Array.isArray(o)) { for (let i = 0; i < o.length; i++) o[i] = typeof o[i] === 'object' && o[i] ? (await duyet(o[i]), o[i]) : await doi(o[i]); return; }
     for (const [k, v] of Object.entries(o)) { if (v && typeof v === 'object') await duyet(v); else o[k] = await doi(v); } };
   for (const c of tap.cau) await duyet(c.canh);
+  ghi.push(...suaChuGoi(tap), ...suaCanhSong(tap, tsAll));
   if (ghi.length) { writeFileSync(tepTap, JSON.stringify(tap, null, 1) + '\n'); console.log(`máy tự sửa: ${[...new Set(ghi)].join(' · ')}`); } return tap; }
 // TRẦN TỪ HIỆU LỰC = nhỏ hơn giữa trần khuôn (KENH.tu) và trần suy từ THỜI LƯỢNG kênh. Giọng dài hơn mức nén được vào toi_da_giay thì video vượt trần và
 // CHẾT ở bước dựng SAU KHI đã tốn tiền giọng + kho + tranh (12/11/2026, tập Zimmermann: ≤405 từ qua kiểm nhưng giọng gốc 211,6s, nén 1,18× + rút đuôi vẫn
@@ -267,7 +323,7 @@ if (!existsSync(tepTap) || co('viet-lai') || sua) {
     // DÀI QUÁ KHUÔN → rút gọn riêng các câu dài (viet-tap --chi-rut), không bắt máy viết chép lại cả bản (nó trả y nguyên); rồi kiểm lại, còn lỗi khác mới viết lại
     if (loi.some((x) => /PHẢI BỎ ÍT NHẤT/.test(x))) {
       const dich = tranTuHieu(JSON.parse(readFileSync(tepTap, 'utf8'))) - 10; len(tepTap, `${tmp}/tap.json`);   // đích rút = trần từ hiệu lực (khớp trần giây), không chỉ trần khuôn
-      try { console.log(box(`scripts/lich-su/viet-tap.mts ${tmp}/rut.json --id ${id} --nn ${nn} --kenh ${kenhId}${mauArg} --cu ${tmp}/tap.json --chi-rut ${dich}`)); ve(`${tmp}/rut.json`, tepTap); }
+      try { console.log(await boxMang(`scripts/lich-su/viet-tap.mts ${tmp}/rut.json --id ${id} --nn ${nn} --kenh ${kenhId}${mauArg} --cu ${tmp}/tap.json --chi-rut ${dich}`)); ve(`${tmp}/rut.json`, tepTap); }
       catch (e) { console.log(`⚠ rút gọn chưa đạt đích: ${String(e.stderr || e.message).trim().split('\n').slice(-2).join(' · ').slice(0, 300)}`);
         // viet-tap.mts ghi rut.json (bản đã rút một phần, luôn NGẮN HƠN bản cũ) rồi mới thoát mã 1 — giữ bản ngắn hơn đó làm nền cho lượt viết lại, đừng vứt về bản 695 từ
         try { ve(`${tmp}/rut.json`, tepTap); console.log('  → giữ bản đã rút một phần để lượt viết lại cắt tiếp từ nền ngắn hơn'); } catch { /* chưa kịp ghi bản rút — giữ bản cũ */ } }
@@ -280,7 +336,7 @@ if (!existsSync(tepTap) || co('viet-lai') || sua) {
     // CHỈ VÁ CÂU LỖI: mọi lỗi còn lại đều cục bộ → máy viết chỉ nhận các câu đó (viet-tap --chi-sua); vá hỏng thì rơi xuống viết lại cả bản
     if (loi.length && loi.every(cucBo)) {
       let vaXong = false;
-      try { console.log(box(`scripts/lich-su/viet-tap.mts ${tmp}/sua.json --id ${id} --nn ${nn} --kenh ${kenhId}${mauArg}${plMa ? ` --playlist ${q(plMa)}` : ''} --kho ${tmp}/kho.json --cu ${tmp}/tap.json --chi-sua ${tmp}/loi.txt`)); ve(`${tmp}/sua.json`, tepTap); vaXong = true; }
+      try { console.log(await boxMang(`scripts/lich-su/viet-tap.mts ${tmp}/sua.json --id ${id} --nn ${nn} --kenh ${kenhId}${mauArg}${plMa ? ` --playlist ${q(plMa)}` : ''} --kho ${tmp}/kho.json --cu ${tmp}/tap.json --chi-sua ${tmp}/loi.txt`)); ve(`${tmp}/sua.json`, tepTap); vaXong = true; }
       catch (e) { console.log(`✗ lượt ${lan} vá câu lỗi hỏng — ${String(e.stderr || e.message).trim().split('\n').slice(-2).join(' · ').slice(0, 300)} → viết lại cả bản`); }
       if (vaXong) { loi = await kiem(await tuSua(JSON.parse(readFileSync(tepTap, 'utf8'))), readFileSync(join(RA, 'nguon.txt'), 'utf8'));
         console.log(loi.length ? `✗ lượt ${lan} (vá câu): còn ${loi.length} lỗi\n  ${loi.join('\n  ')}` : `✓ lượt ${lan} (vá câu): kiểm sạch`);
@@ -288,7 +344,7 @@ if (!existsSync(tepTap) || co('viet-lai') || sua) {
         if (!loi.length) break; continue; }
     }
     if (++vietCa > 4) { console.log('✗ đã viết lại cả bản 4 lần — dừng'); break; }
-    try { console.log(box(`scripts/lich-su/viet-tap.mts ${tmp}/tap.json${chuDe && !boDeCu ? ` --chu-de ${q(chuDe)}` : ''}${ghArg} --nn ${nn} --id ${id} --kenh ${kenhId}${mauArg}${plMa ? ` --playlist ${q(plMa)}` : ''}${suaCanh ? ' --chi-canh' : ''} --kho ${tmp}/kho.json${nguonTuaF() ? ` --nguon ${q(nguonTuaF())}` : ''}${them}`)); }
+    try { console.log(await boxMang(`scripts/lich-su/viet-tap.mts ${tmp}/tap.json${chuDe && !boDeCu ? ` --chu-de ${q(chuDe)}` : ''}${ghArg} --nn ${nn} --id ${id} --kenh ${kenhId}${mauArg}${plMa ? ` --playlist ${q(plMa)}` : ''}${suaCanh ? ' --chi-canh' : ''} --kho ${tmp}/kho.json${nguonTuaF() ? ` --nguon ${q(nguonTuaF())}` : ''}${them}`)); }
     catch (e) { console.log(`✗ lượt viết ${lan}: máy viết hỏng — ${String(e.stderr || e.message).trim().split('\n').slice(-3).join(' · ').slice(0, 400)}`); if (!existsSync(tepTap)) continue; loi = loi.length ? loi : ['(lượt trước hỏng, viết lại)']; continue; }
     const truoc = suaCanh ? readFileSync(tepTap, 'utf8') : null;
     ve(`${tmp}/tap.json`, tepTap); ve(`${tmp}/tap.json.nguon.txt`, join(RA, 'nguon.txt'));

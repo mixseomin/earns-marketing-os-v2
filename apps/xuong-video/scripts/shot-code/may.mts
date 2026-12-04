@@ -29,7 +29,9 @@ for (const x of ds) {
     execFileSync('scp', ['-q', ra, `${BOX}:${tren}`], { timeout: 5 * 60_000 });
     const kq = boxTsx(`--gan-code ${x.id} ${x.phien} ${tren}`);
     console.log(`${kq.split('\n').pop()} · ${x.slug} ${((Date.now() - t0) / 1000).toFixed(0)}s`);
-  } catch (e) { hong++; console.log(`✗ #${x.id} ${x.slug}: ${String((e as { stderr?: string }).stderr || (e as Error).message).trim().split('\n').pop()?.slice(0, 200)}`); }
+  } catch (e) { hong++; // lỗi phải đọc được: dòng cuối có nghĩa của stderr, kèm tín hiệu (bị giết vì quá hạn) — trước đây chỉ in lại câu lệnh ssh
+    const er = e as { stderr?: string; stdout?: string; signal?: string; status?: number; message?: string }, dong = `${er.stderr || ''}\n${er.stdout || ''}`.trim().split('\n').filter((l) => l.trim() && !/^\s+at /.test(l));
+    console.log(`✗ #${x.id} ${x.slug}: ${(dong.slice(-2).join(' · ') || String(er.message).split('\n').filter((l) => !l.startsWith('Command failed')).pop() || 'lỗi không rõ').slice(0, 300)}${er.signal ? ` [${er.signal} — quá hạn]` : er.status != null ? ` [mã ${er.status}]` : ''}`); }
   finally { for (const f of [nen, cau, ra]) rmSync(f, { force: true }); }
 }
 if (hong) process.exit(1);

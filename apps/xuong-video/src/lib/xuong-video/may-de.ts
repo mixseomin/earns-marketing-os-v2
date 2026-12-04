@@ -211,6 +211,17 @@ export function tachTieuDe(hook: string, daDung: string[]): string | null {
     && !CHU_VIET.test(t) && !/[—–]/.test(t) && !khuonTrung(t, daDung.slice(0, 80));
   return ung2.find(dat) ?? null;
 }
+/** TIÊU ĐỀ VIDEO ĐỐ CHỮ "Only ONE says ___" từ khung video thắng của kênh: thay TỪ của khung bằng từ của đề; khung đã bão hoà thì đổi câu mở
+ *  (tachTieuDe) trên tiêu đề ĐÃ THAY TỪ. Bản cũ đưa khung gốc vào tachTieuDe → tiêu đề mang từ của video cũ ("Only ONE says CARDBOARD" trên đề
+ *  DASHBOARD — front-porch #2087–2091, 05/12/2026, Ngọc chấm "hình lệch chủ đề tiêu đề" và video kẹt). Chốt: tiêu đề KHÔNG BAO GIỜ còn từ cũ của khung. Thuần. */
+export function tieuDeGame(dich: string, khung: string, tenCu: string[]): string {
+  const cu = /^Only ONE says ([A-Z]+)\./.exec(khung)?.[1];
+  const t = khung.replace(/^Only ONE says [A-Z]+\./, `Only ONE says ${dich}.`);
+  const sach = (x: string) => !cu || cu === dich || !new RegExp(`\\b${cu}\\b`, 'i').test(x);
+  if (!khuonTrung(t, tenCu)) return t;
+  const t2 = tachTieuDe(t, tenCu);
+  return t2 && sach(t2) ? t2 : t;
+}
 /** Mã hook THẬT của tiêu đề: mô hình hay viết tiêu đề bám hook này mà khai mã hook khác (esimfares 10/11/2026: 4/4 đề làm lại trượt "sửa quá xa"
  *  so với cùng một hook "Landing in Italy…" dù chữ là hook khác). Hook đã khai mà tiêu đề trượt → lấy hook trong kho tiêu đề bám đạt (giữ nhiều chữ nhất). Thuần. */
 export const maHookKhop = (ds: HookQc[] | undefined, ma: string | undefined, title: string): string | undefined => {

@@ -140,11 +140,20 @@ export async function napVideo(db: Db, ma: string, ds: DeNapMay[]): Promise<{ mo
   return { moi, doi, giu };
 }
 
-/** Lần chấm trước của dòng có chặn cứng hoặc cảnh báo chắc về ẢNH (vd logo / watermark lạ / ảnh lệch chủ đề) không. Thuần. */
+/** Lần chấm trước có chặn cứng hoặc cảnh báo chắc về ẢNH (logo, watermark lạ, ảnh lệch chủ đề) không. Thuần.
+ *  `nen_bo` = máy đã bỏ ảnh bị chấm lần này rồi → false. Không có cờ này thì mỗi lần xuất (kể cả ganHinhCode gọi lại sau khi iMac dựng xong lớp hình)
+ *  lại bỏ ảnh vừa chọn → md5Hinh không bao giờ khớp → video kẹt "chờ lớp hình" mãi (front-porch #2087–2091, 05/12/2026). Lượt chấm mới ghi đè cham nên cờ tự hết. */
 export const hinhBiChan = (cham: unknown) => {
-  const c = cham as { chan_cung?: unknown; canh_bao?: unknown } | null;
+  const c = cham as { chan_cung?: unknown; canh_bao?: unknown; nen_bo?: unknown } | null;
+  if (c?.nen_bo) return false;
   return [...(c?.chan_cung as unknown[] ?? []), ...(c?.canh_bao as unknown[] ?? [])].some((x) => /^(hình:|hình lệch chủ đề tiêu đề)/.test(String(x)));
 };
+/** Bỏ ảnh nền bị lần chấm trước chặn: ghi `nen_bo` vào cham để lần xuất sau (cùng lượt chấm) không bỏ tiếp ảnh mới. */
+async function boAnhBiChan(db: Db, videoId: number, r: Row): Promise<void> {
+  if (!r.nen_url || !hinhBiChan(r.cham)) return;
+  await db.execute(sql`UPDATE xv_may_video SET cham = coalesce(cham, '{}'::jsonb) || jsonb_build_object('nen_bo', ${String(r.nen_url)}::text) WHERE id = ${videoId}`);
+  r.nen_url = null;
+}
 /** Dựng video của một dòng (0đ) → video_url + 3 khung. */
 export async function xuatVideo(db: Db, videoId: number): Promise<{ ok: true; url: string } | { ok: false; loi: string }> {
   const r = ((await db.execute(sql`SELECT v.slug, v.de, v.nen_url, coalesce(v.nen_them, '{}') AS nen_them, v.chu_de, v.may_id, coalesce(v.mau, m.mau) AS mau, v.hinh_code, v.cham FROM xv_may_video v JOIN xv_may m ON m.id = v.may_id WHERE v.id = ${videoId}`)) as unknown as Row[])[0];
@@ -166,7 +175,7 @@ export async function xuatVideo(db: Db, videoId: number): Promise<{ ok: true; ur
     const truyBai = (r.de as { truy?: string }).truy;   // chưa nạp ảnh bìa → ảnh thật Pexels theo de.truy, không trùng trong máy (như video)
     // VIẾT LẠI giữ cùng dòng (sinh-bai --lai) nên ảnh bìa cũ ở lại — 19/11/2026 quora-40712 viết lại vẫn SỬA LẠI "hình: logo Apple trên laptop" vì cùng ảnh.
     // Lần chấm trước chặn ảnh ("hình: …") → bỏ ảnh đó, chọn ảnh khác (daDung có cả ảnh cũ nên không lấy lại).
-    if (r.nen_url && truyBai && hinhBiChan(r.cham)) r.nen_url = null;
+    if (truyBai) await boAnhBiChan(db, videoId, r);
     if (!r.nen_url && truyBai) {
       const daDung = new Set(((await db.execute(sql`SELECT nen_url FROM xv_may_video WHERE may_id = ${Number(r.may_id)} AND nen_url IS NOT NULL`)) as unknown as Row[]).map((x) => idPexels(x.nen_url as string)).filter((x): x is number => x != null));
       try { r.nen_url = await timAnhNen(truyBai, daDung); } catch (e) { return { ok: false, loi: `ảnh bìa: ${(e as Error).message}` }; }
@@ -177,7 +186,7 @@ export async function xuatVideo(db: Db, videoId: number): Promise<{ ok: true; ur
   }
   // 29/11/2026 militarycalc so-sanh-43006: đề mới vẫn dựng lại ảnh cũ dính logo Deezer + LG vì không rơi vào nhánh bài viết ở trên.
   // Áp dụng cho MỌI dạng video / link / so sánh: lần chấm trước chặn ảnh → bỏ ảnh đó, lấy ảnh thật khác theo từ khoá của đề mới.
-  if (r.nen_url && hinhBiChan(r.cham)) r.nen_url = null;
+  await boAnhBiChan(db, videoId, r);
   // BÀI LINK luôn là ẢNH TĨNH (bài FB / X đăng một ảnh): máy mẫu nền video (canh-dong) trước đây gán luôn video Pexels .mp4 cho bài link →
   // cham-dang không tính là hàng (chỉ đếm jpg/png/webp/gif) → fb_link / x_link "hết bài" mãi dù đã DUYỆT (04/12/2026). Nền video cũ của bài link bị bỏ, lấy ảnh lại.
   const baiLink = (r.de as { loai?: string } | null)?.loai === 'bai-link';

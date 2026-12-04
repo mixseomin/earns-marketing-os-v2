@@ -1,6 +1,6 @@
 // node_modules/.bin/tsx apps/xuong-video/src/lib/xuong-video/may-de.test.mts — phần thuần của máy sinh đề (không gọi mô hình)
 import assert from 'node:assert';
-import { kiemDe, kiemBaiViet, vietBinhLuan, coCamBinhLuan, tieuDeBinhLuan, boGachDai, rapDe, slugDe, MAU_CUA_DANG, vanHeThong, vanNguoiDung, giuHook, GIU_HOOK_TOI_THIEU, timHook, maHookKhop, ghepHook, ghepTieuDe, tachTieuDe, loiTruyHinh } from './may-de';
+import { kiemDe, kiemBaiViet, vietBinhLuan, coCamBinhLuan, tieuDeBinhLuan, boGachDai, rapDe, slugDe, MAU_CUA_DANG, vanHeThong, vanNguoiDung, giuHook, GIU_HOOK_TOI_THIEU, timHook, maHookKhop, ghepHook, ghepTieuDe, tachTieuDe, tieuDeGame, loiTruyHinh } from './may-de';
 import { khuonTrung } from './hook-qc.mjs';
 
 // Bình luận tự nhiên có chứa "visit" không phải lời mời; lời kêu gọi thăm trang vẫn bị chặn.
@@ -159,4 +159,11 @@ assert.deepStrictEqual(loiTruyHinh({ trai: { truy: 'military family paperwork' }
 { const t = tachTieuDe('MOST MILITARY SPOUSES DON\'T REALIZE THIS', []);
   assert.ok(t, 'hook không ? / số vẫn ra tiêu đề');
   assert.ok(/[?!]|\d/.test(t!), `tiêu đề phải có câu hỏi / con số (Phòng Nội dung): ${t}`); }
+// TIÊU ĐỀ GAME mang TỪ CỦA ĐỀ, không mang từ của khung video thắng (front-porch #2087 05/12/2026: đề DASHBOARD, tiêu đề "Only ONE says CARDBOARD")
+{ const cu = Array.from({ length: 38 }, (_, i) => `Only ONE says ${'ABCDEFGHIJKLMNOPQRSTUVWXYZ'[i % 26]!.repeat(2)}. Can you spot it in 7 seconds?`),
+    khung = 'Only ONE says CARDBOARD. Can you spot it in 7 seconds? #shorts';
+  for (const ten of [cu, []]) { const t = tieuDeGame('DASHBOARD', khung, ten);
+    assert.ok(!/CARDBOARD/i.test(t), `tiêu đề không còn từ của khung cũ: ${t}`);
+    assert.ok(/DASHBOARD/.test(t) || !/Only ONE says/.test(t), `có "Only ONE says" thì phải là từ của đề: ${t}`); }
+  assert.strictEqual(tieuDeGame('DASHBOARD', khung, []), 'Only ONE says DASHBOARD. Can you spot it in 7 seconds? #shorts', 'khung chưa bão hoà: chỉ đổi từ'); }
 console.log('may-de: phần thuần đạt');

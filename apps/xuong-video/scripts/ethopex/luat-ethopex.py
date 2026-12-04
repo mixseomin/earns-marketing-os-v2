@@ -1248,12 +1248,12 @@ RK_BAC = sorted(int(x) for x in RK.get("bac") or [5, 10, 15, 20]); RK_NGAY = int
 RK_TUOI, RK_SP, RK_ROI, HK_SP, HK_ROI = int(RK.get("tuoi") or 2), float(RK.get("sp") or 80), float(RK.get("roi") or 50), float(RK.get("ha_sp") or 50), float(RK.get("ha_roi") or -20)
 ha_rk, _rk_so = [], {}
 # AB10 / AB11 — RK TĂNG SỚM (anh 04/12/2026 "làm cái ab để tăng sớm hơn 1 ngày và cái nữa sớm hơn 2 ngày so với RK … Mỗi mẫu 10 camp", migration 0516):
-# camp đủ mọi điều kiện RK trừ "đủ RK_NGAY ngày liền" — mới đạt 1 ngày liền → AB10 (rk_som2), 2 ngày liền → AB11 (rk_som1). thu = tăng MỘT bậc ngay
-# (một lần / camp — _ab_rk_da; sau đó theo RK), doi = giữ chờ RK. Mỗi nhánh tối đa AB_RK_MAU camp; nhánh ghi etp.camp_ab lúc chạm (đo từ lúc vào, etp.ab_so).
-AB_RK_MAU, AB_RK_GIO = 10, (7, 12)   # camp MỚI chỉ vào nhánh 07–12h VN (đầu ngày Ethopex vừa khép) — mọi camp cùng điểm xuất phát, không vào giữa ngày bằng số ngày cũ
-_AB_RK = {1: _ab_lan("rk_som2"), 2: _ab_lan("rk_som1")}   # số ngày đã khép liền đạt → lần A/B
-_ab_rk_dem = lambda ma, nh: sum(1 for v in _AB_CO.values() if v == f"{ma}|{nh}")
-_ab_rk_da = {int(x) for x in q("select a.camp_id from etp.camp_ab a join etp.ab b on b.ma = a.ab and b.kieu in ('rk_som2', 'rk_som1') where a.nhanh = 'thu' and exists (select 1 from etp.nhat_ky n where n.camp_id = a.camp_id and n.ok and n.viec = 'tang' and n.luc >= a.tao)").split() if x.strip().isdigit()} if any(x.dang for x in _AB_RK.values()) else set()
+# A/B RK BA NHÓM CỐ ĐỊNH (anh 04/12/2026: "AB.RK.3 (đối chứng = 3 ngày), AB.RK.2, AB.RK.1 … set cho các camp tham gia tương ứng để nhìn. Ko để tự do"):
+# camp được GÁN SẴN vào etp.camp_ab (migration 0517), máy luật không tự nhận camp. AB.RK.1 = tăng khi đạt 1 ngày đã khép, AB.RK.2 = 2 ngày liền,
+# AB.RK.3 = đối chứng, đủ RK_NGAY ngày như RK. Tăng sớm MỘT lần / camp (_ab_rk_da), sau đó theo RK.
+AB_RK_CAN = {"AB.RK.1": 1, "AB.RK.2": 2}
+_ab_rk_chay = set(q(f"select ma from etp.ab where trang_thai = 'dang' and kieu like 'rk_%' and '{vn.date()}'::date between bat_dau and coalesce(ket_thuc, bat_dau)").split())
+_ab_rk_da = {int(x) for x in q("select a.camp_id from etp.camp_ab a where a.ab in ('AB.RK.1', 'AB.RK.2') and exists (select 1 from etp.nhat_ky n where n.camp_id = a.camp_id and n.ok and n.viec = 'tang' and n.luc >= a.tao)").split() if x.strip().isdigit()} if _ab_rk_chay else set()
 try:
     if RK_BAT:
         _rk_cm = {int(c["id"]): c for c in ds_camp}
@@ -1289,16 +1289,12 @@ try:
             elif _len is not None and _tuoi is not None and chi_ >= ns_ * RK_SP / 100 and r_ >= RK_ROI:
                 if _tuoi >= RK_TUOI and chi_ >= ns_ * RK_SP / 100 and r_ >= RK_ROI and _du3:   # luật RK nguyên như cũ (check-etp-gop-y giữ nguyên chuỗi điều kiện này)
                     tang_roas.append((c, f"{_so} · camp ngày thứ {_tuoi + 1} · luật RK: ★ ROAS bậc Kiên, {RK_NGAY} ngày đã khép đều ROI ≥ {RK_ROI:g}% ({" · ".join(f"{v:+.0f}%" for _, v in sorted(_r3.items()))}) + hôm qua chi ≥ {RK_SP:g}% ngân sách · ${ns_:g} → ${_len}", {"qua_cong": True}))
-                else:   # AB10 / AB11: chưa đủ ngày liền cho RK → thử tăng sớm (có đối chứng)
+                else:   # AB.RK.1 / AB.RK.2: camp đã gán nhóm, chưa đủ ngày liền cho RK → tăng sớm theo số ngày của nhóm
+                    _ma = (_AB_CO.get(c) or "").split("|")[0]; _can = AB_RK_CAN.get(_ma) if _ma in _ab_rk_chay else None
                     _k, _dk = 0, _rk_nay - dt.timedelta(days=1)
                     while _r3.get(_dk.isoformat(), RK_ROI - 1) >= RK_ROI: _k += 1; _dk -= dt.timedelta(days=1)
-                    _lan = _AB_RK.get(_k); _xem = _lan.xem(c) if _lan is not None and _lan.dang else None
-                    if _xem and (_xem[1] or (c not in _AB_CO and AB_RK_GIO[0] <= vn.hour < AB_RK_GIO[1] and min(_ab_rk_dem(_xem[0], "thu"), _ab_rk_dem(_xem[0], "doi")) < AB_RK_MAU)):
-                        _nh = _lan(c)
-                        if _nh:
-                            q(f"insert into etp.camp_ab (camp_id, ab, nhanh) values ({c}, '{_nh[0]}', '{_nh[1]}') on conflict (camp_id) do nothing")
-                            if _nh[1] == "thu" and c not in _ab_rk_da:
-                                tang_roas.append((c, f"{_so} · camp ngày thứ {_tuoi + 1} · {_nh[0]} {_nh[2]}: mới {_k} ngày đã khép liền ROI ≥ {RK_ROI:g}% + hôm qua chi ≥ {RK_SP:g}% ngân sách, tăng sớm hơn RK {RK_NGAY - _k} ngày · ${ns_:g} → ${_len}", {"qua_cong": True}))
+                    if _can and _k >= _can and c not in _ab_rk_da:
+                        tang_roas.append((c, f"{_so} · camp ngày thứ {_tuoi + 1} · {_ma}: đạt {_k} ngày đã khép liền ROI ≥ {RK_ROI:g}% + hôm qua chi ≥ {RK_SP:g}% ngân sách, tăng sớm hơn RK {RK_NGAY - _k} ngày · ${ns_:g} → ${_len}", {"qua_cong": True}))
 except Exception as e:
     loi_may.append((0, f"luật RK / HK (★ ROAS bậc Kiên) lỗi: {str(e)[:80]}"))
 # G10 — HẠ VỀ $10 RỒI TẮT (hướng dẫn team 31/10/2026: "ngân sách lên $30 mà camp rois giảm là mình giảm luôn budget về ~ 10$ sau đó theo dõi 1,2 ngày mà rois

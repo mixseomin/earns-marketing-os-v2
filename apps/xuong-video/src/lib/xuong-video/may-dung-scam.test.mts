@@ -68,6 +68,6 @@ console.log(`may-dung-scam: ${ds.length} đề + ${dsGoc.length} đề góc đ�
     assert.ok(amCodeScam(de).join(' ').includes(`d=${Number(n.DAI.toFixed(2))}`), 'tiếng dài đúng thời lượng');
   }
   const sc = BO_DUNG['scam-or-real'].shotCode!;
-  assert.ok(sc.trang === 'scam-or-real.html' && sc.phien && (await import('node:fs')).existsSync(new URL(`../../../scripts/shot-code/${sc.trang}`, import.meta.url)), 'trang shot code có thật');
+  assert.ok(sc.trang === 'mau-kenh.html' && sc.phien && (await import('node:fs')).existsSync(new URL(`../../../scripts/shot-code/${sc.trang}`, import.meta.url)), 'trang shot code có thật');
   console.log(`shot code scam: ${nguon.length} đề đúng nhịp + khung cắt`);
 }

@@ -1,5 +1,5 @@
 {
-  "_ghi_chu": "SỔ STORE (anh 04/12/2026): mỗi store là một mục, tổ chức như sổ kênh nội dung — nhiều nhóm (triết lý, mô tả, nhận diện, phân tích, mẫu sản xuất, khuôn…), mỗi nhóm phân trang trên màn Kênh sản phẩm (/home?man=sanpham, widget D10). Ảnh / tệp đặt ở apps/web/public/store/<mã store>/ rồi trỏ bằng đường /store/<mã store>/…; nhóm '🛒 Sản phẩm' máy tự gom từ dữ liệu bán (shop khớp khoá 'shop'). Kiểm: node_modules/.bin/tsx apps/web/src/lib/store/so-store.test.mts",
+  "_ghi_chu": "SỔ STORE (anh 04/12/2026): mỗi store là một mục, tổ chức như sổ kênh nội dung — nhiều nhóm (triết lý, mô tả, nhận diện, phân tích, mẫu sản xuất, khuôn…), mỗi nhóm phân trang trên màn Kênh sản phẩm (/home?man=sanpham, widget D10). Ảnh / tệp đặt ở apps/web/public/store/<mã store>/ rồi trỏ bằng đường /store/<mã store>/…; TÊN NHÓM NGẮN: emoji + tối đa 3 chữ, không '·', ngoặc, nháy (anh góp ý #2055) — chi tiết ghi vào mo_ta / mục, bài kiểm chặn; nhóm '🛒 Sản phẩm' máy tự gom từ dữ liệu bán (shop khớp khoá 'shop'). Kiểm: node_modules/.bin/tsx apps/web/src/lib/store/so-store.test.mts",
   "jali-studio": {
     "ten": "Jali Studio",
     "nen": "gumroad",
@@ -21,7 +21,7 @@
         { "ten": "Nền tảng", "chu": "Gumroad, cửa hàng con của tài khoản #157 (jalistudio.gumroad.com, dùng chung payout). Các chợ 3D khác (CGTrader, Cults3D, Printables, MyMiniFactory, TurboSquid, Sketchfab) đăng cùng mẫu khi tài khoản sẵn sàng; CGTrader chờ kích hoạt Hyperwallet." },
         { "ten": "Giấy phép", "chu": "Royalty Free: người mua được bán vật thật in / đúc từ tệp; không được bán lại hay chia sẻ tệp số." }
       ] },
-      { "ma": "nhan-dien", "ten": "🎨 Nhận diện · logo B \"J ổ sao\"", "mo_ta": "chữ J (Jali) ôm ngôi sao khatam như viên đá trong ổ nhẫn — làm theo skill logo-design, anh chọn hướng B 04/12/2026", "muc": [
+      { "ma": "nhan-dien", "ten": "🎨 Nhận diện", "mo_ta": "logo B \"J ổ sao\": chữ J (Jali) ôm ngôi sao khatam như viên đá trong ổ nhẫn — làm theo skill logo-design, anh chọn hướng B 04/12/2026", "muc": [
         { "ten": "Bảng màu", "phu": "lấy từ vật liệu tấm jali thật: cẩm thạch, sa thạch đỏ Fatehpur Sikri, vàng khảm; mực chàm cho nền tối",
           "mau": [["Mực chàm", "#1E1A2E"], ["Vàng cổ", "#B08A34"], ["Vàng sáng", "#E3C272"], ["Cẩm thạch kem", "#F4EFE6"], ["Sa thạch đỏ", "#9E3F2A"], ["Lam công", "#1D4F4C"]] },
         { "ten": "Tối · nền mực chàm", "phu": "ảnh đại diện mặc định (avatar store, icon app)", "anh": "/store/jali-studio/logo/o-toi.svg" },
@@ -62,7 +62,7 @@
         { "ten": "Bảng thông số", "phu": "kích thước, vách, cân nặng từng cỡ", "anh": "/store/jali-studio/mau/ring-12.jpg" },
         { "ten": "Thông số Jali Star Ring", "chu": "US 5–12, mỗi cỡ một tệp; bản rộng 8 mm, dày 1,6 mm giữa / 1,15 mm mép; vách mỏng nhất 0,83 mm (US 7); ~46.000 tam giác / cỡ; 11–15 sao theo cỡ. US 7: bạc 925 5,25 g · vàng 14K 6,62 g · vàng 18K 7,89 g. Tệp: STL, OBJ, FBX (mm) + Blender US 7. Giá $19, Royalty Free." }
       ] },
-      { "ma": "khuon", "ten": "📐 Khuôn (templates)", "mo_ta": "cách làm lặp lại cho mẫu kế tiếp", "muc": [
+      { "ma": "khuon", "ten": "📐 Khuôn", "mo_ta": "cách làm lặp lại cho mẫu kế tiếp", "muc": [
         { "ten": "Khuôn listing mô hình 3D", "chu": "Tiêu đề: <Tên> - <dạng> - <dải cỡ> - Print Ready. Mô tả: một đoạn nguồn gốc hoa văn → gạch đầu dòng kỹ thuật (mesh kín, vách mỏng nhất, lỗ vát, kích thước) → bảng cỡ (đường kính trong, số hoa văn, cân nặng bạc 925 / vàng 14K / 18K) → tệp đi kèm + số tam giác → hướng dẫn in resin và đúc → giấy phép → câu 'motif công cộng, dựng từ đầu'. 20 thẻ." },
         { "ten": "Bộ 12 ảnh", "chu": "01 hero vàng 18K ba phần tư · 02 vàng hồng · 03 bạc 925 · 04 ba màu cạnh nhau · 05 cận hoa văn · 06 nền trắng · 07 nằm nhìn trên · 08 nằm nghiêng · 09 mesh thô màu nhựa in · 10–11 chiếu thẳng trên / bên · 12 bảng thông số. Alt nói đúng là render." },
         { "ten": "Gói tệp giao khách", "chu": "<tên>-STL.zip · <tên>-OBJ.zip · <tên>-FBX.zip (mọi cỡ, đơn vị mm) + <tên>-us7.blend; thư cảm ơn liệt kê từng tệp + một dòng hướng dẫn in / đúc." },

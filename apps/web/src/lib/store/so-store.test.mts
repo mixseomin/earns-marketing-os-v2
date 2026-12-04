@@ -9,6 +9,11 @@ assert.ok(!STORES.some((s) => s.ma.startsWith('_')), 'bỏ khoá ghi chú');
 const pub = fileURLToPath(new URL('../../../public', import.meta.url));
 for (const s of STORES) {
   assert.ok(existsSync(pub + s.logo), `thiếu logo ${s.logo}`);
+  // Tên nhóm NGẮN (anh góp ý #2055): emoji + tối đa 3 chữ, không "·", ngoặc, nháy — chi tiết để trong mo_ta / mục, không nhét vào tên.
+  for (const n of nhomStore(s, [])) {
+    const chu = n.ten.replace(/^\P{L}+/u, '').trim();
+    assert.ok(!/[·"“”()[\]:—-]/.test(chu) && chu.split(/\s+/).length <= 3, `tên nhóm ${s.ma}/${n.ma} quá dài: "${n.ten}" — rút còn ≤ 3 chữ`);
+  }
   for (const n of s.nhom) {
     assert.ok(n.muc.length > 0, `${s.ma}/${n.ma} có mục`);
     for (const m of n.muc) {

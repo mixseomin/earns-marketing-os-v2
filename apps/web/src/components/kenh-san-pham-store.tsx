@@ -66,10 +66,11 @@ function CayStore({ st, dong, trang, mo }: { st: Store; dong: DongSp[]; trang: S
       {nhom.map((n) => {
         const khoa = `${st.ma}/${n.ma}`;
         const mo1 = moN === khoa || (moN === '' && n.ma === 'san-pham');   // chưa chọn nhóm → mở sẵn Sản phẩm
+        // Gập ghi '-' (không phải ''): '' = "chưa chọn" → Sản phẩm mở lại ngay, bấm gập không ăn (góp ý #2055 "nút đóng mở rất chậm").
+        // Không vẽ mo_ta dưới tên nhóm (anh #2055 "bỏ các mô tả ở dưới chân").
         return (
-          <NutCay key={khoa} mo={mo1} onDoi={() => datN(mo1 ? '' : khoa)}
-            ten={<><span style={{ fontWeight: 600 }}>{n.ten}</span><span style={{ ...phu, fontSize: 12 }}>{n.muc.length}</span></>}
-            phu={n.mo_ta}>
+          <NutCay key={khoa} mo={mo1} onDoi={() => datN(mo1 ? '-' : khoa)}
+            ten={<><span style={{ fontWeight: 600 }}>{n.ten}</span><span style={{ ...phu, fontSize: 12 }}>{n.muc.length}</span></>}>
             {mo1 ? <LuoiNhom n={n} mo={mo} /> : <span />}
           </NutCay>);
       })}

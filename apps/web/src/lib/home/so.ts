@@ -140,7 +140,7 @@ export const MAN: Man[] = [
   { id: 'agents', ten: 'Agents', kh: 'AG', nhom: 'Công ty AI', o: o([['M1', 0, 0, 48, 9], ['M2', 0, 9, 48, 36, ['M3', 'M6']], ['M7', 0, 45, 48, 27, ['M4', 'M5']]]) },
   { id: 'taisan', ten: 'Tài sản', kh: 'TS', nhom: 'Tài sản', o: o([['D1', 0, 0, 48, 10], ['D2', 0, 10, 48, 62, ['D3']]]) },
   { id: 'kenh', ten: 'Kênh nội dung', kh: 'KN', nhom: 'Tài sản', o: o([['D7', 0, 0, 48, 40], ['D6', 0, 40, 48, 32, ['D4', 'D5']]]) },
-  { id: 'sanpham', ten: 'Kênh sản phẩm', kh: 'SP', nhom: 'Tài sản', o: o([['D8', 0, 0, 48, 12], ['D9', 0, 12, 48, 60], ['D10', 0, 72, 48, 48]]) },
+  { id: 'sanpham', ten: 'Kênh sản phẩm', kh: 'SP', nhom: 'Tài sản', o: o([['D8', 0, 0, 48, 12], ['D10', 0, 12, 48, 48], ['D9', 0, 60, 48, 60]]) },
   { id: 'seo', ten: 'SEO', kh: 'SE', nhom: 'Tài sản', o: o([['E1', 0, 0, 28, 72], ['E2', 28, 0, 20, 72]]) },   // bảng website (D2) nặng ~1,3 MB nên nằm ở màn Tài sản, không kéo sang đây
   { id: 'email', ten: 'Email', kh: 'EM', nhom: 'Tài sản', o: o([['F2', 0, 0, 48, 36, ['F3', 'F6']], ['F1', 0, 36, 28, 36], ['F4', 28, 36, 20, 18], ['F5', 28, 54, 20, 18]]) },
   { id: 'congcu', ten: 'Dự án và công cụ', kh: 'CC', nhom: 'Công cụ', o: o([['G1', 0, 0, 32, 40], ['C5', 32, 0, 16, 20], ['L2', 32, 20, 16, 20], ['L1', 0, 40, 48, 32]]) },

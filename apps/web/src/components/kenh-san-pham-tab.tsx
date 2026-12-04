@@ -17,7 +17,7 @@ export async function KenhSanPhamBangW() { const d = await doc(); return <KenhSa
 /** D10 Store: sổ store (lib/store/so-store.json) + sản phẩm sống của từng store lấy từ cùng nguồn bán. */
 export async function KenhSanPhamStoreW() { const d = await doc(); return <KenhSanPhamStore stores={STORES} dong={d.dong} />; }
 
-/** Tab cũ của trang chủ (?tab=sanpham): cả hai khối một chỗ. */
+/** Tab của trang chủ (?tab=sanpham): thẻ số → Store → bảng, cùng thứ tự với màn ?man=sanpham. */
 export async function KenhSanPhamTab() {
-  return <div style={{ display: 'grid', gap: 14, gridTemplateColumns: 'minmax(0, 1fr)' }}><KenhSanPhamSoW /><KenhSanPhamBangW /></div>;
+  return <div style={{ display: 'grid', gap: 14, gridTemplateColumns: 'minmax(0, 1fr)' }}><KenhSanPhamSoW /><KenhSanPhamStoreW /><KenhSanPhamBangW /></div>;
 }

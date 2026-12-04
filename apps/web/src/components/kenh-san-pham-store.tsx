@@ -16,7 +16,7 @@ function The({ m, mo }: { m: MucStore; mo: (it: MediaViewerItem) => void }) {
   const khung: React.CSSProperties = { display: 'grid', gap: 6, alignContent: 'start', border: '1px solid var(--line)', borderRadius: 8, padding: 8, background: 'var(--bg-1)', minWidth: 0 };
   const tieuDe = <div style={{ fontSize: 13, fontWeight: 600 }}>{m.link ? <a {...extLinkProps(m.link)} style={{ color: 'var(--fg-1)', textDecoration: 'none' }}>{m.ten} <span style={phu}>↗</span></a> : m.ten}</div>;
   return (
-    <div style={{ ...khung, gridColumn: m.chu && !m.anh ? '1 / -1' : undefined }}>
+    <div style={{ ...khung, gridColumn: (m.chu || m.mau) && !m.anh ? '1 / -1' : undefined }}>
       {m.anh && (
         <MediaOpen item={{ url: m.anh, label: m.ten }} onOpen={mo}>
           <div style={{ aspectRatio: '1 / 1', borderRadius: 6, overflow: 'hidden', background: m.nen ?? 'var(--bg-2)', display: 'grid', placeItems: 'center' }}>

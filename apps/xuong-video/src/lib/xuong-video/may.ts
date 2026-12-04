@@ -89,12 +89,22 @@ export const boGachDai = <T,>(dang: T): T => {
   for (const k of ['title', 'description']) if (typeof o[k] === 'string') o[k] = (o[k] as string).replace(/[ \t]*[—–][ \t]*/g, ' - ');
   return o as T;
 };
+/** NỀN BÌNH LUẬN theo ĐÍCH (04/12/2026): dang.nen_bl của bài bình luận phải khớp trang đích (dang.video) — bản làm lại tay của Khang (…-lam-lai-N, 29–30/11) ghi
+ *  'fb_binh_luan' cho 16 bình luận nhắm video YouTube → máy đăng mở mã bình luận Facebook trên trang YouTube, composer rỗng, hỏng mãi. Cổng nạp chung suy nền từ URL đích,
+ *  đè giá trị lệch; đích lạ thì giữ nguyên. Thuần. */
+export const nenBlTheoDich = <T,>(dang: T): T => {
+  const o = dang as Record<string, unknown> | null;
+  if (!o || typeof o !== 'object' || o.dang_bai !== 'binh-luan' || typeof o.video !== 'string') return dang;
+  const h = (() => { try { return new URL(o.video as string).hostname.replace(/^(www|m|mobile)\./, ''); } catch { return ''; } })();
+  const nen = /^(youtube\.com|youtu\.be)$/.test(h) ? 'yt_binh_luan' : /^(facebook\.com|fb\.com)$/.test(h) ? 'fb_binh_luan' : /^(x\.com|twitter\.com)$/.test(h) ? 'x_binh_luan' : null;
+  return nen && o.nen_bl !== nen ? ({ ...o, nen_bl: nen } as T) : dang;
+};
 /** Nạp đề (khoá = slug trong máy): chưa có → thêm; đề đổi → ghi đề mới, bỏ video cũ (xuất lại); chỉ chữ đăng đổi → cập nhật chữ. */
 export async function napVideo(db: Db, ma: string, ds: DeNapMay[]): Promise<{ moi: number; doi: number; giu: number }> {
   const m = await mayTheoMa(db, ma); if (!m) throw new Error(`không có máy "${ma}"`);
   let moi = 0, doi = 0, giu = 0;
   for (const x of ds) {
-    x.dang = boGachDai(x.dang);
+    x.dang = nenBlTheoDich(boGachDai(x.dang));
     // slug trùng bài ĐÃ CẤT (luu_tru) = đề mới, không phải nạp lại bài đó: đổi slug (-2, -3…) và ghi vào x.slug để người gọi tìm đúng dòng. Trước đây ghi đè/giữ dòng cũ đã cất
     // → lượt --lam-lai-sua dựng lại bài cũ rồi cất mất bài mới (militarycalc canh-dong-42972-most-veterans-don, 10/11/2026).
     for (let i = 2, goc = x.slug; ; i++) {

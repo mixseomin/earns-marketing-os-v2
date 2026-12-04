@@ -330,7 +330,8 @@ const gon = (o: Record<string, unknown>) => Object.fromEntries(Object.entries(o)
 const tap = { id, kenh: kenhId, ...(plMa ? { playlist: plMa } : {}), ...(mauMa ? { mau: mauMa } : {}), tieu_de: tieuDeChon ?? d.tieu_de, ngon_ngu: nn, chu_de: d.chu_de_that?.trim() || chuDe, chu_de_chon: chuDe, mo_ta_dang: d.mo_ta_dang,
   ...(hookChon ? { hook: hookChon } : {}), ...(gh ? { goc: gh.goc } : cuTap?.goc ? { goc: cuTap.goc } : {}), giong: { voice: K.giong },
   nguon: nguon.map((n) => n.url), may_viet: { model: r.model, luc: new Date().toISOString(), tokens: r.tokens },
-  cau: d.cau.map((c) => ({ chu: c.chu, su_that: c.su_that, canh: gon({ ...c.canh, to: c.canh.to.map((t) => gon(t)), tranh: c.canh.tranh ? { ...c.canh.tranh, anh: null } : null }) })),
+  // thẻ kết là chữ CỐ ĐỊNH của kênh → máy gắn, không trông mô hình nhớ (04/12/2026: YNT 20261203 viết 8 lượt đều quên ket ở câu cuối, lam-tap dừng cả tập)
+  cau: d.cau.map((c, i, a) => ({ chu: c.chu, su_that: c.su_that, canh: gon({ ...c.canh, ket: i === a.length - 1 ? ketNN : null, to: c.canh.to.map((t) => gon(t)), tranh: c.canh.tranh ? { ...c.canh.tranh, anh: null } : null }) })),
   tai_san_moi: d.tai_san_moi };
 writeFileSync(ra, JSON.stringify(tap, null, 1) + '\n');
 console.log(`✓ ${ra} · ${d.cau.length} câu · ${d.cau.map((c) => c.chu).join(' ').split(/\s+/).length} từ · tài sản mới ${d.tai_san_moi.map((t) => t.id).join(',') || '—'} · ${r.model} ~${Math.round(r.tokens.vnd ?? 0)}₫`);

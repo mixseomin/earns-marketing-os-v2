@@ -159,6 +159,9 @@ async function khoGocHook(ma: string, mayId: number, sp: Awaited<ReturnType<type
   if (biChan.length) console.log(`· loại ${biChan.length} hook Phòng Nội dung đã chặn lệch ngách / hứa sai`);
   // hook CHỈ nằm ở bài ĐÃ ĐĂNG (không ở bài đang chờ) → dùng lại khi kho cạn (anh duyệt 10/11/2026: militarycalc kẹt vì 8 hook nằm ở bài đã đăng). Đổi chủ thể + tiêu đề:
   // sinhDe nhận daDung (tiêu đề mọi bài chưa cất, gồm bài đã đăng), Phòng Nội dung vẫn chặn tiêu đề trùng. Một hook vẫn chỉ một bài ĐANG CHỜ.
+  // QC gắn góc CÒN DÙNG ĐƯỢC (chưa bài đang chờ nào giữ). Hai cửa dự phòng (YouTube, dùng lại hook bài đã đăng) mở theo số này — trước cộng hookCuaQc.size
+  // (gồm cả QC đã có bài chờ) nên khi mọi QC gắn góc đều đã dùng thì số vẫn ≥ 3, không cửa nào mở: govcalcs 04/12/2026 kẹt "hết hook QC chưa dùng".
+  const cuaQcChuaDung = () => [...hookCuaQc.keys()].filter((k) => !hookDaDung.has(k)).length;
   const hookCho = new Set(dongHook.filter((x) => !x.dang).map((x) => x.qc)), hookDaDangLai = new Set(dongHook.filter((x) => x.dang).map((x) => x.qc));
   const hooksCho = (g: { qc_ids: string[] }, i: number): HookDong[] => { const rieng = (g.qc_ids ?? []).map((id) => hookCuaQc.get(String(id))).filter((x): x is HookDong => !!x && !hookDaDung.has(x.id)).slice(0, 3);
     const con = hookNhom.filter((h) => !hookDaDung.has(h.id));
@@ -199,7 +202,7 @@ async function khoGocHook(ma: string, mayId: number, sp: Awaited<ReturnType<type
     // NGUỒN HOOK THỨ HAI — YOUTUBE NHIỀU LƯỢT XEM (anh duyệt 02/11/2026: Alaska kẹt cả buổi chờ lượt cào Meta tới nhóm lịch sử): SAU khi Ngọc lọc mà kho QC Meta
     // còn < 3 câu chưa dùng → tìm YouTube theo cụm của nhóm spy (goc_sp.cum), lấy tiêu đề video ≥ 300.000 lượt xem (lượt xem = bằng chứng giữ người, đúng nền đăng).
     // Đệm 3 ngày / nhóm (~/.cache/hook-yt/<nhóm>.json). Ngọc lọc y như hook QC; một hook vẫn chỉ một bài; QC Meta luôn đứng trước.
-    if (hookNhom.filter((h) => !hookDaDung.has(h.id)).length + hookCuaQc.size < 3) {
+    if (hookNhom.filter((h) => !hookDaDung.has(h.id)).length + cuaQcChuaDung() < 3) {
       const yt = hookTu((await hookYoutube(nhomHook.join('-'), cumNhom, vi)).map((v) => ({ library_id: `yt:${v.id}`, dong: v.title, ngay: v.views, page_ten: 'YouTube' })))
         .filter((h) => !hookDaDung.has(h.id) && !hookBiChan(h) && !hookNhom.some((x) => x.chu.toLowerCase() === h.chu.toLowerCase())).slice(0, 40);
       const ytDat = await xet(hongYt(yt)); hookNhom.push(...ytDat);
@@ -218,7 +221,7 @@ async function khoGocHook(ma: string, mayId: number, sp: Awaited<ReturnType<type
   // đúng 1 hook kênh "Scam or real? …". Dạng bài khác scam-or-real thì hook đó bị cấm khung (camKhung, may-de.ts) → "hết hook QC dùng được cho đề này"
   // dù sổ còn 17 hook chỉ nằm ở bài đã đăng. Đếm hook QC THẬT chưa dùng, ngưỡng < 3 như nhánh YouTube ở trên.
   const qcChuaDung = () => hookNhom.filter((h) => !h.id.startsWith('kenh:') && !hookDaDung.has(h.id)).length;
-  if (qcChuaDung() + hookCuaQc.size < 3) {
+  if (qcChuaDung() + cuaQcChuaDung() < 3) {
     // Lịch sử bài đã đăng gồm cả bài lưu trữ: lưu trữ không đồng nghĩa hook sai. Hook bị Phòng Nội dung chặn vẫn bị loại bởi hookBiChan bên dưới.
     const daDang = (await db.execute(sql`SELECT DISTINCT ON (v.dang->'hook'->>'qc') v.dang->'hook'->>'qc' AS qc, v.dang->'hook'->>'goc' AS goc, coalesce((v.dang->'hook'->>'ngay')::int, 0) AS ngay, v.dang->'hook'->>'page' AS page
       FROM xv_may_video v WHERE v.may_id = ${m.id} AND coalesce(v.da_dang, '{}'::jsonb) <> '{}'::jsonb AND v.dang->'hook'->>'qc' IS NOT NULL

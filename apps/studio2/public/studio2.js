@@ -476,13 +476,16 @@ async function suaAiShot(c) { const tap = D.that?.tap, g = GOC[c.id]; if (!tap |
     if (khungLoi(c).length) { ve('sửa máy theo chuẩn khung hình'); await suaMayChuan([c]); }
     const con = ds.filter((x) => !/^Khung hình/.test(x));
     if (con.length) { ve('Lệnh AI sửa shot'); if (!AI.mo) document.getElementById('aiMoNut')?.click();
-      await aiGui(`Sửa shot ${D.canh.indexOf(c) + 1} (${c.nhan}) cho hết các lỗi soát sau: ${con.join('; ')}. Chỉ sửa đúng chỗ gây lỗi, giữ ý cảnh và lời thoại.`); }
+      const n0 = aiLs().length; await aiGui(`Sửa shot ${D.canh.indexOf(c) + 1} (${c.nhan}) cho hết các lỗi soát sau: ${con.join('; ')}. Chỉ sửa đúng chỗ gây lỗi, giữ ý cảnh và lời thoại.`);
+      // Lệnh AI tự nuốt lỗi vào khung chat: lỗi thì dừng và báo to ở thẻ Soát, không ghi như một lần sửa xong
+      const moi = aiLs().slice(n0), hong = moi.find((m) => m.loi); if (hong) throw new Error(hong.chu);
+      if (!moi.some((m) => m.ai === 'may')) throw new Error('Lệnh AI không nhận câu lệnh (đang bận một lệnh khác?)'); }
     ve('chấm lại độc lập'); KHUNG_NHO.clear();
     const r = await goi('soShotS2', tap); if (D.that?.tap === tap) SO = { ...r, tapId: tap };
     kq.sau = r.shot?.[g.id]?.murch?.tong ?? null; if (E.chon) E.ttTab = 'soat'; veD();
     const c2 = D.canh.find((x) => GOC[x.id]?.id === g.id); kq.n1 = c2 ? (E.soatLoi?.[c2.id] || []).length : null;
     kq.ghi = kq.n1 ? `còn: ${(E.soatLoi[c2.id] || []).slice(0, 3).join('; ')}` : 'hết lỗi';
-  } catch (e) { kq.ghi = `hỏng: ${e.message}`; bao(`Sửa bằng AI không xong: ${e.message}`, true, 12000); }
+  } catch (e) { kq.ghi = `hỏng, chưa sửa được: ${e.message}`; kq.sau = null; kq.n1 = null; bao(`Sửa bằng AI không xong: ${e.message}`, true, 15000); }
   kq.dang = false; delete kq.buoc; kq.luc = new Date().toLocaleTimeString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit' });
   if (E.chon) E.ttTab = 'soat'; veD();
   bao(`Shot ${D.canh.indexOf(c) + 1}: ${kq.truoc != null && kq.sau != null ? `Murch ${kq.truoc} → ${kq.sau}, ` : ''}lỗi ${kq.n0} → ${kq.n1 ?? '?'} (chấm lại độc lập).`, !!kq.n1, 12000); }

@@ -334,7 +334,7 @@ if (a.includes('--nap')) {
   // giai-thich-giong: lời dẫn giọng AI heygen (bước 6, 30/10/2026) — mỗi video thêm ~$0,002–0,004 tiền giọng, cộng vào tổng lượt. --dang <mã>: chỉ sinh đúng một dạng (thử mẫu mới)
   const DANG_TAT_CA = ['lam-tuong', 'dung-sai', 'top-n', 'so-sanh', 'spot-the-fake', 'cau-do-meo', 'vat-lac-loai', 'canh-dong', 'giai-thich-giong', ...(dl ? ['cau-noi-theo-nuoc'] : [])];
   // --dang bai-link: lấp kho BÀI LINK (nền fb_link / x_link) — không video, chỉ chữ + một ảnh Pexels; sx-may.mjs gọi khi kho link của máy cạn (18/11/2026)
-  const coLink = ((m.dang ?? []) as { nen?: string }[]).some((d) => /^(fb|x)_link/.test(String(d.nen ?? '')));
+  const coLink = ((m.dang ?? []) as { nen?: string }[]).some((d) => /^(fb|facebook|x)_link/.test(String(d.nen ?? '')));
   const coPoll = ((m.dang ?? []) as { nen?: string }[]).some((d) => /^x_poll/.test(String(d.nen ?? '')));   // --dang binh-chon: lấp kho nền x_poll (18/11/2026)
   const DANG_VIDEO = lay('--dang') ? [...DANG_TAT_CA, ...(coLink ? ['bai-link'] : []), ...(coPoll ? ['binh-chon'] : [])].filter((d) => d === lay('--dang')) : DANG_TAT_CA;
   if (!DANG_VIDEO.length) { console.error(`--dang ${lay('--dang')} không phải dạng video (${DANG_TAT_CA.join(', ')})`); process.exit(1); }

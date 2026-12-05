@@ -150,7 +150,14 @@ export const hinhBiChan = (cham: unknown) => {
 };
 /** Bỏ ảnh nền bị lần chấm trước chặn: ghi `nen_bo` vào cham để lần xuất sau (cùng lượt chấm) không bỏ tiếp ảnh mới. */
 async function boAnhBiChan(db: Db, videoId: number, r: Row): Promise<void> {
-  if (!r.nen_url || !hinhBiChan(r.cham)) return;
+  if (!r.nen_url) return;
+  if (!hinhBiChan(r.cham)) {
+    // Ảnh đang gắn đã có trong sổ chặn (bị chặn ở video KHÁC, hoặc chọn trước khi có sổ) → bỏ luôn, không chờ Phòng Nội dung chặn lại lần nữa.
+    const id = idPexels(String(r.nen_url)) ?? idPexelsVideo(String(r.nen_url));
+    const den = ((await db.execute(sql`SELECT url FROM xv_nen_bi_chan`)) as unknown as { url: string }[]).some((x) => x.url === r.nen_url || (id != null && (idPexels(x.url) ?? idPexelsVideo(x.url)) === id));
+    if (den) r.nen_url = null;
+    return;
+  }
   const c = r.cham as { chan_cung?: unknown[]; canh_bao?: unknown[] } | null, lyDo = [...(c?.chan_cung ?? []), ...(c?.canh_bao ?? [])].map(String).filter((x) => /^(hình:|hình lệch chủ đề tiêu đề)/.test(x)).join(' · ');
   await db.execute(sql`UPDATE xv_may_video SET cham = coalesce(cham, '{}'::jsonb) || jsonb_build_object('nen_bo', ${String(r.nen_url)}::text) WHERE id = ${videoId}`);
   await db.execute(sql`INSERT INTO xv_nen_bi_chan (url, ly_do, video_id) VALUES (${String(r.nen_url)}, ${lyDo}, ${videoId}) ON CONFLICT (url) DO NOTHING`);

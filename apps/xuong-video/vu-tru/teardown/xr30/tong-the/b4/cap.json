@@ -1,0 +1,247 @@
+{
+ "so_cum": 8,
+ "so_day": 10,
+ "cap": [
+  {
+   "ten": "cap-hong-t",
+   "tam": [
+    2.871,
+    -0.812,
+    2.16
+   ],
+   "kt": [
+    4.659,
+    0.422,
+    0.461
+   ],
+   "xoay_do": [
+    0,
+    0,
+    0
+   ],
+   "so_day": 1,
+   "dai_m": 4.83,
+   "r_m": 0.024,
+   "gan": {
+    "vao": "than-hong-t",
+    "mat": "nóc mũi sau đèn góc → mép nắp → võng dọc hông trước",
+    "diem": [
+     0.56,
+     -0.62,
+     2.255
+    ]
+   }
+  },
+  {
+   "ten": "cap-hop-noi-t",
+   "tam": [
+    5.36,
+    -1.022,
+    1.934
+   ],
+   "kt": [
+    0.24,
+    0.091,
+    0.15
+   ],
+   "xoay_do": [
+    0,
+    0,
+    0
+   ],
+   "so_day": 0,
+   "dai_m": 0,
+   "r_m": 0,
+   "gan": {
+    "vao": "than-hong-t",
+    "mat": "hông trước, sát mép tấm hông sau",
+    "diem": [
+     5.36,
+     -1.017,
+     1.934
+    ]
+   }
+  },
+  {
+   "ten": "cap-bo-sau-t",
+   "tam": [
+    6.506,
+    -1.169,
+    1.98
+   ],
+   "kt": [
+    2.016,
+    0.386,
+    0.482
+   ],
+   "xoay_do": [
+    0,
+    0,
+    0
+   ],
+   "so_day": 4,
+   "dai_m": 2.14,
+   "r_m": 0.016,
+   "gan": {
+    "vao": "than-hong-t-sau",
+    "mat": "hộp nối → thấp dưới chữ 30 → vòng gờ loe → leo mặt loe → hộp đầu nối sau",
+    "diem": [
+     5.5,
+     -1.0,
+     1.828
+    ]
+   }
+  },
+  {
+   "ten": "cap-hop-sau-t",
+   "tam": [
+    7.66,
+    -1.357,
+    2.229
+   ],
+   "kt": [
+    0.3,
+    0.125,
+    0.28
+   ],
+   "xoay_do": [
+    0,
+    0,
+    0
+   ],
+   "so_day": 0,
+   "dai_m": 0,
+   "r_m": 0,
+   "gan": {
+    "vao": "than-hong-t-loe",
+    "mat": "mặt hông sau loe, sau chữ 30",
+    "diem": [
+     7.66,
+     -1.344,
+     2.229
+    ]
+   }
+  },
+  {
+   "ten": "cap-hong-p",
+   "tam": [
+    2.871,
+    0.812,
+    2.16
+   ],
+   "kt": [
+    4.659,
+    0.422,
+    0.461
+   ],
+   "xoay_do": [
+    0,
+    0,
+    0
+   ],
+   "so_day": 1,
+   "dai_m": 4.83,
+   "r_m": 0.024,
+   "gan": {
+    "vao": "than-hong-p",
+    "mat": "nóc mũi sau đèn góc → mép nắp → võng dọc hông trước",
+    "diem": [
+     0.56,
+     0.62,
+     2.255
+    ]
+   }
+  },
+  {
+   "ten": "cap-hop-noi-p",
+   "tam": [
+    5.36,
+    1.022,
+    1.934
+   ],
+   "kt": [
+    0.24,
+    0.091,
+    0.15
+   ],
+   "xoay_do": [
+    0,
+    0,
+    0
+   ],
+   "so_day": 0,
+   "dai_m": 0,
+   "r_m": 0,
+   "gan": {
+    "vao": "than-hong-p",
+    "mat": "hông trước, sát mép tấm hông sau",
+    "diem": [
+     5.36,
+     1.017,
+     1.934
+    ]
+   }
+  },
+  {
+   "ten": "cap-bo-sau-p",
+   "tam": [
+    6.506,
+    1.169,
+    1.98
+   ],
+   "kt": [
+    2.016,
+    0.386,
+    0.482
+   ],
+   "xoay_do": [
+    0,
+    0,
+    0
+   ],
+   "so_day": 4,
+   "dai_m": 2.14,
+   "r_m": 0.016,
+   "gan": {
+    "vao": "than-hong-p-sau",
+    "mat": "hộp nối → thấp dưới chữ 30 → vòng gờ loe → leo mặt loe → hộp đầu nối sau",
+    "diem": [
+     5.5,
+     1.0,
+     1.828
+    ]
+   }
+  },
+  {
+   "ten": "cap-hop-sau-p",
+   "tam": [
+    7.66,
+    1.357,
+    2.229
+   ],
+   "kt": [
+    0.3,
+    0.125,
+    0.28
+   ],
+   "xoay_do": [
+    0,
+    0,
+    0
+   ],
+   "so_day": 0,
+   "dai_m": 0,
+   "r_m": 0,
+   "gan": {
+    "vao": "than-hong-p-loe",
+    "mat": "mặt hông sau loe, sau chữ 30",
+    "diem": [
+     7.66,
+     1.344,
+     2.229
+    ]
+   }
+  }
+ ],
+ "nguon": "tờ phối cảnh b1/cat/phoi-canh.png (cáp đơn hông trước, hộp nối, bó 4 dây dưới chữ 30, hộp đầu nối sau) · chỗ khuất đối xứng"
+}

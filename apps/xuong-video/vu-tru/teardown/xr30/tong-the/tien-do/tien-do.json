@@ -1,23 +1,8 @@
 {
  "id": "xe-scorpion-xr30-v2",
- "cap_nhat": "2026-12-06T03:06:31+07:00",
+ "cap_nhat": "2026-12-06T03:09:18+07:00",
  "dang_lam": "",
  "nhat_ky": [
-  {
-   "luc": "2026-12-06T01:29:19+07:00",
-   "nut": "cabin",
-   "chu": "Cabin kính đa giác: kích thước dài 2,22 × rộng 1,71 m (TOP)"
-  },
-  {
-   "luc": "2026-12-06T01:29:19+07:00",
-   "nut": "mui",
-   "chu": "Mũi lục giác: kích thước dài 0,87 × rộng 1,30 m (TOP)"
-  },
-  {
-   "luc": "2026-12-06T01:29:19+07:00",
-   "nut": "duoi",
-   "chu": "Đuôi: kích thước dài 1,62 × rộng 1,18 m (TOP)"
-  },
   {
    "luc": "2026-12-06T01:29:19+07:00",
    "nut": "duoi-cua",
@@ -252,6 +237,21 @@
    "luc": "2026-12-06T03:06:31+07:00",
    "nut": "b4-ang-ten",
    "chu": "Ăng-ten: xong — 5 cụm, 9 cần, thay 4 cột giữ chỗ B2: 2 roi nóc trước (cao 1,35 m), 1 cột giữa giữa giá đèn và bệ phóng (1,7 m), 2 chùm 3 cần cuối nóc nghiêng 8° về sau (1,15/0,95/0,8 m). Mỗi cần có đế, chân lò xo, cần thon 3 đoạn, núm đỏ; bên khuất đối xứng bên trái."
+  },
+  {
+   "luc": "2026-12-06T03:09:18+07:00",
+   "nut": "b4-cap",
+   "chu": "Ống cáp đỏ: bắt đầu"
+  },
+  {
+   "luc": "2026-12-06T03:09:18+07:00",
+   "nut": "b4-cap",
+   "chu": "Ống cáp đỏ: vị trí 8 khối"
+  },
+  {
+   "luc": "2026-12-06T03:09:18+07:00",
+   "nut": "b4-cap",
+   "chu": "Ống cáp đỏ: xong — 8 cụm, 10 dây mỗi xe: mỗi bên 1 cáp đơn (nóc mũi sau đèn góc → võng dọc hông trước, 3 kẹp) + hộp nối + bó 4 cáp dưới chữ 30 vòng gờ loe lên hộp đầu nối sau. Neo bằng tia vào mặt thân thật, bên phải đối xứng."
   }
  ],
  "ke_hoach": {
@@ -3920,7 +3920,261 @@
       "id": "b4-cap",
       "ten": "Ống cáp đỏ",
       "cong": "Chấm trên ảnh cắt phóng to",
-      "trang_thai": "cho"
+      "trang_thai": "xong",
+      "bat_dau": "2026-12-06T03:09:18+07:00",
+      "vi_tri": {
+       "hop": [
+        [
+         0.542,
+         -1.419,
+         1.739
+        ],
+        [
+         7.81,
+         1.419,
+         2.391
+        ]
+       ],
+       "khoi": [
+        {
+         "ten": "cap-hong-t",
+         "tam": [
+          2.871,
+          -0.812,
+          2.16
+         ],
+         "kt": [
+          4.659,
+          0.422,
+          0.461
+         ],
+         "xoay_do": [
+          0,
+          0,
+          0
+         ],
+         "gan": {
+          "vao": "than-hong-t",
+          "mat": "nóc mũi sau đèn góc → mép nắp → võng dọc hông trước",
+          "diem": [
+           0.56,
+           -0.62,
+           2.255
+          ]
+         }
+        },
+        {
+         "ten": "cap-hop-noi-t",
+         "tam": [
+          5.36,
+          -1.022,
+          1.934
+         ],
+         "kt": [
+          0.24,
+          0.091,
+          0.15
+         ],
+         "xoay_do": [
+          0,
+          0,
+          0
+         ],
+         "gan": {
+          "vao": "than-hong-t",
+          "mat": "hông trước, sát mép tấm hông sau",
+          "diem": [
+           5.36,
+           -1.017,
+           1.934
+          ]
+         }
+        },
+        {
+         "ten": "cap-bo-sau-t",
+         "tam": [
+          6.506,
+          -1.169,
+          1.98
+         ],
+         "kt": [
+          2.016,
+          0.386,
+          0.482
+         ],
+         "xoay_do": [
+          0,
+          0,
+          0
+         ],
+         "gan": {
+          "vao": "than-hong-t-sau",
+          "mat": "hộp nối → thấp dưới chữ 30 → vòng gờ loe → leo mặt loe → hộp đầu nối sau",
+          "diem": [
+           5.5,
+           -1.0,
+           1.828
+          ]
+         }
+        },
+        {
+         "ten": "cap-hop-sau-t",
+         "tam": [
+          7.66,
+          -1.357,
+          2.229
+         ],
+         "kt": [
+          0.3,
+          0.125,
+          0.28
+         ],
+         "xoay_do": [
+          0,
+          0,
+          0
+         ],
+         "gan": {
+          "vao": "than-hong-t-loe",
+          "mat": "mặt hông sau loe, sau chữ 30",
+          "diem": [
+           7.66,
+           -1.344,
+           2.229
+          ]
+         }
+        },
+        {
+         "ten": "cap-hong-p",
+         "tam": [
+          2.871,
+          0.812,
+          2.16
+         ],
+         "kt": [
+          4.659,
+          0.422,
+          0.461
+         ],
+         "xoay_do": [
+          0,
+          0,
+          0
+         ],
+         "gan": {
+          "vao": "than-hong-p",
+          "mat": "nóc mũi sau đèn góc → mép nắp → võng dọc hông trước",
+          "diem": [
+           0.56,
+           0.62,
+           2.255
+          ]
+         }
+        },
+        {
+         "ten": "cap-hop-noi-p",
+         "tam": [
+          5.36,
+          1.022,
+          1.934
+         ],
+         "kt": [
+          0.24,
+          0.091,
+          0.15
+         ],
+         "xoay_do": [
+          0,
+          0,
+          0
+         ],
+         "gan": {
+          "vao": "than-hong-p",
+          "mat": "hông trước, sát mép tấm hông sau",
+          "diem": [
+           5.36,
+           1.017,
+           1.934
+          ]
+         }
+        },
+        {
+         "ten": "cap-bo-sau-p",
+         "tam": [
+          6.506,
+          1.169,
+          1.98
+         ],
+         "kt": [
+          2.016,
+          0.386,
+          0.482
+         ],
+         "xoay_do": [
+          0,
+          0,
+          0
+         ],
+         "gan": {
+          "vao": "than-hong-p-sau",
+          "mat": "hộp nối → thấp dưới chữ 30 → vòng gờ loe → leo mặt loe → hộp đầu nối sau",
+          "diem": [
+           5.5,
+           1.0,
+           1.828
+          ]
+         }
+        },
+        {
+         "ten": "cap-hop-sau-p",
+         "tam": [
+          7.66,
+          1.357,
+          2.229
+         ],
+         "kt": [
+          0.3,
+          0.125,
+          0.28
+         ],
+         "xoay_do": [
+          0,
+          0,
+          0
+         ],
+         "gan": {
+          "vao": "than-hong-p-loe",
+          "mat": "mặt hông sau loe, sau chữ 30",
+          "diem": [
+           7.66,
+           1.344,
+           2.229
+          ]
+         }
+        }
+       ]
+      },
+      "nguon_vi_tri": "b4/cap.json (tia dò mặt thân B2, bên phải đối xứng)",
+      "xong_luc": "2026-12-06T03:09:18+07:00",
+      "tien": 1,
+      "ket_qua": "8 cụm, 10 dây mỗi xe: mỗi bên 1 cáp đơn (nóc mũi sau đèn góc → võng dọc hông trước, 3 kẹp) + hộp nối + bó 4 cáp dưới chữ 30 vòng gờ loe lên hộp đầu nối sau. Neo bằng tia vào mặt thân thật, bên phải đối xứng.",
+      "nguon": "tờ phối cảnh b1/cat/phoi-canh.png · b4/cap.py",
+      "kich_thuoc": "cáp đơn r 2,4 cm · cáp bó r 1,6 cm · hộp nối 0,24×0,08×0,15 m · hộp đầu nối 0,30×0,10×0,28 m",
+      "so_luong": 10,
+      "anh": [
+       {
+        "ten": "Đối chiếu tờ",
+        "url": "anh/b4-cap-0.jpg"
+       },
+       {
+        "ten": "Phối cảnh",
+        "url": "anh/b4-cap-1.jpg"
+       },
+       {
+        "ten": "Hông trái",
+        "url": "anh/b4-cap-2.jpg"
+       }
+      ]
      },
      {
       "id": "b4-be-phong",

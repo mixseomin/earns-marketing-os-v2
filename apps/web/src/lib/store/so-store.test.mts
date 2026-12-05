@@ -46,7 +46,7 @@ const rong = nhomStore(jali!, []);
 assert.deepEqual(rong.slice(0, 3).map((n) => n.ma), ['san-pham', 'day-chuyen', 'social'], 'nhóm sản phẩm + dây chuyền + social luôn có');
 assert.match(rong[1]!.muc[0]!.ten, /Chưa có/, 'dây chuyền rỗng nói rõ');
 // dây chuyền: món chưa bán tách khỏi 🛒, xếp theo chặng
-const sx = (t: string, u: string) => ({ ...sp('gumroad:jalistudio', u), x: { ...(sp('gumroad:jalistudio', u) as any).x, trangThai: t, ten: t } }) as never;
+const sx = (t: string, u: string) => { const d = sp('gumroad:jalistudio', u) as { x: Record<string, unknown> }; d.x.trangThai = t; d.x.ten = t; return d as never; };
 const dc = nhomStore(jali!, [sx('san_sang', 'https://x/1'), sx('dang_ban', 'https://x/2'), sx('du_kien', 'https://x/3')]);
 assert.deepEqual(dc[0]!.muc.map((m) => m.ten), ['dang_ban'], '🛒 chỉ món đang bán');
 assert.deepEqual(dc[1]!.muc.map((m) => m.ten), ['du_kien', 'san_sang'], '🏭 theo thứ tự chặng');

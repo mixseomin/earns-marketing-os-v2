@@ -151,8 +151,18 @@ export const hinhBiChan = (cham: unknown) => {
 /** Bỏ ảnh nền bị lần chấm trước chặn: ghi `nen_bo` vào cham để lần xuất sau (cùng lượt chấm) không bỏ tiếp ảnh mới. */
 async function boAnhBiChan(db: Db, videoId: number, r: Row): Promise<void> {
   if (!r.nen_url || !hinhBiChan(r.cham)) return;
+  const c = r.cham as { chan_cung?: unknown[]; canh_bao?: unknown[] } | null, lyDo = [...(c?.chan_cung ?? []), ...(c?.canh_bao ?? [])].map(String).filter((x) => /^(hình:|hình lệch chủ đề tiêu đề)/.test(x)).join(' · ');
   await db.execute(sql`UPDATE xv_may_video SET cham = coalesce(cham, '{}'::jsonb) || jsonb_build_object('nen_bo', ${String(r.nen_url)}::text) WHERE id = ${videoId}`);
+  await db.execute(sql`INSERT INTO xv_nen_bi_chan (url, ly_do, video_id) VALUES (${String(r.nen_url)}, ${lyDo}, ${videoId}) ON CONFLICT (url) DO NOTHING`);
   r.nen_url = null;
+}
+/** Ảnh / video nền máy KHÔNG được chọn: đang dùng trong máy (nen_url, kèm nen_them khi `them`) + mọi ảnh từng bị Phòng Nội dung chặn ở BẤT KỲ video nào (xv_nen_bi_chan).
+ *  Trước đây chỉ tính ảnh đang dùng: ảnh logo bị bỏ ở #2088 rời nen_url là thành "trống" → #2086 nhặt lại đúng ảnh đó (front-porch 05/12/2026). */
+async function nenKhongLay(db: Db, mayId: number, idFn: (u: string | null | undefined) => number | null = idPexels, them = false): Promise<Set<number>> {
+  const ds = ((await db.execute(sql`SELECT nen_url AS u FROM xv_may_video WHERE may_id = ${mayId} AND nen_url IS NOT NULL
+    UNION ALL SELECT unnest(nen_them) FROM xv_may_video WHERE ${them} AND may_id = ${mayId}
+    UNION ALL SELECT url FROM xv_nen_bi_chan`)) as unknown as { u: string | null }[]);
+  return new Set(ds.map((x) => idFn(x.u)).filter((x): x is number => x != null));
 }
 /** Dựng video của một dòng (0đ) → video_url + 3 khung. */
 export async function xuatVideo(db: Db, videoId: number): Promise<{ ok: true; url: string } | { ok: false; loi: string }> {
@@ -177,7 +187,7 @@ export async function xuatVideo(db: Db, videoId: number): Promise<{ ok: true; ur
     // Lần chấm trước chặn ảnh ("hình: …") → bỏ ảnh đó, chọn ảnh khác (daDung có cả ảnh cũ nên không lấy lại).
     if (truyBai) await boAnhBiChan(db, videoId, r);
     if (!r.nen_url && truyBai) {
-      const daDung = new Set(((await db.execute(sql`SELECT nen_url FROM xv_may_video WHERE may_id = ${Number(r.may_id)} AND nen_url IS NOT NULL`)) as unknown as Row[]).map((x) => idPexels(x.nen_url as string)).filter((x): x is number => x != null));
+      const daDung = await nenKhongLay(db, Number(r.may_id));
       try { r.nen_url = await timAnhNen(truyBai, daDung); } catch (e) { return { ok: false, loi: `ảnh bìa: ${(e as Error).message}` }; }
       await db.execute(sql`UPDATE xv_may_video SET nen_url = ${r.nen_url as string}, updated_at = now() WHERE id = ${videoId}`);
     }
@@ -194,7 +204,7 @@ export async function xuatVideo(db: Db, videoId: number): Promise<{ ok: true; ur
   const nenVideo = !baiLink && !!BO_DUNG[r.mau as MauMayDung]?.nenVideo;   // mẫu nền video (canh-dong): tìm VIDEO Pexels, so trùng theo id video
   // chưa có ảnh nền → tự lấy ảnh thật Pexels theo chủ đề, không trùng trong máy (luật anh 18/10/2026: mọi bài đăng có ảnh minh hoạ thật; anh-nen.ts)
   if (!r.nen_url) {
-    const daDung = new Set(((await db.execute(sql`SELECT nen_url FROM xv_may_video WHERE may_id = ${Number(r.may_id)} AND nen_url IS NOT NULL`)) as unknown as Row[]).map((x) => (nenVideo ? idPexelsVideo : idPexels)(x.nen_url as string)).filter((x): x is number => x != null));
+    const daDung = await nenKhongLay(db, Number(r.may_id), nenVideo ? idPexelsVideo : idPexels);
     // de.truy: dòng tự khai từ khoá ảnh (bài link — mỗi bài một ảnh riêng, anh 21/10/2026 "bài phải đa dạng không thành spam"); không có thì theo mẫu
     const truy = (r.de as { truy?: string } | null)?.truy ?? truyVanAnhMau(r.mau as MauMayDung, r.de as DeMay, String(r.chu_de ?? ''));
     try { if (nenVideo) { const v = await timVideoNenDong(truy, daDung); r.nen_url = v.url; console.log(`nền video ${r.slug}: Pexels #${v.id}, lệch khung ${v.dong.toFixed(2)} (thử ${v.thu})`); } else r.nen_url = await timAnhNen(truy, daDung); }
@@ -205,7 +215,7 @@ export async function xuatVideo(db: Db, videoId: number): Promise<{ ok: true; ur
   const truyThem = BO_DUNG[r.mau as MauMayDung]?.truyVanThem?.(r.de as DeMay) ?? [];
   let nenThem = (r.nen_them as string[] | null) ?? [];
   if (truyThem.length && nenThem.length < truyThem.length) {
-    const daDung = new Set([...((await db.execute(sql`SELECT nen_url, nen_them FROM xv_may_video WHERE may_id = ${Number(r.may_id)}`)) as unknown as { nen_url: string | null; nen_them: string[] | null }[]).flatMap((x) => [x.nen_url, ...(x.nen_them ?? [])]).map((u) => idPexels(u)).filter((x): x is number => x != null), ...(idPexels(r.nen_url as string) != null ? [idPexels(r.nen_url as string)!] : [])]);
+    const daDung = await nenKhongLay(db, Number(r.may_id), idPexels, true); { const id = idPexels(r.nen_url as string); if (id != null) daDung.add(id); }
     for (let i = nenThem.length; i < truyThem.length; i++) {
       try { const u = await timAnhNen(truyThem[i]!, daDung); nenThem = [...nenThem, u]; const id = idPexels(u); if (id != null) daDung.add(id); }
       catch (e) { return { ok: false, loi: `ảnh nền mục #${i + 2}: ${(e as Error).message}` }; }
@@ -234,7 +244,7 @@ export async function xuatVideo(db: Db, videoId: number): Promise<{ ok: true; ur
     const deV = r.de as DeGiaiThich;
     if (deV.canh?.length) {
       if (deV.canh.some((c) => !c.anh)) {
-        const daDung = new Set(((await db.execute(sql`SELECT nen_url FROM xv_may_video WHERE may_id = ${Number(r.may_id)} AND nen_url IS NOT NULL`)) as unknown as Row[]).map((x) => idPexels(x.nen_url as string)).filter((x): x is number => x != null));
+        const daDung = await nenKhongLay(db, Number(r.may_id));
         const canh = [...deV.canh];
         for (const [i, c] of canh.entries()) { if (c.anh) continue; try { const u = await timAnhNen(c.truy, daDung); canh[i] = { ...c, anh: u }; const id = idPexels(u); if (id != null) daDung.add(id); } catch (e) { return { ok: false, loi: `ảnh khung đầu cảnh #${i + 1}: ${(e as Error).message}` }; } }
         r.de = { ...deV, canh };

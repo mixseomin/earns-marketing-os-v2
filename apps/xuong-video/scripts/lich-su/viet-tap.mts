@@ -7,7 +7,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { z } from 'zod/v4';
 import { sinhJson } from '../../src/lib/xuong-video/claude';
-import { bangChungHook, loiHook } from '../../src/lib/xuong-video/hook-qc.mjs';
+import { bangChungHook, loiHook, khuonTrung } from '../../src/lib/xuong-video/hook-qc.mjs';
 import { hoSoTap } from './playlist.mjs';
 import { nhapCty } from '../../src/lib/xuong-video/cty.mjs';
 
@@ -17,7 +17,7 @@ let chuDe = arg('chu-de');
 // GÓC + HOOK SPY (anh 02/11/2026: "làm video mà không có hook thì ai ở lại, không có góc thì ai tìm"): --goc-hook <tệp> = JSON { goc, hooks[], da_lam[] } từ
 // may-dung.mts --goc-hook. Bản sửa (--cu) giữ đúng góc + hook + tiêu đề của bản trước, không chọn lại.
 type Hook = { id: string; chu: string; ngay: number; page: string };
-const gh = arg('goc-hook') ? JSON.parse(readFileSync(arg('goc-hook')!, 'utf8')) as { goc: { sp: number; id: number; loai: string; ten: string }; hooks: Hook[]; da_lam: string[]; ket_qua?: { chu_de: string; tieu_de: string; xem: number; moi_ngay: number; tuoi: number }[] } : null;
+const gh = arg('goc-hook') ? JSON.parse(readFileSync(arg('goc-hook')!, 'utf8')) as { goc: { sp: number; id: number; loai: string; ten: string }; hooks: Hook[]; da_lam: string[]; ket_qua?: { chu_de: string; tieu_de: string; xem: number; moi_ngay: number; tuoi: number }[]; tieu_de_khac?: string[] } : null;
 const cuTap = arg('cu') ? JSON.parse(readFileSync(arg('cu')!, 'utf8')) as { hook?: { qc: string; goc: string }; goc?: unknown; tieu_de?: string; chu_de?: string } : null;
 let hookChon: { qc: string; goc: string } | null = cuTap?.hook ?? null, tieuDeChon: string | null = cuTap?.hook ? cuTap.tieu_de ?? null : null;
 // chủ đề của bản cũ chỉ KHOÁ khi bản đó đã có hook (đã qua bước chọn đề + hook). Bản cũ chưa có hook (bản rỗng / hỏng) mà có --goc-hook → chọn lại đề + hook
@@ -72,6 +72,7 @@ if (!chuDe && gh) {
     // (giữ < 35% chữ hook, hoặc thêm con số không có trong hook) thì lượt viết không bao giờ kiểm sạch được, luôn thoát mã 4.
     // Bắt ngay tại chỗ sinh — cùng luật --chi-hook ở dưới — để tiêu đề sinh ra đã hợp lệ (03/11 tập witch: tiêu đề thêm "300" → kẹt).
     const lh = loiHook([c.data.tieu_de], h.chu); if (lh.length) { loiChon = `tiêu đề "${c.data.tieu_de}": ${lh.join('; ')} — hook ${h.id} không ráp được với chuyện này, đã bỏ; chọn hook khác, giữ ≥ 35% chữ của hook, không thêm con số không có trong hook`; boHook(h.id); continue; }
+    const kt = khuonTrung(c.data.tieu_de, gh.tieu_de_khac ?? []); if (kt) { loiChon = `tiêu đề "${c.data.tieu_de}" cùng khung với tiêu đề đã có "${kt}" (Phòng Nội dung sẽ chặn) — hook ${h.id} đã bỏ; chọn hook khác`; boHook(h.id); continue; }
     chuDe = c.data.chu_de; tua = c.data.nguon; hookChon = { qc: h.id, goc: h.chu }; tieuDeChon = c.data.tieu_de;
     console.log(`đề theo góc #${gh.goc.id}: ${chuDe} · nguồn ${tua.join(' | ')} · hook ${h.id} "${h.chu}" → "${tieuDeChon}" (${Math.round(c.tokens.vnd ?? 0)}₫)`);
   }
@@ -117,6 +118,9 @@ if (process.argv.includes('--chi-hook')) {
     if (/never (actually )?happened|didn.?t (actually )?happen|\bmyths?\b|\bfake\b|\bhoax\b/i.test(c.data.tieu_de) && !/myth|hoax|fake|never happened/i.test(cu.chu_de)) { loi = `tiêu đề "${c.data.tieu_de}" nói chuyện là bịa trong khi chuyện có thật — hook ${h.id} sai nghĩa, đã bỏ; chọn hook khác`; boHook(h.id); continue; }
     const lh = loiHook([c.data.tieu_de], h.chu); if (lh.length) { loi = `tiêu đề: ${lh.join('; ')} — hook ${h.id} không ráp được với chuyện này, đã bỏ khỏi danh sách; chọn hook khác và giữ ≥ 35% chữ của nó`;
       boHook(h.id); continue; }
+    // CÙNG KHUNG với tiêu đề đã có của máy (05/12/2026, YNT 20261205: hook kênh "The History Facts… About X" đã dùng cho tập Catapult → phòng chặn): kiểm bằng ĐÚNG
+    // hàm phòng chấm dùng (hook-qc khuonTrung), bỏ tên cũ của chính tập này khỏi danh sách so
+    const kt = khuonTrung(c.data.tieu_de, (gh.tieu_de_khac ?? []).filter((t: string) => t !== cu.tieu_de)); if (kt) { loi = `tiêu đề "${c.data.tieu_de}" cùng khung với tiêu đề đã có "${kt}" (Phòng Nội dung sẽ chặn) — hook ${h.id} đã bỏ; chọn hook khác`; boHook(h.id); continue; }
     writeFileSync(ra, JSON.stringify({ hook: { qc: h.id, goc: h.chu }, goc: gh.goc, tieu_de: c.data.tieu_de, mo_ta_dang: c.data.mo_ta_dang }, null, 1));
     console.log(`✓ gắn hook ${h.id} "${h.chu}" → "${c.data.tieu_de}" (${Math.round(c.tokens.vnd ?? 0)}₫)`); process.exit(0);
   }

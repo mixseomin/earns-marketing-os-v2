@@ -579,7 +579,10 @@ if (a.includes('--nap')) {
     WHERE v.may_id = ${m.id} AND v.luot_xem IS NOT NULL AND ${sql.raw(NGAY_DANG_SQL)} IS NOT NULL`)) as unknown as { chu_de: string; tieu_de: string; xem: number; ngay: string }[])
     .map((x) => ({ ...x, tuoi: Math.max(1, Math.round((Date.now() - Date.parse(`${String(x.ngay).slice(0, 10)}T12:00:00+07:00`)) / 86_400_000)) }))
     .map((x) => ({ chu_de: x.chu_de, tieu_de: x.tieu_de, xem: Number(x.xem), moi_ngay: Math.round(Number(x.xem) / x.tuoi), tuoi: x.tuoi })).sort((a1, b1) => b1.moi_ngay - a1.moi_ngay);
-  console.log(JSON.stringify({ goc: { sp: g.sp, id: g.id, loai: g.loai, ten: g.ten }, hooks, da_lam: daCo.map((x) => x.chu_de).filter(Boolean), ket_qua: ketQua }));
+  // TIÊU ĐỀ KHÁC của máy (05/12/2026, YNT 20261205 bị chặn "cùng khung" hai lần): đúng tập Phòng Nội dung so (cham-dang: 80 tên gần nhất, chưa cất) →
+  // máy viết kiểm khuonTrung NGAY lúc gắn hook, không đợi phòng chấm mới biết
+  const tieuDeKhac = ((await db.execute(sql`SELECT v.dang->>'title' AS t FROM xv_may_video v WHERE v.may_id = ${m.id} AND NOT coalesce(v.luu_tru, false) AND v.dang->>'title' IS NOT NULL ORDER BY v.id DESC LIMIT 80`)) as unknown as { t: string }[]).map((x) => x.t);
+  console.log(JSON.stringify({ goc: { sp: g.sp, id: g.id, loai: g.loai, ten: g.ten }, hooks, da_lam: daCo.map((x) => x.chu_de).filter(Boolean), ket_qua: ketQua, tieu_de_khac: tieuDeKhac }));
 } else if (a.includes('--so-kenh')) {
   // SỐ KÊNH SẢN PHẨM (02/11/2026 — mos2 › tab Kênh nội dung): máy la_san_pham → đọc lại lượt xem từng video đã đăng + người đăng ký kênh YouTube
   // → kenh_so_ngay (kenh youtube, san_pham 'may:<mã>', hien = tổng lượt xem cộng dồn, so_muc = số video đã đăng, chi_tiet = { videos, nguoi_dk, kenh_url, ten }).

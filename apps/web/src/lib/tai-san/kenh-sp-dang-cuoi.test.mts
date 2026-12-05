@@ -40,11 +40,14 @@ assert.deepEqual(tinhTrangKenh({ dangLam: [], dangCuoi: H, hom: H, luot: [blDang
 assert.deepEqual(tinhTrangKenh({ dangLam: [], dangCuoi: H, hom: H, luot: [blDang, { nen: 'yt_binh_luan', ket: 'het', loi: 'Hết bài đăng được (bài còn lại bị loại: 2 bị cổng hỏng theo bài)', bd: '2026-12-05 03:05' }] }).t, ['het']);
 assert.deepEqual(tinhTrangKenh({ dangLam: [], dangCuoi: H, hom: H, luot: [{ nen: 'fb_binh_luan', ket: 'het', loi: 'Hết bài đăng được', bd: '2026-12-05 03:05' }] }).t, ['het']);
 assert.deepEqual(tinhTrangKenh({ dangLam: [], dangCuoi: H, hom: H, luot: [{ nen: 'youtube', ket: 'dang', loi: null, bd: '1' }, { nen: 'youtube', ket: 'het', loi: 'Hết bài đăng được', bd: '2' }] }).t, ['het']);
-// một câu bị YouTube nuốt / đích đã xoá: nền vẫn lên câu khác trong 24 giờ = ổn; không lên câu nào = vẫn lỗi; lỗi khác của nền bình luận vẫn lỗi
+// một câu bị YouTube nuốt / đích đã xoá = ổn (kể cả kênh thưa không có câu nào lên trong 24 giờ); 2 câu liền bị nuốt = kênh bị lọc, vẫn lỗi;
+// câu lên xen giữa thì đếm lại; lỗi khác của nền bình luận vẫn lỗi; nền chính không áp
 const nuot = { nen: 'yt_binh_luan', ket: 'hong', loi: 'tải lại trang không thấy bình luận', bd: '2026-12-05 03:05' };
 assert.deepEqual(tinhTrangKenh({ dangLam: [], dangCuoi: H, hom: H, luot: [blDang, nuot] }).t, ['ok']);
 assert.deepEqual(tinhTrangKenh({ dangLam: [], dangCuoi: H, hom: H, luot: [blDang, { ...nuot, loi: 'bình luận đích Ugz đã bị xoá khỏi video — bỏ nháp trả lời này' }] }).t, ['ok']);
-assert.deepEqual(tinhTrangKenh({ dangLam: [], dangCuoi: H, hom: H, luot: [nuot] }).t, ['loi']);
+assert.deepEqual(tinhTrangKenh({ dangLam: [], dangCuoi: H, hom: H, luot: [nuot] }).t, ['ok']);
+assert.deepEqual(tinhTrangKenh({ dangLam: [], dangCuoi: H, hom: H, luot: [{ ...nuot, bd: '2026-12-05 02:00' }, nuot] }).t, ['loi']);
+assert.deepEqual(tinhTrangKenh({ dangLam: [], dangCuoi: H, hom: H, luot: [{ ...nuot, bd: '2026-12-05 02:00' }, { ...blDang, bd: '2026-12-05 02:30' }, nuot] }).t, ['ok']);
 assert.deepEqual(tinhTrangKenh({ dangLam: [], dangCuoi: H, hom: H, luot: [blDang, { ...nuot, loi: 'chưa đăng nhập YouTube' }] }).t, ['loi']);
 assert.deepEqual(tinhTrangKenh({ dangLam: [], dangCuoi: H, hom: H, luot: [{ nen: 'youtube', ket: 'dang', loi: null, bd: '1' }, { nen: 'youtube', ket: 'hong', loi: 'tải lại trang không thấy bình luận', bd: '2' }] }).t, ['loi']);
 console.log('kenh-sp-dang-cuoi: bình luận xả hàng chờ ok');

@@ -547,10 +547,13 @@ export function tinhTrangKenh(x: { dangLam: DangLam[]; dangCuoi: string | null; 
   const blGan = (n: string, bd: string) => { const b = x.blCuoi?.[n]; return !!b && msGio(b) >= msGio(bd) - 86_400_000; };
   for (const [n, l] of cuoi) if (l.ket === 'het' && NEN_BINH_LUAN.test(n) && (daDang.has(n) || blGan(n, l.bd)) && !/bị loại/.test(l.loi ?? '')) cuoi.set(n, { ...l, ket: 'xa' });
   // MỘT CÂU BỊ NỀN NUỐT (05/12/2026, anh "cần hiện Ổn tất cả"): bấm gửi xong mà YouTube không giữ câu (tải lại + yt-dlp đọc đủ bình luận không thấy), hoặc bình luận
-  // đích đã bị xoá — máy đã xử đúng: đóng nháp, KHÔNG gửi lại, sinh câu khác (dang-may › xacNhanLaiYTBinhLuan). Nền vẫn lên câu khác trong 24 giờ = không phải lỗi máy.
-  // 24 giờ không lên được câu nào (cả kênh bị lọc) thì vẫn 🟠.
+  // đích đã bị xoá — máy đã xử đúng: đóng nháp, KHÔNG gửi lại, sinh câu khác (dang-may › xacNhanLaiYTBinhLuan). Một câu lẻ = không phải lỗi máy.
+  // Dấu hiệu KÊNH bị lọc = 2 câu liền bị nuốt, không có câu nào lên xen giữa → vẫn 🟠. (Không đo "24 giờ có lên câu nào": kênh hàng chờ thưa — YNT, ratesbyroom —
+  // cả ngày chỉ có một câu, câu đó bị nuốt là đỏ oan.)
   const NEN_NUOT = /không thấy bình luận|đã bị xoá khỏi video|YouTube không giữ/;
-  for (const [n, l] of cuoi) if (l.ket === 'hong' && NEN_BINH_LUAN.test(n) && NEN_NUOT.test(l.loi ?? '') && (daDang.has(n) || blGan(n, l.bd))) cuoi.set(n, { ...l, ket: 'xa' });
+  const nuotLien = (n: string) => { let k = 0; for (const l of [...x.luot].filter((v) => v.nen.split(':')[0] === n && (v.ket === 'dang' || v.ket === 'hong')).sort((p, q) => (p.bd < q.bd ? 1 : -1))) {
+    if (l.ket === 'hong' && NEN_NUOT.test(l.loi ?? '')) k++; else break; } return k; };
+  for (const [n, l] of cuoi) if (l.ket === 'hong' && NEN_BINH_LUAN.test(n) && NEN_NUOT.test(l.loi ?? '') && nuotLien(n) < 2) cuoi.set(n, { ...l, ket: 'xa' });
   const loi = [...cuoi.values()].filter((l) => l.ket === 'hong'), het = [...cuoi.values()].filter((l) => l.ket === 'het');
   if (loi.length) { t.push('loi'); chu.push(`🟠 lỗi đăng ${loi.map((l) => l.nen).join(', ')}`); ly.push(...loi.map((l) => `lỗi ${l.nen}: ${l.loi ?? '?'}`)); }
   // HỆ SẢN XUẤT (anh 04/12/2026 "lỗi mà giờ vẫn ko tự sửa"): lượt Máy SX CUỐI của từng kiểu hỏng / mất dấu → kênh báo lỗi sx ngay trên dòng, không phải mở tab Máy SX

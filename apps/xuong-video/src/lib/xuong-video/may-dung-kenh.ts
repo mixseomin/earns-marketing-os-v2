@@ -44,6 +44,12 @@ export const chonCanh = (mau: MauKenh, de: unknown): CanhKenh => {
   return ds[bam(JSON.stringify(goc)) % ds.length]!;
 };
 export const daiKenh = (mau: MauKenh, de: unknown) => DUR[chonCanh(mau, de)] + 0.5;
+/** Mốc shot của mẫu kênh co theo độ dài CẢNH thật (05/12/2026): kịch bản ASS cũ dài cố định 11,5s, cảnh 9,5s chỉ ra 10s → khung shot cuối cắt quá đuôi video, ffmpeg không ghi ảnh (#2086/2088/2090/2116/2217 hỏng). */
+export const shotsKenh = <T extends { tu: number; den: number }>(mau: MauKenh, de: unknown, ds: T[]): T[] => {
+  const het = Math.max(0, ...ds.map((x) => x.den)), dai = daiKenh(mau, de); if (!het) return ds;
+  const k = dai / het, r = (x: number) => Number((x * k).toFixed(2));
+  return ds.map((x) => ({ ...x, tu: r(x.tu), den: r(x.den) }));
+};
 
 /** Cắt câu ở ranh giới từ, thêm "…" khi dài hơn n ký tự. */
 export const cat = (s: string, n: number) => { const t = s.replace(/\s+/g, ' ').trim(); if (t.length <= n) return t; const c = t.slice(0, n - 1); return `${c.slice(0, Math.max(c.lastIndexOf(' '), n * 0.6)).trim()}…`; };

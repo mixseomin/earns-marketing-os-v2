@@ -18,7 +18,7 @@ import { anhGia, assGia, kichBanGia, lenhGia, nhipGia, truyVanGia, type DeGia } 
 import { anhLacLoai, assLacLoai, kichBanLacLoai, lenhLacLoai, nhipLacLoai, truyVanLacLoai, type DeLacLoai } from './may-dung-lac-loai';
 import { anhCarousel, assCarousel, kichBanCarousel, lenhCarousel, trangCarousel, truyVanCarousel, truyVanThemCarousel, type DeCarousel } from './may-dung-carousel';
 import type { MauMayDung } from './may-dung-mau';
-import { amKenh, anhKenh, CANH, cauKenh, daiKenh, PHIEN_CODE_KENH, type MauKenh } from './may-dung-kenh';
+import { amKenh, anhKenh, CANH, cauKenh, daiKenh, PHIEN_CODE_KENH, shotsKenh, type MauKenh } from './may-dung-kenh';
 /** MẪU KÊNH MỚI (anh 05/12/2026, bỏ cách dựng cũ): lớp hình từ scripts/shot-code/mau-kenh.html; cảnh XOAY theo lượt sản xuất (xoay-mau.ts, may.ts gắn de.canh_kenh). */
 const kenh = (mau: MauKenh) => ({ trang: 'mau-kenh.html', phien: PHIEN_CODE_KENH, dsCanh: CANH[mau], cau: (de: DeMay) => cauKenh(mau, de), am: (de: DeMay) => amKenh(mau, de), anh: (de: DeMay) => anhKenh(mau, de) });
 
@@ -35,12 +35,12 @@ type BoDung = { ass: (de: DeMay) => string; lenh: (o: LenhVao) => string[]; shot
    *  phien đổi = dựng lại; cau = window.CAU của trang (không kèm ảnh nền). */ shotCode?: { trang: string; phien: string; /** sổ cảnh của trang: có thì xuatVideo XOAY cảnh theo lượt (ít dùng nhất trong máy) và ghi de.canh_kenh — cấm một cảnh xuyên suốt (anh 05/12/2026) */ dsCanh?: readonly string[]; cau: (de: DeMay) => Record<string, unknown>; am: (de: DeMay) => string[]; /** ảnh tĩnh theo bố cục của trang (thay `anh`) */ anh?: (de: DeMay) => { t: number; cat: [number, number, number, number] }[] } };
 
 export const BO_DUNG: Record<MauMayDung, BoDung> = {
-  'do-chu-mot-dung': { ass: (de) => assMotDung(de as DeMotDung), lenh: (o) => lenhMotDung({ ...o, de: o.de as DeMotDung }), shots: (de) => kichBanMotDung(de as DeMotDung).shots, dai: (de) => daiKenh('do-chu-mot-dung', de), shotCode: kenh('do-chu-mot-dung'), truyVanAnh: (_de, chuDe) => `${chuDe} cozy`,
+  'do-chu-mot-dung': { ass: (de) => assMotDung(de as DeMotDung), lenh: (o) => lenhMotDung({ ...o, de: o.de as DeMotDung }), shots: (de) => shotsKenh('do-chu-mot-dung', de, kichBanMotDung(de as DeMotDung).shots), dai: (de) => daiKenh('do-chu-mot-dung', de), shotCode: kenh('do-chu-mot-dung'), truyVanAnh: (_de, chuDe) => `${chuDe} cozy`,
     // ảnh tĩnh cho bài album Page (S06 đan xen format, 25/10/2026): khung giữa lúc đếm (chưa lộ) + khung sau khi lộ đáp án, cắt 3:4 giữa khung dọc
     anh: () => [{ t: T_DEM_DC + DEM_DC * 0.5, cat: [0, 120, 1080, 1440] }, { t: T_LO_DC + 1.4, cat: [0, 120, 1080, 1440] }] },
-  'scam-or-real': { ass: (de) => assScam(de as DeScam), lenh: (o) => lenhScam({ ...o, de: o.de as DeScam }), shots: (de) => kichBanScam(de as DeScam).shots, dai: (de) => daiKenh('scam-or-real', de), anh: (de) => anhScam(de as DeScam), tuNguon: tuNguonScam as never,
+  'scam-or-real': { ass: (de) => assScam(de as DeScam), lenh: (o) => lenhScam({ ...o, de: o.de as DeScam }), shots: (de) => shotsKenh('scam-or-real', de, kichBanScam(de as DeScam).shots), dai: (de) => daiKenh('scam-or-real', de), anh: (de) => anhScam(de as DeScam), tuNguon: tuNguonScam as never,
     shotCode: kenh('scam-or-real') },
-  'before-you-land': { ass: (de) => assLand(de as DeLand), lenh: (o) => lenhLand({ ...o, de: o.de as DeLand }), shots: (de) => kichBanLand(de as DeLand).shots, dai: (de) => daiKenh('before-you-land', de), anh: (de) => anhLand(de as DeLand), tuNguon: tuNguonLand as never, shotCode: kenh('before-you-land') },
+  'before-you-land': { ass: (de) => assLand(de as DeLand), lenh: (o) => lenhLand({ ...o, de: o.de as DeLand }), shots: (de) => shotsKenh('before-you-land', de, kichBanLand(de as DeLand).shots), dai: (de) => daiKenh('before-you-land', de), anh: (de) => anhLand(de as DeLand), tuNguon: tuNguonLand as never, shotCode: kenh('before-you-land') },
   'giai-thich': { ass: (de) => assGiaiThich(de as DeGiaiThich), lenh: (o) => lenhGiaiThich({ ...o, de: o.de as DeGiaiThich }), shots: (de) => kichBanGiaiThich(de as DeGiaiThich).shots, dai: (de) => nhipGiaiThich(de as DeGiaiThich).DAI, anh: (de) => anhGiaiThich(de as DeGiaiThich), truyVanAnh: (de) => truyVanGiaiThich(de as DeGiaiThich), nenVideo: true, giong: true },
   'canh-dong': { ass: (de) => assCanh(de as DeCanh), lenh: (o) => lenhCanh({ ...o, de: o.de as DeCanh }), shots: (de) => kichBanCanh(de as DeCanh).shots, dai: (de) => nhipCanh(de as DeCanh).DAI, anh: (de) => anhCanh(de as DeCanh), truyVanAnh: (de) => truyVanCanh(de as DeCanh), nenVideo: true },
   'bai-anh': { ass: (de) => assAnh(de as DeAnh), lenh: (o) => lenhAnh({ ...o, de: o.de as DeAnh }), shots: (de) => kichBanAnh(de as DeAnh).shots, dai: () => 2, anh: (de) => anhAnh(de as DeAnh), truyVanAnh: (de) => truyVanBaiAnh(de as DeAnh), chiAnh: true },

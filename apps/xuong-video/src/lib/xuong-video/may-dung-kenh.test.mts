@@ -72,3 +72,13 @@ const sau6: string[] = []; for (let i = 0; i < 6; i++) sau6.unshift(xoayMau(CANH
 assert.strictEqual(new Set(sau6).size, 6, `6 video liên tiếp = 6 cảnh khác nhau (${sau6})`);
 assert.throws(() => xoayMau([], []));
 console.log('may-dung-kenh: ok');
+
+// mốc shot co theo cảnh: shot cuối không bao giờ vượt độ dài video thật (05/12/2026)
+{
+  const { shotsKenh, daiKenh, CANH } = await import('./may-dung-kenh');
+  for (const c of CANH['scam-or-real']) {
+    const de = { canh_kenh: c }, ds = shotsKenh('scam-or-real', de, [{ tu: 0, den: 4 }, { tu: 4, den: 8 }, { tu: 8, den: 11.5 }]);
+    assert.ok(ds.at(-1)!.den <= daiKenh('scam-or-real', de) + 1e-9, `${c}: shot cuối ${ds.at(-1)!.den} > ${daiKenh('scam-or-real', de)}`);
+  }
+  console.log('✓ shotsKenh co mốc theo cảnh');
+}

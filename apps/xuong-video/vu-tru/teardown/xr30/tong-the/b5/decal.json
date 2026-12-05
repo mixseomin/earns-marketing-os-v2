@@ -1,0 +1,521 @@
+{
+ "so_decal": 15,
+ "decal": [
+  {
+   "ten": "decal-30-t",
+   "noi_dung": "30",
+   "font": "Impact",
+   "mau": "đỏ",
+   "tam": [
+    4.209,
+    -0.96,
+    2.09
+   ],
+   "kt": [
+    0.791,
+    0.479
+   ],
+   "phap_tuyen": [
+    0.0,
+    -0.997,
+    0.075
+   ],
+   "xoay_do": [
+    85.7,
+    0.0,
+    0.0
+   ],
+   "gan": {
+    "vao": "tam-hong-t-2·than-hong-t·0",
+    "mat": "hông sau, trên bó cáp",
+    "diem": [
+     4.209,
+     -0.96,
+     2.09
+    ]
+   }
+  },
+  {
+   "ten": "decal-30-p",
+   "noi_dung": "30",
+   "font": "Impact",
+   "mau": "đỏ",
+   "tam": [
+    4.209,
+    0.957,
+    2.09
+   ],
+   "kt": [
+    0.791,
+    0.479
+   ],
+   "phap_tuyen": [
+    0.0,
+    0.997,
+    0.075
+   ],
+   "xoay_do": [
+    85.7,
+    -0.0,
+    180.0
+   ],
+   "gan": {
+    "vao": "tam-hong-p-2·than-hong-p·0",
+    "mat": "hông sau, trên bó cáp",
+    "diem": [
+     4.209,
+     0.957,
+     2.09
+    ]
+   }
+  },
+  {
+   "ten": "decal-scorpion-hong-t",
+   "noi_dung": "SCORPION",
+   "font": "Arial Bold Italic",
+   "mau": "đen",
+   "tam": [
+    3.21,
+    -0.997,
+    1.545
+   ],
+   "kt": [
+    0.872,
+    0.139
+   ],
+   "phap_tuyen": [
+    0.0,
+    -0.997,
+    0.075
+   ],
+   "xoay_do": [
+    85.7,
+    0.0,
+    0.0
+   ],
+   "gan": {
+    "vao": "tam-hong-t-1·than-hong-t·0",
+    "mat": "hông dưới, dưới chữ 30",
+    "diem": [
+     3.21,
+     -0.997,
+     1.545
+    ]
+   }
+  },
+  {
+   "ten": "decal-scorpion-hong-p",
+   "noi_dung": "SCORPION",
+   "font": "Arial Bold Italic",
+   "mau": "đen",
+   "tam": [
+    3.21,
+    0.997,
+    1.545
+   ],
+   "kt": [
+    0.872,
+    0.139
+   ],
+   "phap_tuyen": [
+    0.0,
+    0.997,
+    0.075
+   ],
+   "xoay_do": [
+    85.7,
+    -0.0,
+    180.0
+   ],
+   "gan": {
+    "vao": "tam-hong-p-1·than-hong-p·0",
+    "mat": "hông dưới, dưới chữ 30",
+    "diem": [
+     3.21,
+     0.997,
+     1.545
+    ]
+   }
+  },
+  {
+   "ten": "decal-scorpion-mui",
+   "noi_dung": "SCORPION (tấm tối)",
+   "font": "Arial Black",
+   "mau": "trắng trên tấm đen",
+   "tam": [
+    0.041,
+    0.0,
+    1.701
+   ],
+   "kt": [
+    0.614,
+    0.151
+   ],
+   "phap_tuyen": [
+    -0.966,
+    0.0,
+    0.258
+   ],
+   "xoay_do": [
+    75.1,
+    -0.0,
+    -90.0
+   ],
+   "gan": {
+    "vao": "tam-truoc·mui·1",
+    "mat": "mặt mũi, trên lưới tản nhiệt",
+    "diem": [
+     0.041,
+     0.0,
+     1.701
+    ]
+   }
+  },
+  {
+   "ten": "decal-z3-t",
+   "noi_dung": "Z-3 (khung đỏ)",
+   "font": "Arial Black",
+   "mau": "đỏ trên trắng",
+   "tam": [
+    0.089,
+    -0.614,
+    1.566
+   ],
+   "kt": [
+    0.157,
+    0.107
+   ],
+   "phap_tuyen": [
+    -0.498,
+    -0.809,
+    0.313
+   ],
+   "xoay_do": [
+    71.8,
+    -0.0,
+    -31.7
+   ],
+   "gan": {
+    "vao": "tam-hong-t-0·mui·3",
+    "mat": "hông mũi, cạnh cụm đèn",
+    "diem": [
+     0.089,
+     -0.614,
+     1.566
+    ]
+   }
+  },
+  {
+   "ten": "decal-z3-p",
+   "noi_dung": "Z-3 (khung đỏ)",
+   "font": "Arial Black",
+   "mau": "đỏ trên trắng",
+   "tam": [
+    0.091,
+    0.611,
+    1.565
+   ],
+   "kt": [
+    0.157,
+    0.107
+   ],
+   "phap_tuyen": [
+    -0.498,
+    0.809,
+    0.313
+   ],
+   "xoay_do": [
+    71.8,
+    -0.0,
+    -148.3
+   ],
+   "gan": {
+    "vao": "tam-hong-p-0·mui·2",
+    "mat": "hông mũi, cạnh cụm đèn",
+    "diem": [
+     0.091,
+     0.611,
+     1.565
+    ]
+   }
+  },
+  {
+   "ten": "decal-xr30-duoi",
+   "noi_dung": "XR-30 (biển)",
+   "font": "Arial Bold",
+   "mau": "đen trên trắng",
+   "tam": [
+    9.112,
+    0.0,
+    1.86
+   ],
+   "kt": [
+    0.6,
+    0.17
+   ],
+   "phap_tuyen": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "xoay_do": [
+    90.0,
+    -0.0,
+    90.0
+   ],
+   "gan": {
+    "vao": "tam-rear-1-2·duoi-cua·0",
+    "mat": "mặt sau đuôi, giữa hai đèn đỏ nhỏ",
+    "diem": [
+     9.112,
+     0.0,
+     1.86
+    ]
+   }
+  },
+  {
+   "ten": "decal-30-noc",
+   "noi_dung": "30",
+   "font": "Impact",
+   "mau": "đỏ",
+   "tam": [
+    8.62,
+    0.0,
+    2.804
+   ],
+   "kt": [
+    0.5,
+    0.34
+   ],
+   "phap_tuyen": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "xoay_do": [
+    0.0,
+    0.0,
+    90.0
+   ],
+   "gan": {
+    "vao": "toi-top-18·than-noc·0",
+    "mat": "nóc đuôi, giữa (đọc từ trên, mũi phía trước)",
+    "diem": [
+     8.62,
+     0.0,
+     2.804
+    ]
+   }
+  },
+  {
+   "ten": "decal-vanh-banh-1p",
+   "noi_dung": "hoa 8 cánh trên lõi đỏ + XR-30 + 2 cụm vạch",
+   "font": "Arial Bold",
+   "mau": "đỏ / đen",
+   "tam": [
+    1.3,
+    1.86,
+    0.895
+   ],
+   "kt": [
+    0.76,
+    0.76
+   ],
+   "phap_tuyen": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "xoay_do": [
+    90.0,
+    -0.0,
+    180.0
+   ],
+   "gan": {
+    "vao": "banh-1p",
+    "mat": "mặt ngoài vành (quay theo bánh)",
+    "diem": [
+     1.3,
+     1.86,
+     0.895
+    ]
+   }
+  },
+  {
+   "ten": "decal-vanh-banh-1t",
+   "noi_dung": "hoa 8 cánh trên lõi đỏ + XR-30 + 2 cụm vạch",
+   "font": "Arial Bold",
+   "mau": "đỏ / đen",
+   "tam": [
+    1.3,
+    -1.86,
+    0.895
+   ],
+   "kt": [
+    0.76,
+    0.76
+   ],
+   "phap_tuyen": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "xoay_do": [
+    90.0,
+    -0.0,
+    180.0
+   ],
+   "gan": {
+    "vao": "banh-1t",
+    "mat": "mặt ngoài vành (quay theo bánh)",
+    "diem": [
+     1.3,
+     -1.86,
+     0.895
+    ]
+   }
+  },
+  {
+   "ten": "decal-vanh-banh-2p",
+   "noi_dung": "hoa 8 cánh trên lõi đỏ + XR-30 + 2 cụm vạch",
+   "font": "Arial Bold",
+   "mau": "đỏ / đen",
+   "tam": [
+    6.45,
+    1.86,
+    0.895
+   ],
+   "kt": [
+    0.76,
+    0.76
+   ],
+   "phap_tuyen": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "xoay_do": [
+    90.0,
+    -0.0,
+    180.0
+   ],
+   "gan": {
+    "vao": "banh-2p",
+    "mat": "mặt ngoài vành (quay theo bánh)",
+    "diem": [
+     6.45,
+     1.86,
+     0.895
+    ]
+   }
+  },
+  {
+   "ten": "decal-vanh-banh-2t",
+   "noi_dung": "hoa 8 cánh trên lõi đỏ + XR-30 + 2 cụm vạch",
+   "font": "Arial Bold",
+   "mau": "đỏ / đen",
+   "tam": [
+    6.45,
+    -1.86,
+    0.895
+   ],
+   "kt": [
+    0.76,
+    0.76
+   ],
+   "phap_tuyen": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "xoay_do": [
+    90.0,
+    -0.0,
+    180.0
+   ],
+   "gan": {
+    "vao": "banh-2t",
+    "mat": "mặt ngoài vành (quay theo bánh)",
+    "diem": [
+     6.45,
+     -1.86,
+     0.895
+    ]
+   }
+  },
+  {
+   "ten": "decal-vanh-banh-3p",
+   "noi_dung": "hoa 8 cánh trên lõi đỏ + XR-30 + 2 cụm vạch",
+   "font": "Arial Bold",
+   "mau": "đỏ / đen",
+   "tam": [
+    8.5,
+    1.86,
+    0.895
+   ],
+   "kt": [
+    0.76,
+    0.76
+   ],
+   "phap_tuyen": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "xoay_do": [
+    90.0,
+    -0.0,
+    180.0
+   ],
+   "gan": {
+    "vao": "banh-3p",
+    "mat": "mặt ngoài vành (quay theo bánh)",
+    "diem": [
+     8.5,
+     1.86,
+     0.895
+    ]
+   }
+  },
+  {
+   "ten": "decal-vanh-banh-3t",
+   "noi_dung": "hoa 8 cánh trên lõi đỏ + XR-30 + 2 cụm vạch",
+   "font": "Arial Bold",
+   "mau": "đỏ / đen",
+   "tam": [
+    8.5,
+    -1.86,
+    0.895
+   ],
+   "kt": [
+    0.76,
+    0.76
+   ],
+   "phap_tuyen": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "xoay_do": [
+    90.0,
+    -0.0,
+    180.0
+   ],
+   "gan": {
+    "vao": "banh-3t",
+    "mat": "mặt ngoài vành (quay theo bánh)",
+    "diem": [
+     8.5,
+     -1.86,
+     0.895
+    ]
+   }
+  }
+ ],
+ "mat_vanh": {
+  "y_dia": 0.425,
+  "y_loi": 0.44
+ },
+ "chua_dat": "sọc đỏ nóc ở tờ trên: tờ trên vẽ trục bánh cách đều lệch tờ phối cảnh, vùng sọc nằm dưới bệ phóng",
+ "nguon": "chiếu tia máy phối cảnh b2/camera-pc.json qua khung điểm ảnh tờ b1/cat/phoi-canh.png · tờ sau rear.png · tờ trên top.png · bên khuất đối xứng"
+}

@@ -1,5 +1,5 @@
 # BƯỚC 4 · ghép đôi tờ phối cảnh ↔ ảnh dựng (cùng máy ảnh b2/camera-pc.json) quanh các bánh → b4/doi-chieu-banh.png
-# Chạy: python3 b4/doi_chieu.py [ảnh dựng] [ảnh ra] [banh|gc|den|cap|bp] (banh.py / giam_chan.py / den.py tự gọi sau khi chụp)
+# Chạy: python3 b4/doi_chieu.py [ảnh dựng] [ảnh ra] [banh|gc|den|cap|bp|decal] (banh.py / giam_chan.py / den.py tự gọi sau khi chụp)
 import os, sys
 from PIL import Image, ImageDraw
 T = os.path.dirname(os.path.abspath(__file__))
@@ -10,7 +10,8 @@ KHUNG = {'banh': {'bánh 1 trái (gần)': (0, 330, 700, 572), 'bánh 2–3 trá
          'gc': {'giảm chấn sau bánh 1': (520, 200, 820, 470), 'giảm chấn trước bánh 2': (700, 170, 960, 420)},
          'den': {'đèn mũi': (40, 140, 300, 340), 'dàn đèn nóc': (340, 10, 680, 130)},
          'cap': {'cáp hông trước': (150, 130, 640, 300), 'bó cáp sau': (560, 140, 1010, 320)},
-         'bp': {'bệ phóng': (690, 0, 1000, 170)}}[BO]
+         'bp': {'bệ phóng': (690, 0, 1000, 170)},
+         'decal': {'30 + SCORPION hông': (600, 160, 820, 320), 'mũi SCORPION + Z-3': (80, 200, 300, 310), 'vành bánh 1': (440, 300, 660, 560)}}[BO]
 hang = []
 for ten, k in KHUNG.items():
     a, b = to.crop(k), dung.crop(k); w, h = a.size

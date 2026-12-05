@@ -1,12 +1,23 @@
 import assert from 'node:assert';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { STORES, nhomStore, shopChuaVaoSo, spCuaStore } from './so-store';
+import { KHUON_NHOM, STORES, lechChuan, nhomStore, shopChuaVaoSo, spCuaStore } from './so-store';
 
 const jali = STORES.find((s) => s.ma === 'jali-studio');
 assert.ok(jali, 'có store jali-studio');
 assert.ok(!STORES.some((s) => s.ma.startsWith('_')), 'bỏ khoá ghi chú');
 const pub = fileURLToPath(new URL('../../../public', import.meta.url));
+// KHUÔN STORE: mọi store trong sổ đúng khuôn (sai = lỗi sổ, phải sửa); chỉ được THIẾU tài sản chưa tồn tại (logo / bộ nhận diện)
+for (const s of STORES) {
+  const l = lechChuan(s);
+  assert.deepEqual(l.sai, [], `${s.ma} lệch khuôn: ${l.sai.join('; ')}`);
+  assert.ok(l.thieu.every((t) => ['logo', 'bộ nhận diện'].includes(t)), `${s.ma}: thiếu lạ ${l.thieu}`);
+}
+const thieuLogo = STORES.filter((s) => lechChuan(s).thieu.length).map((s) => s.ma).sort();
+assert.deepEqual(thieuLogo, ['codecrate', 'front-porch-puzzles', 'win-tips'], 'chỉ 3 thương hiệu chưa có logo thật');
+const hong = { ...STORES[1]!, nhom: [...STORES[1]!.nhom].reverse(), khau_hieu: '' };
+assert.ok(lechChuan(hong).sai.length >= 2, 'lechChuan bắt sai thứ tự + thiếu khẩu hiệu');
+assert.ok(KHUON_NHOM.slice(0, 3).every((k) => k.buoc === true), 'triết lý / mô tả / nơi đăng bắt buộc mọi store');
 for (const s of STORES) {
   if (s.logo) assert.ok(existsSync(pub + s.logo), `thiếu logo ${s.logo}`);
   assert.ok([s.shop].flat().every((k) => /^[a-z0-9.-]+:/.test(k)), `${s.ma}: khoá shop dạng <nền>:<handle>`);

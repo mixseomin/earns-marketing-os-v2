@@ -9,7 +9,7 @@ import { MenuBaCham } from '@/components/ui/menu-ba-cham';
 import { SiteFavicon } from '@/components/ui/site-favicon';
 import { extLinkProps } from '@/lib/external-url';
 import { pkCua } from '@/lib/ho-nen';
-import { nhomStore, shopChuaVaoSo, spCuaStore, type MucStore, type NhomStore, type SpTrang, type Store } from '@/lib/store/so-store';
+import { nhomStore, shopChuaVaoSo, lechChuan, NHAN_TRANG_THAI, spCuaStore, type MucStore, type NhomStore, type SpTrang, type Store } from '@/lib/store/so-store';
 import type { DongSp } from '@/lib/tai-san/loai-sp';
 
 const so = (n: number | null | undefined) => (n == null ? '–' : n.toLocaleString('vi-VN'));
@@ -39,6 +39,7 @@ export function KenhSanPhamStore({ stores, dong, trang = {} }: { stores: Store[]
   const v = useMediaViewer(), cay = useCayBang('store'), khung = useRef<HTMLDivElement>(null);
   const tomDs = useMemo(() => stores.map((st) => tom(st, dong, trang[st.ma] ?? [])), [stores, dong, trang]);
   const chuaSo = useMemo(() => shopChuaVaoSo(stores, dong), [stores, dong]);
+  const lech = useMemo(() => stores.map((st) => ({ st, ...lechChuan(st) })).filter((x) => x.sai.length || x.thieu.length), [stores]);
 
   // cây của store đã mở: khối + mục qua dongCay (gập + trang), dòng chữ bung chèn SAU khi cắt trang (không đếm vào trang)
   const dongDs: Dong[] = tomDs.flatMap((s): Dong[] => [{ loai: 'store', s }, ...(!cay.moCay.has(s.ma) ? [] : dongCay<Dong>(cay,
@@ -74,7 +75,7 @@ export function KenhSanPhamStore({ stores, dong, trang = {} }: { stores: Store[]
         { label: 'Cây', items: [{ label: `${mo_ ? 'Ẩn' : 'Hiện'} các khối (${s.nhom.length})`, emoji: '🌳', onClick: () => cay.doi(s.ma) }] },
         ...(st.social?.length ? [{ label: 'Kênh social', items: st.social.map((k) => ({ label: `${k.nen} · ${k.ten}`, emoji: '📣', href: k.url, external: true })) }] : []),
       ]} />}
-      trangThai={<span style={{ color: s.sp ? 'var(--ok)' : 'var(--fg-4)' }}>{s.sp ? 'đang bán' : 'chưa có sản phẩm'}</span>}
+      trangThai={<span style={{ color: st.trang_thai === 'dang_ban' && s.sp ? 'var(--ok)' : st.trang_thai === 'bi_khoa' ? 'var(--bad)' : 'var(--fg-4)' }}>{st.trang_thai === 'dang_ban' && !s.sp ? 'chưa có sản phẩm' : NHAN_TRANG_THAI[st.trang_thai]}</span>}
       icon={<><SiteFavicon platformKey={pkCua(st.nen.toLowerCase())} size={14} title={`${st.nen} · ${st.url}`} />
         {[...new Set((st.social ?? []).map((k) => pkCua(k.nen.toLowerCase())))].map((pk) => <SiteFavicon key={pk} platformKey={pk} size={14} title={pk} />)}</>} />; };
 
@@ -100,6 +101,8 @@ export function KenhSanPhamStore({ stores, dong, trang = {} }: { stores: Store[]
       {chuaSo.length > 0 && <div role="alert" style={{ fontSize: 12, padding: '8px 10px', marginBottom: 8, borderRadius: 6, border: '1px solid var(--warn)', background: 'color-mix(in srgb, var(--warn) 10%, transparent)' }}>
         ⚠ <b>{chuaSo.length} shop đang có sản phẩm nhưng chưa vào sổ Store</b> (sổ là nguồn duy nhất của kênh sản phẩm): {chuaSo.map((c) => `${c.ten} (${c.sp})`).join(', ')}.
         {' '}Thêm vào <code>apps/web/src/lib/store/so-store.json</code> (khoá <code>shop</code>: {chuaSo.map((c) => c.khoa).join(', ')}).</div>}
+      {lech.length > 0 && <div role="alert" style={{ fontSize: 12, padding: '8px 10px', marginBottom: 8, borderRadius: 6, border: '1px solid var(--warn)', background: 'color-mix(in srgb, var(--warn) 10%, transparent)' }}>
+        ⚠ <b>{lech.length} store lệch khuôn store</b> (KHUON_NHOM trong <code>apps/web/src/lib/store/so-store.ts</code>): {lech.map((x) => `${x.st.ten}: ${[...x.sai, ...x.thieu.map((m) => `chưa có ${m} (cần thiết kế)`)].join('; ')}`).join(' · ')}</div>}
       {tomDs.length ? <div ref={khung} className="cay-bang"><DataTable rows={dongDs} columns={cot}
         getRowKey={(d) => (d.loai === 'store' ? d.s.ma : d.loai === 'nhom' ? `${d.s.ma}/${d.n.ma}` : d.loai === 'trang' ? `${d.khoa}/trang` : `${d.s.ma}/${d.n.ma}/${d.loai}/${d.i}`)}
         rowData={(d) => duLieuDongCay(d.s.ma, d.loai === 'nhom' ? d.n.ma : null, d.loai === 'store')}

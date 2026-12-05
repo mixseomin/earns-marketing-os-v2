@@ -114,6 +114,8 @@ export function lichKenh(k: Pick<KenhSp, 'videos' | 'ke'>): OLich[] {
 /** CÂY KẾ HOẠCH của kênh (anh 02/11/2026: "nhìn được realtime quá trình sx, lên lịch ở đây"): khối ▶ Đang sản xuất (tập trong lò, bước k/n, từ giờ nào)
  *  + khối 🗓 Lịch (lượt làm tập kế). Thuần — component chỉ vẽ. Giờ hiện theo giờ VN. */
 export type DongKe = { id: string; nhom?: boolean; chu: string; phu?: string; mau?: string;
+  /** ICON ĐẦU DÒNG tách khỏi chữ (góp ý #2062 "bố cục lại cho đỡ bừa"): vẽ trong ô rộng cố định để tên mọi dòng cùng một mép trái */ ic?: string;
+  /** PHẢN HỒI (góp ý #2063 "nếu chờ thì phải có chỗ để tao tương tác"): dòng đang chờ anh → nút 💬 mở hòm góp ý kèm ngữ cảnh này */ phanHoi?: string;
   /** MỌI LINK RA NGĂN (anh 04/11/2026 "mọi link đều phải ra drawer"): nút trên dòng mở ngăn loại / mã — không có url mở tab ngoài */ ngan?: { loai: 'mau' | 'mo_dau' | 'nguoi' | 'playlist'; id: string }; nganChu?: string;
   /** ĐỒNG HỒ của tập đang sản xuất (anh 05/11/2026: "đồng hồ nằm ở dòng của video đang sx"): bước so / tong, hỏng thì đỏ */ dongHo?: { so: number; tong: number; loi: boolean };
   /** ô số thẳng cột (bảng thống kê mẫu) + tên cột ở dòng nhóm; oTen = tên cột cho tooltip dòng mục (thiếu = COT_MAU) */ o?: (number | null)[]; oTieuDe?: string[]; oTen?: string[];
@@ -196,7 +198,8 @@ export function cayLoTrinh(lt: SoKenh): DongKe[] {
   const t = tomLoTrinh(lt), ngay = lt.cap_nhat ? ` · cập nhật ${lt.cap_nhat.slice(8, 10)}/${lt.cap_nhat.slice(5, 7)}` : '';
   return [{ id: 'lt', nhom: true, chu: `🧭 Lộ trình (${t.xong}/${t.tong} xong)`, phu: `${t.hienTai ? `đang ở ${t.hienTai.ma}` : 'đã tự vận hành'}${ngay}${lt.muc_tieu ? ` · đích: ${lt.muc_tieu}` : ''}` },
     ...(lt.giai_doan ?? []).map((g): DongKe => { const s = GD[g.trang_thai] ?? GD.chua;
-      return { id: `lt/${g.ma}`, chu: `${s.ic} ${g.ma} ${g.ten} · ${s.chu}`, mau: s.mau, phu: `${g.viec}${g.anh && g.anh !== 'không' ? ` · anh: ${g.anh}` : ''}` }; })];
+      return { id: `lt/${g.ma}`, ic: s.ic, chu: `${g.ma} ${g.ten} · ${s.chu}`, mau: s.mau,
+        phanHoi: g.trang_thai === 'cho_anh' ? `Lộ trình ${g.ma} ${g.ten} đang chờ anh${g.anh && g.anh !== 'không' ? ` (${g.anh})` : ''} — việc: ${g.viec}` : undefined, phu:`${g.viec}${g.anh && g.anh !== 'không' ? ` · anh: ${g.anh}` : ''}` }; })];
 }
 
 const PL: Record<TrangThaiPl, { ic: string; chu: string; mau: string }> = {
@@ -256,7 +259,7 @@ export function cayMau(so: SoKenh, tk: Map<string, SoMau> = new Map()): DongKe[]
   const cho = ds.filter((m) => m.cho_duyet && m.demo).length, lamDemo = ds.filter((m) => m.cho_duyet && !m.demo).length;
   return [{ id: 'mau', nhom: true, chu: `🧩 Mẫu (${ds.length - cho - lamDemo} đã duyệt${cho ? ` · ${cho} chờ duyệt` : ''}${lamDemo ? ` · ${lamDemo} đang làm demo` : ''})`, phu: `${n('short')} Short · ${n('dai')} dài · tập ngoài các mẫu đã duyệt không lên kênh · bấm tên mẫu: demo + danh sách bài, video`,
       ngan: so.mo_dau ? { loai: 'mo_dau', id: '' } : undefined, nganChu: so.mo_dau ? '▶ đoạn mở đầu' : undefined, o: tong, oTieuDe: COT_MAU },
-    ...[...ds].sort((a, b) => Number(!!a.cho_duyet) - Number(!!b.cho_duyet)).map((m): DongKe => ({ id: `mau/${m.ma}`, chu: `${m.loai === 'dai' ? '🎞' : '📱'} ${m.ten}${m.cho_duyet ? (m.demo ? ' · ⏳ chờ anh duyệt' : ' · 🛠 máy đang làm demo') : ''}`,
+    ...[...ds].sort((a, b) => Number(!!a.cho_duyet) - Number(!!b.cho_duyet)).map((m): DongKe => ({ id: `mau/${m.ma}`, ic: m.loai === 'dai' ? '🎞' : '📱', chu: `${m.ten}${m.cho_duyet ? (m.demo ? ' · ⏳ chờ anh duyệt' : ' · 🛠 máy đang làm demo') : ''}`,
       mau: m.cho_duyet ? (m.demo ? 'var(--warn)' : 'var(--fg-3)') : undefined, ngan: { loai: 'mau', id: m.ma }, nganChu: m.demo ? '▶ xem' : 'mở', o: oMau(tk.get(m.ma)),
       phu: [m.goc_spy?.length && `góc spy: ${m.goc_spy.map((g) => g.ten).join(' · ')}`, `${m.loai === 'dai' ? 'dài' : 'Short'} ${khungMau(m)}`, m.playlist ? `playlist ${pl.get(m.playlist) ?? m.playlist}` : (() => { const d = (so.playlist ?? []).filter((p) => p.mau?.includes(m.ma)); return d.length ? `dùng trong ${d.length} playlist: ${d.map((p) => p.ten).join(' · ')}` : null; })(), m.nhip, m.kho && `kho ${m.kho}`, m.tu_sinh && 'máy tự sinh ý tưởng'].filter(Boolean).join(' · ') }))];
 }
@@ -286,7 +289,7 @@ export function cayNguoi(ds: NguoiLaSo[], dungNha: string[]): DongKe[] {
   const dung = ds.filter((n) => hang(n) === 0).length, p2 = (x: number) => String(x).padStart(2, '0');
   return [{ id: 'ng', nhom: true, chu: `👤 Lá số người nổi tiếng (${ds.length})`, phu: `${dung} dùng được cung Mọc / nhà (hạng ${dungNha.join('/')}) · giờ sinh đọc trên Astrotheme (bản Astro-Databank) · không dùng giờ của trang /c/` },
     ...xep.map((n): DongKe => { const h = hang(n), s = n.sinh;
-      return { id: `ng/${n.slug}`, chu: `${['✅', '⚠', '✗'][h]} ${n.rodden} · ${n.ten}`, mau: ['var(--ok)', 'var(--warn)', 'var(--bad)'][h], ngan: { loai: 'nguoi', id: n.slug }, nganChu: 'chi tiết',
+      return { id: `ng/${n.slug}`, ic: ['✅', '⚠', '✗'][h], chu: `${n.rodden} · ${n.ten}`, mau: ['var(--ok)', 'var(--warn)', 'var(--bad)'][h], ngan: { loai: 'nguoi', id: n.slug }, nganChu: 'chi tiết',
         phu: [`${p2(s.ngay)}/${p2(s.thang)}/${s.nam} ${p2(s.gio)}:${p2(s.phut)} · ${s.noi}`, h === 2 ? `không dùng: ${n.khong_dung}` : h === 1 ? 'không dùng cung Mọc / nhà' : 'dùng đủ', n.ghi].filter(Boolean).join(' · ') }; })];
 }
 /** Khối 💡 HÀNG CHỜ Ý TƯỞNG: sẵn sàng → chưa làm (theo ngày) → đã có demo → đã làm → đã đăng. Thuần. */
@@ -430,7 +433,7 @@ export function cayMauSocial(videos: VideoKenh[], ten: Record<string, { ten: str
   const NHOM: Record<string, string> = { video: '📱', anh: '🖼', 'tuong-tac': '💬', link: '🔗' };
   const ds = [...nhom].sort((a, b) => b[1].length - a[1].length);
   return [{ id: 'mau', nhom: true, chu: `🧩 Mẫu nội dung (${ds.filter(([k]) => k).length} dạng bài)`, phu: 'dạng bài máy đã làm · kho dạng: Social › Góc › Dạng bài', o: o(videos), oTieuDe: COT_MAU_SOCIAL },
-    ...ds.map(([k, vs]): DongKe => ({ id: `mau/${k || '_'}`, chu: k ? `${NHOM[ten[k]?.nhom ?? ''] ?? '•'} ${ten[k]?.ten ?? k}` : '• chưa ghi dạng', mau: k ? undefined : 'var(--fg-3)',
+    ...ds.map(([k, vs]): DongKe => ({ id: `mau/${k || '_'}`, ic: NHOM[ten[k]?.nhom ?? ''] ?? '📄', chu: k ? (ten[k]?.ten ?? k) : 'chưa ghi dạng', mau: k ? undefined : 'var(--fg-3)',
       phu: k ? (ten[k] ? k : `${k} · chưa có trong kho dạng bài`) : 'bài cũ không ghi dang_bai', o: o(vs), oTen: COT_MAU_SOCIAL, xemTruoc: mauXem(vs) }))];
 }
 

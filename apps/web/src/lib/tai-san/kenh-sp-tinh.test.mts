@@ -66,7 +66,9 @@ import { tomLoTrinh, cayLoTrinh } from './kenh-sp-tinh';
   const t = tomLoTrinh(lt);
   assert.deepStrictEqual([t.xong, t.tong, t.hienTai?.ma, t.chu], [1, 3, 'G1', '🧭 G1 Playlist · chờ anh']);
   const c = cayLoTrinh(lt);
-  assert.deepStrictEqual(c.map((x) => x.chu), ['🧭 Lộ trình (1/3 xong)', '✅ G0 Chốt · xong', '⏸ G1 Playlist · chờ anh', '○ G2 Nhận diện · chưa tới']);
+  assert.deepStrictEqual(c.map((x) => x.chu), ['🧭 Lộ trình (1/3 xong)', 'G0 Chốt · xong', 'G1 Playlist · chờ anh', 'G2 Nhận diện · chưa tới']);
+  assert.deepStrictEqual(c.map((x) => x.ic), [undefined, '✅', '⏸', '○']);
+  assert.ok(c[2]!.phanHoi && !c[1]!.phanHoi && !c[3]!.phanHoi);       // chỉ giai đoạn chờ anh có nút phản hồi
   assert.strictEqual(c[2]!.phu, 'tầng playlist');                 // anh "không" → không thêm đuôi
   assert.strictEqual(c[3]!.phu, 'logo · anh: duyệt ảnh');
   assert.strictEqual(tomLoTrinh({ giai_doan: [{ ma: 'G0', ten: 'x', viec: '', anh: '', trang_thai: 'xong' }] }).chu, '🧭 xong lộ trình'); }
@@ -138,7 +140,8 @@ console.log('kenh-sp-tinh: ý tưởng tự sinh đạt');
 import { cayNguoi } from './kenh-sp-tinh';
 { const s = { ngay: 4, thang: 8, nam: 1961, gio: 19, phut: 24, noi: 'Honolulu' };
   const r = cayNguoi([{ slug: 't', ten: 'Taylor', sinh: s, rodden: 'DD' }, { slug: 'e', ten: 'Einstein', sinh: s, rodden: 'AA', khong_dung: 'múi giờ 1879' }, { slug: 'o', ten: 'Obama', sinh: s, rodden: 'AA', nguon: 'https://x' }], ['AA']);
-  assert.deepStrictEqual(r.map((x) => x.chu), ['👤 Lá số người nổi tiếng (3)', '✅ AA · Obama', '⚠ DD · Taylor', '✗ AA · Einstein']);
+  assert.deepStrictEqual(r.map((x) => x.chu), ['👤 Lá số người nổi tiếng (3)', 'AA · Obama', 'DD · Taylor', 'AA · Einstein']);
+  assert.deepStrictEqual(r.map((x) => x.ic), [undefined, '✅', '⚠', '✗']);
   assert.ok(r[1]!.phu!.startsWith('04/08/1961 19:24 · Honolulu · dùng đủ')); assert.deepStrictEqual(r[1]!.ngan, { loai: 'nguoi', id: 'o' }); assert.ok(r[2]!.phu!.includes('không dùng cung Mọc / nhà')); assert.ok(r[3]!.phu!.includes('múi giờ 1879')); }
 console.log('kenh-sp-tinh: sổ người đạt');
 // SỐ THEO MẪU + bảng bài/video trong ngăn (mới nhất trên cùng)
@@ -179,7 +182,7 @@ import { cayMauSocial } from './kenh-sp-tinh';
   const c = cayMauSocial([v('tin-lua-tuan', 'da_dang', 10, ['youtube', 'x']), v('tin-lua-tuan', 'duyet', null), v('lam-tuong', 'da_dang', null, ['x']), v('tra-loi', 'da_dang', null, ['quora'])],
     { 'tin-lua-tuan': { ten: 'Thật hay giả?', nhom: 'video' }, 'lam-tuong': { ten: 'Lầm tưởng', nhom: 'video' } });
   assert.strictEqual(c[0]!.chu, '🧩 Mẫu nội dung (3 dạng bài)'); assert.deepStrictEqual(c[0]!.o, [4, 3, 3, 10]);
-  assert.strictEqual(c[1]!.chu, '📱 Thật hay giả?'); assert.deepStrictEqual(c[1]!.o, [2, 1, 2, 10]);
+  assert.strictEqual(c[1]!.chu, 'Thật hay giả?'); assert.strictEqual(c[1]!.ic, '📱'); assert.deepStrictEqual(c[1]!.o, [2, 1, 2, 10]);
   assert.deepStrictEqual(c.find((d) => d.id === 'mau/lam-tuong')!.o, [1, 1, 1, null]);
   assert.ok(/chưa có trong kho/.test(c.find((d) => d.id === 'mau/tra-loi')!.phu!));
   assert.deepStrictEqual(cayMauSocial([]), []);

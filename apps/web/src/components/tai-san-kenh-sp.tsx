@@ -170,7 +170,15 @@ export function TaiSanKenhSp({ kenh, kySocial = 7 }: { kenh: KenhSp[]; kySocial?
           {d.nhom && (() => { const kh = `${d.k.ma}:${d.id}`, dong_ = gap.has(kh);
             return <button type="button" onClick={(e) => { e.stopPropagation(); doiGap(kh); }} title={dong_ ? 'mở khối' : 'gập khối'}
               style={{ width: 14, border: 'none', background: 'none', color: 'var(--fg-2)', cursor: 'pointer', padding: 0 }}>{dong_ ? '▸' : '▾'}</button>; })()}
-          {!d.ra && <span style={{ fontWeight: d.nhom ? 700 : 400, color: d.mau ?? (d.nhom ? 'var(--fg-1)' : undefined) }}>{d.chu}</span>}
+          {/* góp ý #2062: icon đầu dòng trong ô rộng cố định → tên mọi dòng cùng mép trái; tên dòng có nút ▶ xem mẫu giữ bề rộng tối thiểu để nút đứng một cột */}
+                {d.ic && <span aria-hidden style={{ flex: 'none', width: 18, textAlign: 'center', alignSelf: 'center', fontSize: 12, lineHeight: 1, color: d.mau }}>{d.ic}</span>}
+                {!d.ra && <span style={{ fontWeight: d.nhom ? 700 : 400, color: d.mau ?? (d.nhom ? 'var(--fg-1)' : undefined),
+                  ...(d.xemTruoc && !d.nhom ? { minWidth: 200, overflow: 'hidden', textOverflow: 'ellipsis', flex: 'none' } : {}) }}>{d.chu}</span>}
+                {/* góp ý #2063: việc đang chờ anh → nút phản hồi mở hòm góp ý tại chỗ, ngữ cảnh kèm sẵn kênh + giai đoạn */}
+                {d.phanHoi && <button type="button" onClick={(e) => { e.stopPropagation(); const nc = `Kênh ${d.k.ten} · ${d.phanHoi}`;
+                    (window as unknown as { __nguCanhTrang?: () => string }).__nguCanhTrang = () => nc; window.dispatchEvent(new CustomEvent('gop-y:mo')); }}
+                  title="trả lời / duyệt / chỉnh việc đang chờ anh — mở hòm góp ý, kèm sẵn kênh và giai đoạn"
+                  style={{ flex: 'none', fontSize: 11, padding: '1px 8px', borderRadius: 10, border: '1px solid var(--accent)', background: 'none', color: 'var(--accent)', cursor: 'pointer', whiteSpace: 'nowrap' }}>💬 phản hồi</button>}
           {d.ngan && <button type="button" onClick={(e) => { e.stopPropagation(); ngan.mo(d.ngan!.loai, d.k.ma, d.ngan!.id); }}
             style={{ border: 'none', background: 'none', padding: 0, cursor: 'pointer', color: 'var(--accent)', fontSize: 11, whiteSpace: 'nowrap', flex: 'none' }}>{d.nganChu ?? 'mở'}</button>}
           {d.xemTruoc && <button type="button" onClick={(e) => { e.stopPropagation(); ngan.moVideo(d.k.ma, d.xemTruoc!); }} title="xem trước một bài mẫu của dạng này"

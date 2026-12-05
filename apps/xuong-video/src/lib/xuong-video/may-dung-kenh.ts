@@ -7,6 +7,7 @@
 import type { DeScam } from './may-dung-scam';
 import type { DeLand } from './may-dung-land';
 import type { DeMotDung } from './may-dung-do-chu';
+import type { DeLat } from './may-dung-lat';
 
 /** Đổi chuỗi này = mọi video ba mẫu được worker iMac dựng lại. */
 export const PHIEN_CODE_KENH = 'kenh2';
@@ -27,12 +28,14 @@ export const FXH: Record<CanhKenh, number[]> = {
 /** Lúc đáp án hiện trên trang (để tiếng "ting" và ảnh đáp án rơi đúng chỗ). */
 export const T_LO: Record<CanhKenh, number> = { rbrA: 4.75, rbrB: 8.6, rbrC: 5.7, esfA: 5.3, esfB: 5.6, fpA: 8.5, fpB: 8.5 };
 
-export type MauKenh = 'scam-or-real' | 'before-you-land' | 'do-chu-mot-dung';
+export type MauKenh = 'scam-or-real' | 'before-you-land' | 'do-chu-mot-dung' | 'lat-dap-an';
 /** Sổ cảnh mỗi mẫu dùng được. Cảnh mới thêm vào trang → thêm vào đây + một nhánh dựng chữ bên dưới; xoayMau tự rải tới nó. */
 export const CANH: Record<MauKenh, readonly CanhKenh[]> = {
   'scam-or-real': ['rbrA', 'rbrB', 'rbrC', 'esfA', 'esfB'],
   'before-you-land': ['esfA', 'esfB', 'rbrA', 'rbrB', 'rbrC'],
   'do-chu-mot-dung': ['fpA', 'fpB', 'rbrA', 'rbrB', 'rbrC', 'esfA', 'esfB'],
+  // lat-dap-an (05/12/2026, anh: "page vẫn đăng kiểu video cũ"): bỏ esfA — bảng lật 3 dòng × 14 ô cắt mất chữ câu khẳng định dài
+  'lat-dap-an': ['rbrA', 'rbrB', 'rbrC', 'esfB'],
 };
 
 const bam = (s: string) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
@@ -92,6 +95,19 @@ function cauLand(de: DeLand, canh: CanhKenh) {
     tb: [[sb ? `${sb.iata} · ${sb.tp}` : de.nuoc, `Welcome to ${de.nuoc}. Roaming charges may apply.`], ['Carrier', 'Data abroad is billed outside your home plan.']] };
 }
 
+/** LẬT ĐÁP ÁN một câu (lam-tuong / cau-do) lên cảnh kênh: câu khẳng định → lộ MYTH / FACT (câu đố: ANSWER) + lý do. dung-sai (3 câu) chưa có cảnh → giữ đường ASS (laKenhLat). */
+export const laKenhLat = (de: unknown) => { const d = de as DeLat & { kieu: string }; return d?.kieu !== 'dung-sai' && Array.isArray(d?.cau) && d.cau.length > 0; };
+function cauLat(de: DeLat & { kieu: string }, canh: CanhKenh) {
+  const c = de.cau[0]!, doMeo = de.kieu === 'cau-do' || de.kieu === 'cau-do-meo', dung = doMeo ? true : c.dung;
+  const dap = doMeo ? 'ANSWER' : dung ? 'FACT' : 'MYTH', dapTu = doMeo ? 'Answer' : dung ? 'Fact' : 'Myth', hoi = doMeo ? 'Riddle' : 'Myth or fact?';
+  const site = (de.nhan ?? '').trim() || 'quick facts', cta = doMeo ? 'More riddles every week' : 'More quick facts every week', ly = cat(c.ly_do, 120), cau = cat(c.khang_dinh, 88);
+  const chung = { canh, site, cta, dung, dap, dap_tu: dapTu, ly_do: ly };
+  if (canh === 'rbrB') return { ...chung, nhan: hoi.toUpperCase(), gui: doMeo ? 'Riddle time' : 'Fact check', hoi_chat: doMeo ? 'Got it?' : 'Myth or fact?', nut: doMeo ? ['Tell me', 'Got it'] : ['Myth', 'Fact'], chon: dung ? 1 : 0,
+    dong: [{ t: cau, co: 1 }], co_ly: [cat(c.ly_do, 80)], ket: `${cta} at ${site}` };
+  if (canh === 'esfB') return { ...chung, nhan: hoi.toUpperCase(), hoi: doMeo ? 'Answer?' : 'Fact?', sig: ['LTE', 'LTE'], cau, tb: [[site, cat(c.khang_dinh, 60)], [doMeo ? 'Riddle' : 'Fact check', 'Flip to see the answer.']] };
+  return { ...chung, nhan: canh === 'rbrA' ? hoi.toUpperCase() : hoi, cau: `“${cau}”` };
+}
+
 /** Bảng ô trên trang vừa nhất 12 ô (3×4): đề thật có 29–36 ô → giữ ô đúng + 11 ô sai, xáo cố định theo đề. */
 export const SO_O = 12;
 export function rutO(de: DeMotDung): { o: string[]; cho: number } {
@@ -130,7 +146,7 @@ function cauDoChu(de: DeMotDung, canh: CanhKenh) {
 /** window.CAU của mau-kenh.html (thiếu `nen` — worker iMac gắn tệp ảnh nền). */
 export function cauKenh(mau: MauKenh, de: unknown): Record<string, unknown> {
   const canh = chonCanh(mau, de);
-  const c = mau === 'scam-or-real' ? cauScam(de as DeScam, canh) : mau === 'before-you-land' ? cauLand(de as DeLand, canh) : cauDoChu(de as DeMotDung, canh);
+  const c = mau === 'scam-or-real' ? cauScam(de as DeScam, canh) : mau === 'before-you-land' ? cauLand(de as DeLand, canh) : mau === 'lat-dap-an' ? cauLat(de as DeLat & { kieu: string }, canh) : cauDoChu(de as DeMotDung, canh);
   return { ...c, DAI: DUR[canh] + 0.5 };
 }
 

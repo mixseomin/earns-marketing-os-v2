@@ -12,12 +12,14 @@ const DE: Record<MauKenh, unknown[]> = {
   'scam-or-real': doc('../../../mau/may/scam-or-real.json'),
   'before-you-land': doc('../../../mau/may/before-you-land.json'),
   'do-chu-mot-dung': (doc('../../../../../scripts/ke-hoach-goc/fp-goc.json') as { de: unknown }[]).map((x) => x.de),
+  // đề thật lat-dap-an một câu (lam-tuong / cau-do) của các máy — chép từ xv_may_video 05/12/2026
+  'lat-dap-an': doc('../../../mau/may/lat-dap-an-mau.json'),
 };
 
 for (const [mau, ds] of Object.entries(DE) as [MauKenh, unknown[]][]) {
   assert.ok(ds.length > 5, `${mau}: có đề thật`);
   const dem = new Map<string, number>();
-  assert.ok(CANH[mau].length >= 5, `${mau}: sổ cảnh ≥ 5`);
+  assert.ok(CANH[mau].length >= (mau === 'lat-dap-an' ? 4 : 5), `${mau}: sổ cảnh đủ để xoay`);
   // ÉP từng cảnh lên từng đề thật: chữ nào cũng phải vừa ô của mọi cảnh (vì xoay mẫu sẽ gán bất kỳ cảnh nào)
   for (const de0 of ds) for (const canhEp of CANH[mau]) {
     const de = { ...(de0 as object), canh_kenh: canhEp };

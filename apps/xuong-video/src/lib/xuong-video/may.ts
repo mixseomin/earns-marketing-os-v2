@@ -269,7 +269,7 @@ export async function xuatVideo(db: Db, videoId: number): Promise<{ ok: true; ur
   }
   // SHOT CODE (anh 01/11/2026): lớp hình của mẫu do iMac dựng (scripts/shot-code/may.mts). Chưa có bản đúng đề + ảnh nền + phiên trang → đánh dấu chờ,
   // KHÔNG dựng bản ASS thay (video cũ giữ nguyên tới khi bản mới về). iMac gắn xong (--gan-code) thì gọi lại hàm này.
-  const sc = BO_DUNG[r.mau as MauMayDung]?.shotCode;
+  const sc0 = BO_DUNG[r.mau as MauMayDung]?.shotCode, sc = sc0 && (!sc0.chi || sc0.chi(r.de as never)) ? sc0 : undefined;
   let hinhUrl: string | null = null;
   if (sc) {
     // ĐA DẠNG MẪU (anh 05/12/2026: "cấm chỉ dùng 1 mẫu xuyên suốt"): video chưa gắn cảnh → lấy cảnh ít dùng nhất trong các video gần đây của cùng máy, ghi vào đề.

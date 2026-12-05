@@ -1,7 +1,7 @@
 import assert from 'node:assert';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { KHUON_NHOM, STORES, lechChuan, nhomStore, shopChuaVaoSo, spCuaStore, nhomSx, QUY_TRINH, mauSx } from './so-store';
+import { KHUON_NHOM, STORES, lechChuan, nhomStore, shopChuaVaoSo, spCuaStore, nhomSx, QUY_TRINH, mauSx, mucChiSo } from './so-store';
 
 const jali = STORES.find((s) => s.ma === 'jali-studio');
 assert.ok(jali, 'có store jali-studio');
@@ -84,4 +84,14 @@ assert.match(nk!.muc[1]!.phu!, /1\/9 bước · kế: Brief/);
 assert.match(nk!.muc[1]!.chu!, /✅ 1\. Phân tích \(01\/12\): g\n⏳ 2\. Brief/);
 assert.deepEqual(nhomSx('khong-co-so'), [], 'store không có sổ SX thì không hiện khối');
 assert.deepEqual(nhomStore(jali!, []).map((n) => n.ma).slice(0, 4), ['san-pham', 'day-chuyen', 'social', 'nhat-ky-sx']);
+const cs = { cap_nhat: '2026-12-05T10:00:00Z', so_mau: 2, da_dang: 1, tb_gio_lich_mo_toi_dang: 7.5, tb_gio_lich_moi_buoc: { dung: 1.2 },
+  tong_chi_vnd: 4000, tb_chi_vnd_moi_mau: 2000, tong_loi: 3, tb_loi_moi_mau: 1.5, loi_theo_buoc: { kiem: 2, dang: 1 }, chua_do: ['cu'] };
+const mc = mucChiSo(cs);
+assert.equal(mc.phu, 'TB 7.5 giờ / mẫu · chi TB 2.000₫ / mẫu · 3 lỗi');
+assert.match(mc.chu!, /theo bước: Kiểm 2 · Đăng 1/);
+assert.match(mc.chu!, /Chưa đo .*: cu/);
+const [nk2] = nhomSx('x', QUY_TRINH, [{ ma: 'a', ten: 'A', buoc: {}, loi: [{ luc: 'x', buoc: 'kiem', nguon: 'máy kiểm', ly_do: 'vách 0,6' }] }], cs);
+assert.equal(nk2!.muc[1]!.ten, '📊 Chỉ số SX', 'chỉ số ngay sau khuôn');
+assert.match(nk2!.muc[2]!.phu!, /1 lỗi$/);
+assert.match(nk2!.muc[2]!.chu!, /✗ kiem \(máy kiểm\): vách 0,6/);
 console.log('nhật ký SX: đạt');

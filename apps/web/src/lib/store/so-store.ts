@@ -113,14 +113,35 @@ export const laDangSx = (d: DongSp) => DANG_SX.has(d.x.trangThai);
  *  MÁY GHI bằng iMac /Users/htuan/Me/earns/xuong-3d/kenh.mjs (bước có máy kiểm thì chưa đạt không ghi được). _quy_trinh = khuôn bước chung;
  *  mỗi store có sổ SX thì hiện khối 📒 Nhật ký SX ngay sau 📣 Kênh social: mục đầu là khuôn, sau đó mỗi mẫu một dòng tới bước nào. */
 export type BuocSx = { ma: string; ten: string; chu: string; xong_khi: string };
-export type GhiBuoc = { ngay: string; ghi: string; link?: string };
-export type MauSx = { ma: string; ten: string; loai?: string; thu_muc?: string; anh?: string; buoc: Record<string, GhiBuoc> };
+export type GhiBuoc = { ngay: string; luc?: string; ghi: string; link?: string; chi_vnd?: number };
+export type LoiSx = { luc: string; buoc: string; nguon: string; ly_do: string; chi_vnd?: number };
+export type MauSx = { ma: string; ten: string; loai?: string; thu_muc?: string; anh?: string; bat_dau?: string; buoc: Record<string, GhiBuoc>; loi?: LoiSx[] };
+/** Chỉ số SX do kenh.mjs TÍNH và ghi vào sổ mỗi lần ghi (một chỗ tính) — ở đây chỉ đọc ra. gio_lich = giờ đồng hồ, gồm cả lúc chờ. */
+export type ChiSoSx = { cap_nhat: string; so_mau: number; da_dang: number; tb_gio_lich_mo_toi_dang: number | null;
+  tb_gio_lich_moi_buoc: Record<string, number | null>; tong_chi_vnd: number; tb_chi_vnd_moi_mau: number | null;
+  tong_loi: number; tb_loi_moi_mau: number | null; loi_theo_buoc: Record<string, number>; chua_do: string[] };
 const SXT = SX as unknown as { _quy_trinh: BuocSx[] } & Record<string, unknown>;
 export const QUY_TRINH: BuocSx[] = SXT._quy_trinh;
 /** null = store chưa có sổ SX (không hiện khối) · [] = có sổ nhưng chưa mẫu nào. */
 export const mauSx = (ma: string): MauSx[] | null => ((SXT[ma] as { mau?: MauSx[] } | undefined)?.mau ?? null);
+export const chiSoSx = (ma: string): ChiSoSx | null => ((SXT[ma] as { _chi_so?: ChiSoSx } | undefined)?._chi_so ?? null);
+const vnd = (n: number) => `${n.toLocaleString('vi-VN')}₫`;
+/** Mục 📊 Chỉ số SX: giờ / mẫu, chi phí, lỗi — chữ đọc thẳng từ _chi_so. */
+export function mucChiSo(cs: ChiSoSx, qt: BuocSx[] = QUY_TRINH): MucStore {
+  const ten = Object.fromEntries(qt.map((b) => [b.ma, b.ten]));
+  const gio = cs.tb_gio_lich_mo_toi_dang;
+  return { ten: '📊 Chỉ số SX',
+    phu: [gio != null ? `TB ${gio} giờ / mẫu` : 'chưa mẫu nào đo xong', `chi TB ${cs.tb_chi_vnd_moi_mau != null ? vnd(cs.tb_chi_vnd_moi_mau) : '—'} / mẫu`, `${cs.tong_loi} lỗi`].join(' · '),
+    chu: [`Mẫu: ${cs.so_mau} (đã đăng, có đồng hồ: ${cs.da_dang})`,
+      `Giờ lịch trung bình từ mở mẫu tới đăng: ${gio ?? 'chưa có'}${gio != null ? ' giờ' : ''} (giờ đồng hồ, gồm cả lúc chờ máy / chờ duyệt)`,
+      `Giờ lịch trung bình mỗi bước: ${qt.filter((b) => cs.tb_gio_lich_moi_buoc[b.ma] != null).map((b) => `${b.ten} ${cs.tb_gio_lich_moi_buoc[b.ma]}`).join(' · ') || 'chưa có'}`,
+      `Chi phí: tổng ${vnd(cs.tong_chi_vnd)} · trung bình ${cs.tb_chi_vnd_moi_mau != null ? vnd(cs.tb_chi_vnd_moi_mau) : '—'} / mẫu (Blender trên iMac 0₫; phí chợ / AI trả tiền khai bằng --chi)`,
+      `Lỗi phát sinh: ${cs.tong_loi} · trung bình ${cs.tb_loi_moi_mau ?? '—'} / mẫu · theo bước: ${Object.entries(cs.loi_theo_buoc).map(([k, n]) => `${ten[k] ?? k} ${n}`).join(' · ') || 'chưa có'}`,
+      ...(cs.chua_do.length ? [`Chưa đo (mở trước khi có đồng hồ, không vào trung bình): ${cs.chua_do.join(', ')}`] : []),
+      `Máy tính lúc ${new Date(cs.cap_nhat).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })} (GMT+7) — kenh.mjs thong-ke`].join('\n') };
+}
 
-export function nhomSx(ma: string, qt: BuocSx[] = QUY_TRINH, ds: MauSx[] | null = mauSx(ma)): NhomStore[] {
+export function nhomSx(ma: string, qt: BuocSx[] = QUY_TRINH, ds: MauSx[] | null = mauSx(ma), cs: ChiSoSx | null = chiSoSx(ma)): NhomStore[] {
   if (!ds) return [];
   const khuon: MucStore = { ten: `Khuôn ${qt.length} bước`, phu: qt.map((b) => b.ten).join(' → '),
     chu: qt.map((b, i) => `${i + 1}. ${b.ten}: ${b.chu}\n   Xong khi: ${b.xong_khi}.`).join('\n')
@@ -128,12 +149,13 @@ export function nhomSx(ma: string, qt: BuocSx[] = QUY_TRINH, ds: MauSx[] | null 
   const mau: MucStore[] = ds.map((m) => {
     const xong = qt.filter((b) => m.buoc[b.ma]).length, ke = qt.find((b) => !m.buoc[b.ma]);
     return { ten: m.ten, anh: m.anh, link: Object.values(m.buoc).map((g) => g.link).filter(Boolean).pop(),
-      phu: [m.loai, `${xong}/${qt.length} bước`, ke ? `kế: ${ke.ten}` : 'đủ bước'].filter(Boolean).join(' · '),
+      phu: [m.loai, `${xong}/${qt.length} bước`, ke ? `kế: ${ke.ten}` : 'đủ bước', m.loi?.length ? `${m.loi.length} lỗi` : null].filter(Boolean).join(' · '),
       chu: qt.map((b, i) => { const g = m.buoc[b.ma]; return g ? `✅ ${i + 1}. ${b.ten} (${g.ngay}): ${g.ghi}` : `⏳ ${i + 1}. ${b.ten}: chưa làm`; }).join('\n')
+        + (m.loi?.length ? `\nLỗi:\n${m.loi.map((l) => `  ✗ ${l.buoc} (${l.nguon}): ${l.ly_do}`).join('\n')}` : '')
         + (m.thu_muc ? `\nThư mục (iMac): ${m.thu_muc}` : '') };
   });
   return [{ ma: 'nhat-ky-sx', ten: '📒 Nhật ký SX', mo_ta: ds.length ? `${ds.length} mẫu · mỗi mẫu đi ${qt.length} bước, máy ghi bằng xuong-3d/kenh.mjs` : 'chưa mẫu nào',
-    muc: [khuon, ...(ds.length ? mau : [{ ten: 'Chưa có mẫu nào trong sổ sản xuất', chu: 'Mở mẫu mới: node /Users/htuan/Me/earns/xuong-3d/kenh.mjs moi <mã> "<Tên>" --thu-muc <thư mục> --store <mã store>' }])] }];
+    muc: [khuon, ...(cs ? [mucChiSo(cs, qt)] : []), ...(ds.length ? mau : [{ ten: 'Chưa có mẫu nào trong sổ sản xuất', chu: 'Mở mẫu mới: node /Users/htuan/Me/earns/xuong-3d/kenh.mjs moi <mã> "<Tên>" --thu-muc <thư mục> --store <mã store>' }])] }];
 }
 
 /** Nhóm của một store để vẽ: 🛒 Sản phẩm (CHỈ món đang bán: sổ bán + trang công khai, khử trùng theo link; luôn có)

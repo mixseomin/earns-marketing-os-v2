@@ -208,7 +208,7 @@ export function tachTieuDe(hook: string, daDung: string[]): string | null {
   const themHoi = (t: string) => `${t.replace(/[.\s]+$/, '')}?`;
   const ung2 = coDauCau ? ung : ung.flatMap((t) => /[?!]|\d/.test(t) ? [t] : [themHoi(t), t]);
   const dat = (t: string) => t.length >= 25 && t.length <= 110 && !co.has(chuan(t)) && !loiHook([t], sach).length
-    && !CHU_VIET.test(t) && !/[—–]/.test(t) && !khuonTrung(t, daDung.slice(0, 80));
+    && !CHU_VIET.test(t) && !/[—–]/.test(t) && !khuonTrung(t, daDung);
   return ung2.find(dat) ?? null;
 }
 /** TIÊU ĐỀ VIDEO ĐỐ CHỮ "Only ONE says ___" từ khung video thắng của kênh: thay TỪ của khung bằng từ của đề; khung đã bão hoà thì đổi câu mở

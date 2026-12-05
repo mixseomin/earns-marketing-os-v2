@@ -1,0 +1,138 @@
+{
+  "_ghi_chu": "NHẬT KÝ SẢN XUẤT (anh 05/12/2026: 'chuẩn hoá quy trình sản xuất để cho ra sản phẩm mới. Mọi thứ đều phải làm và log vào Kênh'). MÁY GHI — không sửa tay: dùng node /Users/htuan/Me/earns/xuong-3d/kenh.mjs (iMac). _quy_trinh = khuôn 9 bước chung cho mọi store; mỗi store có 'mau' = các mẫu đang / đã sản xuất, mỗi bước xong ghi ngày + kết quả. Hiện trên Kênh sản phẩm thành hai nhóm 🏭 Quy trình và 📒 Nhật ký SX.",
+  "_quy_trinh": [
+    {
+      "ma": "phan-tich",
+      "ten": "Phân tích",
+      "chu": "Ngách, đối thủ, mức giá trên các chợ ở 🌐 Nơi đăng; ảnh / ghi chép đưa vào nhóm 🔍 Phân tích.",
+      "xong_khi": "có ít nhất 3 mẫu đối thủ kèm giá và lý do mẫu mới khác họ"
+    },
+    {
+      "ma": "brief",
+      "ten": "Brief",
+      "chu": "Tệp brief.json trong thư mục mẫu: tên, hoa văn, dạng, dải cỡ, kim loại, giá, nơi bán, mẫu miễn phí đi kèm.",
+      "xong_khi": "brief.json đủ trường (máy kiểm)"
+    },
+    {
+      "ma": "dung",
+      "ten": "Dựng",
+      "chu": "dung.py chạy Blender không giao diện (-b), mọi số đo nằm trong bảng CO đầu tệp, đơn vị mm; xuất STL / OBJ mỗi cỡ vào xuat/.",
+      "xong_khi": "xuat/ có STL (máy kiểm)"
+    },
+    {
+      "ma": "kiem",
+      "ten": "Kiểm",
+      "chu": "Mỗi cỡ một kiem/<tên>.json: cạnh hở, thể tích, vách mỏng nhất, cân nặng theo kim loại. Số trong mô tả chỉ lấy từ đây.",
+      "xong_khi": "mọi tệp kiểm có canh_ho = 0 và vách ≥ 0,8 mm (máy kiểm)"
+    },
+    {
+      "ma": "anh",
+      "ten": "Ảnh",
+      "chu": "Bộ ảnh theo khuôn: 12 ảnh cho mẫu bán (chup.py + bang-ky-thuat.sh), 4 ảnh cho mẫu miễn phí; bản đăng JPEG 2048 px.",
+      "xong_khi": "đủ số ảnh (máy kiểm), ảnh đầu tiên lên Kênh"
+    },
+    {
+      "ma": "goi",
+      "ten": "Gói tệp",
+      "chu": "<tên>-STL.zip · -OBJ.zip · -FBX.zip (mọi cỡ, mm) + <tên>-us7.blend; mẫu miễn phí chỉ cần STL zip.",
+      "xong_khi": "goi/ hoặc dang/ có zip (máy kiểm)"
+    },
+    {
+      "ma": "listing",
+      "ten": "Listing",
+      "chu": "listing.md (hoặc dang/mo-ta.txt) theo 📐 Khuôn listing; tiêu đề, mô tả, bảng cỡ, 20 thẻ; chữ qua Phòng Nội dung trước khi lên.",
+      "xong_khi": "có tệp listing (máy kiểm)"
+    },
+    {
+      "ma": "dang",
+      "ten": "Đăng",
+      "chu": "Đăng từng nơi trong 🌐 Nơi đăng; mỗi nơi một dòng sổ sản phẩm (~/bin/sanpham add). Nơi nào thu phí đăng thì báo anh số tiền trước.",
+      "xong_khi": "ít nhất một nơi đang bán / đã xuất bản, có link"
+    },
+    {
+      "ma": "theo-doi",
+      "ten": "Theo dõi",
+      "chu": "7 ngày sau khi đăng: lượt xem, lượt tải, đơn từng nơi; ghi một câu kết luận cho mẫu kế tiếp.",
+      "xong_khi": "có số liệu 7 ngày + kết luận"
+    }
+  ],
+  "jali-studio": {
+    "mau": [
+      {
+        "ma": "jali-star-ring",
+        "ten": "Jali Star Ring",
+        "loai": "bán $19",
+        "thu_muc": "/Users/htuan/Me/earns/xuong-3d/jali-sao-tam",
+        "anh": "/store/jali-studio/mau/ring-01.jpg",
+        "buoc": {
+          "phan-tich": {
+            "ngay": "04/12",
+            "ghi": "Nhẫn khoét hoa văn trên CGTrader / Cults3D giá $8–25; chưa mẫu nào dùng sao khatam Mughal. Xem nhóm 🔍 Phân tích."
+          },
+          "brief": {
+            "ngay": "04/12",
+            "ghi": "Nhẫn bản 8 mm khoét sao khatam + thoi, US 5–12, bạc / vàng, $19. Brief ghi trong listing.md, chưa tách brief.json (mẫu sau bắt buộc)."
+          },
+          "dung": {
+            "ngay": "04/12",
+            "ghi": "dung.py → xuat/ 8 cỡ STL / OBJ / FBX, ~46.000 tam giác mỗi cỡ."
+          },
+          "kiem": {
+            "ngay": "04/12",
+            "ghi": "8/8 cỡ: 0 cạnh hở, vách mỏng nhất 0,83 mm (US 7), bạc 925 5,25 g."
+          },
+          "anh": {
+            "ngay": "05/12",
+            "ghi": "12 ảnh khuôn + bảng thông số; bản 2048 px cho TurboSquid."
+          },
+          "goi": {
+            "ngay": "04/12",
+            "ghi": "goi/: STL.zip, OBJ.zip, FBX.zip, us7.blend."
+          },
+          "listing": {
+            "ngay": "04/12",
+            "ghi": "listing.md theo khuôn, 20 thẻ."
+          },
+          "dang": {
+            "ngay": "05/12",
+            "ghi": "Đang bán: Gumroad $19, CGTrader $19, Cults3D $18, TurboSquid $19, RenderHub $19. Fab: nháp (tạm dừng). Etsy: chưa mở shop.",
+            "link": "https://jalistudio.gumroad.com"
+          }
+        }
+      },
+      {
+        "ma": "jali-star-pendant",
+        "ten": "Jali Star Pendant",
+        "loai": "miễn phí, kéo khách về nhẫn",
+        "thu_muc": "/Users/htuan/Me/earns/xuong-3d/jali-mat-day",
+        "anh": "/store/jali-studio/sx/jali-star-pendant.jpg",
+        "buoc": {
+          "dung": {
+            "ngay": "05/12",
+            "ghi": "Đĩa Ø25 × 2 mm khoét sao khatam + 8 sao nhỏ, khoen treo; xuat/ STL + OBJ."
+          },
+          "kiem": {
+            "ngay": "05/12",
+            "ghi": "0 cạnh hở, vách mép 1,54 mm, bạc 925 7,51 g."
+          },
+          "anh": {
+            "ngay": "05/12",
+            "ghi": "4 ảnh: vàng nghiêng, mặt thẳng, bạc, nhựa in."
+          },
+          "goi": {
+            "ngay": "05/12",
+            "ghi": "dang/jali-star-pendant-stl.zip."
+          },
+          "listing": {
+            "ngay": "05/12",
+            "ghi": "dang/mo-ta.txt, mô tả trỏ về Jali Star Ring."
+          },
+          "dang": {
+            "ngay": "05/12",
+            "ghi": "Printables: đã xuất bản. Thingiverse: nháp thing:7446284, xuất bản được sau 15:52 06/12."
+          }
+        }
+      }
+    ]
+  }
+}

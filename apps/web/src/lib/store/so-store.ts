@@ -2,6 +2,7 @@
 // mô tả, các nhóm về Mẫu sx, templates" + "các mẫu logo, phân tích… đều phải lưu vào Store trên Kênh Sản Phẩm").
 // Dữ liệu tay ở so-store.json; ảnh ở apps/web/public/store/<mã>/. Nhóm "🛒 Sản phẩm đang có" máy gom từ dữ liệu bán (DongSp) — không chép tay.
 import SO from './so-store.json';
+import SX from './so-store-sx.json';
 import type { DongSp } from '@/lib/tai-san/loai-sp';
 
 export type MucStore = {
@@ -108,8 +109,35 @@ const DANG_SX = new Set(['du_kien', 'dang_lam', 'san_sang', 'cho_duyet']);
 /** Sản phẩm chưa tới tay người mua (dự kiến → chờ duyệt): cột "Đang sx" + khối 🏭. */
 export const laDangSx = (d: DongSp) => DANG_SX.has(d.x.trangThai);
 
+/** NHẬT KÝ SẢN XUẤT (anh 05/12/2026: "chuẩn hoá quy trình sản xuất để cho ra sản phẩm mới. Mọi thứ đều phải làm và log vào Kênh") — so-store-sx.json,
+ *  MÁY GHI bằng iMac /Users/htuan/Me/earns/xuong-3d/kenh.mjs (bước có máy kiểm thì chưa đạt không ghi được). _quy_trinh = khuôn bước chung;
+ *  mỗi store có sổ SX thì hiện khối 📒 Nhật ký SX ngay sau 📣 Kênh social: mục đầu là khuôn, sau đó mỗi mẫu một dòng tới bước nào. */
+export type BuocSx = { ma: string; ten: string; chu: string; xong_khi: string };
+export type GhiBuoc = { ngay: string; ghi: string; link?: string };
+export type MauSx = { ma: string; ten: string; loai?: string; thu_muc?: string; anh?: string; buoc: Record<string, GhiBuoc> };
+const SXT = SX as unknown as { _quy_trinh: BuocSx[] } & Record<string, unknown>;
+export const QUY_TRINH: BuocSx[] = SXT._quy_trinh;
+/** null = store chưa có sổ SX (không hiện khối) · [] = có sổ nhưng chưa mẫu nào. */
+export const mauSx = (ma: string): MauSx[] | null => ((SXT[ma] as { mau?: MauSx[] } | undefined)?.mau ?? null);
+
+export function nhomSx(ma: string, qt: BuocSx[] = QUY_TRINH, ds: MauSx[] | null = mauSx(ma)): NhomStore[] {
+  if (!ds) return [];
+  const khuon: MucStore = { ten: `Khuôn ${qt.length} bước`, phu: qt.map((b) => b.ten).join(' → '),
+    chu: qt.map((b, i) => `${i + 1}. ${b.ten}: ${b.chu}\n   Xong khi: ${b.xong_khi}.`).join('\n')
+      + '\nGhi bước: node /Users/htuan/Me/earns/xuong-3d/kenh.mjs xong <mã mẫu> <bước> "<kết quả>" (iMac), rồi kenh.mjs day để lên Kênh.' };
+  const mau: MucStore[] = ds.map((m) => {
+    const xong = qt.filter((b) => m.buoc[b.ma]).length, ke = qt.find((b) => !m.buoc[b.ma]);
+    return { ten: m.ten, anh: m.anh, link: Object.values(m.buoc).map((g) => g.link).filter(Boolean).pop(),
+      phu: [m.loai, `${xong}/${qt.length} bước`, ke ? `kế: ${ke.ten}` : 'đủ bước'].filter(Boolean).join(' · '),
+      chu: qt.map((b, i) => { const g = m.buoc[b.ma]; return g ? `✅ ${i + 1}. ${b.ten} (${g.ngay}): ${g.ghi}` : `⏳ ${i + 1}. ${b.ten}: chưa làm`; }).join('\n')
+        + (m.thu_muc ? `\nThư mục (iMac): ${m.thu_muc}` : '') };
+  });
+  return [{ ma: 'nhat-ky-sx', ten: '📒 Nhật ký SX', mo_ta: ds.length ? `${ds.length} mẫu · mỗi mẫu đi ${qt.length} bước, máy ghi bằng xuong-3d/kenh.mjs` : 'chưa mẫu nào',
+    muc: [khuon, ...(ds.length ? mau : [{ ten: 'Chưa có mẫu nào trong sổ sản xuất', chu: 'Mở mẫu mới: node /Users/htuan/Me/earns/xuong-3d/kenh.mjs moi <mã> "<Tên>" --thu-muc <thư mục> --store <mã store>' }])] }];
+}
+
 /** Nhóm của một store để vẽ: 🛒 Sản phẩm (CHỈ món đang bán: sổ bán + trang công khai, khử trùng theo link; luôn có)
- *  → 🏭 Dây chuyền (món chưa bán / đã ngừng, theo chặng; luôn có) → 📣 Kênh social (luôn có) → nhóm sổ tay theo KHUON_NHOM.
+ *  → 🏭 Dây chuyền (món chưa bán / đã ngừng, theo chặng; luôn có) → 📣 Kênh social (luôn có) → 📒 Nhật ký SX (khi store có sổ SX) → nhóm sổ tay theo KHUON_NHOM.
  *  Nhóm rỗng vẫn hiện một dòng nói rõ "chưa có" để không ai tưởng widget quên. */
 export function nhomStore(st: Store, dong: DongSp[], trang: SpTrang[] = []): NhomStore[] {
   const tat = spCuaStore(st, dong), sp = tat.filter((d) => d.x.trangThai === 'dang_ban');
@@ -129,5 +157,5 @@ export function nhomStore(st: Store, dong: DongSp[], trang: SpTrang[] = []): Nho
   const social: NhomStore = { ma: 'social', ten: '📣 Kênh social', mo_ta: 'kênh chính thức của store',
     muc: ks.length ? ks.map((k) => ({ ten: `${k.nen} · ${k.ten}`, link: k.url, chu: k.url, phu: k.tk ? `vault #${k.tk}` : undefined }))
       : [{ ten: 'Chưa có kênh social chính thức', chu: 'Store chưa có trang Pinterest / Instagram / TikTok / YouTube / Facebook nào. Lập kênh xong thì ghi vào "social" của store trong apps/web/src/lib/store/so-store.json.' }] };
-  return [sanPham, dayChuyen, social, ...st.nhom];
+  return [sanPham, dayChuyen, social, ...nhomSx(st.ma), ...st.nhom];
 }

@@ -1,7 +1,7 @@
 import assert from 'node:assert';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { KHUON_NHOM, STORES, lechChuan, nhomStore, shopChuaVaoSo, spCuaStore } from './so-store';
+import { KHUON_NHOM, STORES, lechChuan, nhomStore, shopChuaVaoSo, spCuaStore, nhomSx, QUY_TRINH, mauSx } from './so-store';
 
 const jali = STORES.find((s) => s.ma === 'jali-studio');
 assert.ok(jali, 'có store jali-studio');
@@ -71,3 +71,17 @@ for (const st of STORES) {
   assert.ok(q, `${st.ma} thiếu nhóm quy trình`);
   for (const m of ['Sản xuất', 'Đăng bán']) assert.ok(q!.muc.some((x) => x.ten === m && (x.chu ?? '').length > 10), `${st.ma}: quy trình thiếu mục ${m}`);
 }
+
+// Nhật ký SX (anh 05/12/2026): khuôn 9 bước, mỗi mẫu ghi bước nào xong
+assert.equal(QUY_TRINH.length, 9, 'khuôn 9 bước');
+for (const st of STORES) for (const m of mauSx(st.ma) ?? []) {
+  for (const k of Object.keys(m.buoc)) assert.ok(QUY_TRINH.some((b) => b.ma === k), `${m.ma}: bước lạ ${k}`);
+  if (m.anh) assert.ok(existsSync(pub + m.anh), `thiếu ảnh mẫu ${m.anh}`);
+}
+const [nk] = nhomSx('x', QUY_TRINH, [{ ma: 'a', ten: 'A', buoc: { 'phan-tich': { ngay: '01/12', ghi: 'g' } } }]);
+assert.match(nk!.muc[0]!.ten, /^Khuôn 9 bước$/);
+assert.match(nk!.muc[1]!.phu!, /1\/9 bước · kế: Brief/);
+assert.match(nk!.muc[1]!.chu!, /✅ 1\. Phân tích \(01\/12\): g\n⏳ 2\. Brief/);
+assert.deepEqual(nhomSx('khong-co-so'), [], 'store không có sổ SX thì không hiện khối');
+assert.deepEqual(nhomStore(jali!, []).map((n) => n.ma).slice(0, 4), ['san-pham', 'day-chuyen', 'social', 'nhat-ky-sx']);
+console.log('nhật ký SX: đạt');

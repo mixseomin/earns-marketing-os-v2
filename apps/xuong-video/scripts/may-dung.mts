@@ -148,7 +148,7 @@ async function khoGocHook(ma: string, mayId: number, sp: Awaited<ReturnType<type
   // HOOK ĐÃ BỊ PHÒNG NỘI DUNG CHẶN vì lệch ngách / hứa điều thương hiệu không có (kể cả bài đã cất) → cấm hẳn cho máy, theo mã QC VÀ theo chữ.
   // Trước chỉ loại hook của bài chưa cất: bài bị cất là hook về kho → ratesbyroom dùng "Booking a hotel in Osaka? Check prices first." 3 lần, bị chặn cả 3 (12/11/2026).
   const biChan = (await db.execute(sql`SELECT v.dang->'hook'->>'qc' AS qc, v.dang->'hook'->>'goc' AS goc FROM xv_may_video v WHERE v.may_id = ${m.id} AND v.dang->'hook'->>'qc' IS NOT NULL
-    AND (v.cham::text ~ '(mượn từ QC khác ngách|hứa điều thương hiệu không có)'
+    AND (v.cham::text ~ '(mượn từ QC khác ngách|hứa điều thương hiệu không có|hook nhạt|hook yếu|câu hook bị cắt|câu cụt|hook bị cắt)'
       -- lần xét lúc dựng (xetHookNhuCham) chấm TIÊU ĐỀ ĐÃ SỬA chứ không phải câu gốc: kết luận đó nằm ở cham.canh_bao, không có chữ 'hook'
       -- → trước đây câu "khác ngách" chỉ bị nhớ trong MỘT đề, đề sau chọn lại đúng hook (ratesbyroom-scam-or-real 29/11/2026 #40800/#40801)
       OR (v.cham->'canh_bao')::text ~ 'khác ngách')`)) as unknown as { qc: string; goc: string | null }[];

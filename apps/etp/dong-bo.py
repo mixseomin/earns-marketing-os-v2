@@ -445,6 +445,18 @@ def main():
         if phim_ngoai:
             _pn = json.dumps([{"id": c, "ten": p} for c, p in phim_ngoai.items()], ensure_ascii=False).replace("$J$", "")
             q(f"update etp.camp_ngoai n set phim_ten = x.ten from jsonb_to_recordset($J${_pn}$J$::jsonb) as x(id int, ten text) where n.camp_id = x.id")
+        # LƯỚI CUỐI CHO "#0" (anh 05/12/2026 #2064 "Fix film ko tên"): bản dup đội KHÔNG ghi id camp gốc ("Dup by Me humillaron…_110973_ES 2 1",
+        # "Dup The Ticket_216059_EN 3 (1)") → ad Ethopex 0/0, hai bước theo camp gốc ở trên trượt. Phim vẫn có ở hai chỗ: tên camp theo khuôn đội
+        # "<tên phim>_<id phim>_<NGÔN NGỮ>" và tên phim của report (phim_ten). Lấy id trong tên khi id đó là phim có thật và (nếu report có tên) cùng
+        # tên; không có thì lấy theo phim_ten khi tên đó chỉ trỏ MỘT phim. Chỉ lấp phim, creative giữ nguyên (không đoán).
+        q(r"""with p as (select content_id::int cid, ten from etp.thu_vien_phim union select content_id::int, ten from etp.phim where content_id is not null),
+              u as (select lower(btrim(ten)) t, min(cid) cid from p where coalesce(ten, '') <> '' group by 1 having count(distinct cid) = 1),
+              x as (select n.camp_id, coalesce(
+                      (select p.cid from p where p.cid = substring(n.ten from '_(\d{5,})_[A-Za-z]{2}(?:[\s_(]|$)')::int
+                         and (coalesce(n.phim_ten, '') = '' or lower(btrim(p.ten)) = lower(btrim(n.phim_ten))) limit 1),
+                      (select u.cid from u where u.t = lower(btrim(n.phim_ten)))) cid
+                    from etp.camp_ngoai n where coalesce(n.content_id, 0) = 0)
+            update etp.camp_ngoai n set content_id = x.cid from x where x.camp_id = n.camp_id and x.cid is not null""")
         # ngân sách + trạng thái của camp cho NGÀY HÔM NAY (giá trị lượt cuối ngày thắng) — lịch sử cho chạy thử luật (bước 3c)
         # + ns_max / bat: ngân sách CAO NHẤT trong ngày lúc camp bật, camp có lúc nào bật (migration 0340 — cột ngân sách theo ngày trên etp.on.tc)
         q(f"insert into etp.so_ngay (camp_id, ngay, ngan_sach, trang_thai, ns_max, bat) select camp_id, '{nay.isoformat()}', ngan_sach, trang_thai, "

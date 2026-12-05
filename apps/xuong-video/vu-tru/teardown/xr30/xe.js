@@ -15,6 +15,7 @@ export function makeMats() {
     grey: phys({color: '#b9bcbf', roughness: 0.45, metalness: 0.25, clearcoat: 0.3}),
     plate: phys({color: '#8c9096', roughness: 0.5, metalness: 0.55}),
     red: phys({color: '#d22b24', roughness: 0.36, metalness: 0.1, clearcoat: 0.6}),
+    under: phys({color: '#5d6166', roughness: 0.55, metalness: 0.4, clearcoat: 0.1}),
     dark: new THREE.MeshStandardMaterial({color: '#2a2c30', roughness: 0.55, metalness: 0.45}),
     black: new THREE.MeshStandardMaterial({color: '#16171a', roughness: 0.7, metalness: 0.2}),
     rubber: new THREE.MeshStandardMaterial({color: '#1e1f22', roughness: 0.92, metalness: 0}),
@@ -196,9 +197,9 @@ export function buildXe(M) {
   // ============================================================ THÂN GÃY MẶT: một biên dạng 8 cạnh dựng theo các trạm dọc x
   // biên dạng nửa phải (yn 0→1 từ đáy lên nóc, zn bề rộng tương đối). Đoạn i nối điểm i → i+1:
   // 0 đáy · 1 vát dưới · 2 vách dưới (lùi vào cho bánh và giảm xóc) · 3 gờ vai (nhô ra) · 4 vách trên · 5 vát nóc (kính) · 6 nóc
-  const PROF = [[0, 0], [0, 0.5], [0.1, 0.86], [0.4, 0.9], [0.48, 1.1], [0.8, 1.08], [0.95, 0.72], [1, 0]];
+  const PROF = [[0, 0], [0, 0.52], [0.089, 0.68], [0.426, 0.76], [0.515, 1.46], [0.713, 1.42], [0.97, 0.7], [1, 0]];
   // trạm: [x, nửa rộng W, đáy yb, nóc yt]; hai đầu thu nhỏ thành mặt bát giác
-  const ST = [[-4.12, 0.82, 1.02, 2.5], [-3.9, 0.94, 0.97, 2.74], [-3.55, 0.98, 0.95, 2.86], [-2.9, 0.98, 0.95, 2.9], [2.6, 0.98, 0.95, 2.9], [3.55, 0.98, 0.95, 2.78], [3.9, 0.94, 0.97, 2.6], [4.12, 0.82, 1.02, 2.35]];
+  const ST = [[-4.12, 0.86, 1.08, 2.62], [-3.9, 0.96, 1.02, 2.86], [-3.55, 1.0, 1.0, 2.98], [-2.9, 1.0, 1.0, 3.02], [2.3, 1.0, 1.0, 3.02], [3.2, 1.0, 1.0, 2.72], [3.85, 0.96, 1.0, 2.45], [4.12, 0.86, 1.04, 2.32]];
   const stAt = (x) => {
     let i = 0;
     while (i < ST.length - 2 && x > ST[i + 1][0]) i++;
@@ -220,8 +221,8 @@ export function buildXe(M) {
   };
   /** pháp tuyến ngoài của đoạn i (phần thân giữa, không tính độ thu hai đầu) */
   const nrm = (i, sd) => {
-    const dy = (PROF[i + 1][0] - PROF[i][0]) * 1.95;
-    const dz = (PROF[i + 1][1] - PROF[i][1]) * 0.98;
+    const dy = (PROF[i + 1][0] - PROF[i][0]) * 2.02;
+    const dz = (PROF[i + 1][1] - PROF[i][1]) * 1.0;
     const l = Math.hypot(dy, dz);
     return [0, -dz / l, (sd * dy) / l];
   };
@@ -308,10 +309,11 @@ export function buildXe(M) {
   };
   /** cửa nóc vuông: khung xám + kính + ốc viền (nhìn từ trên thấy dãy ô tối giữa nóc) */
   const hatch = (G, x0, x1, hw) => {
-    G.add(box(x0, x1, 2.85, 2.915, -hw, hw, M.grey));
-    G.add(box(x0 + 0.07, x1 - 0.07, 2.915, 2.925, -hw + 0.07, hw - 0.07, M.glass));
-    for (const z of [-hw + 0.035, hw - 0.035]) boltRow(G, [x0 + 0.035, 2.915, z], [x1 - 0.035, 2.915, z], [0, 1, 0], 0.12);
-    for (const x of [x0 + 0.035, x1 - 0.035]) boltRow(G, [x, 2.915, -hw + 0.15], [x, 2.915, hw - 0.15], [0, 1, 0], 0.12);
+    const yr = roofY((x0 + x1) / 2, 0);
+    G.add(box(x0, x1, yr - 0.05, yr + 0.015, -hw, hw, M.grey));
+    G.add(box(x0 + 0.07, x1 - 0.07, yr + 0.015, yr + 0.025, -hw + 0.07, hw - 0.07, M.glass));
+    for (const z of [-hw + 0.035, hw - 0.035]) boltRow(G, [x0 + 0.035, yr + 0.015, z], [x1 - 0.035, yr + 0.015, z], [0, 1, 0], 0.12);
+    for (const x of [x0 + 0.035, x1 - 0.035]) boltRow(G, [x, yr + 0.015, -hw + 0.15], [x, yr + 0.015, hw - 0.15], [0, 1, 0], 0.12);
   };
   const ant = (G, x, z, h, tilt = 0.08) => {
     const y = roofY(x, z);
@@ -375,7 +377,7 @@ export function buildXe(M) {
   // ============================================================ THÂN DƯỚI (khung chịu lực, đứng yên khi tách)
   const hull = part('hull', V(0, 1.3, 0), V(0, -1, 0), 0, 0);
   const H = hull.inner;
-  H.add(loft(-3.55, 3.55, [0, 1, 2], [1, -1], M.grey));
+  H.add(loft(-3.55, 3.55, [0, 1, 2], [1, -1], M.under)); // thân dưới chìm trong bóng như ảnh gốc: cơ khí + lò xo đỏ nổi lên
   for (const x of [-2.95, -1.76, 0.22, 1.62]) seam(H, x, [1, 2], [1, -1]);
   for (const sd of [1, -1]) {
     rowOn(H, 2, 0.07, sd, -3.5, 3.5, 0.2);
@@ -531,8 +533,8 @@ export function buildXe(M) {
     boltRing(RR, [BX - 0.04, 1.9, sd * 0.57], [-1, 0, 0], 0.15, 4, 'hex', M.bolt, Math.PI / 4);
     RR.add(box(BX - 0.03, BX, 1.5, 1.6, sd * 0.5, sd * 0.62, M.tail));
     // ống xả máy phát (đỏ rực khi overdrive)
-    RR.add(cylAt(0.06, 0.32, M.dark, [-3.95, 2.72, sd * 0.42]));
-    RR.add(cylAt(0.045, 0.02, M.glow, [-3.95, 2.89, sd * 0.42]));
+    RR.add(cylAt(0.06, 0.32, M.dark, [-3.95, 2.92, sd * 0.42]));
+    RR.add(cylAt(0.045, 0.02, M.glow, [-3.95, 3.09, sd * 0.42]));
   }
   // khoang kỹ thuật tối giữa đuôi + lá tản nhiệt
   RR.add(box(BX - 0.02, BX, 1.66, 2.2, -0.34, 0.34, M.dark));
@@ -626,7 +628,7 @@ export function buildXe(M) {
     // giá trên của giảm xóc dưới gờ vai
     AXLES.forEach((x, j) => {
       const xt = x + CD[j] * 0.75;
-      A.add(box(xt - 0.08, xt + 0.08, 1.7, 1.84, sd * 0.88, sd * 1.06, M.dark));
+      A.add(box(xt - 0.08, xt + 0.08, 1.88, 2.02, sd * 0.88, sd * 1.06, M.dark));
       bolt(A, [xt + 0.085, 1.78, sd * 0.99], [1, 0, 0]);
       bolt(A, [xt - 0.085, 1.78, sd * 0.99], [-1, 0, 0]);
     });
@@ -657,132 +659,150 @@ export function buildXe(M) {
     CB.add(emp);
   }
   hatch(CB, 1.0, 1.6, 0.3);
-  // giàn đèn trước: khung đen, 2 hàng × 4 đèn hổ phách, dải LED dưới
-  CB.add(box(2.12, 2.48, 2.9, 2.97, -0.64, 0.64, M.black));
-  for (const sd of [1, -1]) {
-    CB.add(box(2.2, 2.4, roofY(2.3, 0.56), 2.92, sd * 0.56 - 0.04, sd * 0.56 + 0.04, M.dark));
-    bolt(CB, [2.24, 2.97, sd * 0.56], [0, 1, 0]);
-    bolt(CB, [2.36, 2.97, sd * 0.56], [0, 1, 0]);
+  // giàn đèn bậc thang (ảnh gốc): hàng đèn nhỏ sát mép kính trước, rồi hai giá cao dần về sau, mỗi giá 5 đèn vuông to
+  const lamp = (G, x, y, z, s) => {
+    G.add(box(x - s * 0.55, x + s * 0.45, y - s / 2, y + s / 2, z - s / 2, z + s / 2, M.black));
+    G.add(box(x + s * 0.44, x + s * 0.5, y - s * 0.38, y + s * 0.38, z - s * 0.38, z + s * 0.38, M.amber));
+    G.add(box(x + s * 0.5, x + s * 0.53, y - s * 0.42, y + s * 0.42, z - s * 0.42, z - s * 0.36, M.dark));
+    bolt(G, [x - s * 0.05, y + s / 2, z], [0, 1, 0]);
+  };
+  {
+    const x = 2.62;
+    const y0 = roofY(x, 0);
+    CB.add(box(x - 0.12, x + 0.06, y0 - 0.02, y0 + 0.04, -0.66, 0.66, M.dark));
+    for (let c = 0; c < 8; c++) lamp(CB, x, y0 + 0.1, -0.56 + c * 0.16, 0.12);
+    boltRow(CB, [x - 0.1, y0 + 0.04, -0.62], [x - 0.1, y0 + 0.04, 0.62], [0, 1, 0], 0.16);
   }
-  for (const y of [3.05, 3.21]) {
-    CB.add(box(2.16, 2.44, y + 0.075, y + 0.085, -0.62, 0.62, M.dark));
-    for (let c = 0; c < 4; c++) {
-      const z = -0.45 + c * 0.3;
-      CB.add(box(2.2, 2.42, y - 0.075, y + 0.075, z - 0.075, z + 0.075, M.black));
-      CB.add(box(2.41, 2.435, y - 0.057, y + 0.057, z - 0.057, z + 0.057, M.amber));
+  const rack = (x, h, n, sz, wz) => {
+    const y0 = roofY(x, 0);
+    const yb = y0 + h;
+    for (const sd of [1, -1]) {
+      // chân giá: tấm nghiêng + ốc chân
+      CB.add(box(x - 0.08, x + 0.04, y0, yb, sd * wz - 0.035, sd * wz + 0.035, M.dark));
+      CB.add(box(x - 0.14, x + 0.1, y0, y0 + 0.03, sd * wz - 0.07, sd * wz + 0.07, M.plate));
+      bolt(CB, [x - 0.1, y0 + 0.03, sd * wz], [0, 1, 0]);
+      bolt(CB, [x + 0.06, y0 + 0.03, sd * wz], [0, 1, 0]);
     }
-  }
-  CB.add(box(2.42, 2.45, 2.92, 2.96, -0.5, 0.5, M.led));
-  // giàn đèn giữa: giá đỏ + 4 đèn
-  CB.add(box(0.8, 1.0, 2.9, 2.96, -0.5, 0.5, M.red));
-  for (let c = 0; c < 4; c++) {
-    const z = -0.36 + c * 0.24;
-    CB.add(box(0.82, 0.98, 2.96, 3.1, z - 0.065, z + 0.065, M.black));
-    CB.add(box(0.975, 0.995, 2.975, 3.085, z - 0.05, z + 0.05, M.amber));
-    bolt(CB, [0.9, 2.96, z + 0.09], [0, 1, 0]);
-  }
-  ant(CB, 1.45, 0.58, 1.2);
+    CB.add(box(x - 0.1, x + 0.06, yb, yb + 0.05, -wz - 0.06, wz + 0.06, M.black));
+    for (let c = 0; c < n; c++) lamp(CB, x, yb + 0.05 + sz / 2, -((n - 1) / 2) * (sz + 0.05) + c * (sz + 0.05), sz);
+    boltRow(CB, [x - 0.08, yb + 0.05, -wz], [x - 0.08, yb + 0.05, wz], [0, 1, 0], 0.14);
+  };
+  rack(2.2, 0.08, 5, 0.16, 0.5);
+  rack(1.7, 0.2, 5, 0.18, 0.55);
+  CB.add(box(2.56, 2.59, roofY(2.58, 0) + 0.02, roofY(2.58, 0) + 0.05, -0.5, 0.5, M.led));
+  ant(CB, 2.0, 0.62, 1.35, 0.05);
+  ant(CB, 1.9, -0.62, 1.1, 0.05);
   ant(CB, 0.55, -0.6, 0.8);
   // cáp đỏ: giàn đèn → nóc → ăng-ten; nóc → bệ phóng
-  CB.add(cable([[2.2, 2.94, 0.32], [1.8, 2.93, 0.42], [1.5, 2.92, 0.55]], 0.016, M.red));
-  CB.add(cable([[0.85, 2.93, -0.3], [0.5, 2.92, -0.36], [0.22, 2.91, -0.38]], 0.02, M.red));
+  CB.add(cable([[2.2, 3.05, 0.32], [1.8, 3.04, 0.42], [1.5, 3.04, 0.55]], 0.016, M.red));
+  CB.add(cable([[0.85, 3.04, -0.3], [0.5, 3.04, -0.36], [0.22, 3.04, -0.38]], 0.02, M.red));
   anchor('cabin', CB, 1.15, 2.66, 0.95);
-  anchor('lightbar', CB, 2.43, 3.2, 0.45);
+  anchor('lightbar', CB, 1.75, 3.4, 0.45);
 
-  // ============================================================ BỆ TÊN LỬA: trống xoay 12 ống trên nóc sau (bệ xoay, càng chữ U, trống, mặt bát giác)
-  const YB0 = 2.9;
-  const pod = part('pod', V(-2.35, 3.4, 0), V(-0.35, 1, 0), 3.3, 0);
+  // ============================================================ BỆ TÊN LỬA: trống xoay 9 ống trên nóc sau (bệ xoay, càng chữ U, trống, mặt bát giác)
+  const YB0 = 3.0;
+  const pod = part('pod', V(-2.1, 3.4, 0), V(-0.35, 1, 0), 3.3, 0);
   const PD = pod.inner;
-  PD.add(cylAt(0.62, 0.08, M.plate, [-2.35, YB0 + 0.02, 0], 'y', 40));
-  PD.add(cylAt(0.56, 0.05, M.dark, [-2.35, YB0 + 0.085, 0], 'y', 40));
-  boltRing(PD, [-2.35, YB0 + 0.06, 0], [0, 1, 0], 0.59, 20);
-  boltRing(PD, [-2.35, YB0 + 0.11, 0], [0, 1, 0], 0.47, 14);
+  PD.add(cylAt(0.62, 0.08, M.plate, [-2.1, YB0 + 0.02, 0], 'y', 40));
+  PD.add(cylAt(0.56, 0.05, M.dark, [-2.1, YB0 + 0.085, 0], 'y', 40));
+  boltRing(PD, [-2.1, YB0 + 0.06, 0], [0, 1, 0], 0.59, 20);
+  boltRing(PD, [-2.1, YB0 + 0.11, 0], [0, 1, 0], 0.47, 14);
   const yaw = new THREE.Group();
-  yaw.position.set(-2.35, YB0 + 0.11, 0);
+  yaw.position.set(-2.1, YB0 + 0.11, 0);
   PD.add(yaw);
-  yaw.add(cylAt(0.4, 0.16, M.white, [0, 0.08, 0], 'y', 32));
-  const yawRing = mesh(new THREE.TorusGeometry(0.4, 0.02, 8, 40), M.red, [0, 0.16, 0]);
+  yaw.add(cylAt(0.44, 0.12, M.white, [0, 0.06, 0], 'y', 32));
+  const yawRing = mesh(new THREE.TorusGeometry(0.44, 0.02, 8, 40), M.red, [0, 0.12, 0]);
   yawRing.rotation.x = Math.PI / 2; // xoay vòng, không xoay cả bệ (add() trả về nhóm cha)
   yaw.add(yawRing);
-  const PW = 0.5;
+  const PW = 0.54;
   const YB = [];
   for (const zs of [1, -1]) {
-    yaw.add(prism([[-0.32, 0.1], [0.32, 0.1], [0.2, 0.66], [-0.2, 0.66]], zs > 0 ? PW + 0.02 : -(PW + 0.1), zs > 0 ? PW + 0.1 : -(PW + 0.02), M.grey, 0.015));
-    yaw.add(cylAt(0.11, 0.12, M.dark, [0, 0.58, zs * (PW + 0.1)], 'z'));
-    YB.push([0, 0.58, zs * (PW + 0.16), 0, 0, zs]);
-    for (const [x, y] of [[-0.24, 0.2], [0.24, 0.2], [-0.14, 0.6], [0.14, 0.6]]) YB.push([x, y, zs * (PW + 0.1), 0, 0, zs]);
+    yaw.add(prism([[-0.5, 0.1], [0.5, 0.1], [0.26, 0.58], [-0.26, 0.58]], zs > 0 ? PW + 0.02 : -(PW + 0.1), zs > 0 ? PW + 0.1 : -(PW + 0.02), M.grey, 0.015));
+    yaw.add(cylAt(0.12, 0.12, M.dark, [0, 0.5, zs * (PW + 0.1)], 'z'));
+    YB.push([0, 0.5, zs * (PW + 0.16), 0, 0, zs]);
+    for (const [x, y] of [[-0.4, 0.18], [0.4, 0.18], [-0.2, 0.5], [0.2, 0.5], [0, 0.3]]) YB.push([x, y, zs * (PW + 0.1), 0, 0, zs]);
   }
   for (const b of YB) bolt(yaw, b.slice(0, 3), b.slice(3));
   const pitch = new THREE.Group();
-  pitch.position.set(0, 0.58, 0);
+  pitch.position.set(0, 0.5, 0);
   yaw.add(pitch);
-  const PL = 0.72; // mặt trước trống (tên lửa ra theo +x)
-  const PH = 0.46; // bán kính trống
-  pitch.add(cylAt(PH, 1.36, M.white, [0, 0, 0], 'x', 40));
+  const PL = 0.92; // mặt trước trống (tên lửa ra theo +x)
+  const PH = 0.5; // bán kính trống
+  const PB = -1.28; // đáy sau trống: trống dài ~2,2 m nằm ngang như ảnh gốc
+  pitch.add(cylAt(PH, PL - PB, M.white, [(PL + PB) / 2, 0, 0], 'x', 48));
+  // gân dọc trắng ngà giữa các đai (trống trong ảnh có rãnh dọc)
+  for (let k = 0; k < 12; k++) {
+    const a = (k / 12) * Math.PI * 2;
+    const g = box(PB + 0.1, PL - 0.1, -0.012, 0.012, PH - 0.004, PH + 0.012, M.plate);
+    const gg = new THREE.Group();
+    gg.rotation.x = a;
+    gg.add(g);
+    pitch.add(gg);
+  }
   // đai xám bắt ốc quanh trống
-  for (const x of [-0.52, -0.2, 0.12, 0.44]) {
-    pitch.add(cylAt(PH + 0.018, 0.06, M.grey, [x, 0, 0], 'x', 40));
-    for (let k = 0; k < 16; k++) {
-      const a = (k / 16) * Math.PI * 2;
-      bolt(pitch, [x, Math.cos(a) * (PH + 0.018), Math.sin(a) * (PH + 0.018)], [0, Math.cos(a), Math.sin(a)]);
+  for (const x of [-1.12, -0.78, -0.44, -0.1, 0.24, 0.58]) {
+    pitch.add(cylAt(PH + 0.03, 0.09, M.grey, [x, 0, 0], 'x', 48));
+    for (let k = 0; k < 20; k++) {
+      const a = (k / 20) * Math.PI * 2;
+      bolt(pitch, [x, Math.cos(a) * (PH + 0.03), Math.sin(a) * (PH + 0.03)], [0, Math.cos(a), Math.sin(a)]);
     }
   }
   // sọc đỏ dọc trống + nắp sau tối có cánh
-  pitch.add(box(-0.66, 0.66, PH - 0.01, PH + 0.012, -0.05, 0.05, M.red));
-  pitch.add(cylAt(0.36, 0.3, M.dark, [-0.83, 0, 0], 'x', 32));
+  pitch.add(box(PB + 0.05, PL - 0.08, PH - 0.01, PH + 0.02, -0.05, 0.05, M.red));
+  pitch.add(cylAt(PH + 0.02, 0.1, M.grey, [PB - 0.05, 0, 0], 'x', 48));
+  pitch.add(cylAt(0.38, 0.22, M.grey, [PB - 0.2, 0, 0], 'x', 32));
   for (let k = 0; k < 8; k++) {
     const a = (k / 8) * Math.PI * 2;
-    const f = box(-0.97, -0.7, -0.015, 0.015, 0.34, 0.42, M.plate);
+    const f = box(PB - 0.32, PB - 0.06, -0.015, 0.015, 0.36, 0.46, M.plate);
     const fg = new THREE.Group();
     fg.rotation.x = a;
     fg.add(f);
     pitch.add(fg);
   }
-  boltRing(pitch, [-0.98, 0, 0], [-1, 0, 0], 0.28, 10);
-  // mặt trước bát giác: viền đỏ + tấm trắng + 12 miệng ống đỏ
-  const face = cylAt(0.54, 0.06, M.red, [PL - 0.03, 0, 0], 'x', 8);
+  boltRing(pitch, [PB - 0.31, 0, 0], [-1, 0, 0], 0.3, 12);
+  boltRing(pitch, [PB - 0.1, 0, 0], [-1, 0, 0], PH - 0.04, 20);
+  // mặt trước bát giác: viền đỏ + tấm trắng + 9 miệng ống đỏ
+  const face = cylAt(0.58, 0.08, M.red, [PL - 0.03, 0, 0], 'x', 8);
   face.rotation.x = Math.PI / 8;
   pitch.add(face);
-  const face2 = cylAt(0.47, 0.05, M.white, [PL, 0, 0], 'x', 8);
+  const face2 = cylAt(0.5, 0.05, M.white, [PL + 0.01, 0, 0], 'x', 8);
   face2.rotation.x = Math.PI / 8;
   pitch.add(face2);
   const TUBES = [];
-  for (let k = 0; k < 9; k++) {
-    const a = Math.PI / 2 + (k / 9) * Math.PI * 2;
-    TUBES.push([Math.sin(a) * 0.3, Math.cos(a) * 0.3]);
-  }
-  for (let k = 0; k < 3; k++) {
-    const a = Math.PI / 6 + (k / 3) * Math.PI * 2;
-    TUBES.push([Math.sin(a) * 0.105, Math.cos(a) * 0.105]);
+  // 9 ống như ảnh gốc: 1 giữa + 8 vòng ngoài
+  TUBES.push([0, 0]);
+  for (let k = 0; k < 8; k++) {
+    const a = (k / 8) * Math.PI * 2;
+    TUBES.push([Math.sin(a) * 0.31, Math.cos(a) * 0.31]);
   }
   for (const [y, z] of TUBES) {
-    pitch.add(cylAt(0.078, 0.06, M.dark, [PL + 0.03, y, z], 'x', 20));
-    const lip = mesh(new THREE.TorusGeometry(0.072, 0.017, 8, 24), M.red, [PL + 0.062, y, z]);
+    pitch.add(cylAt(0.09, 0.08, M.black, [PL + 0.04, y, z], 'x', 20));
+    const lip = mesh(new THREE.TorusGeometry(0.085, 0.02, 8, 24), M.red, [PL + 0.08, y, z]);
     lip.rotation.y = Math.PI / 2;
     pitch.add(lip);
     pitch.add(cylAt(0.064, 0.01, M.red, [PL + 0.01, y, z], 'x', 20));
   }
   for (let k = 0; k < 8; k++) {
     const a = Math.PI / 8 + (k / 8) * Math.PI * 2;
-    bolt(pitch, [PL + 0.026, Math.sin(a) * 0.45, Math.cos(a) * 0.45], [1, 0, 0], 'hex', M.boltW);
+    bolt(pitch, [PL + 0.036, Math.sin(a) * 0.47, Math.cos(a) * 0.47], [1, 0, 0], 'hex', M.boltW);
   }
   // railgun đồng trục trên vai phải trống: nòng đôi ray + cuộn tụ điện
   const rg = new THREE.Group();
-  rg.position.set(0, 0.32, PW - 0.08);
+  rg.position.set(-0.2, 0.36, PW - 0.02);
   for (const dy of [-0.04, 0.04]) rg.add(box(-0.5, 1.25, dy - 0.016, dy + 0.016, -0.028, 0.028, M.steel));
   rg.add(box(-0.6, 0.1, -0.09, 0.09, -0.09, 0.09, M.dark));
   for (let i = 0; i < 5; i++) rg.add(cylAt(0.1, 0.035, M.red, [-0.52 + i * 0.14, 0, 0], 'x', 20));
   rg.add(box(1.2, 1.28, -0.07, 0.07, -0.05, 0.05, M.dark));
   for (const x of [-0.45, -0.05]) bolt(rg, [x, 0.09, 0], [0, 1, 0]);
   pitch.add(rg);
-  pitch.add(box(-0.4, 0.2, 0.2, 0.3, 0.25, PW - 0.08, M.dark));
+  pitch.add(box(-0.6, 0.0, 0.24, 0.34, 0.3, PW - 0.02, M.dark));
   // cáp cấp điện bệ phóng
   PD.add(cable([[-1.55, YB0 + 0.02, -0.32], [-1.85, YB0 + 0.08, -0.42], [-2.1, YB0 + 0.16, -0.4]], 0.022, M.red));
-  // tên lửa: 12 thân trắng, mũi đỏ ló khỏi miệng ống, đuôi lửa
-  const RK_BODY = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.06, 0.06, 0.9, 14).rotateZ(-Math.PI / 2), M.white, 12);
-  const RK_NOSE = new THREE.InstancedMesh(new THREE.ConeGeometry(0.06, 0.2, 14).rotateZ(-Math.PI / 2).translate(0.55, 0, 0), M.red, 12);
-  const RK_FIN = new THREE.InstancedMesh(new THREE.BoxGeometry(0.16, 0.18, 0.012).translate(-0.38, 0, 0), M.red, 12);
-  const RK_FLAME = new THREE.InstancedMesh(new THREE.ConeGeometry(0.055, 0.7, 12).rotateZ(Math.PI / 2).translate(-0.8, 0, 0), M.flame, 12);
+  // tên lửa: 9 thân trắng, mũi đỏ ló khỏi miệng ống, đuôi lửa
+  const RK_BODY = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.07, 0.07, 0.9, 14).rotateZ(-Math.PI / 2), M.white, 9);
+  const RK_NOSE = new THREE.InstancedMesh(new THREE.ConeGeometry(0.06, 0.2, 14).rotateZ(-Math.PI / 2).translate(0.55, 0, 0), M.red, 9);
+  const RK_FIN = new THREE.InstancedMesh(new THREE.BoxGeometry(0.16, 0.18, 0.012).translate(-0.38, 0, 0), M.red, 9);
+  const RK_FLAME = new THREE.InstancedMesh(new THREE.ConeGeometry(0.055, 0.7, 12).rotateZ(Math.PI / 2).translate(-0.8, 0, 0), M.flame, 9);
   for (const im of [RK_BODY, RK_NOSE, RK_FIN, RK_FLAME]) {
     im.castShadow = im !== RK_FLAME;
     im.frustumCulled = false;
@@ -1011,7 +1031,7 @@ export function buildXe(M) {
     link(o.stub, [x, R0 + tr, kz], [x, R0 + tr, zs * 1.2]);
     // coil-over: mắt dưới trên càng dưới, mắt trên ở giá dưới gờ vai; lò xo co giãn đúng hành trình
     const a = [x + cd * 0.22, 0.58 + tr, zs * 0.99];
-    const b = [x + cd * 0.75, 1.76, zs * 0.99];
+    const b = [x + cd * 0.75, 1.95, zs * 0.99];
     const at = (k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
     link(o.capB, at(0), at(0.06));
     link(o.body, at(0.04), at(0.55));

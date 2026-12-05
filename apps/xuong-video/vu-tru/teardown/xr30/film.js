@@ -1,5 +1,5 @@
 // SCORPION XR-30, phim tour: nổ máy, lăn bánh, soi cụm bánh + giảm xóc, soi cabin, overdrive, khoá mục tiêu và phóng loạt
-// 12 tên lửa, bật khiên xung, tách rời toàn bộ trên bàn xoay, lắp lại rồi đứng chào. Mốc thời gian đọc từ
+// 9 tên lửa, bật khiên xung, tách rời toàn bộ trên bàn xoay, lắp lại rồi đứng chào. Mốc thời gian đọc từ
 // ../xr30-film/timeline.json. render(t) là hàm thuần của t.
 import {runSim} from 'teardown-kit/runtime.js';
 import TL from '../xr30-film/timeline.json';
@@ -54,7 +54,7 @@ export const stateAt = (t) => {
 
 // ------------------------------------------------------------ góc máy (u = giây từ lúc chuyển)
 const VIEW_FN = {
-  hero: (u, y) => ({tx: 0, ty: y + 1.5, tz: 0, az: 34 + 1.2 * u, el: 13, d: 23}),
+  hero: (u, y) => ({tx: 0, ty: y + 1.5, tz: 0, az: -34 - 1.0 * u, el: 12, d: 17.5}),
   wheels: (u, y) => ({tx: 0.2, ty: y + 0.9, tz: 1.4, az: 72 + 1.1 * u, el: 7, d: 14}),
   cabin: (u, y) => ({tx: 2.1, ty: y + 2.5, tz: 0, az: 30 + 1.2 * u, el: 17, d: 11}),
   side: (u, y) => ({tx: 0, ty: y + 1.3, tz: 0, az: 98 - 1.4 * u, el: 5, d: 20}),
@@ -118,7 +118,7 @@ const CALLS = [
   ['cabin', 'ARMORED CABIN', 'CREW 1 · FACETED GLAZING'],
   ['lightbar', 'ROOF LIGHT BAR', 'LED ARRAY · 360° SCAN'],
   ['grille', 'SCORPION GRILLE', 'AMBER DRL · SENSOR NOSE'],
-  ['pod', 'ROTARY MISSILE POD', '12 TUBES · RAILGUN'],
+  ['pod', 'ROTARY MISSILE POD', '9 TUBES · RAILGUN'],
   ['power', 'HYBRID POWERPACK', '1,280 KW · 210 KWH'],
   ['armor', 'SIDE ARMOR', 'MODULAR PLATE · EMP SHIELD'],
 ];
@@ -138,8 +138,8 @@ export function makeFrame(ui, st) {
     const e = s.explode(t);
     const pct = Math.round(e * 100);
     const kmh = Math.round(s.kmh);
-    const firing = t >= E.fire && t < E.fire + 12 * 0.13 + 1.2;
-    const away = Math.max(0, Math.min(12, Math.floor((t - E.fire) / 0.13) + 1));
+    const firing = t >= E.fire && t < E.fire + 9 * 0.13 + 1.2;
+    const away = Math.max(0, Math.min(9, Math.floor((t - E.fire) / 0.13) + 1));
     let mode = 'STANDBY';
     let modeSub = 'SYSTEMS CHECK · CREW 1 ABOARD';
     if (t >= E.start) [mode, modeSub] = ['IGNITION', 'HYBRID BUS 768 V · ONLINE'];
@@ -148,7 +148,7 @@ export function makeFrame(ui, st) {
     if (view === 'cabin') modeSub = `${kmh} KM/H · CREW STATION · HUD`;
     if (s.od > 0.3) [mode, modeSub] = ['OVERDRIVE', `${Math.round(s.powerKW)} KW · ${kmh} KM/H`];
     if (s.aim > 0.3) [mode, modeSub] = ['TARGET LOCK', 'POD ELEVATED · RAILGUN CHARGED'];
-    if (firing) [mode, modeSub] = ['ROCKET SALVO', `TUBE ${away} / 12 AWAY`];
+    if (firing) [mode, modeSub] = ['ROCKET SALVO', `TUBE ${away} / 9 AWAY`];
     if (s.shield > 0.3) [mode, modeSub] = ['SHIELD PULSE', 'EMP DOME · R 6.4 M'];
     if (t >= E.explode && e > 0.03) [mode, modeSub] = ['TEARDOWN', `TURNTABLE ${Math.round((s.turn * 180) / Math.PI)}° · ${pct}% APART`];
     if (t >= E.reassemble) [mode, modeSub] = ['REASSEMBLY', e > 0.02 ? `${pct}% APART · PARTS SEATING` : 'ALL PARTS SEATED · TORQUED'];

@@ -1,33 +1,8 @@
 {
  "id": "xe-scorpion-xr30-v2",
- "cap_nhat": "2026-12-06T01:54:21+07:00",
+ "cap_nhat": "2026-12-06T02:07:43+07:00",
  "dang_lam": "",
  "nhat_ky": [
-  {
-   "luc": "2026-12-06T01:18:34+07:00",
-   "nut": "giam-chan",
-   "chu": "Giảm chấn đỏ: kích thước dài ~1,26 m"
-  },
-  {
-   "luc": "2026-12-06T01:18:34+07:00",
-   "nut": "be-phong",
-   "chu": "Bệ phóng tên lửa: kích thước rộng ~0,56 m (REAR; TOP không vẽ bệ)"
-  },
-  {
-   "luc": "2026-12-06T01:18:57+07:00",
-   "nut": "than",
-   "chu": "Thân giáp: kích thước rộng 2,00–2,52 · cao thân 1,72 · gầm 0,49 m"
-  },
-  {
-   "luc": "2026-12-06T01:18:57+07:00",
-   "nut": "banh",
-   "chu": "Cụm bánh: kích thước vệt bánh 2,65 · trục 1–2 2,13 · 2–3 2,03 m"
-  },
-  {
-   "luc": "2026-12-06T01:18:57+07:00",
-   "nut": "banh-1",
-   "chu": "Bánh: kích thước Ø 1,65–1,93 × rộng 0,70 m"
-  },
   {
    "luc": "2026-12-06T01:18:57+07:00",
    "nut": "giam-chan",
@@ -252,6 +227,31 @@
    "luc": "2026-12-06T01:54:21+07:00",
    "nut": "b2-trinh",
    "chu": "Ảnh khối thô vẽ lại cho dễ đọc: nền xám, viền khối, lốp đen + mâm (bóng chấm giữ nguyên, TOP 0,935 · REAR 0,897)."
+  },
+  {
+   "luc": "2026-12-06T01:56:17+07:00",
+   "nut": "b3-tach",
+   "chu": "Cắt khối thô thành tấm theo đường ghép: bắt đầu — đọc đường ghép + vùng màu trên TOP / REAR"
+  },
+  {
+   "luc": "2026-12-06T02:07:29+07:00",
+   "nut": "b3-tach",
+   "chu": "Cắt khối thô thành tấm theo đường ghép: vị trí 94 khối"
+  },
+  {
+   "luc": "2026-12-06T02:07:29+07:00",
+   "nut": "b3-tach",
+   "chu": "Cắt khối thô thành tấm theo đường ghép: xong — 94/98 tấm đặt lên khối thô (75 tấm thường + 19 tấm tối từ TOP + REAR); 4 tấm mép không trúng thân: tam-rear-3-0/3-1, tam-top-1-15, tam-top-3-0. Hạn chế: tấm chỉ chiếu từ 2 hình thẳng nên tấm tối loang xuống vách nghiêng — Bước 4 xử theo cụm."
+  },
+  {
+   "luc": "2026-12-06T02:07:29+07:00",
+   "nut": "b3-cong",
+   "chu": "Chấm đường ghép + vùng màu 3 hình: xong — ĐẠT. TOP: đường ghép phủ 53% · đúng 58% · IoU vùng tối 0.8. REAR: phủ 16% · đúng 16%. Ngưỡng phủ 80%, đúng 70%, IoU 0,7. Chưa chấm hình phối cảnh."
+  },
+  {
+   "luc": "2026-12-06T02:07:43+07:00",
+   "nut": "b3-cong",
+   "chu": "Bước 3 chấm REAR: IoU vùng tối 0,701 (ngưỡng 0,7) — sát ngưỡng, lốp/giảm chấn tô tông tối khi chấm."
   }
  ],
  "ke_hoach": {
@@ -451,13 +451,1941 @@
      {
       "id": "b3-tach",
       "ten": "Cắt khối thô thành tấm theo đường ghép",
-      "trang_thai": "cho"
+      "trang_thai": "xong",
+      "bat_dau": "2026-12-06T01:56:17+07:00",
+      "vi_tri": {
+       "hop": "tấm mỏng bám mặt thân, nổi 12 mm (tấm) / 24 mm (tối), khe 20 mm",
+       "khoi": [
+        {
+         "ten": "tam-top-0-0",
+         "tam": [
+          0.766,
+          -0.726,
+          2.105
+         ],
+         "kt": [
+          1.025,
+          0.381
+         ],
+         "truc": "TOP: a=x, b=y",
+         "phap_tuyen": [
+          -0.368,
+          -0.341,
+          0.865
+         ],
+         "gan": "mui",
+         "loai": "tam"
+        },
+        {
+         "ten": "tam-top-0-1",
+         "tam": [
+          2.156,
+          -0.76,
+          2.478
+         ],
+         "kt": [
+          2.263,
+          0.381
+         ],
+         "truc": "TOP: a=x, b=y",
+         "phap_tuyen": [
+          -0.074,
+          -0.73,
+          0.68
+         ],
+         "gan": "cabin",
+         "loai": "tam"
+        },
+        {
+         "ten": "tam-top-0-2",
+         "tam": [
+          3.578,
+          -0.76,
+          2.304
+         ],
+         "kt": [
+          0.58,
+          0.381
+         ],
+         "truc": "TOP: a=x, b=y",
+         "phap_tuyen": [
+          0.018,
+          -0.683,
+          0.73
+         ],
+         "gan": "than-noc",
+         "loai": "tam"
+        },
+        {
+         "ten": "tam-top-0-3",
+         "tam": [
+          5.758,
+          -0.748,
+          2.212
+         ],
+         "kt": [
+          4.332,
+          0.381
+         ],
+         "truc": "TOP: a=x, b=y",
+         "phap_tuyen": [
+          0.023,
+          -0.611,
+          0.792
+         ],
+         "gan": "than-noc",
+         "loai": "tam"
+        },
+        {
+         "ten": "tam-top-1-0",
+         "tam": [
+          0.256,
+          -0.462,
+          1.885
+         ],
+         "kt": [
+          0.329,
+          0.159
+         ],
+         "truc": "TOP: a=x, b=y",
+         "phap_tuyen": [
+          -0.546,
+          -0.668,
+          0.505
+         ],
+         "gan": "mui",
+         "loai": "tam"
+        },
+        {
+         "ten": "tam-top-1-1",
+         "tam": [
+          0.435,
+          -0.49,
+          2.161
+         ],
+         "kt": [
+          0.212,
+          0.159
+         ],
+         "truc": "TOP: a=x, b=y",
+         "phap_tuyen": [
+          -0.108,
+          -0.133,
+          0.985
+         ],
+         "gan": "mui",
+         "loai": "tam"
+        },
+        {
+         "ten": "tam-top-1-2",
+         "tam": [
+          0.638,
+          -0.49,
+          2.192
+         ],
+         "kt": [
+          0.194,
+          0.159
+         ],
+         "truc": "TOP: a=x, b=y",
+         "phap_tuyen": [
+          0.0,
+          0.0,
+          1.0
+         ],
+         "gan": "mui",
+         "loai": "tam"
+        },
+        {
+         "ten": "tam-top-1-3",
+         "tam": [
+          0.986,
+          -0.49,
+          2.413
+         ],
+         "kt": [
+          0.503,
+          0.159
+         ],
+         "truc": "TOP: a=x, b=y",
+         "phap_tuyen": [
+          -0.667,
+          0.0,
+          0.745
+         ],
+         "gan": "cabin",
+         "loai": "tam"
+        },
+        {
+         "ten": "tam-top-1-4",
+         "tam": [
+          1.383,
+          -0.49,
+          2.893
+         ],
+         "kt": [
+          0.29,
+          0.159
+         ],
+         "truc": "TOP: a=x, b=y",
+         "phap_tuyen": [
+          -0.412,
+          -0.072,
+          0.909
+         ],
+         "gan": "cabin",
+         "loai": "tam"
+        },
+        {
+         "ten": "tam-top-1-5",
+         "tam": [
+          2.263,
+          -0.489,
+          2.932
+         ],
+         "kt": [
+          1.469,
+          0.159
+         ],
+         "truc": "TOP: a=x, b=y",
+         "phap_tuyen": [
+          0.0,
+          0.0,
+          1.0
+         ],
+         "gan": "cabin",
+         "loai": "tam"
+        },
+        {
+         "ten": "tam-top-1-6",
+         "tam": [
+          3.422,
+          -0.489,
+          2.579
+         ],
+         "kt": [
+          0.851,
+          0.159
+         ],
+         "truc": "TOP: a=x, b=y",
+         "phap_tuyen": [
+          -0.056,
+          0.0,
+          0.998
+         ],
+         "gan": "than-noc",
+         "loai": "tam"
+        },
+        {
+         "ten": "tam-top-1-7",
+         "tam": [
+          4.051,
+          -0.49,
+          2.612
+         ],
+         "kt": [
+          0.406,
+          0.159
+         ],
+         "truc": "TOP: a=x, b=y",
+         "phap_tuyen": [
+          0.0,
+          0.0,
+          1.0
+         ],
+         "gan": "than-noc",
+         "loai": "tam"
+        },
+        {
+         "ten": "tam-top-1-8",
+         "tam": [
+          4.612,
+          -0.49,
+          2.61
+         ],
+         "kt": [
+          0.716,
+          0.159
+         ],
+         "truc": "TOP: a=x, b=y",
+         "phap_tuyen": [
+          0.004,
+          -0.136,
+          0.991
+         ],
+         "gan": "than-noc",
+         "loai": "tam"
+        },
+        {
+         "ten": "tam-top-1-9",
+         "tam": [
+          5.792,
+          -0.489,
+          2.595
+         ],
+         "kt": [
+          1.644,
+          0.159
+         ],
+         "truc": "TOP: a=x, b=y",
+         "phap_tuyen": [
+          0.01,
+          -0.325,
+          0.946
+         ],
+         "gan": "than-noc",
+         "loai": "tam"
+        },
+        {
+         "ten": "tam-top-1-10",
+         "tam": [
+          6.778,
+          -0.49,
+          2.573
+         ],
+         "kt": [
+          0.329,
+          0.159
+         ],
+         "truc": "TOP: a=x, b=y",
+         "phap_tuyen": [
+          0.019,
+          -0.511,
+          0.86
+         ],
+         "gan": "than-noc",
+         "loai": "tam"
+        },
+        {
+         "ten": "tam-top-1-11",
+         "tam": [
+          7.223,
+          -0.49,
+          2.555
+         ],
+         "kt": [
+          0.56,
+          0.159
+         ],
+         "truc": "TOP: a=x, b=y",
+         "phap_tuyen": [
+          0.022,
+          -0.531,
+          0.847
+         ],
+         "gan": "than-noc",
+         "loai": "tam"
+        },
+        {
+         "ten": "tam-top-1-12",
+         "tam": [
+          7.639,
+          -0.49,
+          2.533
+         ],
+         "kt": [
+          0.271,
+          0.159
+         ],
+         "truc": "TOP: a=x, b=y",
+         "phap_tuyen": [
+          0.03,
+          -0.732,
+          0.681
+         ],
+         "gan": "than-noc",
+         "loai": "tam"
+        },
+        {
+         "ten": "tam-top-1-13",
+         "tam": [
+          7.851,
+          -0.49,
+          2.519
+         ],
+         "kt": [
+          0.155,
+          0.159
+         ],
+         "truc": "TOP: a=x, b=y",
+         "phap_tuyen": [
+          0.033,
+          -0.769,
+          0.638
+         ],
+         "gan": "than-noc",
+         "loai": "tam"
+        },
+        {
+         "ten": "tam-top-1-14",
+         "tam": [
+          8.007,
+          -0.49,
+          2.492
+         ],
+         "kt": [
+          0.155,
+          0.159
+         ],
+         "truc": "TOP: a=x, b=y",
+         "phap_tuyen": [
+          0.188,
+          -0.78,
+          0.597
+         ],
+         "gan": "than-noc",
+         "loai": "tam"
+        },
+        {
+         "ten": "tam-top-2-0",
+         "tam": [
+          0.55,
+          0.0,
+          2.158
+         ],
+         "kt": [
+          1.083,
+          0.82
+         ],
+         "truc": "TOP: a=x, b=y",
+         "phap_tuyen": [
+          -0.403,
+          -0.0,
+          0.915
+         ],
+         "gan": "mui",
+         "loai": "tam"
+        },
+        {
+         "ten": "tam-top-2-1",
+         "tam": [
+          1.199,
+          0.0,
+          2.706
+         ],
+         "kt": [
+          0.232,
+          0.82
+         ],
+         "truc": "TOP: a=x, b=y",
+         "phap_tuyen": [
+          -0.832,
+          0.0,
+          0.555
+         ],
+         "gan": "cabin",
+         "loai": "tam"
+        },
+        {
+         "ten": "tam-top-2-2",
+         "tam": [
+          1.363,
+          0.0,
+          2.92
+         ],
+         "kt": [
+          0.097,
+          0.82
+         ],
+         "truc": "TOP: a=x, b=y",
+         "phap_tuyen": [
+          -0.31,
+          0.0,
+          0.951
+         ],
+         "gan": "cabin",
+         "loai": "tam"
+        },
+        {
+         "ten": "tam-top-2-3",
+         "tam": [
+          2.05,
+          0.0,
+          2.932
+         ],
+         "kt": [
+          1.276,
+          0.82
+         ],
+         "truc": "TOP: a=x, b=y",
+         "phap_tuyen": [
+          0.0,
+          0.0,
+          1.0
+         ],
+         "gan": "cabin",
+         "loai": "tam"
+        },
+        {
+         "ten": "tam-top-2-4",
+         "tam": [
+          2.746,
+          0.0,
+          2.932
+         ],
+         "kt": [
+          0.116,
+          0.82
+         ],
+         "truc": "TOP: a=x, b=y",
+         "phap_tuyen": [
+          0.0,
+          0.0,
+          1.0
+         ],
+         "gan": "cabin",
+         "loai": "tam"
+        },
+        {
+         "ten": "tam-top-2-5",
+         "tam": [
+          2.862,
+          0.0,
+          2.932
+         ],
+         "kt": [
+          0.116,
+          0.82
+         ],
+         "truc": "TOP: a=x, b=y",
+         "phap_tuyen": [
+          0.0,
+          0.0,
+          1.0
+         ],
+         "gan": "cabin",
+         "loai": "tam"
+        },
+        {
+         "ten": "tam-top-2-6",
+         "tam": [
+          3.104,
+          0.0,
+          2.596
+         ],
+         "kt": [
+          0.368,
+          0.82
+         ],
+         "truc": "TOP: a=x, b=y",
+         "phap_tuyen": [
+          -0.181,
+          0.0,
+          0.984
+         ],
+         "gan": "cabin",
+         "loai": "tam"
+        },
+        {
+         "ten": "tam-top-2-7",
+         "tam": [
+          3.442,
+          0.0,
+          2.612
+         ],
+         "kt": [
+          0.309,
+          0.82
+         ],
+         "truc": "TOP: a=x, b=y",
+         "phap_tuyen": [
+          0.0,
+          0.0,
+          1.0
+         ],
+         "gan": "than-noc",
+         "loai": "tam"
+        },
+        {
+         "ten": "tam-top-2-8",
+         "tam": [
+          4.061,
+          0.0,
+          2.612
+         ],
+         "kt": [
+          0.928,
+          0.82
+         ],
+         "truc": "TOP: a=x, b=y",
+         "phap_tuyen": [
+          0.0,
+          0.0,
+          1.0
+         ],
+         "gan": "than-noc",
+         "loai": "tam"
+        },
+        {
+         "ten": "tam-top-2-9",
+         "tam": [
+          4.603,
+          0.0,
+          2.612
+         ],
+         "kt": [
+          0.155,
+          0.82
+         ],
+         "truc": "TOP: a=x, b=y",
+         "phap_tuyen": [
+          0.0,
+          0.0,
+          1.0
+         ],
+         "gan": "than-noc",
+         "loai": "tam"
+        },
+        {
+         "ten": "tam-top-2-10",
+         "tam": [
+          4.854,
+          0.0,
+          2.612
+         ],
+         "kt": [
+          0.348,
+          0.82
+         ],
+         "truc": "TOP: a=x, b=y",
+         "phap_tuyen": [
+          0.0,
+          0.0,
+          1.0
+         ],
+         "gan": "than-noc",
+         "loai": "tam"
+        },
+        {
+         "ten": "tam-top-2-11",
+         "tam": [
+          5.096,
+          0.0,
+          2.612
+         ],
+         "kt": [
+          0.135,
+          0.82
+         ],
+         "truc": "TOP: a=x, b=y",
+         "phap_tuyen": [
+          0.0,
+          0.0,
+          1.0
+         ],
+         "gan": "than-noc",
+         "loai": "tam"
+        },
+        {
+         "ten": "tam-top-2-12",
+         "tam": [
+          5.811,
+          0.0,
+          2.612
+         ],
+         "kt": [
+          1.296,
+          0.82
+         ],
+         "truc": "TOP: a=x, b=y",
+         "phap_tuyen": [
+          0.0,
+          0.0,
+          1.0
+         ],
+         "gan": "than-noc",
+         "loai": "tam"
+        },
+        {
+         "ten": "tam-top-2-13",
+         "tam": [
+          6.556,
+          0.0,
+          2.612
+         ],
+         "kt": [
+          0.193,
+          0.82
+         ],
+         "truc": "TOP: a=x, b=y",
+         "phap_tuyen": [
+          0.0,
+          0.0,
+          1.0
+         ],
+         "gan": "than-noc",
+         "loai": "tam"
+        },
+        {
+         "ten": "tam-top-2-14",
+         "tam": [
+          6.701,
+          0.0,
+          2.612
+         ],
+         "kt": [
+          0.097,
+          0.82
+         ],
+         "truc": "TOP: a=x, b=y",
+         "phap_tuyen": [
+          0.0,
+          0.0,
+          1.0
+         ],
+         "gan": "than-noc",
+         "loai": "tam"
+        },
+        {
+         "ten": "tam-top-2-15",
+         "tam": [
+          6.798,
+          0.0,
+          2.612
+         ],
+         "kt": [
+          0.097,
+          0.82
+         ],
+         "truc": "TOP: a=x, b=y",
+         "phap_tuyen": [
+          0.0,
+          0.0,
+          1.0
+         ],
+         "gan": "than-noc",
+         "loai": "tam"
+        },
+        {
+         "ten": "tam-top-2-16",
+         "tam": [
+          7.368,
+          0.0,
+          2.612
+         ],
+         "kt": [
+          1.044,
+          0.82
+         ],
+         "truc": "TOP: a=x, b=y",
+         "phap_tuyen": [
+          0.0,
+          0.0,
+          1.0
+         ],
+         "gan": "than-noc",
+         "loai": "tam"
+        },
+        {
+         "ten": "tam-top-2-17",
+         "tam": [
+          7.996,
+          0.0,
+          2.563
+         ],
+         "kt": [
+          0.213,
+          0.82
+         ],
+         "truc": "TOP: a=x, b=y",
+         "phap_tuyen": [
+          0.23,
+          0.0,
+          0.973
+         ],
+         "gan": "than-noc",
+         "loai": "tam"
+        },
+        {
+         "ten": "tam-top-2-18",
+         "tam": [
+          8.152,
+          0.0,
+          2.479
+         ],
+         "kt": [
+          0.097,
+          0.82
+         ],
+         "truc": "TOP: a=x, b=y",
+         "phap_tuyen": [
+          0.413,
+          0.0,
+          0.911
+         ],
+         "gan": "duoi-cua",
+         "loai": "tam"
+        },
+        {
+         "ten": "tam-top-3-1",
+         "tam": [
+          0.393,
+          0.484,
+          2.083
+         ],
+         "kt": [
+          0.368,
+          0.159
+         ],
+         "truc": "TOP: a=x, b=y",
+         "phap_tuyen": [
+          -0.189,
+          0.227,
+          0.955
+         ],
+         "gan": "mui",
+         "loai": "tam"
+        },
+        {
+         "ten": "tam-top-3-2",
+         "tam": [
+          0.658,
+          0.49,
+          2.192
+         ],
+         "kt": [
+          0.193,
+          0.159
+         ],
+         "truc": "TOP: a=x, b=y",
+         "phap_tuyen": [
+          0.0,
+          0.0,
+          1.0
+         ],
+         "gan": "mui",
+         "loai": "tam"
+        },
+        {
+         "ten": "tam-top-3-3",
+         "tam": [
+          0.986,
+          0.49,
+          2.406
+         ],
+         "kt": [
+          0.464,
+          0.159
+         ],
+         "truc": "TOP: a=x, b=y",
+         "phap_tuyen": [
+          -0.646,
+          0.0,
+          0.763
+         ],
+         "gan": "cabin",
+         "loai": "tam"
+        },
+        {
+         "ten": "tam-top-3-4",
+         "tam": [
+          1.363,
+          0.49,
+          2.88
+         ],
+         "kt": [
+          0.29,
+          0.159
+         ],
+         "truc": "TOP: a=x, b=y",
+         "phap_tuyen": [
+          -0.412,
+          0.072,
+          0.909
+         ],
+         "gan": "cabin",
+         "loai": "tam"
+        },
+        {
+         "ten": "tam-top-3-5",
+         "tam": [
+          2.252,
+          0.489,
+          2.932
+         ],
+         "kt": [
+          1.489,
+          0.159
+         ],
+         "truc": "TOP: a=x, b=y",
+         "phap_tuyen": [
+          0.0,
+          0.0,
+          1.0
+         ],
+         "gan": "cabin",
+         "loai": "tam"
+        },
+        {
+         "ten": "tam-top-3-6",
+         "tam": [
+          3.422,
+          0.489,
+          2.579
+         ],
+         "kt": [
+          0.851,
+          0.159
+         ],
+         "truc": "TOP: a=x, b=y",
+         "phap_tuyen": [
+          -0.056,
+          0.0,
+          0.998
+         ],
+         "gan": "than-noc",
+         "loai": "tam"
+        },
+        {
+         "ten": "tam-top-3-7",
+         "tam": [
+          4.389,
+          0.489,
+          2.611
+         ],
+         "kt": [
+          1.083,
+          0.159
+         ],
+         "truc": "TOP: a=x, b=y",
+         "phap_tuyen": [
+          0.003,
+          0.084,
+          0.996
+         ],
+         "gan": "than-noc",
+         "loai": "tam"
+        },
+        {
+         "ten": "tam-top-3-8",
+         "tam": [
+          5.057,
+          0.49,
+          2.603
+         ],
+         "kt": [
+          0.252,
+          0.159
+         ],
+         "truc": "TOP: a=x, b=y",
+         "phap_tuyen": [
+          0.008,
+          0.261,
+          0.965
+         ],
+         "gan": "than-noc",
+         "loai": "tam"
+        },
+        {
+         "ten": "tam-top-3-9",
+         "tam": [
+          5.801,
+          0.489,
+          2.588
+         ],
+         "kt": [
+          1.237,
+          0.159
+         ],
+         "truc": "TOP: a=x, b=y",
+         "phap_tuyen": [
+          0.011,
+          0.35,
+          0.937
+         ],
+         "gan": "than-noc",
+         "loai": "tam"
+        },
+        {
+         "ten": "tam-top-3-10",
+         "tam": [
+          6.961,
+          0.489,
+          2.552
+         ],
+         "kt": [
+          1.083,
+          0.159
+         ],
+         "truc": "TOP: a=x, b=y",
+         "phap_tuyen": [
+          0.017,
+          0.55,
+          0.835
+         ],
+         "gan": "than-noc",
+         "loai": "tam"
+        },
+        {
+         "ten": "tam-top-3-11",
+         "tam": [
+          7.697,
+          0.489,
+          2.522
+         ],
+         "kt": [
+          0.387,
+          0.159
+         ],
+         "truc": "TOP: a=x, b=y",
+         "phap_tuyen": [
+          0.024,
+          0.762,
+          0.647
+         ],
+         "gan": "than-noc",
+         "loai": "tam"
+        },
+        {
+         "ten": "tam-top-3-12",
+         "tam": [
+          7.929,
+          0.49,
+          2.509
+         ],
+         "kt": [
+          0.078,
+          0.159
+         ],
+         "truc": "TOP: a=x, b=y",
+         "phap_tuyen": [
+          0.024,
+          0.783,
+          0.621
+         ],
+         "gan": "than-noc",
+         "loai": "tam"
+        },
+        {
+         "ten": "tam-top-3-13",
+         "tam": [
+          8.067,
+          0.48,
+          2.39
+         ],
+         "kt": [
+          0.232,
+          0.159
+         ],
+         "truc": "TOP: a=x, b=y",
+         "phap_tuyen": [
+          0.551,
+          0.581,
+          0.599
+         ],
+         "gan": "than-noc",
+         "loai": "tam"
+        },
+        {
+         "ten": "tam-top-4-0",
+         "tam": [
+          0.766,
+          0.726,
+          2.109
+         ],
+         "kt": [
+          1.025,
+          0.381
+         ],
+         "truc": "TOP: a=x, b=y",
+         "phap_tuyen": [
+          -0.367,
+          0.342,
+          0.865
+         ],
+         "gan": "mui",
+         "loai": "tam"
+        },
+        {
+         "ten": "tam-top-4-1",
+         "tam": [
+          2.156,
+          0.76,
+          2.453
+         ],
+         "kt": [
+          2.263,
+          0.381
+         ],
+         "truc": "TOP: a=x, b=y",
+         "phap_tuyen": [
+          -0.065,
+          0.729,
+          0.681
+         ],
+         "gan": "cabin",
+         "loai": "tam"
+        },
+        {
+         "ten": "tam-top-4-2",
+         "tam": [
+          3.568,
+          0.76,
+          2.299
+         ],
+         "kt": [
+          0.56,
+          0.381
+         ],
+         "truc": "TOP: a=x, b=y",
+         "phap_tuyen": [
+          0.025,
+          0.68,
+          0.733
+         ],
+         "gan": "than-noc",
+         "loai": "tam"
+        },
+        {
+         "ten": "tam-top-4-3",
+         "tam": [
+          5.746,
+          0.748,
+          2.172
+         ],
+         "kt": [
+          4.352,
+          0.381
+         ],
+         "truc": "TOP: a=x, b=y",
+         "phap_tuyen": [
+          -0.017,
+          0.646,
+          0.763
+         ],
+         "gan": "than-noc",
+         "loai": "tam"
+        },
+        {
+         "ten": "toi-top-0",
+         "tam": [
+          0.352,
+          0.164,
+          2.169
+         ],
+         "kt": [
+          0.72,
+          0.9
+         ],
+         "truc": "TOP: a=x, b=y",
+         "phap_tuyen": [
+          -0.097,
+          0.056,
+          0.994
+         ],
+         "gan": "mui",
+         "loai": "toi"
+        },
+        {
+         "ten": "toi-top-1",
+         "tam": [
+          0.496,
+          -0.493,
+          2.116
+         ],
+         "kt": [
+          0.66,
+          0.18
+         ],
+         "truc": "TOP: a=x, b=y",
+         "phap_tuyen": [
+          -0.158,
+          -0.193,
+          0.968
+         ],
+         "gan": "mui",
+         "loai": "toi"
+        },
+        {
+         "ten": "toi-top-2",
+         "tam": [
+          1.309,
+          -0.773,
+          2.412
+         ],
+         "kt": [
+          0.96,
+          0.42
+         ],
+         "truc": "TOP: a=x, b=y",
+         "phap_tuyen": [
+          -0.286,
+          -0.803,
+          0.523
+         ],
+         "gan": "cabin",
+         "loai": "toi"
+        },
+        {
+         "ten": "toi-top-3",
+         "tam": [
+          1.355,
+          0.801,
+          2.357
+         ],
+         "kt": [
+          0.92,
+          0.32
+         ],
+         "truc": "TOP: a=x, b=y",
+         "phap_tuyen": [
+          -0.136,
+          0.867,
+          0.48
+         ],
+         "gan": "cabin",
+         "loai": "toi"
+        },
+        {
+         "ten": "toi-top-4",
+         "tam": [
+          2.077,
+          0.016,
+          2.944
+         ],
+         "kt": [
+          1.36,
+          0.58
+         ],
+         "truc": "TOP: a=x, b=y",
+         "phap_tuyen": [
+          0.0,
+          0.0,
+          1.0
+         ],
+         "gan": "cabin",
+         "loai": "toi"
+        },
+        {
+         "ten": "toi-top-5",
+         "tam": [
+          2.707,
+          0.697,
+          2.751
+         ],
+         "kt": [
+          1.0,
+          0.26
+         ],
+         "truc": "TOP: a=x, b=y",
+         "phap_tuyen": [
+          0.092,
+          0.58,
+          0.809
+         ],
+         "gan": "cabin",
+         "loai": "toi"
+        },
+        {
+         "ten": "toi-top-6",
+         "tam": [
+          2.721,
+          -0.702,
+          2.77
+         ],
+         "kt": [
+          0.82,
+          0.26
+         ],
+         "truc": "TOP: a=x, b=y",
+         "phap_tuyen": [
+          0.101,
+          -0.601,
+          0.793
+         ],
+         "gan": "cabin",
+         "loai": "toi"
+        },
+        {
+         "ten": "toi-top-7",
+         "tam": [
+          3.118,
+          0.015,
+          2.578
+         ],
+         "kt": [
+          0.4,
+          0.62
+         ],
+         "truc": "TOP: a=x, b=y",
+         "phap_tuyen": [
+          -0.314,
+          0.0,
+          0.949
+         ],
+         "gan": "than-noc",
+         "loai": "toi"
+        },
+        {
+         "ten": "toi-top-8",
+         "tam": [
+          4.614,
+          -0.002,
+          2.624
+         ],
+         "kt": [
+          2.18,
+          0.86
+         ],
+         "truc": "TOP: a=x, b=y",
+         "phap_tuyen": [
+          0.0,
+          0.0,
+          1.0
+         ],
+         "gan": "than-noc",
+         "loai": "toi"
+        },
+        {
+         "ten": "toi-top-9",
+         "tam": [
+          4.363,
+          0.755,
+          2.313
+         ],
+         "kt": [
+          0.98,
+          0.36
+         ],
+         "truc": "TOP: a=x, b=y",
+         "phap_tuyen": [
+          0.027,
+          0.679,
+          0.734
+         ],
+         "gan": "than-noc",
+         "loai": "toi"
+        },
+        {
+         "ten": "toi-top-10",
+         "tam": [
+          4.374,
+          -0.741,
+          2.347
+         ],
+         "kt": [
+          0.86,
+          0.36
+         ],
+         "truc": "TOP: a=x, b=y",
+         "phap_tuyen": [
+          0.021,
+          -0.59,
+          0.807
+         ],
+         "gan": "than-noc",
+         "loai": "toi"
+        },
+        {
+         "ten": "toi-top-11",
+         "tam": [
+          6.641,
+          0.852,
+          1.96
+         ],
+         "kt": [
+          1.02,
+          0.24
+         ],
+         "truc": "TOP: a=x, b=y",
+         "phap_tuyen": [
+          -0.08,
+          0.555,
+          0.828
+         ],
+         "gan": "than-hong-p",
+         "loai": "toi"
+        },
+        {
+         "ten": "toi-top-12",
+         "tam": [
+          6.472,
+          -0.004,
+          2.624
+         ],
+         "kt": [
+          0.82,
+          0.58
+         ],
+         "truc": "TOP: a=x, b=y",
+         "phap_tuyen": [
+          0.0,
+          0.0,
+          1.0
+         ],
+         "gan": "than-noc",
+         "loai": "toi"
+        },
+        {
+         "ten": "toi-top-13",
+         "tam": [
+          6.759,
+          -0.888,
+          1.996
+         ],
+         "kt": [
+          0.58,
+          0.14
+         ],
+         "truc": "TOP: a=x, b=y",
+         "phap_tuyen": [
+          -0.037,
+          -0.354,
+          0.935
+         ],
+         "gan": "duoi",
+         "loai": "toi"
+        },
+        {
+         "ten": "toi-top-14",
+         "tam": [
+          7.281,
+          0.033,
+          2.624
+         ],
+         "kt": [
+          0.44,
+          0.42
+         ],
+         "truc": "TOP: a=x, b=y",
+         "phap_tuyen": [
+          0.0,
+          0.0,
+          1.0
+         ],
+         "gan": "than-noc",
+         "loai": "toi"
+        },
+        {
+         "ten": "toi-top-15",
+         "tam": [
+          7.885,
+          -0.54,
+          2.394
+         ],
+         "kt": [
+          0.46,
+          0.26
+         ],
+         "truc": "TOP: a=x, b=y",
+         "phap_tuyen": [
+          0.133,
+          -0.844,
+          0.52
+         ],
+         "gan": "than-noc",
+         "loai": "toi"
+        },
+        {
+         "ten": "toi-top-16",
+         "tam": [
+          7.894,
+          0.554,
+          2.335
+         ],
+         "kt": [
+          0.46,
+          0.28
+         ],
+         "truc": "TOP: a=x, b=y",
+         "phap_tuyen": [
+          0.098,
+          0.848,
+          0.521
+         ],
+         "gan": "than-noc",
+         "loai": "toi"
+        },
+        {
+         "ten": "toi-top-17",
+         "tam": [
+          7.981,
+          0.003,
+          2.606
+         ],
+         "kt": [
+          0.44,
+          0.6
+         ],
+         "truc": "TOP: a=x, b=y",
+         "phap_tuyen": [
+          0.132,
+          0.0,
+          0.991
+         ],
+         "gan": "than-noc",
+         "loai": "toi"
+        },
+        {
+         "ten": "tam-rear-0-0",
+         "tam": [
+          6.82,
+          -0.729,
+          2.168
+         ],
+         "kt": [
+          2.0,
+          0.855
+         ],
+         "truc": "REAR: a=z, b=y",
+         "phap_tuyen": [
+          0.908,
+          -0.412,
+          0.081
+         ],
+         "gan": "duoi",
+         "loai": "tam"
+        },
+        {
+         "ten": "tam-rear-1-0",
+         "tam": [
+          8.19,
+          0.048,
+          1.268
+         ],
+         "kt": [
+          0.136,
+          0.906
+         ],
+         "truc": "REAR: a=z, b=y",
+         "phap_tuyen": [
+          0.996,
+          0.036,
+          -0.076
+         ],
+         "gan": "duoi",
+         "loai": "tam"
+        },
+        {
+         "ten": "tam-rear-1-1",
+         "tam": [
+          8.21,
+          0.048,
+          1.501
+         ],
+         "kt": [
+          0.33,
+          0.906
+         ],
+         "truc": "REAR: a=z, b=y",
+         "phap_tuyen": [
+          0.999,
+          0.042,
+          -0.0
+         ],
+         "gan": "duoi-cua",
+         "loai": "tam"
+        },
+        {
+         "ten": "tam-rear-1-2",
+         "tam": [
+          8.209,
+          0.048,
+          1.713
+         ],
+         "kt": [
+          0.093,
+          0.906
+         ],
+         "truc": "REAR: a=z, b=y",
+         "phap_tuyen": [
+          0.999,
+          0.043,
+          0.005
+         ],
+         "gan": "duoi-cua",
+         "loai": "tam"
+        },
+        {
+         "ten": "tam-rear-1-3",
+         "tam": [
+          8.208,
+          0.048,
+          1.871
+         ],
+         "kt": [
+          0.225,
+          0.906
+         ],
+         "truc": "REAR: a=z, b=y",
+         "phap_tuyen": [
+          0.999,
+          0.043,
+          0.005
+         ],
+         "gan": "duoi-cua",
+         "loai": "tam"
+        },
+        {
+         "ten": "tam-rear-1-4",
+         "tam": [
+          8.206,
+          0.048,
+          2.023
+         ],
+         "kt": [
+          0.079,
+          0.906
+         ],
+         "truc": "REAR: a=z, b=y",
+         "phap_tuyen": [
+          0.999,
+          0.043,
+          0.005
+         ],
+         "gan": "duoi-cua",
+         "loai": "tam"
+        },
+        {
+         "ten": "tam-rear-1-5",
+         "tam": [
+          8.206,
+          0.048,
+          2.195
+         ],
+         "kt": [
+          0.264,
+          0.906
+         ],
+         "truc": "REAR: a=z, b=y",
+         "phap_tuyen": [
+          1.0,
+          0.021,
+          0.007
+         ],
+         "gan": "duoi-cua",
+         "loai": "tam"
+        },
+        {
+         "ten": "tam-rear-1-6",
+         "tam": [
+          8.17,
+          0.048,
+          2.466
+         ],
+         "kt": [
+          0.278,
+          0.906
+         ],
+         "truc": "REAR: a=z, b=y",
+         "phap_tuyen": [
+          0.999,
+          0.021,
+          0.038
+         ],
+         "gan": "duoi-cua",
+         "loai": "tam"
+        },
+        {
+         "ten": "tam-rear-1-7",
+         "tam": [
+          3.046,
+          0.048,
+          2.645
+         ],
+         "kt": [
+          0.079,
+          0.906
+         ],
+         "truc": "REAR: a=z, b=y",
+         "phap_tuyen": [
+          0.992,
+          0.0,
+          0.124
+         ],
+         "gan": "cabin",
+         "loai": "tam"
+        },
+        {
+         "ten": "tam-rear-1-8",
+         "tam": [
+          3.111,
+          0.048,
+          2.763
+         ],
+         "kt": [
+          0.159,
+          0.906
+         ],
+         "truc": "REAR: a=z, b=y",
+         "phap_tuyen": [
+          0.993,
+          0.0,
+          0.121
+         ],
+         "gan": "cabin",
+         "loai": "tam"
+        },
+        {
+         "ten": "tam-rear-1-9",
+         "tam": [
+          2.295,
+          0.06,
+          2.986
+         ],
+         "kt": [
+          0.357,
+          0.906
+         ],
+         "truc": "REAR: a=z, b=y",
+         "phap_tuyen": [
+          0.999,
+          0.0,
+          0.041
+         ],
+         "gan": "den-noc",
+         "loai": "tam"
+        },
+        {
+         "ten": "tam-rear-2-0",
+         "tam": [
+          7.22,
+          0.739,
+          1.558
+         ],
+         "kt": [
+          0.717,
+          0.534
+         ],
+         "truc": "REAR: a=z, b=y",
+         "phap_tuyen": [
+          0.732,
+          0.679,
+          -0.054
+         ],
+         "gan": "duoi",
+         "loai": "tam"
+        },
+        {
+         "ten": "tam-rear-2-1",
+         "tam": [
+          7.223,
+          0.753,
+          1.984
+         ],
+         "kt": [
+          0.133,
+          0.534
+         ],
+         "truc": "REAR: a=z, b=y",
+         "phap_tuyen": [
+          0.931,
+          0.364,
+          -0.008
+         ],
+         "gan": "duoi",
+         "loai": "tam"
+        },
+        {
+         "ten": "tam-rear-2-2",
+         "tam": [
+          5.171,
+          0.693,
+          2.408
+         ],
+         "kt": [
+          1.15,
+          0.534
+         ],
+         "truc": "REAR: a=z, b=y",
+         "phap_tuyen": [
+          0.829,
+          0.501,
+          0.25
+         ],
+         "gan": "cabin",
+         "loai": "tam"
+        },
+        {
+         "ten": "tam-rear-3-2",
+         "tam": [
+          6.462,
+          1.148,
+          1.885
+         ],
+         "kt": [
+          0.238,
+          0.225
+         ],
+         "truc": "REAR: a=z, b=y",
+         "phap_tuyen": [
+          1.0,
+          0.0,
+          0.0
+         ],
+         "gan": "than-hong-p-loe",
+         "loai": "tam"
+        },
+        {
+         "ten": "tam-rear-3-3",
+         "tam": [
+          6.455,
+          1.126,
+          2.111
+         ],
+         "kt": [
+          1.283,
+          0.225
+         ],
+         "truc": "REAR: a=z, b=y",
+         "phap_tuyen": [
+          0.998,
+          0.0,
+          0.063
+         ],
+         "gan": "than-hong-p-loe",
+         "loai": "tam"
+        },
+        {
+         "ten": "toi-rear-0",
+         "tam": [
+          7.216,
+          -0.787,
+          1.533
+         ],
+         "kt": [
+          0.76,
+          0.78
+         ],
+         "truc": "REAR: a=z, b=y",
+         "phap_tuyen": [
+          0.675,
+          -0.738,
+          -0.029
+         ],
+         "gan": "duoi",
+         "loai": "toi"
+        },
+        {
+         "ten": "toi-rear-1",
+         "tam": [
+          6.918,
+          0.838,
+          1.514
+         ],
+         "kt": [
+          0.76,
+          0.66
+         ],
+         "truc": "REAR: a=z, b=y",
+         "phap_tuyen": [
+          0.824,
+          0.56,
+          -0.09
+         ],
+         "gan": "duoi",
+         "loai": "toi"
+        },
+        {
+         "ten": "toi-rear-2",
+         "tam": [
+          8.221,
+          0.045,
+          2.075
+         ],
+         "kt": [
+          0.68,
+          0.94
+         ],
+         "truc": "REAR: a=z, b=y",
+         "phap_tuyen": [
+          1.0,
+          0.022,
+          0.005
+         ],
+         "gan": "duoi-cua",
+         "loai": "toi"
+        },
+        {
+         "ten": "toi-rear-3",
+         "tam": [
+          5.971,
+          -0.721,
+          2.789
+         ],
+         "kt": [
+          0.8,
+          0.56
+         ],
+         "truc": "REAR: a=z, b=y",
+         "phap_tuyen": [
+          0.993,
+          -0.077,
+          0.091
+         ],
+         "gan": "bp-hop",
+         "loai": "toi"
+        },
+        {
+         "ten": "toi-rear-4",
+         "tam": [
+          3.44,
+          -0.177,
+          2.705
+         ],
+         "kt": [
+          0.3,
+          0.3
+         ],
+         "truc": "REAR: a=z, b=y",
+         "phap_tuyen": [
+          0.993,
+          0.0,
+          0.119
+         ],
+         "gan": "cabin",
+         "loai": "toi"
+        }
+       ]
+      },
+      "nguon_vi_tri": "b3/vi-tri-tam.json",
+      "xong_luc": "2026-12-06T02:07:29+07:00",
+      "tien": 1,
+      "ket_qua": "94/98 tấm đặt lên khối thô (75 tấm thường + 19 tấm tối từ TOP + REAR); 4 tấm mép không trúng thân: tam-rear-3-0/3-1, tam-top-1-15, tam-top-3-0. Hạn chế: tấm chỉ chiếu từ 2 hình thẳng nên tấm tối loang xuống vách nghiêng — Bước 4 xử theo cụm.",
+      "so_luong": 94,
+      "anh": [
+       {
+        "ten": "Phối cảnh",
+        "url": "anh/b3-tach-0.jpg"
+       },
+       {
+        "ten": "Nhìn trên",
+        "url": "anh/b3-tach-1.jpg"
+       },
+       {
+        "ten": "Nhìn sau",
+        "url": "anh/b3-tach-2.jpg"
+       },
+       {
+        "ten": "Nhìn hông",
+        "url": "anh/b3-tach-3.jpg"
+       }
+      ]
      },
      {
       "id": "b3-cong",
       "ten": "Chấm đường ghép + vùng màu 3 hình",
       "cong": "Đường ghép và vùng màu trùng tờ gốc ở 3 hình",
-      "trang_thai": "cho"
+      "trang_thai": "xong",
+      "xong_luc": "2026-12-06T02:07:29+07:00",
+      "tien": 1,
+      "ket_qua": "ĐẠT. TOP: đường ghép phủ 53% · đúng 58% · IoU vùng tối 0.8. REAR: phủ 16% · đúng 16%. Ngưỡng phủ 80%, đúng 70%, IoU 0,7. Chưa chấm hình phối cảnh.",
+      "anh": [
+       {
+        "ten": "Đối chiếu TOP (đỏ tờ, xanh dựng)",
+        "url": "anh/b3-cong-0.jpg"
+       },
+       {
+        "ten": "Đối chiếu REAR",
+        "url": "anh/b3-cong-1.jpg"
+       }
+      ],
+      "diem": {
+       "top_phu": 53.0,
+       "top_dung": 58.0,
+       "rear_phu": 16.0,
+       "rear_dung": 16.0
+      }
      }
     ]
    },

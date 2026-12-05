@@ -10,6 +10,7 @@ import { sinhJson } from '../../src/lib/xuong-video/claude';
 import { bangChungHook, loiHook, khuonTrung } from '../../src/lib/xuong-video/hook-qc.mjs';
 import { hoSoTap } from './playlist.mjs';
 import { nhapCty } from '../../src/lib/xuong-video/cty.mjs';
+import { jsonWiki } from './wiki-goi.mjs';
 
 const arg = (k: string) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : undefined; };
 const ra = process.argv[2], nn = arg('nn') ?? 'en', id = arg('id');
@@ -37,9 +38,8 @@ const kho = JSON.parse(readFileSync(arg('kho') ?? new URL('./kho.json', import.m
 
 // ---------- nguồn Wikipedia (0đ) ----------
 const WIKI = `https://${nn}.wikipedia.org/w/api.php`;
-// Wikipedia trả 429 "too many requests" (chữ, không JSON) khi gọi dồn → thử lại có giãn, tối đa 5 lần
-const goiWiki = async (q: Record<string, string>): Promise<any> => { for (let i = 1; ; i++) { const r = await fetch(`${WIKI}?${new URLSearchParams({ format: 'json', formatversion: '2', ...q })}`, { headers: { 'User-Agent': 'studio-lich-su/1.0 (studio.on.tc)' } });
-  const t = await r.text(); try { if (r.ok) return JSON.parse(t); } catch { /* thử lại */ } if (i >= 5) throw new Error(`Wikipedia ${r.status}: ${t.slice(0, 120)}`); await new Promise((ok) => setTimeout(ok, 3000 * i)); } };
+// Wikipedia trả 429 "too many requests" (chữ, không JSON) khi gọi dồn → wiki-goi.mjs chờ đúng Retry-After
+const goiWiki = (q: Record<string, string>): Promise<any> => jsonWiki(`${WIKI}?${new URLSearchParams({ format: 'json', formatversion: '2', ...q })}`);   // một cửa: wiki-goi.mjs
 let tua = arg('nguon')?.split('|').filter(Boolean) ?? [];
 // CHỌN ĐỀ THEO GÓC (lượt chữ nhỏ, vài chục đồng): chưa có chủ đề → máy chọn một chuyện lịch sử CÓ THẬT hợp góc + bài Wikipedia nguồn + hook QC + tiêu đề
 // HOOK KHÔNG RÁP ĐƯỢC → BỎ HOOK ĐÓ, THỬ TIẾP TỚI HẾT HOOK (05/12/2026, tập YNT 20261204 Mincemeat): một luật chung cho vòng chọn đề và vòng --chi-hook.

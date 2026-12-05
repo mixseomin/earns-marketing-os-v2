@@ -21,6 +21,7 @@ import { BOX, box, len, ve, q, sqlBox, boxA, chay, lenA, veA, sshA, sshS, songSo
 import { hoSoTap, playlistCuaTap, timPlaylist, tieuDeDang } from './playlist.mjs';
 import { nenH264 } from '../../src/lib/xuong-video/nen-video.mjs';
 import { nhapCty } from '../../src/lib/xuong-video/cty.mjs';
+import { taiWiki } from './wiki-goi.mjs';
 
 const arg = (k, md) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : md; };
 const co = (k) => process.argv.includes(`--${k}`);
@@ -63,8 +64,7 @@ const kiemDich = (d) => { if (Array.isArray(d)) return null; if (typeof d !== 's
   if (vg && ![2, 4].includes(vg.split(',').map(Number).filter(Number.isFinite).length)) return `"${d}" sai cú pháp — viết "ISO@lon0,lat0,lon1,lat1" (khung) hoặc "ISO@lon,lat" (điểm)`;
   try { dichCua(d); } catch { return `"${d}": nước ${iso} không có mảnh đất nào trong khung ${vg} — chọn khung có đất của đúng nước đó hôm nay (chủ thời xưa ghi ở to.chu)`; } return null; };
 // gọi mạng có thử lại (Wikimedia hay cắt kết nối giữa chừng: EPIPE / 429)
-const tai = async (url, lan = 7) => { for (let i = 1; ; i++) { let cho = 0; try { const r = await fetch(url, { headers: { 'User-Agent': 'studio-lich-su/1.0 (studio.on.tc)' } }); if (r.status === 429 || r.status >= 500) { cho = Math.min(45000, (Number(r.headers.get('retry-after')) || 0) * 1000); throw new Error(`HTTP ${r.status}`); } return r; }
-  catch (e) { if (i >= lan) throw e; await new Promise((ok) => setTimeout(ok, cho || Math.min(45000, 1500 * 2 ** (i - 1)))); } } };
+const tai = (url, lan = 7) => taiWiki(url, { lan });   // một cửa: wiki-goi.mjs (429 chờ Retry-After)
 const commons = async (ten) => { const r = await (await tai(`https://commons.wikimedia.org/w/api.php?${new URLSearchParams({ action: 'query', titles: ten, prop: 'imageinfo', iiprop: 'url', iiurlwidth: '640', format: 'json', formatversion: '2' })}`)).json();
   const p = r.query?.pages?.[0]; return p && !p.missing && p.imageinfo?.[0] ? { thumb: p.imageinfo[0].thumburl, trang: p.imageinfo[0].descriptionurl } : null; };
 // tệp Commons đoán sai tên → máy tìm tệp có thật gần nhất để máy viết chọn (không tự chọn: cờ sai thời còn tệ hơn không có cờ)

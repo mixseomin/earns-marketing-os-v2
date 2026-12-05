@@ -138,7 +138,9 @@ export function suaNam(tap) { const ghi = [], NAY = new Date().getFullYear(); le
     chay = cv.nam_sau?.nam ?? cv.nam ?? chay; });
   return ghi; }
 const SONG = ['nguoi', 'xe', 'ten', 'co', 'dau', 'ke'];
-export const laSong = (c) => SONG.some((f) => (c.canh[f] || []).length) || !!c.canh.tranh;
+// thẻ kết (ket) là chữ kết + lời mời trên màn → không phải bản đồ trơn. Trước máy CHẤM đếm thẻ kết là trơn còn máy SỬA không được đụng nó → hai máy lệch
+// luật, câu áp chót + thẻ kết thành "2 câu trơn" mà chỉ còn đúng một câu sửa được (YNT 20261204 câu 30–31, 05/12/2026). Máy chấm + máy sửa cùng dùng hàm này.
+export const laSong = (c) => SONG.some((f) => (c.canh[f] || []).length) || !!c.canh.tranh || !!c.canh.ket;
 /** cảnh trơn quá luật kênh (canh_song: tỉ lệ + số câu trơn liền) → thêm chuyển động: nhân vật gần nhất ĐÚNG THỜI đổi dáng ở một từ của câu, không có thì mũi tên
  *  từ chỗ camera câu trước tới chỗ camera câu này. Câu cuối (thẻ kết) và câu 1 (hook) không đụng. */
 export function suaCanhSong(tap, tsAll, luat = KENH?.canh_song, dangDs = docKho().dang_chuan) { const ghi = []; if (!luat) return ghi;
@@ -259,7 +261,7 @@ async function kiem(tap, nguonChu) {
       const hop = [nam, namCuoi].filter((v) => v != null).some((v) => v >= ts.tu && v <= ts.den); if ((nam != null || namCuoi != null) && !hop) loi.push(`${K} (năm ${nam}${namCuoi !== nam ? `→${namCuoi}` : ''}): "${m.anh}" chỉ đúng ${ts.tu}–${ts.den} — ở câu này thay bằng ${loai === 'co' ? 'cờ ĐÚNG năm đó (khai tai_san_moi một cờ mới với tệp Commons của thời đó)' : 'món đúng thời (khai tai_san_moi mới)'} hoặc bỏ ${loai === 'co' ? 'cờ' : 'món'} khỏi câu`); }
     for (const r of cv.tranh?.ref || []) if (!kho[r] && !moi[r]) loi.push(`${K}: tranh tham chiếu "${r}" không có`); });
   // CẢNH SỐNG (kênh dài): câu nào chỉ có bản đồ trơn (không người / tranh / xe / mũi tên / cờ / dấu / đường kẻ) — tỉ lệ cảnh sống + không quá N câu trơn liền nhau
-  if (KENH.canh_song) { const song = ds.map((c) => ['nguoi', 'xe', 'ten', 'co', 'dau', 'ke'].some((f) => (c.canh[f] || []).length) || !!c.canh.tranh);
+  if (KENH.canh_song) { const song = ds.map(laSong);
     const tl = song.filter(Boolean).length / ds.length; if (tl < KENH.canh_song.ti_le) loi.push(`chỉ ${Math.round(tl * 100)}% câu có chuyển động ngoài camera — kênh ${kenhId} cần ≥ ${Math.round(KENH.canh_song.ti_le * 100)}% (thêm nhân vật đổi dáng / mũi tên / cờ / dấu vào câu trơn)`);
     let lien = 0; song.forEach((v, k) => { lien = v ? 0 : lien + 1; if (lien === KENH.canh_song.tron_lien_toi_da + 1) loi.push(`câu ${k + 1 - KENH.canh_song.tron_lien_toi_da}–${k + 1}: ${lien} câu liền chỉ có bản đồ trơn — thêm chuyển động vào ít nhất một câu`); }); }
   // HOOK + MÔ TẢ (kênh có máy đăng): tiêu đề qua đúng luật hook của Phòng Nội dung (hook-qc.mjs — giữ ≥ 35% chữ QC gốc, không thêm số); mô tả đăng có thật

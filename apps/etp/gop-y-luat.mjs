@@ -2195,4 +2195,8 @@ export const LUAT = [
   { card: 'plan-ngan-0312', tep: 'apps/etp/plan-nhan-ban.py', co: 'if "--json" in a:',vi: 'ngăn 🗂 Plan etp2 đọc plan bằng --json + tệp mã ngày-giờ; Xác nhận chạy đúng bản anh đã xem (--tep)' },
   { card: 2046, tep: 'apps/etp/dong-bo.py', co: 'insert into etp.chup_camp_gio (camp_id, ngay, gio, chi, thu, luc)', vi: 'mỗi lượt đồng bộ chụp số trong ngày như máy thấy lúc đó — so cùng giờ tính cả doanh thu Ethopex về trễ' },
   { card: 2046, tep: 'apps/etp/tu_van.py', co: 'etp.so_cung_luc(d.ngay)', vi: 'tư vấn so cùng giờ các ngày trước bằng số như máy thấy lúc đó, không lấy số đã về đủ' },
+  { card: 'c85-0512', tep: 'apps/xuong-video/scripts/ethopex/luat-ethopex.py', co: 'def c85_xet(ns, chi, thu):', vi: 'bộ luật giai đoạn chợ ≤ 85% (anh 05/12/2026): một hàm giữ luật cắt camp âm' },
+  { card: 'c85-0512', tep: 'apps/xuong-video/scripts/ethopex/luat-ethopex.py', co: '"tat_c85": m(tat_c85)', vi: 'danh sách C85 ra tới worker tắt' },
+  { card: 'c85-0512', tep: 'apps/web/src/lib/etp-bang-luat.json', co: '"tep": "ethopex-tat-c85.json"', vi: 'sổ luật có C85: tắt luôn mọi khung giờ khi chợ ≤ 85%' },
+  { card: 'c85-0512', tep: 'apps/web/src/lib/etp-bang-luat.json', co: '"cat85": {"chi_min": 2, "ns_thap": 5, "ns_cao": 15', vi: 'ngưỡng C85 nằm trong sổ luật chung, không ghi cứng trong máy luật' },
 ];

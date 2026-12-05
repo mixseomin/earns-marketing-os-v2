@@ -1180,6 +1180,44 @@ try:
 except Exception as e:
     loi_may.append((0, f"luật R15 (ROAS lên 07h, 15h vẫn âm) lỗi: {str(e)[:80]}"))
 _rl |= {int(x[0] or 0) for x in tat_r15}; tang30 = [x for x in tang30 if int(x[0] or 0) not in _rl]
+# C85 — BỘ LUẬT GIAI ĐOẠN CHỢ ≤ 85% (anh 05/12/2026 "Các camp $5 thì dừng. Còn camp đang ngân sách cao mà âm thì giảm hay ngừng luôn. Coi là 1 bộ luật trong
+# giai đoạn <= 85% này"): giai đoạn = báo sớm phanh chợ đang giữ (etp.cau_hinh phanh_cho.gia6: giá chợ 6 giờ < phanh_cho.truot.nguong mức thường, gia_adsense.xet_som)
+# — KHÔNG theo cờ phanh_cho.chan (cờ đó chỉ chặn tăng / lên camp; C85 là luật cắt). Xét trên NGÀY ĐÃ KHÉP gần nhất (số trong ngày đầu ngày nói thấp),
+# áp cả camp thường lẫn ★ ROAS, tắt luôn mọi khung giờ (sổ luật: ngay + moi_khung), lỗ nhiều nhất trước, tối đa cat85.toi_da / nhịp. Hết giai đoạn → luật ngừng; camp đã tắt không tự bật.
+#   · ngân sách ≤ ns_thap ($5): chi ≥ chi_min mà thu < chi → TẮT
+#   · ngân sách > ns_cao ($15): chi ≥ chi_min mà thu < chi → TẮT (đo 30 ngày, ngày chợ giảm: hôm sau âm nặng −29%, âm nhẹ −9% — hạ không cứu)
+#   · ngân sách giữa: chỉ tắt khi ROI < roi_nang (−20%); âm nhẹ giữ (hôm sau +7%)
+#   · camp hôm nay đã gỡ lại (chi ≥ chi_min, thu ≥ chi) thì giữ. c85_xet(ns, chi, thu) là MỘT chỗ giữ luật — vòng tắt, thẻ trên trang và chữ in đều đọc từ đây.
+C85 = (BANG_LUAT.get("phanh_cho") or {}).get("cat85") or {}
+C85_CHI, C85_THAP, C85_CAO, C85_NANG, C85_TOI_DA = float(C85.get("chi_min", 2)), float(C85.get("ns_thap", 5)), float(C85.get("ns_cao", 15)), float(C85.get("roi_nang", -20)), int(C85.get("toi_da", 50))
+def c85_xet(ns, chi, thu):
+    """None = không chạm · chuỗi = lý do tắt"""
+    if chi < C85_CHI or thu >= chi: return None
+    if ns <= C85_THAP: return f"ngân sách ≤ ${C85_THAP:g} mà âm"
+    if ns > C85_CAO: return f"ngân sách > ${C85_CAO:g} mà âm"
+    return f"ngân sách ${C85_THAP:g}–${C85_CAO:g} âm nặng < {C85_NANG:g}%" if (thu - chi) / chi * 100 < C85_NANG else None
+tat_c85, _c85_so, C85_TI = [], {}, None
+try:
+    _g6 = (json.loads(q("select coalesce((select gia_tri::text from etp.cau_hinh where khoa = 'phanh_cho'), '{}')") or "{}").get("gia6")) or {}
+    if C85 and not EA.XEM and str(_g6.get("den") or "") > dt.datetime.now(dt.timezone.utc).isoformat():
+        C85_TI = float(_g6.get("ti") or 0)
+        _c85_ngay = dt.datetime.now(dt.timezone.utc).date() - dt.timedelta(days=1)
+        _c85_tt = CONG.camp_truc_tiep_24h() or set()
+        for _l in q(f"select camp_id, chi, thu, coalesce(ngan_sach, 0) from {K_SO} where ngay = '{_c85_ngay}' and chi > 0").splitlines():
+            _p = _l.split("|")
+            if len(_p) != 4 or not _p[0].isdigit() or int(_p[0]) not in _bat: continue
+            _c = int(_p[0]); _h = hom.get(_c) or hom.get(str(_c)) or {}; _t = thang.get(_c) or thang.get(str(_c)) or {}
+            _ns = float(_h.get("budget") or _t.get("budget") or _p[3] or 0); _chi, _thu = float(_p[1]), float(_p[2])
+            _c85_so[_c] = {"ns": _ns, "chi": _chi, "thu": _thu, "nay": (float(_h.get("chi") or 0), float(_h.get("thu") or 0))}
+            _ly = c85_xet(_ns, _chi, _thu)
+            if not _ly or _c in _c85_tt or _c in _rl: continue
+            _cn, _tn = _c85_so[_c]["nay"]
+            if _cn >= C85_CHI and _tn >= _cn: continue   # hôm nay đã gỡ lại
+            tat_c85.append((_c, f"#{str(_t.get('ten') or _h.get('ten') or '')[:70]} · ${_ns:g}{' ★' if _c in _ROAS else ''} · ngày khép {_c85_ngay:%d/%m} chi ${_chi:.2f} · lãi ${_thu - _chi:+.2f} · ROI {(_thu - _chi) / _chi * 100:+.0f}% → TẮT (luật C85: chợ {C85_TI * 100:.0f}% mức thường, {_ly})"))
+        tat_c85 = sorted(tat_c85, key=lambda x: float(x[1].split("lãi $")[1].split(" ")[0]))[:C85_TOI_DA]
+except Exception as e:
+    loi_may.append((0, f"luật C85 (giai đoạn chợ ≤ 85%) lỗi: {str(e)[:80]}"))
+_rl |= {int(x[0] or 0) for x in tat_c85}; tang30 = [x for x in tang30 if int(x[0] or 0) not in _rl]
 # RN — ★ ROAS NUÔI DẦN (Dol 22/11/2026 "camp mới $5, lãi thì nuôi dần lên"; anh "Ok. Làm theo đề xuất"): camp ★ ROAS đang bật, ngân sách $5–$15 — từ lần đổi
 # ngân sách gần nhất (tăng / giảm thành công trong etp.nhat_ky; chưa đổi thì từ lúc lên camp) chi > roas_nuoi.chi và ROI > roas_nuoi.roi% → máy tăng bậc kế trong
 # roas_nuoi.bac ($5 → $10 → $15 → $20, sổ luật chung). Từ $20 đi tiếp qua T30. Một camp một quyết định: RL / R0 / sắp tắt thắng RN. Khung giờ / nhịp / rào chắn ở worker + lam-ethopex + cong.kiem.
@@ -1512,7 +1550,7 @@ if CONG.LUAT_CU_DUNG: thang_nb, nb, moc30 = [], [], []   # LUẬT CŨ DỪNG (an
 # (etp.phim_bao_hoa.bao_hoa) mà ROI phim cả hệ ngày đã khép gần nhất < 0. Có camp nối thì máy tắt như thường; thay-the.py vẫn thấy camp sắp tắt và tiếp tục lên camp thay.
 giu_cuoi = []
 try:
-    _DS_TAT = (tat2, tat1, tat_t8, tat_tv, tat_cx, t1_cho, tat_d24, tat_l3, tat_l4, tat_l0, tat_pl, tat_l, thang_tat, tat_roas, tat_r0, tat_rs, tat_r15, tat_g10)   # dừng đêm không tính (tạm dừng, bật lại theo lịch) · t1_cho: sáng đã biết camp nào được giữ
+    _DS_TAT = (tat2, tat1, tat_t8, tat_tv, tat_cx, t1_cho, tat_d24, tat_l3, tat_l4, tat_l0, tat_pl, tat_l, thang_tat, tat_roas, tat_r0, tat_rs, tat_r15, tat_c85, tat_g10)   # dừng đêm không tính (tạm dừng, bật lại theo lịch) · t1_cho: sáng đã biết camp nào được giữ
     _chet = {int(x[0] or 0) for v in _DS_TAT for x in v}
     if _chet and _bat:
         _pc = {}
@@ -1567,7 +1605,7 @@ if _LY_PHANH:
     tang_roas = _bo_phanh(tang_roas)   # RN ★ ROAS nuôi dần cũng phanh như T30 ★ (anh 18/11/2026)
 def _xet_luat():
     vao = {k: {int(x[0] or 0) for x in v} for k, v in (("tat_l3", tat_l3), ("tat_l4", tat_l4), ("tat_pl", tat_pl), ("tat_d24", tat_d24), ("tat2", tat2), ("tat1", tat1), ("tat_t8", tat_t8), ("tat_tv", tat_tv), ("tat_cx", tat_cx), ("tat", tat_l), ("tang", dat), ("dau_phien", dau_phien), ("ha", ha), ("giam", giam), ("nb", nb),
-           ("thang_nb", thang_nb), ("thang_tat", thang_tat), ("tang30", tang30), ("tang_roas", tang_roas), ("tat_l0", tat_l0), ("h3", h3), ("lui", lui), ("ha_rk", ha_rk), ("dung_dem", dung_dem), ("tat_roas", tat_roas), ("tat_r0", tat_r0), ("tat_rs", tat_rs), ("tat_r15", tat_r15), ("g10", g10), ("tat_g10", tat_g10), ("hoi_g10", hoi_g10), ("moc30", moc30))}
+           ("thang_nb", thang_nb), ("thang_tat", thang_tat), ("tang30", tang30), ("tang_roas", tang_roas), ("tat_l0", tat_l0), ("h3", h3), ("lui", lui), ("ha_rk", ha_rk), ("dung_dem", dung_dem), ("tat_roas", tat_roas), ("tat_r0", tat_r0), ("tat_rs", tat_rs), ("tat_r15", tat_r15), ("tat_c85", tat_c85), ("g10", g10), ("tat_g10", tat_g10), ("hoi_g10", hoi_g10), ("moc30", moc30))}
     # THẺ LÊN ROAS (anh 11/11/2026 "nhìn vào đây đéo biết bao giờ mày sẽ lên camp ROAS. Các chỉ số thì viết hết ra ngoài"): điều kiện + cổng chặn thật của lần lên
     # (worker ethopex.mjs ★ LÊN ROAS → nhan-ban.py --roas → cong.kiem) vào bảng, lần thử gần nhất bị chặn ghi ở dòng cam, trần camp mới / ngày chặn → mốc 00:00 VN
     try: _roas_thu = {int(x["c"]): x for x in json.loads(q("""select coalesce(json_agg(t), '[]') from (select distinct on (camp_id) camp_id c, to_char(luc at time zone 'Asia/Ho_Chi_Minh', 'HH24:MI') g, ok, loi
@@ -1661,6 +1699,12 @@ def _xet_luat():
                     ls.append(L("rs", "RS · ROAS lên 22h, sáng đầu", f"Camp ★ ROAS hẹn chạy khung 22h VN: tới 07:00 sáng (ngày Ethopex đầu vừa khép) {RS_NGUONG} → máy tắt luôn mọi khung giờ (anh 26/11/2026). Chỉ xét trong ngày ngay sau đêm lên.",
                         [["Đêm đầu chi / thu", f"${_as['chi']:.2f} / ${_as['thu']:.2f}", RS_NGUONG, rs_tat(_as)]],
                         "tat_rs" if int(cid) in vao["tat_rs"] else None))
+                if int(cid) in _c85_so and C85_TI is not None:
+                    _a85 = _c85_so[int(cid)]; _r85 = (_a85["thu"] - _a85["chi"]) / _a85["chi"] * 100 if _a85["chi"] else None; _giua = C85_THAP < _a85["ns"] <= C85_CAO
+                    ls.append(L("c85", "C85 · chợ ≤ 85%, camp âm", f"Bộ luật giai đoạn chợ ≤ 85% (anh 05/12/2026): giá chợ 6 giờ đang {C85_TI * 100:.0f}% mức thường. Ngày đã khép gần nhất chi ≥ ${C85_CHI:g} mà thu < chi → máy tắt luôn mọi khung giờ, cả ★ ROAS; riêng ngân sách ${C85_THAP:g}–${C85_CAO:g} chỉ tắt khi ROI < {C85_NANG:g}%. Hôm nay đã gỡ lại (thu ≥ chi) thì giữ. Tối đa {C85_TOI_DA} camp / nhịp, lỗ nhiều nhất trước.",
+                        [["Ngày khép chi", f"${_a85['chi']:.2f}", f"≥ ${C85_CHI:g}", _a85["chi"] >= C85_CHI], ["ROI ngày khép", f(_r85, "%"), f"< {C85_NANG:g}%" if _giua else "< 0%", _r85 is not None and _r85 < (C85_NANG if _giua else 0)],
+                         ["Hôm nay", f"${_a85['nay'][0]:.2f} / ${_a85['nay'][1]:.2f}", "chưa gỡ lại (thu < chi)", not (_a85["nay"][0] >= C85_CHI and _a85["nay"][1] >= _a85["nay"][0])]],
+                        "tat_c85" if int(cid) in vao["tat_c85"] else None, lo=bool(c85_xet(_a85["ns"], _a85["chi"], _a85["thu"]))))
                 if int(cid) in globals().get("_r15_camp", set()):
                     _a15 = (globals().get("_r15_so") or {}).get(cid) or (globals().get("_r15_so") or {}).get(str(cid)) or {"chi": 0.0, "thu": 0.0}
                     ls.append(L("r15", "R15 · ROAS lên 07h, 15h vẫn âm", f"Camp ★ ROAS lên khung 07h VN: từ 15h VN tới hết ngày Ethopex, số hôm nay {R15_NGUONG} → máy tắt luôn (anh 26/11/2026; đo cả đội 20–24/11: âm lúc 15h thì 1/24 camp về lãi, phần sau ROI −25%). Chỉ xét trong ngày lên.",
@@ -1895,12 +1939,12 @@ if JSON:
     # Phim cấm không đi qua các danh sách này (khoá riêng, xem dòng phim_cam) nên vẫn chặn.
     giu_tt, _TT = [], CONG.camp_truc_tiep_24h()
     if _TT:
-        for _L in (tat_d24, tat_l3, tat_l4, tat_l0, tat_pl, tat_l, tat2, tat1, tat_t8, tat_tv, tat_cx, tat_roas, tat_r0, tat_rs, tat_r15, tat_g10, giam, ha, lui, ha_rk, dung_dem):
+        for _L in (tat_d24, tat_l3, tat_l4, tat_l0, tat_pl, tat_l, tat2, tat1, tat_t8, tat_tv, tat_cx, tat_roas, tat_r0, tat_rs, tat_r15, tat_c85, tat_g10, giam, ha, lui, ha_rk, dung_dem):
             if not isinstance(_L, list): continue
             _bo = [x for x in _L if isinstance(x, (tuple, list)) and x and str(x[0]).isdigit() and int(x[0]) in _TT]
             giu_tt += [(int(x[0]), f"TRỰC TIẾP — anh lệnh trong 24 giờ, máy luật không hạ / tắt (bỏ: {str(x[1] if len(x) > 1 else '')[:80]})") for x in _bo]
             _L[:] = [x for x in _L if x not in _bo]
-    ra_ = {"luc":f"{vn:%H:%M %d/%m}", "tat_d24": m(tat_d24), "tat_l3": m(tat_l3), "tat_l4": m(tat_l4), "tat_l0": m(tat_l0), "tat_pl": m(tat_pl), "tat": m(tat_l), "tat2": m(tat2), "tat1": m(tat1), "tat_t8": m(tat_t8), "tat_tv": m(tat_tv), "tat_cx": m(tat_cx), "t1_cho": m(t1_cho), "giu_cuoi": m(giu_cuoi), "tat_roas": m(tat_roas), "tat_r0": m(tat_r0), "tat_rs": m(tat_rs), "tat_r15": m(tat_r15), "g10": m(g10), "h2": m(h2), "h3": m(h3), "lui": m(lui), "ha_rk": m(ha_rk), "tat_g10": m(tat_g10), "g10_theo": m(g10_theo), "cho_duoi": m(cho_duoi), "tu_choi": m(tu_choi), "loi_may": m(loi_may), "dau_phien": m(dau_phien), "tang": m(_dat_ab()), "giam": m(giam), "ha": m(ha), "nb": m(nb), "thang_nb": m(thang_nb), "thang_tat": m(thang_tat), "dung_dem": m(dung_dem), "moc30": m(moc30), "tang30": m(tang30), "tang_roas": m(tang_roas), "dong": m(dong_l), "gan": m(theo), "hoi_g10": m(hoi_g10), "giu_truc_tiep": m(giu_tt)}
+    ra_ = {"luc":f"{vn:%H:%M %d/%m}", "tat_d24": m(tat_d24), "tat_l3": m(tat_l3), "tat_l4": m(tat_l4), "tat_l0": m(tat_l0), "tat_pl": m(tat_pl), "tat": m(tat_l), "tat2": m(tat2), "tat1": m(tat1), "tat_t8": m(tat_t8), "tat_tv": m(tat_tv), "tat_cx": m(tat_cx), "t1_cho": m(t1_cho), "giu_cuoi": m(giu_cuoi), "tat_roas": m(tat_roas), "tat_r0": m(tat_r0), "tat_rs": m(tat_rs), "tat_r15": m(tat_r15), "tat_c85": m(tat_c85), "g10": m(g10), "h2": m(h2), "h3": m(h3), "lui": m(lui), "ha_rk": m(ha_rk), "tat_g10": m(tat_g10), "g10_theo": m(g10_theo), "cho_duoi": m(cho_duoi), "tu_choi": m(tu_choi), "loi_may": m(loi_may), "dau_phien": m(dau_phien), "tang": m(_dat_ab()), "giam": m(giam), "ha": m(ha), "nb": m(nb), "thang_nb": m(thang_nb), "thang_tat": m(thang_tat), "dung_dem": m(dung_dem), "moc30": m(moc30), "tang30": m(tang30), "tang_roas": m(tang_roas), "dong": m(dong_l), "gan": m(theo), "hoi_g10": m(hoi_g10), "giu_truc_tiep": m(giu_tt)}
     # TĂNG ĐÃ CHỐT, CHƯA CHẠY (anh 04/12/2026 "nếu chạy ở nhịp kế thì lúc bắt đầu chốt phải show ra (mờ), đến khi tăng thật thì ẩn cái mờ"):
     # mỗi lượt ghi lại danh sách tăng máy vừa chốt vào etp.cho_tang (luc_chot giữ từ lần chốt đầu); camp rời danh sách thì xoá dòng.
     # etp2 Logs hiện dòng này mờ ở cột Tăng tại giờ chốt, ẩn khi etp.nhat_ky có lượt tăng ok sau luc_chot.
@@ -1934,6 +1978,7 @@ in_("CẦN TẮT — OFF (camp ≥ 7 ngày, tiêu > $10 từ trước tới nay,
 in_(f"LUẬT RL (camp ★ ROAS, 2 ngày đã khép đều lỗ, cộng chi > min(${ROAS_CHI}, 1 ngày ngân sách) mà ROI < {ROAS_ROI}%) — BÁO TRƯỚC MỘT NHỊP RỒI MÁY TỰ TẮT:", tat_roas, "(không)")
 in_(f"LUẬT RS (camp ★ ROAS hẹn chạy khung 22h VN, tới 07:00 sáng {RS_NGUONG}) — MÁY TẮT LUÔN, mọi khung giờ:", tat_rs, "(không)")
 in_(f"LUẬT R15 (camp ★ ROAS lên khung 07h VN, từ 15h VN số hôm nay {R15_NGUONG}) — MÁY TẮT LUÔN:", tat_r15, "(không)")
+in_(f"LUẬT C85 (giai đoạn chợ ≤ 85%{'' if C85_TI is None else f' — đang {C85_TI * 100:.0f}%'}: ngày đã khép chi ≥ ${C85_CHI:g} mà âm; ≤ ${C85_THAP:g} và > ${C85_CAO:g} tắt, giữa thì ROI < {C85_NANG:g}%; cả ★ ROAS) — MÁY TẮT LUÔN, mọi khung giờ:", tat_c85, "(giai đoạn không bật)" if C85_TI is None else "(không)")
 in_(f"LUẬT G10 (chỉ còn cho ★ ROAS, camp thường L0 tắt trước — ngân sách > ${G10_NS}, 3 ngày đã khép ROI < {G10_ROI}%) — MÁY HẠ THẲNG VỀ ${G10_DICH}:", g10, "(không)")
 in_(f"LUẬT G10 — ĐÃ HẠ VỀ ${G10_DICH}, {G10_THEO} NGÀY SAU VẪN ROI < {G10_ROI}% — BÁO TRƯỚC MỘT NHỊP RỒI MÁY TỰ TẮT:", tat_g10, "(không)")
 in_(f"A/B AB08 — ★ ROAS chạm RL / G10 bước 2, nhánh thử GIỮ ở ${G10_DICH} (không tắt):", ab_giu, "(không)")

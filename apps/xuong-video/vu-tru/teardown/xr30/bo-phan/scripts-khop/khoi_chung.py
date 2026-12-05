@@ -103,7 +103,50 @@ def khoi1(h):
     return ong(**h['ong']) if 'ong' in h else hop(h['hop']) if 'hop' in h else cang_a(h['cang_a'])
 
 
+HINH = DIR / 'scripts-khop' / 'hinh'
+_HINH = {}
+
+
+def hinh_goc(goc_id):
+    # HÌNH THẬT theo bản vẽ (5-chi-tiet-ve/<id>.png): scripts-khop/hinh/<id>.py có hàm hinh() trả khối đặc ở toạ độ góc T.
+    # Có tệp này thì 3D + kiểm va chạm dùng nó; 'khoi' trong sổ chỉ còn là khối bao để đối chiếu số đo (kiem_bao).
+    if goc_id not in _HINH:
+        p = HINH / f'{goc_id}.py'
+        if p.exists():
+            import importlib.util
+            spec = importlib.util.spec_from_file_location(f'hinh_{goc_id}'.replace('.', '_').replace('-', '_'), p)
+            mod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(mod)
+            _HINH[goc_id] = mod.hinh()
+        else:
+            _HINH[goc_id] = None
+    return _HINH[goc_id]
+
+
+def dat_ma(s, ma):  # đưa khối khai ở góc T sang bản 'ma' — đúng phép biến của ham_ma
+    if ma[0] == 'G':
+        s = Pos(-2700, 0, 0) * s
+    elif ma[0] == 'S':
+        s = s.mirror(Plane.YZ)
+    if ma.endswith('P'):
+        s = s.mirror(Plane.XZ)
+    return s
+
+
+def kiem_bao(m, s, sai=2.0):
+    # hình thật phải nằm khít trong khối bao số đo của sổ: lệch > sai mm ở mặt nào là đỏ
+    bb = s.bounding_box()
+    hs = [khoi1(h).bounding_box() for h in m['khoi']]
+    lo = [min(tuple(b.min)[k] for b in hs) for k in range(3)]
+    hi = [max(tuple(b.max)[k] for b in hs) for k in range(3)]
+    return [f"{'xyz'[k]} {tuple(bb.min)[k]:.0f}…{tuple(bb.max)[k]:.0f} ≠ sổ {lo[k]:.0f}…{hi[k]:.0f}"
+            for k in range(3) if abs(tuple(bb.min)[k] - lo[k]) > sai or abs(tuple(bb.max)[k] - hi[k]) > sai]
+
+
 def dung(m):
+    h = hinh_goc(m['goc'])
+    if h is not None:
+        return dat_ma(h, m['ma'])
     s = None
     for h in m['khoi']:
         p = khoi1(h)

@@ -8,7 +8,7 @@
 import json, math, sys, os, multiprocessing as mp
 from collections import defaultdict
 from build123d import Axis
-from khoi_chung import DIR, nap_goc, nhan_ban, dung, khoi1, ghep, diem
+from khoi_chung import DIR, nap_goc, nhan_ban, dung, khoi1, ghep, diem, hinh_goc
 
 PHA = '--pha' in sys.argv
 CHI = sys.argv[sys.argv.index('--chi') + 1] if '--chi' in sys.argv else None
@@ -189,6 +189,8 @@ def kiem(idx):
         if khoa is not None:
             s = bien_khoi(m['khoi_dac'], ops)
         else:
+            if hinh_goc(m['goc']) is not None:   # mỗi khối bao một chuyển động riêng thì hình thật phải tách theo khối — chưa có, kêu to
+                raise SystemExit(f"{i}: có hình thật (hinh/{m['goc']}.py) nhưng rig chuyển từng khối riêng — tách hình thành nhiều chi tiết trước")
             s = None
             for h, o in zip(m['khoi'], ops):
                 b = khoi1(h)

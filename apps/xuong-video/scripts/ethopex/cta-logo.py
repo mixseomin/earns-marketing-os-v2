@@ -25,7 +25,7 @@ def dai(f): return float(AT.sh("ffprobe", "-v", "error", "-show_entries", "forma
 def main(than, cid, khung, ra, so_cau=0):
     p, lang, ten, tm = DM.ngu_canh(cid)
     ng = AT.sql(f"select case when vuot_au_my_luc is not null then 'au_my' else coalesce(nhom_goc, '') end from etp.phim where content_id = {int(cid)}")   # chỉ phim Âu-Mỹ (anh 29/10 + 28/11/2026) — chặn trước khi tốn AI / VE; anh bấm ⚡ Vượt chặn (0512, 01/12/2026) thì qua
-    if ng != "au_my": raise SystemExit(f"phim #{cid} nhóm gốc '{ng or 'chưa chấm'}' — chỉ dựng phim Âu-Mỹ (etp.phim.nhom_goc)")
+    if ng not in ("au_my", "da_mau"): raise SystemExit(f"phim #{cid} nhóm gốc '{ng or 'chưa chấm'}' — chỉ dựng phim Âu-Mỹ (etp.phim.nhom_goc)")
     pj = os.path.join(tm, "poster.jpg")
     TT = DM._nap("tai_tap", "tai-tap.py")
     # logo gốc tách từ poster CÔNG KHAI của trang phim (og:image) — poster studio không mang logo, logo rơi về kiểu dải (166081, 27/11/2026).

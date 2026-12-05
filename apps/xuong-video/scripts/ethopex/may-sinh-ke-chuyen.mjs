@@ -117,7 +117,7 @@ try {
     // dong_tu (lúc bước creative của dòng bắt đầu) không chặn. Hỏng tiếp thì thư viện ghi 'loai' sau mốc đó → dòng phim tự dừng 'loi', không quay vòng.
     const boLuc = new Map(); for (const x of so.bo) boLuc.set(x.content_id, x.luc ?? '');
     const chan = (x) => boLuc.has(x.content_id) && !(x.dong_tu && boLuc.get(x.content_id) < x.dong_tu);
-    const hang = JSON.parse(ssh('scripts/ethopex/hang-ke-chuyen.mts --so=8').split('\n').pop()).filter((x) => !chan(x) && x.nhom_goc === 'au_my');   // chặn lần hai phía iMac: chỉ phim Âu-Mỹ (bản hàng đợi cũ trên box3 không in nhom_goc → hàng trống, không lọt)
+    const hang = JSON.parse(ssh('scripts/ethopex/hang-ke-chuyen.mts --so=8').split('\n').pop()).filter((x) => !chan(x) && ['au_my', 'da_mau'].includes(x.nhom_goc));   // chặn lần hai phía iMac: chỉ phim Âu-Mỹ (bản hàng đợi cũ trên box3 không in nhom_goc → hàng trống, không lọt)
     if (!hang.length) { ghi('hàng đợi trống'); dong(); process.exit(0); }
     const p = hang[0];
     ghi(`chọn ${p.ten} (${p.lang}, điểm ${p.diem}, lãi 14 ngày $${p.lai14}) → viết kịch bản`);

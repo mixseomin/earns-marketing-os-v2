@@ -49,7 +49,7 @@ def xet(s, tran, con_toi_da=None):
     if p.get("thu_vong") == "cat": return "cat", f"Đã cất phim: {p.get('thu_ly') or ''}"[:160], 0, []
     # BƯỚC NHẬN CHẤM RA NGOÀI ÂU-MỸ / CẤM 18+ (15:25 07/11: 9 dòng dừng vì 'hoat_hinh' / sổ cấm) → dừng hẳn, không xếp lại tới 3 lần hỏng mỗi dạng
     if p.get("cam"): return "cam", CHU_CAM, 0, []
-    if p.get("nhom_goc") and p.get("nhom_goc") != "au_my": return "ngoai", f"Phim ngoài Âu-Mỹ (nhóm {p['nhom_goc']}) — không lên camp", 0, []
+    if p.get("nhom_goc") and p.get("nhom_goc") not in ("au_my", "da_mau"): return "ngoai", f"Phim ngoài Âu-Mỹ (nhóm {p['nhom_goc']}) — không lên camp", 0, []
     # PHIM KHÔNG CÓ LINK TẢI TẬP (09/11/2026: dòng PO / AT chết ở bước tải tập, 29 dòng / 24 giờ — spy + trang phim đều không có link): mọi dạng máy làm đều tải tập
     if p and p.get("co_url") is False: return "khong_nguon", "Phim không có link tải tập (spy + trang phim đều trống) — máy không dựng được creative; có link thì tự xếp", 0, []
     # TRANG PHIM HỎNG HẲN (09/11/2026: 91648 xếp lại dòng mỗi 2 giờ suốt 24 giờ, dòng nào cũng đứng ở bước Trang phim) → không xếp; Ethopex sinh đủ thì lượt sau tự xếp
@@ -112,7 +112,7 @@ def chon_phim_cuu(q, ch, da):
         f as (select content_id, count(*) filter (where trang_thai = 'ACTIVE') act, max(tao) tao_cuoi, bool_and(chi >= 1 and thu < chi) filter (where trang_thai = 'ACTIVE') act_lo from c group by 1)
         select string_agg(content_id::text, ',') from (select p.content_id from f join etp.phim p using (content_id)
         where (f.act = 0 or (f.act = 1 and f.act_lo)) and f.tao_cuoi > now() - interval '14 days'
-          and coalesce(p.thu_vong, '') not in ('cat', 'sap_cat') and coalesce(p.nhom_goc, 'au_my') = 'au_my' and coalesce(p.url, '') <> ''
+          and coalesce(p.thu_vong, '') not in ('cat', 'sap_cat') and coalesce(p.nhom_goc, 'au_my') in ('au_my', 'da_mau') and coalesce(p.url, '') <> ''
           and not exists (select 1 from etp.phim_bao_hoa b where b.content_id = p.content_id and coalesce(b.bao_hoa, '') <> '')
           and not coalesce((select gia_tri ? p.content_id::text from xv_khoa_ngoai where ten = 'ethopex_phim_cam'), false)
           and not {CG.sql_phim_lo_chan('p.content_id')}   -- phim lỗ 3 ngày / dò đường hết lượt (sổ luật phim_lo, anh 30/11/2026): cổng chặn camp mới → không dựng
@@ -139,7 +139,7 @@ def chon_phim_moi(q, ch, da):
     loai = ",".join(str(int(x)) for x in da) or "0"
     r = q(f"""with doi as (select k.content_id, sum(s.chi) chi, sum(s.thu) thu from etp.camp_ngoai k join etp.so_ngay_ngoai s using (camp_id) where s.ngay < current_date group by 1)
         select string_agg(content_id::text, ',') from (select p.content_id from etp.phim p left join doi d using (content_id)
-        where not exists (select 1 from etp.camp c where c.content_id = p.content_id) and p.thu_vong is distinct from 'cat' and coalesce(p.nhom_goc, 'au_my') = 'au_my'
+        where not exists (select 1 from etp.camp c where c.content_id = p.content_id) and p.thu_vong is distinct from 'cat' and coalesce(p.nhom_goc, 'au_my') in ('au_my', 'da_mau')
           and not coalesce(d.chi >= 10 and d.thu <= d.chi, false)   -- đội chưa chạy: d null → NOT NULL loại oan 246 phim (sửa 07/11)
           and exists (select 1 from etp.thu_vien_phim t where t.content_id = p.content_id and t.anh is not null)   -- có poster trong kho: bước nhận chấm nhóm gốc trên poster, thiếu là dòng hỏng ngay (15:18 07/11: 3/12 phim đầu hỏng vì thế; 272 phim không poster)
           and not exists (select 1 from etp.dong_phim x where x.content_id = p.content_id and (x.trang_thai = 'chay' or x.tao_luc > now() - interval '3 days'))
@@ -371,7 +371,7 @@ if __name__ == "__main__":
     assert t(trang="link tập 1")[0] == "trang" and t(trang="link tập 1")[3] == [] and t(trang=None)[0] == "thu_dang"
     assert t(test_con=0)[0] == "tran_test" and t(test_con=0)[3] == [], "phim đủ camp test → không xếp dòng (anh 18/11/2026)"
     assert sum(n for _, n in t(test_con=1)[3]) == 1 and t(test_con=None)[3] == t()[3], "còn 1 chỗ test → tối đa 1 camp; phim lãi ổn định (null) không trần"
-    assert t(phim={"cam": True})[0] == "cam" and t(phim={"nhom_goc": "hoat_hinh"})[0] == "ngoai" and t(phim={"nhom_goc": "au_my"})[0] == "thu_dang"
+    assert t(phim={"cam": True})[0] == "cam" and t(phim={"nhom_goc": "hoat_hinh"})[0] == "ngoai" and t(phim={"nhom_goc": "au_my"})[0] == "thu_dang" and t(phim={"nhom_goc": "da_mau"})[0] == "thu_dang"   # da_mau chạy như Âu-Mỹ (anh 05/12/2026, cong.NHOM_DUOC)
     assert t(chay=[{"loai": "CC", "so": 2}])[3] == [("PO", 1), ("AT", 1)]   # CC đang làm không chặn dạng khác
     r = t(hong={"PO": 3}, chay=[{"loai": "PO", "so": 1}]); assert "Đang sản xuất PO" in r[1] and r[3] == [("CC", 2), ("AT", 1)]   # dạng đã bỏ vì hỏng mà còn dòng chạy → báo đang chạy, không 'đã thử hết'
     assert t(hong={"PO": 3})[3] == [("CC", 2), ("AT", 1)] and t(hong={"PO": 2})[3] == [("PO", 1), ("CC", 2), ("AT", 1)]   # 3 dòng hỏng THẬT (cong.SQL_DONG_HONG) mới bỏ dạng

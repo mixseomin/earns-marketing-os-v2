@@ -147,10 +147,10 @@ def b_nhan(d):
         rc, out = box(f"python3 apps/etp/nhom_goc.py {cid} --ghi", 300)
         goc = sql(f"select coalesce(nhom_goc, '') from etp.phim where content_id = {cid}")
         if not goc: return "loi", f"chưa chấm được nhóm gốc trên poster: {out[-200:]}", None
-    if goc != "au_my":   # POSTER CHƯA RA ÂU-MỸ → xem thêm CẢNH TRONG PHIM rồi mới kết luận (anh 04/11/2026 "quét poster + vài cảnh trong phim")
+    if goc not in CG.NHOM_DUOC:   # POSTER CHƯA RA ÂU-MỸ → xem thêm CẢNH TRONG PHIM rồi mới kết luận (anh 04/11/2026 "quét poster + vài cảnh trong phim")
         goc2, ghi_ = cham_bang_canh(cid)
         if goc2: goc = goc2
-        if goc != "au_my": return "dung", f"nhóm gốc phim là '{goc or 'chưa rõ'}' (poster + cảnh: {ghi_[:160]}) — chỉ chạy phim Âu-Mỹ (luật anh 02/11/2026)", None
+        if goc not in CG.NHOM_DUOC: return "dung", f"nhóm gốc phim là '{goc or 'chưa rõ'}' (poster + cảnh: {ghi_[:160]}) — chỉ chạy phim Âu-Mỹ (luật anh 02/11/2026)", None
     if (ly_cam := CG.phim_cam(cts=[cid], q=sql)): return "dung", ly_cam, None
     nhan_bb = nhan_bat_buoc()
     doi = "" if not nhan_bb else sql(f"select coalesce(max(nguoi), '') from etp.phim_nhan_v where content_id = {cid} and trang_thai in ('giu', 'da_len') and nguoi_id not in (select nguoi_id from etp.tai_khoan where nha)")
@@ -961,7 +961,7 @@ def mo_doi_lai():
           case when m.pha = 'dinh' then least(2, coalesce((g.gia_tri->>'so_camp')::int, 5)) else coalesce((g.gia_tri->>'so_camp')::int, 5) end
         from etp.phim_doi_lai d left join etp.phim p using (content_id) left join etp.mo_rong m using (content_id), (select (select gia_tri from etp.cau_hinh where khoa = 'len_doi_lai') gia_tri) g
         -- ĐỒNG HỒ THỊ TRƯỜNG (etp.mo_rong.pha, anh 06/11/2026 "các đồng hồ đang có chưa dùng đến à"): vượt sức chứa → không mở · quanh tối ưu → 2 camp · còn dư địa / chưa đủ số → so_camp
-        where coalesce(p.nhom_goc, 'au_my') = 'au_my' and m.pha is distinct from 'bao_hoa' {loc}
+        where coalesce(p.nhom_goc, 'au_my') in ('au_my', 'da_mau') and m.pha is distinct from 'bao_hoa' {loc}
           and not exists (select 1 from etp.dong_phim x where x.content_id = d.content_id and x.loai = {s(loai)} and x.trang_thai = 'chay')
           and not exists (select 1 from etp.dong_phim x where x.content_id = d.content_id and x.loai = {s(loai)} and x.ai like 'máy: phim đội lãi%' and x.tao_luc > now() - interval '24 hours')
         returning id, content_id; commit;""").splitlines():

@@ -1,0 +1,331 @@
+{
+ "id": "xe-scorpion-xr30-v2",
+ "cap_nhat": "2026-12-06T01:11:27+07:00",
+ "dang_lam": "b1-cat",
+ "nhat_ky": [
+  {
+   "luc": "2026-12-06T01:11:20+07:00",
+   "nut": "",
+   "chu": "Mở sổ tiến độ: 7 bước, cây thành phần ban đầu (sẽ chỉnh ở bước 1)."
+  },
+  {
+   "luc": "2026-12-06T01:11:27+07:00",
+   "nut": "b1-cat",
+   "chu": "Cắt 3 hình + bảng thông số khỏi tờ gốc: bắt đầu — cắt 3 hình + bảng thông số"
+  }
+ ],
+ "ke_hoach": {
+  "id": "kh",
+  "ten": "Dựng XR-30 từ tờ concept gốc",
+  "con": [
+   {
+    "id": "b1",
+    "ten": "Bước 1 · Tờ tham chiếu",
+    "cong": "3 hình cùng tỉ lệ, camera phối cảnh khớp, bảng lệch đã chốt",
+    "con": [
+     {
+      "id": "b1-cat",
+      "ten": "Cắt 3 hình + bảng thông số khỏi tờ gốc",
+      "anh": [
+       {
+        "ten": "Tờ concept gốc",
+        "url": "anh/goc.jpg"
+       }
+      ],
+      "mo_ta": "Phối cảnh 3/4, nhìn trên (TOP), nhìn sau (REAR), bảng thông số.",
+      "trang_thai": "dang",
+      "bat_dau": "2026-12-06T01:11:27+07:00"
+     },
+     {
+      "id": "b1-ty-le",
+      "ten": "Đưa TOP / REAR về tỉ lệ 8,2 × 3,6 × 3,2 m",
+      "cong": "Khung bao hai hình khớp số ghi ±1%",
+      "trang_thai": "cho"
+     },
+     {
+      "id": "b1-camera",
+      "ten": "Khớp camera hình phối cảnh",
+      "mo_ta": "Tra thư viện khớp camera có sẵn trước khi tự viết.",
+      "cong": "Khối hộp 8,2×3,6×3,2 chiếu lên phối cảnh trùng mép xe",
+      "trang_thai": "cho"
+     },
+     {
+      "id": "b1-lech",
+      "ten": "Bảng lệch giữa 3 hình",
+      "mo_ta": "Số ghi thắng về kích thước; ống phóng theo hình vẽ (10 ống, bảng ghi 12).",
+      "trang_thai": "cho"
+     }
+    ]
+   },
+   {
+    "id": "b2",
+    "ten": "Bước 2 · Khối thô (15–20 khối)",
+    "con": [
+     {
+      "id": "b2-khoi",
+      "ten": "Dựng 15–20 khối lớn",
+      "trang_thai": "cho"
+     },
+     {
+      "id": "b2-cong",
+      "ten": "Chấm bóng 3 hình",
+      "cong": "Bóng khối trùng bóng xe ở cả phối cảnh, TOP, REAR",
+      "trang_thai": "cho"
+     },
+     {
+      "id": "b2-trinh",
+      "ten": "Ảnh đầu tiên cho anh xem",
+      "trang_thai": "cho"
+     }
+    ]
+   },
+   {
+    "id": "b3",
+    "ten": "Bước 3 · Tách tấm lớn",
+    "con": [
+     {
+      "id": "b3-tach",
+      "ten": "Cắt khối thô thành tấm theo đường ghép",
+      "trang_thai": "cho"
+     },
+     {
+      "id": "b3-cong",
+      "ten": "Chấm đường ghép + vùng màu 3 hình",
+      "cong": "Đường ghép và vùng màu trùng tờ gốc ở 3 hình",
+      "trang_thai": "cho"
+     }
+    ]
+   },
+   {
+    "id": "b4",
+    "ten": "Bước 4 · Chi tiết theo cụm",
+    "mo_ta": "Dò chi tiết trên ảnh cắt → chiếu ngược từ camera đã khớp xuống mặt tấm → khuôn tham số. Nét có độ dày/bóng = khối; nét mảnh = vân.",
+    "con": [
+     {
+      "id": "b4-banh",
+      "ten": "Cụm bánh (dựng 1, nhân 6)",
+      "cong": "Chấm trên ảnh cắt phóng to",
+      "trang_thai": "cho"
+     },
+     {
+      "id": "b4-giam-chan",
+      "ten": "Giảm chấn đỏ",
+      "cong": "Chấm trên ảnh cắt phóng to",
+      "trang_thai": "cho"
+     },
+     {
+      "id": "b4-den",
+      "ten": "Đèn mũi + dàn đèn nóc + đèn sau",
+      "cong": "Chấm trên ảnh cắt phóng to",
+      "trang_thai": "cho"
+     },
+     {
+      "id": "b4-ang-ten",
+      "ten": "Ăng-ten",
+      "cong": "Chấm trên ảnh cắt phóng to",
+      "trang_thai": "cho"
+     },
+     {
+      "id": "b4-cap",
+      "ten": "Ống cáp đỏ",
+      "cong": "Chấm trên ảnh cắt phóng to",
+      "trang_thai": "cho"
+     },
+     {
+      "id": "b4-be-phong",
+      "ten": "Bệ phóng tên lửa (10 ống)",
+      "cong": "Chấm trên ảnh cắt phóng to",
+      "trang_thai": "cho"
+     }
+    ]
+   },
+   {
+    "id": "b5",
+    "ten": "Bước 5 · Bề mặt",
+    "con": [
+     {
+      "id": "b5-decal",
+      "ten": "Decal cắt từ tờ gốc: 30, SCORPION, sọc đỏ, hoa văn vành",
+      "trang_thai": "cho"
+     },
+     {
+      "id": "b5-bu-long",
+      "ten": "Bu lông + đường ghép thành vân",
+      "trang_thai": "cho"
+     },
+     {
+      "id": "b5-nhan",
+      "ten": "Gắn nhãn phần không thấy: tự thiết kế / suy ra",
+      "trang_thai": "cho"
+     }
+    ]
+   },
+   {
+    "id": "b6",
+    "ten": "Bước 6 · Chuyển động",
+    "con": [
+     {
+      "id": "b6-rig",
+      "ten": "rig.json + khop-rig.py: bánh quay, giảm chấn, bệ phóng xoay",
+      "trang_thai": "cho"
+     }
+    ]
+   },
+   {
+    "id": "b7",
+    "ten": "Bước 7 · Xuất bản lên worlds",
+    "con": [
+     {
+      "id": "b7-glb",
+      "ten": "Mô hình 3D xoay được",
+      "trang_thai": "cho"
+     },
+     {
+      "id": "b7-cay",
+      "ten": "Cây thành phần: ảnh cắt gốc · khối 3D · ảnh chồng + điểm",
+      "trang_thai": "cho"
+     },
+     {
+      "id": "b7-bang",
+      "ten": "Bảng tổng đạt / chưa đạt",
+      "trang_thai": "cho"
+     }
+    ]
+   }
+  ]
+ },
+ "thanh_phan": {
+  "id": "xe",
+  "ten": "Xe XR-30",
+  "kich_thuoc": "8,2 × 3,6 × 3,2 m",
+  "nguon": "theo bản vẽ",
+  "anh": [
+   {
+    "ten": "Tờ concept gốc",
+    "url": "anh/goc.jpg"
+   }
+  ],
+  "con": [
+   {
+    "id": "than",
+    "ten": "Thân giáp",
+    "con": [
+     {
+      "id": "than-hong-t",
+      "ten": "Tấm hông trái",
+      "trang_thai": "cho"
+     },
+     {
+      "id": "than-hong-p",
+      "ten": "Tấm hông phải",
+      "trang_thai": "cho"
+     },
+     {
+      "id": "than-noc",
+      "ten": "Nóc",
+      "trang_thai": "cho"
+     },
+     {
+      "id": "than-day",
+      "ten": "Đáy",
+      "trang_thai": "cho"
+     }
+    ]
+   },
+   {
+    "id": "cabin",
+    "ten": "Cabin kính đa giác",
+    "trang_thai": "cho"
+   },
+   {
+    "id": "mui",
+    "ten": "Mũi lục giác",
+    "con": [
+     {
+      "id": "mui-luoi",
+      "ten": "Lưới tản nhiệt",
+      "trang_thai": "cho"
+     },
+     {
+      "id": "mui-den",
+      "ten": "Cụm đèn mũi",
+      "so_luong": 6,
+      "trang_thai": "cho"
+     }
+    ]
+   },
+   {
+    "id": "duoi",
+    "ten": "Đuôi",
+    "con": [
+     {
+      "id": "duoi-cua",
+      "ten": "Cửa sau",
+      "trang_thai": "cho"
+     },
+     {
+      "id": "duoi-den",
+      "ten": "Đèn sau",
+      "trang_thai": "cho"
+     }
+    ]
+   },
+   {
+    "id": "be-phong",
+    "ten": "Bệ phóng tên lửa",
+    "con": [
+     {
+      "id": "bp-hop",
+      "ten": "Hộp phóng",
+      "trang_thai": "cho"
+     },
+     {
+      "id": "bp-ong",
+      "ten": "Ống phóng",
+      "so_luong": 10,
+      "nguon": "theo bản vẽ (bảng ghi 12)",
+      "trang_thai": "cho"
+     },
+     {
+      "id": "bp-de",
+      "ten": "Đế xoay",
+      "trang_thai": "cho"
+     }
+    ]
+   },
+   {
+    "id": "den-noc",
+    "ten": "Dàn đèn nóc",
+    "trang_thai": "cho"
+   },
+   {
+    "id": "ang-ten",
+    "ten": "Ăng-ten",
+    "trang_thai": "cho"
+   },
+   {
+    "id": "cap",
+    "ten": "Ống cáp đỏ",
+    "trang_thai": "cho"
+   },
+   {
+    "id": "banh",
+    "ten": "Cụm bánh",
+    "con": [
+     {
+      "id": "banh-1",
+      "ten": "Bánh",
+      "so_luong": 6,
+      "trang_thai": "cho"
+     },
+     {
+      "id": "giam-chan",
+      "ten": "Giảm chấn đỏ",
+      "so_luong": 6,
+      "trang_thai": "cho"
+     }
+    ]
+   }
+  ]
+ }
+}

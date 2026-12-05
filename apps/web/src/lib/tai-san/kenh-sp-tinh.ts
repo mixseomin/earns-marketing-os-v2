@@ -505,6 +505,15 @@ export function dangCuoiKenh(dang: { nen: string }[], bs: { dd: Record<string, u
   return { dangCuoi: Object.values(dangNen).sort().at(-1) ?? null, dangNen, nenChinh: null, blCuoi };
 }
 
+/** BÀI CÙNG PAGE của máy khác (05/12/2026: saidly + sidecue chung Page Facebook #678, Page lên bài mỗi ngày nhưng sidecue nhường ngày cho saidly 01–05/12
+ *  → Tình trạng sidecue báo 🔴 "5 ngày không đăng" sai). Nền khai theo tài khoản ('facebook:678') là MỘT kênh thật: bài máy khác lên đó cũng là kênh này có đăng.
+ *  Trả các dd chỉ giữ khoá nền tài khoản mà máy `ma` khai — chỉ dùng cho ngày đăng cuối, không cộng vào số bài của máy. */
+export function baiCungTrang(dang: { nen: string }[], ma: string, vids: { ma: string; dd: Record<string, unknown> | null }[]): { dd: Record<string, unknown> }[] {
+  const tk = new Set(dang.map((x) => x.nen).filter((n) => n.includes(':')));
+  if (!tk.size) return [];
+  return vids.filter((v) => v.ma !== ma && v.dd).map((v) => ({ dd: Object.fromEntries(Object.entries(v.dd!).filter(([k]) => tk.has(k))) })).filter((v) => Object.keys(v.dd).length);
+}
+
 /** Mốc giờ → ms: ISO ('…Z'), Postgres bd::text ('2026-12-05 04:51:34.939+00') hay chỉ ngày; không có múi = UTC. */
 const msGio = (t: string) => { const s = t.trim().replace(' ', 'T'); if (!s.includes('T')) return Date.parse(`${s.slice(0, 10)}T00:00:00Z`);
   const z = s.replace(/([+-]\d\d)$/, '$1:00'); return Date.parse(/(Z|[+-]\d\d:\d\d)$/.test(z) ? z : `${z}Z`); };

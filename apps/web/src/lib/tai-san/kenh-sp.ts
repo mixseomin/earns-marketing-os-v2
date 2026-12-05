@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DANG_BAI } from '@/lib/dang-bai';
 import type { CoHoi, KhoDangKenh } from '../../../../xuong-video/src/lib/xuong-video/prompt-opus';
-import { changVideo, khoVideo, suaLaiGiaiDoan,lichKenhHs, yTuongTuSinh, soTheoPlaylist, tinhSoKenh, tomNenDang, dangCuoiKenh, tinhTrangKenh, type LuotDang, type LuotSx, type NenSo, type TkCam, type DangLam, type HoSoKenhLich, type KenhSp, type NguoiLaSo, type SoKenh, type SoNgayKenh, type TapCho } from './kenh-sp-tinh';
+import { changVideo, khoVideo, suaLaiGiaiDoan,lichKenhHs, yTuongTuSinh, soTheoPlaylist, tinhSoKenh, tomNenDang, dangCuoiKenh, baiCungTrang, tinhTrangKenh, type LuotDang, type LuotSx, type NenSo, type TkCam, type DangLam, type HoSoKenhLich, type KenhSp, type NguoiLaSo, type SoKenh, type SoNgayKenh, type TapCho } from './kenh-sp-tinh';
 
 /** Đọc một tệp JSON trong apps/xuong-video (đường tương đối từ gốc app) — cwd của web có thể là gốc repo hoặc apps/web. */
 function docTepXv<T>(tep: string): T | null {
@@ -143,11 +143,12 @@ export async function docKenhSp(hom: string, loai: 'sp' | 'social' = 'sp'): Prom
     // ĐÃ ĐĂNG MỌI NỀN cho MỌI kênh (anh 28/11/2026 "cần có số log là đã đăng ở mọi nơi"): đếm bài đã lên ít nhất một nền + số bài theo từng nền
     const bs = vids.filter((v) => v.ma === m.ma).map((v) => baiSocial(v, hom)), daDangNen: Record<string, number> = {};
     for (const b of bs) for (const n of b.nen) daDangNen[n] = (daDangNen[n] ?? 0) + 1;
+    const bsTrang = [...bs, ...baiCungTrang(m.dang ?? [], m.ma, vids)];   // ngày đăng cuối tính trên cả Page chung tài khoản
     const moiNen = { choDang: bs.filter((v) => v.tep && !v.da_dang).length, daDang: bs.filter((v) => v.da_dang).length, daDangNen,
-      ...dangCuoiKenh(m.dang ?? [], bs, hom) };
+      ...dangCuoiKenh(m.dang ?? [], bsTrang, hom) };
     // kênh social: chờ đăng / đã đăng / đăng cuối tính trên MỌI nền (cột SQL ở trên chỉ đếm YouTube — đúng cho kênh sản phẩm)
     const xa = loai === 'social' ? { ten: lt[m.ma]?.ten ?? m.ten, choDang: cua.filter((v) => v.tep && !v.da_dang).length, daDang: cua.filter((v) => v.da_dang).length,
-      ...dangCuoiKenh(m.dang ?? [], bs, hom), siteDich: m.site_dich,
+      ...dangCuoiKenh(m.dang ?? [], bsTrang, hom), siteDich: m.site_dich,
       // ẢNH KÊNH: trang YouTube (máy đo); kênh không có YouTube (militarycalc) → ảnh Page Facebook đầu tiên của máy (Graph /<id>/picture công khai, không cần token)
       ...(anh.find((a) => a.san_pham === `may:${m.ma}`) ? {} : (() => { const g = (m.dang ?? []).find((x) => /^(facebook|fb_)/.test(x.nen) && x.br?.graph_id)?.br?.graph_id;
         return g ? { anh: `https://graph.facebook.com/${g}/picture?type=normal` } : {}; })()),

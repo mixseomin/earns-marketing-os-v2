@@ -1,6 +1,6 @@
 // Tự kiểm dangCuoiKenh (cột Đăng tab Kênh nội dung, anh 02/12/2026): node_modules/.bin/tsx apps/web/src/lib/tai-san/kenh-sp-dang-cuoi.test.mts
 import assert from 'node:assert';
-import { dangCuoiKenh, tinhTrangKenh } from './kenh-sp-tinh';
+import { baiCungTrang, dangCuoiKenh, tinhTrangKenh } from './kenh-sp-tinh';
 const H = '2026-12-02';
 // YNT: YouTube dừng 27/11, Facebook hẹn giờ đăng lại tập cũ 01/12, bình luận 29/11 → 27/11
 const ynt = dangCuoiKenh([{ nen: 'youtube' }, { nen: 'facebook:597' }, { nen: 'yt_binh_luan' }],
@@ -53,3 +53,12 @@ assert.deepEqual(tinhTrangKenh({ dangLam: [], dangCuoi: '2026-12-05', hom: '2026
 // có bài bị loại → vẫn báo dù vừa đăng
 assert.deepEqual(tinhTrangKenh({ dangLam: [], dangCuoi: '2026-12-05', hom: '2026-12-05', luot: [{ ...hetFb, loi: 'Hết bài đăng được (bài còn lại bị loại: 1)' }], blCuoi: bl.blCuoi }).t, ['het']);
 console.log('kenh-sp-dang-cuoi: bình luận đọc sổ video ok');
+
+// Page chung tài khoản (05/12/2026 saidly + sidecue chung #678): sidecue nhường 01–05/12 cho saidly → ngày cuối của kênh là 05/12, không phải 30/11
+const vidsTrang = [{ ma: 'sidecue', dd: { 'facebook:678': { ngay: '2026-11-30' } } }, { ma: 'saidly', dd: { 'facebook:678': { ngay: '2026-12-05' }, youtube: { ngay: '2026-12-05' } } },
+  { ma: 'khac', dd: { 'facebook:999': { ngay: '2026-12-05' } } }];
+const chung = baiCungTrang([{ nen: 'facebook:678' }], 'sidecue', vidsTrang);
+assert.deepEqual(chung, [{ dd: { 'facebook:678': { ngay: '2026-12-05' } } }]);   // chỉ khoá nền tài khoản của máy, bỏ youtube saidly + Page khác
+assert.equal(dangCuoiKenh([{ nen: 'facebook:678' }], [{ dd: vidsTrang[0]!.dd }, ...chung], '2026-12-05').dangCuoi, '2026-12-05');
+assert.deepEqual(baiCungTrang([{ nen: 'facebook' }], 'sidecue', vidsTrang), []);   // nền không theo tài khoản → không gộp
+console.log('kenh-sp-dang-cuoi: Page chung tài khoản ok');

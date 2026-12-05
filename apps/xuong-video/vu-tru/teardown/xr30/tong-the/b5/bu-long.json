@@ -1,0 +1,618 @@
+{
+ "so_bu_long": 1473,
+ "duong_ghep_m": 592.7,
+ "bu_long": {
+  "dang": "lục giác",
+  "r_m": 0.016,
+  "cao_m": 0.01,
+  "lui_mep_m": 0.035,
+  "buoc_m": 0.28
+ },
+ "duong_ghep": {
+  "rong_m": 0.012,
+  "mau": "tối"
+ },
+ "nhom": [
+  {
+   "ten": "bu-long·bp-de-p",
+   "tam": [
+    6.838,
+    0.729,
+    2.858
+   ],
+   "kt": [
+    0.167,
+    0.395,
+    0.152
+   ],
+   "xoay_do": [
+    0,
+    0,
+    0
+   ],
+   "so_bu_long": 4,
+   "duong_ghep_m": 1.09,
+   "so_tam": 1,
+   "gan": {
+    "vao": "bp-de-p",
+    "mat": "mép ngoài các tấm B3 trên khối này",
+    "diem": [
+     6.838,
+     0.729,
+     2.858
+    ]
+   }
+  },
+  {
+   "ten": "bu-long·bp-de-t",
+   "tam": [
+    6.838,
+    -0.72,
+    2.863
+   ],
+   "kt": [
+    0.167,
+    0.412,
+    0.16
+   ],
+   "xoay_do": [
+    0,
+    0,
+    0
+   ],
+   "so_bu_long": 8,
+   "duong_ghep_m": 2.34,
+   "so_tam": 2,
+   "gan": {
+    "vao": "bp-de-t",
+    "mat": "mép ngoài các tấm B3 trên khối này",
+    "diem": [
+     6.838,
+     -0.72,
+     2.863
+    ]
+   }
+  },
+  {
+   "ten": "bu-long·bp-hop-p",
+   "tam": [
+    7.884,
+    0.739,
+    3.1
+   ],
+   "kt": [
+    0.0,
+    0.591,
+    0.39
+   ],
+   "xoay_do": [
+    0,
+    0,
+    0
+   ],
+   "so_bu_long": 0,
+   "duong_ghep_m": 0.9,
+   "so_tam": 2,
+   "gan": {
+    "vao": "bp-hop-p",
+    "mat": "mép ngoài các tấm B3 trên khối này",
+    "diem": [
+     7.884,
+     0.739,
+     3.1
+    ]
+   }
+  },
+  {
+   "ten": "bu-long·bp-hop-t",
+   "tam": [
+    7.89,
+    -0.735,
+    3.1
+   ],
+   "kt": [
+    0.012,
+    0.583,
+    0.39
+   ],
+   "xoay_do": [
+    0,
+    0,
+    0
+   ],
+   "so_bu_long": 0,
+   "duong_ghep_m": 2.08,
+   "so_tam": 2,
+   "gan": {
+    "vao": "bp-hop-t",
+    "mat": "mép ngoài các tấm B3 trên khối này",
+    "diem": [
+     7.89,
+     -0.735,
+     3.1
+    ]
+   }
+  },
+  {
+   "ten": "bu-long·cabin",
+   "tam": [
+    2.413,
+    0.0,
+    2.617
+   ],
+   "kt": [
+    2.958,
+    1.83,
+    0.395
+   ],
+   "xoay_do": [
+    0,
+    0,
+    0
+   ],
+   "so_bu_long": 283,
+   "duong_ghep_m": 99.4,
+   "so_tam": 52,
+   "gan": {
+    "vao": "cabin",
+    "mat": "mép ngoài các tấm B3 trên khối này",
+    "diem": [
+     2.413,
+     0.0,
+     2.617
+    ]
+   }
+  },
+  {
+   "ten": "bu-long·den-noc-gia",
+   "tam": [
+    3.813,
+    -0.025,
+    3.0
+   ],
+   "kt": [
+    0.0,
+    0.662,
+    0.312
+   ],
+   "xoay_do": [
+    0,
+    0,
+    0
+   ],
+   "so_bu_long": 0,
+   "duong_ghep_m": 0.77,
+   "so_tam": 2,
+   "gan": {
+    "vao": "den-noc-gia",
+    "mat": "mép ngoài các tấm B3 trên khối này",
+    "diem": [
+     3.813,
+     -0.025,
+     3.0
+    ]
+   }
+  },
+  {
+   "ten": "bu-long·duoi",
+   "tam": [
+    8.915,
+    0.0,
+    2.167
+   ],
+   "kt": [
+    0.342,
+    1.808,
+    0.917
+   ],
+   "xoay_do": [
+    0,
+    0,
+    0
+   ],
+   "so_bu_long": 19,
+   "duong_ghep_m": 28.02,
+   "so_tam": 32,
+   "gan": {
+    "vao": "duoi",
+    "mat": "mép ngoài các tấm B3 trên khối này",
+    "diem": [
+     8.915,
+     0.0,
+     2.167
+    ]
+   }
+  },
+  {
+   "ten": "bu-long·duoi-cua",
+   "tam": [
+    9.074,
+    0.0,
+    2.179
+   ],
+   "kt": [
+    0.12,
+    0.866,
+    0.669
+   ],
+   "xoay_do": [
+    0,
+    0,
+    0
+   ],
+   "so_bu_long": 25,
+   "duong_ghep_m": 20.91,
+   "so_tam": 9,
+   "gan": {
+    "vao": "duoi-cua",
+    "mat": "mép ngoài các tấm B3 trên khối này",
+    "diem": [
+     9.074,
+     0.0,
+     2.179
+    ]
+   }
+  },
+  {
+   "ten": "bu-long·mui",
+   "tam": [
+    0.467,
+    0.0,
+    1.642
+   ],
+   "kt": [
+    0.978,
+    2.03,
+    1.605
+   ],
+   "xoay_do": [
+    0,
+    0,
+    0
+   ],
+   "so_bu_long": 95,
+   "duong_ghep_m": 53.36,
+   "so_tam": 33,
+   "gan": {
+    "vao": "mui",
+    "mat": "mép ngoài các tấm B3 trên khối này",
+    "diem": [
+     0.467,
+     0.0,
+     1.642
+    ]
+   }
+  },
+  {
+   "ten": "bu-long·than-day",
+   "tam": [
+    4.876,
+    0.004,
+    1.161
+   ],
+   "kt": [
+    7.878,
+    1.446,
+    0.444
+   ],
+   "xoay_do": [
+    0,
+    0,
+    0
+   ],
+   "so_bu_long": 132,
+   "duong_ghep_m": 42.41,
+   "so_tam": 15,
+   "gan": {
+    "vao": "than-day",
+    "mat": "mép ngoài các tấm B3 trên khối này",
+    "diem": [
+     4.876,
+     0.004,
+     1.161
+    ]
+   }
+  },
+  {
+   "ten": "bu-long·than-hoc-gc-p",
+   "tam": [
+    8.164,
+    0.938,
+    1.51
+   ],
+   "kt": [
+    0.34,
+    0.288,
+    0.432
+   ],
+   "xoay_do": [
+    0,
+    0,
+    0
+   ],
+   "so_bu_long": 13,
+   "duong_ghep_m": 3.85,
+   "so_tam": 3,
+   "gan": {
+    "vao": "than-hoc-gc-p",
+    "mat": "mép ngoài các tấm B3 trên khối này",
+    "diem": [
+     8.164,
+     0.938,
+     1.51
+    ]
+   }
+  },
+  {
+   "ten": "bu-long·than-hoc-gc-t",
+   "tam": [
+    8.164,
+    -0.938,
+    1.51
+   ],
+   "kt": [
+    0.34,
+    0.288,
+    0.432
+   ],
+   "xoay_do": [
+    0,
+    0,
+    0
+   ],
+   "so_bu_long": 13,
+   "duong_ghep_m": 3.84,
+   "so_tam": 3,
+   "gan": {
+    "vao": "than-hoc-gc-t",
+    "mat": "mép ngoài các tấm B3 trên khối này",
+    "diem": [
+     8.164,
+     -0.938,
+     1.51
+    ]
+   }
+  },
+  {
+   "ten": "bu-long·than-hong-p",
+   "tam": [
+    3.271,
+    0.907,
+    1.899
+   ],
+   "kt": [
+    4.67,
+    0.226,
+    1.11
+   ],
+   "xoay_do": [
+    0,
+    0,
+    0
+   ],
+   "so_bu_long": 64,
+   "duong_ghep_m": 32.0,
+   "so_tam": 11,
+   "gan": {
+    "vao": "than-hong-p",
+    "mat": "mép ngoài các tấm B3 trên khối này",
+    "diem": [
+     3.271,
+     0.907,
+     1.899
+    ]
+   }
+  },
+  {
+   "ten": "bu-long·than-hong-p-loe",
+   "tam": [
+    7.305,
+    1.129,
+    2.295
+   ],
+   "kt": [
+    3.24,
+    0.38,
+    0.701
+   ],
+   "xoay_do": [
+    0,
+    0,
+    0
+   ],
+   "so_bu_long": 52,
+   "duong_ghep_m": 22.73,
+   "so_tam": 13,
+   "gan": {
+    "vao": "than-hong-p-loe",
+    "mat": "mép ngoài các tấm B3 trên khối này",
+    "diem": [
+     7.305,
+     1.129,
+     2.295
+    ]
+   }
+  },
+  {
+   "ten": "bu-long·than-hong-p-sau",
+   "tam": [
+    7.285,
+    0.907,
+    2.17
+   ],
+   "kt": [
+    3.382,
+    0.226,
+    0.911
+   ],
+   "xoay_do": [
+    0,
+    0,
+    0
+   ],
+   "so_bu_long": 69,
+   "duong_ghep_m": 22.0,
+   "so_tam": 7,
+   "gan": {
+    "vao": "than-hong-p-sau",
+    "mat": "mép ngoài các tấm B3 trên khối này",
+    "diem": [
+     7.285,
+     0.907,
+     2.17
+    ]
+   }
+  },
+  {
+   "ten": "bu-long·than-hong-t",
+   "tam": [
+    3.271,
+    -0.907,
+    1.899
+   ],
+   "kt": [
+    4.67,
+    0.226,
+    1.11
+   ],
+   "xoay_do": [
+    0,
+    0,
+    0
+   ],
+   "so_bu_long": 81,
+   "duong_ghep_m": 31.63,
+   "so_tam": 11,
+   "gan": {
+    "vao": "than-hong-t",
+    "mat": "mép ngoài các tấm B3 trên khối này",
+    "diem": [
+     3.271,
+     -0.907,
+     1.899
+    ]
+   }
+  },
+  {
+   "ten": "bu-long·than-hong-t-loe",
+   "tam": [
+    7.305,
+    -1.129,
+    2.295
+   ],
+   "kt": [
+    3.24,
+    0.38,
+    0.701
+   ],
+   "xoay_do": [
+    0,
+    0,
+    0
+   ],
+   "so_bu_long": 54,
+   "duong_ghep_m": 20.03,
+   "so_tam": 9,
+   "gan": {
+    "vao": "than-hong-t-loe",
+    "mat": "mép ngoài các tấm B3 trên khối này",
+    "diem": [
+     7.305,
+     -1.129,
+     2.295
+    ]
+   }
+  },
+  {
+   "ten": "bu-long·than-hong-t-sau",
+   "tam": [
+    7.289,
+    -0.907,
+    2.17
+   ],
+   "kt": [
+    3.39,
+    0.226,
+    0.911
+   ],
+   "xoay_do": [
+    0,
+    0,
+    0
+   ],
+   "so_bu_long": 72,
+   "duong_ghep_m": 21.89,
+   "so_tam": 6,
+   "gan": {
+    "vao": "than-hong-t-sau",
+    "mat": "mép ngoài các tấm B3 trên khối này",
+    "diem": [
+     7.289,
+     -0.907,
+     2.17
+    ]
+   }
+  },
+  {
+   "ten": "bu-long·than-loi",
+   "tam": [
+    7.189,
+    0.0,
+    1.894
+   ],
+   "kt": [
+    3.19,
+    1.644,
+    1.101
+   ],
+   "xoay_do": [
+    0,
+    0,
+    0
+   ],
+   "so_bu_long": 81,
+   "duong_ghep_m": 28.3,
+   "so_tam": 11,
+   "gan": {
+    "vao": "than-loi",
+    "mat": "mép ngoài các tấm B3 trên khối này",
+    "diem": [
+     7.189,
+     0.0,
+     1.894
+    ]
+   }
+  },
+  {
+   "ten": "bu-long·than-noc",
+   "tam": [
+    6.456,
+    -0.004,
+    2.697
+   ],
+   "kt": [
+    5.139,
+    1.733,
+    0.233
+   ],
+   "xoay_do": [
+    0,
+    0,
+    0
+   ],
+   "so_bu_long": 408,
+   "duong_ghep_m": 155.17,
+   "so_tam": 71,
+   "gan": {
+    "vao": "than-noc",
+    "mat": "mép ngoài các tấm B3 trên khối này",
+    "diem": [
+     6.456,
+     -0.004,
+     2.697
+    ]
+   }
+  }
+ ],
+ "nguon": "tấm B3 (b3/tam.json) · tờ phối cảnh b1/cat/phoi-canh.png · tránh decal b5/decal.json"
+}

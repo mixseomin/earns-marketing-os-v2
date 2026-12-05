@@ -246,6 +246,30 @@ async function khoGocHook(ma: string, mayId: number, sp: Awaited<ReturnType<type
 
 /** XÉT HOOK CỦA ĐỀ VỪA VIẾT ĐÚNG NHƯ PHÒNG NỘI DUNG (cham-dang.mjs › chamMoi: cùng nhãn xv_may.ten, mục đích, tệp sự thật, dòng = dongHookBai(tiêu đề, đề)) → cùng khoá sổ
  *  xet-hook.json, nên lúc chấm đọc lại đúng kết luận này thay vì hỏi Ngọc lần nữa rồi lật (ratesbyroom 12/11/2026). Bài viết (loai 'bai') / không hook thì không xét. Vài đồng một đề. */
+/** KHO DẠNG GAME "Only ONE says ___" của một máy (dùng chung --sinh-game và --nap đề game từ puzzle-books): video thắng của kênh làm hook,
+ *  góc spy (goc_sp) xếp dùng ít → nhiều, và tieuDeMoi (tieuDeGame trên 80 tiêu đề gần nhất, tên vừa sinh vào đầu danh sách để cùng lượt không trùng). */
+async function khoGame(mayId: number, ma: string) {
+  const m = { id: mayId };
+  const { THANG_LUOT_XEM, THANG_SAU_NGAY } = await import('../src/lib/xuong-video/luot-xem');
+  const { NGAY_DANG_SQL } = await import('../src/lib/xuong-video/luot-xem-db');
+  const thang = (await db.execute(sql`SELECT id, dang->>'title' AS title, luot_xem FROM xv_may_video WHERE may_id = ${m.id} AND de ? 'dich' AND luot_xem >= ${THANG_LUOT_XEM}
+    AND ${sql.raw(NGAY_DANG_SQL)} <= current_date - ${THANG_SAU_NGAY}::int AND dang->>'title' ~ ${'^Only ONE says [A-Z]+\\.'} ORDER BY luot_xem DESC`)) as unknown as { id: number; title: string; luot_xem: number }[];
+  const nhom = (((await db.execute(sql`SELECT goc_sp FROM xv_may WHERE ma = ${ma}`)) as unknown as { goc_sp: number[] | null }[])[0]?.goc_sp ?? []).map(Number);
+  const fs = await import('node:fs'), url = process.env.SPY_DATABASE_URL ?? fs.readFileSync('/root/.secrets/spy.env', 'utf8').split('\n').find((l) => l.startsWith('DATABASE_URL='))?.slice(13);
+  const spy = (await import('postgres')).default(url!, { max: 1, prepare: false });
+  const gocs = (await spy`select sp_id as sp, id, loai, ten from goc where sp_id = any(${nhom}) order by id`) as unknown as { sp: number; id: number; loai: string; ten: string }[]; await spy.end();
+  const daCo = (await db.execute(sql`SELECT dang->'goc'->>'id' AS goc FROM xv_may_video WHERE may_id = ${m.id} AND NOT coalesce(luu_tru, false)`)) as unknown as { goc: string | null }[];
+  // TIÊU ĐỀ CŨ của máy, MỚI→CŨ như phòng chấm soát khung (cham-dang soatKhuonDaDuyet: id desc limit 80). Dạng game chỉ đổi TỪ trên một khung
+  // "Only ONE says ___" → kênh nào chạy dạng này vài chục bài là khung bão hoà, phòng chấm chặn cả loạt (front-porch 28/11/2026: 38 tên cùng khung,
+  // 1 bài kẹt SỬA LẠI quá 1 giờ). Khung đã dùng → đổi câu mở bằng mã (tachTieuDe), vẫn giữ ≥35% chữ hook.
+  const tenCu = ((await db.execute(sql`SELECT dang->>'title' AS t FROM xv_may_video WHERE may_id = ${m.id} AND NOT coalesce(luu_tru, false) AND dang->>'title' IS NOT NULL ORDER BY id DESC LIMIT 80`)) as unknown as { t: string }[]).map((x) => x.t);
+  // từ của ĐỀ, không bao giờ từ của khung cũ (may-de.ts › tieuDeGame); tên vừa sinh vào đầu tenCu ngay → các bài CÙNG LƯỢT không trùng câu mở
+  // (front-porch #2087–2091 05/12/2026: 5 bài một lượt cùng "Most people guess wrong on this one." → Phòng Nội dung chặn "cùng khung" cả 5)
+  const tieuDeMoi = (dich: string, khung: string) => { const t = tieuDeGame(dich, khung, tenCu); tenCu.unshift(t); return t; };
+  const dem = new Map<number, number>(); for (const x of daCo) if (x.goc) dem.set(Number(x.goc), (dem.get(Number(x.goc)) ?? 0) + 1);
+  const thuTu = [...gocs].sort((g1, g2) => (dem.get(g1.id) ?? 0) - (dem.get(g2.id) ?? 0));
+  return { thang, thuTu, tieuDeMoi, THANG_LUOT_XEM, THANG_SAU_NGAY };
+}
 async function xetHookNhuCham(ma: string) {
   const { xetHookAi } = await nhapCty('worker/cham-dang.mjs');
   const { dongHookBai } = await import('../src/lib/xuong-video/hook-qc.mjs');
@@ -264,6 +288,20 @@ if (a.includes('--nap')) {
   if (!Array.isArray(ds) || !ds.length) { console.error('stdin phải là mảng đề'); process.exit(1); }
   // CẶP NGANG + REEL (anh 28/11/2026 "luôn đăng 2 loại cùng lúc"): bản dọc '<slug>-reel' tự mang dang.cap = '<slug>' → máy đăng lên hai bản cùng lượt (puzzle-books nhip-an-toan › capCua)
   for (const d of ds as { slug?: string; dang?: { cap?: string } }[]) if (d?.slug?.endsWith('-reel') && d.dang && !d.dang.cap) d.dang.cap = d.slug.slice(0, -5);
+  // ĐỀ GAME "Only ONE says X" từ puzzle-books (phim-moi / de-short kieu 'an') tới đây KHÔNG có góc spy, hook, và tiêu đề là khuôn cứng
+  // "Only ONE says X. Can you spot it in 7 seconds?" → Phòng Nội dung chặn chắc chắn cả ba (front-porch #2299 christmas-eve-supper-word-search-an,
+  // 05/12/2026). Gắn như --sinh-game ngay lúc nạp: góc spy dùng ít nhất + hook video thắng của kênh + tiêu đề tieuDeGame. Không có video thắng / góc thì để nguyên.
+  // nhận biết: mẫu do-chu-mot-dung (deNap của puzzle-books) hoặc dang.kieu 'an'; đề có từ đích; chưa có góc.
+  const game = (ds as { mau?: string; de?: { dich?: string }; dang?: Record<string, unknown> }[]).filter((d) => d?.dang && d.de?.dich && !d.dang.goc && (d.mau === 'do-chu-mot-dung' || d.dang.kieu === 'an'));
+  if (game.length) {
+    const m = await mayTheoMa(db, ma), kg = m ? await khoGame(Number(m.id), ma) : null;
+    if (kg?.thang.length && kg.thuTu.length) for (const [k, d] of game.entries()) {
+      const h = kg.thang[k % kg.thang.length]!, g = kg.thuTu[k % kg.thuTu.length]!;
+      Object.assign(d.dang!, { title: kg.tieuDeMoi(String(d.de!.dich), h.title), dang_bai: 'only-one', goc: { sp: g.sp, id: g.id, loai: g.loai, ten: g.ten },
+        hook: { qc: `kenh:${h.id}`, goc: h.title, page: 'video thắng của kênh', ngay: 0, nguon: 'kenh', luot_xem: h.luot_xem } });
+    }
+    else console.error(`⚠ ${ma}: ${game.length} đề game chưa gắn được góc / hook (video thắng ${kg?.thang.length ?? 0}, góc ${kg?.thuTu.length ?? 0}) — Phòng Nội dung sẽ chặn`);
+  }
   console.log(JSON.stringify(await napVideo(db, ma, ds)));
 } else if (lay('--nap-nguon') != null) {
   const m = await mayTheoMa(db, ma); if (!m) { console.error(`không có máy ${ma}`); process.exit(1); }
@@ -579,29 +617,13 @@ if (a.includes('--nap')) {
   const { THANG_LUOT_XEM, THANG_SAU_NGAY } = await import('../src/lib/xuong-video/luot-xem');
   const { docLaiLuotXem, NGAY_DANG_SQL } = await import('../src/lib/xuong-video/luot-xem-db');
   const { doc, tong } = await docLaiLuotXem(db, Number(m.id)); const daDang = { length: tong };
-  const thang = (await db.execute(sql`SELECT id, dang->>'title' AS title, luot_xem FROM xv_may_video WHERE may_id = ${m.id} AND de ? 'dich' AND luot_xem >= ${THANG_LUOT_XEM}
-    AND ${sql.raw(NGAY_DANG_SQL)} <= current_date - ${THANG_SAU_NGAY}::int AND dang->>'title' ~ ${'^Only ONE says [A-Z]+\\.'} ORDER BY luot_xem DESC`)) as unknown as { id: number; title: string; luot_xem: number }[];
+  const { thang, thuTu, tieuDeMoi } = await khoGame(Number(m.id), ma);
   console.log(`· đọc lượt xem ${doc}/${daDang.length} video; video thắng: ${thang.length}${thang[0] ? ` (cao nhất ${thang[0].luot_xem} lượt — "${thang[0].title.slice(0, 60)}")` : ''}`);
   if (!thang.length) { console.error(`✗ máy ${ma}: chưa có video thắng (≥ ${THANG_LUOT_XEM} lượt sau ${THANG_SAU_NGAY} ngày) làm hook — dừng`); process.exit(1); }
   // từ trộn ngẫu nhiên (lấy theo ABC thì một lượt toàn ACROBAT, ACTIVITY, AIRPORT… — đơn điệu)
   const tu = (await db.execute(sql`SELECT de, dang FROM (SELECT DISTINCT ON (v.de->>'dich') v.de, v.dang FROM xv_may_video v WHERE v.may_id = ${m.id} AND v.de ? 'dich' AND v.da_dang = '{}'::jsonb
     AND v.de->>'dich' NOT IN (SELECT w.de->>'dich' FROM xv_may_video w WHERE w.may_id = ${m.id} AND w.de ? 'dich' AND (w.da_dang <> '{}'::jsonb OR NOT coalesce(w.luu_tru, false)))
     ORDER BY v.de->>'dich', v.id) x ORDER BY random() LIMIT ${N}`)) as unknown as { de: { dich: string; o: string[]; cho: number; goi: string; mau: unknown }; dang: { description?: string; link?: string; book?: string } }[];
-  const nhom = (((await db.execute(sql`SELECT goc_sp FROM xv_may WHERE ma = ${ma}`)) as unknown as { goc_sp: number[] | null }[])[0]?.goc_sp ?? []).map(Number);
-  const fs = await import('node:fs'), url = process.env.SPY_DATABASE_URL ?? fs.readFileSync('/root/.secrets/spy.env', 'utf8').split('\n').find((l) => l.startsWith('DATABASE_URL='))?.slice(13);
-  const spy = (await import('postgres')).default(url!, { max: 1, prepare: false });
-  const gocs = (await spy`select sp_id as sp, id, loai, ten from goc where sp_id = any(${nhom}) order by id`) as unknown as { sp: number; id: number; loai: string; ten: string }[]; await spy.end();
-  const daCo = (await db.execute(sql`SELECT dang->'goc'->>'id' AS goc FROM xv_may_video WHERE may_id = ${m.id} AND NOT coalesce(luu_tru, false)`)) as unknown as { goc: string | null }[];
-  // TIÊU ĐỀ CŨ của máy, MỚI→CŨ như phòng chấm soát khung (cham-dang soatKhuonDaDuyet: id desc limit 80). Dạng game chỉ đổi TỪ trên một khung
-  // "Only ONE says ___" → kênh nào chạy dạng này vài chục bài là khung bão hoà, phòng chấm chặn cả loạt (front-porch 28/11/2026: 38 tên cùng khung,
-  // 1 bài kẹt SỬA LẠI quá 1 giờ). Khung đã dùng → đổi câu mở bằng mã (tachTieuDe), vẫn giữ ≥35% chữ hook.
-  const { khuonTrung } = await import('../src/lib/xuong-video/hook-qc.mjs');
-  const tenCu = ((await db.execute(sql`SELECT dang->>'title' AS t FROM xv_may_video WHERE may_id = ${m.id} AND NOT coalesce(luu_tru, false) AND dang->>'title' IS NOT NULL ORDER BY id DESC LIMIT 80`)) as unknown as { t: string }[]).map((x) => x.t);
-  // từ của ĐỀ, không bao giờ từ của khung cũ (may-de.ts › tieuDeGame); tên vừa sinh vào đầu tenCu ngay → các bài CÙNG LƯỢT không trùng câu mở
-  // (front-porch #2087–2091 05/12/2026: 5 bài một lượt cùng "Most people guess wrong on this one." → Phòng Nội dung chặn "cùng khung" cả 5)
-  const tieuDeMoi = (dich: string, khung: string) => { const t = tieuDeGame(dich, khung, tenCu); tenCu.unshift(t); return t; };
-  const dem = new Map<number, number>(); for (const x of daCo) if (x.goc) dem.set(Number(x.goc), (dem.get(Number(x.goc)) ?? 0) + 1);
-  const thuTu = [...gocs].sort((g1, g2) => (dem.get(g1.id) ?? 0) - (dem.get(g2.id) ?? 0));
   if (!thuTu.length) { console.error(`máy ${ma} chưa có góc spy (goc_sp)`); process.exit(1); }
   const ra: string[] = [];
   for (const [k, x] of tu.entries()) {

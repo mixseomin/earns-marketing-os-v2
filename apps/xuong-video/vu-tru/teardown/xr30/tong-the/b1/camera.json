@@ -7,18 +7,18 @@
  "he_toa_do": "x tiến, y trái (phía thấy), z lên, gốc tâm mặt đất; m",
  "camera": {
   "vi_tri_m": [
-   23.407,
-   19.342,
-   8.641
+   21.98,
+   18.89,
+   8.013
   ],
   "nhin_toi_m": [
-   0.329,
-   -0.324,
+   0.837,
+   -0.345,
    1.0
   ],
-  "cuon_do": 6.3,
-  "tieu_cu_px": 6000.0,
-  "fov_ngang_do": 10.38,
+  "cuon_do": 4.74,
+  "tieu_cu_px": 5809.1,
+  "fov_ngang_do": 10.72,
   "tam_anh_px": [
    545.0,
    286.0
@@ -28,7 +28,7 @@
   {
    "ten": "đùm bánh 1 gần",
    "p3": [
-    2.08,
+    2.6499999999999995,
     1.675,
     0.9
    ],
@@ -37,12 +37,12 @@
     433
    ],
    "cach_lay": "tâm cụm đỏ tự dò",
-   "lech_px": 19.5
+   "lech_px": 18.4
   },
   {
    "ten": "đùm bánh 2 gần",
    "p3": [
-    -0.05,
+    0.5199999999999996,
     1.675,
     0.9
    ],
@@ -51,12 +51,12 @@
     379
    ],
    "cach_lay": "tâm cụm đỏ tự dò",
-   "lech_px": 98.6
+   "lech_px": 96.3
   },
   {
    "ten": "đùm bánh 3 gần",
    "p3": [
-    -2.08,
+    -1.5100000000000007,
     1.675,
     0.9
    ],
@@ -65,12 +65,12 @@
     368
    ],
    "cach_lay": "tâm cụm đỏ tự dò",
-   "lech_px": 62.8
+   "lech_px": 81.6
   },
   {
    "ten": "chạm đất bánh 1 gần",
    "p3": [
-    2.08,
+    2.6499999999999995,
     1.325,
     0
    ],
@@ -79,12 +79,12 @@
     566
    ],
    "cach_lay": "mắt",
-   "lech_px": 53.3
+   "lech_px": 55.1
   },
   {
    "ten": "chạm đất bánh 2 gần",
    "p3": [
-    -0.05,
+    0.5199999999999996,
     1.325,
     0
    ],
@@ -93,12 +93,12 @@
     487
    ],
    "cach_lay": "mắt",
-   "lech_px": 105.1
+   "lech_px": 103.5
   },
   {
    "ten": "đỉnh lốp bánh 1 gần",
    "p3": [
-    2.08,
+    2.6499999999999995,
     1.325,
     1.8
    ],
@@ -107,12 +107,12 @@
     255
    ],
    "cach_lay": "mắt",
-   "lech_px": 104.2
+   "lech_px": 82.1
   },
   {
    "ten": "đỉnh lốp bánh 2 gần",
    "p3": [
-    -0.05,
+    0.5199999999999996,
     1.325,
     1.8
    ],
@@ -121,12 +121,12 @@
     263
    ],
    "cach_lay": "mắt",
-   "lech_px": 75.8
+   "lech_px": 84.2
   },
   {
    "ten": "chạm đất bánh 1 xa",
    "p3": [
-    2.08,
+    2.6499999999999995,
     -1.325,
     0
    ],
@@ -135,7 +135,7 @@
     467
    ],
    "cach_lay": "mắt",
-   "lech_px": 83.9
+   "lech_px": 69.2
   },
   {
    "ten": "biển SCORPION mũi",
@@ -149,7 +149,7 @@
     232
    ],
    "cach_lay": "mắt",
-   "lech_px": 67.5
+   "lech_px": 46.0
   }
  ],
  "kiem_phoi_canh": {
@@ -176,6 +176,6 @@
   "dum3_ve_don_px": 124,
   "ket_luan": "hai cách đo độ sâu lệch nhau → hình phối cảnh vẽ tay không theo một camera lỗ kim; chỉ dùng làm nguồn chi tiết, số đo lấy TOP/REAR + thông số"
  },
- "lech_tb_px": 74.5,
- "lech_max_px": 105.1
+ "lech_tb_px": 70.7,
+ "lech_max_px": 103.5
 }

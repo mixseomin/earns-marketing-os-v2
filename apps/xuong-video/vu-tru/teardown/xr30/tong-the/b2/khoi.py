@@ -10,10 +10,16 @@
 import json, math, os
 
 T = os.path.dirname(os.path.abspath(__file__))
-L, W, H = 8.2, 3.6, 3.2
-R_BANH, RONG_BANH, VET = 1.79 / 2, 0.70, 2.65
-TRUC = [1.45, 1.45 + 2.13, 1.45 + 2.13 + 2.03]   # TOP: tâm bánh 1 ở py 80 → x 1,45
-GAM = 0.49
+# LÀM LẠI 06/12/2026 — anh chốt "phối cảnh làm chuẩn": số đọc từ tờ phối cảnh qua máy ảnh khớp bánh (b2/khop_pc.py → b2/camera-pc.json),
+#   chiếu ngược nét thân lên mặt hông y=−1 (gầm hông 1,34 → 1,73 ở đuôi · đai kính 2,4–2,6 · nóc cabin 2,73 · đuôi tới 9,06),
+#   mặt mũi x=0 nửa rộng 0,6 z 1,15–1,86, bệ phóng 4,64 → 7,87 ở z ~3,2. TOP/REAR chỉ còn dùng cho chi tiết tấm (b3).
+#   Phần tờ không thấy (bên PHẢI xe) = ĐỐI XỨNG bên trái (anh 06/12/2026), kể cả bệ phóng: HAI súng y ±0,72 (anh 06/12/2026).
+L, W, H = 9.1, 3.79, 3.55
+R_BANH, RONG_BANH, VET = 1.79 / 2, 0.70, 2.84
+TRUC = [1.3, 6.45, 8.5]   # khop_pc: 1,29 / 6,44 / 8,52 — cặp sau sát nhau (2,05 = Ø + 0,26) như tờ vẽ
+GAM = 0.95
+Z0, Z1 = 1.35, 2.42       # gầm hông / đai kính ở nửa trước
+Z0S, Z1S = 1.72, 2.6      # nửa sau (sau x 5,6): gầm + vai nâng lên
 
 
 def hcn(x0, x1, y0, y1):   # chữ nhật mặt bằng, ngược kim đồng hồ nhìn từ trên
@@ -45,50 +51,56 @@ def G(vao, mat, diem):   # gắn vào khối `vao`, mặt `mat`, điểm tiếp 
 
 def bang():
     K = []
-    # --- thân: lõi + đáy + hai tấm hông (có loe ngang cụm đèn sau, REAR 2,52) + sàn nóc sau
-    K.append(V('than-loi', 'than', [(hcn(0.87, 6.58, -0.8, 0.8), 0.9), (hcn(0.87, 6.58, -0.8, 0.8), 2.2)],
-               G('', 'gốc', (3.7, 0, 0.9)), ghi='khối gốc: mọi khối khác gắn dần vào đây'))
-    K.append(V('than-day', 'than-day', [(thang(0.75, 7.25, 0.6, 0.6, 0.1), GAM), (thang(0.6, 7.4, 0.78, 0.78, 0.15), 0.92)],
-               G('than-loi', 'dưới', (3.7, 0, 0.9))))
+    # --- thân: lõi + khung gầm (thấy tay đòn bên dưới) + hai tấm hông (nửa trước thấp, nửa sau cao) + loe trên cặp bánh sau + sàn nóc sau
+    K.append(V('than-loi', 'than', [(hcn(0.95, 8.75, -0.8, 0.8), Z0), (hcn(0.95, 8.75, -0.8, 0.8), Z1)],
+               G('', 'gốc', (4.8, 0, Z0)), ghi='khối gốc: mọi khối khác gắn dần vào đây'))
+    K.append(V('than-day', 'than-day', [(thang(1.0, 8.7, 0.5, 0.5, 0.1), GAM), (thang(0.9, 8.8, 0.72, 0.72, 0.15), Z0 + 0.03)],
+               G('than-loi', 'dưới', (4.8, 0, Z0)), mau='xam', ghi='khung gầm: tờ phối cảnh thấy tay đòn + lò xo dưới thân'))
     for s, ten in ((-1, 't'), (1, 'p')):
         k = lambda y: s * y
-        K.append(V(f'than-hong-{ten}', f'than-hong-{ten}', [(hcn(0.87, 6.9, min(k(0.8), k(1.0)), max(k(0.8), k(1.0))), 0.95),
-                                                             (hcn(0.87, 6.9, min(k(0.8), k(0.9)), max(k(0.8), k(0.9))), 2.18)],
-                   G('than-loi', 'hông ' + ('trái' if s < 0 else 'phải'), (3.7, k(0.8), 1.5))))
-        K.append(V(f'than-hong-{ten}-loe', f'than-hong-{ten}', [(hcn(5.0, 6.45, min(k(0.95), k(1.3)), max(k(0.95), k(1.3))), 1.85),
-                                                                (hcn(5.0, 6.45, min(k(0.95), k(1.24)), max(k(0.95), k(1.24))), 2.15),
-                                                                (hcn(5.1, 6.4, min(k(0.95), k(1.05)), max(k(0.95), k(1.05))), 2.45)],
-                   G(f'than-hong-{ten}', 'mặt ngoài, trên bánh 3', (5.7, k(0.95), 2.1)),
-                   ghi='hông loe trên bánh 3 (REAR ±1,3 ở z 1,75–2,15; TOP không lộ vì bánh che, sau bánh TOP chỉ ±0,99)'))
-    K.append(V('than-noc', 'than-noc', [(thang(3.09, 8.12, 0.85, 0.62), 2.2), (thang(3.25, 8.05, 0.6, 0.45), 2.6)],
-               G('than-loi', 'trên, sau cabin', (4.5, 0, 2.2)), ghi='sàn nóc sau + khối nổi giữa (REAR cao tới 2,6 ở bề ngang ~1 m)'))
-    # --- cabin kính: đáy 2,22 × 1,71 (TOP), nóc hẹp + kính trước nghiêng
-    K.append(V('cabin', 'cabin', [(thang(0.87, 3.09, 0.855, 0.855, 0.12), 2.2), (thang(1.35, 3.0, 0.62, 0.72, 0.1), 2.92)],
-               G('than-loi', 'trên, trước', (2.0, 0, 2.2))))
-    # --- mũi lục giác: rộng 1,30 ở mặt trước → 2,0 ở chỗ nối thân; mặt trước lục giác (hẹp đáy, hẹp đỉnh)
-    K.append(V('mui', 'mui', [(thang(0.12, 0.87, 0.4, 0.95, 0.05), 0.75), (thang(0.0, 0.87, 0.36, 1.0, 0.05), 1.35),
-                              (thang(0.18, 0.87, 0.42, 0.9, 0.05), 2.18)],
-               G('than-loi', 'trước', (0.87, 0, 1.5))))
-    # --- đuôi: 1,62 dài, thu từ 2,0 về 1,18 ở mút
-    K.append(V('duoi', 'duoi', [(vien([(6.58, 0.9), (7.25, 0.8), (7.93, 0.6), (8.1, 0.42)]), 0.8),
-                                (vien([(6.58, 1.0), (7.25, 0.89), (7.64, 0.78), (7.93, 0.67), (8.2, 0.47)]), 1.5),
-                                (vien([(6.58, 0.9), (7.25, 0.8), (7.93, 0.6), (8.12, 0.45)]), 2.2)],
-               G('than-loi', 'sau', (6.58, 0, 1.5))))
-    K.append(V('duoi-cua', 'duoi-cua', [(hcn(8.12, 8.2, -0.45, 0.45), 1.28), (hcn(8.12, 8.2, -0.45, 0.45), 2.58)],
-               G('duoi', 'mặt sau', (8.12, 0, 1.9)), mau='xam', ghi='cửa sau REAR 0,89 × 1,32'))
-    # --- bệ phóng: lệch TRÁI (REAR px 104–182 → y −1,06…−0,48), dọc sau cabin; Ø hộp ~0,66, trục dọc xe
-    yb = -0.72
-    K.append(V('bp-de', 'bp-de', [(hcn(4.9, 5.6, yb - 0.17, yb + 0.17), 2.45), (hcn(5.0, 5.5, yb - 0.12, yb + 0.12), 2.6)],
-               G('than-noc', 'trên, mép trái', (5.25, -0.57, 2.45)), mau='xam'))
-    K.append(TR('bp-hop', 'bp-hop', (4.35, yb, 2.88), (6.05, yb, 2.88), 0.34, G('bp-de', 'trên', (5.25, yb, 2.6)), n=12,
-                ghi='hộp 10 ống, mặt ống quay về sau (REAR thấy mặt ống)'))
-    # --- dàn đèn nóc: REAR px 213–302 → y −0,25…+0,41, z 2,87–3,13; dọc đặt trên nóc cabin
-    K.append(V('den-noc', 'den-noc', [(hcn(1.45, 1.75, -0.25, 0.41), 2.85), (hcn(1.45, 1.75, -0.25, 0.41), 3.15)],
-               G('cabin', 'nóc', (1.6, 0.08, 2.85)), mau='vang'))
-    # --- ăng-ten: REAR px 335–340 → y +0,68 và px 384–388 → y +1,03; đầu bị cắt nên lấy tới đỉnh 3,2
-    K.append(TR('ang-ten-1', 'ang-ten', (6.3, 0.67, 2.4), (6.3, 0.67, 3.2), 0.025, G('than-noc', 'trên, mép phải', (6.3, 0.67, 2.4)), n=6))
-    K.append(TR('ang-ten-2', 'ang-ten', (6.2, 1.03, 2.45), (6.2, 1.03, 3.15), 0.025, G('than-hong-p-loe', 'trên', (6.2, 1.03, 2.45)), n=6))
-    # --- 6 bánh: Ø 1,79 × 0,70, vệt 2,65, trục 2,13 / 2,03 + đùm nhô 0,125 (rộng tổng 3,6 tính tới mép đùm)
+        bt = 'trái' if s < 0 else 'phải'
+        K.append(V(f'than-hong-{ten}', f'than-hong-{ten}', [(hcn(0.95, 5.6, min(k(0.8), k(1.0)), max(k(0.8), k(1.0))), Z0),
+                                                             (hcn(0.95, 5.6, min(k(0.8), k(0.92)), max(k(0.8), k(0.92))), Z1)],
+                   G('than-loi', 'hông ' + bt, (3.2, k(0.8), 1.9)), ghi='nửa trước: gầm 1,34 · đai 2,4 (chiếu ngược tờ phối cảnh)'))
+        K.append(V(f'than-hong-{ten}-sau', f'than-hong-{ten}', [(hcn(5.6, 8.95, min(k(0.8), k(1.0)), max(k(0.8), k(1.0))), Z0S),
+                                                                (hcn(5.6, 8.95, min(k(0.8), k(0.92)), max(k(0.8), k(0.92))), Z1S)],
+                   G('than-loi', 'hông ' + bt + ', sau', (7.3, k(0.8), 2.1)), ghi='nửa sau: gầm 1,73 · vai 2,6'))
+        K.append(V(f'than-hong-{ten}-loe', f'than-hong-{ten}', [(hcn(5.7, 8.9, min(k(0.95), k(1.3)), max(k(0.95), k(1.3))), 1.95),
+                                                                (hcn(5.7, 8.9, min(k(0.95), k(1.24)), max(k(0.95), k(1.24))), 2.4),
+                                                                (hcn(5.8, 8.85, min(k(0.95), k(1.05)), max(k(0.95), k(1.05))), 2.62)],
+                   G(f'than-hong-{ten}-sau', 'mặt ngoài, trên cặp bánh sau', (7.3, k(0.95), 2.2)),
+                   ghi='hông loe trên cặp bánh 2–3 (REAR ±1,3)'))
+    K.append(V('than-noc', 'than-noc', [(thang(3.9, 9.0, 0.85, 0.75), Z1S), (thang(4.05, 8.9, 0.62, 0.55), 2.78)],
+               G('than-loi', 'trên, sau cabin', (6.0, 0, Z1)), ghi='sàn nóc sau + khối nổi giữa'))
+    # --- cabin kính thấp: đai 2,42 → nóc 2,78 (tờ: kính chỉ một dải hẹp dưới nóc)
+    K.append(V('cabin', 'cabin', [(thang(0.95, 3.95, 0.9, 0.9, 0.12), Z1), (thang(1.25, 3.85, 0.72, 0.78, 0.1), 2.78)],
+               G('than-loi', 'trên, trước', (2.4, 0, Z1))))
+    # --- mũi: mặt trước bát giác x=0 nửa rộng 0,6 (z 1,15–1,86 là khung biển SCORPION) + cản dưới tới 0,85; loe về 1,0 ở chỗ nối thân
+    K.append(V('mui', 'mui', [(thang(0.15, 0.95, 0.48, 0.85, 0.05), 0.85), (thang(0.0, 0.95, 0.6, 1.0, 0.05), 1.5),
+                              (thang(0.12, 0.95, 0.5, 0.95, 0.05), 1.95), (thang(0.6, 0.95, 0.6, 0.9, 0.05), Z1)],
+               G('than-loi', 'trước', (0.95, 0, 1.6))))
+    # --- đuôi: mút sau 9,06 (mép trên) / 8,6 (mép dưới), thu dần
+    K.append(V('duoi', 'duoi', [(vien([(8.75, 0.85), (8.6, 0.82)][:1] + [(8.95, 0.7)]), Z0S),
+                                (vien([(8.75, 1.0), (9.05, 0.6)]), 2.2),
+                                (vien([(8.75, 0.9), (9.06, 0.55)]), Z1S)],
+               G('than-loi', 'sau', (8.75, 0, 2.1))))
+    K.append(V('duoi-cua', 'duoi-cua', [(hcn(9.02, 9.1, -0.42, 0.42), 1.85), (hcn(9.02, 9.1, -0.42, 0.42), 2.5)],
+               G('duoi', 'mặt sau', (9.04, 0, 2.15)), mau='xam', ghi='cửa sau'))
+    # --- bệ phóng: HAI súng đối xứng y ±0,72 (anh 06/12/2026 "sẽ có 2 súng"); tờ phối cảnh: mặt ống ở x 4,64, đuôi hộp 7,87, tâm z ~3,2, Ø ~0,64
+    for s, ten in ((-1, 't'), (1, 'p')):
+        yb = s * 0.72
+        K.append(V(f'bp-de-{ten}', 'bp-de', [(hcn(5.6, 6.9, yb - 0.2, yb + 0.2), 2.78), (hcn(5.75, 6.75, yb - 0.14, yb + 0.14), 2.92)],
+                   G('than-noc', 'trên, mép ' + ('trái' if s < 0 else 'phải'), (6.25, yb, 2.78)), mau='xam'))
+        K.append(TR(f'bp-hop-{ten}', 'bp-hop', (4.64, yb, 3.22), (7.87, yb, 3.22), 0.32, G(f'bp-de-{ten}', 'trên', (6.25, yb, 2.92)), n=12,
+                    ghi='hộp 10 ống, mặt ống quay về TRƯỚC (tờ phối cảnh thấy mặt ống đỏ phía trước)'))
+    # --- dàn đèn nóc: hai hàng trên nóc cabin phía trước
+    K.append(V('den-noc', 'den-noc', [(hcn(1.4, 2.0, -0.6, 0.6), 2.78), (hcn(1.4, 2.0, -0.6, 0.6), 3.0)],
+               G('cabin', 'nóc', (1.7, 0, 2.78)), mau='vang'))
+    # --- ăng-ten: hai cần mỗi bên sau bệ phóng (REAR thấy cả hai bên) — đối xứng
+    for s, ten in ((-1, 't'), (1, 'p')):
+        K.append(TR(f'ang-ten-1{ten}', 'ang-ten', (8.4, s * 0.55, 2.78), (8.4, s * 0.55, 3.7), 0.025, G('than-noc', 'trên, mép ' + ('trái' if s < 0 else 'phải'), (8.4, s * 0.55, 2.78)), n=6))
+        K.append(TR(f'ang-ten-2{ten}', 'ang-ten', (8.6, s * 0.75, 2.62), (8.6, s * 0.75, 3.5), 0.025, G(f'than-hong-{ten}-loe', 'trên', (8.6, s * 0.75, 2.62)), n=6))
+    # --- 6 bánh Ø 1,79 × 0,70, vệt 2,84, trục 1,3 / 6,45 / 8,5 + đùm nhô 0,125
     for i, x in enumerate(TRUC, 1):
         for s, ten in ((-1, 't'), (1, 'p')):
             yc = s * VET / 2
@@ -96,12 +108,12 @@ def bang():
                         G(f'giam-chan-{i}{ten}', 'đầu dưới (đùm)', (x, s * (VET / 2 - RONG_BANH / 2), R_BANH)), n=20, mau='den'))
             K.append(TR(f'dum-{i}{ten}', 'banh-1', (x, s * (VET / 2 + RONG_BANH / 2), R_BANH), (x, s * W / 2, R_BANH), 0.52,
                         G(f'banh-{i}{ten}', 'mặt ngoài', (x, s * (VET / 2 + RONG_BANH / 2), R_BANH)), n=16, mau='trang'))
-            # giảm chấn: REAR lò xo Ø ~0,25 từ hông thân (y 0,72, z 1,95) chéo xuống tới đùm trong (y 0,96, z 0,6)
-            K.append(TR(f'giam-chan-{i}{ten}', 'giam-chan', (x, s * 0.72, 1.95), (x, s * 0.96, 0.6), 0.12,
-                        G('than-loi', 'hông ' + ('trái' if s < 0 else 'phải'), (x, s * 0.72, 1.95)), n=8, mau='do'))
-            # tay đòn dưới: REAR dải z 0,3–0,6 kín từ đáy thân ra bánh
-            K.append(TR(f'tay-duoi-{i}{ten}', 'giam-chan', (x, s * 0.55, 0.5), (x, s * 0.98, 0.72), 0.08,
-                        G('than-day', 'đáy ' + ('trái' if s < 0 else 'phải'), (x, s * 0.55, 0.5)), n=8, mau='xam'))
+            # giảm chấn: lò xo đỏ từ hông thân xuống đùm trong (tờ phối cảnh thấy rõ sau bánh 1 và trước bánh 2)
+            ztr = Z0S if x > 5.6 else Z0
+            K.append(TR(f'giam-chan-{i}{ten}', 'giam-chan', (x, s * 0.75, ztr + 0.45), (x, s * 1.0, R_BANH + 0.1), 0.12,
+                        G('than-loi', 'hông ' + ('trái' if s < 0 else 'phải'), (x, s * 0.75, ztr + 0.45)), n=8, mau='do'))
+            K.append(TR(f'tay-duoi-{i}{ten}', 'giam-chan', (x, s * 0.5, 1.05), (x, s * 1.0, R_BANH), 0.08,
+                        G('than-day', 'đáy ' + ('trái' if s < 0 else 'phải'), (x, s * 0.5, 1.05)), n=8, mau='xam'))
     return K
 
 

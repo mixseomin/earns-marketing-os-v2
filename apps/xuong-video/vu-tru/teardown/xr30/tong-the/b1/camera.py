@@ -16,7 +16,7 @@ W, H = anh.size
 CX, CY = W / 2, H / 2
 
 DAI, RONG, CAO = 8.2, 3.6, 3.2
-TRUC = [2.08, -0.05, -2.08]          # x trục 1/2/3 (khoảng 2,13 + 2,03 đo TOP)
+TRUC = [4.1 - 1.45, 4.1 - 3.58, 4.1 - 5.61]   # x trục 1/2/3 = đúng chỗ B2 đặt (TOP: tâm bánh 1 cách mũi 1,45 m; khoảng 2,13 + 2,03). Bản cũ 2,08/−0,05/−2,08 lệch 0,57 m về đuôi
 YB = 1.325                           # tâm lốp theo y (vệt bánh 2,65 đo TOP)
 YM = 1.675                           # mặt ngoài đùm (rộng lốp 0,70)
 R = 0.90                             # bán kính lốp (Ø TOP 1,93 / REAR 1,65 → giữa)

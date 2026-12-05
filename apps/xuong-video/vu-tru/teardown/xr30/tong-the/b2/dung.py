@@ -1,9 +1,11 @@
 # BƯỚC 2 · DỰNG KHỐI THÔ trong Blender từ b2/khoi.py → b2/xe-khoi.blend + ảnh:
 #   bong-top.png / bong-rear.png / bong-side.png (bóng đen trên trắng, chiếu thẳng — máy chấm đọc)
 #   xem-iso.png / xem-side.png / xem-top.png / xem-rear.png (màu khối, cho anh xem)
+#   xem-phoi-canh.png + bong-phoi-canh.png: đúng máy ảnh khớp tờ phối cảnh (b2/camera-pc.json, b2/khop_pc.py) — b2/chong_pc.py chồng lên tờ
+#   khung-chup.json: thước px↔m của từng ảnh chiếu thẳng (b3/doc_to.py đọc, không gõ tay)
 # Chạy (iMac): /Applications/Blender.app/Contents/MacOS/Blender -b -P b2/dung.py
 # tra-repo-ok: keo dán bpy cho bảng khối nội bộ.
-import sys, os, math, importlib.util
+import sys, os, math, json, importlib.util
 import bpy
 from mathutils import Vector, Matrix
 
@@ -50,21 +52,42 @@ def chup(ten, x, y, rong, cao, persp=None):
 
 
 VIEW = {   # (trục phải của ảnh, trục lên của ảnh) theo hệ xe; khớp cách vẽ tờ gốc
-    'top': ((0, 1, 0), (-1, 0, 0), 4.0, 8.6),     # nhìn từ trên, mũi lên trên, bên trái xe ở trái ảnh
-    'rear': ((0, 1, 0), (0, 0, 1), 4.0, 3.6),     # đứng sau nhìn tới, bên trái xe ở trái ảnh
-    'side': ((-1, 0, 0), (0, 0, 1), 8.6, 3.6),    # đứng bên PHẢI xe nhìn vào, mũi bên phải ảnh
+    'top': ((0, 1, 0), (-1, 0, 0), 4.0, KH.L + 0.8),     # nhìn từ trên, mũi lên trên, bên trái xe ở trái ảnh
+    'rear': ((0, 1, 0), (0, 0, 1), 4.0, 4.0),            # đứng sau nhìn tới, bên trái xe ở trái ảnh
+    'side': ((-1, 0, 0), (0, 0, 1), KH.L + 0.8, 4.0),    # đứng bên PHẢI xe nhìn vào, mũi bên phải ảnh
 }
+# thước px↔m cho máy chấm: hàng(a) = h0 + sh·a, cột(b) = c0 + sc·b (top: a = x, b = y; rear: a = z, b = y)
+_, _, rt, ct = VIEW['top']; _, _, rr, cr = VIEW['rear']
+json.dump({'top': dict(h0=ct * PX / 2 - TAM.x * PX, sh=PX, c0=rt * PX / 2, sc=PX),
+           'rear': dict(h0=cr * PX / 2 + TAM.z * PX, sh=-PX, c0=rr * PX / 2, sc=PX), 'L': KH.L},
+          open(os.path.join(T, 'khung-chup.json'), 'w'), indent=1)
+
+
+def chup_pc(ten):
+    """máy ảnh lỗ kim khớp tờ phối cảnh (cùng quy ước b2/khop_pc.py cam()): C, đích, cuộn, f px, ảnh 1090×572"""
+    c = json.load(open(os.path.join(T, 'camera-pc.json')))['cam']; W_, H_ = 1090, 572
+    C, Tg, cu, f = Vector(c[:3]), Vector(c[3:6]), c[6], c[7]
+    fw = (Tg - C).normalized(); r = fw.cross(Vector((0, 0, 1))).normalized(); u = r.cross(fw)
+    r2 = math.cos(cu) * r + math.sin(cu) * u; u2 = -math.sin(cu) * r + math.cos(cu) * u
+    cam.data.type = 'PERSP'; cam.data.sensor_fit = 'HORIZONTAL'; cam.data.sensor_width = 36; cam.data.lens = f * 36 / W_
+    cam.data.shift_x = cam.data.shift_y = 0
+    cam.rotation_euler = Matrix((r2, u2, -fw)).transposed().to_euler(); cam.location = C
+    sc.render.resolution_x, sc.render.resolution_y = W_, H_
+    sc.render.filepath = os.path.join(T, ten); bpy.ops.render.render(write_still=True)
+    cam.data.type = 'ORTHO'
 # 1. ảnh màu cho người xem: Workbench có viền vật thể + hõm tối + nền xám — khối trắng trên nền trắng không đọc được (anh 06/12/2026 "ko xem nổi")
 eng = sc.render.engine
 sc.render.engine = 'BLENDER_WORKBENCH'; sh = sc.display.shading
 sh.light = 'STUDIO'; sh.color_type = 'MATERIAL'; sh.show_object_outline = True; sh.object_outline_color = (0.05, 0.05, 0.06)
 sh.show_cavity = True; sh.cavity_type = 'WORLD'; sh.show_shadows = True; sh.shadow_intensity = 0.35
 sh.background_type = 'VIEWPORT'; sh.background_color = (0.62, 0.66, 0.70)
+w.color = (0.62, 0.66, 0.70)   # Workbench khi RENDER lấy màu world.color, không lấy background_color của viewport
 sc.render.film_transparent = False
 for v, (x, y, r, c) in VIEW.items(): chup(f'xem-{v}.png', x, y, r, c)
 d = Vector((-1.0, 1.15, -0.75)).normalized()   # nhìn chéo trước–phải từ trên: mũi gần máy ảnh, thấy nóc + hông + 3 bánh
 xx = d.cross(Vector((0, 0, 1))).normalized(); yy = xx.cross(d)
-chup('xem-iso.png', xx, yy, 10.0, 6.5)
+chup('xem-iso.png', xx, yy, 11.0, 7.0)
+chup_pc('xem-phoi-canh.png')
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(T, 'xe-khoi.blend'))
 # 2. bóng đen cho máy chấm (EEVEE, nền trắng, vật liệu phát đen) — không đổi
 sc.render.engine = eng
@@ -72,4 +95,5 @@ for ob in sc.objects:
     if ob.type == 'MESH': ob.data.materials.clear(); ob.data.materials.append(den)
 bg.inputs[1].default_value = 1.0
 for v, (x, y, r, c) in VIEW.items(): chup(f'bong-{v}.png', x, y, r, c)
+chup_pc('bong-phoi-canh.png')
 print('xong →', T)

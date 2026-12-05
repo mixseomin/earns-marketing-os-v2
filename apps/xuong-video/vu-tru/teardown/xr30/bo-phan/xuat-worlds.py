@@ -47,7 +47,7 @@ def anh_chi_tiet(ma, c):
     if a: c['anh'] = a
 
 def ct(ma):   # chi tiết (cấp 3) của bộ phận ma, lấy từ sổ
-    return [{'loai': 'chi_tiet', **x} for x in CHI_TIET[ma]]
+    return [{'loai': 'chi_tiet', **{k: v for k, v in x.items() if k not in ('khoi', 'lap')}} for x in CHI_TIET[ma]]   # khoi/lap chỉ cho kiem-khop.mjs
 
 def bp(ma, ten, cat, chuc_nang, noi=None, con=()):
     n = {'id': ma, 'loai': 'bo_phan', 'ten': ten, 'chuc_nang': chuc_nang, 'anh': anh(ma, cat), 'con': list(con)}

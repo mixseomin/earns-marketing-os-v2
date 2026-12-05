@@ -62,25 +62,41 @@ goc = {'tach': ['anh/xe-scorpion-xr30-bang.webp']}
 for c, k in (('12-top', 'tren'), ('13-sau-toan', 'sau')):
     webp(os.path.join(DIR, '1-tach', f'{c}.png'), f'{WORLDS}/anh/xr30/1-tach/{c}.webp', 1200); goc[k] = f'anh/xr30/1-tach/{c}.webp'
 
-cay = {'id': 'xe', 'loai': 'he_thong', 'ten': 'Xe Scorpion XR-30', 'chuc_nang': 'Xe 6x6 trinh sát / tấn công, dẫn động lai xăng – điện, mỗi bánh một động cơ.', 'anh': goc, 'con': [
-  tt('di-chuyen', 'Hệ di chuyển', 'Bánh, giảm chấn, càng treo — 6 góc giống nhau.', [
+cay = {'id': 'xe', 'loai': 'he_thong', 'ten': 'Xe Scorpion XR-30', 'chuc_nang': 'Xe 6x6 trinh sát / tấn công, một người lái, dẫn động lai xăng – điện, mỗi bánh một động cơ.', 'anh': goc, 'con': [
+  tt('khung', 'Khung xe', 'Bộ xương chịu lực: mọi cụm khác bắt vào đây.', [
+    bp('khung-xuong', 'Khung xương + lồng ca-bin', [], 'Hai dầm dọc hộp 7,6 m, năm dầm ngang, sáu tháp treo, giá càng, lồng ống ca-bin, giáp bụng chữ V, giá cản hai đầu.', con=ct('khung-xuong')),
+  ]),
+  tt('di-chuyen', 'Hệ di chuyển', 'Bánh, động cơ trong bánh, giảm chấn, càng treo, lái — 6 góc giống nhau.', [
     tt('banh', 'Cụm bánh xe', 'Một bánh hoàn chỉnh: lốp + mâm, bắt vào động cơ trong bánh.', [
       bp('lop', 'Lốp', ['01-lop', '02-mam'], 'Lốp bóng to, gai khối lục giác trùm qua vai lốp.',
          'Tanh lốp kẹp vào mép mâm bằng vòng khoá tanh + một vòng bu-lông; mâm bắt vào bích động cơ trong bánh trên trụ đứng treo.', ct('lop')),
       bp('mam', 'Mâm / ốp vành', ['02-mam'], 'Đĩa giáp trắng lồi, vành phân đoạn, chữ XR-30 + ký hiệu đỏ, tâm đen hoa thị đỏ.',
          'Lỗ tâm lồng vào trục động cơ trong bánh, vòng bu-lông vào bích động cơ, vành ngoài giữ vòng khoá tanh, bó dây cắm vào giắc động cơ.', ct('mam')),
     ], 6),
-    bp('giam-xoc', 'Giảm xóc lò xo', ['03-giam-xoc', '03b-giam-xoc-sau'], 'Ống giảm chấn thép tối, ty mạ, lò xo đỏ dày, bình dầu phụ.'),
-    bp('gam-cang', 'Càng treo + bán trục', ['10-gam-cang', '10b-gam-sau'], 'Càng trên / dưới dạng hộp có lỗ, cam lái, bán trục có chụp bụi.'),
+    bp('dong-co-banh', 'Động cơ trong bánh + phanh + trụ đứng', [], 'Vỏ động cơ có cánh tản nhiệt, trục ra then hoa, đĩa phanh, ngàm phanh đỏ, trụ đứng rèn có mắt rô-tuyn và tay lái.', con=ct('dong-co-banh')),
+    bp('giam-xoc', 'Giảm xóc lò xo', ['03-giam-xoc', '03b-giam-xoc-sau'], 'Ống giảm chấn thép tối, ty mạ, lò xo đỏ dày, bình dầu phụ.', con=ct('giam-xoc')),
+    bp('gam-cang', 'Càng treo + ống luồn cáp', ['10-gam-cang', '10b-gam-sau'], 'Càng trên / dưới dạng hộp có lỗ, ống luồn cáp động cơ có chụp xếp (không có bán trục: động cơ nằm trong bánh).', con=ct('gam-cang')),
+    bp('lai', 'Lái điện bốn bánh', [], 'Hai thước lái điện trước / sau, bốn thanh giằng có rô-tuyn, chụp xếp, cảm biến góc lái, hộp điều khiển lái; không có trục tay lái.', con=ct('lai')),
+  ]),
+  tt('dong-luc', 'Động lực', 'Máy xăng chỉ quay máy phát, pin cấp điện cho sáu động cơ bánh.', [
+    bp('dong-co', 'Cụm máy phát xăng', [], 'Máy V tăng áp kép, máy phát trụ lớn bắt sau máy, bốn chân cao su, ống xả + bầu giảm thanh, lọc gió, bình xăng giáp.', con=ct('dong-co')),
+    bp('pin', 'Pin kéo + điện tử công suất', [], 'Khay pin giáp 12 mô-đun (3 x 4), tấm làm mát dưới, hộp nối cao áp cam, sáu bộ nghịch lưu, cáp cao áp cam.', con=ct('pin')),
+    bp('lam-mat', 'Làm mát', [], 'Két nước sau lưới, hai quạt điện có chụp, bơm nước điện, bình giãn nở, ống nước, bộ làm lạnh pin.', con=ct('lam-mat')),
   ]),
   tt('than', 'Thân và vỏ', 'Khung vỏ giáp mặt vát, khoang lái, mũi và đuôi.', [
-    bp('dau-xe', 'Đầu xe / lưới tản nhiệt', ['04-dau-xe'], 'Mặt trước bát giác, lưới đen, biển SCORPION, 2x2 đèn hổ phách mỗi bên, móc kéo.'),
-    bp('ca-bin', 'Ca-bin + khung kính', ['05-ca-bin', '09-than-ben'], 'Ca-bin dài thấp nhiều mặt vát, kính tối đa giác, khung dày, đường ghép tấm + đinh tán.'),
-    bp('duoi-xe', 'Đuôi xe', ['08-duoi-xe', '13-sau-toan'], 'Mặt sau: đèn hậu đỏ ngang vai, khoang giữa tối, biển XR-30, cản sau + móc kéo.'),
+    bp('dau-xe', 'Đầu xe / lưới tản nhiệt', ['04-dau-xe'], 'Mặt trước bát giác, lưới đen, biển SCORPION, 2x2 đèn hổ phách mỗi bên, móc kéo.', con=ct('dau-xe')),
+    bp('ca-bin', 'Ca-bin + khung kính', ['05-ca-bin', '09-than-ben'], 'Ca-bin dài thấp nhiều mặt vát, kính tối đa giác, khung dày, đường ghép tấm + đinh tán.', con=ct('ca-bin')),
+    bp('cua-nap', 'Cửa nóc (cửa duy nhất)', [], 'Nắp giáp mặt vát trên hai bản lề lớn, gờ chữ nhật, hai ty hơi, tay khoá vô-lăng xoay, gioăng, thang ngắn, kính tiềm vọng.', con=ct('cua-nap')),
+    bp('khoang-lai', 'Khoang lái (một người)', [], 'Ghế xô lưng cao treo, đai 5 điểm, tay lái kép điện, hai bàn đạp, táp-lô cong ba màn, cổng tựa đầu, hộp sinh tồn, bảng công tắc trần.', con=ct('khoang-lai')),
+    bp('duoi-xe', 'Đuôi xe', ['08-duoi-xe', '13-sau-toan'], 'Mặt sau: đèn hậu đỏ ngang vai, khoang giữa tối, biển XR-30, cản sau + móc kéo.', con=ct('duoi-xe')),
   ]),
   tt('noc', 'Trang bị trên nóc', 'Đèn, ăng-ten, vũ khí đặt trên mái.', [
-    bp('gian-den', 'Giàn đèn nóc', ['06-gian-den'], 'Các hàng đèn vuông hổ phách xếp bậc trên giá tối đế đỏ, hai ăng-ten roi.'),
-    bp('ong-phong', 'Bệ phóng tên lửa 12 ống', ['07-ong-phong'], 'Mặt trước bát giác đỏ có ống, trống trụ trắng có gân, nắp sau, chạc đỡ bên dưới.'),
+    bp('gian-den', 'Giàn đèn nóc', ['06-gian-den'], 'Các hàng đèn vuông hổ phách xếp bậc trên giá tối đế đỏ, hai ăng-ten roi.', con=ct('gian-den')),
+    bp('ong-phong', 'Bệ phóng tên lửa 12 ống', ['07-ong-phong'], 'Mặt trước bát giác đỏ có ống, trống trụ trắng có gân, nắp sau, chạc đỡ bên dưới.', con=ct('ong-phong')),
+    bp('de-vu-khi', 'Đế vũ khí: vành xoay, chạc, súng ray, ống EMP', [], 'Vành xoay tháp, chạc chữ U đỡ bệ phóng, hai mô-tơ xoay, súng ray đôi đồng trục, hộp tụ, sáu ống lựu đạn EMP, đầu ngắm.', con=ct('de-vu-khi')),
+  ]),
+  tt('he-dien-tu', 'Điện tử', 'Cảm biến, máy tính, liên lạc, bó dây.', [
+    bp('dien-tu', 'Cảm biến + điện tử', [], 'Bó dây chính có nhánh, bốn lidar trụ, tám mắt camera, hai tấm radar, máy tính nhiệm vụ, hộp vô tuyến.', con=ct('dien-tu')),
   ]),
 ]}
 

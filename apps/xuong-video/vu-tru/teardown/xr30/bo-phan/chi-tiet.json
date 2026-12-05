@@ -17,7 +17,30 @@
     "đáy cong theo bán kính": 640
    },
    "khop": "đáy khối dán / bắt lên mặt ngoài bố thân Ø1280 — 96 khối = 4 hàng × 24 khối quanh chu vi",
-   "hinh": "one rubber tread block: hexagonal prism, slightly domed top with a shallow groove, base curved to fit the tyre crown"
+   "hinh": "one rubber tread block: hexagonal prism, slightly domed top with a shallow groove, base curved to fit the tyre crown",
+   "khoi": [
+    {
+     "ong": {
+      "a": [
+       2700,
+       1080,
+       700
+      ],
+      "b": [
+       2700,
+       1600,
+       700
+      ],
+      "r": [
+       640,
+       700
+      ]
+     }
+    }
+   ],
+   "lap": [
+    "lop.5"
+   ]
   },
   {
    "ten": "Giáp hông lốp ngoài",
@@ -86,7 +109,32 @@
     "rộng": 520
    },
    "khop": "tanh Ø760 ngồi trên vành mâm Ø760; mặt ngoài Ø1280 nhận khối gai cao 60 → lốp Ø1400",
-   "hinh": "tyre casing without tread: toroidal shell with layered fabric/steel belt lines on the crown, open bead hole"
+   "hinh": "tyre casing without tread: toroidal shell with layered fabric/steel belt lines on the crown, open bead hole",
+   "khoi": [
+    {
+     "ong": {
+      "a": [
+       2700,
+       1080,
+       700
+      ],
+      "b": [
+       2700,
+       1600,
+       700
+      ],
+      "r": [
+       380,
+       640
+      ]
+     }
+    }
+   ],
+   "lap": [
+    "mam.11",
+    "mam.5",
+    "lop.1"
+   ]
   },
   {
    "ten": "Khung lưới chạy khi xẹp",
@@ -188,13 +236,37 @@
     285
    ],
    "kich_thuoc": {
-    "đường kính bích": 420,
+    "đường kính bích": 380,
     "lỗ tâm": 120,
-    "dày": 160,
+    "dày": 70,
     "bu-lông bích": "10 × M16 trên vòng Ø335"
    },
-   "khop": "lỗ tâm Ø120 lồng trục động cơ trong bánh; 10 bu-lông M16 vòng Ø335 vào khung trong",
-   "hinh": "short thick cylindrical hub: round flange with 10 bolt holes, central bore, bearing visible inside"
+   "khop": "lỗ Ø120 then hoa trên trục ra; bích Ø380 Y 1475–1545 mang 10 × M16 trên vòng Ø335 vào khung trong",
+   "hinh": "short thick cylindrical hub: round flange with 10 bolt holes, central bore, bearing visible inside",
+   "khoi": [
+    {
+     "ong": {
+      "a": [
+       2700,
+       1475,
+       700
+      ],
+      "b": [
+       2700,
+       1545,
+       700
+      ],
+      "r": [
+       60,
+       190
+      ]
+     }
+    }
+   ],
+   "lap": [
+    "dong-co-banh.3",
+    "mam.2"
+   ]
   },
   {
    "ten": "Khung trong gia cường",
@@ -206,14 +278,40 @@
     345
    ],
    "kich_thuoc": {
-    "đường kính ngoài": 700,
+    "đường kính ngoài": 720,
     "lỗ tâm": 120,
     "dày": 90,
     "số nan": 10,
     "lỗ bắt moay-ơ": "10 × Ø17 trên vòng Ø335"
    },
-   "khop": "bắt vào bích moay-ơ (vòng Ø335); mép ngoài Ø700 đỡ vỏ giáp ngoài",
-   "hinh": "spoked wheel disc frame: outer rim ring joined to central boss by 10 straight spokes, bore in the centre"
+   "khop": "10 lỗ Ø17 trên vòng Ø335 bắt bích moay-ơ; vành ngoài Ø720 hàn vào mép ngoài lòng vành (tang trống)",
+   "hinh": "spoked wheel disc frame: outer rim ring joined to central boss by 10 straight spokes, bore in the centre",
+   "khoi": [
+    {
+     "ong": {
+      "a": [
+       2700,
+       1545,
+       700
+      ],
+      "b": [
+       2700,
+       1635,
+       700
+      ],
+      "r": [
+       60,
+       360
+      ]
+     }
+    }
+   ],
+   "lap": [
+    "dong-co-banh.3",
+    "mam.1",
+    "mam.11",
+    "mam.5"
+   ]
   },
   {
    "ten": "Bó dây điện trong",
@@ -247,7 +345,31 @@
     "độ lồi": 120
    },
    "khop": "mép Ø760 ngồi trong vành phân đoạn; lỗ giữa Ø300 nhận viền khoá Ø320",
-   "hinh": "shallow domed armour cap (spherical segment) with a round hole at the apex, plated surface with panel lines"
+   "hinh": "shallow domed armour cap (spherical segment) with a round hole at the apex, plated surface with panel lines",
+   "khoi": [
+    {
+     "ong": {
+      "a": [
+       2700,
+       1635,
+       700
+      ],
+      "b": [
+       2700,
+       1755,
+       700
+      ],
+      "r": [
+       150,
+       380
+      ]
+     }
+    }
+   ],
+   "lap": [
+    "mam.2",
+    "mam.5"
+   ]
   },
   {
    "ten": "Vành ngoài phân đoạn",
@@ -266,7 +388,33 @@
     "mỗi đoạn": "180°"
    },
    "khop": "hai nửa vòng ôm mép vỏ giáp Ø760; mặt Ø760–840 nhận tanh lốp + vòng khoá tanh (24 lỗ ren M12 trên Ø800)",
-   "hinh": "one half-ring rim segment (180 degrees), rectangular section, threaded holes on its face"
+   "hinh": "one half-ring rim segment (180 degrees), rectangular section, threaded holes on its face",
+   "khoi": [
+    {
+     "ong": {
+      "a": [
+       2700,
+       1560,
+       700
+      ],
+      "b": [
+       2700,
+       1640,
+       700
+      ],
+      "r": [
+       380,
+       420
+      ]
+     }
+    }
+   ],
+   "lap": [
+    "mam.11",
+    "mam.2",
+    "mam.4",
+    "lop.5"
+   ]
   },
   {
    "ten": "Kẹp giữ vành",
@@ -350,6 +498,2125 @@
    },
    "khop": "bắt vỏ giáp, kẹp vành và viền khoá vào khung trong",
    "hinh": "one hex-head bolt with a flat washer"
+  },
+  {
+   "ten": "Lòng vành (tang trống)",
+   "en": "Rim barrel",
+   "so_luong": 1,
+   "kich_thuoc": {
+    "đường kính ngoài": 760,
+    "đường kính trong": 720,
+    "rộng": 520
+   },
+   "khop": "ống thép Ø760 rộng 520 (Y 1080–1600) — chỗ ngồi tanh lốp cả hai bên; mép ngoài hàn khung trong Ø720 và mang vành ghép đoạn; lòng ống chứa trụ đứng, động cơ, phanh",
+   "hinh": "one wide steel cylindrical rim barrel Ø760 × 520 wide with bead seat humps on both edges",
+   "khoi": [
+    {
+     "ong": {
+      "a": [
+       2700,
+       1080,
+       700
+      ],
+      "b": [
+       2700,
+       1600,
+       700
+      ],
+      "r": [
+       360,
+       380
+      ]
+     }
+    }
+   ],
+   "lap": [
+    "mam.2",
+    "mam.5",
+    "lop.5"
+   ]
   }
- ]
+ ],
+ "_xe": "TOẠ ĐỘ XE (mm): gốc = mặt đất dưới tâm cầu giữa; X tiến (+ mũi), Y trái, Z lên. Dài 8200 (mũi X=+4100, đuôi X=-4100), rộng 3600, cao 3200. Ba cầu ở X = +2700 / 0 / -2700, tâm bánh Z=700, tâm bánh Y=±1340 (lốp Ø1400 rộng 520). Hai dầm dọc tâm Y=±500. Động cơ trong bánh — không có cầu cứng, không bán trục.",
+ "khung-xuong": [
+  {
+   "ten": "Dầm dọc chính",
+   "en": "Main longitudinal rails",
+   "so_luong": 2,
+   "kich_thuoc": {
+    "dài": 7600,
+    "rộng": 200,
+    "cao": 300,
+    "dày": 10
+   },
+   "khop": "hai dầm hộp đặt tâm Y=±500, chạy X=+3800 → -3800; nhận 5 dầm ngang, 6 tháp treo, 12 giá càng, khung lồng ca-bin, sàn giáp bụng",
+   "hinh": "one long straight rectangular box-section steel beam with lightening holes along its web",
+   "khoi": [
+    {
+     "hop": {
+      "x": [
+       2100,
+       3300
+      ],
+      "y": [
+       400,
+       600
+      ],
+      "z": [
+       550,
+       850
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "ten": "Dầm ngang",
+   "en": "Crossmembers",
+   "so_luong": 5,
+   "kich_thuoc": {
+    "dài": 800,
+    "rộng": 160,
+    "cao": 240
+   },
+   "khop": "hàn giữa hai dầm dọc (khe trong 800); thanh của cầu trước/sau lùi vào trong cầu 400 để đỡ bộ chấp hành lái",
+   "hinh": "short rectangular box-section beam with end flanges",
+   "khoi": [
+    {
+     "hop": {
+      "x": [
+       2220,
+       2380
+      ],
+      "y": [
+       0,
+       400
+      ],
+      "z": [
+       580,
+       820
+      ]
+     }
+    }
+   ],
+   "lap": [
+    "khung-xuong.1",
+    "lai.1"
+   ]
+  },
+  {
+   "ten": "Tháp treo",
+   "en": "Suspension towers",
+   "so_luong": 6,
+   "kich_thuoc": {
+    "dài": 660,
+    "rộng": 100,
+    "cao": 500,
+    "lỗ chốt": 40
+   },
+   "khop": "chân hàn mặt ngoài dầm dọc (Y 600–700) tại X của từng cầu; mặt ngoài mang 2 tai càng trên; đỉnh có tai chốt Ø40 vươn ra Y 860 nhận mắt trên giảm xóc",
+   "hinh": "tall tapered box tower with triangular gussets and a clevis with a Ø40 pin hole at the top",
+   "khoi": [
+    {
+     "hop": {
+      "x": [
+       2370,
+       3030
+      ],
+      "y": [
+       600,
+       700
+      ],
+      "z": [
+       850,
+       1350
+      ]
+     }
+    },
+    {
+     "hop": {
+      "x": [
+       2660,
+       2740
+      ],
+      "y": [
+       700,
+       920
+      ],
+      "z": [
+       1260,
+       1340
+      ]
+     }
+    }
+   ],
+   "lap": [
+    "khung-xuong.1",
+    "khung-xuong.4",
+    "giam-xoc.5",
+    "giam-xoc.2"
+   ]
+  },
+  {
+   "ten": "Giá càng treo",
+   "en": "Control arm brackets",
+   "so_luong": 24,
+   "kich_thuoc": {
+    "dài": 60,
+    "rộng": 60,
+    "cao": 80,
+    "lỗ chốt": 40
+   },
+   "khop": "mỗi góc 4 tai: 2 cho càng trên trên mặt tháp treo, 2 cho càng dưới dưới mép dầm dọc; chốt Ø40 qua bạc lót càng",
+   "hinh": "one small U-shaped clevis bracket made of two thick steel plates with a Ø40 pin hole",
+   "khoi": [
+    {
+     "hop": {
+      "x": [
+       2350,
+       2410
+      ],
+      "y": [
+       700,
+       760
+      ],
+      "z": [
+       880,
+       960
+      ]
+     }
+    },
+    {
+     "hop": {
+      "x": [
+       2990,
+       3050
+      ],
+      "y": [
+       700,
+       760
+      ],
+      "z": [
+       880,
+       960
+      ]
+     }
+    },
+    {
+     "hop": {
+      "x": [
+       2445,
+       2505
+      ],
+      "y": [
+       600,
+       700
+      ],
+      "z": [
+       400,
+       620
+      ]
+     }
+    },
+    {
+     "hop": {
+      "x": [
+       2895,
+       2955
+      ],
+      "y": [
+       600,
+       700
+      ],
+      "z": [
+       400,
+       620
+      ]
+     }
+    }
+   ],
+   "lap": [
+    "khung-xuong.1",
+    "khung-xuong.3",
+    "gam-cang.1",
+    "gam-cang.2"
+   ]
+  },
+  {
+   "ten": "Khung lồng ca-bin",
+   "en": "Cabin roll cage",
+   "kich_thuoc": {
+    "dài": 2600,
+    "rộng": 2400,
+    "cao": 1400,
+    "đường kính ống": 80
+   },
+   "khop": "chân bắt dầm dọc từ X=+2400 đến -200; vòng nóc nhận khung viền cửa nóc và vành xoay bệ vũ khí",
+   "hinh": "welded tubular cage of round tubes: two hoops, roof rails, diagonal braces, open frame"
+  },
+  {
+   "ten": "Sàn giáp bụng chữ V",
+   "en": "V-hull belly plate",
+   "kich_thuoc": {
+    "dài": 6800,
+    "rộng": 1200,
+    "dày": 20
+   },
+   "khop": "bắt dưới hai dầm dọc (Y ±600) bằng 40 bu-lông M16; lòng chữ V chứa khối pin",
+   "hinh": "long armour plate bent into a shallow V cross-section, bolt holes along both edges",
+   "khoi": [
+    {
+     "hop": {
+      "x": [
+       2100,
+       3300
+      ],
+      "y": [
+       0,
+       600
+      ],
+      "z": [
+       520,
+       550
+      ]
+     }
+    }
+   ],
+   "lap": [
+    "khung-xuong.1"
+   ]
+  },
+  {
+   "ten": "Giá cản + móc kéo",
+   "en": "Bumper & tow mounts",
+   "so_luong": 4,
+   "kich_thuoc": {
+    "dài": 500,
+    "rộng": 300,
+    "cao": 300
+   },
+   "khop": "đầu dầm dọc trước/sau; nhận dầm cản của đầu xe và đuôi xe",
+   "hinh": "blocky steel bracket with a bolt flange and a thick tow eye"
+  },
+  {
+   "ten": "Bu-lông khung",
+   "en": "Frame bolts",
+   "so_luong": 240,
+   "kich_thuoc": {
+    "ren": "M16",
+    "dài": 60,
+    "đầu lục giác": 24
+   },
+   "khop": "bắt sàn giáp, tháp treo, giá cản vào dầm",
+   "hinh": "one hex-head bolt with a flat washer"
+  }
+ ],
+ "khoang-lai": [
+  {
+   "ten": "Ghế lái treo",
+   "en": "Suspended driver seat",
+   "kich_thuoc": {
+    "rộng": 560,
+    "sâu": 600,
+    "cao": 1100
+   },
+   "khop": "treo vào khung lồng ca-bin bằng 4 dây đai giảm chấn (chống nổ), không bắt sàn",
+   "hinh": "high-back bucket seat with side bolsters, hanging from four short strap mounts at its corners"
+  },
+  {
+   "ten": "Đai an toàn 5 điểm",
+   "en": "5-point harness",
+   "kich_thuoc": {
+    "rộng dây": 75
+   },
+   "khop": "neo vào khung ghế; khoá xoay ở giữa ngực",
+   "hinh": "five webbing straps meeting at a round central rotary buckle"
+  },
+  {
+   "ten": "Cần lái đôi",
+   "en": "Twin-grip control yoke",
+   "kich_thuoc": {
+    "rộng": 420,
+    "cao": 220,
+    "dày": 120
+   },
+   "khop": "lái điện (steer-by-wire): chỉ có cáp tín hiệu xuống hộp điều khiển lái, không có trục lái",
+   "hinh": "aircraft-style yoke with two vertical grips, thumb buttons, a short column stub"
+  },
+  {
+   "ten": "Bàn đạp",
+   "en": "Pedals",
+   "so_luong": 2,
+   "kich_thuoc": {
+    "dài": 260,
+    "rộng": 90
+   },
+   "khop": "2 bàn đạp ga / phanh điện, cảm biến hành trình",
+   "hinh": "one flat foot pedal on a short pivot arm with a hinge block"
+  },
+  {
+   "ten": "Bảng màn hình bao",
+   "en": "Wraparound display dash",
+   "kich_thuoc": {
+    "rộng": 1600,
+    "cao": 360,
+    "sâu": 300
+   },
+   "khop": "bắt thanh ngang trước khung lồng; 3 màn hình",
+   "hinh": "curved dashboard housing holding three flat screens side by side"
+  },
+  {
+   "ten": "Cổng nối thần kinh",
+   "en": "Neural link headrest port",
+   "kich_thuoc": {
+    "cao": 300,
+    "rộng": 260,
+    "dày": 120
+   },
+   "khop": "gắn đỉnh lưng ghế; cáp quang xuống máy tính nhiệm vụ",
+   "hinh": "headrest-shaped module with a socket ring and a cable tail"
+  },
+  {
+   "ten": "Hộp sống còn bộ đồ môi trường",
+   "en": "Life-support unit",
+   "kich_thuoc": {
+    "dài": 500,
+    "rộng": 350,
+    "cao": 400,
+    "đường kính ống": 50
+   },
+   "khop": "sau ghế; 2 ống Ø50 cắm vào bộ đồ môi trường của người lái",
+   "hinh": "box unit with vents, two flexible hoses and quick connectors"
+  },
+  {
+   "ten": "Bảng công tắc trần",
+   "en": "Overhead switch panel",
+   "kich_thuoc": {
+    "dài": 600,
+    "rộng": 250,
+    "dày": 60
+   },
+   "khop": "treo dưới nóc ca-bin cạnh cửa nóc",
+   "hinh": "flat panel with rows of toggle switches and guarded buttons"
+  }
+ ],
+ "cua-nap": [
+  {
+   "ten": "Nắp cửa giáp",
+   "en": "Armored hatch lid",
+   "kich_thuoc": {
+    "dài": 900,
+    "rộng": 800,
+    "dày": 60
+   },
+   "khop": "đậy lỗ 820 × 720 của khung viền, xoay trên 2 bản lề",
+   "hinh": "thick faceted armour plate lid with a raised rim and red marking stripe"
+  },
+  {
+   "ten": "Khung viền cửa",
+   "en": "Hatch coaming",
+   "kich_thuoc": {
+    "dài": 1000,
+    "rộng": 900,
+    "cao": 120
+   },
+   "khop": "hàn vào vòng nóc khung lồng ca-bin; lỗ thông 820 × 720",
+   "hinh": "rectangular raised collar frame with an open centre"
+  },
+  {
+   "ten": "Bản lề",
+   "en": "Hinge",
+   "so_luong": 2,
+   "kich_thuoc": {
+    "dài": 220,
+    "đường kính chốt": 40
+   },
+   "khop": "nối nắp vào khung viền ở mép sau",
+   "hinh": "heavy knuckle hinge with a Ø40 pin"
+  },
+  {
+   "ten": "Thanh trợ lực khí",
+   "en": "Gas strut",
+   "so_luong": 2,
+   "kich_thuoc": {
+    "dài": 450,
+    "đường kính": 30
+   },
+   "khop": "giữ nắp mở; một đầu bắt khung viền, đầu kia bắt nắp",
+   "hinh": "slim gas spring cylinder with ball-socket ends"
+  },
+  {
+   "ten": "Tay khoá xoay",
+   "en": "Rotary lock handle",
+   "kich_thuoc": {
+    "đường kính": 180,
+    "dày": 40
+   },
+   "khop": "giữa mặt trong nắp; xoay 4 chốt khoá vào khung viền",
+   "hinh": "round wheel handle with four radial lock bars"
+  },
+  {
+   "ten": "Gioăng kín",
+   "en": "Seal gasket",
+   "kich_thuoc": {
+    "dài": 860,
+    "rộng": 760,
+    "tiết diện": 20
+   },
+   "khop": "gắn rãnh khung viền, kín bụi / khí khi đóng",
+   "hinh": "thin rectangular rubber loop with round section"
+  },
+  {
+   "ten": "Thang bước trong",
+   "en": "Interior step ladder",
+   "kich_thuoc": {
+    "cao": 1000,
+    "rộng": 350
+   },
+   "khop": "treo dưới khung viền xuống sàn ca-bin",
+   "hinh": "short vertical ladder with three rungs"
+  },
+  {
+   "ten": "Kính tiềm vọng",
+   "en": "Periscope block",
+   "kich_thuoc": {
+    "cao": 250,
+    "rộng": 200,
+    "dày": 120
+   },
+   "khop": "gắn mép trước khung viền, nhìn ra trước khi nắp đóng",
+   "hinh": "angular box periscope with a dark glass face"
+  }
+ ],
+ "dong-co": [
+  {
+   "ten": "Động cơ xăng tăng áp",
+   "en": "Turbocharged gas engine",
+   "kich_thuoc": {
+    "dài": 1100,
+    "rộng": 900,
+    "cao": 800
+   },
+   "khop": "đặt sau ca-bin giữa hai dầm dọc tại X≈-1200, trên 4 giá treo; chỉ quay máy phát, không nối bánh",
+   "hinh": "compact V-block engine with valve covers, intake manifold and accessory belt"
+  },
+  {
+   "ten": "Máy phát điện",
+   "en": "Generator",
+   "kich_thuoc": {
+    "đường kính": 520,
+    "dài": 600
+   },
+   "khop": "bích Ø520 bắt mặt sau động cơ; cáp cao áp ra hộp phân phối của khối pin",
+   "hinh": "large cylindrical generator with cooling fins and a flange"
+  },
+  {
+   "ten": "Bộ tăng áp",
+   "en": "Turbocharger",
+   "so_luong": 2,
+   "kich_thuoc": {
+    "đường kính": 280,
+    "dài": 320
+   },
+   "khop": "hai bên động cơ, ra ống xả",
+   "hinh": "snail-shell turbo housing with inlet and outlet pipes"
+  },
+  {
+   "ten": "Giá treo động cơ",
+   "en": "Engine mount",
+   "so_luong": 4,
+   "kich_thuoc": {
+    "dài": 200,
+    "rộng": 150,
+    "cao": 120
+   },
+   "khop": "cao su chống rung, bắt dầm ngang",
+   "hinh": "rubber-metal block mount with two bolt flanges"
+  },
+  {
+   "ten": "Ống xả + bầu tiêu âm",
+   "en": "Exhaust & muffler",
+   "kich_thuoc": {
+    "dài": 1800,
+    "đường kính": 120
+   },
+   "khop": "từ tăng áp chạy về ô thoát khí xả ở đuôi xe",
+   "hinh": "long pipe with a large oval muffler canister"
+  },
+  {
+   "ten": "Lọc gió",
+   "en": "Air intake filter",
+   "kich_thuoc": {
+    "đường kính": 300,
+    "dài": 450
+   },
+   "khop": "hút gió từ hốc hông thân xe",
+   "hinh": "cylindrical filter canister with a ribbed element"
+  },
+  {
+   "ten": "Bình xăng",
+   "en": "Fuel tank",
+   "kich_thuoc": {
+    "dài": 1400,
+    "rộng": 900,
+    "cao": 400
+   },
+   "khop": "sau động cơ giữa dầm dọc; tầm hoạt động 1100 km",
+   "hinh": "flat armoured box tank with a filler neck and baffles"
+  },
+  {
+   "ten": "Bơm xăng + ống",
+   "en": "Fuel pump & lines",
+   "kich_thuoc": {
+    "dài": 200,
+    "đường kính": 90
+   },
+   "khop": "trong bình xăng, ống lên động cơ",
+   "hinh": "cylindrical pump with two thin fuel lines"
+  }
+ ],
+ "pin": [
+  {
+   "ten": "Vỏ pin giáp",
+   "en": "Armored battery case",
+   "kich_thuoc": {
+    "dài": 2400,
+    "rộng": 1100,
+    "cao": 300
+   },
+   "khop": "nằm lòng sàn giáp chữ V giữa hai dầm dọc (khe trong 1200), X từ +1800 đến -600",
+   "hinh": "flat armoured tray box with bolt flange all round"
+  },
+  {
+   "ten": "Mô-đun pin",
+   "en": "Battery module",
+   "so_luong": 12,
+   "kich_thuoc": {
+    "dài": 560,
+    "rộng": 340,
+    "cao": 220
+   },
+   "khop": "12 mô-đun = 3 hàng × 4 trong vỏ pin",
+   "hinh": "rectangular battery module with terminals on top"
+  },
+  {
+   "ten": "Tấm làm mát lỏng",
+   "en": "Liquid cold plate",
+   "kich_thuoc": {
+    "dài": 2300,
+    "rộng": 1050,
+    "dày": 25
+   },
+   "khop": "đáy vỏ pin, dưới mô-đun; ống ra két làm mát pin",
+   "hinh": "thin flat plate with serpentine channels and two pipe stubs"
+  },
+  {
+   "ten": "Bộ biến tần",
+   "en": "Inverter",
+   "so_luong": 6,
+   "kich_thuoc": {
+    "dài": 400,
+    "rộng": 300,
+    "cao": 150
+   },
+   "khop": "mỗi động cơ trong bánh một bộ, đặt cạnh tháp treo",
+   "hinh": "finned aluminium box with power connectors"
+  },
+  {
+   "ten": "Hộp phân phối cao áp",
+   "en": "HV junction box",
+   "kich_thuoc": {
+    "dài": 500,
+    "rộng": 400,
+    "cao": 200
+   },
+   "khop": "nắp trước vỏ pin; nhận cáp máy phát, chia cáp ra 6 biến tần",
+   "hinh": "orange-labelled box with thick cable glands"
+  },
+  {
+   "ten": "Cáp cao áp",
+   "en": "HV cable",
+   "kich_thuoc": {
+    "đường kính": 35
+   },
+   "khop": "từ hộp phân phối tới 6 biến tần và máy phát",
+   "hinh": "thick orange cable with connectors on both ends"
+  },
+  {
+   "ten": "Nắp pin",
+   "en": "Battery lid",
+   "kich_thuoc": {
+    "dài": 2400,
+    "rộng": 1100,
+    "dày": 8
+   },
+   "khop": "đậy vỏ pin, gioăng kín",
+   "hinh": "flat ribbed cover plate with edge bolt holes"
+  }
+ ],
+ "dong-co-banh": [
+  {
+   "ten": "Vỏ động cơ trong bánh",
+   "en": "In-wheel motor stator housing",
+   "kich_thuoc": {
+    "đường kính ngoài": 560,
+    "dày": 200
+   },
+   "khop": "mặt trong bắt trụ đứng (Y 1230); thân Y 1230–1430 nằm trong lòng vành Ø720; mặt ngoài mang tai ngàm phanh",
+   "hinh": "short wide cylinder housing with cooling fins and a terminal box",
+   "khoi": [
+    {
+     "ong": {
+      "a": [
+       2700,
+       1230,
+       700
+      ],
+      "b": [
+       2700,
+       1430,
+       700
+      ],
+      "r": [
+       0,
+       280
+      ]
+     }
+    }
+   ],
+   "lap": [
+    "dong-co-banh.2",
+    "dong-co-banh.3",
+    "dong-co-banh.5",
+    "dong-co-banh.6",
+    "dong-co-banh.7",
+    "gam-cang.5"
+   ]
+  },
+  {
+   "ten": "Rô-to",
+   "en": "Rotor",
+   "kich_thuoc": {
+    "đường kính": 500,
+    "dày": 180
+   },
+   "khop": "quay trong vỏ động cơ, liền trục ra",
+   "hinh": "disc rotor with magnet segments around the rim",
+   "khoi": [
+    {
+     "ong": {
+      "a": [
+       2700,
+       1240,
+       700
+      ],
+      "b": [
+       2700,
+       1420,
+       700
+      ],
+      "r": [
+       60,
+       250
+      ]
+     }
+    }
+   ],
+   "lap": [
+    "dong-co-banh.1"
+   ]
+  },
+  {
+   "ten": "Trục ra",
+   "en": "Output spindle",
+   "kich_thuoc": {
+    "đường kính": 120,
+    "dài": 260
+   },
+   "khop": "Ø120 lồng lỗ tâm moay-ơ mâm Ø120; bích moay-ơ 10 × M16 vòng Ø335",
+   "hinh": "stepped shaft with splines on the end",
+   "khoi": [
+    {
+     "ong": {
+      "a": [
+       2700,
+       1340,
+       700
+      ],
+      "b": [
+       2700,
+       1600,
+       700
+      ],
+      "r": [
+       0,
+       60
+      ]
+     }
+    }
+   ],
+   "lap": [
+    "dong-co-banh.1",
+    "dong-co-banh.4",
+    "mam.1",
+    "mam.2"
+   ]
+  },
+  {
+   "ten": "Đĩa phanh",
+   "en": "Brake disc",
+   "kich_thuoc": {
+    "đường kính": 480,
+    "dày": 32,
+    "lỗ tâm": 120
+   },
+   "khop": "lỗ Ø120 then hoa trên trục ra, Y 1440–1472 giữa vỏ động cơ và moay-ơ",
+   "hinh": "ventilated brake disc with drilled holes",
+   "khoi": [
+    {
+     "ong": {
+      "a": [
+       2700,
+       1440,
+       700
+      ],
+      "b": [
+       2700,
+       1472,
+       700
+      ],
+      "r": [
+       60,
+       240
+      ]
+     }
+    }
+   ],
+   "lap": [
+    "dong-co-banh.3",
+    "dong-co-banh.5"
+   ]
+  },
+  {
+   "ten": "Cùm phanh",
+   "en": "Brake caliper",
+   "kich_thuoc": {
+    "dài": 180,
+    "rộng": 70,
+    "cao": 115
+   },
+   "khop": "bắt tai ngàm trên mặt ngoài vỏ động cơ (không quay); ôm mép đĩa phanh từ bán kính 195 tới 240, nằm ngoài bích moay-ơ Ø380",
+   "hinh": "red multi-piston caliper",
+   "khoi": [
+    {
+     "hop": {
+      "x": [
+       2610,
+       2790
+      ],
+      "y": [
+       1425,
+       1495
+      ],
+      "z": [
+       895,
+       1010
+      ]
+     }
+    }
+   ],
+   "lap": [
+    "dong-co-banh.1",
+    "dong-co-banh.4"
+   ]
+  },
+  {
+   "ten": "Trụ đứng",
+   "en": "Upright knuckle",
+   "kich_thuoc": {
+    "cao": 520,
+    "rộng": 260,
+    "dày": 160,
+    "lỗ chốt": 40
+   },
+   "khop": "khớp cầu Ø80 trên (Z 920) / dưới (Z 480) nối càng trên / dưới; mặt ngoài bắt vỏ động cơ; tai lái vươn ra sau tới X 2290 nhận rô-tuyn",
+   "hinh": "tall forged knuckle with top and bottom ball-joint eyes and a steering arm",
+   "khoi": [
+    {
+     "hop": {
+      "x": [
+       2570,
+       2830
+      ],
+      "y": [
+       1070,
+       1230
+      ],
+      "z": [
+       440,
+       960
+      ]
+     }
+    },
+    {
+     "hop": {
+      "x": [
+       2290,
+       2570
+      ],
+      "y": [
+       1040,
+       1070
+      ],
+      "z": [
+       895,
+       945
+      ]
+     }
+    }
+   ],
+   "lap": [
+    "dong-co-banh.1",
+    "gam-cang.1",
+    "gam-cang.2",
+    "gam-cang.3",
+    "lai.3"
+   ]
+  },
+  {
+   "ten": "Giắc cáp động cơ",
+   "en": "Motor connector",
+   "kich_thuoc": {
+    "đường kính": 60
+   },
+   "khop": "cắm bó dây trong mâm vào hộp đấu của vỏ động cơ",
+   "hinh": "round multi-pin connector plug",
+   "khoi": [
+    {
+     "ong": {
+      "a": [
+       2880,
+       1230,
+       700
+      ],
+      "b": [
+       2880,
+       1270,
+       700
+      ],
+      "r": [
+       0,
+       30
+      ]
+     }
+    }
+   ],
+   "lap": [
+    "dong-co-banh.1",
+    "gam-cang.5"
+   ]
+  }
+ ],
+ "lam-mat": [
+  {
+   "ten": "Két nước chính",
+   "en": "Radiator core",
+   "kich_thuoc": {
+    "dài": 1200,
+    "rộng": 80,
+    "cao": 600
+   },
+   "khop": "sau lưới tản nhiệt đầu xe",
+   "hinh": "flat finned radiator core with top and bottom tanks"
+  },
+  {
+   "ten": "Quạt điện",
+   "en": "Electric fan",
+   "so_luong": 2,
+   "kich_thuoc": {
+    "đường kính": 500,
+    "dày": 120
+   },
+   "khop": "hút gió qua két nước",
+   "hinh": "shrouded fan with curved blades"
+  },
+  {
+   "ten": "Bơm nước điện",
+   "en": "Coolant pump",
+   "kich_thuoc": {
+    "đường kính": 120,
+    "dài": 200
+   },
+   "khop": "cạnh động cơ, đẩy nước qua két",
+   "hinh": "small cylindrical pump with inlet and outlet"
+  },
+  {
+   "ten": "Bình giãn nở",
+   "en": "Expansion tank",
+   "kich_thuoc": {
+    "dài": 300,
+    "rộng": 150,
+    "cao": 200
+   },
+   "khop": "trên cao cạnh két",
+   "hinh": "translucent tank with a cap"
+  },
+  {
+   "ten": "Ống nước",
+   "en": "Coolant hoses",
+   "kich_thuoc": {
+    "đường kính": 50
+   },
+   "khop": "nối két ↔ động cơ ↔ két làm mát pin",
+   "hinh": "bent rubber hose with clamps"
+  },
+  {
+   "ten": "Két làm mát pin",
+   "en": "Battery chiller",
+   "kich_thuoc": {
+    "dài": 400,
+    "rộng": 250,
+    "cao": 200
+   },
+   "khop": "nối tấm làm mát lỏng của khối pin",
+   "hinh": "compact heat exchanger block with four pipe stubs"
+  }
+ ],
+ "lai": [
+  {
+   "ten": "Bộ chấp hành lái điện",
+   "en": "Electric steering actuator",
+   "so_luong": 2,
+   "kich_thuoc": {
+    "dài": 1400,
+    "đường kính": 110
+   },
+   "khop": "cầu trước và cầu sau mỗi cầu một bộ (lái 4 bánh); bắt dầm ngang",
+   "hinh": "long cylindrical rack housing with a motor pod in the middle",
+   "khoi": [
+    {
+     "ong": {
+      "a": [
+       2300,
+       -700,
+       920
+      ],
+      "b": [
+       2300,
+       700,
+       920
+      ],
+      "r": [
+       0,
+       55
+      ]
+     }
+    }
+   ],
+   "lap": [
+    "khung-xuong.2",
+    "lai.2",
+    "lai.4"
+   ]
+  },
+  {
+   "ten": "Thanh giằng",
+   "en": "Tie rod",
+   "so_luong": 4,
+   "kich_thuoc": {
+    "dài": 300,
+    "đường kính": 30
+   },
+   "khop": "đầu trong bắt khớp cầu đầu thanh răng (Y 700), đầu ngoài (Y 1000) vặn ren vào rô-tuyn; tâm rô-tuyn ở tai lái trụ đứng (Y 1055), cùng cao Z 920 với càng trên để không tự lái khi nhún",
+   "hinh": "straight rod with threaded ends",
+   "khoi": [
+    {
+     "ong": {
+      "a": [
+       2300,
+       700,
+       920
+      ],
+      "b": [
+       2300,
+       1000,
+       920
+      ],
+      "r": [
+       0,
+       15
+      ]
+     }
+    }
+   ],
+   "lap": [
+    "lai.1",
+    "lai.3",
+    "lai.4"
+   ]
+  },
+  {
+   "ten": "Rô-tuyn",
+   "en": "Tie rod end",
+   "so_luong": 4,
+   "kich_thuoc": {
+    "dài": 120,
+    "đường kính": 40
+   },
+   "khop": "nối thanh giằng vào tai lái trụ đứng",
+   "hinh": "ball joint end with a tapered stud",
+   "khoi": [
+    {
+     "ong": {
+      "a": [
+       2300,
+       950,
+       920
+      ],
+      "b": [
+       2300,
+       1070,
+       920
+      ],
+      "r": [
+       0,
+       20
+      ]
+     }
+    }
+   ],
+   "lap": [
+    "lai.2",
+    "dong-co-banh.6"
+   ]
+  },
+  {
+   "ten": "Chụp bụi",
+   "en": "Rack boot",
+   "so_luong": 4,
+   "kich_thuoc": {
+    "dài": 200,
+    "đường kính": 90
+   },
+   "khop": "hai đầu bộ chấp hành",
+   "hinh": "accordion rubber boot",
+   "khoi": [
+    {
+     "ong": {
+      "a": [
+       2300,
+       700,
+       920
+      ],
+      "b": [
+       2300,
+       900,
+       920
+      ],
+      "r": [
+       0,
+       45
+      ]
+     }
+    }
+   ],
+   "lap": [
+    "lai.1",
+    "lai.2"
+   ]
+  },
+  {
+   "ten": "Cảm biến góc lái",
+   "en": "Steering angle sensor",
+   "so_luong": 4,
+   "kich_thuoc": {
+    "đường kính": 60,
+    "dày": 30
+   },
+   "khop": "trên mỗi bộ chấp hành và mỗi trụ đứng lái",
+   "hinh": "small round sensor puck with a cable"
+  },
+  {
+   "ten": "Hộp điều khiển lái",
+   "en": "Steering ECU",
+   "kich_thuoc": {
+    "dài": 220,
+    "rộng": 160,
+    "cao": 50
+   },
+   "khop": "nhận tín hiệu cần lái đôi, điều khiển 2 bộ chấp hành",
+   "hinh": "flat finned control box with connectors"
+  }
+ ],
+ "de-vu-khi": [
+  {
+   "ten": "Vành xoay tháp",
+   "en": "Turret ring bearing",
+   "kich_thuoc": {
+    "đường kính ngoài": 1400,
+    "đường kính trong": 1200,
+    "dày": 120
+   },
+   "khop": "bắt nóc khung lồng ca-bin phía sau cửa nóc; mang chạc ống phóng",
+   "hinh": "large flat ring bearing with gear teeth on the inner edge"
+  },
+  {
+   "ten": "Chạc đỡ ống phóng",
+   "en": "Launcher yoke",
+   "kich_thuoc": {
+    "rộng": 1100,
+    "cao": 600,
+    "dày": 120,
+    "lỗ chốt": 120
+   },
+   "khop": "đế bắt vành xoay; hai tay chạc chốt Ø120 vào ổ trục bên của ống phóng",
+   "hinh": "U-shaped yoke with two arms and Ø120 trunnion holes"
+  },
+  {
+   "ten": "Động cơ quay tầm / hướng",
+   "en": "Traverse & elevation drive",
+   "so_luong": 2,
+   "kich_thuoc": {
+    "đường kính": 220,
+    "dài": 300
+   },
+   "khop": "một quay vành xoay, một quay tầm ống phóng",
+   "hinh": "geared motor with a pinion"
+  },
+  {
+   "ten": "Súng điện từ đồng trục",
+   "en": "Coaxial railgun",
+   "kich_thuoc": {
+    "dài": 2400,
+    "rộng": 300,
+    "cao": 260
+   },
+   "khop": "bắt cạnh ống phóng trên chạc, quay tầm cùng ống phóng (tuỳ chọn)",
+   "hinh": "long rectangular twin-rail barrel with coil housings"
+  },
+  {
+   "ten": "Tụ điện railgun",
+   "en": "Capacitor bank",
+   "kich_thuoc": {
+    "dài": 800,
+    "rộng": 400,
+    "cao": 300
+   },
+   "khop": "trong thân sau vành xoay; cáp cao áp từ hộp phân phối",
+   "hinh": "box with rows of cylindrical capacitors"
+  },
+  {
+   "ten": "Ống phóng lựu EMP",
+   "en": "EMP grenade launcher tube",
+   "so_luong": 6,
+   "kich_thuoc": {
+    "đường kính": 80,
+    "dài": 350
+   },
+   "khop": "6 ống, 3 mỗi bên hông nóc",
+   "hinh": "short angled tube with a breech cap"
+  },
+  {
+   "ten": "Đầu cảm biến ngắm",
+   "en": "Sight sensor head",
+   "kich_thuoc": {
+    "cao": 300,
+    "rộng": 250,
+    "dày": 250
+   },
+   "khop": "trên chạc, đồng trục ống phóng",
+   "hinh": "boxy sensor head with lenses"
+  }
+ ],
+ "dien-tu": [
+  {
+   "ten": "Bó dây chính",
+   "en": "Main wiring harness",
+   "kich_thuoc": {
+    "dài": 7000,
+    "đường kính": 40
+   },
+   "khop": "chạy dọc dầm dọc trái, nhánh ra mọi bộ phận",
+   "hinh": "long bundled cable trunk with branches and connectors"
+  },
+  {
+   "ten": "Lidar",
+   "en": "Lidar unit",
+   "so_luong": 4,
+   "kich_thuoc": {
+    "đường kính": 120,
+    "cao": 90
+   },
+   "khop": "4 góc nóc",
+   "hinh": "short cylindrical lidar with a dark window band"
+  },
+  {
+   "ten": "Camera",
+   "en": "Camera pod",
+   "so_luong": 8,
+   "kich_thuoc": {
+    "dài": 80,
+    "rộng": 60,
+    "cao": 60
+   },
+   "khop": "8 quanh thân",
+   "hinh": "small boxy camera with lens"
+  },
+  {
+   "ten": "Radar",
+   "en": "Radar panel",
+   "so_luong": 2,
+   "kich_thuoc": {
+    "dài": 150,
+    "rộng": 120,
+    "dày": 40
+   },
+   "khop": "mũi và đuôi xe",
+   "hinh": "flat radar panel"
+  },
+  {
+   "ten": "Máy tính nhiệm vụ",
+   "en": "Mission computer",
+   "kich_thuoc": {
+    "dài": 450,
+    "rộng": 300,
+    "cao": 120
+   },
+   "khop": "dưới sàn ca-bin; nhận cổng nối thần kinh, cảm biến, vô tuyến",
+   "hinh": "rugged finned box with many connectors"
+  },
+  {
+   "ten": "Bộ vô tuyến",
+   "en": "Comms radio",
+   "kich_thuoc": {
+    "dài": 300,
+    "rộng": 200,
+    "cao": 100
+   },
+   "khop": "cáp ra 2 ăng-ten roi trên giàn đèn",
+   "hinh": "rugged radio box with antenna sockets"
+  }
+ ],
+ "giam-xoc": [
+  {
+   "ten": "Thân giảm chấn",
+   "en": "Damper body",
+   "kich_thuoc": {
+    "đường kính": 90,
+    "dài": 520
+   },
+   "khop": "mắt dưới bắt càng dưới; ty lên mắt trên",
+   "hinh": "dark steel cylinder tube",
+   "khoi": [
+    {
+     "ong": {
+      "a": [
+       2700,
+       860,
+       560
+      ],
+      "b": [
+       2700,
+       860,
+       1080
+      ],
+      "r": [
+       0,
+       45
+      ]
+     }
+    }
+   ],
+   "lap": [
+    "giam-xoc.2",
+    "giam-xoc.3",
+    "giam-xoc.5",
+    "giam-xoc.6",
+    "gam-cang.2"
+   ]
+  },
+  {
+   "ten": "Ty giảm chấn",
+   "en": "Piston rod",
+   "kich_thuoc": {
+    "đường kính": 32,
+    "dài": 380
+   },
+   "khop": "chui vào thân giảm chấn; đầu trên vào mắt trên",
+   "hinh": "polished chrome rod",
+   "khoi": [
+    {
+     "ong": {
+      "a": [
+       2700,
+       860,
+       920
+      ],
+      "b": [
+       2700,
+       860,
+       1300
+      ],
+      "r": [
+       0,
+       16
+      ]
+     }
+    }
+   ],
+   "lap": [
+    "giam-xoc.1",
+    "giam-xoc.3",
+    "giam-xoc.5",
+    "giam-xoc.6",
+    "khung-xuong.3"
+   ]
+  },
+  {
+   "ten": "Lò xo đỏ",
+   "en": "Coil spring",
+   "kich_thuoc": {
+    "đường kính ngoài": 200,
+    "tiết diện": 28,
+    "dài": 520
+   },
+   "khop": "ngồi giữa hai đế lò xo",
+   "hinh": "thick red coil spring, 7 turns",
+   "khoi": [
+    {
+     "ong": {
+      "a": [
+       2700,
+       860,
+       700
+      ],
+      "b": [
+       2700,
+       860,
+       1220
+      ],
+      "r": [
+       72,
+       100
+      ]
+     }
+    }
+   ],
+   "lap": [
+    "giam-xoc.6"
+   ]
+  },
+  {
+   "ten": "Bình dầu phụ",
+   "en": "Piggyback reservoir",
+   "kich_thuoc": {
+    "đường kính": 70,
+    "dài": 220
+   },
+   "khop": "ốp cạnh thân giảm chấn",
+   "hinh": "small cylinder reservoir with an adjuster cap"
+  },
+  {
+   "ten": "Mắt bắt + bạc lót",
+   "en": "Eyelet with bushing",
+   "so_luong": 2,
+   "kich_thuoc": {
+    "đường kính ngoài": 90,
+    "lỗ chốt": 40,
+    "dày": 60
+   },
+   "khop": "mắt trên chốt Ø40 vào tháp treo; mắt dưới chốt Ø40 vào càng dưới",
+   "hinh": "round eyelet ring with a rubber bushing and a Ø40 bore",
+   "khoi": [
+    {
+     "ong": {
+      "a": [
+       2670,
+       860,
+       1300
+      ],
+      "b": [
+       2730,
+       860,
+       1300
+      ],
+      "r": [
+       0,
+       45
+      ]
+     }
+    },
+    {
+     "ong": {
+      "a": [
+       2670,
+       860,
+       560
+      ],
+      "b": [
+       2730,
+       860,
+       560
+      ],
+      "r": [
+       0,
+       45
+      ]
+     }
+    }
+   ],
+   "lap": [
+    "giam-xoc.1",
+    "giam-xoc.2",
+    "khung-xuong.3",
+    "gam-cang.2"
+   ]
+  },
+  {
+   "ten": "Đế lò xo",
+   "en": "Spring seat",
+   "so_luong": 2,
+   "kich_thuoc": {
+    "đường kính": 220,
+    "dày": 20
+   },
+   "khop": "trên + dưới lò xo; đế dưới có vòng ren chỉnh độ cao",
+   "hinh": "flat round seat ring with a threaded collar",
+   "khoi": [
+    {
+     "ong": {
+      "a": [
+       2700,
+       860,
+       690
+      ],
+      "b": [
+       2700,
+       860,
+       710
+      ],
+      "r": [
+       0,
+       110
+      ]
+     }
+    },
+    {
+     "ong": {
+      "a": [
+       2700,
+       860,
+       1220
+      ],
+      "b": [
+       2700,
+       860,
+       1240
+      ],
+      "r": [
+       0,
+       110
+      ]
+     }
+    }
+   ],
+   "lap": [
+    "giam-xoc.1",
+    "giam-xoc.2",
+    "giam-xoc.3"
+   ]
+  },
+  {
+   "ten": "Chụp bụi ty",
+   "en": "Dust boot",
+   "kich_thuoc": {
+    "đường kính": 60,
+    "dài": 200
+   },
+   "khop": "bọc ty giảm chấn",
+   "hinh": "accordion rubber boot"
+  }
+ ],
+ "gam-cang": [
+  {
+   "ten": "Càng trên",
+   "en": "Upper control arm",
+   "kich_thuoc": {
+    "dài": 420,
+    "rộng": 640,
+    "cao": 90,
+    "lỗ chốt": 40
+   },
+   "khop": "hai chân chốt Ø40 (X cách nhau 640) vào 2 tai trên mặt tháp treo ở Y 730; khớp cầu ở Y 1150 vào đỉnh trụ đứng; lòng chữ A để lò xo giảm xóc xuyên qua",
+   "hinh": "A-shaped boxed arm with lightening holes",
+   "khoi": [
+    {
+     "cang_a": {
+      "x0": 2700,
+      "y": [
+       730,
+       1150
+      ],
+      "z": [
+       880,
+       970
+      ],
+      "rong": 640,
+      "chan": 80
+     }
+    }
+   ],
+   "lap": [
+    "khung-xuong.4",
+    "dong-co-banh.6",
+    "gam-cang.3"
+   ]
+  },
+  {
+   "ten": "Càng dưới",
+   "en": "Lower control arm",
+   "kich_thuoc": {
+    "dài": 500,
+    "rộng": 450,
+    "cao": 120,
+    "lỗ chốt": 40
+   },
+   "khop": "hai chân chốt Ø40 vào 2 tai dưới dầm dọc ở Y 650; thanh giằng mang mắt dưới giảm xóc ở Y 860; khớp cầu ở Y 1150 vào chân trụ đứng",
+   "hinh": "large A-shaped boxed arm with a shock mount in the middle",
+   "khoi": [
+    {
+     "cang_a": {
+      "x0": 2700,
+      "y": [
+       650,
+       1150
+      ],
+      "z": [
+       420,
+       540
+      ],
+      "rong": 450,
+      "chan": 90
+     }
+    },
+    {
+     "hop": {
+      "x": [
+       2610,
+       2790
+      ],
+      "y": [
+       820,
+       900
+      ],
+      "z": [
+       420,
+       540
+      ]
+     }
+    }
+   ],
+   "lap": [
+    "khung-xuong.4",
+    "dong-co-banh.6",
+    "gam-cang.3",
+    "giam-xoc.5"
+   ]
+  },
+  {
+   "ten": "Khớp cầu",
+   "en": "Ball joint",
+   "so_luong": 2,
+   "kich_thuoc": {
+    "đường kính": 80,
+    "lỗ chốt": 40
+   },
+   "khop": "đầu ngoài càng trên / dưới vào trụ đứng",
+   "hinh": "round ball joint housing with a tapered stud",
+   "khoi": [
+    {
+     "ong": {
+      "a": [
+       2700,
+       1150,
+       880
+      ],
+      "b": [
+       2700,
+       1150,
+       960
+      ],
+      "r": [
+       0,
+       40
+      ]
+     }
+    },
+    {
+     "ong": {
+      "a": [
+       2700,
+       1150,
+       440
+      ],
+      "b": [
+       2700,
+       1150,
+       520
+      ],
+      "r": [
+       0,
+       40
+      ]
+     }
+    }
+   ],
+   "lap": [
+    "gam-cang.1",
+    "gam-cang.2",
+    "dong-co-banh.6"
+   ]
+  },
+  {
+   "ten": "Bạc lót cao su",
+   "en": "Arm bushing",
+   "so_luong": 4,
+   "kich_thuoc": {
+    "đường kính ngoài": 80,
+    "đường kính trong": 40,
+    "dài": 70
+   },
+   "khop": "4 chân càng, chốt Ø40",
+   "hinh": "rubber-metal sleeve bushing"
+  },
+  {
+   "ten": "Ống luồn cáp động cơ",
+   "en": "Motor cable conduit with boots",
+   "kich_thuoc": {
+    "dài": 640,
+    "đường kính": 70
+   },
+   "khop": "cáp cao áp từ hộp nối pin (mép dầm Y 600) men sau càng, cạnh trụ đứng, tới giắc trên vỏ động cơ (Y 1240); thay chỗ bán trục — xe không có bán trục",
+   "hinh": "flexible armoured conduit tube with accordion boots at both ends",
+   "khoi": [
+    {
+     "ong": {
+      "a": [
+       2880,
+       600,
+       680
+      ],
+      "b": [
+       2880,
+       1240,
+       700
+      ],
+      "r": [
+       0,
+       35
+      ]
+     }
+    }
+   ],
+   "lap": [
+    "dong-co-banh.1",
+    "dong-co-banh.7"
+   ]
+  },
+  {
+   "ten": "Chốt càng",
+   "en": "Arm pivot bolt",
+   "so_luong": 4,
+   "kich_thuoc": {
+    "ren": "M20",
+    "dài": 160,
+    "đầu lục giác": 30
+   },
+   "khop": "qua bạc lót vào giá càng",
+   "hinh": "one long hex-head bolt with a nut"
+  }
+ ],
+ "dau-xe": [
+  {
+   "ten": "Mặt giáp bát giác",
+   "en": "Octagonal front armor panel",
+   "kich_thuoc": {
+    "rộng": 3000,
+    "cao": 1400,
+    "dày": 40
+   },
+   "khop": "bắt khung đỡ mũi",
+   "hinh": "faceted octagonal armour panel with an opening for the grille"
+  },
+  {
+   "ten": "Lưới tản nhiệt",
+   "en": "Mesh grille",
+   "kich_thuoc": {
+    "rộng": 1300,
+    "cao": 500,
+    "dày": 30
+   },
+   "khop": "lồng giữa mặt giáp, trước két nước chính",
+   "hinh": "black hexagonal mesh panel in a frame"
+  },
+  {
+   "ten": "Biển SCORPION",
+   "en": "SCORPION nameplate",
+   "kich_thuoc": {
+    "rộng": 900,
+    "cao": 140,
+    "dày": 10
+   },
+   "khop": "trên lưới tản nhiệt",
+   "hinh": "flat plate with raised letters SCORPION"
+  },
+  {
+   "ten": "Cụm đèn 2 × 2",
+   "en": "Quad lamp cluster",
+   "so_luong": 2,
+   "kich_thuoc": {
+    "rộng": 400,
+    "cao": 400,
+    "sâu": 150
+   },
+   "khop": "hai cụm hai bên lưới",
+   "hinh": "square housing holding four square amber lamps"
+  },
+  {
+   "ten": "Móc kéo trước",
+   "en": "Front tow hook",
+   "so_luong": 2,
+   "kich_thuoc": {
+    "dài": 250,
+    "rộng": 120,
+    "dày": 40
+   },
+   "khop": "bắt giá cản trước của khung",
+   "hinh": "thick red hook plate with a pin"
+  },
+  {
+   "ten": "Dầm cản trước",
+   "en": "Front bumper beam",
+   "kich_thuoc": {
+    "dài": 2800,
+    "rộng": 300,
+    "cao": 250
+   },
+   "khop": "bắt 2 giá cản trước của khung",
+   "hinh": "long angular armoured beam"
+  },
+  {
+   "ten": "Khung đỡ mũi",
+   "en": "Nose subframe",
+   "kich_thuoc": {
+    "rộng": 2600,
+    "cao": 1200,
+    "sâu": 600
+   },
+   "khop": "bắt đầu hai dầm dọc; mang mặt giáp, két nước, đèn",
+   "hinh": "welded tubular box frame"
+  }
+ ],
+ "ca-bin": [
+  {
+   "ten": "Vỏ nóc ca-bin",
+   "en": "Cabin roof shell",
+   "kich_thuoc": {
+    "dài": 3200,
+    "rộng": 2600,
+    "dày": 30
+   },
+   "khop": "bắt khung lồng ca-bin; khoét lỗ cho khung viền cửa nóc và vành xoay",
+   "hinh": "faceted armour roof plate with a rectangular hatch opening"
+  },
+  {
+   "ten": "Tấm giáp hông",
+   "en": "Side armor panel",
+   "so_luong": 2,
+   "kich_thuoc": {
+    "dài": 3200,
+    "cao": 1000,
+    "dày": 30
+   },
+   "khop": "bắt hai hông khung lồng",
+   "hinh": "long faceted side plate with window openings and panel lines"
+  },
+  {
+   "ten": "Kính chắn gió đa giác",
+   "en": "Polygonal windshield",
+   "kich_thuoc": {
+    "rộng": 2200,
+    "cao": 700,
+    "dày": 60
+   },
+   "khop": "lồng khung kính trước",
+   "hinh": "dark tinted multi-faceted armoured glass pane"
+  },
+  {
+   "ten": "Kính hông",
+   "en": "Side window",
+   "so_luong": 4,
+   "kich_thuoc": {
+    "dài": 800,
+    "cao": 450,
+    "dày": 60
+   },
+   "khop": "lồng khung kính hông, 2 mỗi bên",
+   "hinh": "angular dark tinted glass pane"
+  },
+  {
+   "ten": "Khung kính",
+   "en": "Window frame",
+   "kich_thuoc": {
+    "rộng": 80,
+    "dày": 60
+   },
+   "khop": "bao quanh mọi tấm kính, bắt vỏ",
+   "hinh": "thick angular frame profile with bolt holes"
+  },
+  {
+   "ten": "Gioăng kính",
+   "en": "Glazing seal",
+   "kich_thuoc": {
+    "tiết diện": 20
+   },
+   "khop": "giữa kính và khung kính",
+   "hinh": "thin rubber strip with a U section"
+  },
+  {
+   "ten": "Đinh tán",
+   "en": "Rivet",
+   "so_luong": 400,
+   "kich_thuoc": {
+    "đường kính": 12,
+    "dài": 20
+   },
+   "khop": "ghép tấm vỏ vào khung lồng",
+   "hinh": "one dome-head rivet"
+  }
+ ],
+ "gian-den": [
+  {
+   "ten": "Giá khung đèn",
+   "en": "Light rack frame",
+   "kich_thuoc": {
+    "dài": 1800,
+    "rộng": 500,
+    "cao": 300
+   },
+   "khop": "bắt nóc ca-bin trước cửa nóc",
+   "hinh": "stepped dark tubular rack"
+  },
+  {
+   "ten": "Đèn vuông hổ phách",
+   "en": "Square amber lamp",
+   "so_luong": 12,
+   "kich_thuoc": {
+    "rộng": 120,
+    "cao": 120,
+    "sâu": 90
+   },
+   "khop": "12 đèn xếp bậc trên giá",
+   "hinh": "square lamp housing with an amber lens"
+  },
+  {
+   "ten": "Đế đỏ",
+   "en": "Red base plate",
+   "kich_thuoc": {
+    "dài": 1800,
+    "rộng": 500,
+    "dày": 20
+   },
+   "khop": "dưới giá, bắt vỏ nóc",
+   "hinh": "flat red plate with bolt holes"
+  },
+  {
+   "ten": "Ăng-ten roi",
+   "en": "Whip antenna",
+   "so_luong": 2,
+   "kich_thuoc": {
+    "dài": 1500,
+    "đường kính": 12
+   },
+   "khop": "hai đầu giá; cáp xuống bộ vô tuyến",
+   "hinh": "thin whip antenna on a spring base"
+  },
+  {
+   "ten": "Bó dây đèn",
+   "en": "Lamp harness",
+   "kich_thuoc": {
+    "đường kính": 20
+   },
+   "khop": "nối 12 đèn về bó dây chính",
+   "hinh": "branched thin cable with small plugs"
+  },
+  {
+   "ten": "Bu-lông giá",
+   "en": "Rack bolts",
+   "so_luong": 16,
+   "kich_thuoc": {
+    "ren": "M10",
+    "dài": 30,
+    "đầu lục giác": 16
+   },
+   "khop": "bắt đế đỏ vào vỏ nóc",
+   "hinh": "one hex-head bolt with a flat washer"
+  }
+ ],
+ "ong-phong": [
+  {
+   "ten": "Mặt trước bát giác",
+   "en": "Octagonal front face",
+   "kich_thuoc": {
+    "rộng": 900,
+    "dày": 60
+   },
+   "khop": "đậy đầu trống, lỗ cho 12 ống",
+   "hinh": "red octagonal plate with 12 round holes"
+  },
+  {
+   "ten": "Ống phóng",
+   "en": "Launch tube",
+   "so_luong": 12,
+   "kich_thuoc": {
+    "đường kính": 120,
+    "dài": 1400
+   },
+   "khop": "12 ống trong trống xoay",
+   "hinh": "plain round tube"
+  },
+  {
+   "ten": "Trống xoay có gân",
+   "en": "Ribbed rotary drum",
+   "kich_thuoc": {
+    "đường kính": 900,
+    "dài": 1400
+   },
+   "khop": "chứa 12 ống, quay trên trục giữa",
+   "hinh": "white cylindrical drum with ring ribs"
+  },
+  {
+   "ten": "Nắp sau",
+   "en": "Rear cap",
+   "kich_thuoc": {
+    "đường kính": 900,
+    "dày": 120
+   },
+   "khop": "đậy đuôi trống, có ổ trục giữa",
+   "hinh": "round cap with vents"
+  },
+  {
+   "ten": "Ổ trục bên",
+   "en": "Trunnion boss",
+   "so_luong": 2,
+   "kich_thuoc": {
+    "đường kính": 200,
+    "lỗ chốt": 120
+   },
+   "khop": "hai bên vỏ trống; nhận chốt Ø120 của chạc đỡ ống phóng",
+   "hinh": "round boss with a Ø120 bore"
+  },
+  {
+   "ten": "Động cơ xoay trống",
+   "en": "Drum drive motor",
+   "kich_thuoc": {
+    "đường kính": 180,
+    "dài": 250
+   },
+   "khop": "trong nắp sau, quay trống tới ống kế",
+   "hinh": "geared motor"
+  },
+  {
+   "ten": "Tên lửa",
+   "en": "Missile",
+   "so_luong": 12,
+   "kich_thuoc": {
+    "đường kính": 110,
+    "dài": 1300
+   },
+   "khop": "nằm trong ống phóng Ø120",
+   "hinh": "slim missile with small tail fins"
+  }
+ ],
+ "duoi-xe": [
+  {
+   "ten": "Mặt giáp sau",
+   "en": "Rear armor panel",
+   "kich_thuoc": {
+    "rộng": 3000,
+    "cao": 1400,
+    "dày": 40
+   },
+   "khop": "bắt khung đỡ đuôi",
+   "hinh": "faceted rear armour panel with a central bay opening"
+  },
+  {
+   "ten": "Đèn hậu",
+   "en": "Tail light",
+   "so_luong": 2,
+   "kich_thuoc": {
+    "dài": 500,
+    "cao": 120,
+    "sâu": 100
+   },
+   "khop": "hai bên ngang vai",
+   "hinh": "long slim red lamp housing"
+  },
+  {
+   "ten": "Cửa khoang sau",
+   "en": "Rear bay door",
+   "kich_thuoc": {
+    "rộng": 1200,
+    "cao": 800,
+    "dày": 40
+   },
+   "khop": "giữa mặt giáp sau, bản lề dưới",
+   "hinh": "dark armoured door panel with a handle"
+  },
+  {
+   "ten": "Biển XR-30",
+   "en": "XR-30 plate",
+   "kich_thuoc": {
+    "rộng": 500,
+    "cao": 120,
+    "dày": 10
+   },
+   "khop": "dưới cửa khoang",
+   "hinh": "flat plate with raised text XR-30"
+  },
+  {
+   "ten": "Dầm cản sau",
+   "en": "Rear bumper beam",
+   "kich_thuoc": {
+    "dài": 2800,
+    "rộng": 300,
+    "cao": 250
+   },
+   "khop": "bắt 2 giá cản sau của khung",
+   "hinh": "long angular armoured beam"
+  },
+  {
+   "ten": "Móc kéo sau",
+   "en": "Rear tow hook",
+   "kich_thuoc": {
+    "dài": 250,
+    "rộng": 120,
+    "dày": 40
+   },
+   "khop": "bắt giá cản sau",
+   "hinh": "thick red hook plate with a pin"
+  },
+  {
+   "ten": "Ô thoát khí xả",
+   "en": "Exhaust outlet grille",
+   "kich_thuoc": {
+    "dài": 400,
+    "rộng": 200,
+    "dày": 60
+   },
+   "khop": "nhận ống xả Ø120 của cụm phát điện",
+   "hinh": "slotted grille plate with a pipe socket"
+  }
+ ],
+ "_khoi": "KHỐI CHIẾM CHỖ (scripts-khop/kiem-khop.mjs): khoi = hình đơn giản ở GÓC TRƯỚC-TRÁI (cầu X=+2700, Y>0), toạ độ xe mm. hop = hộp x/y/z; ong = ống thẳng a→b, bán kính [trong, ngoài]; cang_a = càng chữ A (chân ở y[0], khớp cầu ở y[1], rộng giữa hai chân, bản chân). lap = chi tiết được phép chồng (lồng / bắt / xuyên có chủ ý). Mọi cặp chồng khác = lỗi số đo."
 }

@@ -42,6 +42,12 @@ const goiWiki = async (q: Record<string, string>): Promise<any> => { for (let i 
   const t = await r.text(); try { if (r.ok) return JSON.parse(t); } catch { /* thử lại */ } if (i >= 5) throw new Error(`Wikipedia ${r.status}: ${t.slice(0, 120)}`); await new Promise((ok) => setTimeout(ok, 3000 * i)); } };
 let tua = arg('nguon')?.split('|').filter(Boolean) ?? [];
 // CHỌN ĐỀ THEO GÓC (lượt chữ nhỏ, vài chục đồng): chưa có chủ đề → máy chọn một chuyện lịch sử CÓ THẬT hợp góc + bài Wikipedia nguồn + hook QC + tiêu đề
+// HOOK KHÔNG RÁP ĐƯỢC → BỎ HOOK ĐÓ, THỬ TIẾP TỚI HẾT HOOK (05/12/2026, tập YNT 20261204 Mincemeat): một luật chung cho vòng chọn đề và vòng --chi-hook.
+// Trước đây cả hai dừng cứng ở lượt 3 — 3 hook hỏng là cả tập bị bỏ dù danh sách còn hook. Giữ lại ít nhất 1 hook; trần 8 lượt (mỗi lượt vài chục ₫).
+// Mỗi hook bị bỏ cho thêm ĐÚNG một lượt (lỗi khác — năm, Wikipedia — vẫn 3 lượt như cũ).
+let soBoHook = 0;
+const boHook = (id: string) => { if (gh && gh.hooks.length > 1) { gh.hooks = gh.hooks.filter((x) => x.id !== id); soBoHook++; } };
+const conLuotHook = (lan: number) => lan <= Math.min(8, 3 + soBoHook);
 if (!chuDe && gh) {
   // CHỦ ĐỀ ĐƯỢC PHÉP (02/11/2026: máy chọn vụ Điện Capitol 06/01/2021 cho kênh lịch sử hài): chuyện xảy ra TRƯỚC mốc của kênh (kenh.json chu_de_truoc, mặc định 1950),
   // không chính trị đương đại / xung đột còn đang diễn ra / thảm kịch mà nạn nhân, thân nhân còn sống. Máy kiểm năm ở dưới (nam_chinh), không chỉ dặn.
@@ -53,7 +59,7 @@ if (!chuDe && gh) {
   let loiChon = '';
   // LOẠT của tập (kenh.json › playlist[].noi_dung, 05/11/2026 bộ mẫu YNT): máy chọn đề đúng loạt, không chỉ theo góc spy
   const loatNay = plMa ? (K0.playlist ?? []).find((x: { ma: string }) => x.ma === plMa) as { ten: string; noi_dung?: string } | undefined : undefined;
-  for (let lan = 1; lan <= 3 && !chuDe; lan++) {
+  for (let lan = 1; conLuotHook(lan) && !chuDe; lan++) {
     const c = await sinhJson({ schema: ChonDe, model: 'claude-sonnet-5-5', max_tokens: 2000, ten: 'chọn đề lịch sử theo góc',
       system: `Bạn chọn đề cho kênh "${K.ten}" (${arg('do-dai') ?? K.do_dai}).${loatNay ? ` Tập này thuộc LOẠT (playlist) "${loatNay.ten}": ${loatNay.noi_dung} — chuyện PHẢI đúng loạt này.` : ''} Chuyện phải CÓ THẬT, có tư liệu Wikipedia dày, có chuyển động trên bản đồ, hợp GÓC khán giả bên dưới, chưa làm. Tiêu đề lấy từ MỘT hook QC thật (chạy lâu = đã chứng minh giữ người xem), sửa nhẹ cho đúng chuyện — không viết hook mới.`,
       user: `GÓC (spy #${gh.goc.id} · ${gh.goc.loai}): ${gh.goc.ten}\nHOOK CÓ BẰNG CHỨNG (id · bằng chứng · chữ):\n${gh.hooks.map((h) => `- ${h.id} · ${bangChungHook(h)} · ${h.chu}`).join('\n')}\nĐÃ LÀM (tránh):\n${gh.da_lam.map((x) => `- ${x}`).join('\n') || '(chưa có)'}${gh.ket_qua?.length ? `\nKẾT QUẢ CÁC TẬP ĐÃ ĐĂNG (lượt xem / ngày · tổng · chủ đề · tiêu đề) — chọn chuyện CÙNG KIỂU tập đứng đầu (loại nhân vật, thời kỳ, kiểu bí ẩn / nghịch lý), tránh kiểu tập đứng cuối:\n${gh.ket_qua.slice(0, 12).map((x) => `- ${x.moi_ngay}/ngày · ${x.xem} · ${x.chu_de} · ${x.tieu_de}`).join('\n')}` : ''}${loiChon ? `\nLẦN TRƯỚC SAI: ${loiChon}` : ''}` });
@@ -65,11 +71,11 @@ if (!chuDe && gh) {
     // tiêu đề chọn ở đây bị ĐÓNG BĂNG cho cả 4 lượt viết (dưới: tieu_de = tieuDeChon ?? d.tieu_de) → nếu nó phạm loiHook
     // (giữ < 35% chữ hook, hoặc thêm con số không có trong hook) thì lượt viết không bao giờ kiểm sạch được, luôn thoát mã 4.
     // Bắt ngay tại chỗ sinh — cùng luật --chi-hook ở dưới — để tiêu đề sinh ra đã hợp lệ (03/11 tập witch: tiêu đề thêm "300" → kẹt).
-    const lh = loiHook([c.data.tieu_de], h.chu); if (lh.length) { loiChon = `tiêu đề "${c.data.tieu_de}": ${lh.join('; ')} — giữ ≥ 35% chữ của hook, không thêm con số không có trong hook`; continue; }
+    const lh = loiHook([c.data.tieu_de], h.chu); if (lh.length) { loiChon = `tiêu đề "${c.data.tieu_de}": ${lh.join('; ')} — hook ${h.id} không ráp được với chuyện này, đã bỏ; chọn hook khác, giữ ≥ 35% chữ của hook, không thêm con số không có trong hook`; boHook(h.id); continue; }
     chuDe = c.data.chu_de; tua = c.data.nguon; hookChon = { qc: h.id, goc: h.chu }; tieuDeChon = c.data.tieu_de;
     console.log(`đề theo góc #${gh.goc.id}: ${chuDe} · nguồn ${tua.join(' | ')} · hook ${h.id} "${h.chu}" → "${tieuDeChon}" (${Math.round(c.tokens.vnd ?? 0)}₫)`);
   }
-  if (!chuDe) { console.error(`✗ chọn đề theo góc hỏng 3 lần: ${loiChon}`); process.exit(1); }
+  if (!chuDe) { console.error(`✗ chọn đề theo góc hỏng (hết lượt / hết hook): ${loiChon}`); process.exit(1); }
   // CHỈ CHỌN ĐỀ (08/11/2026, tập dài ghép giấy giay/lam-dai.mjs): cùng bộ chọn + cùng cổng (năm, Wikipedia có thật, hook) — in JSON rồi dừng, không viết tập
   if (process.argv.includes('--chi-de')) { writeFileSync(ra, JSON.stringify({ chu_de: chuDe, nguon: tua, hook: hookChon, tieu_de: tieuDeChon, goc: gh.goc })); process.exit(0); }
 }
@@ -94,9 +100,7 @@ if (process.argv.includes('--chi-hook')) {
     mo_ta_dang: z.string().describe(`mô tả YouTube 2–4 câu viết bằng ${nn === 'es' ? 'tiếng Tây Ban Nha' : 'tiếng Anh'} (ngôn ngữ của tập — KHÔNG tiếng Việt), giọng của kênh, không link, không spoil cú chốt`), ly_do: z.string() });
   const { tuMayTrong } = await nhapCty('worker/cham-dang.mjs');
   let loi = '';
-  // THỬ HẾT HOOK CÒN LẠI, không dừng ở lượt 3 (05/12/2026, tập YNT 20261204 Mincemeat): mỗi lượt sai "không ráp" bỏ một hook khỏi danh sách,
-  // 3 lượt = 3 hook hỏng là cả tập đã dựng xong bị bỏ dù danh sách còn hook. Chạy tiếp khi còn ≥ 2 hook, trần 8 lượt (mỗi lượt vài chục ₫).
-  for (let lan = 1; lan <= 8 && (lan <= 3 || gh.hooks.length > 1); lan++) {
+  for (let lan = 1; conLuotHook(lan); lan++) {   // luật chung boHook / conLuotHook ở trên
     const c = await sinhJson({ schema: Gan, model: 'claude-sonnet-5-5', max_tokens: 1500, ten: 'gắn hook tập lịch sử',
       system: `Kênh "${K.ten}". Tập đã dựng xong, KHÔNG đổi lời đọc. Chọn MỘT hook QC thật (chạy lâu = đã chứng minh giữ người xem) hợp nhất với chuyện, chỉnh nhẹ thành tiêu đề video; viết mô tả đăng.`,
       user: `CHUYỆN: ${cu.chu_de}\nTIÊU ĐỀ CŨ: ${cu.tieu_de}\nLỜI ĐỌC:\n${cu.cau.map((x) => x.chu).join(' ').slice(0, 3000)}\nGÓC (spy #${gh.goc.id}): ${gh.goc.ten}\nHOOK CÓ BẰNG CHỨNG (id · bằng chứng · chữ):\n${gh.hooks.map((h) => `- ${h.id} · ${bangChungHook(h)} · ${h.chu}`).join('\n')}${loi ? `\nLẦN TRƯỚC SAI: ${loi}` : ''}` });
@@ -110,9 +114,9 @@ if (process.argv.includes('--chi-hook')) {
     // loiHook, nhưng sai nghĩa): phải có ít nhất một tên riêng của chuyện, và không được nói chuyện là bịa khi chuyện có thật
     const ten = [...new Set(`${cu.chu_de} ${cu.tieu_de}`.match(/\b[A-Z][a-zà-ÿ]{3,}/g) ?? [])].filter((w) => !/^(The|Story|Entire|Minutes?|What|When|Why|How|This|That|From|With|Into|History|Historical|Famous|Events?|Never|Actually|Happened)$/.test(w));
     if (ten.length && !ten.some((w) => new RegExp(`\\b${w}`, 'i').test(c.data.tieu_de))) { loi = `tiêu đề "${c.data.tieu_de}" không nhắc chuyện này (cần ít nhất một tên: ${ten.slice(0, 6).join(', ')})`; continue; }
-    if (/never (actually )?happened|didn.?t (actually )?happen|\bmyths?\b|\bfake\b|\bhoax\b/i.test(c.data.tieu_de) && !/myth|hoax|fake|never happened/i.test(cu.chu_de)) { loi = `tiêu đề "${c.data.tieu_de}" nói chuyện là bịa trong khi chuyện có thật — hook ${h.id} sai nghĩa, đã bỏ; chọn hook khác`; if (gh.hooks.length > 1) gh.hooks = gh.hooks.filter((x) => x.id !== h.id); continue; }
+    if (/never (actually )?happened|didn.?t (actually )?happen|\bmyths?\b|\bfake\b|\bhoax\b/i.test(c.data.tieu_de) && !/myth|hoax|fake|never happened/i.test(cu.chu_de)) { loi = `tiêu đề "${c.data.tieu_de}" nói chuyện là bịa trong khi chuyện có thật — hook ${h.id} sai nghĩa, đã bỏ; chọn hook khác`; boHook(h.id); continue; }
     const lh = loiHook([c.data.tieu_de], h.chu); if (lh.length) { loi = `tiêu đề: ${lh.join('; ')} — hook ${h.id} không ráp được với chuyện này, đã bỏ khỏi danh sách; chọn hook khác và giữ ≥ 35% chữ của nó`;
-      if (gh.hooks.length > 1) gh.hooks = gh.hooks.filter((x) => x.id !== h.id); continue; }
+      boHook(h.id); continue; }
     writeFileSync(ra, JSON.stringify({ hook: { qc: h.id, goc: h.chu }, goc: gh.goc, tieu_de: c.data.tieu_de, mo_ta_dang: c.data.mo_ta_dang }, null, 1));
     console.log(`✓ gắn hook ${h.id} "${h.chu}" → "${c.data.tieu_de}" (${Math.round(c.tokens.vnd ?? 0)}₫)`); process.exit(0);
   }

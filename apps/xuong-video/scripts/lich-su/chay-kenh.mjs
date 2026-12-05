@@ -203,14 +203,14 @@ for (const [k, K] of Object.entries(KENH)) {
         : `✓ tập mới ${id}${pl ? ` [${pl}]` : ''}: ${tap?.tieu_de ?? '?'}\n  ${tap?.chu_de ?? ''}\n  ~${tien.toLocaleString('vi-VN')}₫ · Studio › Máy › ${K.may} · ${/✓ nạp máy/.test(ra) ? 'đã nạp máy đăng, chờ Phòng Nội dung chấm' : '⚠ chưa nạp máy đăng'}`);
     }
   }
-  // TẬP DÀI THEO LỊCH (08/11/2026, anh duyệt 15.000₫/tập, 1 tập/tuần): kenh.json › mau_dai.lich = { thu, gio, tran_vnd } — đúng thứ, từ giờ đó, tuần này chưa có
+  // TẬP DÀI THEO LỊCH (08/11/2026, trần theo kenh.json mau_dai.lich.tran_vnd): kenh.json › mau_dai.lich = { thu, gio, tran_vnd } — đúng thứ, từ giờ đó, tuần này chưa có
   // tập dài nào (tap/<may tắt>-dai-*.json tạo trong 7 ngày) và không có lượt làm tập đang chạy → giay/lam-dai.mjs tự chọn đề, dựng, nạp máy đăng; trần chi truyền --tran
   const LD = K.mau_dai?.lich;
   // LÀM BÙ (05/12/2026, anh: "Bao giờ mới đăng video dài ynt? Lần nào tao cũng phải nhắc"): trước chỉ thử ĐÚNG một ngày trong tuần — hỏng hôm đó (Wikipedia 429 ngày
   // 28/11) là mất trắng cả tuần, không lượt nào thử lại. Nay: tập dài gần nhất (theo ngày trong mã) cũ hơn 7 ngày → ngày nào trong khung sx cũng thử, nhưng sau một
-  // lượt hỏng phải nghỉ 6 giờ (dấu ~/.cache/lich-su-<k>-dai-hong) để lỗi lặp không đốt trần 15.000₫ mỗi giờ.
+  // lượt hỏng phải nghỉ 6 giờ (dấu ~/.cache/lich-su-<k>-dai-hong) để lỗi lặp không đốt trần mỗi giờ.
   // "Đã có tập" đọc CẢ tap/ của cây này LẪN nhật ký chung ~/.cache/lich-su/<tien_to>YYYYMMDD.log có dòng "✓ nạp máy": việc nền mỗi giờ chạy ở cây repo chính, lượt
-  // sx-may / chạy tay ở cây ~/may-ky-su/may-sx — mỗi cây một thư mục tap/, chỉ nhìn tap/ thì cây kia tưởng tuần này chưa có rồi làm thêm một tập (tốn thêm 15.000₫).
+  // sx-may / chạy tay ở cây ~/may-ky-su/may-sx — mỗi cây một thư mục tap/, chỉ nhìn tap/ thì cây kia tưởng tuần này chưa có rồi làm thêm một tập (tốn thêm một trần).
   const tienToD = K.mau_dai?.tien_to ?? 'ynt-dai-', dirNkD = join(homedir(), '.cache', 'lich-su'), ngayMa = (f, duoi) => { const m = f.startsWith(tienToD) && f.slice(tienToD.length).match(new RegExp(`^(\\d{4})(\\d{2})(\\d{2})\\.${duoi}$`)); return m ? Date.parse(`${m[1]}-${m[2]}-${m[3]}T00:00:00+07:00`) : null; };
   const ngayDai = LD ? [...readdirSync(join(DIR, 'tap')).map((f) => ngayMa(f, 'json')), ...(existsSync(dirNkD) ? readdirSync(dirNkD) : []).map((f) => { const d = ngayMa(f, 'log'); try { return d && /✓ nạp máy/.test(readFileSync(join(dirNkD, f), 'utf8')) ? d : null; } catch { return null; } })].filter((d) => d != null) : [];
   const treDai = ngayDai.length ? (Date.now() - Math.max(...ngayDai)) / 86_400_000 : Infinity, dauHongD = join(homedir(), '.cache', `lich-su-${k}-dai-hong`);

@@ -85,7 +85,7 @@
    "es": "FIN"
   },
   "cau_cuoi": null,
-  "mau_dai": { "lich": { "thu": 6, "gio": "01:00", "tran_vnd": 15000, "duyet": "anh duyệt chi 15.000₫/tập dài, 1 tập/tuần (08/11/2026)" }, "goc_spy": 66963, "_ghi": "tập dài ghép giấy (giay/lam-dai.mjs › nap-dai.mjs): góc spy #66963 \"Người chán bài lịch sử 5 phút nông cạn\" — khớp tập trọn chuyện 12–15 phút (07/11/2026)" },
+  "mau_dai": { "lich": { "thu": 6, "gio": "01:00", "tran_vnd": 40000, "duyet": "anh duyệt 05/12/2026 (\"làm đi\" sau đề xuất 40k): trần 40.000₫/tập dài theo giá thật, 1 tập/tuần, máy tự chạy không dừng xin" }, "goc_spy": 66963, "_ghi": "tập dài ghép giấy (giay/lam-dai.mjs › nap-dai.mjs): góc spy #66963 \"Người chán bài lịch sử 5 phút nông cạn\" — khớp tập trọn chuyện 12–15 phút (07/11/2026)" },
   "giong": "Daniel",
   "theme": "la_cai",
   "nhac": "nhay",

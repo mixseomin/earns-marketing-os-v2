@@ -5,25 +5,15 @@
 #        ~/.venvs/build123d/bin/python scripts-khop/dung-khoi.py --pha      (phá thử: số cũ → phải ĐỎ)
 # Venv:  uv venv --python 3.12 ~/.venvs/build123d && VIRTUAL_ENV=~/.venvs/build123d uv pip install build123d
 #        (build123d chưa có bản cho Python 3.15 của Homebrew → venv 3.12)
-import json, math, sys, copy
-from pathlib import Path
-from build123d import Box, Cylinder, Plane, Pos, Rot, Location, Compound, Color, export_gltf, Unit
+import json, sys, copy
+from build123d import Compound, Color, export_gltf, Unit
+from khoi_chung import DIR, nap_goc, nhan_ban, dung, ghep
 
-DIR = Path(__file__).resolve().parent.parent
 PHA = '--pha' in sys.argv
 KHE_MIN = 10.0          # mm — hai chi tiết không ghép nhau mà sát hơn mức này = cảnh báo
 CHONG_MIN = 1000.0      # mm³ (1 cm³) — dưới mức này là sai số dựng mặt, bỏ qua
 
-d = json.loads((DIR / 'chi-tiet.json').read_text())
-goc = []
-for k, v in d.items():
-    if not isinstance(v, list):
-        continue
-    for i, c in enumerate(v):
-        if c.get('khoi'):
-            goc.append({'id': f'{k}.{i+1}', 'ten': c.get('ten', ''), 'khoi': copy.deepcopy(c['khoi']),
-                        'lap': set(c.get('lap') or []), 'nhan': c.get('nhan')})
-tim = {m['id']: m for m in goc}
+goc, tim = nap_goc()
 
 if PHA:  # cùng bộ số cũ như kiem-khop.mjs --pha
     tim['khung-xuong.1']['khoi'] = [{'hop': {'x': [2100, 3300], 'y': [600, 800], 'z': [550, 850]}}]
@@ -31,77 +21,7 @@ if PHA:  # cùng bộ số cũ như kiem-khop.mjs --pha
     tim['mam.1']['khoi'] = [{'ong': {'a': [2700, 1475, 700], 'b': [2700, 1635, 700], 'r': [60, 210]}}]
     tim['dong-co-banh.5']['khoi'] = [{'hop': {'x': [2570, 2830], 'y': [1430, 1550], 'z': [870, 1010]}}]
 
-# NHÂN BẢN: khối khai ở GÓC TRƯỚC-TRÁI (T) / một bên trái → máy nhân ra các bản còn lại.
-# T = gốc · G = cầu giữa (x − 2700) · S = cầu sau (soi gương x → −x) · hậu tố P = bên phải (y → −y)
-NHAN = {'6goc': ['T', 'TP', 'G', 'GP', 'S', 'SP'], '4goc': ['T', 'TP', 'S', 'SP'],
-        '3cau': ['T', 'G', 'S'], '2cau': ['T', 'S'], 'doi_y': ['T', 'TP'], None: ['T']}
-CAU = {'T': 'truoc', 'G': 'giua', 'S': 'sau'}
-
-
-def bien(ma):
-    fx = (lambda x: x - 2700) if ma[0] == 'G' else (lambda x: -x) if ma[0] == 'S' else (lambda x: x)
-    fy = (lambda y: -y) if ma.endswith('P') else (lambda y: y)
-    def mot(h):
-        if 'hop' in h:
-            b = h['hop']
-            return {'hop': {'x': sorted(map(fx, b['x'])), 'y': sorted(map(fy, b['y'])), 'z': b['z']}}
-        if 'ong' in h:
-            b = h['ong']
-            return {'ong': {'a': [fx(b['a'][0]), fy(b['a'][1]), b['a'][2]], 'b': [fx(b['b'][0]), fy(b['b'][1]), b['b'][2]], 'r': b['r']}}
-        b = h['cang_a']
-        return {'cang_a': {**b, 'x0': fx(b['x0']), 'y': [fy(b['y'][0]), fy(b['y'][1])]}}
-    return mot
-
-
-ma = []
-for g in goc:
-    for c in NHAN[g['nhan']]:
-        ma.append({'id': g['id'] if g['nhan'] is None else f"{g['id']}@{c}", 'goc': g['id'], 'ten': g['ten'], 'lap': g['lap'],
-                   'khoi': [bien(c)(h) for h in g['khoi']], 'ma': c,
-                   'cau': CAU[c[0]] if g['nhan'] in ('6goc', '4goc', '3cau', '2cau') else None,
-                   'ben': ('phai' if c.endswith('P') else 'trai') if g['nhan'] in ('6goc', '4goc', 'doi_y') else None})
-
-
-def hop_nhau(a, b):  # cùng cầu / cùng bên, hoặc một bên không phân cầu / bên
-    return all(a[k] is None or b[k] is None or a[k] == b[k] for k in ('cau', 'ben'))
-
-
-def ong(a, b, r):
-    v = [b[i] - a[i] for i in range(3)]
-    L = math.sqrt(sum(x * x for x in v))
-    mid = tuple((a[i] + b[i]) / 2 for i in range(3))
-    s = Cylinder(r[1], L)
-    if r[0] > 0:
-        s = s - Cylinder(r[0], L)
-    return Plane(origin=mid, z_dir=tuple(v)).location * s
-
-
-def hop(h):
-    x, y, z = h['x'], h['y'], h['z']
-    return Pos((x[0] + x[1]) / 2, (y[0] + y[1]) / 2, (z[0] + z[1]) / 2) * Box(x[1] - x[0], y[1] - y[0], z[1] - z[0])
-
-
-def cang_a(c):
-    # mỗi chân = dải phẳng từ chốt (x0 ± rong/2, y0) tới khớp cầu (x0, y1), bản 'chan', dày theo z — khớp kiem-khop.mjs
-    x0, (y0, y1), (z0, z1), rong, chan = c['x0'], c['y'], c['z'], c['rong'], c['chan']
-    out = None
-    for s in (-1, 1):
-        ax, ay = x0 + s * rong / 2, y0
-        vx, vy = x0 - ax, y1 - ay
-        L = math.hypot(vx, vy)
-        goc = math.degrees(math.atan2(vy, vx))
-        chan_ = Location(((ax + x0) / 2, (ay + y1) / 2, (z0 + z1) / 2)) * Rot(0, 0, goc) * Box(L, chan, z1 - z0)
-        out = chan_ if out is None else out + chan_
-    return out
-
-
-def dung(m):
-    s = None
-    for h in m['khoi']:
-        p = ong(**h['ong']) if 'ong' in h else hop(h['hop']) if 'hop' in h else cang_a(h['cang_a'])
-        s = p if s is None else s + p
-    return s
-
+ma = nhan_ban(goc)
 
 for m in ma:
     m['khoi_dac'] = dung(m)
@@ -110,10 +30,9 @@ for m in ma:
 loi, canh = [], []
 for i, A in enumerate(ma):
     for B in ma[i + 1:]:
-        ghep = (B['goc'] in A['lap'] or A['goc'] in B['lap']) and hop_nhau(A, B)
         a, b = A['bb'], B['bb']
         xa = all(tuple(a.min)[k] - KHE_MIN <= tuple(b.max)[k] and tuple(b.min)[k] - KHE_MIN <= tuple(a.max)[k] for k in range(3))
-        if not xa or ghep:
+        if not xa or ghep(A, B):
             continue
         giao = A['khoi_dac'] & B['khoi_dac']
         V = sum(s.volume for s in giao.solids()) if giao is not None else 0

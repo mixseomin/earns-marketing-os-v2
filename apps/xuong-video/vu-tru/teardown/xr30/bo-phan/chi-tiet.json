@@ -1,0 +1,355 @@
+{
+ "_ghi": "SỔ CHI TIẾT CON XR-30 — một nguồn cho xuat-worlds.py (cây + ảnh cắt) và ve-lai.mjs bước ct (vẽ riêng có số đo). Đơn vị mm. khung = [x, y, rộng, cao] trên hình nổ 2b-thanh-phan/<bộ phận>.png. khop = mặt lắp ghép: số ở đây PHẢI trùng số của chi tiết nhận lắp (vd tanh lốp Ø760 = vành Ø760) để dựng 3D khớp nhau. Gốc toạ độ bánh: tâm trục, trục X = trục quay, mặt ngoài mâm hướng +X. Lốp ngoài Ø1400 × rộng 520.",
+ "lop": [
+  {
+   "ten": "Khối gai lục giác",
+   "en": "Tread block assemblies",
+   "khung": [
+    280,
+    40,
+    510,
+    290
+   ],
+   "so_luong": 96,
+   "kich_thuoc": {
+    "rộng qua cạnh lục giác": 120,
+    "cao khối": 60,
+    "đáy cong theo bán kính": 640
+   },
+   "khop": "đáy khối dán / bắt lên mặt ngoài bố thân Ø1280 — 96 khối = 4 hàng × 24 khối quanh chu vi",
+   "hinh": "one rubber tread block: hexagonal prism, slightly domed top with a shallow groove, base curved to fit the tyre crown"
+  },
+  {
+   "ten": "Giáp hông lốp ngoài",
+   "en": "Outer sidewall armor",
+   "khung": [
+    140,
+    395,
+    345,
+    465
+   ],
+   "kich_thuoc": {
+    "đường kính ngoài": 1280,
+    "đường kính trong": 780,
+    "dày": 40
+   },
+   "khop": "ốp lên hông ngoài bố thân; mép trong Ø780 tì lên vòng khoá tanh Ø840",
+   "hinh": "a FLAT annular plate like a giant washer, only 40 thick, NOT a tyre: no tread, no rounded shoulder, the outer edge is a plain flat cylinder face; its front face carries raised hexagonal armour facets and bolt-head bosses"
+  },
+  {
+   "ten": "Vỏ hông lốp trong",
+   "en": "Inner sidewall shell",
+   "khung": [
+    900,
+    70,
+    255,
+    345
+   ],
+   "kich_thuoc": {
+    "đường kính ngoài": 1280,
+    "đường kính trong": 780,
+    "dày": 40
+   },
+   "khop": "ốp hông phía xe của bố thân, đối xứng giáp hông ngoài qua mặt giữa lốp",
+   "hinh": "a FLAT annular plate like a giant washer, only 40 thick, NOT a tyre: no tread, no rounded shoulder, the outer edge is a plain flat cylinder face; its front face is smooth with shallow radial ribs"
+  },
+  {
+   "ten": "Vòng khoá tanh gia cường",
+   "en": "Reinforced bead lock ring",
+   "khung": [
+    365,
+    360,
+    240,
+    335
+   ],
+   "kich_thuoc": {
+    "đường kính ngoài": 840,
+    "đường kính trong": 760,
+    "dày": 25,
+    "lỗ bu-lông": "24 × Ø13 trên vòng Ø800"
+   },
+   "khop": "kẹp tanh lốp vào vành ngoài mâm Ø760–840 bằng 24 bu-lông M12 trên vòng Ø800",
+   "hinh": "thin flat metal ring (like a big washer) with 24 evenly spaced bolt holes around its face, no tread, no lugs"
+  },
+  {
+   "ten": "Bố thân + lớp đai",
+   "en": "Structural carcass & belts",
+   "khung": [
+    460,
+    250,
+    335,
+    455
+   ],
+   "kich_thuoc": {
+    "đường kính ngoài": 1280,
+    "đường kính tanh": 760,
+    "rộng": 520
+   },
+   "khop": "tanh Ø760 ngồi trên vành mâm Ø760; mặt ngoài Ø1280 nhận khối gai cao 60 → lốp Ø1400",
+   "hinh": "tyre casing without tread: toroidal shell with layered fabric/steel belt lines on the crown, open bead hole"
+  },
+  {
+   "ten": "Khung lưới chạy khi xẹp",
+   "en": "Internal run-flat lattice",
+   "khung": [
+    670,
+    235,
+    205,
+    310
+   ],
+   "kich_thuoc": {
+    "đường kính ngoài": 1100,
+    "đường kính trong": 800,
+    "rộng": 400
+   },
+   "khop": "lồng trên vành mâm, nằm trong ruột khí; khi xẹp đỡ bố thân ở Ø1100",
+   "hinh": "open honeycomb/lattice cylinder ring (run-flat insert), rectangular cross-section, many cells"
+  },
+  {
+   "ten": "Ruột khí trong",
+   "en": "Pneumatic inner bladder",
+   "khung": [
+    755,
+    190,
+    210,
+    315
+   ],
+   "kich_thuoc": {
+    "đường kính ngoài": 1240,
+    "đường kính trong": 800,
+    "tiết diện": 220
+   },
+   "khop": "nằm giữa khung lưới Ø1100 và bố thân Ø1280; van ra qua vành mâm",
+   "hinh": "inflated rubber inner tube: smooth torus with a short valve stem"
+  },
+  {
+   "ten": "Vòng giữ tanh",
+   "en": "Bead seat retainers",
+   "khung": [
+    845,
+    155,
+    210,
+    280
+   ],
+   "so_luong": 2,
+   "kich_thuoc": {
+    "đường kính ngoài": 820,
+    "đường kính trong": 760,
+    "dày": 15,
+    "rộng": 30
+   },
+   "khop": "hai vòng ép tanh hai bên lên vành Ø760",
+   "hinh": "thin flat metal band ring, rectangular section, plain"
+  },
+  {
+   "ten": "Bu-lông, ốc",
+   "en": "Fasteners & bolts",
+   "khung": [
+    30,
+    590,
+    190,
+    240
+   ],
+   "so_luong": 24,
+   "kich_thuoc": {
+    "ren": "M12",
+    "dài": 40,
+    "đầu lục giác": 18
+   },
+   "khop": "24 con qua vòng khoá tanh vào vành mâm trên vòng Ø800",
+   "hinh": "one hex-head bolt with a flat washer"
+  },
+  {
+   "ten": "Decal + cảm biến áp suất",
+   "en": "Decal & sensors",
+   "khung": [
+    55,
+    630,
+    150,
+    170
+   ],
+   "so_luong": 6,
+   "kich_thuoc": {
+    "cảm biến (dài × rộng × cao)": "60 × 40 × 20",
+    "decal": "150 × 80"
+   },
+   "khop": "cảm biến gắn mặt trong bố thân cạnh tanh; decal dán hông ngoài",
+   "hinh": "small rectangular pressure-sensor box with a strap mount, plus a flat rectangular decal sticker shown beside it"
+  }
+ ],
+ "mam": [
+  {
+   "ten": "Ổ bi + moay-ơ dẫn động",
+   "en": "Bearing & drive hub assembly",
+   "khung": [
+    40,
+    480,
+    205,
+    285
+   ],
+   "kich_thuoc": {
+    "đường kính bích": 420,
+    "lỗ tâm": 120,
+    "dày": 160,
+    "bu-lông bích": "10 × M16 trên vòng Ø335"
+   },
+   "khop": "lỗ tâm Ø120 lồng trục động cơ trong bánh; 10 bu-lông M16 vòng Ø335 vào khung trong",
+   "hinh": "short thick cylindrical hub: round flange with 10 bolt holes, central bore, bearing visible inside"
+  },
+  {
+   "ten": "Khung trong gia cường",
+   "en": "Reinforced inner frame",
+   "khung": [
+    220,
+    395,
+    240,
+    345
+   ],
+   "kich_thuoc": {
+    "đường kính ngoài": 700,
+    "lỗ tâm": 120,
+    "dày": 90,
+    "số nan": 10,
+    "lỗ bắt moay-ơ": "10 × Ø17 trên vòng Ø335"
+   },
+   "khop": "bắt vào bích moay-ơ (vòng Ø335); mép ngoài Ø700 đỡ vỏ giáp ngoài",
+   "hinh": "spoked wheel disc frame: outer rim ring joined to central boss by 10 straight spokes, bore in the centre"
+  },
+  {
+   "ten": "Bó dây điện trong",
+   "en": "Internal wiring harness",
+   "khung": [
+    415,
+    315,
+    195,
+    285
+   ],
+   "kich_thuoc": {
+    "đường kính vòng dây": 520,
+    "số giắc": 8,
+    "tiết diện bó": 25
+   },
+   "khop": "nằm trong khung trong Ø700; giắc chính cắm động cơ trong bánh",
+   "hinh": "circular loop of bundled cables with 8 small connector plugs on short tails"
+  },
+  {
+   "ten": "Vỏ giáp ngoài (chỏm cầu)",
+   "en": "Outer armored shell",
+   "khung": [
+    595,
+    165,
+    345,
+    550
+   ],
+   "kich_thuoc": {
+    "đường kính ngoài": 760,
+    "lỗ giữa": 300,
+    "độ lồi": 120
+   },
+   "khop": "mép Ø760 ngồi trong vành phân đoạn; lỗ giữa Ø300 nhận viền khoá Ø320",
+   "hinh": "shallow domed armour cap (spherical segment) with a round hole at the apex, plated surface with panel lines"
+  },
+  {
+   "ten": "Vành ngoài phân đoạn",
+   "en": "Segmented outer rim",
+   "khung": [
+    405,
+    120,
+    380,
+    240
+   ],
+   "so_luong": 2,
+   "kich_thuoc": {
+    "đường kính ngoài": 840,
+    "đường kính trong": 760,
+    "rộng": 80,
+    "mỗi đoạn": "180°"
+   },
+   "khop": "hai nửa vòng ôm mép vỏ giáp Ø760; mặt Ø760–840 nhận tanh lốp + vòng khoá tanh (24 lỗ ren M12 trên Ø800)",
+   "hinh": "one half-ring rim segment (180 degrees), rectangular section, threaded holes on its face"
+  },
+  {
+   "ten": "Kẹp giữ vành",
+   "en": "Retention clamps",
+   "khung": [
+    625,
+    680,
+    215,
+    145
+   ],
+   "so_luong": 8,
+   "kich_thuoc": {
+    "dài × rộng × cao": "90 × 60 × 40"
+   },
+   "khop": "8 kẹp cách đều 45° nối hai nửa vành vào khung trong",
+   "hinh": "one small blocky clamp: rectangular body with a bolt through it and a hooked lip"
+  },
+  {
+   "ten": "Tấm biểu tượng giữa",
+   "en": "Central emblem plate",
+   "khung": [
+    970,
+    135,
+    140,
+    195
+   ],
+   "kich_thuoc": {
+    "đường kính": 280,
+    "dày": 12
+   },
+   "khop": "nằm trong viền khoá Ø280, che lỗ giữa vỏ giáp",
+   "hinh": "flat round emblem plate, thin disc with an embossed star/glyph"
+  },
+  {
+   "ten": "Viền khoá tấm biểu tượng",
+   "en": "Retaining bezel",
+   "khung": [
+    870,
+    90,
+    160,
+    265
+   ],
+   "kich_thuoc": {
+    "đường kính ngoài": 320,
+    "đường kính trong": 280,
+    "dày": 15
+   },
+   "khop": "lồng vào lỗ giữa vỏ giáp Ø300, giữ tấm biểu tượng Ø280",
+   "hinh": "thin round bezel ring with small screw holes"
+  },
+  {
+   "ten": "Tấm ký hiệu đỏ",
+   "en": "Glyph insert panels",
+   "khung": [
+    920,
+    395,
+    75,
+    90
+   ],
+   "so_luong": 6,
+   "kich_thuoc": {
+    "dài × rộng × dày": "110 × 90 × 5"
+   },
+   "khop": "khảm vào hốc trên mặt vỏ giáp ngoài",
+   "hinh": "one small flat rectangular red glyph plate with a raised symbol"
+  },
+  {
+   "ten": "Bu-lông, ốc",
+   "en": "Fasteners",
+   "khung": [
+    575,
+    545,
+    90,
+    100
+   ],
+   "so_luong": 32,
+   "kich_thuoc": {
+    "ren": "M10",
+    "dài": 30,
+    "đầu lục giác": 16
+   },
+   "khop": "bắt vỏ giáp, kẹp vành và viền khoá vào khung trong",
+   "hinh": "one hex-head bolt with a flat washer"
+  }
+ ]
+}

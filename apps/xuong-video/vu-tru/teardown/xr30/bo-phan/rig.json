@@ -2,39 +2,167 @@
  "_ghi_chu": "Sổ KHỚP ĐỘNG của XR-30 — trục, điểm chốt, tầm chuyển động. Toạ độ mm khai ở góc trước-trái (T) như chi-tiet.json; máy nhân ra G / S / bên phải. scripts-khop/khop-rig.py đọc sổ này, xoay khối đặc theo từng tư thế và giao khối bằng build123d.",
  "treo": {
   "nguon": "kin.js kẹp hành trình bánh ±200 mm",
-  "hanh_trinh_mm": [-200, -100, 100, 200],
-  "chot_cang_tren": [730, 925],
-  "chot_cang_duoi": [650, 480],
-  "khop_cau_tren": [1150, 920],
-  "khop_cau_duoi": [1150, 480],
-  "mat_duoi_giam_xoc": [860, 560],
-  "theo_tru_dung": ["dong-co-banh", "mam", "lop", "gam-cang.3", "lai.3", "lai.5"],
+  "hanh_trinh_mm": [
+   -200,
+   -100,
+   100,
+   200
+  ],
+  "chot_cang_tren": [
+   730,
+   925
+  ],
+  "chot_cang_duoi": [
+   650,
+   480
+  ],
+  "khop_cau_tren": [
+   1150,
+   920
+  ],
+  "khop_cau_duoi": [
+   1150,
+   480
+  ],
+  "mat_duoi_giam_xoc": [
+   830,
+   560
+  ],
+  "theo_tru_dung": [
+   "dong-co-banh",
+   "mam",
+   "lop",
+   "gam-cang.3",
+   "lai.3"
+  ],
   "cang_tren": "gam-cang.1",
   "cang_duoi": "gam-cang.2",
-  "ong_cap": {"id": "gam-cang.5", "dau_trong": [2880, 600, 680], "dau_ngoai": [2880, 1190, 700]}
+  "ong_cap": {
+   "id": "gam-cang.5",
+   "dau_trong": [
+    2880,
+    600,
+    680
+   ],
+   "dau_ngoai": [
+    2880,
+    1190,
+    700
+   ]
+  }
  },
  "lai": {
-  "nguon": "phim chưa có góc lái (turn trong film.js là bàn xoay) — quét tới 40° để tìm góc khoá lớn nhất không chạm",
-  "goc_deg": [-40, -30, -20, -10, 10, 20, 30, 40],
-  "tru_lai": [2700, 1150],
-  "cau_lai": ["T", "S"],
+  "nguon": "phim chưa có góc lái (turn trong film.js là bàn xoay) — khoá lái ±18°: cầu sau lái ngược, ở 20° + duỗi hết 200 mm mép vành quét vào càng trên; 18° là góc lớn nhất qua được mọi tư thế treo",
+  "goc_deg": [
+   -18,
+   -12,
+   -6,
+   6,
+   12,
+   18
+  ],
+  "tru_lai": [
+   2700,
+   1150
+  ],
+  "cau_lai": [
+   "T",
+   "S"
+  ],
   "cau_sau_nguoc_chieu": true,
-  "thanh_giang": {"id": "lai.2", "dau_trong": [2300, 700, 920], "dau_ngoai": [2300, 1000, 920]}
+  "thanh_giang": {
+   "id": "lai.2",
+   "dau_trong": [
+    2300,
+    700,
+    480
+   ],
+   "dau_ngoai": [
+    2300,
+    960,
+    480
+   ]
+  }
  },
  "thap": {
   "nguon": "xe.js pose(): tầm 0,52 rad (30°) · hướng −0,55 rad (31,5°) khi ngắm; tháp xoay tròn nên quét đủ 360°",
-  "huong_deg": [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330],
-  "tam_deg": [-10, 0, 15, 30],
-  "truc_huong": [300, 0],
-  "truc_tam": [300, 3200],
-  "quay_huong": ["de-vu-khi.2", "de-vu-khi.7", "de-vu-khi.3#0"],
-  "quay_tam": ["de-vu-khi.4", "ong-phong"]
+  "huong_deg": [
+   0,
+   30,
+   60,
+   90,
+   120,
+   150,
+   180,
+   210,
+   240,
+   270,
+   300,
+   330
+  ],
+  "tam_deg": [
+   -10,
+   0,
+   15,
+   30
+  ],
+  "truc_huong": [
+   300,
+   0
+  ],
+  "truc_tam": [
+   300,
+   3500
+  ],
+  "quay_huong": [
+   "de-vu-khi.2",
+   "de-vu-khi.7",
+   "de-vu-khi.3#0"
+  ],
+  "quay_tam": [
+   "de-vu-khi.4",
+   "ong-phong"
+  ]
  },
  "nap": {
-  "nguon": "giả định: nắp mở 0 → 95° quanh bản lề mép sau (cua-nap.3), mép trước nhấc lên",
-  "goc_deg": [15, 30, 45, 60, 75, 90, 95],
-  "ban_le": [990, 2610],
-  "quay": ["cua-nap.1", "cua-nap.5"],
-  "thanh_khi": {"id": "cua-nap.4", "dau_khung": [1105, 300, 2470], "dau_nap": [1540, 300, 2580]}
+  "nguon": "nắp mở 0 → 70° quanh bản lề mép sau (cua-nap.3); khoá liên động: chỉ mở khi tháp ở hướng 0°, tầm −10…+30°",
+  "goc_deg": [
+   15,
+   30,
+   45,
+   60,
+   70
+  ],
+  "ban_le": [
+   990,
+   2610
+  ],
+  "quay": [
+   "cua-nap.1",
+   "cua-nap.5"
+  ],
+  "thanh_khi": {
+   "id": "cua-nap.4",
+   "dau_khung": [
+    1105,
+    300,
+    2470
+   ],
+   "dau_nap": [
+    1540,
+    300,
+    2580
+   ]
+  },
+  "thap_khi_mo": [
+   [
+    0,
+    30
+   ],
+   [
+    0,
+    -10
+   ]
+  ]
  }
 }

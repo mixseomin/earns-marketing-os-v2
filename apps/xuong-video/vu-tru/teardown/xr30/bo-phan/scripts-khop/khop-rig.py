@@ -166,7 +166,7 @@ else:
     if CHI in (None, 'nap'):
         for b in N['goc_deg']:
             TU_THE.append(('nap', f'nắp mở {b}° (tháp ở 0°/0°)', {'nap': b}))
-            for psi, phi in ((0, 30), (0, -10), (180, 0)):
+            for psi, phi in N.get('thap_khi_mo', ((0, 30), (0, -10))):   # khoá liên động: nắp chỉ mở khi tháp ở các tư thế này
                 TU_THE.append(('nap', f'nắp mở {b}° · tháp hướng {psi}° tầm {phi:+d}°', {'nap': b, 'huong': psi, 'tam': phi}))
 
 

@@ -143,7 +143,12 @@ async function khoGocHook(ma: string, mayId: number, sp: Awaited<ReturnType<type
   // hook QC spy dùng NGUYÊN VĂN → hook nằm trong bất kỳ bài chưa cất nào (kể cả bài bị chặn) không đưa lại — trả về kho chỉ khi bài đó được cất
   // (31/10: trả hook của bài SỬA LẠI về kho → bài mới trùng tiêu đề bài cũ, vòng lặp phí). Hook video thắng của kênh (kenh:) thì dùng nhiều lần, mỗi lần đổi chủ thể.
   // hook dùng NGUYÊN VĂN → một hook chỉ một bài đang chờ đăng của máy (31/10/2026: 5 bài Front Porch cùng một câu → Phòng Nội dung chặn trùng tiêu đề)
-  const dongHook = (await db.execute(sql`SELECT v.dang->'hook'->>'qc' AS qc, coalesce(v.da_dang, '{}'::jsonb) <> '{}'::jsonb AS dang FROM xv_may_video v WHERE v.may_id = ${m.id} AND NOT coalesce(v.luu_tru, false) AND v.dang->'hook'->>'qc' IS NOT NULL AND v.dang->'hook'->>'qc' NOT LIKE 'kenh:%'`)) as unknown as { qc: string; dang: boolean }[];
+  const dongHook = (await db.execute(sql`SELECT v.dang->'hook'->>'qc' AS qc, v.dang->'hook'->>'goc' AS chu, coalesce(v.da_dang, '{}'::jsonb) <> '{}'::jsonb AS dang FROM xv_may_video v WHERE v.may_id = ${m.id} AND NOT coalesce(v.luu_tru, false) AND v.dang->'hook'->>'qc' IS NOT NULL AND v.dang->'hook'->>'qc' NOT LIKE 'kenh:%'`)) as unknown as { qc: string; chu: string | null; dang: boolean }[];
+  // ĐÃ DÙNG = theo mã QC VÀ theo CHỮ (05/12/2026, YNT 20261205): nhiều QC khác mã chạy cùng một câu ("Only 15% of people know these 20th Century history facts." —
+  // QC 1786913419283493 cho tập Magellan, QC 1676187574221274 cho tập Sorge) → lọc theo mã cho lọt, hai tập cùng khung, Phòng Nội dung chặn "tiêu đề cùng khung".
+  // Hook mang chữ đã dùng được gộp về mã đã dùng ngay tại đây — mọi chỗ đọc hookDaDung / hookCho / hookDaDangLai tự theo.
+  const chuHook = (s: string | null | undefined) => String(s ?? '').toLowerCase().replace(/[^a-z0-9à-ỹ ]/gi, '').replace(/\s+/g, ' ').trim();
+  const maTheoChu = new Map<string, { qc: string; dang: boolean }>(); for (const x of dongHook) if (chuHook(x.chu)) maTheoChu.set(chuHook(x.chu), x);
   const hookDaDung = new Set(dongHook.map((x) => x.qc));
   // HOOK ĐÃ BỊ PHÒNG NỘI DUNG CHẶN vì lệch ngách / hứa điều thương hiệu không có (kể cả bài đã cất) → cấm hẳn cho máy, theo mã QC VÀ theo chữ.
   // Trước chỉ loại hook của bài chưa cất: bài bị cất là hook về kho → ratesbyroom dùng "Booking a hotel in Osaka? Check prices first." 3 lần, bị chặn cả 3 (12/11/2026).
@@ -161,6 +166,7 @@ async function khoGocHook(ma: string, mayId: number, sp: Awaited<ReturnType<type
   // sinhDe nhận daDung (tiêu đề mọi bài chưa cất, gồm bài đã đăng), Phòng Nội dung vẫn chặn tiêu đề trùng. Một hook vẫn chỉ một bài ĐANG CHỜ.
   // QC gắn góc CÒN DÙNG ĐƯỢC (chưa bài đang chờ nào giữ). Hai cửa dự phòng (YouTube, dùng lại hook bài đã đăng) mở theo số này — trước cộng hookCuaQc.size
   // (gồm cả QC đã có bài chờ) nên khi mọi QC gắn góc đều đã dùng thì số vẫn ≥ 3, không cửa nào mở: govcalcs 04/12/2026 kẹt "hết hook QC chưa dùng".
+  for (const h of [...hookNhom, ...hookCuaQc.values()]) { const x = maTheoChu.get(chuHook(h.chu)); if (x && !hookDaDung.has(h.id)) { hookDaDung.add(h.id); dongHook.push({ qc: h.id, chu: h.chu, dang: x.dang }); } }
   const cuaQcChuaDung = () => [...hookCuaQc.keys()].filter((k) => !hookDaDung.has(k)).length;
   const hookCho = new Set(dongHook.filter((x) => !x.dang).map((x) => x.qc)), hookDaDangLai = new Set(dongHook.filter((x) => x.dang).map((x) => x.qc));
   const hooksCho = (g: { qc_ids: string[] }, i: number): HookDong[] => { const rieng = (g.qc_ids ?? []).map((id) => hookCuaQc.get(String(id))).filter((x): x is HookDong => !!x && !hookDaDung.has(x.id)).slice(0, 3);

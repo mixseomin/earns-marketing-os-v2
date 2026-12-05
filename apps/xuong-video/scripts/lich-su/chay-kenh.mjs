@@ -206,14 +206,26 @@ for (const [k, K] of Object.entries(KENH)) {
   // TẬP DÀI THEO LỊCH (08/11/2026, anh duyệt 15.000₫/tập, 1 tập/tuần): kenh.json › mau_dai.lich = { thu, gio, tran_vnd } — đúng thứ, từ giờ đó, tuần này chưa có
   // tập dài nào (tap/<may tắt>-dai-*.json tạo trong 7 ngày) và không có lượt làm tập đang chạy → giay/lam-dai.mjs tự chọn đề, dựng, nạp máy đăng; trần chi truyền --tran
   const LD = K.mau_dai?.lich;
-  if (LD && !ngoaiKhung && thu === LD.thu && gioNay >= (LD.gio ?? '00:00') && !dangChay && !process.argv.includes('--ep')) {
-    const tien_to = K.mau_dai.tien_to ?? 'ynt-dai-', moi = readdirSync(join(DIR, 'tap')).filter((f) => { const m = f.startsWith(tien_to) && f.slice(tien_to.length).match(/^(\d{4})(\d{2})(\d{2})\.json$/); return m && Date.now() - Date.parse(`${m[1]}-${m[2]}-${m[3]}T00:00:00+07:00`) < 7 * 86_400_000; });
+  // LÀM BÙ (05/12/2026, anh: "Bao giờ mới đăng video dài ynt? Lần nào tao cũng phải nhắc"): trước chỉ thử ĐÚNG một ngày trong tuần — hỏng hôm đó (Wikipedia 429 ngày
+  // 28/11) là mất trắng cả tuần, không lượt nào thử lại. Nay: tập dài gần nhất (theo ngày trong mã) cũ hơn 7 ngày → ngày nào trong khung sx cũng thử, nhưng sau một
+  // lượt hỏng phải nghỉ 6 giờ (dấu ~/.cache/lich-su-<k>-dai-hong) để lỗi lặp không đốt trần 15.000₫ mỗi giờ.
+  // "Đã có tập" đọc CẢ tap/ của cây này LẪN nhật ký chung ~/.cache/lich-su/<tien_to>YYYYMMDD.log có dòng "✓ nạp máy": việc nền mỗi giờ chạy ở cây repo chính, lượt
+  // sx-may / chạy tay ở cây ~/may-ky-su/may-sx — mỗi cây một thư mục tap/, chỉ nhìn tap/ thì cây kia tưởng tuần này chưa có rồi làm thêm một tập (tốn thêm 15.000₫).
+  const tienToD = K.mau_dai?.tien_to ?? 'ynt-dai-', dirNkD = join(homedir(), '.cache', 'lich-su'), ngayMa = (f, duoi) => { const m = f.startsWith(tienToD) && f.slice(tienToD.length).match(new RegExp(`^(\\d{4})(\\d{2})(\\d{2})\\.${duoi}$`)); return m ? Date.parse(`${m[1]}-${m[2]}-${m[3]}T00:00:00+07:00`) : null; };
+  const ngayDai = LD ? [...readdirSync(join(DIR, 'tap')).map((f) => ngayMa(f, 'json')), ...(existsSync(dirNkD) ? readdirSync(dirNkD) : []).map((f) => { const d = ngayMa(f, 'log'); try { return d && /✓ nạp máy/.test(readFileSync(join(dirNkD, f), 'utf8')) ? d : null; } catch { return null; } })].filter((d) => d != null) : [];
+  const treDai = ngayDai.length ? (Date.now() - Math.max(...ngayDai)) / 86_400_000 : Infinity, dauHongD = join(homedir(), '.cache', `lich-su-${k}-dai-hong`);
+  const nghiHongD = (() => { try { return Date.now() - Number(readFileSync(dauHongD, 'utf8')) < 6 * 3600_000; } catch { return false; } })();
+  const denLichD = LD && ((thu === LD.thu && gioNay >= (LD.gio ?? '00:00')) || treDai >= 7);
+  if (denLichD && !ngoaiKhung && !dangChay && !process.argv.includes('--ep') && nghiHongD) bao.push(`tập dài: lượt trước hỏng chưa đủ 6 giờ — chờ lượt sau (${dauHongD})`);
+  if (denLichD && !ngoaiKhung && !dangChay && !process.argv.includes('--ep') && !nghiHongD) {
+    const tien_to = tienToD, moi = ngayDai.filter((d) => Date.now() - d < 7 * 86_400_000).map((d) => `${tien_to}${new Date(d + 7 * 3600_000).toISOString().slice(0, 10).replace(/-/g, '')}`);
     // tuần đã có tập = NGÀY trong mã tập (<tien_to>YYYYMMDD, đúng mã máy đặt ở dưới), KHÔNG phải ngày tạo tệp: tệp mẫu tay ynt-dai-nga-1812.json bị git / phiên khác ghi lại
     // là birthtime mới → mỗi thứ Sáu máy tưởng "tuần này đã có" rồi bỏ qua, kênh chỉ có đúng một tập dài (anh hỏi 22/11/2026)
     if (moi.length) bao.push(`tập dài tuần này đã có (${moi.join(', ')}) — bỏ qua`);
     else { const idD = `${tien_to}${hom.replace(/-/g, '')}`, logD = join(homedir(), '.cache', 'lich-su', `${idD}.log`); writeFileSync(khoa, String(process.pid)); danhDau(K.may, idD, { id: idD, luc: new Date().toISOString() });
       const fd = openSync(logD, 'a'), rD = spawnSync(process.execPath, [join(DIR, 'giay', 'lam-dai.mjs'), '--id', idD, '--kenh', k, '--tran', String(LD.tran_vnd)], { cwd: join(DIR, 'giay'), stdio: ['ignore', fd, fd], env: { ...process.env, DUYET_SINH_1_LAN: '1' }, timeout: 5 * 3600_000, killSignal: 'SIGKILL' });
       closeSync(fd); danhDau(K.may, idD, null); try { unlinkSync(khoa); } catch { /* đã gỡ */ }
+      if (rD.status === 0) try { unlinkSync(dauHongD); } catch { /* chưa có */ } else writeFileSync(dauHongD, String(Date.now()));
       const raD = readFileSync(logD, 'utf8'), tienD = [...raD.matchAll(/~(\d+)₫/g)].reduce((t, m) => t + Number(m[1]), 0);
       bao.push(rD.status === 0 ? `✓ tập dài ${idD}: ~${tienD.toLocaleString('vi-VN')}₫ · ${/✓ nạp máy/.test(raD) ? 'đã nạp máy đăng' : '⚠ chưa nạp máy đăng'}` : `✗ tập dài ${idD} hỏng (mã ${rD.status ?? rD.signal}): ${raD.trim().split('\n').filter((x) => !/^khung /.test(x)).slice(-3).join(' · ').slice(0, 500)} · nhật ký ${logD}`); }
   }

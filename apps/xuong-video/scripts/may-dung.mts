@@ -449,7 +449,8 @@ if (a.includes('--nap')) {
   // chỉ cần đặt lại tiêu đề bằng tieuDeGame (giữ từ, đổi khung); lỗi "hình:" thì xuatVideo tự bỏ nền bị chặn (nen_bo) + xếp lại lớp hình cho iMac.
   // Trước đây nhánh này rơi vào đường sinhDe → bài game kẹt SUA_LAI mãi (2087–2091).
   // "hook hứa điều thương hiệu không có" trên bài game = câu tự nhận ("Most people guess wrong…", 2085/2086) — khung tieuDeGame không hứa gì nên đặt lại tiêu đề là xử.
-  const GAME_SUA = /cùng khung|tiêu đề trùng|hứa điều thương hiệu không có|^hình:|^hình lệch chủ đề tiêu đề/;
+  // "sửa quá xa hook QC gốc": tiêu đề game giữ < 35% chữ hook (front-porch #2304 05/12/2026, tieuDeGame cũ đo trên khung đã thay từ) — đặt lại tiêu đề là xử.
+  const GAME_SUA = /cùng khung|tiêu đề trùng|hứa điều thương hiệu không có|sửa quá xa hook|^hình:|^hình lệch chủ đề tiêu đề/;
   const gameIds = new Set<number>();
   {
     const { tieuDeGame } = await import('../src/lib/xuong-video/may-de');
@@ -468,7 +469,7 @@ if (a.includes('--nap')) {
         if (!v.dich) { console.log(`✗ ${v.slug}: đề game thiếu từ đích`); continue; }
         const khung = String((v.dang as { hook?: { goc?: string } }).hook?.goc ?? cu);
         const tenCu = tenMay.filter((x) => Number(x.id) !== Number(v.id)).map((x) => x.t);
-        const moi = (v.chan ?? []).some((c) => /cùng khung|tiêu đề trùng|hứa điều thương hiệu không có/.test(c)) ? tieuDeGame(v.dich, khung, tenCu) : cu;
+        const moi = (v.chan ?? []).some((c) => /cùng khung|tiêu đề trùng|hứa điều thương hiệu không có|sửa quá xa hook/.test(c)) ? tieuDeGame(v.dich, khung, tenCu) : cu;
         const o = tenMay.find((x) => Number(x.id) === Number(v.id)); if (o) o.t = moi;
         await db.execute(sql`UPDATE xv_may_video SET dang = dang || ${JSON.stringify({ title: moi, lam_lai: lan + 1 })}::jsonb, updated_at = now() WHERE id = ${v.id}`);
         const x = await xuatVideo(db, Number(v.id));

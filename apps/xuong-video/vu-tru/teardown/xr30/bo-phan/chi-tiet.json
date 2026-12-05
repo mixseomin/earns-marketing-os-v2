@@ -116,10 +116,10 @@
    ],
    "kich_thuoc": {
     "đường kính ngoài": 1240,
-    "đường kính trong": 800,
-    "tiết diện": 220
+    "đường kính trong": 1100,
+    "rộng": 480
    },
-   "khop": "nằm giữa khung lưới Ø1100 và bố thân Ø1280; van ra qua vành mâm",
+   "khop": "nằm giữa khung lưới Ø1100 và lòng bố thân Ø1240 (bố thân Ø1280 dày 20); van ra qua vành mâm",
    "hinh": "inflated rubber inner tube: smooth torus with a short valve stem"
   },
   {

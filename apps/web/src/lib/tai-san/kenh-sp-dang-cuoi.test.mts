@@ -41,3 +41,15 @@ assert.deepEqual(tinhTrangKenh({ dangLam: [], dangCuoi: H, hom: H, luot: [blDang
 assert.deepEqual(tinhTrangKenh({ dangLam: [], dangCuoi: H, hom: H, luot: [{ nen: 'fb_binh_luan', ket: 'het', loi: 'Hết bài đăng được', bd: '2026-12-05 03:05' }] }).t, ['het']);
 assert.deepEqual(tinhTrangKenh({ dangLam: [], dangCuoi: H, hom: H, luot: [{ nen: 'youtube', ket: 'dang', loi: null, bd: '1' }, { nen: 'youtube', ket: 'het', loi: 'Hết bài đăng được', bd: '2' }] }).t, ['het']);
 console.log('kenh-sp-dang-cuoi: bình luận xả hàng chờ ok');
+
+// bình luận đăng thật ghi ở sổ video (da_dang có url) mà may_dang_so không có dòng 'dang' (05/12/2026 ratesbyroom / front-porch): vẫn là xả hàng chờ
+const bl = dangCuoiKenh([{ nen: 'youtube' }, { nen: 'fb_binh_luan' }], [{ dd: { fb_binh_luan: { luc: '2026-12-05T04:27:48.871Z', url: 'https://facebook.com/x', ngay: '2026-12-05' } } },
+  { dd: { yt_binh_luan: { luc: '2026-12-05T04:30:00.000Z', url: null, bo: true, ngay: '2026-12-05' } } }], '2026-12-05');
+assert.deepEqual(bl.blCuoi, { fb_binh_luan: '2026-12-05T04:27:48.871Z' }); // nháp đóng 'bo' không tính
+const hetFb = { nen: 'fb_binh_luan', ket: 'het', loi: 'Hết bài đăng được', bd: '2026-12-05 04:51:34.939+00' };
+assert.deepEqual(tinhTrangKenh({ dangLam: [], dangCuoi: '2026-12-05', hom: '2026-12-05', luot: [hetFb], blCuoi: bl.blCuoi }).t, ['ok']);
+// bình luận cuối cũ hơn 24 giờ trước dòng het → vẫn hết bài
+assert.deepEqual(tinhTrangKenh({ dangLam: [], dangCuoi: '2026-12-05', hom: '2026-12-05', luot: [hetFb], blCuoi: { fb_binh_luan: '2026-12-04T03:00:00Z' } }).t, ['het']);
+// có bài bị loại → vẫn báo dù vừa đăng
+assert.deepEqual(tinhTrangKenh({ dangLam: [], dangCuoi: '2026-12-05', hom: '2026-12-05', luot: [{ ...hetFb, loi: 'Hết bài đăng được (bài còn lại bị loại: 1)' }], blCuoi: bl.blCuoi }).t, ['het']);
+console.log('kenh-sp-dang-cuoi: bình luận đọc sổ video ok');

@@ -491,17 +491,23 @@ const NEN_BINH_LUAN = /_binh_luan$|^seeding/;
  *  (YouTube nếu kênh có YouTube; kênh không YouTube = ngày cuối mọi nền không phải bình luận — mia-calloway khai fb_anh trước nhưng đăng facebook). Lấy max mọi nền thì YNT chết YouTube từ 27/11 vẫn hiện 01/12
  *  (Facebook hẹn giờ đăng lại tập cũ); lấy ngày bài lên lần đầu thì esimfares đăng YouTube hằng ngày lại hiện 26/11 (bài lên X trước). Thuần.
  *  dangNen = ngày cuối từng nền (gộp facebook:<page> về facebook) — ô gợi ý của cột. */
-export function dangCuoiKenh(dang: { nen: string }[], bs: { dd: Record<string, unknown> | null }[], hom: string): { dangCuoi: string | null; dangNen: Record<string, string>; nenChinh: string | null } {
-  const dangNen: Record<string, string> = {};
+export function dangCuoiKenh(dang: { nen: string }[], bs: { dd: Record<string, unknown> | null }[], hom: string): { dangCuoi: string | null; dangNen: Record<string, string>; nenChinh: string | null; blCuoi: Record<string, string> } {
+  const dangNen: Record<string, string> = {}, blCuoi: Record<string, string> = {};
   for (const v of bs) for (const [k, o] of Object.entries(v.dd ?? {})) {
     const n = k.split(':')[0]!, ng = o && typeof o === 'object' ? String((o as { ngay?: string }).ngay ?? '').slice(0, 10) : '';
     if (ng && ng <= hom && !NEN_BINH_LUAN.test(n) && ng > (dangNen[n] ?? '')) dangNen[n] = ng;
+    // giờ bình luận ĐÃ LÊN THẬT cuối của từng nền bình luận (có url, không phải nháp đóng 'bo') — tinhTrangKenh dùng để biết nền vừa xả hàng chờ
+    const b = o as { luc?: string; url?: string | null; link?: string | null; bo?: boolean } | null;
+    if (NEN_BINH_LUAN.test(n) && b && typeof b === 'object' && !b.bo && (b.url || b.link)) { const luc = String(b.luc ?? ng); if (luc && luc > (blCuoi[n] ?? '')) blCuoi[n] = luc; }
   }
   const ds = dang.map((x) => x.nen.split(':')[0]!).filter((n) => !NEN_BINH_LUAN.test(n));
-  if (ds.includes('youtube')) return { dangCuoi: dangNen.youtube ?? null, dangNen, nenChinh: 'youtube' };
-  return { dangCuoi: Object.values(dangNen).sort().at(-1) ?? null, dangNen, nenChinh: null };
+  if (ds.includes('youtube')) return { dangCuoi: dangNen.youtube ?? null, dangNen, nenChinh: 'youtube', blCuoi };
+  return { dangCuoi: Object.values(dangNen).sort().at(-1) ?? null, dangNen, nenChinh: null, blCuoi };
 }
 
+/** Mốc giờ → ms: ISO ('…Z'), Postgres bd::text ('2026-12-05 04:51:34.939+00') hay chỉ ngày; không có múi = UTC. */
+const msGio = (t: string) => { const s = t.trim().replace(' ', 'T'); if (!s.includes('T')) return Date.parse(`${s.slice(0, 10)}T00:00:00Z`);
+  const z = s.replace(/([+-]\d\d)$/, '$1:00'); return Date.parse(/(Z|[+-]\d\d:\d\d)$/.test(z) ? z : `${z}Z`); };
 /** Một lượt máy đăng (may_dang_so) trong 24 giờ: các kết cục thật (dang / hong / het) + kết luận kho của lượt dừng nhịp (kho = còn bài, kho_het = hết thật — từ buoc.kho). */
 export type LuotDang = { nen: string; ket: string; loi: string | null; bd: string };
 /** TÌNH TRẠNG KÊNH (anh 02/12/2026: "nhìn vào man=kenh thì biết kênh nào đang sx, đang chết không sx, hoặc đăng gặp vấn đề"):
@@ -510,7 +516,7 @@ export type LuotDang = { nen: string; ket: string; loi: string | null; bd: strin
 export type TinhTrang = { t: ('sx' | 'chet' | 'loi' | 'loisx' | 'het' | 'ok')[]; chu: string[]; ly: string[] };
 /** Lượt Máy SX 24 giờ qua (bảng may_sx_luot, sx-may.mjs ghi): `phut` = số phút kể từ lúc mở lượt (dòng 'dang' quá 40 phút = lượt bị ngắt). */
 export type LuotSx = { kieu: string; trang_thai: string; loi: string | null; luc: string; phut: number };
-export function tinhTrangKenh(x: { dangLam: DangLam[]; dangCuoi: string | null; nenChinh?: string | null; hom: string; luot: LuotDang[]; sx?: LuotSx[] }): TinhTrang {
+export function tinhTrangKenh(x: { dangLam: DangLam[]; dangCuoi: string | null; nenChinh?: string | null; hom: string; luot: LuotDang[]; sx?: LuotSx[]; blCuoi?: Record<string, string> }): TinhTrang {
   const t: TinhTrang['t'] = [], chu: string[] = [], ly: string[] = [];
   if (x.dangLam.length) { t.push('sx'); chu.push(`⚙ đang sx ${x.dangLam.length}`); ly.push(...x.dangLam.map((d) => `đang sx: ${d.ten ?? d.id}${d.buoc ? ` · ${d.buoc}` : ''}${d.loi ? ` · lỗi: ${d.loi}` : ''}`)); }
   const ngay = x.dangCuoi ? Math.round((Date.parse(`${x.hom}T00:00:00Z`) - Date.parse(`${x.dangCuoi}T00:00:00Z`)) / 86_400_000) : null;
@@ -523,8 +529,11 @@ export function tinhTrangKenh(x: { dangLam: DangLam[]; dangCuoi: string | null; 
   // NỀN BÌNH LUẬN XẢ HẾT HÀNG CHỜ (05/12/2026, anh "cần hiện Ổn tất cả"): seeding sinh vài bình luận mỗi 2 giờ rồi máy đăng đăng tới khi hết → lượt cuối LUÔN là 'het'
   // dù nền vừa đăng xong. Nền bình luận đã đăng trong 24 giờ + lượt het không còn bài nào bị loại (không có "bị loại") = hàng chờ xả đúng nhịp, không phải hết bài.
   // Còn bài bị loại (cổng hỏng theo bài, lệch mùa…) hoặc 24 giờ chưa đăng được bình luận nào thì vẫn báo.
+  // "Đã đăng" đọc từ HAI sổ: lượt 'dang' của máy đăng, HOẶC bình luận đã lên thật trong sổ video (da_dang có url) trong 24 giờ trước dòng het —
+  // 05/12/2026: bình luận 11:00 đăng thật (sổ video có link + giờ) mà may_dang_so không có dòng 'dang' nào → luật xả không nhận, kênh hiện ⚪ hết bài giả.
   const daDang = new Set(x.luot.filter((l) => l.ket === 'dang').map((l) => l.nen.split(':')[0]!));
-  for (const [n, l] of cuoi) if (l.ket === 'het' && NEN_BINH_LUAN.test(n) && daDang.has(n) && !/bị loại/.test(l.loi ?? '')) cuoi.set(n, { ...l, ket: 'xa' });
+  const blGan = (n: string, bd: string) => { const b = x.blCuoi?.[n]; return !!b && msGio(b) >= msGio(bd) - 86_400_000; };
+  for (const [n, l] of cuoi) if (l.ket === 'het' && NEN_BINH_LUAN.test(n) && (daDang.has(n) || blGan(n, l.bd)) && !/bị loại/.test(l.loi ?? '')) cuoi.set(n, { ...l, ket: 'xa' });
   const loi = [...cuoi.values()].filter((l) => l.ket === 'hong'), het = [...cuoi.values()].filter((l) => l.ket === 'het');
   if (loi.length) { t.push('loi'); chu.push(`🟠 lỗi đăng ${loi.map((l) => l.nen).join(', ')}`); ly.push(...loi.map((l) => `lỗi ${l.nen}: ${l.loi ?? '?'}`)); }
   // HỆ SẢN XUẤT (anh 04/12/2026 "lỗi mà giờ vẫn ko tự sửa"): lượt Máy SX CUỐI của từng kiểu hỏng / mất dấu → kênh báo lỗi sx ngay trên dòng, không phải mở tab Máy SX

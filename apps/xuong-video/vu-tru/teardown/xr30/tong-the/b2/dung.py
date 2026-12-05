@@ -54,19 +54,22 @@ VIEW = {   # (trục phải của ảnh, trục lên của ảnh) theo hệ xe; 
     'rear': ((0, 1, 0), (0, 0, 1), 4.0, 3.6),     # đứng sau nhìn tới, bên trái xe ở trái ảnh
     'side': ((-1, 0, 0), (0, 0, 1), 8.6, 3.6),    # đứng bên PHẢI xe nhìn vào, mũi bên phải ảnh
 }
-# 1. ảnh màu cho người xem (đèn mặt trời + nền trắng)
-sun = bpy.data.objects.new('sun', bpy.data.lights.new('sun', 'SUN')); sc.collection.objects.link(sun)
-sun.data.energy = 3.5; sun.rotation_euler = (math.radians(50), math.radians(-20), math.radians(-35))
-bg.inputs[1].default_value = 0.9
+# 1. ảnh màu cho người xem: Workbench có viền vật thể + hõm tối + nền xám — khối trắng trên nền trắng không đọc được (anh 06/12/2026 "ko xem nổi")
+eng = sc.render.engine
+sc.render.engine = 'BLENDER_WORKBENCH'; sh = sc.display.shading
+sh.light = 'STUDIO'; sh.color_type = 'MATERIAL'; sh.show_object_outline = True; sh.object_outline_color = (0.05, 0.05, 0.06)
+sh.show_cavity = True; sh.cavity_type = 'WORLD'; sh.show_shadows = True; sh.shadow_intensity = 0.35
+sh.background_type = 'VIEWPORT'; sh.background_color = (0.62, 0.66, 0.70)
+sc.render.film_transparent = False
 for v, (x, y, r, c) in VIEW.items(): chup(f'xem-{v}.png', x, y, r, c)
-d = Vector((1.0, 1.25, -0.9)).normalized()   # nhìn chéo trước–trái từ trên (gần góc phối cảnh tờ gốc)
+d = Vector((-1.0, 1.15, -0.75)).normalized()   # nhìn chéo trước–phải từ trên: mũi gần máy ảnh, thấy nóc + hông + 3 bánh
 xx = d.cross(Vector((0, 0, 1))).normalized(); yy = xx.cross(d)
-chup('xem-iso.png', xx, yy, 9.5, 6.0)
+chup('xem-iso.png', xx, yy, 10.0, 6.5)
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(T, 'xe-khoi.blend'))
-# 2. bóng đen cho máy chấm
+# 2. bóng đen cho máy chấm (EEVEE, nền trắng, vật liệu phát đen) — không đổi
+sc.render.engine = eng
 for ob in sc.objects:
     if ob.type == 'MESH': ob.data.materials.clear(); ob.data.materials.append(den)
-bpy.data.objects.remove(sun)
 bg.inputs[1].default_value = 1.0
 for v, (x, y, r, c) in VIEW.items(): chup(f'bong-{v}.png', x, y, r, c)
 print('xong →', T)

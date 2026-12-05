@@ -1,13 +1,8 @@
 {
  "id": "xe-scorpion-xr30-v2",
- "cap_nhat": "2026-12-06T01:48:04+07:00",
+ "cap_nhat": "2026-12-06T01:54:21+07:00",
  "dang_lam": "",
  "nhat_ky": [
-  {
-   "luc": "2026-12-06T01:18:34+07:00",
-   "nut": "banh-1",
-   "chu": "Bánh: kích thước Ø 1,65–1,93 × rộng 0,70 m"
-  },
   {
    "luc": "2026-12-06T01:18:34+07:00",
    "nut": "giam-chan",
@@ -252,6 +247,11 @@
    "luc": "2026-12-06T01:48:04+07:00",
    "nut": "b2-trinh",
    "chu": "Ảnh đầu tiên cho anh xem: xong — Ảnh khối thô phối cảnh gửi anh 06/12/2026"
+  },
+  {
+   "luc": "2026-12-06T01:54:21+07:00",
+   "nut": "b2-trinh",
+   "chu": "Ảnh khối thô vẽ lại cho dễ đọc: nền xám, viền khối, lốp đen + mâm (bóng chấm giữ nguyên, TOP 0,935 · REAR 0,897)."
   }
  ],
  "ke_hoach": {
@@ -387,19 +387,19 @@
       "anh": [
        {
         "ten": "Phối cảnh",
-        "url": "anh/b2-khoi-0.jpg"
+        "url": "anh/b2-khoi-v2-0.jpg"
        },
        {
         "ten": "Bên phải",
-        "url": "anh/b2-khoi-1.jpg"
+        "url": "anh/b2-khoi-v2-1.jpg"
        },
        {
         "ten": "TOP",
-        "url": "anh/b2-khoi-2.jpg"
+        "url": "anh/b2-khoi-v2-2.jpg"
        },
        {
         "ten": "REAR",
-        "url": "anh/b2-khoi-3.jpg"
+        "url": "anh/b2-khoi-v2-3.jpg"
        }
       ]
      },
@@ -438,7 +438,7 @@
       "anh": [
        {
         "ten": "Khối thô",
-        "url": "anh/b2-trinh-0.jpg"
+        "url": "anh/b2-trinh-v2-0.jpg"
        }
       ]
      }

@@ -12,7 +12,7 @@ export const SPEC = {
   powerKW: 1280,
   vmaxKmh: 145,
   rangeKm: 1100,
-  wheelR: 0.74, // bán kính lốp (m)
+  wheelR: 0.98, // bán kính lốp tính tới đỉnh gai (m)
   battKWh: 210,
   fuelL: 900,
   crr: 0.016, // hệ số cản lăn trên địa hình
@@ -21,7 +21,7 @@ export const SPEC = {
   idleKW: 38,
 };
 // vị trí trục bánh (m, dọc thân): trước, giữa, sau; hai trục sau sát nhau
-export const AXLES = [2.6, -0.92, -2.62];
+export const AXLES = [2.6, -0.76, -2.76];
 export const TRACK = 1.48; // nửa vệt bánh (tâm lốp tới trục giữa xe)
 export const WHEELS = [];
 for (const z of [1, -1]) for (const x of AXLES) WHEELS.push({x, z: z * TRACK});

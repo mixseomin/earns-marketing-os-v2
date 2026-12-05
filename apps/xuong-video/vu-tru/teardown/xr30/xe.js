@@ -193,94 +193,280 @@ export function buildXe(M) {
     }
   };
 
+  // ============================================================ THÂN GÃY MẶT: một biên dạng 8 cạnh dựng theo các trạm dọc x
+  // biên dạng nửa phải (yn 0→1 từ đáy lên nóc, zn bề rộng tương đối). Đoạn i nối điểm i → i+1:
+  // 0 đáy · 1 vát dưới · 2 vách dưới (lùi vào cho bánh và giảm xóc) · 3 gờ vai (nhô ra) · 4 vách trên · 5 vát nóc (kính) · 6 nóc
+  const PROF = [[0, 0], [0, 0.5], [0.1, 0.86], [0.4, 0.9], [0.48, 1.1], [0.8, 1.08], [0.95, 0.72], [1, 0]];
+  // trạm: [x, nửa rộng W, đáy yb, nóc yt]; hai đầu thu nhỏ thành mặt bát giác
+  const ST = [[-4.12, 0.82, 1.02, 2.5], [-3.9, 0.94, 0.97, 2.74], [-3.55, 0.98, 0.95, 2.86], [-2.9, 0.98, 0.95, 2.9], [2.6, 0.98, 0.95, 2.9], [3.55, 0.98, 0.95, 2.78], [3.9, 0.94, 0.97, 2.6], [4.12, 0.82, 1.02, 2.35]];
+  const stAt = (x) => {
+    let i = 0;
+    while (i < ST.length - 2 && x > ST[i + 1][0]) i++;
+    const a = ST[i];
+    const b = ST[i + 1];
+    const k = Math.min(1, Math.max(0, (x - a[0]) / (b[0] - a[0])));
+    return [a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k, a[3] + (b[3] - a[3]) * k];
+  };
+  const P3 = (x, i, sd, inf = 0) => {
+    const [W, yb, yt] = stAt(x);
+    const [yn, zn] = PROF[i];
+    return [x, yb - inf + yn * (yt - yb + 2 * inf), sd * zn * (W + inf)];
+  };
+  /** điểm trên mặt đoạn i, phần k từ mép dưới lên mép trên */
+  const surf = (x, i, k, sd, inf = 0) => {
+    const a = P3(x, i, sd, inf);
+    const b = P3(x, i + 1, sd, inf);
+    return [x, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
+  };
+  /** pháp tuyến ngoài của đoạn i (phần thân giữa, không tính độ thu hai đầu) */
+  const nrm = (i, sd) => {
+    const dy = (PROF[i + 1][0] - PROF[i][0]) * 1.95;
+    const dz = (PROF[i + 1][1] - PROF[i][1]) * 0.98;
+    const l = Math.hypot(dy, dz);
+    return [0, -dz / l, (sd * dy) / l];
+  };
+  const roofY = (x, z) => {
+    const [W, yb, yt] = stAt(x);
+    const ye = yb + 0.95 * (yt - yb);
+    const ze = 0.72 * W;
+    return Math.abs(z) <= ze ? yt - ((yt - ye) * Math.abs(z)) / ze : ye;
+  };
+  /** tam giác, tự lật cho mặt quay theo hướng n */
+  const triPush = (pos, a, b, c, n) => {
+    const ux = b[0] - a[0];
+    const uy = b[1] - a[1];
+    const uz = b[2] - a[2];
+    const vx = c[0] - a[0];
+    const vy = c[1] - a[1];
+    const vz = c[2] - a[2];
+    const d = (uy * vz - uz * vy) * n[0] + (uz * vx - ux * vz) * n[1] + (ux * vy - uy * vx) * n[2];
+    if (d >= 0) pos.push(...a, ...b, ...c);
+    else pos.push(...a, ...c, ...b);
+  };
+  const geoOf = (pos) => {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.computeVertexNormals();
+    return g;
+  };
+  const ALL = [0, 1, 2, 3, 4, 5, 6];
+  /** vỏ thân từ x0 tới x1, chỉ các đoạn segs, các bên sides; inf = nổi lên khỏi vỏ gốc */
+  function loft(x0, x1, segs, sides, mat, inf = 0) {
+    const xs = [x0, ...ST.map((s) => s[0]).filter((x) => x > x0 + 1e-6 && x < x1 - 1e-6), x1];
+    const pos = [];
+    for (let j = 0; j < xs.length - 1; j++) {
+      for (const i of segs) {
+        for (const sd of sides) {
+          const a = P3(xs[j], i, sd, inf);
+          const b = P3(xs[j + 1], i, sd, inf);
+          const c = P3(xs[j + 1], i + 1, sd, inf);
+          const d = P3(xs[j], i + 1, sd, inf);
+          const n = nrm(i, sd);
+          triPush(pos, a, b, c, n);
+          triPush(pos, a, c, d, n);
+        }
+      }
+    }
+    return mesh(geoOf(pos), mat);
+  }
+  /** mặt bát giác bịt đầu tại x (sx = hướng nhìn ra), sc < 1 = tấm lõm nhỏ hơn */
+  function cap(x, sx, mat, sc = 1) {
+    const [, yb, yt] = stAt(x);
+    const yc = (yb + yt) / 2;
+    const ring = [];
+    for (let i = 0; i < PROF.length; i++) ring.push(P3(x, i, 1));
+    for (let i = PROF.length - 2; i > 0; i--) ring.push(P3(x, i, -1));
+    const pts = ring.map((p) => [x, yc + (p[1] - yc) * sc, p[2] * sc]);
+    const pos = [];
+    for (let i = 0; i < pts.length; i++) triPush(pos, [x, yc, 0], pts[i], pts[(i + 1) % pts.length], [sx, 0, 0]);
+    return mesh(geoOf(pos), mat);
+  }
+  const fquad = (a, b, c, d, n, mat) => {
+    const pos = [];
+    triPush(pos, a, b, c, n);
+    triPush(pos, a, c, d, n);
+    return mesh(geoOf(pos), mat, [0, 0, 0], false);
+  };
+  const rowOn = (G, i, k, sd, xa, xb, step, kind = 'rivet', mat = M.bolt, inf = 0) => boltRow(G, surf(xa, i, k, sd, inf), surf(xb, i, k, sd, inf), nrm(i, sd), step, kind, mat);
+  const seam = (G, x, segs, sides) => G.add(loft(x - 0.01, x + 0.01, segs, sides, M.dark, 0.005));
+  const decalOn = (G, mat, w, h, x, i, k, sd, inf = 0.012) => {
+    const p = surf(x, i, k, sd, inf);
+    const n = nrm(i, sd);
+    const m = mesh(new THREE.PlaneGeometry(w, h), mat, p, false);
+    m.lookAt(p[0] + n[0], p[1] + n[1], p[2] + n[2]);
+    G.add(m);
+    return m;
+  };
+  /** cửa kính hình thang trên đoạn i: mép dưới xa0..xa1, mép trên xb0..xb1; khung tối + kính + đinh tán viền */
+  const win = (G, i, sd, xa0, xa1, xb0, xb1, k0 = 0.14, k1 = 0.86) => {
+    const n = nrm(i, sd);
+    const e = 0.045;
+    G.add(fquad(surf(xa0 - e, i, k0 - 0.06, sd, 0.006), surf(xa1 + e, i, k0 - 0.06, sd, 0.006), surf(xb1 + e, i, k1 + 0.06, sd, 0.006), surf(xb0 - e, i, k1 + 0.06, sd, 0.006), n, M.dark));
+    G.add(fquad(surf(xa0, i, k0, sd, 0.012), surf(xa1, i, k0, sd, 0.012), surf(xb1, i, k1, sd, 0.012), surf(xb0, i, k1, sd, 0.012), n, M.glass));
+    boltRow(G, surf(xa0 - 0.02, i, k0 - 0.035, sd, 0.008), surf(xa1 + 0.02, i, k0 - 0.035, sd, 0.008), n, 0.13, 'rivet');
+    boltRow(G, surf(xb0 - 0.02, i, k1 + 0.035, sd, 0.008), surf(xb1 + 0.02, i, k1 + 0.035, sd, 0.008), n, 0.13, 'rivet');
+  };
+  /** cửa nóc vuông: khung xám + kính + ốc viền (nhìn từ trên thấy dãy ô tối giữa nóc) */
+  const hatch = (G, x0, x1, hw) => {
+    G.add(box(x0, x1, 2.85, 2.915, -hw, hw, M.grey));
+    G.add(box(x0 + 0.07, x1 - 0.07, 2.915, 2.925, -hw + 0.07, hw - 0.07, M.glass));
+    for (const z of [-hw + 0.035, hw - 0.035]) boltRow(G, [x0 + 0.035, 2.915, z], [x1 - 0.035, 2.915, z], [0, 1, 0], 0.12);
+    for (const x of [x0 + 0.035, x1 - 0.035]) boltRow(G, [x, 2.915, -hw + 0.15], [x, 2.915, hw - 0.15], [0, 1, 0], 0.12);
+  };
+  const ant = (G, x, z, h, tilt = 0.08) => {
+    const y = roofY(x, z);
+    G.add(cylAt(0.045, 0.07, M.dark, [x, y + 0.02, z]));
+    const rod = cylAt(0.009, h, M.black, [x - (Math.sin(tilt) * h) / 2, y + 0.05 + h / 2, z], 'y', 8);
+    rod.rotation.z = tilt;
+    G.add(rod);
+    G.add(mesh(new THREE.SphereGeometry(0.02, 10, 8), M.red, [x - Math.sin(tilt) * h, y + 0.05 + h * Math.cos(tilt), z]));
+    boltRing(G, [x, y + 0.055, z], [0, 1, 0], 0.032, 4);
+  };
+  // giảm xóc mỗi trục nghiêng về khe trống giữa hai bánh: trục trước ngả ra sau, trục giữa ngả ra trước, trục sau ngả ra sau
+  const CD = [-1, 1, -1];
+
+  // ---------------------------------------------------------------- hình in (decal)
+  const N30 = canvasTex(512, 256, (g, w, h) => {
+    g.clearRect(0, 0, w, h);
+    g.save();
+    g.translate(w / 2, h / 2);
+    g.transform(1, 0, -0.16, 1, 0, 0);
+    g.font = '900 236px "Arial Black", Arial, sans-serif';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.lineWidth = 12;
+    g.strokeStyle = '#1b1c1f';
+    g.strokeText('30', 0, 10);
+    g.fillStyle = '#d22b24';
+    g.fillText('30', 0, 10);
+    g.restore();
+  });
+  const N30mat = decalMat(N30);
+  const scriptMat = decalMat(
+    canvasTex(1024, 192, (g, w, h) => {
+      g.clearRect(0, 0, w, h);
+      g.save();
+      g.translate(w / 2, h / 2);
+      g.transform(1, 0, -0.28, 1, 0, 0);
+      g.font = '800 128px "Arial Black", Arial, sans-serif';
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      g.fillStyle = '#1b1c1f';
+      g.fillText('SCORPION', 0, 6);
+      g.fillRect(-430, 70, 860, 8);
+      g.restore();
+    }),
+  );
+  const mat23 = decalMat(
+    canvasTex(256, 160, (g, w, h) => {
+      g.fillStyle = '#d22b24';
+      g.fillRect(6, 6, w - 12, h - 12);
+      g.strokeStyle = '#1b1c1f';
+      g.lineWidth = 8;
+      g.strokeRect(6, 6, w - 12, h - 12);
+      g.fillStyle = '#f3f2ee';
+      g.font = '900 96px "Arial Black", Arial, sans-serif';
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      g.fillText('2-3', w / 2, h / 2 + 4);
+    }),
+  );
+
   // ============================================================ THÂN DƯỚI (khung chịu lực, đứng yên khi tách)
   const hull = part('hull', V(0, 1.3, 0), V(0, -1, 0), 0, 0);
   const H = hull.inner;
-  const WALL = [[-3.9, 0.88], [3.45, 0.88], [3.6, 1.0], [3.6, 1.8], [-4.0, 1.8], [-4.0, 1.05]];
-  for (const zs of [1, -1]) {
-    H.add(prism(WALL, zs > 0 ? 0.87 : -0.95, zs > 0 ? 0.95 : -0.87, M.grey, 0.015));
-    // gân dọc + hàng đinh tán dọc vách
-    H.add(box(-3.8, 3.4, 1.26, 1.3, zs * 0.95, zs * 0.98, M.plate));
-    boltRow(H, [-3.75, 0.95, zs * 0.95], [3.35, 0.95, zs * 0.95], [0, 0, zs], 0.22, 'rivet');
-    boltRow(H, [-3.85, 1.72, zs * 0.95], [3.45, 1.72, zs * 0.95], [0, 0, zs], 0.22, 'rivet');
-    boltRow(H, [-3.75, 1.28, zs * 0.98], [3.35, 1.28, zs * 0.98], [0, 0, zs], 0.36);
-    // giá treo càng dưới (lủng lẳng dưới sàn) + giá giảm xóc trên vách
+  H.add(loft(-3.55, 3.55, [0, 1, 2], [1, -1], M.grey));
+  for (const x of [-2.95, -1.76, 0.22, 1.62]) seam(H, x, [1, 2], [1, -1]);
+  for (const sd of [1, -1]) {
+    rowOn(H, 2, 0.07, sd, -3.5, 3.5, 0.2);
+    rowOn(H, 2, 0.93, sd, -3.5, 3.5, 0.2);
+    rowOn(H, 1, 0.5, sd, -3.5, 3.5, 0.34, 'hex');
+    // gân dọc giữa vách dưới + ốc
+    const pm = surf(0, 2, 0.5, sd);
+    H.add(box(-3.4, 3.4, pm[1] - 0.03, pm[1] + 0.03, sd * (Math.abs(pm[2]) - 0.01), sd * (Math.abs(pm[2]) + 0.025), M.plate));
+    boltRow(H, [-3.35, pm[1], sd * (Math.abs(pm[2]) + 0.026)], [3.35, pm[1], sd * (Math.abs(pm[2]) + 0.026)], [0, 0, sd], 0.34);
+    // chữ ký SCORPION ở khe giữa bánh trước và bánh giữa
+    decalOn(H, scriptMat, 1.15, 0.22, 0.92, 2, 0.42, sd, 0.03);
+    // giá càng dưới (dưới sàn) + giá càng trên (mép vát)
     for (const x of AXLES) {
-      for (const dx of [-0.3, 0.3]) {
-        H.add(box(x + dx - 0.06, x + dx + 0.06, 0.56, 0.88, zs * 0.5, zs * 0.72, M.dark));
-        bolt(H, [x + dx + 0.07, 0.62, zs * 0.6], [1, 0, 0]);
-        H.add(box(x + dx * 0.93 - 0.05, x + dx * 0.93 + 0.05, 1.08, 1.22, zs * 0.95, zs * 1.0, M.dark));
-        bolt(H, [x + dx * 0.93 + 0.055, 1.14, zs * 0.975], [1, 0, 0]);
+      for (const dx of [-0.32, 0.32]) {
+        H.add(box(x + dx - 0.05, x + dx + 0.05, 0.56, 0.97, sd * 0.42, sd * 0.58, M.dark));
+        bolt(H, [x + dx + 0.055, 0.64, sd * 0.5], [1, 0, 0]);
+        H.add(box(x + dx * 0.94 - 0.045, x + dx * 0.94 + 0.045, 0.94, 1.08, sd * 0.66, sd * 0.78, M.dark));
+        bolt(H, [x + dx * 0.94 + 0.05, 1.0, sd * 0.72], [1, 0, 0]);
       }
-      H.add(box(x - 0.45, x - 0.25, 1.62, 1.8, zs * 0.95, zs * 1.12, M.dark));
-      bolt(H, [x - 0.35, 1.71, zs * 1.12], [0, 0, zs]);
-      bolt(H, [x - 0.35, 1.66, zs * 0.951], [0, 0, zs], 'hex');
     }
   }
-  // sàn + tấm chắn gầm có gân
-  H.add(box(-3.9, 3.5, 0.88, 0.96, -0.95, 0.95, M.dark));
-  H.add(box(-3.6, 3.3, 0.82, 0.88, -0.6, 0.6, M.plate));
-  for (let i = 0; i < 9; i++) H.add(box(-3.4 + i * 0.8, -3.32 + i * 0.8, 0.79, 0.82, -0.58, 0.58, M.plate));
-  boltRow(H, [-3.55, 0.82, 0.58], [3.25, 0.82, 0.58], [0, -1, 0], 0.4);
-  boltRow(H, [-3.55, 0.82, -0.58], [3.25, 0.82, -0.58], [0, -1, 0], 0.4);
-  H.add(box(3.52, 3.6, 0.96, 1.8, -0.95, 0.95, M.grey));
-  H.add(box(-4.0, -3.92, 1.05, 1.8, -0.95, 0.95, M.grey));
+  // tấm chắn gầm có gân
+  H.add(box(-3.4, 3.4, 0.9, 0.95, -0.44, 0.44, M.plate));
+  for (let i = 0; i < 9; i++) H.add(box(-3.3 + i * 0.8, -3.22 + i * 0.8, 0.87, 0.9, -0.42, 0.42, M.plate));
+  boltRow(H, [-3.35, 0.9, 0.41], [3.35, 0.9, 0.41], [0, -1, 0], 0.4);
+  boltRow(H, [-3.35, 0.9, -0.41], [3.35, 0.9, -0.41], [0, -1, 0], 0.4);
 
   // ============================================================ CỤM ĐỘNG LỰC (pin + máy phát + biến tần), nằm trong lòng thân
   const power = part('power', V(-1.2, 1.3, 0), V(0, 1, 0), 0.75, 0.5);
   const P = power.inner;
   for (let r = 0; r < 2; r++) {
+    const z0 = r ? 0.04 : -0.7;
     for (let k = 0; k < 6; k++) {
       const x0 = -3.65 + k * 0.6;
-      const z0 = r ? 0.04 : -0.8;
-      P.add(box(x0, x0 + 0.54, 0.98, 1.5, z0, z0 + 0.76, M.cell));
-      P.add(box(x0 + 0.06, x0 + 0.48, 1.5, 1.52, z0 + 0.06, z0 + 0.7, M.dark));
-      // hai cực đỏ + nắp vít bốn góc mỗi mô-đun
-      P.add(cylAt(0.03, 0.05, M.red, [x0 + 0.14, 1.545, z0 + 0.38]));
-      P.add(cylAt(0.03, 0.05, M.dark, [x0 + 0.4, 1.545, z0 + 0.38]));
-      for (const [a, b] of [[0.05, 0.05], [0.49, 0.05], [0.05, 0.71], [0.49, 0.71]]) bolt(P, [x0 + a, 1.5, z0 + b], [0, 1, 0]);
+      P.add(box(x0, x0 + 0.54, 1.0, 1.48, z0, z0 + 0.66, M.cell));
+      P.add(box(x0 + 0.06, x0 + 0.48, 1.48, 1.5, z0 + 0.06, z0 + 0.6, M.dark));
+      // hai cực đỏ / đen + 4 ốc nắp mỗi mô-đun
+      P.add(cylAt(0.03, 0.05, M.red, [x0 + 0.14, 1.525, z0 + 0.33]));
+      P.add(cylAt(0.03, 0.05, M.dark, [x0 + 0.4, 1.525, z0 + 0.33]));
+      for (const [a, b] of [[0.05, 0.05], [0.49, 0.05], [0.05, 0.61], [0.49, 0.61]]) bolt(P, [x0 + a, 1.48, z0 + b], [0, 1, 0]);
     }
     // thanh cái đồng nối các mô-đun
-    P.add(box(-3.55, -0.25, 1.53, 1.56, (r ? 0.04 : -0.8) + 0.36, (r ? 0.04 : -0.8) + 0.4, M.copper));
+    P.add(box(-3.55, -0.25, 1.5, 1.53, z0 + 0.31, z0 + 0.35, M.copper));
   }
   // máy phát diesel: thân trụ có cánh tản nhiệt + nắp hai đầu bắt ốc
-  const gen = cylAt(0.32, 1.2, M.dark, [0.95, 1.3, 0], 'x', 32);
-  P.add(gen);
+  P.add(cylAt(0.32, 1.2, M.dark, [0.95, 1.3, 0], 'x', 32));
   for (let i = 0; i < 11; i++) P.add(cylAt(0.345, 0.025, M.plate, [0.42 + i * 0.105, 1.3, 0], 'x', 32));
   for (const x of [0.33, 1.57]) {
     P.add(cylAt(0.3, 0.05, M.steel, [x, 1.3, 0], 'x', 32));
     boltRing(P, [x + (x > 1 ? 0.026 : -0.026), 1.3, 0], [x > 1 ? 1 : -1, 0, 0], 0.24, 10);
   }
   // biến tần + két làm mát phía trước
-  P.add(box(1.8, 2.5, 1.0, 1.55, -0.7, 0.7, M.cell));
-  for (let i = 0; i < 9; i++) P.add(box(1.85 + i * 0.075, 1.88 + i * 0.075, 1.55, 1.62, -0.6, 0.6, M.plate));
-  boltRow(P, [1.82, 1.555, 0.68], [2.48, 1.555, 0.68], [0, 1, 0], 0.16);
-  boltRow(P, [1.82, 1.555, -0.68], [2.48, 1.555, -0.68], [0, 1, 0], 0.16);
-  P.add(box(2.7, 3.45, 1.0, 1.7, -0.8, 0.8, M.dark));
-  for (let i = 0; i < 16; i++) P.add(box(3.46, 3.48, 1.04, 1.66, -0.76 + i * 0.1, -0.74 + i * 0.1, M.steel));
-  // cáp cao áp cam / đỏ chạy tới từng bánh
+  P.add(box(1.8, 2.5, 1.0, 1.55, -0.62, 0.62, M.cell));
+  for (let i = 0; i < 9; i++) P.add(box(1.85 + i * 0.075, 1.88 + i * 0.075, 1.55, 1.62, -0.55, 0.55, M.plate));
+  boltRow(P, [1.82, 1.555, 0.6], [2.48, 1.555, 0.6], [0, 1, 0], 0.16);
+  boltRow(P, [1.82, 1.555, -0.6], [2.48, 1.555, -0.6], [0, 1, 0], 0.16);
+  P.add(box(2.7, 3.45, 1.0, 1.7, -0.7, 0.7, M.dark));
+  for (let i = 0; i < 14; i++) P.add(box(3.46, 3.48, 1.04, 1.66, -0.66 + i * 0.1, -0.64 + i * 0.1, M.steel));
+  // cáp cao áp đỏ chạy tới mô-tơ từng bánh
   for (const zs of [1, -1]) {
-    P.add(cable([[-0.2, 1.52, zs * 0.42], [0.3, 1.6, zs * 0.55], [1.0, 1.62, zs * 0.62], [1.8, 1.58, zs * 0.75]], 0.028, M.red));
-    for (const x of AXLES) P.add(cable([[x * 0.6 - 0.6, 1.08, zs * 0.5], [x, 1.02, zs * 0.78], [x + 0.05, 0.98, zs * 0.9]], 0.022, M.red));
+    P.add(cable([[-0.2, 1.5, zs * 0.42], [0.3, 1.58, zs * 0.52], [1.0, 1.6, zs * 0.58], [1.8, 1.58, zs * 0.66]], 0.028, M.red));
+    for (const x of AXLES) P.add(cable([[x * 0.6 - 0.6, 1.06, zs * 0.4], [x, 0.98, zs * 0.75], [x + 0.05, 0.98, zs * 1.12]], 0.022, M.red));
   }
-  anchor('power', P, -1.6, 1.52, 0.4);
+  anchor('power', P, -1.6, 1.5, 0.4);
 
-  // ============================================================ MŨI XE: nắp, lưới tản nhiệt, biển SCORPION, đèn hổ phách, cản
-  const nose = part('nose', V(3.85, 1.4, 0), V(1, 0.1, 0), 1.7, 0.2);
+  // ============================================================ MŨI XE: mặt bát giác, lưới, biển SCORPION, 2×2 đèn hổ phách mỗi bên, cản
+  const nose = part('nose', V(3.85, 1.7, 0), V(1, 0.1, 0), 1.7, 0.2);
   const N = nose.inner;
-  N.add(prism([[3.45, 0.92], [3.95, 1.02], [4.1, 1.28], [4.1, 1.72], [3.78, 1.98], [3.45, 1.98]], -1.12, 1.12, M.white, 0.05));
-  // khe hút gió trên nắp vát
-  for (let i = 0; i < 6; i++) {
-    const k = 0.15 + i * 0.12;
-    const x = 4.1 - (4.1 - 3.78) * k;
-    const y = 1.72 + (1.98 - 1.72) * k;
-    N.add(quad([x, y + 0.004, -0.6], [x, y + 0.004, 0.6], [x - 0.04, y + 0.036, 0.6], [x - 0.04, y + 0.036, -0.6], M.black));
+  N.add(loft(3.55, 4.12, ALL, [1, -1], M.white));
+  N.add(cap(4.12, 1, M.white));
+  N.add(cap(4.124, 1, M.plate, 0.86));
+  for (const sd of [1, -1]) {
+    rowOn(N, 4, 0.08, sd, 3.6, 4.05, 0.15);
+    rowOn(N, 2, 0.1, sd, 3.6, 4.05, 0.15);
+    decalOn(N, mat23, 0.24, 0.15, 3.82, 4, 0.45, sd, 0.02);
   }
-  // lưới: tấm tối + 7 thanh ngang + khung bắt ốc
-  N.add(box(4.095, 4.12, 1.32, 1.68, -0.78, 0.78, M.black));
-  for (let i = 0; i < 7; i++) N.add(box(4.11, 4.14, 1.34 + i * 0.05, 1.36 + i * 0.05, -0.74, 0.74, M.plate));
-  boltRow(N, [4.12, 1.31, -0.76], [4.12, 1.31, 0.76], [1, 0, 0], 0.19);
-  boltRow(N, [4.12, 1.69, -0.76], [4.12, 1.69, 0.76], [1, 0, 0], 0.19);
+  // kính chắn gió trên dốc nóc trước
+  {
+    const n6 = [0.55, 1, 0];
+    N.add(fquad(P3(3.6, 6, 1, 0.006), P3(3.95, 6, 1, 0.006), P3(3.95, 6, -1, 0.006), P3(3.6, 6, -1, 0.006), n6, M.dark));
+    N.add(fquad(surf(3.63, 6, 0.08, 1, 0.014), surf(3.92, 6, 0.08, 1, 0.014), surf(3.92, 6, 0.08, -1, 0.014), surf(3.63, 6, 0.08, -1, 0.014), n6, M.glass));
+    for (const sd of [1, -1]) win(N, 5, sd, 3.62, 3.92, 3.62, 3.92, 0.18, 0.86);
+  }
+  const FX = 4.13;
+  // lưới: tấm đen + lưới thanh dọc / ngang + khung tối bắt ốc
+  N.add(box(FX, FX + 0.02, 1.2, 1.62, -0.3, 0.3, M.black));
+  for (let i = 0; i < 9; i++) N.add(box(FX + 0.02, FX + 0.035, 1.22, 1.6, -0.28 + i * 0.07 - 0.008, -0.28 + i * 0.07 + 0.008, M.plate));
+  for (let i = 0; i < 6; i++) N.add(box(FX + 0.02, FX + 0.035, 1.25 + i * 0.065 - 0.008, 1.25 + i * 0.065 + 0.008, -0.28, 0.28, M.plate));
+  for (const [y0, y1, z0, z1] of [[1.17, 1.2, -0.33, 0.33], [1.62, 1.65, -0.33, 0.33], [1.17, 1.65, -0.33, -0.3], [1.17, 1.65, 0.3, 0.33]]) N.add(box(FX, FX + 0.05, y0, y1, z0, z1, M.dark));
+  boltRow(N, [FX + 0.05, 1.185, -0.3], [FX + 0.05, 1.185, 0.3], [1, 0, 0], 0.1);
+  boltRow(N, [FX + 0.05, 1.635, -0.3], [FX + 0.05, 1.635, 0.3], [1, 0, 0], 0.1);
   // biển SCORPION
   const scorp = canvasTex(1024, 160, (g, w, h) => {
     g.fillStyle = '#1b1c1f';
@@ -294,356 +480,440 @@ export function buildXe(M) {
     g.textBaseline = 'middle';
     g.fillText('S C O R P I O N', w / 2, h / 2 + 4);
   });
-  const plate = mesh(new THREE.PlaneGeometry(0.98, 0.15), decalMat(scorp), [4.145, 1.5, 0], false);
+  N.add(box(FX, FX + 0.03, 1.79, 1.97, -0.42, 0.42, M.dark));
+  const plate = mesh(new THREE.PlaneGeometry(0.78, 0.13), decalMat(scorp), [FX + 0.033, 1.88, 0], false);
   plate.rotation.y = Math.PI / 2;
   N.add(plate);
-  N.add(box(4.12, 4.14, 1.415, 1.585, -0.52, 0.52, M.dark));
-  for (const z of [-0.5, 0.5]) for (const y of [1.43, 1.57]) bolt(N, [4.142, y, z], [1, 0, 0], 'hex', M.boltW);
-  // cụm đèn hổ phách: hai đèn mỗi bên, viền tối, 4 ốc mỗi viền
-  for (const zs of [1, -1]) {
-    for (const [z, y] of [[0.88, 1.6], [0.88, 1.4], [1.0, 1.5]]) {
-      N.add(box(4.1, 4.14, y - 0.07, y + 0.07, zs * z - 0.06, zs * z + 0.06, M.black));
-      N.add(box(4.13, 4.155, y - 0.05, y + 0.05, zs * z - 0.045, zs * z + 0.045, M.amber));
-      for (const [dy, dz] of [[-0.06, -0.05], [0.06, 0.05]]) bolt(N, [4.142, y + dy, zs * z + dz], [1, 0, 0]);
+  for (const z of [-0.4, 0.4]) for (const y of [1.81, 1.95]) bolt(N, [FX + 0.03, y, z], [1, 0, 0], 'hex', M.boltW);
+  // 2×2 đèn hổ phách mỗi bên lưới, vỏ đen 2 ốc
+  for (const sd of [1, -1]) {
+    for (const z of [0.43, 0.6]) {
+      for (const y of [1.3, 1.48]) {
+        N.add(box(FX, FX + 0.045, y - 0.078, y + 0.078, sd * z - 0.075, sd * z + 0.075, M.black));
+        N.add(box(FX + 0.04, FX + 0.06, y - 0.058, y + 0.058, sd * z - 0.056, sd * z + 0.056, M.amber));
+        bolt(N, [FX + 0.045, y + 0.065, sd * z - 0.062], [1, 0, 0]);
+        bolt(N, [FX + 0.045, y - 0.065, sd * z + 0.062], [1, 0, 0]);
+      }
     }
+    // dải LED trên mặt
+    N.add(box(FX, FX + 0.03, 2.06, 2.12, sd * 0.18, sd * 0.56, M.black));
+    for (let i = 0; i < 4; i++) N.add(box(FX + 0.02, FX + 0.04, 2.07, 2.11, sd * (0.2 + i * 0.09), sd * (0.26 + i * 0.09), M.led));
+    // tấm chắn chéo hai góc mặt
+    N.add(box(FX, FX + 0.025, 1.7, 1.76, sd * 0.36, sd * 0.68, M.dark));
   }
-  // đèn pha LED dải trên mép nắp
-  for (const zs of [1, -1]) {
-    N.add(box(3.86, 4.02, 1.8, 1.86, zs * 0.62, zs * 1.02, M.black));
-    for (let i = 0; i < 4; i++) N.add(box(3.98, 4.03, 1.81, 1.85, zs * (0.66 + i * 0.09), zs * (0.66 + i * 0.09) + zs * 0.06, M.led));
-  }
-  // cản trước + móc kéo đỏ + tấm trượt
-  N.add(prism([[4.05, 0.98], [4.3, 1.02], [4.3, 1.24], [4.05, 1.28]], -1.3, 1.3, M.plate, 0.03));
-  for (const zs of [1, -1]) {
-    const hook = mesh(new THREE.TorusGeometry(0.08, 0.026, 10, 24, Math.PI * 1.2), M.red, [4.36, 1.1, zs * 0.9]);
+  // cản trước + móc kéo đỏ + tời
+  N.add(prism([[4.1, 0.98], [4.42, 1.02], [4.42, 1.24], [4.1, 1.28]], -1.0, 1.0, M.plate, 0.03));
+  boltRow(N, [4.421, 1.13, -0.9], [4.421, 1.13, 0.9], [1, 0, 0], 0.3);
+  for (const sd of [1, -1]) {
+    const hook = mesh(new THREE.TorusGeometry(0.08, 0.026, 10, 24, Math.PI * 1.2), M.red, [4.48, 1.1, sd * 0.72]);
     hook.rotation.set(0, Math.PI / 2, -Math.PI * 0.6);
     N.add(hook);
-    N.add(box(4.28, 4.34, 1.04, 1.18, zs * 0.9 - 0.06, zs * 0.9 + 0.06, M.dark));
-    bolt(N, [4.342, 1.07, zs * 0.86], [1, 0, 0]);
-    bolt(N, [4.342, 1.15, zs * 0.94], [1, 0, 0]);
+    N.add(box(4.4, 4.46, 1.04, 1.18, sd * 0.72 - 0.06, sd * 0.72 + 0.06, M.dark));
+    bolt(N, [4.462, 1.07, sd * 0.68], [1, 0, 0]);
+    bolt(N, [4.462, 1.15, sd * 0.76], [1, 0, 0]);
   }
-  boltRow(N, [4.301, 1.13, -1.2], [4.301, 1.13, 1.2], [1, 0, 0], 0.3);
-  // tời phía trước
-  N.add(cylAt(0.07, 0.5, M.dark, [4.18, 1.1, 0], 'z'));
-  N.add(cylAt(0.075, 0.36, M.steel, [4.18, 1.1, 0], 'z'));
-  anchor('grille', N, 4.14, 1.5, 0.3);
+  N.add(cylAt(0.07, 0.5, M.dark, [4.3, 1.1, 0], 'z'));
+  N.add(cylAt(0.075, 0.36, M.steel, [4.3, 1.1, 0], 'z'));
+  anchor('grille', N, FX + 0.04, 1.42, 0.2);
 
-  // ============================================================ ĐUÔI XE
-  const rear = part('rear', V(-4.05, 1.4, 0), V(-1, 0.05, 0), 1.3, 0.25);
+  // ============================================================ ĐUÔI XE: mặt bát giác, biển XR-30, đèn hậu, móc kéo, ống xả
+  const rear = part('rear', V(-3.85, 1.7, 0), V(-1, 0.05, 0), 1.3, 0.25);
   const RR = rear.inner;
-  RR.add(prism([[-4.18, 1.0], [-3.98, 1.0], [-3.98, 1.82], [-4.12, 1.82], [-4.18, 1.7]], -1.12, 1.12, M.grey, 0.03));
-  for (const zs of [1, -1]) {
-    RR.add(box(-4.2, -4.17, 1.52, 1.72, zs * 0.78, zs * 1.02, M.black));
-    RR.add(box(-4.215, -4.19, 1.55, 1.69, zs * 0.8, zs * 1.0, M.tail));
-    boltRing(RR, [-4.2, 1.62, zs * 0.9], [-1, 0, 0], 0.13, 4, 'hex', M.bolt, Math.PI / 4);
+  RR.add(loft(-4.12, -3.55, ALL, [1, -1], M.white));
+  RR.add(cap(-4.12, -1, M.white));
+  RR.add(cap(-4.124, -1, M.plate, 0.86));
+  const BX = -4.13;
+  for (const sd of [1, -1]) {
+    rowOn(RR, 4, 0.08, sd, -4.05, -3.6, 0.15);
+    // đèn hậu đỏ: vỏ đen + hai khối đèn, 4 ốc
+    RR.add(box(BX - 0.04, BX, 1.82, 1.98, sd * 0.4, sd * 0.74, M.black));
+    for (const [z0, z1] of [[0.43, 0.55], [0.59, 0.71]]) RR.add(box(BX - 0.055, BX - 0.035, 1.85, 1.95, sd * z0, sd * z1, M.tail));
+    boltRing(RR, [BX - 0.04, 1.9, sd * 0.57], [-1, 0, 0], 0.15, 4, 'hex', M.bolt, Math.PI / 4);
+    RR.add(box(BX - 0.03, BX, 1.5, 1.6, sd * 0.5, sd * 0.62, M.tail));
+    // ống xả máy phát (đỏ rực khi overdrive)
+    RR.add(cylAt(0.06, 0.32, M.dark, [-3.95, 2.72, sd * 0.42]));
+    RR.add(cylAt(0.045, 0.02, M.glow, [-3.95, 2.89, sd * 0.42]));
   }
-  RR.add(box(-4.35, -4.17, 1.04, 1.18, -0.16, 0.16, M.dark));
-  RR.add(mesh(new THREE.TorusGeometry(0.07, 0.022, 8, 20), M.red, [-4.4, 1.11, 0]));
-  boltRow(RR, [-4.181, 1.06, -1.0], [-4.181, 1.06, 1.0], [-1, 0, 0], 0.25);
-  boltRow(RR, [-4.181, 1.4, -1.0], [-4.181, 1.4, 1.0], [-1, 0, 0], 0.25);
-  // ống xả máy phát (đỏ lên khi overdrive)
-  for (const zs of [1, -1]) {
-    RR.add(cylAt(0.06, 0.25, M.dark, [-4.08, 1.86, zs * 0.55]));
-    const g = cylAt(0.045, 0.02, M.glow, [-4.08, 1.99, zs * 0.55]);
-    RR.add(g);
-  }
+  // khoang kỹ thuật tối giữa đuôi + lá tản nhiệt
+  RR.add(box(BX - 0.02, BX, 1.66, 2.2, -0.34, 0.34, M.dark));
+  for (let i = 0; i < 7; i++) RR.add(box(BX - 0.04, BX - 0.02, 1.7 + i * 0.07, 1.73 + i * 0.07, -0.3, 0.3, M.plate));
+  const xrPlate = mesh(
+    new THREE.PlaneGeometry(0.56, 0.15),
+    decalMat(
+      canvasTex(512, 136, (g, w, h) => {
+        g.fillStyle = '#f3f2ee';
+        g.fillRect(0, 0, w, h);
+        g.strokeStyle = '#1b1c1f';
+        g.lineWidth = 10;
+        g.strokeRect(6, 6, w - 12, h - 12);
+        g.fillStyle = '#1b1c1f';
+        g.font = '900 92px "Arial Black", Arial, sans-serif';
+        g.textAlign = 'center';
+        g.textBaseline = 'middle';
+        g.fillText('XR-30', w / 2, h / 2 + 4);
+      }),
+    ),
+    [BX - 0.032, 1.42, 0],
+    false,
+  );
+  xrPlate.rotation.y = -Math.PI / 2;
+  RR.add(box(BX - 0.03, BX, 1.33, 1.51, -0.32, 0.32, M.dark));
+  RR.add(xrPlate);
+  for (const z of [-0.3, 0.3]) bolt(RR, [BX - 0.03, 1.42, z], [-1, 0, 0], 'hex', M.boltW);
+  boltRow(RR, [BX, 1.2, -0.62], [BX, 1.2, 0.62], [-1, 0, 0], 0.2);
+  boltRow(RR, [BX, 2.3, -0.5], [BX, 2.3, 0.5], [-1, 0, 0], 0.2);
+  // cản sau + móc kéo
+  RR.add(prism([[-4.38, 1.0], [-4.1, 1.0], [-4.1, 1.26], [-4.38, 1.2]], -0.95, 0.95, M.plate, 0.03));
+  RR.add(box(-4.48, -4.36, 1.04, 1.16, -0.14, 0.14, M.dark));
+  RR.add(mesh(new THREE.TorusGeometry(0.07, 0.022, 8, 20), M.red, [-4.53, 1.1, 0]));
+  boltRow(RR, [-4.381, 1.1, -0.85], [-4.381, 1.1, 0.85], [-1, 0, 0], 0.28);
 
-  // ============================================================ SÀN NẮP (deck) + giá đỡ bệ phóng
-  const deck = part('deck', V(-0.3, 1.9, 0), V(0, 1, 0), 1.7, 0.15);
+  // ============================================================ NÓC SAU (deck): vát nóc + nóc phía sau cabin, cửa kính, ăng-ten
+  const deck = part('deck', V(-1.7, 2.8, 0), V(0, 1, 0), 1.7, 0.15);
   const DK = deck.inner;
-  DK.add(prism([[-4.05, 1.8], [3.48, 1.8], [3.48, 1.96], [-3.85, 1.96], [-4.05, 1.86]], -1.12, 1.12, M.white, 0.03));
-  // rãnh chia tấm + ốc viền mỗi tấm
-  for (const x of [-2.75, -1.35, 0.45]) DK.add(box(x - 0.012, x + 0.012, 1.96, 1.965, -1.08, 1.08, M.dark));
-  for (const [x0, x1] of [[-3.8, -2.8], [-2.7, -1.4], [-1.3, 0.4]]) {
-    boltRow(DK, [x0, 1.962, 1.04], [x1, 1.962, 1.04], [0, 1, 0], 0.2);
-    boltRow(DK, [x0, 1.962, -1.04], [x1, 1.962, -1.04], [0, 1, 0], 0.2);
+  DK.add(loft(-3.55, 0.2, [5, 6], [1, -1], M.white));
+  for (const x of [-1.5, -3.0]) seam(DK, x, [5, 6], [1, -1]);
+  for (const sd of [1, -1]) {
+    win(DK, 5, sd, -1.3, -0.05, -1.15, -0.2);
+    win(DK, 5, sd, -2.85, -1.7, -2.7, -1.85);
+    rowOn(DK, 5, 0.03, sd, -3.5, 0.15, 0.17);
+    rowOn(DK, 6, 0.05, sd, -3.5, 0.15, 0.17);
   }
-  // nắp kiểm tra + lưới tản nhiệt máy phát
-  DK.add(box(-1.15, 0.25, 1.96, 1.975, -0.55, 0.55, M.grey));
-  for (let i = 0; i < 10; i++) DK.add(box(-1.05 + i * 0.13, -0.98 + i * 0.13, 1.975, 1.99, -0.45, 0.45, M.black));
-  boltRing(DK, [-0.45, 1.975, 0], [0, 1, 0], 0.62, 12);
-  // tay vịn đỏ hai bên
-  for (const zs of [1, -1]) {
-    DK.add(cable([[-3.6, 1.97, zs * 0.95], [-3.55, 2.12, zs * 0.95], [-3.0, 2.12, zs * 0.95], [-2.95, 1.97, zs * 0.95]], 0.018, M.red));
-  }
+  hatch(DK, -1.25, -0.65, 0.3);
+  // "30" sau nóc (nhìn từ trên)
+  const t30 = mesh(new THREE.PlaneGeometry(0.62, 0.34), N30mat, [-3.22, roofY(-3.22, 0) + 0.006, 0], false);
+  t30.up.set(1, 0, 0);
+  t30.lookAt(-3.22, 5, 0);
+  DK.add(t30);
+  ant(DK, -3.35, 0.55, 1.45);
+  ant(DK, -3.12, 0.66, 1.1);
+  ant(DK, -3.45, -0.48, 0.95);
+  ant(DK, -1.6, 0.62, 0.75);
 
-  // ============================================================ GIÁP HAI BÊN (vè + mô-đun giáp), mỗi bên một cụm
-  const fenderShape = () => {
-    const s = new THREE.Shape();
-    s.moveTo(-4.0, 1.5);
-    s.lineTo(-4.0, 2.0);
-    s.lineTo(-3.72, 2.18);
-    s.lineTo(3.5, 2.18);
-    s.lineTo(3.86, 1.95);
-    s.lineTo(3.86, 1.5);
-    const r = 0.95;
-    const dy = 1.5 - R0;
-    const dx = Math.sqrt(r * r - dy * dy);
-    const a0 = Math.atan2(dy, dx);
-    for (const x of AXLES) {
-      s.lineTo(x + dx, 1.5);
-      s.absarc(x, R0, r, a0, Math.PI - a0, false);
-    }
-    s.lineTo(-4.0, 1.5);
-    return s;
-  };
-  const N30 = canvasTex(512, 256, (g, w, h) => {
-    g.clearRect(0, 0, w, h);
-    g.save();
-    g.translate(w / 2, h / 2);
-    g.transform(1, 0, -0.18, 1, 0, 0);
-    g.font = '900 236px "Arial Black", Arial, sans-serif';
-    g.textAlign = 'center';
-    g.textBaseline = 'middle';
-    g.lineWidth = 14;
-    g.strokeStyle = '#1b1c1f';
-    g.strokeText('30', 0, 10);
-    g.fillStyle = '#d22b24';
-    g.fillText('30', 0, 10);
-    g.restore();
-  });
-  const N30mat = decalMat(N30);
-  for (const zs of [1, -1]) {
-    const arm = part(zs > 0 ? 'armorR' : 'armorL', V(0, 1.85, zs * 1.45), V(0, 0.12, zs), 1.8, 0.1);
+  // ============================================================ GIÁP HAI BÊN: gờ vai + vách trên, số 30 đỏ, cáp đỏ, hộp nối cáp
+  for (const sd of [1, -1]) {
+    const arm = part(sd > 0 ? 'armorR' : 'armorL', V(0, 2.15, sd * 1.0), V(0, 0.12, sd), 1.8, 0.1);
     const A = arm.inner;
-    A.add(prism(fenderShape(), zs > 0 ? 1.12 : -1.78, zs > 0 ? 1.78 : -1.12, M.white, 0.05));
-    const zo = zs * 1.781;
-    // sọc đỏ trên mép giáp + dải xám dưới
-    A.add(box(-3.6, 3.35, 2.08, 2.13, zs > 0 ? 1.776 : -1.79, zs > 0 ? 1.79 : -1.776, M.red));
-    // các mô-đun giáp bắt ốc lên vè: tấm xám nổi, 6–8 ốc mỗi tấm
-    const mods = [[-3.85, -2.1], [-0.3, 2.0], [3.25, 3.78]];
-    for (const [x0, x1] of mods) {
-      const zz = zs > 0 ? [1.78, 1.81] : [-1.81, -1.78];
-      A.add(box(x0, x1, 1.56, 2.02, zz[0], zz[1], x0 > 3 ? M.grey : M.white));
-      boltRow(A, [x0 + 0.06, 1.6, zs * 1.81], [x1 - 0.06, 1.6, zs * 1.81], [0, 0, zs], 0.28);
-      boltRow(A, [x0 + 0.06, 1.98, zs * 1.81], [x1 - 0.06, 1.98, zs * 1.81], [0, 0, zs], 0.28);
+    A.add(loft(-3.55, 3.55, [3, 4], [sd], M.white));
+    for (const x of [2.65, 1.55, -0.2, -2.2]) seam(A, x, [3, 4], [sd]);
+    // mô-đun giáp xám nổi hai đầu, ốc viền
+    for (const [x0, x1] of [[2.75, 3.45], [-3.45, -2.95]]) {
+      A.add(loft(x0, x1, [4], [sd], M.grey, 0.016));
+      rowOn(A, 4, 0.12, sd, x0 + 0.05, x1 - 0.05, 0.13, 'hex', M.bolt, 0.016);
+      rowOn(A, 4, 0.88, sd, x0 + 0.05, x1 - 0.05, 0.13, 'hex', M.bolt, 0.016);
     }
-    // "30" cỡ lớn trên mô-đun giữa
-    const d30 = mesh(new THREE.PlaneGeometry(1.5, 0.75), N30mat, [0.85, 1.79, zs * 1.815], false);
-    if (zs < 0) d30.rotation.y = Math.PI;
-    A.add(d30);
-    // viền cao su vòm bánh + đinh tán quanh vòm
-    for (const x of AXLES) {
-      const arch = mesh(new THREE.TorusGeometry(0.95, 0.035, 8, 40, Math.PI - 2 * Math.atan2(0.76, 0.57)), M.rubber, [x, R0, zs * 1.76]);
-      arch.rotation.z = Math.atan2(0.76, 0.57);
-      A.add(arch);
-      for (let i = 0; i < 9; i++) {
-        const a = Math.atan2(0.76, 0.57) + ((Math.PI - 2 * Math.atan2(0.76, 0.57)) * (i + 0.5)) / 9;
-        bolt(A, [x + Math.cos(a) * 1.02, R0 + Math.sin(a) * 1.02, zo], [0, 0, zs], 'rivet');
-      }
+    rowOn(A, 4, 0.04, sd, -3.5, 3.5, 0.18);
+    rowOn(A, 4, 0.96, sd, -3.5, 3.5, 0.18);
+    rowOn(A, 3, 0.5, sd, -3.5, 3.5, 0.3, 'hex');
+    // số 30 đỏ cỡ lớn
+    decalOn(A, N30mat, 1.3, 0.62, -1.05, 4, 0.5, sd, 0.016);
+    // cáp đỏ võng theo vách trên, có kẹp, chạy về hộp nối phía sau
+    for (const [off, r] of [[0, 0.022], [0.07, 0.016]]) {
+      const pts = [[3.45, 0.3], [2.6, 0.6], [1.6, 0.28], [0.45, 0.66], [-0.3, 0.3], [-1.9, 0.68], [-2.62, 0.45]].map(([x, k]) => surf(x, 4, k + off, sd, 0.045));
+      A.add(cable(pts, r, M.red));
     }
-    // bậc lên xuống + giá ống phóng EMP bên hông
-    A.add(box(2.05, 2.65, 1.5, 1.54, zs > 0 ? 1.6 : -1.9, zs > 0 ? 1.9 : -1.6, M.plate));
-    A.add(cable([[-3.6, 2.2, zs * 1.6], [-1.5, 2.22, zs * 1.62], [0.4, 2.2, zs * 1.6]], 0.02, M.red));
-    if (zs > 0) anchor('armor', A, 0.85, 1.6, 1.82);
+    for (const [x, k] of [[2.6, 0.62], [0.45, 0.68], [-1.9, 0.7]]) {
+      const p = surf(x, 4, k, sd, 0.03);
+      A.add(box(x - 0.05, x + 0.05, p[1] - 0.05, p[1] + 0.07, p[2] - 0.03, p[2] + 0.03, M.dark));
+      bolt(A, [x, p[1] + 0.06, p[2] + sd * 0.03], [0, 0, sd]);
+    }
+    {
+      const p = surf(-2.78, 4, 0.5, sd, 0.05);
+      A.add(box(-2.98, -2.58, p[1] - 0.17, p[1] + 0.17, p[2] - 0.05, p[2] + 0.05, M.dark));
+      for (let j = 0; j < 4; j++) A.add(cylAt(0.032, 0.06, M.red, [-2.62 + 0.001, p[1] - 0.11 + j * 0.075, p[2]], 'x', 12));
+      boltRing(A, [-2.78, p[1], p[2] + sd * 0.05], [0, 0, sd], 0.2, 6);
+    }
+    // giá trên của giảm xóc dưới gờ vai
+    AXLES.forEach((x, j) => {
+      const xt = x + CD[j] * 0.75;
+      A.add(box(xt - 0.08, xt + 0.08, 1.7, 1.84, sd * 0.88, sd * 1.06, M.dark));
+      bolt(A, [xt + 0.085, 1.78, sd * 0.99], [1, 0, 0]);
+      bolt(A, [xt - 0.085, 1.78, sd * 0.99], [-1, 0, 0]);
+    });
+    if (sd > 0) anchor('armor', A, -1.05, 2.2, 1.1);
   }
 
-  // ============================================================ CABIN (khối gãy mặt, kính, đèn mái, ăng-ten, ống phóng EMP)
-  const cabin = part('cabin', V(1.9, 2.45, 0), V(0.05, 1, 0), 2.7, 0.05);
+  // ============================================================ CABIN: vát nóc + nóc trước, dãy cửa kính, giàn đèn hổ phách, ăng-ten
+  const cabin = part('cabin', V(1.9, 2.8, 0), V(0.05, 1, 0), 2.7, 0.05);
   const CB = cabin.inner;
-  const CAB = [[0.5, 1.96], [3.25, 1.96], [3.32, 2.22], [2.55, 2.95], [0.75, 2.98], [0.5, 2.62]];
-  CB.add(prism(CAB, -1.0, 1.0, M.white, 0.1));
-  // kính chắn gió: khung tối + kính, hai cần gạt
-  const ws = (k, z) => {
-    const x = 3.32 + (2.55 - 3.32) * k;
-    const y = 2.22 + (2.95 - 2.22) * k;
-    return [x + 0.004, y + 0.004, z];
-  };
-  CB.add(quad(ws(0.06, -0.86), ws(0.06, 0.86), ws(0.94, 0.86), ws(0.94, -0.86), M.dark));
-  const wsg = (k, z) => {
-    const p = ws(k, z);
-    return [p[0] + 0.005, p[1] + 0.005, z];
-  };
-  CB.add(quad(wsg(0.11, -0.8), wsg(0.11, 0.8), wsg(0.9, 0.8), wsg(0.9, -0.8), M.glass));
-  CB.add(box(2.6, 2.66, 2.55, 2.58, -0.02, 0.02, M.dark));
-  for (const z of [-0.35, 0.35]) {
-    const wp = ws(0.12, z);
-    const wiper = mesh(new THREE.BoxGeometry(0.012, 0.012, 0.62), M.black, [wp[0] + 0.012, wp[1] + 0.01, z + 0.05]);
-    wiper.rotation.y = 0.35;
-    CB.add(wiper);
-  }
-  for (let i = 0; i <= 8; i++) bolt(CB, ws(0.03, -0.86 + i * 0.215), [0.69, 0.72, 0], 'rivet');
-  for (let i = 0; i <= 8; i++) bolt(CB, ws(0.97, -0.86 + i * 0.215), [0.69, 0.72, 0], 'rivet');
-  // cửa sổ bên: khung tối + kính + đinh tán khung
-  const WIN = [
-    [[2.95, 2.33], [2.45, 2.82], [1.62, 2.84], [1.62, 2.3]],
-    [[1.48, 2.3], [1.48, 2.84], [0.86, 2.85], [0.74, 2.42]],
-  ];
-  for (const zs of [1, -1]) {
-    for (const w of WIN) {
-      CB.add(sidePoly(outset(w, 0.05), zs * 1.002, M.dark));
-      CB.add(sidePoly(w, zs * 1.006, M.glass));
-      const o = outset(w, 0.035);
-      for (let i = 0; i < o.length; i++) {
-        const a = o[i];
-        const b = o[(i + 1) % o.length];
-        const L = Math.hypot(b[0] - a[0], b[1] - a[1]);
-        const k = Math.max(1, Math.round(L / 0.16));
-        for (let j = 0; j < k; j++) bolt(CB, [a[0] + ((b[0] - a[0]) * j) / k, a[1] + ((b[1] - a[1]) * j) / k, zs * 1.004], [0, 0, zs], 'rivet');
-      }
-    }
-    // khe cửa + bản lề + tay nắm đỏ
-    CB.add(box(1.53, 1.56, 2.02, 2.92, zs > 0 ? 1.0 : -1.006, zs > 0 ? 1.006 : -1.0, M.dark));
-    CB.add(box(2.98, 3.01, 2.02, 2.3, zs > 0 ? 1.0 : -1.006, zs > 0 ? 1.006 : -1.0, M.dark));
-    for (const y of [2.15, 2.7]) CB.add(cylAt(0.025, 0.1, M.steel, [3.0, y, zs * 1.01]));
-    CB.add(box(2.1, 2.34, 2.18, 2.22, zs > 0 ? 1.0 : -1.03, zs > 0 ? 1.03 : -1.0, M.red));
-    // gương chiếu hậu
-    CB.add(box(3.05, 3.12, 2.35, 2.38, zs * 1.0, zs * 1.25, M.dark));
-    CB.add(box(3.02, 3.1, 2.3, 2.52, zs * 1.22, zs * 1.36, M.white));
-    // ống phóng lựu EMP: cụm 4 ống trên vai cabin
+  CB.add(loft(0.2, 3.55, [5, 6], [1, -1], M.white));
+  seam(CB, 1.98, [5, 6], [1, -1]);
+  for (const sd of [1, -1]) {
+    win(CB, 5, sd, 2.15, 3.38, 2.3, 3.2);
+    win(CB, 5, sd, 0.4, 1.85, 0.55, 1.7);
+    rowOn(CB, 5, 0.03, sd, 0.25, 3.5, 0.17);
+    rowOn(CB, 6, 0.05, sd, 0.25, 3.5, 0.17);
+    // ống phóng lựu EMP: cụm 3 ống trên vai nóc
     const emp = new THREE.Group();
-    emp.position.set(0.85, 3.0, zs * 0.78);
-    emp.rotation.set(zs * 0.35, 0, 0.55);
-    for (let i = 0; i < 4; i++) {
-      const t = cylAt(0.055, 0.34, M.dark, [0, 0.17, (i - 1.5) * 0.12], 'y', 16);
-      emp.add(t);
-      const cap = mesh(new THREE.TorusGeometry(0.05, 0.012, 8, 18), M.red, [0, 0.345, (i - 1.5) * 0.12]);
-      cap.rotation.x = Math.PI / 2;
-      emp.add(cap);
+    emp.position.set(0.32, roofY(0.32, 0.62) + 0.03, sd * 0.62);
+    emp.rotation.set(sd * 0.45, 0, 0.55);
+    for (let i = 0; i < 3; i++) {
+      emp.add(cylAt(0.05, 0.3, M.dark, [0, 0.15, (i - 1) * 0.11], 'y', 16));
+      const capR = mesh(new THREE.TorusGeometry(0.045, 0.011, 8, 18), M.red, [0, 0.305, (i - 1) * 0.11]);
+      capR.rotation.x = Math.PI / 2;
+      emp.add(capR);
     }
-    emp.add(mesh(new THREE.BoxGeometry(0.2, 0.06, 0.56), M.plate, [0, 0, 0]));
+    emp.add(mesh(new THREE.BoxGeometry(0.18, 0.05, 0.42), M.plate, [0, 0, 0]));
     CB.add(emp);
-    for (const dz of [-0.24, 0.24]) bolt(CB, [0.85, 2.99, zs * 0.78 + dz], [0, 1, 0]);
   }
-  // "30" trên mái
-  const r30 = mesh(new THREE.PlaneGeometry(1.5, 0.75), N30mat, [1.65, 2.985, 0], false);
-  r30.rotation.x = -Math.PI / 2;
-  CB.add(r30);
-  boltRow(CB, [0.8, 2.982, 0.88], [2.45, 2.957, 0.88], [0, 1, 0], 0.2, 'rivet');
-  boltRow(CB, [0.8, 2.982, -0.88], [2.45, 2.957, -0.88], [0, 1, 0], 0.2, 'rivet');
-  // dàn đèn mái: thanh tối, 8 LED, hai đèn hổ phách hai đầu, 2 chân bắt ốc
-  CB.add(box(2.3, 2.46, 2.98, 3.13, -0.86, 0.86, M.black));
-  for (let i = 0; i < 8; i++) CB.add(box(2.455, 2.47, 3.0, 3.11, -0.78 + i * 0.2, -0.64 + i * 0.2, M.led));
-  for (const zs of [1, -1]) {
-    CB.add(box(2.31, 2.47, 3.0, 3.11, zs * 0.86, zs * 0.95, M.amber));
-    CB.add(box(2.28, 2.48, 2.955, 2.985, zs * 0.55 - 0.06, zs * 0.55 + 0.06, M.plate));
-    bolt(CB, [2.31, 2.985, zs * 0.55], [0, 1, 0]);
-    bolt(CB, [2.45, 2.985, zs * 0.55], [0, 1, 0]);
+  hatch(CB, 1.0, 1.6, 0.3);
+  // giàn đèn trước: khung đen, 2 hàng × 4 đèn hổ phách, dải LED dưới
+  CB.add(box(2.12, 2.48, 2.9, 2.97, -0.64, 0.64, M.black));
+  for (const sd of [1, -1]) {
+    CB.add(box(2.2, 2.4, roofY(2.3, 0.56), 2.92, sd * 0.56 - 0.04, sd * 0.56 + 0.04, M.dark));
+    bolt(CB, [2.24, 2.97, sd * 0.56], [0, 1, 0]);
+    bolt(CB, [2.36, 2.97, sd * 0.56], [0, 1, 0]);
   }
-  // ăng-ten: đế + cần + bi đầu
-  for (const [x, z, h] of [[0.9, 0.55, 1.05], [0.95, -0.6, 0.8]]) {
-    CB.add(cylAt(0.05, 0.06, M.dark, [x, 3.01, z]));
-    const rod = cylAt(0.008, h, M.black, [x - 0.06, 3.01 + h / 2, z], 'y', 8);
-    rod.rotation.z = 0.12;
-    CB.add(rod);
-    CB.add(mesh(new THREE.SphereGeometry(0.018, 10, 8), M.red, [x - 0.06 - Math.sin(0.12) * h * 0.5 - 0.06, 3.01 + h * 0.995, z]));
-    boltRing(CB, [x, 3.04, z], [0, 1, 0], 0.035, 4);
+  for (const y of [3.05, 3.21]) {
+    CB.add(box(2.16, 2.44, y + 0.075, y + 0.085, -0.62, 0.62, M.dark));
+    for (let c = 0; c < 4; c++) {
+      const z = -0.45 + c * 0.3;
+      CB.add(box(2.2, 2.42, y - 0.075, y + 0.075, z - 0.075, z + 0.075, M.black));
+      CB.add(box(2.41, 2.435, y - 0.057, y + 0.057, z - 0.057, z + 0.057, M.amber));
+    }
   }
-  // cáp đỏ: dàn đèn → mái → ăng-ten; mái → bệ phóng
-  CB.add(cable([[2.3, 3.0, 0.3], [1.8, 3.0, 0.42], [1.1, 3.0, 0.5], [0.92, 3.02, 0.55]], 0.016, M.red));
-  CB.add(cable([[0.6, 2.9, -0.3], [0.3, 2.5, -0.35], [0.1, 2.08, -0.4], [-0.9, 2.0, -0.45], [-1.6, 2.06, -0.4]], 0.022, M.red));
-  // ghế + vô-lăng thấy qua kính
-  CB.add(box(1.6, 2.0, 2.05, 2.25, -0.3, 0.3, M.dark));
-  CB.add(box(1.55, 1.65, 2.25, 2.75, -0.3, 0.3, M.dark));
-  const wheelS = mesh(new THREE.TorusGeometry(0.16, 0.02, 8, 24), M.black, [2.4, 2.45, 0]);
-  wheelS.rotation.y = Math.PI / 2;
-  wheelS.rotation.x = 0.5;
-  CB.add(wheelS);
-  anchor('cabin', CB, 1.2, 2.6, 1.0);
-  anchor('lightbar', CB, 2.46, 3.1, 0.6);
+  CB.add(box(2.42, 2.45, 2.92, 2.96, -0.5, 0.5, M.led));
+  // giàn đèn giữa: giá đỏ + 4 đèn
+  CB.add(box(0.8, 1.0, 2.9, 2.96, -0.5, 0.5, M.red));
+  for (let c = 0; c < 4; c++) {
+    const z = -0.36 + c * 0.24;
+    CB.add(box(0.82, 0.98, 2.96, 3.1, z - 0.065, z + 0.065, M.black));
+    CB.add(box(0.975, 0.995, 2.975, 3.085, z - 0.05, z + 0.05, M.amber));
+    bolt(CB, [0.9, 2.96, z + 0.09], [0, 1, 0]);
+  }
+  ant(CB, 1.45, 0.58, 1.2);
+  ant(CB, 0.55, -0.6, 0.8);
+  // cáp đỏ: giàn đèn → nóc → ăng-ten; nóc → bệ phóng
+  CB.add(cable([[2.2, 2.94, 0.32], [1.8, 2.93, 0.42], [1.5, 2.92, 0.55]], 0.016, M.red));
+  CB.add(cable([[0.85, 2.93, -0.3], [0.5, 2.92, -0.36], [0.22, 2.91, -0.38]], 0.02, M.red));
+  anchor('cabin', CB, 1.15, 2.66, 0.95);
+  anchor('lightbar', CB, 2.43, 3.2, 0.45);
 
-  // ============================================================ BỆ TÊN LỬA 12 ỐNG (bệ xoay bắt ốc, càng, hộp phóng, railgun đồng trục)
-  const pod = part('pod', V(-2.35, 2.5, 0), V(-0.35, 1, 0), 3.3, 0);
+  // ============================================================ BỆ TÊN LỬA: trống xoay 12 ống trên nóc sau (bệ xoay, càng chữ U, trống, mặt bát giác)
+  const YB0 = 2.9;
+  const pod = part('pod', V(-2.35, 3.4, 0), V(-0.35, 1, 0), 3.3, 0);
   const PD = pod.inner;
-  PD.add(cylAt(0.66, 0.1, M.plate, [-2.35, 2.01, 0], 'y', 40));
-  PD.add(cylAt(0.6, 0.05, M.dark, [-2.35, 2.085, 0], 'y', 40));
-  boltRing(PD, [-2.35, 2.06, 0], [0, 1, 0], 0.62, 20);
-  boltRing(PD, [-2.35, 2.11, 0], [0, 1, 0], 0.5, 14);
+  PD.add(cylAt(0.62, 0.08, M.plate, [-2.35, YB0 + 0.02, 0], 'y', 40));
+  PD.add(cylAt(0.56, 0.05, M.dark, [-2.35, YB0 + 0.085, 0], 'y', 40));
+  boltRing(PD, [-2.35, YB0 + 0.06, 0], [0, 1, 0], 0.59, 20);
+  boltRing(PD, [-2.35, YB0 + 0.11, 0], [0, 1, 0], 0.47, 14);
   const yaw = new THREE.Group();
-  yaw.position.set(-2.35, 2.11, 0);
+  yaw.position.set(-2.35, YB0 + 0.11, 0);
   PD.add(yaw);
-  yaw.add(cylAt(0.4, 0.18, M.white, [0, 0.09, 0], 'y', 32));
-  const yawRing = mesh(new THREE.TorusGeometry(0.4, 0.02, 8, 40), M.red, [0, 0.18, 0]);
+  yaw.add(cylAt(0.4, 0.16, M.white, [0, 0.08, 0], 'y', 32));
+  const yawRing = mesh(new THREE.TorusGeometry(0.4, 0.02, 8, 40), M.red, [0, 0.16, 0]);
   yawRing.rotation.x = Math.PI / 2; // xoay vòng, không xoay cả bệ (add() trả về nhóm cha)
   yaw.add(yawRing);
+  const PW = 0.5;
   const YB = [];
   for (const zs of [1, -1]) {
-    yaw.add(prism([[-0.35, 0.12], [0.35, 0.12], [0.22, 0.74], [-0.22, 0.74]], zs > 0 ? 0.66 : -0.74, zs > 0 ? 0.74 : -0.66, M.grey, 0.015));
-    yaw.add(cylAt(0.11, 0.12, M.dark, [0, 0.6, zs * 0.74], 'z'));
-    YB.push([0, 0.6, zs * 0.8, 0, 0, zs]);
-    for (const [x, y] of [[-0.24, 0.2], [0.24, 0.2], [-0.14, 0.64], [0.14, 0.64]]) YB.push([x, y, zs * 0.745, 0, 0, zs]);
+    yaw.add(prism([[-0.32, 0.1], [0.32, 0.1], [0.2, 0.66], [-0.2, 0.66]], zs > 0 ? PW + 0.02 : -(PW + 0.1), zs > 0 ? PW + 0.1 : -(PW + 0.02), M.grey, 0.015));
+    yaw.add(cylAt(0.11, 0.12, M.dark, [0, 0.58, zs * (PW + 0.1)], 'z'));
+    YB.push([0, 0.58, zs * (PW + 0.16), 0, 0, zs]);
+    for (const [x, y] of [[-0.24, 0.2], [0.24, 0.2], [-0.14, 0.6], [0.14, 0.6]]) YB.push([x, y, zs * (PW + 0.1), 0, 0, zs]);
   }
   for (const b of YB) bolt(yaw, b.slice(0, 3), b.slice(3));
   const pitch = new THREE.Group();
-  pitch.position.set(0, 0.6, 0);
+  pitch.position.set(0, 0.58, 0);
   yaw.add(pitch);
-  // hộp phóng: tấm trên / dưới / hai bên / sau, mặt trước để hở thấy 12 miệng ống đỏ
-  const PL = 0.85;
-  const PH = 0.42;
-  const PW = 0.62;
-  pitch.add(box(-PL, PL, PH - 0.05, PH, -PW, PW, M.white));
-  pitch.add(box(-PL, PL, -PH, -PH + 0.05, -PW, PW, M.white));
-  for (const zs of [1, -1]) {
-    pitch.add(box(-PL, PL, -PH, PH, zs > 0 ? PW - 0.05 : -PW, zs > 0 ? PW : -PW + 0.05, M.white));
-    pitch.add(box(-PL + 0.1, PL - 0.1, -0.05, 0.05, zs > 0 ? PW : -PW - 0.012, zs > 0 ? PW + 0.012 : -PW, M.red));
-    boltRow(pitch, [-PL + 0.06, PH - 0.06, zs * PW], [PL - 0.06, PH - 0.06, zs * PW], [0, 0, zs], 0.17);
-    boltRow(pitch, [-PL + 0.06, -PH + 0.06, zs * PW], [PL - 0.06, -PH + 0.06, zs * PW], [0, 0, zs], 0.17);
+  const PL = 0.72; // mặt trước trống (tên lửa ra theo +x)
+  const PH = 0.46; // bán kính trống
+  pitch.add(cylAt(PH, 1.36, M.white, [0, 0, 0], 'x', 40));
+  // đai xám bắt ốc quanh trống
+  for (const x of [-0.52, -0.2, 0.12, 0.44]) {
+    pitch.add(cylAt(PH + 0.018, 0.06, M.grey, [x, 0, 0], 'x', 40));
+    for (let k = 0; k < 16; k++) {
+      const a = (k / 16) * Math.PI * 2;
+      bolt(pitch, [x, Math.cos(a) * (PH + 0.018), Math.sin(a) * (PH + 0.018)], [0, Math.cos(a), Math.sin(a)]);
+    }
   }
-  pitch.add(box(-PL - 0.04, -PL, -PH, PH, -PW, PW, M.grey));
-  boltRow(pitch, [-0.8, PH, PW - 0.06], [0.8, PH, PW - 0.06], [0, 1, 0], 0.2);
-  boltRow(pitch, [-0.8, PH, -PW + 0.06], [0.8, PH, -PW + 0.06], [0, 1, 0], 0.2);
+  // sọc đỏ dọc trống + nắp sau tối có cánh
+  pitch.add(box(-0.66, 0.66, PH - 0.01, PH + 0.012, -0.05, 0.05, M.red));
+  pitch.add(cylAt(0.36, 0.3, M.dark, [-0.83, 0, 0], 'x', 32));
+  for (let k = 0; k < 8; k++) {
+    const a = (k / 8) * Math.PI * 2;
+    const f = box(-0.97, -0.7, -0.015, 0.015, 0.34, 0.42, M.plate);
+    const fg = new THREE.Group();
+    fg.rotation.x = a;
+    fg.add(f);
+    pitch.add(fg);
+  }
+  boltRing(pitch, [-0.98, 0, 0], [-1, 0, 0], 0.28, 10);
+  // mặt trước bát giác: viền đỏ + tấm trắng + 12 miệng ống đỏ
+  const face = cylAt(0.54, 0.06, M.red, [PL - 0.03, 0, 0], 'x', 8);
+  face.rotation.x = Math.PI / 8;
+  pitch.add(face);
+  const face2 = cylAt(0.47, 0.05, M.white, [PL, 0, 0], 'x', 8);
+  face2.rotation.x = Math.PI / 8;
+  pitch.add(face2);
   const TUBES = [];
-  for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) TUBES.push([0.23 * (1 - r) + 0.0, -0.405 + c * 0.27]);
+  for (let k = 0; k < 9; k++) {
+    const a = Math.PI / 2 + (k / 9) * Math.PI * 2;
+    TUBES.push([Math.sin(a) * 0.3, Math.cos(a) * 0.3]);
+  }
+  for (let k = 0; k < 3; k++) {
+    const a = Math.PI / 6 + (k / 3) * Math.PI * 2;
+    TUBES.push([Math.sin(a) * 0.105, Math.cos(a) * 0.105]);
+  }
   for (const [y, z] of TUBES) {
-    pitch.add(cylAt(0.105, PL * 2 - 0.02, M.dark, [0.01, y, z], 'x', 20));
-    const lip = mesh(new THREE.TorusGeometry(0.1, 0.02, 8, 24), M.red, [PL + 0.005, y, z]);
+    pitch.add(cylAt(0.078, 0.06, M.dark, [PL + 0.03, y, z], 'x', 20));
+    const lip = mesh(new THREE.TorusGeometry(0.072, 0.017, 8, 24), M.red, [PL + 0.062, y, z]);
     lip.rotation.y = Math.PI / 2;
     pitch.add(lip);
-    const mouth = cylAt(0.085, 0.01, M.red, [PL - 0.06, y, z], 'x', 20);
-    pitch.add(mouth);
+    pitch.add(cylAt(0.064, 0.01, M.red, [PL + 0.01, y, z], 'x', 20));
   }
-  // nẹp trước giữa các ống + ốc nẹp
-  for (const y of [0.115, -0.115]) pitch.add(box(PL - 0.02, PL + 0.01, y - 0.012, y + 0.012, -PW + 0.05, PW - 0.05, M.plate));
-  for (const y of [0.115, -0.115]) boltRow(pitch, [PL + 0.012, y, -0.5], [PL + 0.012, y, 0.5], [1, 0, 0], 0.27);
-  // railgun đồng trục bên phải: nòng đôi ray + cuộn tụ điện
+  for (let k = 0; k < 8; k++) {
+    const a = Math.PI / 8 + (k / 8) * Math.PI * 2;
+    bolt(pitch, [PL + 0.026, Math.sin(a) * 0.45, Math.cos(a) * 0.45], [1, 0, 0], 'hex', M.boltW);
+  }
+  // railgun đồng trục trên vai phải trống: nòng đôi ray + cuộn tụ điện
   const rg = new THREE.Group();
-  rg.position.set(0, 0.05, PW + 0.26);
-  for (const dy of [-0.045, 0.045]) rg.add(box(-0.6, 1.35, dy - 0.018, dy + 0.018, -0.03, 0.03, M.steel));
-  rg.add(box(-0.7, 0.1, -0.1, 0.1, -0.1, 0.1, M.dark));
-  for (let i = 0; i < 5; i++) rg.add(cylAt(0.11, 0.04, M.red, [-0.6 + i * 0.16, 0, 0], 'x', 20));
-  rg.add(box(1.3, 1.38, -0.08, 0.08, -0.06, 0.06, M.dark));
-  for (const x of [-0.55, -0.05]) bolt(rg, [x, 0.1, 0], [0, 1, 0]);
+  rg.position.set(0, 0.32, PW - 0.08);
+  for (const dy of [-0.04, 0.04]) rg.add(box(-0.5, 1.25, dy - 0.016, dy + 0.016, -0.028, 0.028, M.steel));
+  rg.add(box(-0.6, 0.1, -0.09, 0.09, -0.09, 0.09, M.dark));
+  for (let i = 0; i < 5; i++) rg.add(cylAt(0.1, 0.035, M.red, [-0.52 + i * 0.14, 0, 0], 'x', 20));
+  rg.add(box(1.2, 1.28, -0.07, 0.07, -0.05, 0.05, M.dark));
+  for (const x of [-0.45, -0.05]) bolt(rg, [x, 0.09, 0], [0, 1, 0]);
   pitch.add(rg);
-  pitch.add(box(-0.4, 0.2, -0.06, 0.06, PW, PW + 0.2, M.dark));
+  pitch.add(box(-0.4, 0.2, 0.2, 0.3, 0.25, PW - 0.08, M.dark));
   // cáp cấp điện bệ phóng
-  PD.add(cable([[-1.6, 2.06, -0.4], [-1.9, 2.12, -0.45], [-2.1, 2.2, -0.42]], 0.022, M.red));
-  // tên lửa: 12 thân trắng, mũi đỏ, đuôi lửa; ngồi sẵn trong ống
-  const RK_BODY = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.07, 0.07, 0.9, 14).rotateZ(-Math.PI / 2), M.white, 12);
-  const RK_NOSE = new THREE.InstancedMesh(new THREE.ConeGeometry(0.07, 0.2, 14).rotateZ(-Math.PI / 2).translate(0.55, 0, 0), M.red, 12);
-  const RK_FIN = new THREE.InstancedMesh(new THREE.BoxGeometry(0.16, 0.2, 0.012).translate(-0.38, 0, 0), M.red, 12);
-  const RK_FLAME = new THREE.InstancedMesh(new THREE.ConeGeometry(0.06, 0.7, 12).rotateZ(Math.PI / 2).translate(-0.8, 0, 0), M.flame, 12);
+  PD.add(cable([[-1.55, YB0 + 0.02, -0.32], [-1.85, YB0 + 0.08, -0.42], [-2.1, YB0 + 0.16, -0.4]], 0.022, M.red));
+  // tên lửa: 12 thân trắng, mũi đỏ ló khỏi miệng ống, đuôi lửa
+  const RK_BODY = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.06, 0.06, 0.9, 14).rotateZ(-Math.PI / 2), M.white, 12);
+  const RK_NOSE = new THREE.InstancedMesh(new THREE.ConeGeometry(0.06, 0.2, 14).rotateZ(-Math.PI / 2).translate(0.55, 0, 0), M.red, 12);
+  const RK_FIN = new THREE.InstancedMesh(new THREE.BoxGeometry(0.16, 0.18, 0.012).translate(-0.38, 0, 0), M.red, 12);
+  const RK_FLAME = new THREE.InstancedMesh(new THREE.ConeGeometry(0.055, 0.7, 12).rotateZ(Math.PI / 2).translate(-0.8, 0, 0), M.flame, 12);
   for (const im of [RK_BODY, RK_NOSE, RK_FIN, RK_FLAME]) {
     im.castShadow = im !== RK_FLAME;
     im.frustumCulled = false;
     pitch.add(im);
   }
-  anchor('pod', pitch, PL, PH, 0);
+  anchor('pod', pitch, PL + 0.06, 0.2, 0);
 
-  // ============================================================ BÁNH (6) + GIẢM XÓC (6)
+  // ============================================================ BÁNH (6): lốp bóng, gai đá tròn, mâm vòm trắng, huy hiệu đỏ
   // bánh dựng hướng ra ngoài theo +z cục bộ; bánh bên trái quay nhóm 180° quanh y
-  const tireProf = [[0.46, -0.3], [0.6, -0.312], [0.67, -0.3], [0.7, -0.26], [0.705, 0], [0.7, 0.26], [0.67, 0.3], [0.6, 0.312], [0.46, 0.3]].map(([r, y]) => new THREE.Vector2(r, y));
-  const TIRE = new THREE.LatheGeometry(tireProf, 56).rotateX(Math.PI / 2);
-  const LUGG = new THREE.CylinderGeometry(0.064, 0.064, 0.05, 6);
-  const SIDELUG = new THREE.BoxGeometry(0.05, 0.1, 0.03);
-  const RIM = new THREE.LatheGeometry([[0.44, -0.28], [0.46, -0.27], [0.46, 0.25], [0.44, 0.27]].map(([r, y]) => new THREE.Vector2(r, y)), 48).rotateX(Math.PI / 2);
-  const DISC = new THREE.LatheGeometry([[0.0, 0.285], [0.13, 0.285], [0.16, 0.26], [0.36, 0.25], [0.41, 0.27], [0.455, 0.27], [0.455, 0.2]].map(([r, y]) => new THREE.Vector2(r, y)), 48).rotateX(Math.PI / 2);
-  const emblem = canvasTex(256, 256, (g, w) => {
+  const V2 = (pts) => pts.map(([r, y]) => new THREE.Vector2(r, y));
+  const TIRE = new THREE.LatheGeometry(V2([[0.55, -0.37], [0.68, -0.4], [0.79, -0.39], [0.85, -0.34], [0.875, -0.2], [0.88, 0], [0.875, 0.2], [0.85, 0.34], [0.79, 0.39], [0.68, 0.4], [0.55, 0.37]]), 64).rotateX(Math.PI / 2);
+  const RIM = new THREE.LatheGeometry(V2([[0.53, -0.36], [0.55, -0.35], [0.55, 0.35], [0.53, 0.36]]), 48).rotateX(Math.PI / 2);
+  // mâm vòm: biên dạng từ trong ra ngoài (u quanh vòng, v theo điểm biên dạng → tô hình in lên đúng vòng bán kính)
+  const HUBP = [[0.31, 0.475], [0.32, 0.495], [0.42, 0.49], [0.58, 0.475], [0.7, 0.445], [0.755, 0.41], [0.75, 0.37]];
+  const HUB = new THREE.LatheGeometry(V2(HUBP), 72).rotateX(Math.PI / 2);
+  const vOfR = (r) => {
+    for (let j = 0; j < 5; j++) {
+      const [a, b] = [HUBP[j][0], HUBP[j + 1][0]];
+      if (r >= a && r <= b) return (j + (r - a) / (b - a)) / (HUBP.length - 1);
+    }
+    return r < 0.32 ? 0 : 5 / 6;
+  };
+  const hubTex = canvasTex(2048, 512, (g, w, h) => {
+    const Y = (r) => vOfR(r) * h;
+    g.fillStyle = '#efeee9';
+    g.fillRect(0, 0, w, h);
+    // đường ghép tấm: vòng + nan
+    g.fillStyle = '#5b5e64';
+    for (const [r, t] of [[0.43, 3], [0.585, 4], [0.695, 4]]) g.fillRect(0, Y(r) - t / 2, w, t);
+    for (let k = 0; k < 6; k++) g.fillRect(((k + 0.04) / 6) * w - 2, Y(0.43), 4, Y(0.695) - Y(0.43));
+    // cụm ô đỏ kiểu ký hiệu
     g.fillStyle = '#d22b24';
-    g.beginPath();
-    for (let i = 0; i < 6; i++) g.lineTo(w / 2 + Math.cos((i / 6) * Math.PI * 2) * 120, w / 2 + Math.sin((i / 6) * Math.PI * 2) * 120);
-    g.fill();
-    g.strokeStyle = '#f3f2ee';
-    g.lineWidth = 10;
-    g.beginPath();
-    g.arc(w / 2, w / 2, 78, 0, Math.PI * 2);
-    g.stroke();
-    g.fillStyle = '#f3f2ee';
-    g.font = '900 70px "Arial Black", Arial, sans-serif';
-    g.textAlign = 'center';
+    const glyph = (u0, r0, r1, cols, mask) => {
+      const y0 = Y(r0);
+      const y1 = Y(r1);
+      const ch = (y1 - y0) / 3;
+      const cw = ch * 0.62;
+      for (let c = 0; c < cols; c++) for (let rr = 0; rr < 3; rr++) if (mask[(c * 3 + rr) % mask.length]) g.fillRect(u0 * w + c * cw * 1.25, y0 + rr * ch + 2, cw, ch - 4);
+    };
+    glyph(0.3, 0.45, 0.565, 7, [1, 1, 0, 1, 0, 1, 0, 1, 1, 1, 1, 0, 0, 1, 1]);
+    glyph(0.63, 0.6, 0.685, 4, [1, 0, 1, 1, 1, 0, 0, 1]);
+    glyph(0.88, 0.45, 0.565, 3, [1, 1, 1, 0, 1, 0]);
+    // XR-30 đỏ chạy theo vành
+    g.save();
+    g.translate(0.075 * w, (Y(0.6) + Y(0.69)) / 2);
+    g.scale(1.6, 1);
+    g.transform(1, 0, -0.2, 1, 0, 0);
+    g.font = `900 ${Math.round((Y(0.69) - Y(0.6)) * 0.95)}px "Arial Black", Arial, sans-serif`;
     g.textBaseline = 'middle';
-    g.fillText('XR', w / 2, w / 2 + 4);
+    g.fillText('XR-30', 0, 2);
+    g.restore();
+  });
+  hubTex.flipY = false;
+  // lathe chạy u ngược chiều kim đồng hồ khi nhìn từ ngoài → lật u cho chữ XR-30 đọc xuôi
+  hubTex.wrapS = THREE.RepeatWrapping;
+  hubTex.repeat.x = -1;
+  const hubMat = new THREE.MeshPhysicalMaterial({map: hubTex, roughness: 0.38, metalness: 0.05, clearcoat: 0.6, clearcoatRoughness: 0.3, side: THREE.DoubleSide});
+  // lốp xám than, gai đá khối cạnh phẳng (ảnh gốc: khối đá to xám, không phải bọt đen)
+  const tireMat = new THREE.MeshStandardMaterial({color: '#5a5c61', roughness: 0.95, metalness: 0, flatShading: true});
+  const lugMat = new THREE.MeshStandardMaterial({color: '#6b6e73', roughness: 0.9, metalness: 0, flatShading: true});
+  const emblem = canvasTex(512, 512, (g, w) => {
+    const c = w / 2;
+    g.fillStyle = '#1d1e21';
+    g.beginPath();
+    g.arc(c, c, c - 2, 0, Math.PI * 2);
+    g.fill();
+    g.strokeStyle = '#d22b24';
+    g.lineWidth = 14;
+    g.beginPath();
+    g.arc(c, c, c - 22, 0, Math.PI * 2);
+    g.stroke();
+    // hoa kim cương đỏ: 8 cánh dài + 8 cánh ngắn xen + lõi
+    const dia = (a, r0, r1, wd) => {
+      const ca = Math.cos(a);
+      const sa = Math.sin(a);
+      const m = (r0 + r1) / 2;
+      g.beginPath();
+      g.moveTo(c + ca * r0, c + sa * r0);
+      g.lineTo(c + ca * m - sa * wd, c + sa * m + ca * wd);
+      g.lineTo(c + ca * r1, c + sa * r1);
+      g.lineTo(c + ca * m + sa * wd, c + sa * m - ca * wd);
+      g.closePath();
+      g.fill();
+    };
+    g.fillStyle = '#e0312a';
+    for (let k = 0; k < 8; k++) dia((k / 8) * Math.PI * 2, 70, 200, 42);
+    for (let k = 0; k < 8; k++) dia(((k + 0.5) / 8) * Math.PI * 2, 120, 190, 22);
+    g.fillStyle = '#1d1e21';
+    g.beginPath();
+    g.arc(c, c, 56, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = '#e0312a';
+    for (let k = 0; k < 4; k++) dia((k / 4) * Math.PI * 2 + Math.PI / 4, 8, 50, 16);
   });
   const emblemMat = decalMat(emblem);
+  // khối gai = lăng trụ lục giác vát đỉnh, trục theo pháp tuyến lốp (giống khối đá lát trong ảnh gốc)
+  const LUG_G = new THREE.CylinderGeometry(0.82, 1, 1, 6);
+  const lugMats = (() => {
+    const lr = ((s) => () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646)(4242);
+    const out = [];
+    const m4 = new THREE.Matrix4();
+    const q1 = new THREE.Quaternion();
+    const q2 = new THREE.Quaternion();
+    const s = V(1, 1, 1);
+    const put = (pos, n, sx, sy, sz) => {
+      q1.setFromUnitVectors(UP, n);
+      q2.setFromAxisAngle(UP, (lr() - 0.5) * 0.7);
+      q1.multiply(q2);
+      const j = 0.85 + 0.3 * lr();
+      s.set(sx * j, sy * (0.9 + 0.2 * lr()), sz * (0.85 + 0.3 * lr()));
+      out.push(m4.compose(pos, q1, s).clone());
+    };
+    // mặt gai: 3 hàng so le × 15 khối đá to
+    [-0.25, 0, 0.25].forEach((zc, r) => {
+      for (let k = 0; k < 15; k++) {
+        const a = ((k + (r % 2) * 0.5 + (lr() - 0.5) * 0.1) / 15) * Math.PI * 2;
+        const n = V(Math.cos(a), Math.sin(a), 0);
+        put(V(n.x * 0.9, n.y * 0.9, zc + (lr() - 0.5) * 0.02), n, 0.17, 0.085, 0.13);
+      }
+    });
+    // vai lốp hai bên: khối đá nghiêng ôm hông lốp
+    for (const sz of [1, -1]) {
+      for (let k = 0; k < 15; k++) {
+        const a = ((k + 0.25) / 15) * Math.PI * 2;
+        put(V(Math.cos(a) * 0.82, Math.sin(a) * 0.82, sz * 0.37), V(Math.cos(a), Math.sin(a), sz * 0.9).normalize(), 0.15, 0.075, 0.12);
+        const b = ((k + 0.75) / 15) * Math.PI * 2;
+        put(V(Math.cos(b) * 0.73, Math.sin(b) * 0.73, sz * 0.42), V(Math.cos(b) * 0.3, Math.sin(b) * 0.3, sz).normalize(), 0.11, 0.05, 0.09);
+      }
+    }
+    return out;
+  })();
   const wheels = [];
   WHEELS.forEach((w, i) => {
     const zs = Math.sign(w.z);
@@ -656,66 +926,36 @@ export function buildXe(M) {
     outer.add(travel);
     const spin = new THREE.Group();
     travel.add(spin);
-    spin.add(mesh(TIRE, M.rubber));
-    // gai lục giác: 3 hàng so le, 28 gai mỗi hàng, cộng gai vai hai bên hông
-    const lugs = new THREE.InstancedMesh(LUGG, M.rubber, 84);
-    const side = new THREE.InstancedMesh(SIDELUG, M.rubber, 56);
-    const m4 = new THREE.Matrix4();
-    const q = new THREE.Quaternion();
-    const one = V(1, 1, 1);
-    let n = 0;
-    for (let r = 0; r < 3; r++) {
-      for (let k = 0; k < 28; k++) {
-        const a = ((k + (r % 2) * 0.5) / 28) * Math.PI * 2;
-        const dir = V(Math.cos(a), Math.sin(a), 0);
-        q.setFromUnitVectors(UP, dir);
-        m4.compose(V(Math.cos(a) * 0.722, Math.sin(a) * 0.722, (r - 1) * 0.185), q, one);
-        lugs.setMatrixAt(n++, m4);
-      }
-    }
-    n = 0;
-    for (const sz of [1, -1]) {
-      for (let k = 0; k < 28; k++) {
-        const a = ((k + 0.25) / 28) * Math.PI * 2;
-        q.setFromAxisAngle(V(0, 0, 1), a - Math.PI / 2);
-        m4.compose(V(Math.cos(a) * 0.645, Math.sin(a) * 0.645, sz * 0.312), q, one);
-        side.setMatrixAt(n++, m4);
-      }
-    }
-    lugs.castShadow = side.castShadow = true;
-    spin.add(lugs, side);
+    spin.add(mesh(TIRE, tireMat));
+    const lugs = new THREE.InstancedMesh(LUG_G, lugMat, lugMats.length);
+    lugMats.forEach((m, k) => lugs.setMatrixAt(k, m));
+    lugs.castShadow = lugs.receiveShadow = true;
+    spin.add(lugs);
     spin.add(mesh(RIM, M.steel));
-    spin.add(mesh(DISC, M.white));
-    // hốc trên đĩa (6), vòng ốc khoá vành (20), đai ốc bánh (10), logo đỏ giữa, nắp trục
-    for (let k = 0; k < 6; k++) {
-      const a = (k / 6) * Math.PI * 2;
-      const pocket = mesh(new THREE.BoxGeometry(0.13, 0.07, 0.01), M.dark, [Math.cos(a) * 0.3, Math.sin(a) * 0.3, 0.258], false);
-      pocket.rotation.z = a + Math.PI / 2;
-      spin.add(pocket);
-    }
-    boltRing(spin, [0, 0, 0.272], [0, 0, 1], 0.43, 20, 'hex', M.boltW);
-    boltRing(spin, [0, 0, 0.286], [0, 0, 1], 0.195, 10, 'lug', M.bolt);
-    const em = mesh(new THREE.CircleGeometry(0.12, 32), emblemMat, [0, 0, 0.3], false);
-    spin.add(em);
-    spin.add(mesh(new THREE.TorusGeometry(0.13, 0.012, 8, 32), M.steel, [0, 0, 0.29], false));
-    // mờ chuyển động trên mặt gai khi chạy nhanh
-    const blur = mesh(new THREE.RingGeometry(0.6, 0.76, 48), M.blur, [0, 0, 0.32], false);
-    travel.add(blur);
+    spin.add(mesh(HUB, hubMat));
+    // lõi tối + huy hiệu hoa đỏ + vòng đỏ, ốc vòng ngoài / vòng trong mâm
+    spin.add(mesh(new THREE.CircleGeometry(0.315, 40), M.black, [0, 0, 0.474], false));
+    spin.add(mesh(new THREE.CircleGeometry(0.3, 48), emblemMat, [0, 0, 0.478], false));
+    spin.add(mesh(new THREE.TorusGeometry(0.315, 0.014, 8, 48), M.red, [0, 0, 0.482], false));
+    boltRing(spin, [0, 0, 0.455], [0, 0, 1], 0.66, 18, 'hex', M.boltW);
+    boltRing(spin, [0, 0, 0.492], [0, 0, 1], 0.37, 12, 'hex', M.bolt);
+    // mờ chuyển động trên vai gai khi chạy nhanh
+    travel.add(mesh(new THREE.RingGeometry(0.76, 0.99, 64), M.blur, [0, 0, 0.46], false));
+    const blur = travel.children[travel.children.length - 1];
     // mô-tơ trong moay-ơ + kẹp phanh đỏ (không quay)
-    travel.add(cylAt(0.3, 0.26, M.dark, [0, 0, -0.14], 'z', 32));
-    for (let k = 0; k < 12; k++) {
-      const a = (k / 12) * Math.PI * 2;
-      travel.add(box(Math.cos(a) * 0.3 - 0.015, Math.cos(a) * 0.3 + 0.015, Math.sin(a) * 0.3 - 0.015, Math.sin(a) * 0.3 + 0.015, -0.26, -0.02, M.plate));
+    travel.add(cylAt(0.44, 0.3, M.dark, [0, 0, -0.2], 'z', 32));
+    for (let k = 0; k < 14; k++) {
+      const a = (k / 14) * Math.PI * 2;
+      travel.add(box(Math.cos(a) * 0.44 - 0.015, Math.cos(a) * 0.44 + 0.015, Math.sin(a) * 0.44 - 0.015, Math.sin(a) * 0.44 + 0.015, -0.34, -0.06, M.plate));
     }
-    const cal = box(-0.08, 0.08, 0.28, 0.4, -0.26, -0.12, M.red);
-    travel.add(cal);
-    bolt(travel, [-0.05, 0.4, -0.19], [0, 1, 0]);
-    bolt(travel, [0.05, 0.4, -0.19], [0, 1, 0]);
-    if (i === 0) anchor('wheel', spin, 0, 0, 0.3);
+    travel.add(box(-0.1, 0.1, 0.4, 0.52, -0.38, -0.22, M.red));
+    bolt(travel, [-0.06, 0.52, -0.3], [0, 1, 0]);
+    bolt(travel, [0.06, 0.52, -0.3], [0, 1, 0]);
+    if (i === 0) anchor('wheel', spin, 0, 0, 0.48);
     wheels.push({wp, travel, spin, blur, zs});
   });
 
-  // giảm xóc: càng A trên + dưới, khớp quay, cụm coil-over đỏ. Mọi thanh nối đặt lại theo hành trình bánh mỗi khung.
+  // giảm xóc: càng A trên + dưới, khớp quay, coil-over đỏ nghiêng vào khe giữa bánh. Thanh nối đặt lại theo hành trình mỗi khung.
   const UNIT = new THREE.CylinderGeometry(1, 1, 1, 14);
   const SPRING = helixGeo(0.085, 0.017, 7);
   const link = (m, a, b) => {
@@ -733,52 +973,54 @@ export function buildXe(M) {
   };
   const susp = WHEELS.map((w, i) => {
     const zs = Math.sign(w.z);
-    const sp = part(`s${i}`, V(w.x, 1.0, zs * 1.0), V(0, 0.08, zs), 2.0, 0.36 + (i % 3) * 0.04);
+    const sp = part(`s${i}`, V(w.x, 1.0, zs * 0.9), V(0, 0.08, zs), 2.0, 0.36 + (i % 3) * 0.04);
     const G = sp.inner;
     const o = {
-      armL: [rod(0.032, M.dark), rod(0.032, M.dark)],
-      armU: [rod(0.026, M.dark), rod(0.026, M.dark)],
+      armL: [rod(0.034, M.dark), rod(0.034, M.dark)],
+      armU: [rod(0.028, M.dark), rod(0.028, M.dark)],
       knuckle: rod(0.05, M.plate),
-      stub: rod(0.06, M.steel),
-      body: rod(0.055, M.dark),
-      shaft: rod(0.024, M.chrome),
+      stub: rod(0.07, M.steel),
+      body: rod(0.06, M.dark),
+      shaft: rod(0.026, M.chrome),
       spring: new THREE.Mesh(SPRING, M.red),
-      capT: rod(0.075, M.plate),
-      capB: rod(0.07, M.plate),
-      reservoir: rod(0.035, M.red),
+      capT: rod(0.08, M.plate),
+      capB: rod(0.075, M.plate),
+      reservoir: rod(0.038, M.red),
     };
     o.spring.castShadow = true;
     for (const v of Object.values(o)) (Array.isArray(v) ? v : [v]).forEach((m) => G.add(m));
-    // chốt bulông xuyên khớp: đầu ốc hai phía mỗi khớp quay
-    for (const dx of [-0.3, 0.3]) {
-      bolt(G, [w.x + dx, 0.62, zs * 0.73], [0, 0, zs]);
-      bolt(G, [w.x + dx * 0.93, 1.14, zs * 1.0], [0, 0, zs]);
+    // chốt bulông xuyên khớp: đầu ốc mỗi khớp quay
+    for (const dx of [-0.32, 0.32]) {
+      bolt(G, [w.x + dx, 0.64, zs * 0.59], [0, 0, zs]);
+      bolt(G, [w.x + dx * 0.94, 1.0, zs * 0.79], [0, 0, zs]);
     }
-    if (i === 1) anchor('susp', G, w.x - 0.18, 1.3, zs * 1.06);
-    return {w, zs, o, G};
+    if (i === 1) anchor('susp', G, w.x + CD[1] * 0.45, 1.25, zs * 1.0);
+    return {w, zs, cd: CD[i % 3], o, G};
   });
   const poseSusp = (i, tr) => {
-    const {w, zs, o} = susp[i];
+    const {w, zs, cd, o} = susp[i];
     const x = w.x;
-    const kz = zs * 1.14;
+    const kz = zs * 1.03;
     const lb = [x, 0.5 + tr, kz];
-    const ub = [x, 1.0 + tr, kz];
-    link(o.armL[0], [x - 0.3, 0.62, zs * 0.72], lb);
-    link(o.armL[1], [x + 0.3, 0.62, zs * 0.72], lb);
-    link(o.armU[0], [x - 0.28, 1.14, zs * 1.0], ub);
-    link(o.armU[1], [x + 0.28, 1.14, zs * 1.0], ub);
+    const ub = [x, 1.22 + tr, kz];
+    link(o.armL[0], [x - 0.32, 0.64, zs * 0.5], lb);
+    link(o.armL[1], [x + 0.32, 0.64, zs * 0.5], lb);
+    link(o.armU[0], [x - 0.3, 1.0, zs * 0.72], ub);
+    link(o.armU[1], [x + 0.3, 1.0, zs * 0.72], ub);
     link(o.knuckle, lb, ub);
-    link(o.stub, [x, R0 + tr, kz], [x, R0 + tr, zs * 1.26]);
-    // coil-over: mắt dưới trên càng dưới, mắt trên ở giá vách; lò xo co giãn đúng hành trình
-    const a = [x + 0.06, 0.56 + tr, zs * 1.06];
-    const b = [x - 0.35, 1.7, zs * 1.06];
+    link(o.stub, [x, R0 + tr, kz], [x, R0 + tr, zs * 1.2]);
+    // coil-over: mắt dưới trên càng dưới, mắt trên ở giá dưới gờ vai; lò xo co giãn đúng hành trình
+    const a = [x + cd * 0.22, 0.58 + tr, zs * 0.99];
+    const b = [x + cd * 0.75, 1.76, zs * 0.99];
     const at = (k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
     link(o.capB, at(0), at(0.06));
     link(o.body, at(0.04), at(0.55));
     link(o.shaft, at(0.5), at(0.97));
     link(o.capT, at(0.93), at(1));
     link(o.spring, at(0.12), at(0.9));
-    link(o.reservoir, [a[0] + 0.0, a[1] + 0.18, zs * 0.99], [a[0] - 0.08, a[1] + 0.42, zs * 0.99]);
+    const ra = at(0.2);
+    const rb = at(0.5);
+    link(o.reservoir, [ra[0] - cd * 0.1, ra[1], zs * 0.9], [rb[0] - cd * 0.1, rb[1], zs * 0.9]);
   };
 
   // ============================================================ KHIÊN (vòm xung) — không tách theo xe
@@ -835,7 +1077,7 @@ export function buildXe(M) {
       w.spin.rotation.z = w.zs > 0 ? -s.spinShown : s.spinShown;
       poseSusp(i, tr);
     });
-    M.blur.opacity = Math.min(0.55, Math.max(0, (s.kmh - 25) / 140));
+    M.blur.opacity = Math.min(0.5, Math.max(0, (s.kmh - 70) / 160));
     // bệ phóng: xoay sang mạn phải + ngóc lên khi ngắm
     yaw.rotation.y = -0.55 * s.aim;
     pitch.rotation.z = 0.52 * s.aim;
@@ -866,7 +1108,7 @@ export function buildXe(M) {
     const sh = s.shield;
     dome.visible = sh > 0.01;
     if (dome.visible) {
-      const R = 6.4 * (0.25 + 0.75 * Math.min(1, sh * 1.15));
+      const R = 7.5 * (0.25 + 0.75 * Math.min(1, sh * 1.15));
       dome.scale.set(R, R * 0.62, R);
       const pulse = 0.5 + 0.5 * Math.sin(t * 9);
       M.shield.opacity = 0.08 * sh + 0.03 * pulse * sh;

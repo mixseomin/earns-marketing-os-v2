@@ -113,7 +113,7 @@ export function makeCursor(spots) {
 
 // ------------------------------------------------------------ dữ liệu bảng cho một khung
 const CALLS = [
-  ['wheel', 'HEX-TREAD WHEEL', 'Ø 1.48 M · IN-HUB MOTOR'],
+  ['wheel', 'HEX-TREAD WHEEL', 'Ø 1.96 M · IN-HUB MOTOR'],
   ['susp', 'COIL-OVER', 'LONG TRAVEL · ±200 MM'],
   ['cabin', 'ARMORED CABIN', 'CREW 1 · FACETED GLAZING'],
   ['lightbar', 'ROOF LIGHT BAR', 'LED ARRAY · 360° SCAN'],

@@ -11,7 +11,7 @@ const arg = (k: string) => { const i = process.argv.indexOf(`--${k}`); return i 
 const ra = process.argv[2], chuDe = arg('chu-de'), id = arg('id'), tuDich = Number(arg('tu') ?? 1650), tua = (arg('nguon') ?? '').split('|').filter(Boolean);
 if (!ra || !chuDe || !id || !tua.length) { console.error('tsx viet-dai.mts <ra.json> --chu-de … --nguon "A|B" --id …'); process.exit(2); }
 const UA = { 'User-Agent': 'studio-lich-su/1.0 (studio.on.tc)' }, API = 'https://en.wikipedia.org/w/api.php?format=json&formatversion=2&';
-const json = async (u: string): Promise<any> => { for (let i = 1; ; i++) { const r = await fetch(u, { headers: UA }); const t = await r.text(); try { if (r.ok) return JSON.parse(t); } catch { /* thử lại */ } if (i >= 5) throw new Error(`Wikipedia ${r.status}`); await new Promise((o) => setTimeout(o, 3000 * i)); } };
+const json = async (u: string): Promise<any> => { for (let i = 1; ; i++) { const r = await fetch(u, { headers: UA }); const t = await r.text(); try { if (r.ok) return JSON.parse(t); } catch { /* thử lại */ } if (i >= 5) throw new Error(`Wikipedia ${r.status}`); await new Promise((o) => setTimeout(o, r.status === 429 ? Math.max(Number(r.headers.get('retry-after')) || 0, 20 * i) * 1000 : 3000 * i)); } };   // 429: chờ đúng Retry-After của Wikipedia (tối thiểu 20 s × lần), không dội lại sau 3 s
 const phang = (s: string) => s.toLowerCase().replace(/[“”"'‘’]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 
 // ---------- nguồn: các mục + ảnh thật ----------
@@ -24,12 +24,19 @@ for (const t of tua) {
   for (const k of p.extract.split(/\n(?=={2,}[^=])/)) { const m = k.match(/^(={2,})\s*(.+?)\s*\1/), ten = m ? m[2] : 'Lead', chu = (m ? k.slice(m[0].length) : k).trim();
     if (chu.length > 150 && !/^(see also|references|notes|bibliography|external links|further reading|citations|sources)$/i.test(ten)) MUC.push({ ten: `${p.title} › ${ten}`, chu, bai: p.title }); }
   const html = await (await fetch(`https://en.wikipedia.org/api/rest_v1/page/html/${encodeURIComponent(p.title.replace(/ /g, '_'))}`, { headers: UA })).text();
+  // ẢNH: GOM ỨNG VIÊN rồi hỏi imageinfo THEO LÔ 50 (05/12/2026, tập dài YNT hỏng 28/11 + 05/12 "Wikipedia 429"): trước gọi một lần MỖI ảnh (tới 45 ảnh × mỗi bài,
+  // liền nhau) → IP box3 bị Wikipedia chặn tốc độ, cả tập chết ở bước nguồn. Một lần gọi mỗi bài (≤ 50 tệp), cùng bộ lọc như cũ.
+  const ungVien: { file: string; cap: string }[] = [];
   for (const m of html.matchAll(/<figure[^>]*typeof="mw:File\/Thumb"[^>]*>([\s\S]*?)<\/figure>/g)) { const f = m[1].match(/href="\.\/(File:[^"#?]+)"/)?.[1], cap = (m[1].match(/<figcaption[^>]*>([\s\S]*?)<\/figcaption>/)?.[1] ?? '').replace(/<[^>]+>/g, '').replace(/&[#a-z0-9]+;/g, ' ').trim();
-    if (!f || BO.test(f) || !/\.(jpe?g|png|tiff?)$/i.test(f) || Object.keys(ANH).length >= 45) continue; const file = decodeURIComponent(f).replace(/_/g, ' ');
-    if (Object.values(ANH).some((a) => a.file === file)) continue;
-    const ii = (await json(`${API}action=query&prop=imageinfo&iiprop=url|extmetadata|size&iiurlwidth=1600&titles=${encodeURIComponent(file)}`)).query.pages[0]?.imageinfo?.[0], md = ii?.extmetadata ?? {}, gp = md.LicenseShortName?.value ?? '';
-    if (!ii || !GIAY.test(gp) || ii.width < 600 || /\bmap\b|karte|carte/i.test(`${file} ${cap}`)) continue;
-    ANH[`A${Object.keys(ANH).length + 1}`] = { file, cap: cap.slice(0, 160), thumb: ii.thumburl ?? ii.url, giay_phep: gp, tac_gia: String(md.Artist?.value ?? '').replace(/<[^>]+>/g, '').trim().slice(0, 100), nguon: ii.descriptionurl, rong: ii.thumbwidth ?? ii.width, cao: ii.thumbheight ?? ii.height }; } }
+    if (!f || BO.test(f) || !/\.(jpe?g|png|tiff?)$/i.test(f)) continue; const file = decodeURIComponent(f).replace(/_/g, ' ');
+    if (ungVien.some((u) => u.file === file) || Object.values(ANH).some((a) => a.file === file)) continue; ungVien.push({ file, cap }); }
+  for (let i = 0; i < ungVien.length && Object.keys(ANH).length < 45; i += 50) {
+    const lo = ungVien.slice(i, i + 50), q = (await json(`${API}action=query&prop=imageinfo&iiprop=url|extmetadata|size&iiurlwidth=1600&titles=${encodeURIComponent(lo.map((u) => u.file).join('|'))}`)).query ?? {};
+    const doi = new Map<string, string>((q.normalized ?? []).map((x: { from: string; to: string }) => [x.from, x.to])), trang = new Map<string, any>((q.pages ?? []).map((pg: { title: string }) => [pg.title, pg]));
+    for (const { file, cap } of lo) { if (Object.keys(ANH).length >= 45) break;
+      const ii = trang.get(doi.get(file) ?? file)?.imageinfo?.[0], md = ii?.extmetadata ?? {}, gp = md.LicenseShortName?.value ?? '';
+      if (!ii || !GIAY.test(gp) || ii.width < 600 || /\bmap\b|karte|carte/i.test(`${file} ${cap}`)) continue;
+      ANH[`A${Object.keys(ANH).length + 1}`] = { file, cap: cap.slice(0, 160), thumb: ii.thumburl ?? ii.url, giay_phep: gp, tac_gia: String(md.Artist?.value ?? '').replace(/<[^>]+>/g, '').trim().slice(0, 100), nguon: ii.descriptionurl, rong: ii.thumbwidth ?? ii.width, cao: ii.thumbheight ?? ii.height }; } } }
 console.log(`nguồn ${MUC.length} mục · ${MUC.reduce((s, m) => s + m.chu.length, 0)} ký tự · ${Object.keys(ANH).length} ảnh thật`);
 let tien = 0;
 

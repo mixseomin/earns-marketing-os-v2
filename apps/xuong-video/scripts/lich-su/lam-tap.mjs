@@ -147,8 +147,13 @@ export function suaCanhSong(tap, tsAll, luat = KENH?.canh_song, dangDs = docKho(
     for (const d of [-1, 1, -2, 2, -3, 3, -4, 4, -5, 5]) for (const ng of ds[k + d]?.canh.nguoi || []) { const t = tsAll[ng.anh];
       if (!t || namC[k] == null || namC[k] < t.tu || namC[k] > t.den) continue;
       c.canh.nguoi = [{ anh: ng.anh, ten: ng.ten, dang: [{ chu: [...ws].sort((a, b) => b.length - a.length)[0], dang: dang[k % dang.length] }] }]; return `nhân vật ${ng.anh}`; }
-    const a = (ds[k - 1]?.canh.nhin || []).find((x) => typeof x === 'string'), b = (c.canh.nhin || []).find((x) => typeof x === 'string');
-    if (a && b && a !== b && !kiemDich(a) && !kiemDich(b)) { c.canh.ten = [{ tu: a, den: b }]; return `mũi tên ${a} → ${b}`; } return null; };
+    // mũi tên: tới chỗ camera câu này, từ chỗ GẦN NHẤT phía trước KHÁC chỗ đó (camera / gốc mũi tên của 5 câu trước). Trước chỉ lấy camera câu
+    // liền trước → hai câu cùng nhìn GBR là bó tay, lỗi "bản đồ trơn" rơi sang máy viết vá mãi không xong (YNT 20261204 câu 30, 8 lượt rồi dừng 05/12/2026).
+    const b = (c.canh.nhin || []).find((x) => typeof x === 'string' && !kiemDich(x)); if (!b) return null;
+    for (let d = 1; d <= 5; d++) { const p = ds[k - d]?.canh; if (!p) break;
+      const a = [...(p.ten || []).flatMap((t) => [t.tu, t.den]), ...(p.nhin || [])].find((x) => typeof x === 'string' && x !== b && !kiemDich(x));
+      if (a) { c.canh.ten = [{ tu: a, den: b }]; return `mũi tên ${a} → ${b}`; } }
+    return null; };
   const hong = new Set();
   for (let vong = 0; vong < n; vong++) { const song = ds.map(laSong);
     // ứng viên: câu giữa của chuỗi trơn quá dài, rồi (nếu tỉ lệ còn thiếu) câu trơn xa cảnh sống nhất
@@ -350,7 +355,9 @@ if (!existsSync(tepTap) || co('viet-lai') || sua) {
       loi = await kiem(await tuSua(JSON.parse(readFileSync(tepTap, 'utf8'))), readFileSync(join(RA, 'nguon.txt'), 'utf8'));
       console.log(loi.length ? `✗ sau rút gọn: ${loi.length} lỗi\n  ${loi.join('\n  ')}` : '✓ sau rút gọn: kiểm sạch');
       if (!loi.length) break;
-      continue;   // còn lỗi → lượt kế bắt đầu lại từ rút / thêm / vá câu; KHÔNG rơi xuống viết lại cả bản (05/12: 401 từ + 1 lỗi câu → viết lại → 289 từ + 2 lỗi mới)
+      // MỘT LƯỢT SỬA HẾT (anh 05/12/2026: "sao ko review 1 lượt mọi lỗi rồi sửa 1 lượt luôn"): lỗi còn lại toàn cục bộ → vá câu NGAY trong lượt này,
+      // không đốt thêm một lượt chỉ để tới nhánh vá. Còn lỗi toàn bản → lượt kế (KHÔNG viết lại cả bản: 05/12 401 từ + 1 lỗi câu → viết lại → 289 từ + 2 lỗi mới)
+      if (!loi.every(cucBo)) continue;
     }
     // HỤT ĐỘ DÀI → chèn câu mới (viet-tap --chi-them), không bắt viết lại cả bản (YNT 05/12/2026: 3 lượt viết lại đều ra 24 câu / ~251 từ, khuôn 28–36 / 340–400)
     if (loi.some((x) => /thêm ít nhất \d+ từ/.test(x)) || (existsSync(tepTap) && JSON.parse(readFileSync(tepTap, 'utf8')).cau.length < KENH.cau[0])) {   // lượt 1 máy viết hỏng chưa ghi tệp tập → không đọc (ENOENT làm chết cả tập 20261205 hai lần)
@@ -361,7 +368,9 @@ if (!existsSync(tepTap) || co('viet-lai') || sua) {
       loi = await kiem(await tuSua(JSON.parse(readFileSync(tepTap, 'utf8'))), readFileSync(join(RA, 'nguon.txt'), 'utf8'));
       console.log(loi.length ? `✗ sau thêm câu: ${loi.length} lỗi\n  ${loi.join('\n  ')}` : '✓ sau thêm câu: kiểm sạch');
       if (!loi.length) break;
-      continue;   // còn lỗi → lượt kế bắt đầu lại từ rút / thêm / vá câu; KHÔNG rơi xuống viết lại cả bản (05/12: 401 từ + 1 lỗi câu → viết lại → 289 từ + 2 lỗi mới)
+      // MỘT LƯỢT SỬA HẾT (anh 05/12/2026: "sao ko review 1 lượt mọi lỗi rồi sửa 1 lượt luôn"): lỗi còn lại toàn cục bộ → vá câu NGAY trong lượt này,
+      // không đốt thêm một lượt chỉ để tới nhánh vá. Còn lỗi toàn bản → lượt kế (KHÔNG viết lại cả bản: 05/12 401 từ + 1 lỗi câu → viết lại → 289 từ + 2 lỗi mới)
+      if (!loi.every(cucBo)) continue;
     }
     const them = loi.length ? ` --loi ${tmp}/loi.txt --cu ${tmp}/tap.json` : '';
     if (loi.length) { writeFileSync(join(RA, 'loi.txt'), loi.map((x) => `- ${x}`).join('\n')); len(join(RA, 'loi.txt'), `${tmp}/loi.txt`); len(tepTap, `${tmp}/tap.json`); }

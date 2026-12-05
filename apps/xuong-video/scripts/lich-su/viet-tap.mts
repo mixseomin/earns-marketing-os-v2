@@ -94,7 +94,9 @@ if (process.argv.includes('--chi-hook')) {
     mo_ta_dang: z.string().describe(`mô tả YouTube 2–4 câu viết bằng ${nn === 'es' ? 'tiếng Tây Ban Nha' : 'tiếng Anh'} (ngôn ngữ của tập — KHÔNG tiếng Việt), giọng của kênh, không link, không spoil cú chốt`), ly_do: z.string() });
   const { tuMayTrong } = await nhapCty('worker/cham-dang.mjs');
   let loi = '';
-  for (let lan = 1; lan <= 3; lan++) {
+  // THỬ HẾT HOOK CÒN LẠI, không dừng ở lượt 3 (05/12/2026, tập YNT 20261204 Mincemeat): mỗi lượt sai "không ráp" bỏ một hook khỏi danh sách,
+  // 3 lượt = 3 hook hỏng là cả tập đã dựng xong bị bỏ dù danh sách còn hook. Chạy tiếp khi còn ≥ 2 hook, trần 8 lượt (mỗi lượt vài chục ₫).
+  for (let lan = 1; lan <= 8 && (lan <= 3 || gh.hooks.length > 1); lan++) {
     const c = await sinhJson({ schema: Gan, model: 'claude-sonnet-5-5', max_tokens: 1500, ten: 'gắn hook tập lịch sử',
       system: `Kênh "${K.ten}". Tập đã dựng xong, KHÔNG đổi lời đọc. Chọn MỘT hook QC thật (chạy lâu = đã chứng minh giữ người xem) hợp nhất với chuyện, chỉnh nhẹ thành tiêu đề video; viết mô tả đăng.`,
       user: `CHUYỆN: ${cu.chu_de}\nTIÊU ĐỀ CŨ: ${cu.tieu_de}\nLỜI ĐỌC:\n${cu.cau.map((x) => x.chu).join(' ').slice(0, 3000)}\nGÓC (spy #${gh.goc.id}): ${gh.goc.ten}\nHOOK CÓ BẰNG CHỨNG (id · bằng chứng · chữ):\n${gh.hooks.map((h) => `- ${h.id} · ${bangChungHook(h)} · ${h.chu}`).join('\n')}${loi ? `\nLẦN TRƯỚC SAI: ${loi}` : ''}` });
@@ -114,7 +116,7 @@ if (process.argv.includes('--chi-hook')) {
     writeFileSync(ra, JSON.stringify({ hook: { qc: h.id, goc: h.chu }, goc: gh.goc, tieu_de: c.data.tieu_de, mo_ta_dang: c.data.mo_ta_dang }, null, 1));
     console.log(`✓ gắn hook ${h.id} "${h.chu}" → "${c.data.tieu_de}" (${Math.round(c.tokens.vnd ?? 0)}₫)`); process.exit(0);
   }
-  console.error(`✗ gắn hook hỏng 3 lần: ${loi}`); process.exit(1);
+  console.error(`✗ gắn hook hỏng (đã thử hết hook): ${loi}`); process.exit(1);
 }
 
 // ---------- CHỈ RÚT GỌN LỜI ĐỌC (--chi-rut <đích từ>, 04/11/2026) ----------

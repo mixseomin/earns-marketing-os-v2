@@ -133,7 +133,308 @@
             "ghi": "Printables: đã xuất bản. Thingiverse: nháp thing:7446284, xuất bản được sau 15:52 06/12."
           }
         }
+      },
+      {
+        "ma": "jali-star-earrings",
+        "ten": "Jali Star Earrings",
+        "loai": "bán $9",
+        "thu_muc": "/Users/htuan/Me/earns/xuong-3d/jali-hoa-tai",
+        "bat_dau": "2026-12-05T10:58:20.019Z",
+        "buoc": {
+          "phan-tich": {
+            "ngay": "05-12",
+            "luc": "2026-12-05T11:01:13.020Z",
+            "ghi": "3 đối thủ: cults3d.com/en/3d-model/jewelry/pendientes-de-estrella-star-earrings (0,50) · cults3d.com/en/3d-model/jewelry/moon-and-star-earrings (3,00) · cults3d.com/en/3d-model/jewelry/stylish-star-earrings-with-diamonds-555 (8,00) … Khác: đối thủ là sao 5 cánh trơn; mẫu này là đĩa khoét sao khatam + vòng sao nhỏ, cùng bộ với Jali Star Ring"
+          },
+          "brief": {
+            "ngay": "05-12",
+            "luc": "2026-12-05T11:01:13.098Z",
+            "ghi": "bông tai (đôi, móc treo) · một cỡ Ø15 mm, dày 1,5 mm · $9"
+          },
+          "dung": {
+            "ngay": "05-12",
+            "luc": "2026-12-05T11:44:15.018Z",
+            "ghi": "đĩa Ø15 dày 1,5, sao giữa 5,4 + vòng 8 sao nhỏ, khoen Ø2,8; STL/OBJ/FBX + mat.blend; 8.782 tam giác"
+          },
+          "kiem": {
+            "ngay": "05-12",
+            "luc": "2026-12-05T11:44:15.087Z",
+            "ghi": "0 cạnh hở; vách mép 0,93 mm, giữa lỗ 1,65 mm; bạc 925 2,0 g/chiếc, 14K 2,53 g"
+          },
+          "goi": {
+            "ngay": "05-12",
+            "luc": "2026-12-05T11:44:46.293Z",
+            "ghi": "goi/: STL/OBJ/FBX zip + .blend"
+          },
+          "listing": {
+            "ngay": "05-12",
+            "luc": "2026-12-05T11:44:46.431Z",
+            "ghi": "listing.md: $9/đôi, bảng cân nặng 1 chiếc + đôi, 20 tag"
+          },
+          "anh": {
+            "ngay": "05-12",
+            "luc": "2026-12-05T12:11:32.341Z",
+            "ghi": "13 ảnh 2048 px (04 = đôi) + 12-thong-so; jpg ở jali-hoa-tai/anh/"
+          },
+          "dang": {
+            "ngay": "05-12",
+            "luc": "2026-12-05T13:07:24.871Z",
+            "ghi": "Gumroad $9, 8 bìa + thumbnail + 4 tệp, playbook chạy trọn một lượt",
+            "link": "https://jalistudio.gumroad.com/l/jali-star-earrings"
+          }
+        },
+        "loi": [
+          {
+            "luc": "2026-12-05T11:44:14.947Z",
+            "buoc": "dung",
+            "nguon": "tay",
+            "ly_do": "dung.py nhánh --cau-hinh gọi bpy.ops.wm.fbx_export (không có trong Blender 5) — đổi export_scene.fbx như nhẫn sao, dựng lại"
+          },
+          {
+            "luc": "2026-12-05T12:01:11.367Z",
+            "buoc": "anh",
+            "nguon": "tay",
+            "ly_do": "ảnh đứng cắt mất khoen: chup.py nhìn vào tâm đĩa thay vì tâm cả vật — sửa gốc nhánh PHANG (T = nửa cao vật, lùi máy 12%), chụp lại 8 ảnh"
+          }
+        ],
+        "anh": "/store/jali-studio/sx/jali-star-earrings.jpg"
+      },
+      {
+        "ma": "jali-lattice-ring",
+        "ten": "Jali Lattice Ring",
+        "loai": "bán $19",
+        "thu_muc": "/Users/htuan/Me/earns/xuong-3d/jali-nhan-luoi",
+        "bat_dau": "2026-12-05T10:58:20.073Z",
+        "buoc": {
+          "phan-tich": {
+            "ngay": "05-12",
+            "luc": "2026-12-05T11:01:13.176Z",
+            "ghi": "3 đối thủ: cgtrader.com/3d-print-models/jewelry/ring/ornate-openwork-ring-three-volume-sizes-3d-printable-jewelry ($5) · cgtrader.com/3d-print-models/jewelry/ring/royal-lattice-ring (giá không hiện trên trang tìm) · cults3d.com/en/ … Khác: đối thủ là lưới quanh đá chủ hoặc vòm; mẫu này là bản trơn khoét lưới thoi đều, đủ 8 cỡ US, vách đo 0,85 mm"
+          },
+          "brief": {
+            "ngay": "05-12",
+            "luc": "2026-12-05T11:01:13.257Z",
+            "ghi": "nhẫn · US 5-12 · $19"
+          },
+          "dung": {
+            "ngay": "05-12",
+            "luc": "2026-12-05T11:07:43.012Z",
+            "ghi": "dung.py --cau-hinh (kiểu luoi) → xuat/ 8 cỡ US 5–12 STL / OBJ / FBX, ~35.000 tam giác mỗi cỡ, 2 hàng thoi so le 12–16 cột"
+          },
+          "kiem": {
+            "ngay": "05-12",
+            "luc": "2026-12-05T11:07:43.097Z",
+            "ghi": "8/8 cỡ: 0 cạnh hở, vách giữa lỗ 0,85 mm mọi cỡ, mép đặc 0,92–0,96 mm, bạc 925 4,28–5,63 g"
+          },
+          "listing": {
+            "ngay": "05-12",
+            "luc": "2026-12-05T11:07:43.343Z",
+            "ghi": "listing.md: tiêu đề, mô tả, bảng 8 cỡ (lỗ, bạc / vàng 14K / 18K), 20 thẻ, $19"
+          },
+          "goi": {
+            "ngay": "05-12",
+            "luc": "2026-12-05T11:08:06.980Z",
+            "ghi": "goi/: STL.zip, OBJ.zip, FBX.zip (8 cỡ mỗi gói), us7.blend"
+          },
+          "anh": {
+            "ngay": "05-12",
+            "luc": "2026-12-05T11:24:27.476Z",
+            "ghi": "13 ảnh 2048 px (01–11, 13 wireframe, 09 đặt in) + 12-thong-so; jpg ở jali-nhan-luoi/anh/"
+          },
+          "dang": {
+            "ngay": "05-12",
+            "luc": "2026-12-05T12:57:04.706Z",
+            "ghi": "Gumroad $19, 8 bìa + thumbnail + 4 tệp",
+            "link": "https://jalistudio.gumroad.com/l/jali-lattice-ring"
+          }
+        },
+        "loi": [
+          {
+            "luc": "2026-12-05T11:07:42.822Z",
+            "buoc": "dung",
+            "nguon": "tay",
+            "ly_do": "Bản đầu 3 hàng thoi nhỏ (h 1,5 mm) nhìn như chấm rời, không ra lưới; dựng lại 2 hàng thoi lớn h 2,5 mm"
+          },
+          {
+            "luc": "2026-12-05T11:19:59.423Z",
+            "buoc": "anh",
+            "nguon": "tay",
+            "ly_do": "Render 12 ảnh bị han-chay khử ở ảnh 11/12 vì dòng in đẩy hết vào tệp log (han-chay tưởng treo); chạy lại 2 cảnh còn thiếu, không đẩy log vào tệp nữa"
+          },
+          {
+            "luc": "2026-12-05T12:35:22.417Z",
+            "buoc": "dang",
+            "nguon": "tay",
+            "ly_do": "Gumroad đổi giao diện: chưa có bìa thì không có nút Add cover; thumbnail lấy input đầu trang rơi vào Description — sửa playbook gumroad.them-anh-tep tìm input theo mục"
+          },
+          {
+            "luc": "2026-12-05T12:47:54.001Z",
+            "buoc": "dang",
+            "nguon": "máy kiểm",
+            "ly_do": "bước Đăng phải có --link tới trang đang bán / đã xuất bản"
+          }
+        ],
+        "anh": "/store/jali-studio/sx/jali-lattice-ring.jpg"
+      },
+      {
+        "ma": "jali-star-pendant-pro",
+        "ten": "Jali Star Pendant Pro",
+        "loai": "bán $12",
+        "thu_muc": "/Users/htuan/Me/earns/xuong-3d/jali-mat-day-pro",
+        "bat_dau": "2026-12-05T10:58:20.130Z",
+        "buoc": {
+          "phan-tich": {
+            "ngay": "05-12",
+            "luc": "2026-12-05T11:01:13.334Z",
+            "ghi": "3 đối thủ: cgtrader.com/3d-print-models/jewelry/earring/star-pendant-17e0d318-c0cd-49b2-a372-f2a26c48fe58 ($80) · cgtrader.com/free-3d-print-models/jewelry/necklace/star-pendant-bff58964-a44f-4987-9596-db590e8ef922 (miễn phí) · cul … Khác: bản lớn của mặt dây miễn phí: thêm vòng 16 thoi, Ø32 mm, đủ 12 ảnh + tờ thông số; đối thủ là sao 5 cánh hoặc bản $80 gắn đá"
+          },
+          "brief": {
+            "ngay": "05-12",
+            "luc": "2026-12-05T11:01:13.426Z",
+            "ghi": "mặt dây · một cỡ Ø32 mm, dày 2,2 mm · $12"
+          },
+          "dung": {
+            "ngay": "05-12",
+            "luc": "2026-12-05T12:11:41.777Z",
+            "ghi": "đĩa Ø32 dày 2,2, sao giữa 9,5 + vòng 8 sao + vòng 16 hình thoi, khoen Ø5,6; STL/OBJ/FBX + mat.blend; 9.830 tam giác"
+          },
+          "kiem": {
+            "ngay": "05-12",
+            "luc": "2026-12-05T12:11:41.839Z",
+            "ghi": "0 cạnh hở; vách mép 1,2 mm, giữa lỗ 1,1 mm; 25 lỗ; bạc 925 14,3 g, 14K 18,0 g"
+          },
+          "goi": {
+            "ngay": "05-12",
+            "luc": "2026-12-05T12:11:56.344Z",
+            "ghi": "goi/: STL/OBJ/FBX zip + .blend"
+          },
+          "listing": {
+            "ngay": "05-12",
+            "luc": "2026-12-05T12:11:56.459Z",
+            "ghi": "listing.md: $12, Ø32 mm, bạc 14,3 g, 20 tag"
+          },
+          "anh": {
+            "ngay": "05-12",
+            "luc": "2026-12-05T12:45:54.123Z",
+            "ghi": "13 ảnh 2048 px + 12-thong-so; jpg ở /Users/htuan/Me/earns/xuong-3d/jali-mat-day-pro/anh/ (iMac)"
+          },
+          "dang": {
+            "ngay": "05-12",
+            "luc": "2026-12-05T13:12:23.914Z",
+            "ghi": "Gumroad $12, 8 bìa + thumbnail + 4 tệp, playbook chạy trọn một lượt",
+            "link": "https://jalistudio.gumroad.com/l/jali-star-pendant-pro"
+          }
+        },
+        "loi": [
+          {
+            "luc": "2026-12-05T13:12:48.049Z",
+            "buoc": "anh",
+            "nguon": "tay",
+            "ly_do": "ghi bù: ảnh 11 ortho-ben có dải đen nửa dưới (máy nhìn ngang mặt sàn thấy gầm sàn) — sửa chup.py nâng máy 12 mm, chụp lại 11 cho Pendant Pro + Earrings"
+          }
+        ],
+        "anh": "/store/jali-studio/sx/jali-star-pendant-pro.jpg"
+      },
+      {
+        "ma": "jali-star-bangle",
+        "ten": "Jali Star Bangle",
+        "loai": "bán $19",
+        "thu_muc": "/Users/htuan/Me/earns/xuong-3d/jali-vong-tay",
+        "bat_dau": "2026-12-05T10:58:20.188Z",
+        "buoc": {
+          "phan-tich": {
+            "ngay": "05-12",
+            "luc": "2026-12-05T11:01:13.515Z",
+            "ghi": "3 đối thủ: cgtrader.com/3d-print-models/jewelry/bracelet/modern-bangle-bracelet-e33df8b0-6c6b-4c1f-8b52-85307d09c0ea ($40) · cgtrader.com/free-3d-print-models/jewelry/bracelet/simple-modern-bangle-bracelet-stl-jewelry (miễn phí) ·  … Khác: đối thủ trơn hoặc dây thừng; mẫu này khoét sao khatam xuyên thấu, đi bộ với Jali Star Ring, 3 cỡ"
+          },
+          "brief": {
+            "ngay": "05-12",
+            "luc": "2026-12-05T11:01:13.611Z",
+            "ghi": "vòng tay (bangle kín) · S 57,2 / M 63,5 / L 69,9 mm đường kính trong · $19"
+          },
+          "dung": {
+            "ngay": "05-12",
+            "luc": "2026-12-05T11:07:43.182Z",
+            "ghi": "dung.py --cau-hinh → xuat/ 3 cỡ S/M/L (Ø trong 57,2 / 63,5 / 69,9) STL / OBJ / FBX, ~80.000 tam giác mỗi cỡ"
+          },
+          "kiem": {
+            "ngay": "05-12",
+            "luc": "2026-12-05T11:07:43.262Z",
+            "ghi": "3/3 cỡ: 0 cạnh hở, vách nhỏ nhất 1,22 / 1,39 / 1,30 mm, bạc 925 26,0 / 29,2 / 31,8 g"
+          },
+          "listing": {
+            "ngay": "05-12",
+            "luc": "2026-12-05T11:07:43.417Z",
+            "ghi": "listing.md: tiêu đề, mô tả, bảng 3 cỡ, 20 thẻ, $19"
+          },
+          "goi": {
+            "ngay": "05-12",
+            "luc": "2026-12-05T11:08:07.146Z",
+            "ghi": "goi/: STL.zip, OBJ.zip, FBX.zip (S/M/L mỗi gói), m.blend"
+          },
+          "anh": {
+            "ngay": "05-12",
+            "luc": "2026-12-05T11:43:56.984Z",
+            "ghi": "13 ảnh 2048 px + 12-thong-so (S/M/L); jpg ở jali-vong-tay/anh/"
+          },
+          "dang": {
+            "ngay": "05-12",
+            "luc": "2026-12-05T13:02:22.424Z",
+            "ghi": "Gumroad $19, 8 bìa + thumbnail + 4 tệp (zip FBX/OBJ/STL + blend)",
+            "link": "https://jalistudio.gumroad.com/l/jali-star-bangle"
+          }
+        },
+        "loi": [
+          {
+            "luc": "2026-12-05T11:43:56.900Z",
+            "buoc": "anh",
+            "nguon": "tay",
+            "ly_do": "ảnh 11 ortho-ben trống: chup.py nhân K hai lần vào độ cao camera (lộ khi K≈3,4) — sửa gốc DUNG/K, chụp lại 1 ảnh"
+          },
+          {
+            "luc": "2026-12-05T12:47:54.055Z",
+            "buoc": "dang",
+            "nguon": "máy kiểm",
+            "ly_do": "bước Đăng phải có --link tới trang đang bán / đã xuất bản"
+          },
+          {
+            "luc": "2026-12-05T13:02:21.754Z",
+            "buoc": "dang",
+            "nguon": "tay",
+            "ly_do": "Gumroad đổi giao diện mục Cover: hàm đếm bìa đọc 0 nên 7 ảnh sau đi nhầm đường; sửa co_bia đếm [role=tab], chạy lại 02-08"
+          }
+        ],
+        "anh": "/store/jali-studio/sx/jali-star-bangle.jpg"
       }
-    ]
+    ],
+    "_chi_so": {
+      "cap_nhat": "2026-12-05T13:12:48.109Z",
+      "so_mau": 6,
+      "da_dang": 4,
+      "tb_gio_lich_mo_toi_dang": 2.1,
+      "tb_gio_lich_moi_buoc": {
+        "phan-tich": 0,
+        "brief": 0,
+        "dung": 0.5,
+        "kiem": 0,
+        "anh": 0.5,
+        "goi": -0.5,
+        "listing": 0,
+        "dang": 1.5
+      },
+      "tong_chi_vnd": 0,
+      "tb_chi_vnd_moi_mau": 0,
+      "tong_loi": 10,
+      "tb_loi_moi_mau": 2.5,
+      "loi_theo_buoc": {
+        "dung": 2,
+        "anh": 4,
+        "dang": 4
+      },
+      "chua_do": [
+        "jali-star-ring",
+        "jali-star-pendant"
+      ]
+    }
   }
 }

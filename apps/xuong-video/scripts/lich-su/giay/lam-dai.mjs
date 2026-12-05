@@ -23,6 +23,9 @@ const TRAN = Number(arg('tran', 0)), canChi = (uoc, ten) => { if (TRAN && tien +
 // TỰ CHỌN ĐỀ (08/11/2026, tập dài vào sổ kênh): không giao --chu-de thì máy chọn chuyện theo góc spy của mẫu dài (kenh.json › <kênh>.mau_dai.goc_spy) bằng
 // đúng bộ chọn đề của tập ngắn (viet-tap.mts --chi-de: chuyện có thật trước mốc năm của kênh, bài Wikipedia có thật) — hook / tiêu đề gắn sau ở nap-dai.mjs
 let chuDeVao = arg('chu-de'), nguonVao = arg('nguon');
+// lượt CHẠY LẠI của cùng mã tập dùng lại đề đã chọn (RA/de.json) — trước mỗi lượt hỏng lại chọn đề mới (cúm 1918 → Gallipoli → Napoleon trong một tối 05/12),
+// tốn lượt chọn + bỏ phí các chương đã viết xong của đề trước
+if (!existsSync(tepTap) && !chuDeVao && existsSync(join(RA, 'de.json'))) { const de = JSON.parse(readFileSync(join(RA, 'de.json'), 'utf8')); if (de.chu_de && de.nguon?.length) { chuDeVao = de.chu_de; nguonVao = de.nguon.join('|'); console.log(`đề đã chọn trước (dùng lại): ${chuDeVao}`); } }
 if (!existsSync(tepTap) && !chuDeVao) { const kenhId = arg('kenh', 'parody'), K = JSON.parse(readFileSync(join(LS, 'kenh.json'), 'utf8'))[kenhId], bt = `/tmp/de-dai-${id}`; execFileSync('ssh', ['root@167.233.241.16', `mkdir -p ${bt}`]);
   writeFileSync(join(RA, 'goc-hook.json'), box(`scripts/may-dung.mts --may ${K.may} --goc-hook${K.mau_dai?.goc_spy ? ` --goc ${K.mau_dai.goc_spy}` : ''}`).split('\n').pop()); len(join(RA, 'goc-hook.json'), `${bt}/goc-hook.json`);
   canChi(100, 'chọn đề'); cong(box(`scripts/lich-su/viet-tap.mts ${bt}/de.json --id ${id} --nn en --kenh ${kenhId} --chi-de --goc-hook ${bt}/goc-hook.json --do-dai ${q('phim tài liệu DÀI 12–15 phút kể TRỌN một sự kiện lớn (chiến dịch, đế chế, cuộc chinh phạt, thảm hoạ) có nhiều nhân vật thật nổi tiếng, nhiều hồi, tư liệu Wikipedia rất dày')}`).split('\n').pop());

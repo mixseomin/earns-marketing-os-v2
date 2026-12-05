@@ -4,6 +4,7 @@
 // Mọi su_that phải NGUYÊN VĂN trong nguồn, mọi mã cảnh phải có trong dàn ý: máy kiểm, sai thì trả lỗi cho chương đó viết lại (tối đa 3 lượt).
 import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { z } from 'zod/v4';
 import { sinhJson } from '../../../src/lib/xuong-video/claude';
 import { jsonWiki, UA_WIKI } from '../wiki-goi.mjs';
@@ -55,7 +56,10 @@ const DanY = z.object({
 const dsMuc = MUC.map((m) => `- ${m.ten} (${m.chu.length} ký tự)`).join('\n'), dsAnh = Object.entries(ANH).map(([k, a]) => `${k}: ${a.file.replace(/^File:/, '')} — ${a.cap}`).join('\n');
 const LOI = 'Giọng: người kể chuyện tài liệu dí dỏm tỉnh bơ, nói thẳng, câu ngắn. Đùa về QUYẾT ĐỊNH của kẻ có quyền, KHÔNG đùa về người chết / nạn nhân. Tiếng Anh tự nhiên, không sáo AI, không gạch dài.';
 // LƯU TẠM (06/11/2026: một trích dẫn sai ở chương 2 làm sập cả lượt, mất tiền các chương đã viết): dàn ý + từng chương ghi cạnh tệp ra, chạy lại không viết lại phần đã đạt
-const tepDy = `${ra}.dan-y.json`, tepCh = (i: number) => `${ra}.chuong-${i}.json`;
+// ĐỆM GẮN VỚI ĐỀ (05/12/2026): trước đặt tên chỉ theo mã tập → lượt chạy lại chọn đề khác (Napoleon ở Ai Cập) vẫn nạp dàn ý + 6 chương của đề cũ (Gallipoli),
+// mô hình phải viết chương Gallipoli từ nguồn Napoleon → trả 0 câu, tập dài YNT hỏng. Nay tên tệp đệm mang mã băm của chủ đề + nguồn: đề khác = đệm khác.
+const khoaDe = createHash('sha1').update(`${chuDe}|${tua.join('|')}`).digest('hex').slice(0, 10);
+const tepDy = `${ra}.${khoaDe}.dan-y.json`, tepCh = (i: number) => `${ra}.${khoaDe}.chuong-${i}.json`;
 const dy: any = existsSync(tepDy) ? { ok: true, data: JSON.parse(readFileSync(tepDy, 'utf8')) } : await sinhJson({ schema: DanY, model: 'claude-sonnet-5-5', max_tokens: 24000, ten: 'dàn ý tập dài ghép giấy',
   system: `Mọi tên chương, tiêu đề, chữ thumbnail bằng TIẾNG ANH. Bạn dựng dàn ý video YouTube tài liệu ~${Math.round(tuDich / 140)} phút, tổng ${tuDich} từ, hình ghép giấy nhiều lớp. Chương có căng thẳng tăng dần, mỗi chương kết bằng câu móc sang chương sau. ${LOI}`,
   user: `SỰ KIỆN: ${chuDe}\nMỤC NGUỒN:\n${dsMuc}\nTÓM TẮT:\n${MUC.slice(0, 2).map((m) => m.chu.slice(0, 5000)).join('\n')}` });

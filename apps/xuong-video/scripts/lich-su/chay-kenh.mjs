@@ -116,7 +116,7 @@ for (const [k, K] of Object.entries(KENH)) {
     const td = t.tu_dong ?? { lan: 0 };
     // SỬA LẠI CHỈ VÌ HOOK (05/11/2026, Agincourt: video dựng xong, Phòng Nội dung chặn hook mượn QC khác ngách → 6 lượt làm lại giữ nguyên hook rồi BỎ cả tập):
     // đổi hook + tiêu đề (lam-tap --gan-hook --doi-hook, gần 0đ: giọng / kho / khung dùng lại), KHÔNG tính vào trần bỏ tập, kể cả tập đã bỏ; tối đa 5 lần đổi hook (mỗi lần ~13₫)
-    const chiHook = st?.xuat && st.ket === 'SUA_LAI' && (st.chan ?? []).length > 0 && st.chan.every((x) => /hook|gạch ngang dài/i.test(String(x)));   // gạch ngang dài: cổng nạp may.ts › napVideo tự thay
+    const chiHook = st?.xuat && st.ket === 'SUA_LAI' && (st.chan ?? []).length > 0 && st.chan.every((x) => /hook|gạch ngang dài|tiêu đề cùng khung|tiêu đề trùng/i.test(String(x)));   // gạch ngang dài: cổng nạp may.ts › napVideo tự thay; tiêu đề cùng khung / trùng (05/12/2026, YNT 20261205): lỗi chỉ ở tiêu đề = đổi hook là đủ, không làm lại cả tập
     if (chiHook && (td.doi_hook ?? 0) < 5) {
       writeFileSync(join(homedir(), '.cache', `lich-su-${k}.khoa`), String(process.pid));
       // hook bị chặn là hook ĐANG nằm ở bản đã nạp; tệp tập đã mang hook khác (lần đổi trước hỏng ở bước sau) → chỉ làm tiếp, không bốc thêm hook

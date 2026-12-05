@@ -27,6 +27,17 @@ DO = {
     'vet_banh':      ('top', 'ngang', 52, 280, 190),
     'giam_chan':     ('rear', 'cao', 120, 215, 135),
     'be_phong_rong': ('rear', 'ngang', 105, 180, 62),
+    # đợt 2 (06/12/2026): phối cảnh không theo camera thật (b1/camera.py) → các phần còn lại cũng đo trên TOP / REAR
+    'cabin_dai':     ('top', 'doc', 50, 165, 252),
+    'cabin_rong':    ('top', 'ngang', 93, 240, 150),
+    'mui_dai':       ('top', 'doc', 5, 50, 100),
+    'mui_rong':      ('top', 'ngang', 113, 225, 22),
+    'duoi_dai':      ('top', 'doc', 345, 429, 252),
+    'duoi_rong':     ('top', 'ngang', 120, 222, 418),
+    'den_noc_rong':  ('rear', 'ngang', 213, 302, 10),
+    'cua_sau_rong':  ('rear', 'ngang', 190, 310, 150),
+    'cua_sau_cao':   ('rear', 'cao', 45, 145, 322),
+    'ang_ten_cao':   ('rear', 'cao', 0, 58, 345),   # đầu ăng-ten chạm mép cắt REAR → chỉ là chiều cao TỐI THIỂU
 }
 m = {}
 for k, (h, truc, a, b, _) in DO.items():
@@ -65,6 +76,12 @@ KT = {   # nút cây thành phần → số đo (m). Khoá = tên số đo máy 
     'banh-1': {'duong_kinh_top': so('banh_dk_top'), 'duong_kinh_rear': so('banh_dk_rear'), 'rong_top': so('banh_rong_top'), 'rong_rear': so('banh_rong_rear')},
     'giam-chan': {'dai': so('giam_chan')},
     'be-phong': {'rong_rear': so('be_phong_rong')},
+    'cabin': {'dai_top': so('cabin_dai'), 'rong_top': so('cabin_rong')},
+    'mui': {'dai_top': so('mui_dai'), 'rong_top': so('mui_rong')},
+    'duoi': {'dai_top': so('duoi_dai'), 'rong_top': so('duoi_rong')},
+    'duoi-cua': {'rong_rear': so('cua_sau_rong'), 'cao_rear': so('cua_sau_cao')},
+    'den-noc': {'rong_rear': so('den_noc_rong')},
+    'ang-ten': {'cao_toi_thieu': {**so('ang_ten_cao'), 'ghi_chu': 'đầu bị mép cắt REAR cắt mất; chiều cao thật lớn hơn'}},
 }
 v = lambda x: f'{x:.2f}'.replace('.', ',')
 GHI = {   # nút cây thành phần → chữ kích thước (m)
@@ -73,6 +90,12 @@ GHI = {   # nút cây thành phần → chữ kích thước (m)
     'banh-1': f'Ø {v(m["banh_dk_rear"])}–{v(m["banh_dk_top"])} × rộng {v(m["banh_rong_top"])} m',
     'giam-chan': f'dài ~{v(m["giam_chan"])} m',
     'be-phong': f'rộng ~{v(m["be_phong_rong"])} m (REAR; TOP không vẽ bệ)',
+    'cabin': f'dài {v(m["cabin_dai"])} × rộng {v(m["cabin_rong"])} m (TOP)',
+    'mui': f'dài {v(m["mui_dai"])} × rộng {v(m["mui_rong"])} m (TOP)',
+    'duoi': f'dài {v(m["duoi_dai"])} × rộng {v(m["duoi_rong"])} m (TOP)',
+    'duoi-cua': f'rộng {v(m["cua_sau_rong"])} × cao {v(m["cua_sau_cao"])} m (REAR)',
+    'den-noc': f'rộng {v(m["den_noc_rong"])} m (REAR)',
+    'ang-ten': f'cao ≥ {v(m["ang_ten_cao"])} m (REAR cắt mất đầu)',
 }
 json.dump({'ti_le_px_m': S, 'do_px': DO, 'm': m, 'theo_thanh_phan': KT}, open(f'{T}/kich-thuoc.json', 'w'), ensure_ascii=False, indent=1)
 GHI['xe'] = '8,2 × 3,6 × 3,2 m'

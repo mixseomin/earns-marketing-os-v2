@@ -117,6 +117,76 @@
    105,
    180,
    62
+  ],
+  "cabin_dai": [
+   "top",
+   "doc",
+   50,
+   165,
+   252
+  ],
+  "cabin_rong": [
+   "top",
+   "ngang",
+   93,
+   240,
+   150
+  ],
+  "mui_dai": [
+   "top",
+   "doc",
+   5,
+   50,
+   100
+  ],
+  "mui_rong": [
+   "top",
+   "ngang",
+   113,
+   225,
+   22
+  ],
+  "duoi_dai": [
+   "top",
+   "doc",
+   345,
+   429,
+   252
+  ],
+  "duoi_rong": [
+   "top",
+   "ngang",
+   120,
+   222,
+   418
+  ],
+  "den_noc_rong": [
+   "rear",
+   "ngang",
+   213,
+   302,
+   10
+  ],
+  "cua_sau_rong": [
+   "rear",
+   "ngang",
+   190,
+   310,
+   150
+  ],
+  "cua_sau_cao": [
+   "rear",
+   "cao",
+   45,
+   145,
+   322
+  ],
+  "ang_ten_cao": [
+   "rear",
+   "cao",
+   0,
+   58,
+   345
   ]
  },
  "m": {
@@ -135,7 +205,17 @@
   "truc_2_3": 2.03,
   "vet_banh": 2.65,
   "giam_chan": 1.26,
-  "be_phong_rong": 0.56
+  "be_phong_rong": 0.56,
+  "cabin_dai": 2.22,
+  "cabin_rong": 1.71,
+  "mui_dai": 0.87,
+  "mui_rong": 1.3,
+  "duoi_dai": 1.62,
+  "duoi_rong": 1.18,
+  "den_noc_rong": 0.66,
+  "cua_sau_rong": 0.89,
+  "cua_sau_cao": 1.32,
+  "ang_ten_cao": 0.77
  },
  "theo_thanh_phan": {
   "xe": {
@@ -331,6 +411,139 @@
     "px_m": 134.72,
     "dung_sai": 0.05,
     "anh": "b1/kt-rear.png"
+   }
+  },
+  "cabin": {
+   "dai_top": {
+    "m": 2.22,
+    "hinh": "top",
+    "truc": "doc",
+    "px": [
+     50,
+     165
+    ],
+    "px_m": 51.71,
+    "dung_sai": 0.05,
+    "anh": "b1/kt-top.png"
+   },
+   "rong_top": {
+    "m": 1.71,
+    "hinh": "top",
+    "truc": "ngang",
+    "px": [
+     93,
+     240
+    ],
+    "px_m": 86.11,
+    "dung_sai": 0.05,
+    "anh": "b1/kt-top.png"
+   }
+  },
+  "mui": {
+   "dai_top": {
+    "m": 0.87,
+    "hinh": "top",
+    "truc": "doc",
+    "px": [
+     5,
+     50
+    ],
+    "px_m": 51.71,
+    "dung_sai": 0.05,
+    "anh": "b1/kt-top.png"
+   },
+   "rong_top": {
+    "m": 1.3,
+    "hinh": "top",
+    "truc": "ngang",
+    "px": [
+     113,
+     225
+    ],
+    "px_m": 86.11,
+    "dung_sai": 0.05,
+    "anh": "b1/kt-top.png"
+   }
+  },
+  "duoi": {
+   "dai_top": {
+    "m": 1.62,
+    "hinh": "top",
+    "truc": "doc",
+    "px": [
+     345,
+     429
+    ],
+    "px_m": 51.71,
+    "dung_sai": 0.05,
+    "anh": "b1/kt-top.png"
+   },
+   "rong_top": {
+    "m": 1.18,
+    "hinh": "top",
+    "truc": "ngang",
+    "px": [
+     120,
+     222
+    ],
+    "px_m": 86.11,
+    "dung_sai": 0.05,
+    "anh": "b1/kt-top.png"
+   }
+  },
+  "duoi-cua": {
+   "rong_rear": {
+    "m": 0.89,
+    "hinh": "rear",
+    "truc": "ngang",
+    "px": [
+     190,
+     310
+    ],
+    "px_m": 134.72,
+    "dung_sai": 0.05,
+    "anh": "b1/kt-rear.png"
+   },
+   "cao_rear": {
+    "m": 1.32,
+    "hinh": "rear",
+    "truc": "cao",
+    "px": [
+     45,
+     145
+    ],
+    "px_m": 75.62,
+    "dung_sai": 0.05,
+    "anh": "b1/kt-rear.png"
+   }
+  },
+  "den-noc": {
+   "rong_rear": {
+    "m": 0.66,
+    "hinh": "rear",
+    "truc": "ngang",
+    "px": [
+     213,
+     302
+    ],
+    "px_m": 134.72,
+    "dung_sai": 0.05,
+    "anh": "b1/kt-rear.png"
+   }
+  },
+  "ang-ten": {
+   "cao_toi_thieu": {
+    "m": 0.77,
+    "hinh": "rear",
+    "truc": "cao",
+    "px": [
+     0,
+     58
+    ],
+    "px_m": 75.62,
+    "dung_sai": 0.05,
+    "anh": "b1/kt-rear.png",
+    "ghi_chu": "đầu bị mép cắt REAR cắt mất; chiều cao thật lớn hơn"
    }
   }
  }

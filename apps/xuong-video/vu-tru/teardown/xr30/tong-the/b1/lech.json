@@ -1,0 +1,72 @@
+{
+ "bang": [
+  {
+   "muc": "Ø bánh",
+   "nguon_a": "TOP 1.93",
+   "nguon_b": "REAR 1.65",
+   "lech_phan_tram": 17,
+   "chon": 1.79,
+   "ly_do": "trung bình hai hình; b2-cong chấm bóng cả TOP lẫn REAR với số này"
+  },
+  {
+   "muc": "Rộng thân",
+   "nguon_a": "TOP 2.0",
+   "nguon_b": "REAR 2.52",
+   "lech_phan_tram": 26,
+   "chon": 2.0,
+   "ly_do": "TOP đo lòng thân giữa xe; REAR 2.52 là hông loe ngang cụm đèn sau → dựng loe riêng"
+  },
+  {
+   "muc": "Cao tổng",
+   "nguon_a": "thông số 3,2",
+   "nguon_b": "REAR 3.13",
+   "lech_phan_tram": 2,
+   "chon": 3.2,
+   "ly_do": "thông số thắng; REAR cắt mất đầu ăng-ten và nóc bệ phóng nên thấp hơn"
+  },
+  {
+   "muc": "Rộng tổng ↔ vệt bánh",
+   "nguon_a": "thông số 3,6",
+   "nguon_b": "vệt 2.65 + rộng lốp 0.7 = 3.35",
+   "lech_phan_tram": 7,
+   "chon": 3.6,
+   "ly_do": "rộng tổng tính tới mép đùm/chắn bùn ngoài lốp; vệt bánh giữ 2,65"
+  },
+  {
+   "muc": "Khoảng trục",
+   "nguon_a": "TOP 2.13 / 2.03",
+   "nguon_b": "phối cảnh 391 px / 84 px",
+   "lech_phan_tram": null,
+   "chon": "2.13 / 2.03",
+   "ly_do": "phối cảnh vẽ dồn bánh sau 124 px, không camera nào khớp → bỏ phối cảnh cho số đo"
+  },
+  {
+   "muc": "Bệ phóng",
+   "nguon_a": "TOP: không vẽ",
+   "nguon_b": "REAR rộng 0.56, nghiêng trái",
+   "lech_phan_tram": null,
+   "chon": 0.56,
+   "ly_do": "vị trí ngang lấy REAR, vị trí dọc (sau cabin) lấy phối cảnh — chỉ làm vị trí, không làm số"
+  },
+  {
+   "muc": "Ăng-ten",
+   "nguon_a": "REAR ≥ 0.77 (cắt)",
+   "nguon_b": "phối cảnh: thấy trọn",
+   "lech_phan_tram": null,
+   "chon": "≥ 0.77",
+   "ly_do": "chiều cao lấy theo tỉ lệ với cao thân trên phối cảnh khi dựng b4, ghi nhãn \"suy ra\""
+  },
+  {
+   "muc": "Ống phóng",
+   "nguon_a": "hình vẽ 10",
+   "nguon_b": "chữ trên tờ 12",
+   "lech_phan_tram": null,
+   "chon": 10,
+   "ly_do": "anh chốt theo hình vẽ (10)"
+  }
+ ],
+ "nguon": [
+  "b1/kich-thuoc.json",
+  "b1/camera.json"
+ ]
+}

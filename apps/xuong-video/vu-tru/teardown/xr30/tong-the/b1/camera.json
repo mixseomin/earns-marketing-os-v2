@@ -1,0 +1,181 @@
+{
+ "anh": "b1/cat/phoi-canh.png",
+ "kich_anh": [
+  1090,
+  572
+ ],
+ "he_toa_do": "x tiến, y trái (phía thấy), z lên, gốc tâm mặt đất; m",
+ "camera": {
+  "vi_tri_m": [
+   23.407,
+   19.342,
+   8.641
+  ],
+  "nhin_toi_m": [
+   0.329,
+   -0.324,
+   1.0
+  ],
+  "cuon_do": 6.3,
+  "tieu_cu_px": 6000.0,
+  "fov_ngang_do": 10.38,
+  "tam_anh_px": [
+   545.0,
+   286.0
+  ]
+ },
+ "diem": [
+  {
+   "ten": "đùm bánh 1 gần",
+   "p3": [
+    2.08,
+    1.675,
+    0.9
+   ],
+   "px": [
+    596,
+    433
+   ],
+   "cach_lay": "tâm cụm đỏ tự dò",
+   "lech_px": 19.5
+  },
+  {
+   "ten": "đùm bánh 2 gần",
+   "p3": [
+    -0.05,
+    1.675,
+    0.9
+   ],
+   "px": [
+    983,
+    379
+   ],
+   "cach_lay": "tâm cụm đỏ tự dò",
+   "lech_px": 98.6
+  },
+  {
+   "ten": "đùm bánh 3 gần",
+   "p3": [
+    -2.08,
+    1.675,
+    0.9
+   ],
+   "px": [
+    1066,
+    368
+   ],
+   "cach_lay": "tâm cụm đỏ tự dò",
+   "lech_px": 62.8
+  },
+  {
+   "ten": "chạm đất bánh 1 gần",
+   "p3": [
+    2.08,
+    1.325,
+    0
+   ],
+   "px": [
+    500,
+    566
+   ],
+   "cach_lay": "mắt",
+   "lech_px": 53.3
+  },
+  {
+   "ten": "chạm đất bánh 2 gần",
+   "p3": [
+    -0.05,
+    1.325,
+    0
+   ],
+   "px": [
+    900,
+    487
+   ],
+   "cach_lay": "mắt",
+   "lech_px": 105.1
+  },
+  {
+   "ten": "đỉnh lốp bánh 1 gần",
+   "p3": [
+    2.08,
+    1.325,
+    1.8
+   ],
+   "px": [
+    470,
+    255
+   ],
+   "cach_lay": "mắt",
+   "lech_px": 104.2
+  },
+  {
+   "ten": "đỉnh lốp bánh 2 gần",
+   "p3": [
+    -0.05,
+    1.325,
+    1.8
+   ],
+   "px": [
+    900,
+    263
+   ],
+   "cach_lay": "mắt",
+   "lech_px": 75.8
+  },
+  {
+   "ten": "chạm đất bánh 1 xa",
+   "p3": [
+    2.08,
+    -1.325,
+    0
+   ],
+   "px": [
+    70,
+    467
+   ],
+   "cach_lay": "mắt",
+   "lech_px": 83.9
+  },
+  {
+   "ten": "biển SCORPION mũi",
+   "p3": [
+    4.1,
+    0,
+    1.95
+   ],
+   "px": [
+    140,
+    232
+   ],
+   "cach_lay": "mắt",
+   "lech_px": 67.5
+  }
+ ],
+ "kiem_phoi_canh": {
+  "do_sau_theo_khoang_truc": [
+   1.0,
+   2.77,
+   4.45
+  ],
+  "do_sau_theo_co_banh": [
+   1.0,
+   1.4,
+   1.54
+  ],
+  "co_banh_px": {
+   "bánh 1 gần": 316,
+   "bánh 2 gần": 225,
+   "bánh 3 gần": 205
+  },
+  "diem_tu_cach_dum1_px": 612,
+  "dum3_dung_ra_px": [
+   1189.1,
+   350.2
+  ],
+  "dum3_ve_don_px": 124,
+  "ket_luan": "hai cách đo độ sâu lệch nhau → hình phối cảnh vẽ tay không theo một camera lỗ kim; chỉ dùng làm nguồn chi tiết, số đo lấy TOP/REAR + thông số"
+ },
+ "lech_tb_px": 74.5,
+ "lech_max_px": 105.1
+}

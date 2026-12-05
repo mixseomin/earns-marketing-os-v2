@@ -7,6 +7,7 @@ import { sql } from 'drizzle-orm';
 import type { getDb } from '@mos2/db';
 import { catAnhTuVideo, dungVideo, timVideoNenDong } from './may-dung';
 import { BO_DUNG, truyVanAnhMau, type DeMay } from './mau-dung';
+import { xoayMau } from './xoay-mau';
 import { loiDoc, type DeGiaiThich } from './may-dung-giai-thich';
 import { idPexels, idPexelsVideo, laAnhTinh, timAnhNen } from './anh-nen';
 import { amTheoTruy, chonAm, type LoaiAm } from './am-nen';
@@ -271,6 +272,13 @@ export async function xuatVideo(db: Db, videoId: number): Promise<{ ok: true; ur
   const sc = BO_DUNG[r.mau as MauMayDung]?.shotCode;
   let hinhUrl: string | null = null;
   if (sc) {
+    // ĐA DẠNG MẪU (anh 05/12/2026: "cấm chỉ dùng 1 mẫu xuyên suốt"): video chưa gắn cảnh → lấy cảnh ít dùng nhất trong các video gần đây của cùng máy, ghi vào đề.
+    const gan = (r.de as { canh_kenh?: string } | null)?.canh_kenh;
+    if (sc.dsCanh?.length && !(gan && sc.dsCanh.includes(gan))) {
+      const truoc = await db.execute(sql`SELECT v.de->>'canh_kenh' AS c FROM xv_may_video v JOIN xv_may m ON m.id = v.may_id WHERE v.may_id = ${r.may_id} AND v.id <> ${videoId} AND coalesce(v.mau, m.mau) = ${r.mau} AND v.de->>'canh_kenh' IS NOT NULL ORDER BY v.updated_at DESC, v.id DESC LIMIT 60`);
+      r.de = { ...(r.de as object), canh_kenh: xoayMau(sc.dsCanh, (truoc as unknown as { c: string }[]).map((x) => x.c)) };
+      await db.execute(sql`UPDATE xv_may_video SET de = ${JSON.stringify(r.de)}::jsonb, updated_at = now() WHERE id = ${videoId}`);
+    }
     const hc = r.hinh_code as HinhCode | null, md5 = md5Hinh(r.de, r.nen_url as string | null);
     if (!hc?.url || hc.phien !== sc.phien || hc.de_md5 !== md5) {
       await db.execute(sql`UPDATE xv_may_video SET hinh_code = ${JSON.stringify({ cho: true, phien: sc.phien, de_md5: md5 })}::jsonb, updated_at = now() WHERE id = ${videoId}`);

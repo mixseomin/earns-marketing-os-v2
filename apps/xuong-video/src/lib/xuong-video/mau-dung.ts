@@ -18,9 +18,9 @@ import { anhGia, assGia, kichBanGia, lenhGia, nhipGia, truyVanGia, type DeGia } 
 import { anhLacLoai, assLacLoai, kichBanLacLoai, lenhLacLoai, nhipLacLoai, truyVanLacLoai, type DeLacLoai } from './may-dung-lac-loai';
 import { anhCarousel, assCarousel, kichBanCarousel, lenhCarousel, trangCarousel, truyVanCarousel, truyVanThemCarousel, type DeCarousel } from './may-dung-carousel';
 import type { MauMayDung } from './may-dung-mau';
-import { amKenh, anhKenh, cauKenh, daiKenh, PHIEN_CODE_KENH, type MauKenh } from './may-dung-kenh';
-/** MẪU KÊNH MỚI (anh 05/12/2026, bỏ cách dựng cũ): lớp hình từ scripts/shot-code/mau-kenh.html, cảnh luân phiên theo đề. */
-const kenh = (mau: MauKenh) => ({ trang: 'mau-kenh.html', phien: PHIEN_CODE_KENH, cau: (de: DeMay) => cauKenh(mau, de), am: (de: DeMay) => amKenh(mau, de), anh: (de: DeMay) => anhKenh(mau, de) });
+import { amKenh, anhKenh, CANH, cauKenh, daiKenh, PHIEN_CODE_KENH, type MauKenh } from './may-dung-kenh';
+/** MẪU KÊNH MỚI (anh 05/12/2026, bỏ cách dựng cũ): lớp hình từ scripts/shot-code/mau-kenh.html; cảnh XOAY theo lượt sản xuất (xoay-mau.ts, may.ts gắn de.canh_kenh). */
+const kenh = (mau: MauKenh) => ({ trang: 'mau-kenh.html', phien: PHIEN_CODE_KENH, dsCanh: CANH[mau], cau: (de: DeMay) => cauKenh(mau, de), am: (de: DeMay) => amKenh(mau, de), anh: (de: DeMay) => anhKenh(mau, de) });
 
 export type DeMay = DeMotDung | DeScam | DeLand | DeThi | DeCanh | DeGiaiThich | DeAnh | DeTop | DeLat | DeSoSanh | DeCauNoi | DeGia | DeLacLoai | DePoll | DeCarousel | DeNgoai;
 /** Đề VIDEO NGOÀI (kênh lịch sử bản đồ, 02/11/2026): video đã dựng xong ở máy khác + đẩy R2 — máy đăng chỉ cần URL, giây, khung để Phòng Nội dung chấm. */
@@ -32,7 +32,7 @@ type LenhVao = { de: DeMay; ass: string; nen: string | null; /** ảnh nền TH�
 /** tuNguon: một dòng tệp nguồn đề của mẫu → dòng nạp máy { slug, chu_de, de, dang } (may-dung.mts --nap-nguon). */
 type BoDung = { ass: (de: DeMay) => string; lenh: (o: LenhVao) => string[]; shots: (de: DeMay) => ShotMau[]; /** thời lượng theo đề (luật đọc: nhịp tính theo chữ) */ dai: (de: DeMay) => number; /** ảnh tĩnh cắt từ video cho bài ảnh (nền x_anh): giây + khung cắt [x, y, w, h] */ anh?: (de: DeMay) => { t: number; cat: [number, number, number, number] }[]; tuNguon?: (x: never) => { slug: string; chu_de: string; de: DeMay; dang: Record<string, string> }; /** truy vấn ảnh nền Pexels khi video chưa có nen_url (anh-nen.ts) — mặc định chu_de */ truyVanAnh?: (de: DeMay, chuDe: string) => string; /** nền là VIDEO Pexels (anh-nen.ts › timVideoNen) thay vì ảnh */ nenVideo?: boolean; /** mẫu CHỈ RA ẢNH (bài ảnh): không dựng MP4, `anh` là bản xuất, video_url NULL */ chiAnh?: boolean; /** mẫu nhiều cảnh: từ khoá ảnh thêm cho từng mục (may.ts lấy Pexels → nen_them) */ truyVanThem?: (de: DeMay) => string[]; /** mẫu ảnh tĩnh vẫn ghép tiếng nền thu thật (am-nen.ts) */ amThat?: boolean; /** mẫu có LỜI DẪN GIỌNG AI: xuatVideo sinh giọng một lần (giong-heygen.ts → de.giong_url) rồi dùng làm tiếng */ giong?: boolean;
   /** SHOT CODE: lớp hình dựng trên iMac từ trang HTML (scripts/shot-code/<trang>, dung.mjs) → cột hinh_code; box chỉ ghép tiếng `am` + cắt khung / ảnh.
-   *  phien đổi = dựng lại; cau = window.CAU của trang (không kèm ảnh nền). */ shotCode?: { trang: string; phien: string; cau: (de: DeMay) => Record<string, unknown>; am: (de: DeMay) => string[]; /** ảnh tĩnh theo bố cục của trang (thay `anh`) */ anh?: (de: DeMay) => { t: number; cat: [number, number, number, number] }[] } };
+   *  phien đổi = dựng lại; cau = window.CAU của trang (không kèm ảnh nền). */ shotCode?: { trang: string; phien: string; /** sổ cảnh của trang: có thì xuatVideo XOAY cảnh theo lượt (ít dùng nhất trong máy) và ghi de.canh_kenh — cấm một cảnh xuyên suốt (anh 05/12/2026) */ dsCanh?: readonly string[]; cau: (de: DeMay) => Record<string, unknown>; am: (de: DeMay) => string[]; /** ảnh tĩnh theo bố cục của trang (thay `anh`) */ anh?: (de: DeMay) => { t: number; cat: [number, number, number, number] }[] } };
 
 export const BO_DUNG: Record<MauMayDung, BoDung> = {
   'do-chu-mot-dung': { ass: (de) => assMotDung(de as DeMotDung), lenh: (o) => lenhMotDung({ ...o, de: o.de as DeMotDung }), shots: (de) => kichBanMotDung(de as DeMotDung).shots, dai: (de) => daiKenh('do-chu-mot-dung', de), shotCode: kenh('do-chu-mot-dung'), truyVanAnh: (_de, chuDe) => `${chuDe} cozy`,

@@ -1,14 +1,15 @@
 // MẪU KÊNH MỚI (anh 04–05/12/2026: "dùng tất cả luân phiên… cho hết vào Mẫu của Kênh Nội Dung", "bỏ cách làm video cũ"): ba mẫu máy dựng của
-// ratesbyroom (scam-or-real), esimfares (before-you-land), front-porch (do-chu-mot-dung) quay lớp hình bằng trang scripts/shot-code/mau-kenh.html
-// (9 cảnh lấy khung từ template Opus trong studio). THUẦN: đề cũ → window.CAU của trang + tiếng ffmpeg + mốc ảnh tĩnh. Không AI, 0đ.
-// Chọn cảnh theo mã băm của đề → mỗi video một cảnh cố định, cả kênh luân phiên đều các cảnh của mẫu đó.
+// ratesbyroom (scam-or-real), esimfares (before-you-land), front-porch (do-chu-mot-dung) quay lớp hình bằng trang scripts/shot-code/mau-kenh.html.
+// THUẦN: đề → window.CAU của trang + tiếng ffmpeg + mốc ảnh tĩnh. Không AI, 0đ.
+// ĐA DẠNG BẮT BUỘC (anh 05/12/2026, 6 video front-porch cùng một bố cục lưới): mỗi mẫu dùng được NHIỀU cảnh của cả bộ (không khoá cảnh theo kênh),
+// cảnh của từng video do xoayMau chọn lúc xuất (ít dùng nhất trong máy) rồi ghi vào de.canh_kenh — may.ts xuatVideo. Đề chưa gắn cảnh thì rơi về băm đề.
 //   node_modules/.bin/tsx apps/xuong-video/src/lib/xuong-video/may-dung-kenh.test.mts
 import type { DeScam } from './may-dung-scam';
 import type { DeLand } from './may-dung-land';
 import type { DeMotDung } from './may-dung-do-chu';
 
 /** Đổi chuỗi này = mọi video ba mẫu được worker iMac dựng lại. */
-export const PHIEN_CODE_KENH = 'kenh1';
+export const PHIEN_CODE_KENH = 'kenh2';
 
 export type CanhKenh = 'rbrA' | 'rbrB' | 'rbrC' | 'esfA' | 'esfB' | 'fpA' | 'fpB';
 /** Độ dài cảnh trên trang (SC.<canh>.dur) — giữ khớp mau-kenh.html; video dài thêm 0,5s đứng màn cuối (C.DAI = dur + .5). */
@@ -27,34 +28,61 @@ export const FXH: Record<CanhKenh, number[]> = {
 export const T_LO: Record<CanhKenh, number> = { rbrA: 4.75, rbrB: 8.6, rbrC: 5.7, esfA: 5.3, esfB: 5.6, fpA: 8.5, fpB: 8.5 };
 
 export type MauKenh = 'scam-or-real' | 'before-you-land' | 'do-chu-mot-dung';
-const CANH: Record<MauKenh, CanhKenh[]> = { 'scam-or-real': ['rbrA', 'rbrB', 'rbrC'], 'before-you-land': ['esfA', 'esfB'], 'do-chu-mot-dung': ['fpA', 'fpB'] };
+/** Sổ cảnh mỗi mẫu dùng được. Cảnh mới thêm vào trang → thêm vào đây + một nhánh dựng chữ bên dưới; xoayMau tự rải tới nó. */
+export const CANH: Record<MauKenh, readonly CanhKenh[]> = {
+  'scam-or-real': ['rbrA', 'rbrB', 'rbrC', 'esfA', 'esfB'],
+  'before-you-land': ['esfA', 'esfB', 'rbrA', 'rbrB', 'rbrC'],
+  'do-chu-mot-dung': ['fpA', 'fpB', 'rbrA', 'rbrB', 'rbrC', 'esfA', 'esfB'],
+};
 
 const bam = (s: string) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
-export const chonCanh = (mau: MauKenh, de: unknown): CanhKenh => { const ds = CANH[mau]; return ds[bam(JSON.stringify(de)) % ds.length]!; };
+/** Cảnh của một video: de.canh_kenh (xoayMau gắn lúc xuất) nếu còn trong sổ, không thì băm đề (bỏ canh_kenh khi băm). */
+export const chonCanh = (mau: MauKenh, de: unknown): CanhKenh => {
+  const ds = CANH[mau], gan = (de as { canh_kenh?: string } | null)?.canh_kenh;
+  if (gan && (ds as readonly string[]).includes(gan)) return gan as CanhKenh;
+  const { canh_kenh: _, ...goc } = (de ?? {}) as Record<string, unknown>;
+  return ds[bam(JSON.stringify(goc)) % ds.length]!;
+};
 export const daiKenh = (mau: MauKenh, de: unknown) => DUR[chonCanh(mau, de)] + 0.5;
 
 /** Cắt câu ở ranh giới từ, thêm "…" khi dài hơn n ký tự. */
 export const cat = (s: string, n: number) => { const t = s.replace(/\s+/g, ' ').trim(); if (t.length <= n) return t; const c = t.slice(0, n - 1); return `${c.slice(0, Math.max(c.lastIndexOf(' '), n * 0.6)).trim()}…`; };
+/** Gói chữ thành tối đa `so` dòng ≤ n ký tự (bảng lật esfA): từ dài hơn n bị cắt. */
+export const goiDong = (s: string, n: number, so: number) => {
+  const ra: string[] = [];
+  for (const w of s.toUpperCase().replace(/[^A-Z0-9$%&'!?.,: -]/g, '').split(/\s+/).filter(Boolean).map((x) => x.slice(0, n))) {
+    const cuoi = ra[ra.length - 1];
+    if (cuoi != null && cuoi.length + 1 + w.length <= n) ra[ra.length - 1] = `${cuoi} ${w}`; else if (ra.length < so) ra.push(w); else break;
+  }
+  return ra;
+};
 
 const SITE_RBR = 'ratesbyroom.com', CTA_RBR = 'Check any hotel deal free';
 function cauScam(de: DeScam, canh: CanhKenh) {
-  const scam = de.ket === 'scam', ly = de.ly_do.slice(0, 3);
-  const chung = { canh, site: SITE_RBR, cta: CTA_RBR, dung: !scam, dap: scam ? 'SCAM' : 'REAL', dap_tu: scam ? 'Scam' : 'Real' };
+  const scam = de.ket === 'scam', ly = de.ly_do.slice(0, 3), dap = scam ? 'SCAM' : 'REAL', dapTu = scam ? 'Scam' : 'Real';
+  const chung = { canh, site: SITE_RBR, cta: CTA_RBR, dung: !scam, dap, dap_tu: dapTu };
+  const toanTin = de.dong.map((d) => d.t).join(' '), coDo = de.dong.filter((d) => d.co).map((d) => d.t).join(' ') || toanTin;
   if (canh === 'rbrB') return { ...chung, nhan: 'SCAM OR REAL?', gui: de.gui, dong: de.dong.map((d) => (d.co ? { t: d.t, co: 1 } : { t: d.t })), co_ly: ly, ket: 'Never pay through a link in a message.' };
-  const tin = `“${cat(de.dong.map((d) => d.t).join(' '), 90)}”`;
-  return { ...chung, nhan: canh === 'rbrA' ? cat(`${de.kenh.toUpperCase()} · ${de.gui}`, 34) : 'Scam or real?', cau: tin, ly_do: cat(ly.join('. '), 120) };
+  if (canh === 'esfA') return { ...chung, nhan: 'SCAM CHECK', dau: cat(`${de.kenh} · ${de.gui}`.toUpperCase(), 30), hang: goiDong(coDo, 14, 3), nhan_tt: 'VERDICT', ly_do: cat(ly.join('. '), 120) };
+  if (canh === 'esfB') return { ...chung, nhan: 'SCAM OR REAL?', hoi: 'Real?', sig: ['LTE', 'LTE'], cau: cat(coDo, 80), ly_do: cat(ly.join('. '), 120),
+    tb: [[cat(de.gui, 28), cat(de.dong[0]?.t ?? toanTin, 60)], [de.kenh, cat(de.dong[1]?.t ?? 'Tap the link to confirm.', 60)]] };
+  return { ...chung, nhan: canh === 'rbrA' ? cat(`${de.kenh.toUpperCase()} · ${de.gui}`, 34) : 'Scam or real?', cau: `“${cat(toanTin, 90)}”`, ly_do: cat(ly.join('. '), 120) };
 }
 
 const SITE_ESF = (iso: string) => `esimfares.com/${iso.toLowerCase()}`, CTA_ESF = 'Compare eSIMs before you fly';
 const LY_ESF = 'Many home plans charge roaming or need an add-on abroad. Compare eSIM data before you land.';
 function cauLand(de: DeLand, canh: CanhKenh) {
   const chung = { canh, site: SITE_ESF(de.iso), cta: CTA_ESF, dung: false, dap: 'MYTH', dap_tu: 'Myth', ly_do: LY_ESF };
+  const sb = de.san_bay[0], cau = cat(de.moc?.trim() || `Your home plan works in ${de.nuoc} automatically.`, 88);
   if (canh === 'esfA') {
     const nuoc = de.nuoc.toUpperCase();
     return { ...chung, nhan: 'TRAVEL MYTH', hang: ['YOUR HOME PLAN', 'WORKS IN', nuoc.length <= 14 ? nuoc : 'ANY COUNTRY'] };
   }
-  const sb = de.san_bay[0];
-  return { ...chung, nhan: 'BEFORE YOU LAND', hoi: 'True?', cau: de.moc?.trim() || `Your home plan works in ${de.nuoc} automatically.`,
+  if (canh === 'rbrB') return { ...chung, nhan: 'BEFORE YOU LAND', gui: 'Carrier', hoi_chat: 'Free to use here?', nut: ['Yes', 'No'], chon: 1,
+    dong: [{ t: `Welcome to ${de.nuoc}!` }, { t: 'Roaming charges may apply.', co: 1 }, { t: 'Data abroad is billed outside your home plan.', co: 1 }],
+    co_ly: ['Many home plans charge roaming abroad', 'Roaming add-ons are often pricey per GB', 'Compare eSIM data before you land'], ket: 'Check before you fly.' };
+  if (canh === 'rbrA' || canh === 'rbrC') return { ...chung, nhan: canh === 'rbrA' ? cat(`BEFORE YOU LAND · ${sb?.iata ?? de.iso.toUpperCase()}`, 34) : 'Travel myth?', cau: `“${cau}”` };
+  return { ...chung, nhan: 'BEFORE YOU LAND', hoi: 'True?', cau,
     tb: [[sb ? `${sb.iata} · ${sb.tp}` : de.nuoc, `Welcome to ${de.nuoc}. Roaming charges may apply.`], ['Carrier', 'Data abroad is billed outside your home plan.']] };
 }
 
@@ -66,8 +94,31 @@ export function rutO(de: DeMotDung): { o: string[]; cho: number } {
   const cho = h % (chon.length + 1); chon.splice(cho, 0, de.o[de.cho]!);
   return { o: chon, cho };
 }
+/** Ba cách viết cho cảnh câu hỏi (không phải lưới): đáp án + 2 ô sai khác nhau, vị trí đáp án theo băm. */
+export function baCach(de: DeMotDung): { ds: string[]; dung: number } {
+  const dap = de.o[de.cho]!, sai = [...new Set(rutO(de).o.filter((w) => w !== dap))].slice(0, 2), h = bam(`${de.dich}|3`), dung = h % (sai.length + 1);
+  const ds = [...sai]; ds.splice(dung, 0, dap);
+  return { ds, dung };
+}
 function cauDoChu(de: DeMotDung, canh: CanhKenh) {
-  return { canh, site: 'pickjot.com/printables', cta: 'More free puzzles at', dich: de.dich, ...rutO(de) };
+  if (canh === 'fpA' || canh === 'fpB') return { canh, site: 'pickjot.com/printables', cta: 'More free puzzles at', dich: de.dich, ...rutO(de) };
+  const dap = de.o[de.cho]!, { ds } = baCach(de), hoi = `Which is spelled right: ${ds.slice(0, -1).join(', ')} or ${ds[ds.length - 1]}?`;
+  const ly = cat(de.moc?.trim() || `Only 1 of ${de.o.length} tiles spells ${de.dich} right. Most people pick a swapped one.`, 120);
+  const chung = { canh, site: 'pickjot.com/printables', cta: 'Free printable puzzles', dung: true, dap, dap_tu: dap, ly_do: ly };
+  if (canh === 'rbrB') {
+    const sai = ds.find((w) => w !== dap)!, chon = bam(de.dich) % 2, nut = chon ? [sai, dap] : [dap, sai];
+    return { ...chung, nhan: 'SPELLING TEST', gui: 'Puzzle Club', hoi_chat: 'Spelled right?', nut, chon,
+      dong: [{ t: `Quick one, no peeking: which is ${de.goi.toLowerCase()} spelled right?` }, { t: ds.join(' · '), co: 1 }],
+      co_ly: ['Swapped letters hide in plain sight', 'Read it letter by letter', 'Only one spelling is right'], ket: 'Free printable word puzzles every week.' };
+  }
+  if (canh === 'esfA') return { ...chung, nhan: 'SPELLING TEST', dau: cat(`WHICH ONE IS ${de.dich}?`, 30), hang: ds, nhan_tt: 'ANSWER' };
+  if (canh === 'esfB') {
+    const sai = ds.find((w) => w !== dap)!;
+    return { ...chung, nhan: 'SPELLING TEST', hoi: 'Spelled right?', dung: false, dap_tu: 'No', sig: ['Puzzle time', '7s left'], cau: `Is “${sai}” how you spell ${de.goi.toLowerCase()}?`,
+      ly_do: cat(`The right spelling is ${dap}. ${de.moc?.trim() || 'Swapped letters fool most people.'}`, 120),
+      tb: [['Puzzle Club', `New puzzle: find ${dap} in 7 seconds`], ['Hint', 'Only one tile is spelled right.']] };
+  }
+  return { ...chung, nhan: canh === 'rbrA' ? 'FIND IT IN 7 SECONDS' : 'Spelling test', cau: hoi };
 }
 
 /** window.CAU của mau-kenh.html (thiếu `nen` — worker iMac gắn tệp ảnh nền). */

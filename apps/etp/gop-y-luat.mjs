@@ -2204,5 +2204,5 @@ export const LUAT = [
   { card: 'ch-0512', tep: 'apps/xuong-video/scripts/ethopex/lam-ethopex.py', co: '.get("bo_cam_bien") and', vi: 'luật tắt hết không giữ camp cảm biến — không còn camp nào live' },
   { card: 'ch-0512', tep: 'apps/web/src/lib/etp-bang-luat.json', co: '"cat_het": {"gia": 0.75}', vi: 'ngưỡng chợ nguy hiểm nằm trong sổ luật chung' },
   { card: 'ch-0512', tep: 'apps/xuong-video/scripts/ethopex/luat-ethopex.py', co: 'if _g in _ch_het: continue', vi: 'CH không giữ camp cuối của phim (chạy thử 05/12: 30 camp ★ lọt qua giu_cuoi)' },
-  { card: 'ch-0512', tep: 'apps/web/src/lib/etp-bang-luat.json', co: '"bo_cam_bien": true', vi: 'CH tắt cả camp cảm biến' },
+  { card: 'ch-0512', tep: 'apps/web/src/lib/etp-bang-luat.json', co: '"bo_cam_bien": true', vi: 'CH tắt cả camp cảm biến' },  { card: 'plan-bu-0512', tep: 'apps/etp/hang_phieu.py', co: '"plan_bu": bu_plan()', vi: 'nhịp đồng bộ 10 phút gọi vòng bù plan Tạo mới của etp2 — phiếu chết lúc dựng thì plan gửi phim kế tiếp cho đủ số camp (anh 05/12/2026)' },
 ];

@@ -68,7 +68,13 @@ export function xepNgay(tran, dung, tu) {
   return ds;
 }
 
-async function json(url) { const r = await fetch(url, { headers: { 'user-agent': 'Mozilla/5.0' } }); if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`); return r.json(); }
+// ESPN 05/12/2026: site.api.espn.com trả 403 (Akamai) cho IP iMac; site.web.api.espn.com (API chính trang espn.com dùng) cùng dữ liệu, cùng dạng → 403 thì đọc lại qua host web.
+async function json(url) {
+  const lay = (u) => fetch(u, { headers: { 'user-agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(30_000) });
+  let r = await lay(url);
+  if (r.status === 403 && url.includes('//site.api.espn.com/')) r = await lay(url.replace('//site.api.espn.com/', '//site.web.api.espn.com/'));
+  if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`); return r.json();
+}
 const doiTu = (c) => ({ id: c.team.id, ten: c.team.displayName, ngan: c.team.shortDisplayName, ma: c.team.abbreviation, mau: c.team.color, mau2: c.team.alternateColor, form: c.form ?? '' });
 /** Lịch 6 giải × n ngày tới (ESPN trả mỗi lần một ngày). */
 async function layLich(n = 14) {

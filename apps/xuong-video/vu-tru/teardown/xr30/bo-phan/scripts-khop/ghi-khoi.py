@@ -34,8 +34,8 @@ dat('gam-cang',1,kt={'dài':420,'rộng':640},khop='hai chân chốt Ø40 (X cá
 dat('gam-cang',2,kt={'dài':500},khop='hai chân chốt Ø40 vào 2 tai dưới dầm dọc ở Y 650; thanh giằng mang mắt dưới giảm xóc ở Y 860; khớp cầu ở Y 1150 vào chân trụ đứng',
     khoi=[A([650,1150],[420,540],450,90),H([2610,2790],[820,900],[420,540])],lap=['khung-xuong.4','dong-co-banh.6','gam-cang.3','giam-xoc.5'])
 dat('gam-cang',3,khoi=[O([2700,1150,880],[2700,1150,960],[0,40]),O([2700,1150,440],[2700,1150,520],[0,40])],lap=['gam-cang.1','gam-cang.2','dong-co-banh.6'])
-dat('gam-cang',5,kt={'dài':640},khop='cáp cao áp từ hộp nối pin (mép dầm Y 600) men sau càng, cạnh trụ đứng, tới giắc trên vỏ động cơ (Y 1240); thay chỗ bán trục — xe không có bán trục',
-    khoi=[O([2880,600,680],[2880,1240,700],[0,35])],lap=['dong-co-banh.1','dong-co-banh.7'])
+dat('gam-cang',5,kt={'dài':590},khop='cáp cao áp từ hộp nối pin (mép dầm Y 600) men sau càng, cạnh trụ đứng, tới giắc trên mặt trong vỏ động cơ (Y 1190); thay chỗ bán trục — xe không có bán trục',
+    khoi=[O([2880,600,680],[2880,1190,700],[0,35])],lap=['dong-co-banh.1','dong-co-banh.7'])
 # ĐỘNG CƠ BÁNH + PHANH
 dat('dong-co-banh',1,kt={'dày':200},khop='mặt trong bắt trụ đứng (Y 1230); thân Y 1230–1430 nằm trong lòng vành Ø720; mặt ngoài mang tai ngàm phanh',khoi=[W([1230,1430],[0,280])],lap=['dong-co-banh.2','dong-co-banh.3','dong-co-banh.5','dong-co-banh.6','dong-co-banh.7','gam-cang.5'])
 dat('dong-co-banh',2,khoi=[W([1240,1420],[60,250])],lap=['dong-co-banh.1'])
@@ -45,7 +45,7 @@ dat('dong-co-banh',5,kt={'dài':180,'rộng':70,'cao':115},khop='bắt tai ngàm
     khoi=[H([2610,2790],[1425,1495],[895,1010])],lap=['dong-co-banh.1','dong-co-banh.4'])
 dat('dong-co-banh',6,khop='khớp cầu Ø80 trên (Z 920) / dưới (Z 480) nối càng trên / dưới; mặt ngoài bắt vỏ động cơ; tai lái vươn ra sau tới X 2290 nhận rô-tuyn',
     khoi=[H([2570,2830],[1070,1230],[440,960]),H([2290,2570],[1040,1070],[895,945])],lap=['dong-co-banh.1','gam-cang.1','gam-cang.2','gam-cang.3','lai.3'])
-dat('dong-co-banh',7,khoi=[O([2880,1230,700],[2880,1270,700],[0,30])],lap=['dong-co-banh.1','gam-cang.5'])
+dat('dong-co-banh',7,kt={'dài':45},khop='cắm bó dây vào hộp đấu của vỏ động cơ: trên mặt trong vỏ, lệch tâm 180 mm phía trước; nhô ra Y 1190–1230, chân cắm vào vách vỏ 5 mm, không chạm rô-to (Y 1240)',khoi=[O([2880,1190,700],[2880,1235,700],[0,30])],lap=['dong-co-banh.1','gam-cang.5'])
 # GIẢM XÓC (trục đứng X 2700, Y 860)
 dat('giam-xoc',1,khoi=[S([560,1080],[0,45])],lap=['giam-xoc.2','giam-xoc.3','giam-xoc.5','giam-xoc.6','gam-cang.2'])
 dat('giam-xoc',2,khoi=[S([920,1300],[0,16])],lap=['giam-xoc.1','giam-xoc.3','giam-xoc.5','giam-xoc.6','khung-xuong.3'])

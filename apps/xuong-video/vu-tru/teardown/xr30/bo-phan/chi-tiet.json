@@ -1387,21 +1387,22 @@
    "ten": "Giắc cáp động cơ",
    "en": "Motor connector",
    "kich_thuoc": {
-    "đường kính": 60
+    "đường kính": 60,
+    "dài": 45
    },
-   "khop": "cắm bó dây trong mâm vào hộp đấu của vỏ động cơ",
+   "khop": "cắm bó dây vào hộp đấu của vỏ động cơ: trên mặt trong vỏ, lệch tâm 180 mm phía trước; nhô ra Y 1190–1230, chân cắm vào vách vỏ 5 mm, không chạm rô-to (Y 1240)",
    "hinh": "round multi-pin connector plug",
    "khoi": [
     {
      "ong": {
       "a": [
        2880,
-       1230,
+       1190,
        700
       ],
       "b": [
        2880,
-       1270,
+       1235,
        700
       ],
       "r": [
@@ -2193,10 +2194,10 @@
    "ten": "Ống luồn cáp động cơ",
    "en": "Motor cable conduit with boots",
    "kich_thuoc": {
-    "dài": 640,
+    "dài": 590,
     "đường kính": 70
    },
-   "khop": "cáp cao áp từ hộp nối pin (mép dầm Y 600) men sau càng, cạnh trụ đứng, tới giắc trên vỏ động cơ (Y 1240); thay chỗ bán trục — xe không có bán trục",
+   "khop": "cáp cao áp từ hộp nối pin (mép dầm Y 600) men sau càng, cạnh trụ đứng, tới giắc trên mặt trong vỏ động cơ (Y 1190); thay chỗ bán trục — xe không có bán trục",
    "hinh": "flexible armoured conduit tube with accordion boots at both ends",
    "khoi": [
     {
@@ -2208,7 +2209,7 @@
       ],
       "b": [
        2880,
-       1240,
+       1190,
        700
       ],
       "r": [

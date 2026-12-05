@@ -1,5 +1,5 @@
 # BƯỚC 4 · ghép đôi tờ phối cảnh ↔ ảnh dựng (cùng máy ảnh b2/camera-pc.json) quanh các bánh → b4/doi-chieu-banh.png
-# Chạy: python3 b4/doi_chieu.py [ảnh dựng] [ảnh ra] [banh|gc] (banh.py / giam_chan.py tự gọi sau khi chụp)
+# Chạy: python3 b4/doi_chieu.py [ảnh dựng] [ảnh ra] [banh|gc|den] (banh.py / giam_chan.py / den.py tự gọi sau khi chụp)
 import os, sys
 from PIL import Image, ImageDraw
 T = os.path.dirname(os.path.abspath(__file__))
@@ -7,7 +7,8 @@ to = Image.open(os.path.join(T, '..', 'b1', 'cat', 'phoi-canh.png')).convert('RG
 VAO, RA, BO = (sys.argv[1:4] + ['xem-phoi-canh.png', 'doi-chieu-banh.png', 'banh'][len(sys.argv[1:4]):])
 dung = Image.open(os.path.join(T, VAO)).convert('RGB').resize(to.size, Image.LANCZOS)
 KHUNG = {'banh': {'bánh 1 trái (gần)': (0, 330, 700, 572), 'bánh 2–3 trái': (640, 230, 1090, 520)},
-         'gc': {'giảm chấn sau bánh 1': (520, 200, 820, 470), 'giảm chấn trước bánh 2': (700, 170, 960, 420)}}[BO]
+         'gc': {'giảm chấn sau bánh 1': (520, 200, 820, 470), 'giảm chấn trước bánh 2': (700, 170, 960, 420)},
+         'den': {'đèn mũi': (40, 140, 300, 340), 'dàn đèn nóc': (340, 10, 680, 130)}}[BO]
 hang = []
 for ten, k in KHUNG.items():
     a, b = to.crop(k), dung.crop(k); w, h = a.size

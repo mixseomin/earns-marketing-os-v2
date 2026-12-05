@@ -1,0 +1,343 @@
+{
+ "so_cum": 12,
+ "so_bong": 31,
+ "den": [
+  {
+   "ten": "den-mui-t",
+   "tam": [
+    0.035,
+    -0.36,
+    1.56
+   ],
+   "kt": [
+    0.13,
+    0.2,
+    0.41
+   ],
+   "xoay_do": [
+    0,
+    0,
+    0
+   ],
+   "so_bong": 2,
+   "gan": {
+    "vao": "mui",
+    "mat": "mặt trước, hai bên lưới tản nhiệt",
+    "diem": [
+     0.004,
+     -0.36,
+     1.56
+    ]
+   }
+  },
+  {
+   "ten": "den-goc-mui-t",
+   "tam": [
+    0.414,
+    -0.62,
+    2.178
+   ],
+   "kt": [
+    0.152,
+    0.32,
+    0.1
+   ],
+   "xoay_do": [
+    0,
+    0,
+    0
+   ],
+   "so_bong": 2,
+   "gan": {
+    "vao": "mui",
+    "mat": "nóc mũi, góc trước",
+    "diem": [
+     0.42,
+     -0.62,
+     2.128
+    ]
+   }
+  },
+  {
+   "ten": "den-hau-t",
+   "tam": [
+    8.951,
+    -0.9,
+    2.02
+   ],
+   "kt": [
+    0.072,
+    0.23,
+    0.14
+   ],
+   "xoay_do": [
+    0,
+    0,
+    0
+   ],
+   "so_bong": 1,
+   "gan": {
+    "vao": "than-hong-t-sau",
+    "mat": "mặt sau đuôi hông",
+    "diem": [
+     8.955,
+     -0.9,
+     2.02
+    ]
+   }
+  },
+  {
+   "ten": "den-hau-nho-t",
+   "tam": [
+    9.061,
+    -0.53,
+    1.98
+   ],
+   "kt": [
+    0.052,
+    0.08,
+    0.28
+   ],
+   "xoay_do": [
+    0,
+    0,
+    0
+   ],
+   "so_bong": 1,
+   "gan": {
+    "vao": "duoi",
+    "mat": "mặt sau đuôi, cạnh cửa",
+    "diem": [
+     9.06,
+     -0.53,
+     1.98
+    ]
+   }
+  },
+  {
+   "ten": "den-mui-p",
+   "tam": [
+    0.035,
+    0.36,
+    1.56
+   ],
+   "kt": [
+    0.13,
+    0.2,
+    0.41
+   ],
+   "xoay_do": [
+    0,
+    0,
+    0
+   ],
+   "so_bong": 2,
+   "gan": {
+    "vao": "mui",
+    "mat": "mặt trước, hai bên lưới tản nhiệt",
+    "diem": [
+     0.004,
+     0.36,
+     1.56
+    ]
+   }
+  },
+  {
+   "ten": "den-goc-mui-p",
+   "tam": [
+    0.414,
+    0.62,
+    2.178
+   ],
+   "kt": [
+    0.152,
+    0.32,
+    0.1
+   ],
+   "xoay_do": [
+    0,
+    0,
+    0
+   ],
+   "so_bong": 2,
+   "gan": {
+    "vao": "mui",
+    "mat": "nóc mũi, góc trước",
+    "diem": [
+     0.42,
+     0.62,
+     2.128
+    ]
+   }
+  },
+  {
+   "ten": "den-hau-p",
+   "tam": [
+    8.951,
+    0.9,
+    2.02
+   ],
+   "kt": [
+    0.072,
+    0.23,
+    0.14
+   ],
+   "xoay_do": [
+    0,
+    0,
+    0
+   ],
+   "so_bong": 1,
+   "gan": {
+    "vao": "than-hong-p-sau",
+    "mat": "mặt sau đuôi hông",
+    "diem": [
+     8.955,
+     0.9,
+     2.02
+    ]
+   }
+  },
+  {
+   "ten": "den-hau-nho-p",
+   "tam": [
+    9.061,
+    0.53,
+    1.98
+   ],
+   "kt": [
+    0.052,
+    0.08,
+    0.28
+   ],
+   "xoay_do": [
+    0,
+    0,
+    0
+   ],
+   "so_bong": 1,
+   "gan": {
+    "vao": "duoi",
+    "mat": "mặt sau đuôi, cạnh cửa",
+    "diem": [
+     9.06,
+     0.53,
+     1.98
+    ]
+   }
+  },
+  {
+   "ten": "den-noc-hang",
+   "tam": [
+    1.614,
+    0.0,
+    3.01
+   ],
+   "kt": [
+    0.132,
+    1.16,
+    0.18
+   ],
+   "xoay_do": [
+    0,
+    0,
+    0
+   ],
+   "so_bong": 6,
+   "gan": {
+    "vao": "den-noc",
+    "mat": "nóc giá đèn trước, mép trước",
+    "diem": [
+     1.62,
+     0.0,
+     2.92
+    ]
+   }
+  },
+  {
+   "ten": "den-noc-gia-bang",
+   "tam": [
+    2.839,
+    0.0,
+    3.06
+   ],
+   "kt": [
+    0.112,
+    0.87,
+    0.35
+   ],
+   "xoay_do": [
+    0,
+    0,
+    0
+   ],
+   "so_bong": 9,
+   "gan": {
+    "vao": "den-noc-gia",
+    "mat": "mặt trước giá đèn",
+    "diem": [
+     2.8,
+     0.0,
+     3.06
+    ]
+   }
+  },
+  {
+   "ten": "den-noc-do",
+   "tam": [
+    2.542,
+    0.0,
+    3.0
+   ],
+   "kt": [
+    0.117,
+    0.4,
+    0.16
+   ],
+   "xoay_do": [
+    0,
+    0,
+    0
+   ],
+   "so_bong": 3,
+   "gan": {
+    "vao": "den-noc",
+    "mat": "nóc giá đèn trước, sát giá 2 tầng",
+    "diem": [
+     2.55,
+     0.0,
+     2.92
+    ]
+   }
+  },
+  {
+   "ten": "den-hau-noc",
+   "tam": [
+    8.966,
+    0.0,
+    2.66
+   ],
+   "kt": [
+    0.092,
+    0.34,
+    0.07
+   ],
+   "xoay_do": [
+    0,
+    0,
+    0
+   ],
+   "so_bong": 1,
+   "gan": {
+    "vao": "duoi",
+    "mat": "đỉnh mặt sau đuôi, giữa",
+    "diem": [
+     8.96,
+     0.0,
+     2.6
+    ]
+   }
+  }
+ ],
+ "nguon": "tờ phối cảnh b1/cat/phoi-canh.png (mũi, nóc) · tờ sau b1/cat/rear.png (đèn hậu) · chỗ khuất đối xứng"
+}

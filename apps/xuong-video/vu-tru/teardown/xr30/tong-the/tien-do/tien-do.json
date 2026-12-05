@@ -1,7 +1,7 @@
 {
  "id": "xe-scorpion-xr30-v2",
- "cap_nhat": "2026-12-06T01:11:27+07:00",
- "dang_lam": "b1-cat",
+ "cap_nhat": "2026-12-06T01:31:18+07:00",
+ "dang_lam": "",
  "nhat_ky": [
   {
    "luc": "2026-12-06T01:11:20+07:00",
@@ -12,6 +12,196 @@
    "luc": "2026-12-06T01:11:27+07:00",
    "nut": "b1-cat",
    "chu": "Cắt 3 hình + bảng thông số khỏi tờ gốc: bắt đầu — cắt 3 hình + bảng thông số"
+  },
+  {
+   "luc": "2026-12-06T01:14:15+07:00",
+   "nut": "b1-cat",
+   "chu": "Kiểm thời gian thực: dòng này phải hiện trên trang trong ≤ 4 giây"
+  },
+  {
+   "luc": "2026-12-06T01:15:33+07:00",
+   "nut": "b1-cat",
+   "chu": "Cắt 3 hình + bảng thông số khỏi tờ gốc: xong — 5 hình cắt: phối cảnh 1090×572, TOP 340×430, REAR 498×265, bảng thông số, người lái"
+  },
+  {
+   "luc": "2026-12-06T01:15:53+07:00",
+   "nut": "b1-ty-le",
+   "chu": "Đưa TOP / REAR về tỉ lệ 8,2 × 3,6 × 3,2 m: bắt đầu — đo khung xe trên TOP/REAR"
+  },
+  {
+   "luc": "2026-12-06T01:16:36+07:00",
+   "nut": "b1-ty-le",
+   "chu": "Đưa TOP / REAR về tỉ lệ 8,2 × 3,6 × 3,2 m: xong — TOP 310×424 px · REAR 485×242 px. Theo thông số: TOP dọc 51,7 px/m, ngang 86,1 px/m; REAR ngang 134,7 px/m, cao 75,6 px/m. Hình vẽ rộng gấp ~1,7 lần so với 8,2 × 3,6 × 3,2 ở CẢ HAI hình → co ngang theo thông số (số ghi thắng)"
+  },
+  {
+   "luc": "2026-12-06T01:16:43+07:00",
+   "nut": "b1-camera",
+   "chu": "Khớp camera hình phối cảnh: bắt đầu — khớp camera hình phối cảnh"
+  },
+  {
+   "luc": "2026-12-06T01:18:34+07:00",
+   "nut": "than",
+   "chu": "Thân giáp: kích thước rộng 2,00–2,52 · cao thân 1,72 · gầm 0,49 m"
+  },
+  {
+   "luc": "2026-12-06T01:18:34+07:00",
+   "nut": "banh",
+   "chu": "Cụm bánh: kích thước vệt bánh 2,65 · trục 1–2 2,13 · 2–3 2,03 m"
+  },
+  {
+   "luc": "2026-12-06T01:18:34+07:00",
+   "nut": "banh-1",
+   "chu": "Bánh: kích thước Ø 1,65–1,93 × rộng 0,70 m"
+  },
+  {
+   "luc": "2026-12-06T01:18:34+07:00",
+   "nut": "giam-chan",
+   "chu": "Giảm chấn đỏ: kích thước dài ~1,26 m"
+  },
+  {
+   "luc": "2026-12-06T01:18:34+07:00",
+   "nut": "be-phong",
+   "chu": "Bệ phóng tên lửa: kích thước rộng ~0,56 m (REAR; TOP không vẽ bệ)"
+  },
+  {
+   "luc": "2026-12-06T01:18:57+07:00",
+   "nut": "than",
+   "chu": "Thân giáp: kích thước rộng 2,00–2,52 · cao thân 1,72 · gầm 0,49 m"
+  },
+  {
+   "luc": "2026-12-06T01:18:57+07:00",
+   "nut": "banh",
+   "chu": "Cụm bánh: kích thước vệt bánh 2,65 · trục 1–2 2,13 · 2–3 2,03 m"
+  },
+  {
+   "luc": "2026-12-06T01:18:57+07:00",
+   "nut": "banh-1",
+   "chu": "Bánh: kích thước Ø 1,65–1,93 × rộng 0,70 m"
+  },
+  {
+   "luc": "2026-12-06T01:18:57+07:00",
+   "nut": "giam-chan",
+   "chu": "Giảm chấn đỏ: kích thước dài ~1,26 m"
+  },
+  {
+   "luc": "2026-12-06T01:18:57+07:00",
+   "nut": "be-phong",
+   "chu": "Bệ phóng tên lửa: kích thước rộng ~0,56 m (REAR; TOP không vẽ bệ)"
+  },
+  {
+   "luc": "2026-12-06T01:19:07+07:00",
+   "nut": "b1-ty-le",
+   "chu": "Đưa TOP / REAR về tỉ lệ 8,2 × 3,6 × 3,2 m: xong — thêm kích thước từng thành phần (b1/kich_thuoc.py)"
+  },
+  {
+   "luc": "2026-12-06T01:19:07+07:00",
+   "nut": "b1-lech",
+   "chu": "Lệch phát hiện khi đo: bánh Ø 1,93 m theo TOP nhưng 1,65 m theo REAR; thân rộng 2,00 (TOP) vs 2,52 (REAR) — đưa vào bảng lệch b1-lech."
+  },
+  {
+   "luc": "2026-12-06T01:21:05+07:00",
+   "nut": "than",
+   "chu": "Thân giáp: kích thước rộng 2,00–2,52 · cao thân 1,72 · gầm 0,49 m"
+  },
+  {
+   "luc": "2026-12-06T01:21:05+07:00",
+   "nut": "banh",
+   "chu": "Cụm bánh: kích thước vệt bánh 2,65 · trục 1–2 2,13 · 2–3 2,03 m"
+  },
+  {
+   "luc": "2026-12-06T01:21:05+07:00",
+   "nut": "banh-1",
+   "chu": "Bánh: kích thước Ø 1,65–1,93 × rộng 0,70 m"
+  },
+  {
+   "luc": "2026-12-06T01:21:05+07:00",
+   "nut": "giam-chan",
+   "chu": "Giảm chấn đỏ: kích thước dài ~1,26 m"
+  },
+  {
+   "luc": "2026-12-06T01:21:05+07:00",
+   "nut": "be-phong",
+   "chu": "Bệ phóng tên lửa: kích thước rộng ~0,56 m (REAR; TOP không vẽ bệ)"
+  },
+  {
+   "luc": "2026-12-06T01:21:05+07:00",
+   "nut": "xe",
+   "chu": "Xe XR-30: kích thước 8,2 × 3,6 × 3,2 m"
+  },
+  {
+   "luc": "2026-12-06T01:28:33+07:00",
+   "nut": "b1-camera",
+   "chu": "Khớp camera hình phối cảnh: xong — Không camera lỗ kim nào khớp hình phối cảnh (tốt nhất lệch TB 75 px). Khoảng trục TOP bằng nhau (2,13/2,03 m) mà ảnh vẽ 391 px rồi 84 px; theo cỡ bánh (316/225/205 px) đùm 3 phải ở x≈1189, ảnh vẽ dồn 124 px. Kết luận: phối cảnh chỉ làm nguồn chi tiết/hình dáng, số đo lấy TOP/REAR + thông số."
+  },
+  {
+   "luc": "2026-12-06T01:29:19+07:00",
+   "nut": "than",
+   "chu": "Thân giáp: kích thước rộng 2,00–2,52 · cao thân 1,72 · gầm 0,49 m"
+  },
+  {
+   "luc": "2026-12-06T01:29:19+07:00",
+   "nut": "banh",
+   "chu": "Cụm bánh: kích thước vệt bánh 2,65 · trục 1–2 2,13 · 2–3 2,03 m"
+  },
+  {
+   "luc": "2026-12-06T01:29:19+07:00",
+   "nut": "banh-1",
+   "chu": "Bánh: kích thước Ø 1,65–1,93 × rộng 0,70 m"
+  },
+  {
+   "luc": "2026-12-06T01:29:19+07:00",
+   "nut": "giam-chan",
+   "chu": "Giảm chấn đỏ: kích thước dài ~1,26 m"
+  },
+  {
+   "luc": "2026-12-06T01:29:19+07:00",
+   "nut": "be-phong",
+   "chu": "Bệ phóng tên lửa: kích thước rộng ~0,56 m (REAR; TOP không vẽ bệ)"
+  },
+  {
+   "luc": "2026-12-06T01:29:19+07:00",
+   "nut": "cabin",
+   "chu": "Cabin kính đa giác: kích thước dài 2,22 × rộng 1,71 m (TOP)"
+  },
+  {
+   "luc": "2026-12-06T01:29:19+07:00",
+   "nut": "mui",
+   "chu": "Mũi lục giác: kích thước dài 0,87 × rộng 1,30 m (TOP)"
+  },
+  {
+   "luc": "2026-12-06T01:29:19+07:00",
+   "nut": "duoi",
+   "chu": "Đuôi: kích thước dài 1,62 × rộng 1,18 m (TOP)"
+  },
+  {
+   "luc": "2026-12-06T01:29:19+07:00",
+   "nut": "duoi-cua",
+   "chu": "Cửa sau: kích thước rộng 0,89 × cao 1,32 m (REAR)"
+  },
+  {
+   "luc": "2026-12-06T01:29:19+07:00",
+   "nut": "den-noc",
+   "chu": "Dàn đèn nóc: kích thước rộng 0,66 m (REAR)"
+  },
+  {
+   "luc": "2026-12-06T01:29:19+07:00",
+   "nut": "ang-ten",
+   "chu": "Ăng-ten: kích thước cao ≥ 0,77 m (REAR cắt mất đầu)"
+  },
+  {
+   "luc": "2026-12-06T01:29:19+07:00",
+   "nut": "xe",
+   "chu": "Xe XR-30: kích thước 8,2 × 3,6 × 3,2 m"
+  },
+  {
+   "luc": "2026-12-06T01:29:47+07:00",
+   "nut": "b1-lech",
+   "chu": "Bảng lệch giữa 3 hình: xong — 8 mục lệch, đã chốt số dùng cho b2 — Ø bánh: 1.79 · Rộng thân: 2.0 · Cao tổng: 3.2 · Rộng tổng ↔ vệt bánh: 3.6 · Khoảng trục: 2.13 / 2.03 · Bệ phóng: 0.56 · Ăng-ten: ≥ 0.77 · Ống phóng: 10. Chi tiết + lý do: b1/lech.json."
+  },
+  {
+   "luc": "2026-12-06T01:31:18+07:00",
+   "nut": "",
+   "chu": "Bước 1 khép: đủ 4 việc b1 (cắt, tỉ lệ, camera, bảng lệch); bước kế b2 khối thô"
   }
  ],
  "ke_hoach": {
@@ -30,30 +220,104 @@
        {
         "ten": "Tờ concept gốc",
         "url": "anh/goc.jpg"
+       },
+       {
+        "ten": "phối cảnh",
+        "url": "anh/b1-cat-1.jpg"
+       },
+       {
+        "ten": "TOP",
+        "url": "anh/b1-cat-2.jpg"
+       },
+       {
+        "ten": "REAR",
+        "url": "anh/b1-cat-3.jpg"
+       },
+       {
+        "ten": "thông số",
+        "url": "anh/b1-cat-4.jpg"
+       },
+       {
+        "ten": "người lái",
+        "url": "anh/b1-cat-5.jpg"
        }
       ],
       "mo_ta": "Phối cảnh 3/4, nhìn trên (TOP), nhìn sau (REAR), bảng thông số.",
-      "trang_thai": "dang",
-      "bat_dau": "2026-12-06T01:11:27+07:00"
+      "trang_thai": "xong",
+      "bat_dau": "2026-12-06T01:11:27+07:00",
+      "xong_luc": "2026-12-06T01:15:33+07:00",
+      "tien": 100.0,
+      "ket_qua": "5 hình cắt: phối cảnh 1090×572, TOP 340×430, REAR 498×265, bảng thông số, người lái",
+      "nguon": "goc/xr30-goc.jpeg · b1/cat.py"
      },
      {
       "id": "b1-ty-le",
       "ten": "Đưa TOP / REAR về tỉ lệ 8,2 × 3,6 × 3,2 m",
       "cong": "Khung bao hai hình khớp số ghi ±1%",
-      "trang_thai": "cho"
+      "trang_thai": "xong",
+      "bat_dau": "2026-12-06T01:15:53+07:00",
+      "xong_luc": "2026-12-06T01:19:07+07:00",
+      "tien": 1,
+      "ket_qua": "TOP 310×424 px · REAR 485×242 px. Theo thông số: TOP dọc 51,7 px/m, ngang 86,1 px/m; REAR ngang 134,7 px/m, cao 75,6 px/m. Hình vẽ rộng gấp ~1,7 lần so với 8,2 × 3,6 × 3,2 ở CẢ HAI hình → co ngang theo thông số (số ghi thắng)",
+      "nguon": "b1/do.py → b1/do.json",
+      "anh": [
+       {
+        "ten": "TOP khung đo",
+        "url": "anh/b1-ty-le-0.jpg"
+       },
+       {
+        "ten": "REAR khung đo",
+        "url": "anh/b1-ty-le-1.jpg"
+       },
+       {
+        "ten": "Kích thước TOP",
+        "url": "anh/b1-ty-le-2.jpg"
+       },
+       {
+        "ten": "Kích thước REAR",
+        "url": "anh/b1-ty-le-3.jpg"
+       }
+      ],
+      "diem": {
+       "lệch TOP dài/rộng": "-39,9%",
+       "lệch REAR rộng/cao": "+78,1%"
+      }
      },
      {
       "id": "b1-camera",
       "ten": "Khớp camera hình phối cảnh",
       "mo_ta": "Tra thư viện khớp camera có sẵn trước khi tự viết.",
       "cong": "Khối hộp 8,2×3,6×3,2 chiếu lên phối cảnh trùng mép xe",
-      "trang_thai": "cho"
+      "trang_thai": "xong",
+      "bat_dau": "2026-12-06T01:16:43+07:00",
+      "xong_luc": "2026-12-06T01:28:33+07:00",
+      "tien": 1,
+      "ket_qua": "Không camera lỗ kim nào khớp hình phối cảnh (tốt nhất lệch TB 75 px). Khoảng trục TOP bằng nhau (2,13/2,03 m) mà ảnh vẽ 391 px rồi 84 px; theo cỡ bánh (316/225/205 px) đùm 3 phải ở x≈1189, ảnh vẽ dồn 124 px. Kết luận: phối cảnh chỉ làm nguồn chi tiết/hình dáng, số đo lấy TOP/REAR + thông số.",
+      "nguon": "b1/camera.py",
+      "anh": [
+       {
+        "ten": "ảnh chứng",
+        "url": "anh/b1-camera-0.jpg"
+       }
+      ],
+      "diem": {
+       "lech_tb_px": 74.5,
+       "dum3_ve_don_px": 124.0
+      }
      },
      {
       "id": "b1-lech",
       "ten": "Bảng lệch giữa 3 hình",
       "mo_ta": "Số ghi thắng về kích thước; ống phóng theo hình vẽ (10 ống, bảng ghi 12).",
-      "trang_thai": "cho"
+      "trang_thai": "xong",
+      "xong_luc": "2026-12-06T01:29:47+07:00",
+      "tien": 1,
+      "ket_qua": "8 mục lệch, đã chốt số dùng cho b2 — Ø bánh: 1.79 · Rộng thân: 2.0 · Cao tổng: 3.2 · Rộng tổng ↔ vệt bánh: 3.6 · Khoảng trục: 2.13 / 2.03 · Bệ phóng: 0.56 · Ăng-ten: ≥ 0.77 · Ống phóng: 10. Chi tiết + lý do: b1/lech.json.",
+      "nguon": "b1/lech.py",
+      "diem": {
+       "so_muc": 8.0,
+       "lech_lon_nhat_pt": 26.0
+      }
      }
     ]
    },
@@ -230,12 +494,92 @@
       "ten": "Đáy",
       "trang_thai": "cho"
      }
-    ]
+    ],
+    "kich_thuoc": "rộng 2,00–2,52 · cao thân 1,72 · gầm 0,49 m",
+    "nguon_kich_thuoc": "b1/kich_thuoc.py",
+    "kt": {
+     "rong_top": {
+      "m": 2.0,
+      "hinh": "top",
+      "truc": "ngang",
+      "px": [
+       78,
+       250
+      ],
+      "px_m": 86.11,
+      "dung_sai": 0.05,
+      "anh": "b1/kt-top.png"
+     },
+     "rong_rear": {
+      "m": 2.52,
+      "hinh": "rear",
+      "truc": "ngang",
+      "px": [
+       75,
+       415
+      ],
+      "px_m": 134.72,
+      "dung_sai": 0.05,
+      "anh": "b1/kt-rear.png"
+     },
+     "cao_than": {
+      "m": 1.72,
+      "hinh": "rear",
+      "truc": "cao",
+      "px": [
+       75,
+       205
+      ],
+      "px_m": 75.62,
+      "dung_sai": 0.05,
+      "anh": "b1/kt-rear.png"
+     },
+     "gam": {
+      "m": 0.49,
+      "hinh": "rear",
+      "truc": "cao",
+      "px": [
+       205,
+       242
+      ],
+      "px_m": 75.62,
+      "dung_sai": 0.05,
+      "anh": "b1/kt-rear.png"
+     }
+    }
    },
    {
     "id": "cabin",
     "ten": "Cabin kính đa giác",
-    "trang_thai": "cho"
+    "trang_thai": "cho",
+    "kich_thuoc": "dài 2,22 × rộng 1,71 m (TOP)",
+    "kt": {
+     "dai_top": {
+      "m": 2.22,
+      "hinh": "top",
+      "truc": "doc",
+      "px": [
+       50,
+       165
+      ],
+      "px_m": 51.71,
+      "dung_sai": 0.05,
+      "anh": "b1/kt-top.png"
+     },
+     "rong_top": {
+      "m": 1.71,
+      "hinh": "top",
+      "truc": "ngang",
+      "px": [
+       93,
+       240
+      ],
+      "px_m": 86.11,
+      "dung_sai": 0.05,
+      "anh": "b1/kt-top.png"
+     }
+    },
+    "nguon_kich_thuoc": "b1/kich_thuoc.py"
    },
    {
     "id": "mui",
@@ -252,7 +596,35 @@
       "so_luong": 6,
       "trang_thai": "cho"
      }
-    ]
+    ],
+    "kich_thuoc": "dài 0,87 × rộng 1,30 m (TOP)",
+    "kt": {
+     "dai_top": {
+      "m": 0.87,
+      "hinh": "top",
+      "truc": "doc",
+      "px": [
+       5,
+       50
+      ],
+      "px_m": 51.71,
+      "dung_sai": 0.05,
+      "anh": "b1/kt-top.png"
+     },
+     "rong_top": {
+      "m": 1.3,
+      "hinh": "top",
+      "truc": "ngang",
+      "px": [
+       113,
+       225
+      ],
+      "px_m": 86.11,
+      "dung_sai": 0.05,
+      "anh": "b1/kt-top.png"
+     }
+    },
+    "nguon_kich_thuoc": "b1/kich_thuoc.py"
    },
    {
     "id": "duoi",
@@ -261,14 +633,70 @@
      {
       "id": "duoi-cua",
       "ten": "Cửa sau",
-      "trang_thai": "cho"
+      "trang_thai": "cho",
+      "kich_thuoc": "rộng 0,89 × cao 1,32 m (REAR)",
+      "kt": {
+       "rong_rear": {
+        "m": 0.89,
+        "hinh": "rear",
+        "truc": "ngang",
+        "px": [
+         190,
+         310
+        ],
+        "px_m": 134.72,
+        "dung_sai": 0.05,
+        "anh": "b1/kt-rear.png"
+       },
+       "cao_rear": {
+        "m": 1.32,
+        "hinh": "rear",
+        "truc": "cao",
+        "px": [
+         45,
+         145
+        ],
+        "px_m": 75.62,
+        "dung_sai": 0.05,
+        "anh": "b1/kt-rear.png"
+       }
+      },
+      "nguon_kich_thuoc": "b1/kich_thuoc.py"
      },
      {
       "id": "duoi-den",
       "ten": "Đèn sau",
       "trang_thai": "cho"
      }
-    ]
+    ],
+    "kich_thuoc": "dài 1,62 × rộng 1,18 m (TOP)",
+    "kt": {
+     "dai_top": {
+      "m": 1.62,
+      "hinh": "top",
+      "truc": "doc",
+      "px": [
+       345,
+       429
+      ],
+      "px_m": 51.71,
+      "dung_sai": 0.05,
+      "anh": "b1/kt-top.png"
+     },
+     "rong_top": {
+      "m": 1.18,
+      "hinh": "top",
+      "truc": "ngang",
+      "px": [
+       120,
+       222
+      ],
+      "px_m": 86.11,
+      "dung_sai": 0.05,
+      "anh": "b1/kt-top.png"
+     }
+    },
+    "nguon_kich_thuoc": "b1/kich_thuoc.py"
    },
    {
     "id": "be-phong",
@@ -291,17 +719,66 @@
       "ten": "Đế xoay",
       "trang_thai": "cho"
      }
-    ]
+    ],
+    "kich_thuoc": "rộng ~0,56 m (REAR; TOP không vẽ bệ)",
+    "nguon_kich_thuoc": "b1/kich_thuoc.py",
+    "kt": {
+     "rong_rear": {
+      "m": 0.56,
+      "hinh": "rear",
+      "truc": "ngang",
+      "px": [
+       105,
+       180
+      ],
+      "px_m": 134.72,
+      "dung_sai": 0.05,
+      "anh": "b1/kt-rear.png"
+     }
+    }
    },
    {
     "id": "den-noc",
     "ten": "Dàn đèn nóc",
-    "trang_thai": "cho"
+    "trang_thai": "cho",
+    "kich_thuoc": "rộng 0,66 m (REAR)",
+    "kt": {
+     "rong_rear": {
+      "m": 0.66,
+      "hinh": "rear",
+      "truc": "ngang",
+      "px": [
+       213,
+       302
+      ],
+      "px_m": 134.72,
+      "dung_sai": 0.05,
+      "anh": "b1/kt-rear.png"
+     }
+    },
+    "nguon_kich_thuoc": "b1/kich_thuoc.py"
    },
    {
     "id": "ang-ten",
     "ten": "Ăng-ten",
-    "trang_thai": "cho"
+    "trang_thai": "cho",
+    "kich_thuoc": "cao ≥ 0,77 m (REAR cắt mất đầu)",
+    "kt": {
+     "cao_toi_thieu": {
+      "m": 0.77,
+      "hinh": "rear",
+      "truc": "cao",
+      "px": [
+       0,
+       58
+      ],
+      "px_m": 75.62,
+      "dung_sai": 0.05,
+      "anh": "b1/kt-rear.png",
+      "ghi_chu": "đầu bị mép cắt REAR cắt mất; chiều cao thật lớn hơn"
+     }
+    },
+    "nguon_kich_thuoc": "b1/kich_thuoc.py"
    },
    {
     "id": "cap",
@@ -316,16 +793,154 @@
       "id": "banh-1",
       "ten": "Bánh",
       "so_luong": 6,
-      "trang_thai": "cho"
+      "trang_thai": "cho",
+      "kich_thuoc": "Ø 1,65–1,93 × rộng 0,70 m",
+      "nguon_kich_thuoc": "b1/kich_thuoc.py",
+      "kt": {
+       "duong_kinh_top": {
+        "m": 1.93,
+        "hinh": "top",
+        "truc": "doc",
+        "px": [
+         30,
+         130
+        ],
+        "px_m": 51.71,
+        "dung_sai": 0.05,
+        "anh": "b1/kt-top.png"
+       },
+       "duong_kinh_rear": {
+        "m": 1.65,
+        "hinh": "rear",
+        "truc": "cao",
+        "px": [
+         118,
+         243
+        ],
+        "px_m": 75.62,
+        "dung_sai": 0.05,
+        "anh": "b1/kt-rear.png"
+       },
+       "rong_top": {
+        "m": 0.7,
+        "hinh": "top",
+        "truc": "ngang",
+        "px": [
+         22,
+         82
+        ],
+        "px_m": 86.11,
+        "dung_sai": 0.05,
+        "anh": "b1/kt-top.png"
+       },
+       "rong_rear": {
+        "m": 0.71,
+        "hinh": "rear",
+        "truc": "ngang",
+        "px": [
+         5,
+         100
+        ],
+        "px_m": 134.72,
+        "dung_sai": 0.05,
+        "anh": "b1/kt-rear.png"
+       }
+      }
      },
      {
       "id": "giam-chan",
       "ten": "Giảm chấn đỏ",
       "so_luong": 6,
-      "trang_thai": "cho"
+      "trang_thai": "cho",
+      "kich_thuoc": "dài ~1,26 m",
+      "nguon_kich_thuoc": "b1/kich_thuoc.py",
+      "kt": {
+       "dai": {
+        "m": 1.26,
+        "hinh": "rear",
+        "truc": "cao",
+        "px": [
+         120,
+         215
+        ],
+        "px_m": 75.62,
+        "dung_sai": 0.05,
+        "anh": "b1/kt-rear.png"
+       }
+      }
      }
-    ]
+    ],
+    "kich_thuoc": "vệt bánh 2,65 · trục 1–2 2,13 · 2–3 2,03 m",
+    "nguon_kich_thuoc": "b1/kich_thuoc.py",
+    "kt": {
+     "vet_banh": {
+      "m": 2.65,
+      "hinh": "top",
+      "truc": "ngang",
+      "px": [
+       52,
+       280
+      ],
+      "px_m": 86.11,
+      "dung_sai": 0.05,
+      "anh": "b1/kt-top.png"
+     },
+     "truc_1_2": {
+      "m": 2.13,
+      "hinh": "top",
+      "truc": "doc",
+      "px": [
+       80,
+       190
+      ],
+      "px_m": 51.71,
+      "dung_sai": 0.05,
+      "anh": "b1/kt-top.png"
+     },
+     "truc_2_3": {
+      "m": 2.03,
+      "hinh": "top",
+      "truc": "doc",
+      "px": [
+       190,
+       295
+      ],
+      "px_m": 51.71,
+      "dung_sai": 0.05,
+      "anh": "b1/kt-top.png"
+     }
+    }
    }
-  ]
+  ],
+  "kt": {
+   "dai": {
+    "m": 8.2,
+    "hinh": "thong_so",
+    "dung_sai": 0.02
+   },
+   "rong": {
+    "m": 3.6,
+    "hinh": "thong_so",
+    "dung_sai": 0.02
+   },
+   "cao": {
+    "m": 3.2,
+    "hinh": "thong_so",
+    "dung_sai": 0.02
+   },
+   "cao_do_rear": {
+    "m": 3.13,
+    "hinh": "rear",
+    "truc": "cao",
+    "px": [
+     5,
+     242
+    ],
+    "px_m": 75.62,
+    "dung_sai": 0.05,
+    "anh": "b1/kt-rear.png"
+   }
+  },
+  "nguon_kich_thuoc": "b1/kich_thuoc.py"
  }
 }

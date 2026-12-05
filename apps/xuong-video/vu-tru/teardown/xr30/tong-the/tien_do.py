@@ -167,6 +167,7 @@ def main():
         n['trang_thai'] = tt
         if tt == 'dang':
             n.setdefault('bat_dau', bay_gio()); d['dang_lam'] = n['id']
+        elif d.get('dang_lam') == n['id']: d['dang_lam'] = ''   # nút đang làm đã khép → ngăn kéo thôi báo "Đang làm" cũ
         if tt == 'xong': n['xong_luc'] = bay_gio(); n['tien'] = 1
         for k, v in (('ket_qua', a.ket_qua), ('mo_ta', a.mo_ta), ('nguon', a.nguon), ('kich_thuoc', a.kich_thuoc),
                      ('khop_voi', a.khop_voi), ('cong', a.cong), ('tien', a.tien), ('so_luong', a.so_luong)):

@@ -1,28 +1,8 @@
 {
  "id": "xe-scorpion-xr30-v2",
- "cap_nhat": "2026-12-06T02:07:43+07:00",
+ "cap_nhat": "2026-12-06T02:42:50+07:00",
  "dang_lam": "",
  "nhat_ky": [
-  {
-   "luc": "2026-12-06T01:18:57+07:00",
-   "nut": "giam-chan",
-   "chu": "Giảm chấn đỏ: kích thước dài ~1,26 m"
-  },
-  {
-   "luc": "2026-12-06T01:18:57+07:00",
-   "nut": "be-phong",
-   "chu": "Bệ phóng tên lửa: kích thước rộng ~0,56 m (REAR; TOP không vẽ bệ)"
-  },
-  {
-   "luc": "2026-12-06T01:19:07+07:00",
-   "nut": "b1-ty-le",
-   "chu": "Đưa TOP / REAR về tỉ lệ 8,2 × 3,6 × 3,2 m: xong — thêm kích thước từng thành phần (b1/kich_thuoc.py)"
-  },
-  {
-   "luc": "2026-12-06T01:19:07+07:00",
-   "nut": "b1-lech",
-   "chu": "Lệch phát hiện khi đo: bánh Ø 1,93 m theo TOP nhưng 1,65 m theo REAR; thân rộng 2,00 (TOP) vs 2,52 (REAR) — đưa vào bảng lệch b1-lech."
-  },
   {
    "luc": "2026-12-06T01:21:05+07:00",
    "nut": "than",
@@ -252,6 +232,26 @@
    "luc": "2026-12-06T02:07:43+07:00",
    "nut": "b3-cong",
    "chu": "Bước 3 chấm REAR: IoU vùng tối 0,701 (ngưỡng 0,7) — sát ngưỡng, lốp/giảm chấn tô tông tối khi chấm."
+  },
+  {
+   "luc": "2026-12-06T02:30:30+07:00",
+   "nut": "",
+   "chu": "B2 làm lại theo phối cảnh (anh chốt 06/12): máy ảnh khớp bánh b2/camera-pc.json, thân 9,1 × 3,79 × 3,55, trục 1,3/6,45/8,5; phần không thấy = đối xứng; HAI súng y ±0,72. Đối chiếu: b2/doi-chieu-phoi-canh.png"
+  },
+  {
+   "luc": "2026-12-06T02:42:50+07:00",
+   "nut": "b3-cong",
+   "chu": "Chấm đường ghép + vùng màu 3 hình: xong — làm lại trên B2 khớp phối cảnh: TOP đường ghép 52/53 · đúng 51/71 · IoU tối 0,892; REAR 15/17 · 15/17 · IoU tối 0,773 — ĐẠT"
+  },
+  {
+   "luc": "2026-12-06T02:42:50+07:00",
+   "nut": "b3-tach",
+   "chu": "Cắt khối thô thành tấm theo đường ghép: xong — 307 vật tấm trên khối B2 mới · 96/98 tấm tờ có mặt (thiếu tam-rear-3-0/3-1: nằm trên vùng bánh, tờ REAR lệch vệt phối cảnh)"
+  },
+  {
+   "luc": "2026-12-06T02:42:50+07:00",
+   "nut": "b3",
+   "chu": "B3 làm lại: thêm hốc giảm chấn sau (vách đen), lò xo đỏ sẫm; bộ đọc ảnh dựng tính khe sát tấm tối là tối. Tờ REAR vẽ bệ phóng to hơn ~35% so phối cảnh — giữ theo phối cảnh (anh chốt)."
   }
  ],
  "ke_hoach": {
@@ -2339,15 +2339,11 @@
        ]
       },
       "nguon_vi_tri": "b3/vi-tri-tam.json",
-      "xong_luc": "2026-12-06T02:07:29+07:00",
+      "xong_luc": "2026-12-06T02:42:50+07:00",
       "tien": 1,
       "ket_qua": "94/98 tấm đặt lên khối thô (75 tấm thường + 19 tấm tối từ TOP + REAR); 4 tấm mép không trúng thân: tam-rear-3-0/3-1, tam-top-1-15, tam-top-3-0. Hạn chế: tấm chỉ chiếu từ 2 hình thẳng nên tấm tối loang xuống vách nghiêng — Bước 4 xử theo cụm.",
       "so_luong": 94,
       "anh": [
-       {
-        "ten": "Phối cảnh",
-        "url": "anh/b3-tach-0.jpg"
-       },
        {
         "ten": "Nhìn trên",
         "url": "anh/b3-tach-1.jpg"
@@ -2359,6 +2355,14 @@
        {
         "ten": "Nhìn hông",
         "url": "anh/b3-tach-3.jpg"
+       },
+       {
+        "ten": "Phối cảnh",
+        "url": "anh/b3-tach-4.jpg"
+       },
+       {
+        "ten": "Chéo",
+        "url": "anh/b3-tach-4.jpg"
        }
       ]
      },
@@ -2367,7 +2371,7 @@
       "ten": "Chấm đường ghép + vùng màu 3 hình",
       "cong": "Đường ghép và vùng màu trùng tờ gốc ở 3 hình",
       "trang_thai": "xong",
-      "xong_luc": "2026-12-06T02:07:29+07:00",
+      "xong_luc": "2026-12-06T02:42:50+07:00",
       "tien": 1,
       "ket_qua": "ĐẠT. TOP: đường ghép phủ 53% · đúng 58% · IoU vùng tối 0.8. REAR: phủ 16% · đúng 16%. Ngưỡng phủ 80%, đúng 70%, IoU 0,7. Chưa chấm hình phối cảnh.",
       "anh": [
@@ -2376,15 +2380,21 @@
         "url": "anh/b3-cong-0.jpg"
        },
        {
+        "ten": "Đối chiếu TOP",
+        "url": "anh/b3-cong-2.jpg"
+       },
+       {
         "ten": "Đối chiếu REAR",
-        "url": "anh/b3-cong-1.jpg"
+        "url": "anh/b3-cong-3.jpg"
        }
       ],
       "diem": {
        "top_phu": 53.0,
        "top_dung": 58.0,
        "rear_phu": 16.0,
-       "rear_dung": 16.0
+       "rear_dung": 16.0,
+       "top_iou": 0.892,
+       "rear_iou": 0.773
       }
      }
     ]

@@ -65,6 +65,10 @@ def bang():
         K.append(V(f'than-hong-{ten}-sau', f'than-hong-{ten}', [(hcn(5.6, 8.95, min(k(0.8), k(1.0)), max(k(0.8), k(1.0))), Z0S),
                                                                 (hcn(5.6, 8.95, min(k(0.8), k(0.92)), max(k(0.8), k(0.92))), Z1S)],
                    G('than-loi', 'hông ' + bt + ', sau', (7.3, k(0.8), 2.1)), ghi='nửa sau: gầm 1,73 · vai 2,6'))
+        # hốc giảm chấn sau: tờ REAR tối kín |y| 0,54–1,32 · z 1,37–2,05 (lò xo đỏ sẫm trong hốc); thiếu khối này tia từ sau xuyên tới mũi (06/12/2026)
+        K.append(V(f'than-hoc-gc-{ten}', f'than-hong-{ten}', [(hcn(8.0, 8.3, min(k(0.72), k(1.06)), max(k(0.72), k(1.06))), 1.3),
+                                                              (hcn(8.0, 8.3, min(k(0.72), k(1.06)), max(k(0.72), k(1.06))), Z0S)],
+                   G(f'than-hong-{ten}-sau', 'dưới, trước bánh 3', (8.15, k(0.9), Z0S)), mau='den', ghi='vách hốc giảm chấn sau, nằm sau lò xo bánh 3'))
         K.append(V(f'than-hong-{ten}-loe', f'than-hong-{ten}', [(hcn(5.7, 8.9, min(k(0.95), k(1.3)), max(k(0.95), k(1.3))), 1.95),
                                                                 (hcn(5.7, 8.9, min(k(0.95), k(1.24)), max(k(0.95), k(1.24))), 2.4),
                                                                 (hcn(5.8, 8.85, min(k(0.95), k(1.05)), max(k(0.95), k(1.05))), 2.62)],
@@ -93,9 +97,12 @@ def bang():
                    G('than-noc', 'trên, mép ' + ('trái' if s < 0 else 'phải'), (6.25, yb, 2.78)), mau='xam'))
         K.append(TR(f'bp-hop-{ten}', 'bp-hop', (4.64, yb, 3.22), (7.87, yb, 3.22), 0.32, G(f'bp-de-{ten}', 'trên', (6.25, yb, 2.92)), n=12,
                     ghi='hộp 10 ống, mặt ống quay về TRƯỚC (tờ phối cảnh thấy mặt ống đỏ phía trước)'))
-    # --- dàn đèn nóc: hai hàng trên nóc cabin phía trước
-    K.append(V('den-noc', 'den-noc', [(hcn(1.4, 2.0, -0.6, 0.6), 2.78), (hcn(1.4, 2.0, -0.6, 0.6), 3.0)],
-               G('cabin', 'nóc', (1.7, 0, 2.78)), mau='vang'))
+    # --- đèn nóc (chiếu ngược phối cảnh b2/camera-pc.json, 06/12/2026): dãy đèn thấp mép trước nóc cabin (px 380–500 → x 1,5–2,7)
+    #     + giá đèn cao hai tầng giữa nóc (px 515–610 → x 2,8–3,8; đỉnh ≈ 3,1–3,3: tia phối cảnh trên trục giữa + tờ REAR thước bánh)
+    K.append(V('den-noc', 'den-noc', [(hcn(1.5, 2.7, -0.6, 0.6), 2.78), (hcn(1.5, 2.7, -0.6, 0.6), 2.92)],
+               G('cabin', 'nóc', (2.1, 0, 2.78)), mau='vang'))
+    K.append(V('den-noc-gia', 'den-noc', [(hcn(2.8, 3.8, -0.45, 0.45), 2.78), (hcn(2.8, 3.8, -0.45, 0.45), 3.25)],
+               G('cabin', 'nóc', (3.3, 0, 2.78)), mau='vang', ghi='giá đèn cao hai tầng; tờ REAR thấy 4 đèn tròn + thanh đèn'))
     # --- ăng-ten: hai cần mỗi bên sau bệ phóng (REAR thấy cả hai bên) — đối xứng
     for s, ten in ((-1, 't'), (1, 'p')):
         K.append(TR(f'ang-ten-1{ten}', 'ang-ten', (8.4, s * 0.55, 2.78), (8.4, s * 0.55, 3.7), 0.025, G('than-noc', 'trên, mép ' + ('trái' if s < 0 else 'phải'), (8.4, s * 0.55, 2.78)), n=6))
@@ -108,10 +115,10 @@ def bang():
                         G(f'giam-chan-{i}{ten}', 'đầu dưới (đùm)', (x, s * (VET / 2 - RONG_BANH / 2), R_BANH)), n=20, mau='den'))
             K.append(TR(f'dum-{i}{ten}', 'banh-1', (x, s * (VET / 2 + RONG_BANH / 2), R_BANH), (x, s * W / 2, R_BANH), 0.52,
                         G(f'banh-{i}{ten}', 'mặt ngoài', (x, s * (VET / 2 + RONG_BANH / 2), R_BANH)), n=16, mau='trang'))
-            # giảm chấn: lò xo đỏ từ hông thân xuống đùm trong (tờ phối cảnh thấy rõ sau bánh 1 và trước bánh 2)
+            # giảm chấn: lò xo đỏ sẫm (tờ REAR: đọc như vùng tối) từ hông thân xuống đùm trong (tờ phối cảnh thấy rõ sau bánh 1 và trước bánh 2)
             ztr = Z0S if x > 5.6 else Z0
             K.append(TR(f'giam-chan-{i}{ten}', 'giam-chan', (x, s * 0.75, ztr + 0.45), (x, s * 1.0, R_BANH + 0.1), 0.12,
-                        G('than-loi', 'hông ' + ('trái' if s < 0 else 'phải'), (x, s * 0.75, ztr + 0.45)), n=8, mau='do'))
+                        G('than-loi', 'hông ' + ('trái' if s < 0 else 'phải'), (x, s * 0.75, ztr + 0.45)), n=8, mau='do-sam'))
             K.append(TR(f'tay-duoi-{i}{ten}', 'giam-chan', (x, s * 0.5, 1.05), (x, s * 1.0, R_BANH), 0.08,
                         G('than-day', 'đáy ' + ('trái' if s < 0 else 'phải'), (x, s * 0.5, 1.05)), n=8, mau='xam'))
     return K

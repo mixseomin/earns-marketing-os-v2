@@ -11,7 +11,7 @@ from mathutils import Vector, Matrix
 
 T = os.path.dirname(os.path.abspath(__file__))
 sp = importlib.util.spec_from_file_location('khoi', os.path.join(T, 'khoi.py')); KH = importlib.util.module_from_spec(sp); sp.loader.exec_module(KH)
-MAU = {'trang': (0.86, 0.86, 0.84), 'xam': (0.45, 0.46, 0.48), 'den': (0.12, 0.12, 0.13), 'do': (0.8, 0.1, 0.08), 'vang': (0.95, 0.8, 0.3)}
+MAU = {'trang': (0.86, 0.86, 0.84), 'xam': (0.45, 0.46, 0.48), 'den': (0.12, 0.12, 0.13), 'do': (0.8, 0.1, 0.08), 'do-sam': (0.42, 0.05, 0.04), 'vang': (0.95, 0.8, 0.3)}
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
@@ -43,6 +43,7 @@ TAM = Vector((KH.L / 2, 0, KH.H / 2)); PX = 120   # px / m
 
 
 def chup(ten, x, y, rong, cao, persp=None):
+    cam.data.sensor_fit = 'AUTO'   # máy phối cảnh đặt HORIZONTAL → để sót thì ortho_scale tính theo bề ngang, thước px/m sai
     x, y = Vector(x), Vector(y); z = x.cross(y)
     cam.rotation_euler = Matrix((x, y, z)).transposed().to_euler()
     cam.location = TAM + z * 30
@@ -59,7 +60,8 @@ VIEW = {   # (trục phải của ảnh, trục lên của ảnh) theo hệ xe; 
 # thước px↔m cho máy chấm: hàng(a) = h0 + sh·a, cột(b) = c0 + sc·b (top: a = x, b = y; rear: a = z, b = y)
 _, _, rt, ct = VIEW['top']; _, _, rr, cr = VIEW['rear']
 json.dump({'top': dict(h0=ct * PX / 2 - TAM.x * PX, sh=PX, c0=rt * PX / 2, sc=PX),
-           'rear': dict(h0=cr * PX / 2 + TAM.z * PX, sh=-PX, c0=rr * PX / 2, sc=PX), 'L': KH.L},
+           'rear': dict(h0=cr * PX / 2 + TAM.z * PX, sh=-PX, c0=rr * PX / 2, sc=PX),
+           'L': KH.L, 'W': KH.W, 'H': KH.H, 'PX': PX, 'TAM': list(TAM), 'VIEW': VIEW},
           open(os.path.join(T, 'khung-chup.json'), 'w'), indent=1)
 
 

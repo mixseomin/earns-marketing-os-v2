@@ -3,7 +3,7 @@
 #   - vùng tối (kính, nắp, khe) = mặt nạ trên lưới mét chung (0,02 m) để so IoU
 # Cùng một hàm đọc cả hai phía → máy chấm so táo với táo. Không cv2 / skimage: numpy + scipy.
 # tra-repo-ok: bộ đọc nét nội bộ cho tờ gốc của mẫu này, numpy + scipy.
-import os
+import os, json
 import numpy as np
 from PIL import Image
 from scipy import ndimage as nd
@@ -12,16 +12,26 @@ T = os.path.dirname(os.path.abspath(__file__)); B1 = os.path.join(T, '..', 'b1',
 O = 0.02   # ô lưới mét
 
 # mỗi hình: trục a = theo hàng ảnh (TOP: x mũi→đuôi; REAR: z), trục b = theo cột ảnh (y)
-#   hang(a) = h0 + sh·a, cot(b) = c0 + sc·b    (đo ở B1 / B2: b1/do.json, b2/dung.py)
+#   hang(a) = h0 + sh·a, cot(b) = c0 + sc·b
+# Ảnh dựng: thước do b2/dung.py ghi ra b2/khung-chup.json (không gõ tay).
+# Tờ gốc: thước đo ở B1 theo thông số tờ (dài 8,2 · rộng 3,6 · cao 3,2). Anh chốt 06/12/2026 "phối cảnh làm chuẩn" → kích thước tổng
+#   lấy theo khối B2 khớp phối cảnh; tờ TOP/REAR chỉ cho chi tiết tấm → co giãn tờ quanh gốc (mũi x=0 / đất z=0 / tâm y=0) cho khớp L/W/H khối.
+KHUNG = json.load(open(os.path.join(T, '..', 'b2', 'khung-chup.json')))
+TO_TS = dict(L=8.2, W=3.6, H=3.2)
+kL, kW = TO_TS['L'] / KHUNG['L'], TO_TS['W'] / KHUNG['W']
 HINH = {
-    ('to', 'top'): dict(h0=5.0, sh=51.71, c0=164.0, sc=86.11),
-    ('to', 'rear'): dict(h0=242.0, sh=-75.62, c0=246.5, sc=134.72),
-    ('dung', 'top'): dict(h0=516 - 4.1 * 120, sh=120.0, c0=240.0, sc=120.0),
-    ('dung', 'rear'): dict(h0=216 + 1.6 * 120, sh=-120.0, c0=240.0, sc=120.0),
+    ('to', 'top'): dict(h0=5.0, sh=51.71 * kL, c0=164.0, sc=86.11 * kW),
+    # REAR: tờ vẽ hơi phối cảnh, giãn theo H tổng thì đỉnh đèn lên 3,5 (tia phối cảnh chỉ ≈ 3,1) → thước dọc lấy theo BÁNH gần:
+    #   đỉnh bánh hàng 118, chân hàng 258 trên b1/cat/rear.png = Ø 1,79 m (đo 06/12/2026)
+    ('to', 'rear'): dict(h0=258.0, sh=-(258.0 - 118.0) / 1.79, c0=246.5, sc=134.72 * kW),
+    ('dung', 'top'): KHUNG['top'],
+    ('dung', 'rear'): KHUNG['rear'],
 }
-# miền thân (m) để đọc — bỏ bánh hai bên (|y| > 0,95) và gầm
+# miền thân (m) để đọc — bỏ bánh hai bên và gầm; giãn cùng tỉ lệ tờ
 NGUONG_TOI = {'top': 95, 'rear': 65}   # REAR tô xám đậm hơn TOP: 95 nuốt cả thân, 65 tách kính / bệ phóng / hốc giảm chấn
-MIEN = {'top': dict(a=(0.0, 8.2), b=(-0.95, 0.95)), 'rear': dict(a=(1.2, 3.2), b=(-1.26, 1.26))}
+MIEN = {'top': dict(a=(0.0, round(KHUNG['L'], 3)), b=(round(-0.95 / kW, 3), round(0.95 / kW, 3))),
+        'rear': dict(a=(round((258.0 - 151.3) / ((258.0 - 118.0) / 1.79), 3), round(258.0 / ((258.0 - 118.0) / 1.79), 3)),   # cùng hàng ảnh 151,3→0 như miền B1
+                     b=(round(-1.26 / kW, 3), round(1.26 / kW, 3)))}
 
 
 class Hinh:
@@ -74,12 +84,15 @@ class Hinh:
             d = nd.binary_opening(d, np.ones((5, 5)))
         else:   # ảnh dựng: đen tuyệt đối (< 20) là thân lộ qua khe / mép = ĐƯỜNG GHÉP, không phải vùng tối;
                 # vùng tối = tấm tối xám đậm (~48). Đóng 5 lấp khe cắt xuyên tấm tối, mở 5 xoá viền vật thể.
-            d &= self.im >= 20
+            #   Nét đen NẰM SÁT tấm tối (≤ 3 px) = khe giữa hai tấm tối → tính là tối, như bộ đọc tờ gốc nuốt nét trong vùng tối
+            #   (đóng 7 + lấp lỗ); không vậy thì dải tấm tối mỏng bị khe cắt còn < 5 px, phép mở xoá mất (REAR giữa đuôi z 2,12–2,2, 06/12/2026).
+            den = self.im < 20; d &= ~den
+            d |= den & nd.binary_dilation(d, np.ones((7, 7)))
             d = nd.binary_closing(d, np.ones((5, 5))); d = nd.binary_opening(d, np.ones((5, 5)))
         lab, n = nd.label(d)
         if n:
             s = nd.sum(d, lab, range(1, n + 1)); px_m2 = abs(self.p['sh'] * self.p['sc'])
-            d = np.isin(lab, [i + 1 for i, v in enumerate(s) if v / px_m2 >= 250 / (51.71 * 86.11)])   # cùng ngưỡng diện tích tính bằng m²
+            d = np.isin(lab, [i + 1 for i, v in enumerate(s) if v / px_m2 >= 250 / abs(HINH[('to', 'top')]['sh'] * HINH[('to', 'top')]['sc'])])   # cùng ngưỡng diện tích tính bằng m²
         return self.luoi(d)
 
     def luoi(self, m):

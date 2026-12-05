@@ -227,9 +227,18 @@ async function kiem(tap, nguonChu) {
   else if (tu < t0) loi.push(`tổng ${tu} từ — khuôn kênh ${kenhId} ${KENH.tu_noi[nn] ?? KENH.tu_noi.en} từ: thêm ít nhất ${t0 - tu} từ`);
   // kênh có câu đùa (parody): câu không su_that được phép tới tỉ lệ khong_nguon_toi_da — vẫn cấm con số / so sánh nhất không nguồn trong câu đùa
   const khongNguon = ds.slice(0, coMoc ? -1 : undefined).filter((c) => !(c.su_that || []).length).length, choPhep = Math.floor(ds.length * (KENH.khong_nguon_toi_da || 0));
-  if (khongNguon > choPhep) loi.push(`${khongNguon} câu không có su_that — kênh ${kenhId} cho tối đa ${choPhep}${choPhep ? ' câu đùa' : ''}; câu kể sự việc phải có nguồn`);
+  // MỘT LẦN CHẤM = ĐỦ MỌI LỖI, VÁ ĐƯỢC TRONG MỘT LƯỢT (anh 05/12/2026): lỗi tỉ lệ báo chung cho cả bản thì máy vá câu (--chi-sua) không nhận → phải viết lại
+  // cả bản, sửa chỗ này đẻ lỗi chỗ khác. Nay chỉ đích danh đúng số câu cần sửa (câu có số / tên riêng trước — đó là câu kể sự việc), mỗi câu một lỗi cục bộ.
+  if (khongNguon > choPhep) { const coSuViec = (c) => /\d/.test(c.chu) || c.chu.split(/\s+/).slice(1).some((w) => /^[A-ZÁÉÍÓÚÑ]/.test(w));
+    ds.map((c, k) => ({ c, k })).slice(0, coMoc ? -1 : undefined).filter(({ c, k }) => k > 0 && !(c.su_that || []).length)   // câu 1 thiếu su_that đã có lỗi hook riêng
+      .sort((a, b) => coSuViec(b.c) - coSuViec(a.c)).slice(0, khongNguon - choPhep)
+      .forEach(({ k }) => loi.push(`câu ${k + 1}: không có su_that — kênh ${kenhId} chỉ cho ${choPhep} câu không nguồn${choPhep ? ' (câu đùa)' : ''}; thêm su_that trích NGUYÊN VĂN nguồn, hoặc viết lại câu thành sự việc có trong nguồn`)); }
   let nam = null; const namNguon = new Set(([...ds.flatMap((c) => (c.su_that || []).map((x) => `${x.gia_tri} ${x.trich}`)), nguonChu].join(' ').match(/\b\d{3,4}(?=s?\b)/g) || []).map(Number)).add(new Date().getFullYear());   // ô năm phải là năm CÓ trong nguồn; năm nay luôn hợp lệ (cảnh "hôm nay" — 05/11/2026 bắt oan 4 lần) ·  ("1620s" tính là 1620 — 04/11/2026 báo oan)
-  const nhanVat = new Set(ds.flatMap((c) => (c.canh.nguoi || []).map((n) => n.anh))); if (nhanVat.size < 2) loi.push(`cả tập chỉ có ${nhanVat.size} nhân vật — cần ≥ 2 (người có tên đang hành động phải đứng trong cảnh)`);
+  const nhanVat = new Set(ds.flatMap((c) => (c.canh.nguoi || []).map((n) => n.anh)));
+  // thiếu nhân vật → chỉ đích danh câu có tên người mà cảnh chưa đặt ai (vá câu được, khai tai_san_moi); không có câu nào như vậy mới báo chung cả bản
+  const thieuNV = ds.map((c, k) => ({ c, k })).filter(({ c, k }) => k > 0 && k < ds.length - 1 && !(c.canh.nguoi || []).length && c.chu.split(/\s+/).slice(1).some((w) => /^[A-ZÁÉÍÓÚÑ][a-zà-ÿ]/.test(w))).slice(0, Math.max(0, 2 - nhanVat.size));
+  if (nhanVat.size < 2 && thieuNV.length >= 2 - nhanVat.size) thieuNV.forEach(({ k }) => loi.push(`câu ${k + 1}: cả tập chỉ có ${nhanVat.size} nhân vật (cần ≥ 2) — đặt người có tên trong câu này vào cảnh (canh.nguoi, đổi dáng ở một chữ của câu; chưa có trong KHO thì khai tai_san_moi)`));
+  else if (nhanVat.size < 2) loi.push(`cả tập chỉ có ${nhanVat.size} nhân vật — cần ≥ 2 (người có tên đang hành động phải đứng trong cảnh)`);
   ds.forEach((c, k) => { const K = `câu ${k + 1}`, cv = c.canh, ws = new Set(c.chu.split(/\s+/).map(chuan));
     if (k === 0 && !(c.su_that || []).length) loi.push(`${K}: hook không có su_that — hook phải là sự thật có nguồn`);
     // năm TRƯỚC CÔNG NGUYÊN ghi số âm (-1472) — nguồn viết "1472 BC" → so theo trị tuyệt đối
@@ -262,7 +271,11 @@ async function kiem(tap, nguonChu) {
     for (const r of cv.tranh?.ref || []) if (!kho[r] && !moi[r]) loi.push(`${K}: tranh tham chiếu "${r}" không có`); });
   // CẢNH SỐNG (kênh dài): câu nào chỉ có bản đồ trơn (không người / tranh / xe / mũi tên / cờ / dấu / đường kẻ) — tỉ lệ cảnh sống + không quá N câu trơn liền nhau
   if (KENH.canh_song) { const song = ds.map(laSong);
-    const tl = song.filter(Boolean).length / ds.length; if (tl < KENH.canh_song.ti_le) loi.push(`chỉ ${Math.round(tl * 100)}% câu có chuyển động ngoài camera — kênh ${kenhId} cần ≥ ${Math.round(KENH.canh_song.ti_le * 100)}% (thêm nhân vật đổi dáng / mũi tên / cờ / dấu vào câu trơn)`);
+    // tỉ lệ thiếu → chỉ đích danh đủ số câu trơn cần thêm chuyển động (câu xa cảnh sống nhất trước), mỗi câu một lỗi cục bộ — không báo chung cả bản
+    const can = Math.ceil(KENH.canh_song.ti_le * ds.length) - song.filter(Boolean).length;
+    if (can > 0) { const xa = (k) => Math.min(...song.map((v, j) => (v ? Math.abs(j - k) : ds.length)));
+      ds.map((_, k) => k).filter((k) => !song[k] && k > 0).sort((p, q2) => xa(q2) - xa(p)).slice(0, can)
+        .forEach((k) => loi.push(`câu ${k + 1}: chỉ có bản đồ trơn — thêm chuyển động (nhân vật đổi dáng / mũi tên / cờ / dấu); kênh ${kenhId} cần ≥ ${Math.round(KENH.canh_song.ti_le * 100)}% câu có chuyển động ngoài camera`)); }
     let lien = 0; song.forEach((v, k) => { lien = v ? 0 : lien + 1; if (lien === KENH.canh_song.tron_lien_toi_da + 1) loi.push(`câu ${k + 1 - KENH.canh_song.tron_lien_toi_da}–${k + 1}: ${lien} câu liền chỉ có bản đồ trơn — thêm chuyển động vào ít nhất một câu`); }); }
   // HOOK + MÔ TẢ (kênh có máy đăng): tiêu đề qua đúng luật hook của Phòng Nội dung (hook-qc.mjs — giữ ≥ 35% chữ QC gốc, không thêm số); mô tả đăng có thật
   if (KENH.may) { if (!tap.hook?.goc) loi.push('tập chưa gắn hook QC spy (tap.hook) — máy đăng sẽ bị Phòng Nội dung chặn');
@@ -272,7 +285,19 @@ async function kiem(tap, nguonChu) {
     { const stTap = phang(tap.cau.flatMap((c) => (c.su_that || []).map((x) => `${x.gia_tri} ${x.trich}`)).join(' | '));
       for (const w of String(tap.tieu_de || '').split(/\s+/).map(chuan)) if (NHAT.test(w) && !/^(first|primero|primera)$/.test(w) && !stTap.includes(w)) loi.push(`tiêu đề: so sánh nhất "${w}" không có sự thật nào trong tập chứng minh — sửa tiêu đề cho đúng chuyện của tập (giữ khung hook)`); }
     if (!tap.goc?.id) loi.push('tập chưa gắn góc spy (tap.goc)');
-    if (!tap.mo_ta_dang || tap.mo_ta_dang.length < 80) loi.push('mô tả đăng (mo_ta_dang) thiếu hoặc dưới 80 ký tự'); }
+    if (!tap.mo_ta_dang || tap.mo_ta_dang.length < 80) loi.push('mô tả đăng (mo_ta_dang) thiếu hoặc dưới 80 ký tự');
+    // LUẬT PHÒNG NỘI DUNG (cty worker/cham-dang.mjs › doBaiDang) chấm ngay ở đây, cùng một lượt với lỗi câu: trước chỉ phòng chấm SAU khi đã dựng
+    // → lỗi tiêu đề / mô tả lộ ra từng đợt ở các bước sau (gắn hook, nạp máy đăng), mỗi đợt một lượt sửa. Cùng hàm của phòng, không chép luật.
+    const { tuMayTrong } = await nhapCty('worker/cham-dang.mjs'), { CHU_VIET, khuonTrung } = await import('../../src/lib/xuong-video/hook-qc.mjs');
+    const td = String(tap.tieu_de || ''), mt = String(tap.mo_ta_dang || '');
+    for (const [ten, chu] of [['tiêu đề: ', td], ['mô tả đăng: ', mt]]) {
+      const tm = tuMayTrong(chu.toLowerCase()); if (tm.length) loi.push(`${ten}từ máy (Phòng Nội dung chặn): ${tm.join(', ')} — viết lại không dùng cụm đó`);
+      if (nn !== 'vi' && CHU_VIET.test(chu)) loi.push(`${ten}có chữ tiếng Việt — viết bằng ngôn ngữ của tập`);
+      const g = (chu.match(/[—–]/g) || []).length; if (g) loi.push(`${ten}${g} gạch ngang dài (— –) — Phòng Nội dung chặn, dùng dấu phẩy / hai chấm`); }
+    if (td && td.length < 25) loi.push(`tiêu đề: quá ngắn (${td.length} ký tự, cần ≥ 25)`);
+    // cùng khung với tiêu đề đã có của máy (phòng chặn "tên theo form") — danh sách tên khác lấy từ goc-hook.json bước gắn hook / chọn đề đã tải về
+    try { const khac = JSON.parse(readFileSync(join(RA, 'goc-hook.json'), 'utf8')).tieu_de_khac ?? [];
+      const k = td && khuonTrung(td, khac.filter((x) => x !== td)); if (k) loi.push(`tiêu đề: cùng khung với tiêu đề đã có "${k}" — đổi cách nói, giữ khung hook QC`); } catch { /* chưa có goc-hook.json — phòng chấm sau */ } }
   for (const [k, c] of ds.entries()) if (c.canh.tranh?.commons && !c.canh.tranh.anh && !(await commons(c.canh.tranh.commons))) loi.push(`câu ${k + 1}: tranh Commons "${c.canh.tranh.commons}" không tồn tại — tên tệp có thật hoặc null (AI vẽ)`);
   if (!ds[0]?.canh?.mo || !ds[0]?.canh?.chu_to) loi.push('câu 1: thiếu hook (mo + chu_to)');
   if (!ds.at(-1)?.canh?.ket) loi.push('câu cuối: thiếu thẻ kết ket');
@@ -283,7 +308,7 @@ async function kiem(tap, nguonChu) {
     else if (!t.mo_ta_en?.trim()) loi.push(`tài sản mới "${t.id}" thiếu mo_ta_en`);
     if (t.loai === 'nhan_vat' && !t.que) loi.push(`nhân vật mới "${t.id}" thiếu que (phe / quê) — máy cần để đặt người về đúng phía bản đồ`);
     if (t.que) { const e = kiemDich(t.que); if (e) loi.push(`tài sản mới "${t.id}": quê ${e}`); } }
-  return loi;
+  return [...new Set(loi)];   // một lỗi một dòng: cùng câu báo 3 lần (mỗi lần thành phố xuất hiện) chỉ làm dài đầu vào máy vá
 }
 
 // TIẾN ĐỘ TRỰC TIẾP (anh 02/11/2026: "nhìn được realtime quá trình sx ở Tài sản"): mỗi bước ghi dấu của tập vào xv_may.nguon.dang_lam_ds[<tập>] (box3.mjs › dauDangLam)

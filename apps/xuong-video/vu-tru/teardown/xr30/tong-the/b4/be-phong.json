@@ -7,6 +7,11 @@
   "bp-hop-p",
   "bp-hop-t"
  ],
+ "go_tam_b3_tren_de_cu": [
+  "tam-rear-0-0·bp-de-t·0",
+  "tam-rear-2-2·bp-de-p·0",
+  "toi-rear-3·bp-de-t·0"
+ ],
  "be_phong": [
   {
    "ten": "be-phong-t",

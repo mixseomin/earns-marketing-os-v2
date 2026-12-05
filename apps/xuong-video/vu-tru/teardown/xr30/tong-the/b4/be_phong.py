@@ -21,6 +21,10 @@ bpy.ops.wm.open_mainfile(filepath=os.path.join(T, 'xe-cap.blend'))
 sc = bpy.context.scene
 cu = [o.name for o in bpy.data.objects if o.name.startswith(('bp-hop-', 'bp-de-'))]
 for n in cu: bpy.data.objects.remove(bpy.data.objects[n], do_unlink=True)     # khối giữ chỗ B2 (tệp B2 giữ nguyên)
+# tấm B3 dán trên đế giữ chỗ bp-de (mặt sau khối cũ, cao tới z 2,94) không còn mặt đỡ: đế mới chỉ cao 2,84 → tấm lơ lửng, chạm bụng ống (B6 đo ra).
+# Mâm xoay mới có chi tiết riêng nên gỡ; tấm của bp-hop (mặt đuôi ống x 7,88) vẫn nằm trên nắp đuôi nên giữ.
+go_tam = [o.name for o in bpy.data.objects if str(o.get('gan_vao', '')).startswith('bp-de-')]
+for n in go_tam: bpy.data.objects.remove(bpy.data.objects[n], do_unlink=True)
 VL = {'than': CH.vat_lieu('b4-bp-than', (0.70, 0.71, 0.73)), 'toi': CH.vat_lieu('b4-bp-toi', (0.11, 0.11, 0.12)),
       'do': CH.vat_lieu('b4-bp-do', (0.85, 0.07, 0.05)), 'kim': CH.vat_lieu('b4-kim', (0.55, 0.56, 0.58))}
 GOC = bpy.data.collections.new('be-phong'); sc.collection.children.link(GOC)
@@ -66,12 +70,12 @@ def be(g, yc):
     # nôi đỡ: 2 càng chữ A + chốt ngóc, ngồi trên mâm xoay
     for dx in (-0.35, 0.35):
         for dy in (-0.16, 0.16):
-            g['kim'].them(CH.ong([(XM + dx * 0.6, yc + dy, ZM1 + 0.02), (XM + dx * 0.25, yc + dy * 0.7, ZT - R * 0.7)], 0.03, 8))
+            g['kim'].them(CH.ong([(XM + dx * 0.6, yc + dy, ZM1), (XM + dx * 0.25, yc + dy * 0.7, ZT - R * 0.7)], 0.03, 8))
     g['toi'].them(CH.ong([(XM, yc - 0.2, 3.0), (XM, yc + 0.2, 3.0)], 0.035, 12))      # chốt ngóc
     g['kim'].them(CH.hop((XM, yc, 2.97), 0.6, 0.28, 0.06))                              # bản đỡ dưới bụng
     # mâm xoay (bp-de): đế vuông + đĩa tròn
     g['toi'].them(CH.hop((XM, yc, ZM0 + 0.03), 1.3, 0.4, 0.06))
-    g['kim'].them(CH.ong([(XM, yc, ZM0 + 0.06), (XM, yc, ZM1 + 0.02)], 0.2, 24))
+    g['kim'].them(CH.ong([(XM, yc, ZM0 + 0.06), (XM, yc, ZM1)], 0.2, 24))   # đỉnh đĩa 2,92: hở 1,5 cm dưới bụng ống (2,935) cho ngóc (B6 đo ra lún 5 mm khi đỉnh 2,94)
     return len(ong)
 
 
@@ -87,7 +91,7 @@ for s, ts in ((-1, 't'), (1, 'p')):
                         'ong': '10 ống 3-4-3, Ø vòng 0,12 · lõi đỏ Ø 0,088, mặt trước x 4,61', 'mam_xoay': [ZM0, ZM1]},
                'gan': {'vao': 'than-noc', 'mat': 'nóc sau, ' + ('trái' if s < 0 else 'phải'), 'diem': [XM, yc, ZM0]}})
 
-json.dump({'so_be': len(DS), 'so_ong': sum(d['so_ong'] for d in DS), 'thay_khoi_b2': cu, 'be_phong': DS,
+json.dump({'so_be': len(DS), 'so_ong': sum(d['so_ong'] for d in DS), 'thay_khoi_b2': cu, 'go_tam_b3_tren_de_cu': go_tam, 'be_phong': DS,
            'nguon': 'tờ phối cảnh b1/cat/phoi-canh.png (phóng to bệ phải) · bệ trái đối xứng · vỏ bao B2 giữ nguyên'},
           open(os.path.join(T, 'be-phong.json'), 'w'), ensure_ascii=False, indent=1)
 print('bệ phóng', len(DS), 'bệ', sum(d['so_ong'] for d in DS), 'ống · gỡ giữ chỗ', cu)

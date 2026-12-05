@@ -1,6 +1,6 @@
 {
- "so_bu_long": 1473,
- "duong_ghep_m": 592.7,
+ "so_bu_long": 1461,
+ "duong_ghep_m": 589.3,
  "bu_long": {
   "dang": "lục giác",
   "r_m": 0.016,
@@ -13,66 +13,6 @@
   "mau": "tối"
  },
  "nhom": [
-  {
-   "ten": "bu-long·bp-de-p",
-   "tam": [
-    6.838,
-    0.729,
-    2.858
-   ],
-   "kt": [
-    0.167,
-    0.395,
-    0.152
-   ],
-   "xoay_do": [
-    0,
-    0,
-    0
-   ],
-   "so_bu_long": 4,
-   "duong_ghep_m": 1.09,
-   "so_tam": 1,
-   "gan": {
-    "vao": "bp-de-p",
-    "mat": "mép ngoài các tấm B3 trên khối này",
-    "diem": [
-     6.838,
-     0.729,
-     2.858
-    ]
-   }
-  },
-  {
-   "ten": "bu-long·bp-de-t",
-   "tam": [
-    6.838,
-    -0.72,
-    2.863
-   ],
-   "kt": [
-    0.167,
-    0.412,
-    0.16
-   ],
-   "xoay_do": [
-    0,
-    0,
-    0
-   ],
-   "so_bu_long": 8,
-   "duong_ghep_m": 2.34,
-   "so_tam": 2,
-   "gan": {
-    "vao": "bp-de-t",
-    "mat": "mép ngoài các tấm B3 trên khối này",
-    "diem": [
-     6.838,
-     -0.72,
-     2.863
-    ]
-   }
-  },
   {
    "ten": "bu-long·bp-hop-p",
    "tam": [

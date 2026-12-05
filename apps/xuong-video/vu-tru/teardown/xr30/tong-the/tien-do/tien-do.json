@@ -1,23 +1,8 @@
 {
  "id": "xe-scorpion-xr30-v2",
- "cap_nhat": "2026-12-06T03:21:13+07:00",
+ "cap_nhat": "2026-12-06T03:40:05+07:00",
  "dang_lam": "",
  "nhat_ky": [
-  {
-   "luc": "2026-12-06T01:47:51+07:00",
-   "nut": "than-hong-t",
-   "chu": "Tấm hông trái: vị trí 2 khối"
-  },
-  {
-   "luc": "2026-12-06T01:47:51+07:00",
-   "nut": "than-hong-p",
-   "chu": "Tấm hông phải: vị trí 2 khối"
-  },
-  {
-   "luc": "2026-12-06T01:47:51+07:00",
-   "nut": "than-noc",
-   "chu": "Nóc: vị trí 1 khối"
-  },
   {
    "luc": "2026-12-06T01:47:51+07:00",
    "nut": "cabin",
@@ -252,6 +237,21 @@
    "luc": "2026-12-06T03:21:13+07:00",
    "nut": "b5-bu-long",
    "chu": "Bu lông + đường ghép thành vân: xong — 1473 bu lông lục giác Ø32 mm + 592,7 m đường ghép tối 12 mm theo mép ngoài 307 tấm B3; tránh decal"
+  },
+  {
+   "luc": "2026-12-06T03:40:05+07:00",
+   "nut": "b6-rig",
+   "chu": "rig.json + khop-rig.py: bánh quay, giảm chấn, bệ phóng xoay: bắt đầu"
+  },
+  {
+   "luc": "2026-12-06T03:40:05+07:00",
+   "nut": "b6-rig",
+   "chu": "rig.json + khop-rig.py: bánh quay, giảm chấn, bệ phóng xoay: vị trí 0 khối"
+  },
+  {
+   "luc": "2026-12-06T03:40:05+07:00",
+   "nut": "b6-rig",
+   "chu": "rig.json + khop-rig.py: bánh quay, giảm chấn, bệ phóng xoay: xong — Rig 10 khớp trong b6/xe-rig.blend, tầm đo bằng va chạm tam giác. Treo bánh 1: lên 6°/0,078 m, xuống 10,5°. Bánh 2: lên 2°, xuống 8°. Bánh 3: 0°, kẹt vì vách hốc giảm chấn B2 (than-hoc-gc, |y| tới 1,06) lấn vào lốp. Bệ phóng: xoay ngang chung ±64° (hai bệ chạm nhau), một bệ xoay vào trong 33°, ngóc -3…+4° (càng đỡ chặn). Lưới tổ hợp bệ 9/9 sạch. Lúc nghỉ có 216 cặp mặt chồng (22 cặp object), ghi là lỗi mẫu. Sửa gốc: mâm xoay hạ 2 cm (b4/be_phong.py), gỡ 3 tấm B3 lơ lửng trên đế giữ chỗ cũ."
   }
  ],
  "ke_hoach": {
@@ -5382,7 +5382,49 @@
      {
       "id": "b6-rig",
       "ten": "rig.json + khop-rig.py: bánh quay, giảm chấn, bệ phóng xoay",
-      "trang_thai": "cho"
+      "trang_thai": "xong",
+      "bat_dau": "2026-12-06T03:40:05+07:00",
+      "vi_tri": {
+       "tam": [
+        4.55,
+        0,
+        1.6
+       ],
+       "xoay_do": [
+        0,
+        0,
+        0
+       ],
+       "gan": {
+        "vao": "than-day",
+        "mat": "10 khớp: 6 treo (trục x tại tay đòn) + 2×(xoay ngang z tại mâm x 6,25 · ngóc y tại chốt z 3,0)"
+       }
+      },
+      "nguon_vi_tri": "b6/rig.json",
+      "xong_luc": "2026-12-06T03:40:05+07:00",
+      "tien": 1,
+      "ket_qua": "Rig 10 khớp trong b6/xe-rig.blend, tầm đo bằng va chạm tam giác. Treo bánh 1: lên 6°/0,078 m, xuống 10,5°. Bánh 2: lên 2°, xuống 8°. Bánh 3: 0°, kẹt vì vách hốc giảm chấn B2 (than-hoc-gc, |y| tới 1,06) lấn vào lốp. Bệ phóng: xoay ngang chung ±64° (hai bệ chạm nhau), một bệ xoay vào trong 33°, ngóc -3…+4° (càng đỡ chặn). Lưới tổ hợp bệ 9/9 sạch. Lúc nghỉ có 216 cặp mặt chồng (22 cặp object), ghi là lỗi mẫu. Sửa gốc: mâm xoay hạ 2 cm (b4/be_phong.py), gỡ 3 tấm B3 lơ lửng trên đế giữ chỗ cũ.",
+      "nguon": "b6/khop_rig.py",
+      "kich_thuoc": "10 khớp · treo 6 · bệ 2×2",
+      "so_luong": 10,
+      "anh": [
+       {
+        "ten": "Tư thế",
+        "url": "anh/b6-rig-0.jpg"
+       },
+       {
+        "ten": "Phối cảnh",
+        "url": "anh/b6-rig-1.jpg"
+       },
+       {
+        "ten": "Bệ nhìn nóc",
+        "url": "anh/b6-rig-2.jpg"
+       },
+       {
+        "ten": "Treo hông",
+        "url": "anh/b6-rig-3.jpg"
+       }
+      ]
      }
     ]
    },

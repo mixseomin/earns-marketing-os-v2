@@ -1,0 +1,688 @@
+{
+ "treo": {
+  "1t": {
+   "khop": "khop-treo-1t",
+   "diem": [
+    1.3,
+    -0.68,
+    1.02
+   ],
+   "truc": [
+    1,
+    0,
+    0
+   ],
+   "con": [
+    "tay-don-1t-don",
+    "tay-don-1t-kim",
+    "banh-1t",
+    "giam-chan-1t-1",
+    "giam-chan-1t-2"
+   ],
+   "coilover": [
+    {
+     "ten": "giam-chan-1t-1",
+     "dai_nghi_m": 0.614,
+     "chan": [
+      2.05,
+      -0.98,
+      0.72
+     ],
+     "dinh": [
+      2.05,
+      -0.91,
+      1.33
+     ]
+    },
+    {
+     "ten": "giam-chan-1t-2",
+     "dai_nghi_m": 0.614,
+     "chan": [
+      2.3,
+      -0.98,
+      0.72
+     ],
+     "dinh": [
+      2.3,
+      -0.91,
+      1.33
+     ]
+    }
+   ],
+   "banh": {
+    "ten": "banh-1t",
+    "truc_lan": "y cục bộ của rỗng bánh",
+    "tam": [
+     1.3,
+     -1.42,
+     0.895
+    ]
+   },
+   "tam": {
+    "len_do": 6.0,
+    "xuong_do": 10.5,
+    "dau_len": -1,
+    "banh_len_m": 0.078,
+    "banh_xuong_m": 0.133,
+    "chan_boi": {
+     "len": "va chạm bu-long·than-hong-t-ghep",
+     "xuong": "va chạm than-hong-t"
+    },
+    "ty_le_coilover": {
+     "len": [
+      0.954,
+      0.954
+     ],
+     "xuong": [
+      1.074,
+      1.074
+     ]
+    }
+   }
+  },
+  "1p": {
+   "khop": "khop-treo-1p",
+   "diem": [
+    1.3,
+    0.68,
+    1.02
+   ],
+   "truc": [
+    1,
+    0,
+    0
+   ],
+   "con": [
+    "tay-don-1p-don",
+    "tay-don-1p-kim",
+    "banh-1p",
+    "giam-chan-1p-1",
+    "giam-chan-1p-2"
+   ],
+   "coilover": [
+    {
+     "ten": "giam-chan-1p-1",
+     "dai_nghi_m": 0.614,
+     "chan": [
+      2.05,
+      0.98,
+      0.72
+     ],
+     "dinh": [
+      2.05,
+      0.91,
+      1.33
+     ]
+    },
+    {
+     "ten": "giam-chan-1p-2",
+     "dai_nghi_m": 0.614,
+     "chan": [
+      2.3,
+      0.98,
+      0.72
+     ],
+     "dinh": [
+      2.3,
+      0.91,
+      1.33
+     ]
+    }
+   ],
+   "banh": {
+    "ten": "banh-1p",
+    "truc_lan": "y cục bộ của rỗng bánh",
+    "tam": [
+     1.3,
+     1.42,
+     0.895
+    ]
+   },
+   "tam": {
+    "len_do": 6.0,
+    "xuong_do": 10.5,
+    "dau_len": 1,
+    "banh_len_m": 0.078,
+    "banh_xuong_m": 0.133,
+    "chan_boi": {
+     "len": "va chạm bu-long·than-hong-p-ghep",
+     "xuong": "va chạm than-hong-p"
+    },
+    "ty_le_coilover": {
+     "len": [
+      0.954,
+      0.954
+     ],
+     "xuong": [
+      1.074,
+      1.074
+     ]
+    }
+   }
+  },
+  "2t": {
+   "khop": "khop-treo-2t",
+   "diem": [
+    6.45,
+    -0.68,
+    1.02
+   ],
+   "truc": [
+    1,
+    0,
+    0
+   ],
+   "con": [
+    "tay-don-2t-don",
+    "tay-don-2t-kim",
+    "banh-2t",
+    "giam-chan-2t-1",
+    "giam-chan-2t-2"
+   ],
+   "coilover": [
+    {
+     "ten": "giam-chan-2t-1",
+     "dai_nghi_m": 0.982,
+     "chan": [
+      5.7,
+      -0.98,
+      0.72
+     ],
+     "dinh": [
+      5.7,
+      -0.91,
+      1.7
+     ]
+    },
+    {
+     "ten": "giam-chan-2t-2",
+     "dai_nghi_m": 0.614,
+     "chan": [
+      5.45,
+      -0.98,
+      0.72
+     ],
+     "dinh": [
+      5.45,
+      -0.91,
+      1.33
+     ]
+    }
+   ],
+   "banh": {
+    "ten": "banh-2t",
+    "truc_lan": "y cục bộ của rỗng bánh",
+    "tam": [
+     6.45,
+     -1.42,
+     0.895
+    ]
+   },
+   "tam": {
+    "len_do": 2.0,
+    "xuong_do": 8.0,
+    "dau_len": -1,
+    "banh_len_m": 0.026,
+    "banh_xuong_m": 0.102,
+    "chan_boi": {
+     "len": "va chạm cap-bo-sau-t-kep",
+     "xuong": "va chạm bu-long·than-loi-bl"
+    },
+    "ty_le_coilover": {
+     "len": [
+      0.99,
+      0.985
+     ],
+     "xuong": [
+      1.038,
+      1.058
+     ]
+    }
+   }
+  },
+  "2p": {
+   "khop": "khop-treo-2p",
+   "diem": [
+    6.45,
+    0.68,
+    1.02
+   ],
+   "truc": [
+    1,
+    0,
+    0
+   ],
+   "con": [
+    "tay-don-2p-don",
+    "tay-don-2p-kim",
+    "banh-2p",
+    "giam-chan-2p-1",
+    "giam-chan-2p-2"
+   ],
+   "coilover": [
+    {
+     "ten": "giam-chan-2p-1",
+     "dai_nghi_m": 0.982,
+     "chan": [
+      5.7,
+      0.98,
+      0.72
+     ],
+     "dinh": [
+      5.7,
+      0.91,
+      1.7
+     ]
+    },
+    {
+     "ten": "giam-chan-2p-2",
+     "dai_nghi_m": 0.614,
+     "chan": [
+      5.45,
+      0.98,
+      0.72
+     ],
+     "dinh": [
+      5.45,
+      0.91,
+      1.33
+     ]
+    }
+   ],
+   "banh": {
+    "ten": "banh-2p",
+    "truc_lan": "y cục bộ của rỗng bánh",
+    "tam": [
+     6.45,
+     1.42,
+     0.895
+    ]
+   },
+   "tam": {
+    "len_do": 2.0,
+    "xuong_do": 8.0,
+    "dau_len": 1,
+    "banh_len_m": 0.026,
+    "banh_xuong_m": 0.102,
+    "chan_boi": {
+     "len": "va chạm cap-bo-sau-p-kep",
+     "xuong": "va chạm bu-long·than-loi-bl"
+    },
+    "ty_le_coilover": {
+     "len": [
+      0.99,
+      0.985
+     ],
+     "xuong": [
+      1.038,
+      1.058
+     ]
+    }
+   }
+  },
+  "3t": {
+   "khop": "khop-treo-3t",
+   "diem": [
+    8.5,
+    -0.68,
+    1.02
+   ],
+   "truc": [
+    1,
+    0,
+    0
+   ],
+   "con": [
+    "tay-don-3t-don",
+    "tay-don-3t-kim",
+    "banh-3t",
+    "giam-chan-3t-1",
+    "giam-chan-3t-2"
+   ],
+   "coilover": [
+    {
+     "ten": "giam-chan-3t-1",
+     "dai_nghi_m": 0.982,
+     "chan": [
+      7.75,
+      -0.98,
+      0.72
+     ],
+     "dinh": [
+      7.75,
+      -0.91,
+      1.7
+     ]
+    },
+    {
+     "ten": "giam-chan-3t-2",
+     "dai_nghi_m": 0.982,
+     "chan": [
+      7.5,
+      -0.98,
+      0.72
+     ],
+     "dinh": [
+      7.5,
+      -0.91,
+      1.7
+     ]
+    }
+   ],
+   "banh": {
+    "ten": "banh-3t",
+    "truc_lan": "y cục bộ của rỗng bánh",
+    "tam": [
+     8.5,
+     -1.42,
+     0.895
+    ]
+   },
+   "tam": {
+    "len_do": 0.0,
+    "xuong_do": 0.0,
+    "dau_len": -1,
+    "banh_len_m": 0.0,
+    "banh_xuong_m": -0.0,
+    "chan_boi": {
+     "len": "va chạm bu-long·than-hoc-gc-t-bl",
+     "xuong": "va chạm bu-long·than-hoc-gc-t-bl"
+    },
+    "ty_le_coilover": {
+     "len": [
+      1.001,
+      1.001
+     ],
+     "xuong": [
+      1.001,
+      1.001
+     ]
+    }
+   }
+  },
+  "3p": {
+   "khop": "khop-treo-3p",
+   "diem": [
+    8.5,
+    0.68,
+    1.02
+   ],
+   "truc": [
+    1,
+    0,
+    0
+   ],
+   "con": [
+    "tay-don-3p-don",
+    "tay-don-3p-kim",
+    "banh-3p",
+    "giam-chan-3p-1",
+    "giam-chan-3p-2"
+   ],
+   "coilover": [
+    {
+     "ten": "giam-chan-3p-1",
+     "dai_nghi_m": 0.982,
+     "chan": [
+      7.75,
+      0.98,
+      0.72
+     ],
+     "dinh": [
+      7.75,
+      0.91,
+      1.7
+     ]
+    },
+    {
+     "ten": "giam-chan-3p-2",
+     "dai_nghi_m": 0.982,
+     "chan": [
+      7.5,
+      0.98,
+      0.72
+     ],
+     "dinh": [
+      7.5,
+      0.91,
+      1.7
+     ]
+    }
+   ],
+   "banh": {
+    "ten": "banh-3p",
+    "truc_lan": "y cục bộ của rỗng bánh",
+    "tam": [
+     8.5,
+     1.42,
+     0.895
+    ]
+   },
+   "tam": {
+    "len_do": 0.0,
+    "xuong_do": 0.0,
+    "dau_len": 1,
+    "banh_len_m": 0.0,
+    "banh_xuong_m": -0.0,
+    "chan_boi": {
+     "len": "va chạm bu-long·than-hoc-gc-p-bl",
+     "xuong": "va chạm bu-long·than-hoc-gc-p-bl"
+    },
+    "ty_le_coilover": {
+     "len": [
+      1.001,
+      1.001
+     ],
+     "xuong": [
+      1.001,
+      1.001
+     ]
+    }
+   }
+  }
+ },
+ "be_phong": {
+  "t": {
+   "xoay_ngang": {
+    "khop": "khop-be-xoay-t",
+    "diem": [
+     6.25,
+     -0.72,
+     2.92
+    ],
+    "truc": [
+     0,
+     0,
+     1
+    ],
+    "con": [
+     "be-phong-t-do",
+     "be-phong-t-kim",
+     "be-phong-t-than",
+     "be-phong-t-toi",
+     "be-phong-t-noi-kim",
+     "be-phong-t-noi-toi"
+    ],
+    "mot_minh_vao_trong_do": 33.0
+   },
+   "ngoc": {
+    "khop": "khop-be-ngoc-t",
+    "diem": [
+     6.25,
+     -0.72,
+     3.0
+    ],
+    "truc": [
+     0,
+     1,
+     0
+    ],
+    "duong": "ngóc mũi lên",
+    "con": [
+     "be-phong-t-ong-do",
+     "be-phong-t-ong-kim",
+     "be-phong-t-ong-than",
+     "be-phong-t-ong-toi",
+     "bu-long·bp-hop-t-ghep",
+     "tam-rear-0-0·bp-hop-t·0",
+     "tam-rear-1-9·bp-hop-t·0",
+     "toi-rear-3·bp-hop-t·0"
+    ],
+    "tam": {
+     "len_do": 4.0,
+     "xuong_do": -3.0,
+     "chan_boi": [
+      "[('be-t-ong', 'be-phong-t-ong-than', 'be-phong-t-kim')]",
+      "[('be-t-ong', 'be-phong-t-ong-do', 'bu-long·than-noc-bl')]"
+     ]
+    }
+   }
+  },
+  "p": {
+   "xoay_ngang": {
+    "khop": "khop-be-xoay-p",
+    "diem": [
+     6.25,
+     0.72,
+     2.92
+    ],
+    "truc": [
+     0,
+     0,
+     1
+    ],
+    "con": [
+     "be-phong-p-do",
+     "be-phong-p-kim",
+     "be-phong-p-than",
+     "be-phong-p-toi",
+     "be-phong-p-noi-kim",
+     "be-phong-p-noi-toi"
+    ],
+    "mot_minh_vao_trong_do": 33.0
+   },
+   "ngoc": {
+    "khop": "khop-be-ngoc-p",
+    "diem": [
+     6.25,
+     0.72,
+     3.0
+    ],
+    "truc": [
+     0,
+     1,
+     0
+    ],
+    "duong": "ngóc mũi lên",
+    "con": [
+     "be-phong-p-ong-do",
+     "be-phong-p-ong-kim",
+     "be-phong-p-ong-than",
+     "be-phong-p-ong-toi",
+     "bu-long·bp-hop-p-ghep",
+     "tam-rear-1-9·bp-hop-p·0",
+     "tam-rear-2-2·bp-hop-p·0"
+    ],
+    "tam": {
+     "len_do": 4.0,
+     "xuong_do": -3.0,
+     "chan_boi": [
+      "[('be-p-ong', 'be-phong-p-ong-than', 'be-phong-p-kim')]",
+      "[('be-p-ong', 'be-phong-p-ong-do', 'bu-long·than-noc-ghep')]"
+     ]
+    }
+   }
+  }
+ },
+ "xoay_ngang_chung": {
+  "trai_do": 64.0,
+  "phai_do": 64.0,
+  "chan_boi": [
+   "[('be-p-ong', 'be-phong-p-ong-do', 'be-phong-t-ong-than')]",
+   "[('be-p-ong', 'be-phong-p-ong-kim', 'be-phong-t-ong-kim')]"
+  ]
+ },
+ "luoi_to_hop_be": [
+  {
+   "xoay_do": 64.0,
+   "ngoc_do": -3.0,
+   "sach": true,
+   "cham": []
+  },
+  {
+   "xoay_do": 64.0,
+   "ngoc_do": 0,
+   "sach": true,
+   "cham": []
+  },
+  {
+   "xoay_do": 64.0,
+   "ngoc_do": 4.0,
+   "sach": true,
+   "cham": []
+  },
+  {
+   "xoay_do": 0,
+   "ngoc_do": -3.0,
+   "sach": true,
+   "cham": []
+  },
+  {
+   "xoay_do": 0,
+   "ngoc_do": 0,
+   "sach": true,
+   "cham": []
+  },
+  {
+   "xoay_do": 0,
+   "ngoc_do": 4.0,
+   "sach": true,
+   "cham": []
+  },
+  {
+   "xoay_do": -64.0,
+   "ngoc_do": -3.0,
+   "sach": true,
+   "cham": []
+  },
+  {
+   "xoay_do": -64.0,
+   "ngoc_do": 0,
+   "sach": true,
+   "cham": []
+  },
+  {
+   "xoay_do": -64.0,
+   "ngoc_do": 4.0,
+   "sach": true,
+   "cham": []
+  }
+ ],
+ "chong_lan_luc_nghi": [
+  "treo-1p · giam-chan-1p-1 ↔ than-hong-p",
+  "treo-1p · giam-chan-1p-2 ↔ than-hong-p",
+  "treo-1p · tay-don-1p-don ↔ mui",
+  "treo-1t · giam-chan-1t-1 ↔ than-hong-t",
+  "treo-1t · giam-chan-1t-2 ↔ than-hong-t",
+  "treo-1t · tay-don-1t-don ↔ mui",
+  "treo-2p · giam-chan-2p-1 ↔ than-hong-p-sau",
+  "treo-2p · giam-chan-2p-2 ↔ than-hong-p",
+  "treo-2t · giam-chan-2t-1 ↔ than-hong-t-sau",
+  "treo-2t · giam-chan-2t-2 ↔ than-hong-t",
+  "treo-3p · banh-3p ↔ bu-long·than-hoc-gc-p-bl",
+  "treo-3p · banh-3p ↔ bu-long·than-hoc-gc-p-ghep",
+  "treo-3p · banh-3p ↔ tam-hong-p-3·than-hoc-gc-p·0",
+  "treo-3p · banh-3p ↔ than-hoc-gc-p",
+  "treo-3p · giam-chan-3p-1 ↔ than-hong-p-sau",
+  "treo-3p · giam-chan-3p-2 ↔ than-hong-p-sau",
+  "treo-3t · banh-3t ↔ bu-long·than-hoc-gc-t-bl",
+  "treo-3t · banh-3t ↔ bu-long·than-hoc-gc-t-ghep",
+  "treo-3t · banh-3t ↔ tam-hong-t-3·than-hoc-gc-t·0",
+  "treo-3t · banh-3t ↔ than-hoc-gc-t",
+  "treo-3t · giam-chan-3t-1 ↔ than-hong-t-sau",
+  "treo-3t · giam-chan-3t-2 ↔ than-hong-t-sau"
+ ],
+ "cho_gan": "chân tay đòn ↔ than-day · coilover ↔ gia-treo · đế bệ ↔ nóc (than-noc + tấm/bu lông của nó) · ống ↔ nôi bản lề",
+ "cach_do": "BVH mọi tam giác (instance bánh/coilover qua depsgraph); bước treo 0,5°, xoay 2°, ngóc 1°; chỗ gắn bỏ qua theo cặp object, chồng lấn khác lúc nghỉ bỏ qua theo cặp mặt; coilover giữ 0,80–1,15 dài nghỉ",
+ "nguon": "b5/xe-bu-long.blend · trục khớp từ b4/giam-chan.json (chân tay đòn, đùm) và b4/be-phong.json (mâm, chốt ngóc)"
+}

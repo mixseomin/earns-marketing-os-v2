@@ -9,6 +9,7 @@
 #   python3 tien_do.py dat <nút> <cho|dang|xong|loi|chan> [--tien 0.4] [--ket-qua "…"] [--anh "tên=đường/dẫn.png" …]
 #                           [--diem "iou=91" …] [--mo-ta …] [--nguon …] [--kich-thuoc …] [--so-luong N] [--khop-voi …]
 #   python3 tien_do.py ghi "chữ" [--nut <nút>]           # thêm dòng nhật ký
+#   python3 tien_do.py vi-tri <nút> --vt <json> [--nguon …]  # toạ độ / xoay / điểm gắn theo thành phần (b2/ghi_vi_tri.py gọi)
 #   python3 tien_do.py day                              # chép lại toàn bộ lên box3
 #   python3 tien_do.py xem                              # in cây + % ra màn
 # Cờ chung: --khong-day (chỉ ghi cục bộ).
@@ -143,7 +144,7 @@ def main():
     for k in ('--ket-qua', '--mo-ta', '--nguon', '--kich-thuoc', '--khop-voi', '--cong', '--nut'): ap.add_argument(k)
     ap.add_argument('--tien', type=float); ap.add_argument('--so-luong', type=int)
     ap.add_argument('--anh', action='append', default=[]); ap.add_argument('--diem', action='append', default=[])
-    ap.add_argument('--khong-day', action='store_true'); ap.add_argument('--kt')
+    ap.add_argument('--khong-day', action='store_true'); ap.add_argument('--kt'); ap.add_argument('--vt')
     a = ap.parse_args()
     if a.lenh == 'khoi-tao':
         if os.path.exists(TEP): sys.exit(f'✗ đã có {TEP} — không ghi đè')
@@ -159,6 +160,10 @@ def main():
         if a.kt: n['kt'] = json.loads(a.kt)   # số đo theo thành phần: {tên: {m, hinh, truc, px, px_m, dung_sai}} — máy chấm 3D đọc chỗ này
         if a.nguon: n['nguon_kich_thuoc'] = a.nguon
         nk(d, f"{n['ten']}: kích thước {n['kich_thuoc']}", n['id']); ghi_tep(d)
+    elif a.lenh == 'vi-tri':   # toạ độ + góc xoay + điểm gắn theo thành phần (mọi nút), không đổi trạng thái
+        d = doc(); n = tim(d, a.thu[0]); n['vi_tri'] = json.loads(a.vt)   # {hop, khoi:[{ten, tam, kt, xoay_do, truc, gan}]} — hệ xe, mét
+        if a.nguon: n['nguon_vi_tri'] = a.nguon
+        nk(d, f"{n['ten']}: vị trí {len(n['vi_tri'].get('khoi', []))} khối", n['id']); ghi_tep(d)
     elif a.lenh in ('dang', 'dat'):
         d = doc(); n = tim(d, a.thu[0])
         if n.get('con'): sys.exit('✗ chỉ ghi nút lá — nút cha tự tính')

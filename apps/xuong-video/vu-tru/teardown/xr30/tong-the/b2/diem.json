@@ -1,0 +1,124 @@
+{
+ "top": {
+  "iou": 0.935,
+  "thieu_px": 2883,
+  "thua_px": 4080,
+  "dien_tich_to": 102538,
+  "theo_dai": [
+   {
+    "dai": 0,
+    "thieu": 191,
+    "thua": 936
+   },
+   {
+    "dai": 1,
+    "thieu": 4,
+    "thua": 1288
+   },
+   {
+    "dai": 2,
+    "thieu": 577,
+    "thua": 676
+   },
+   {
+    "dai": 3,
+    "thieu": 516,
+    "thua": 198
+   },
+   {
+    "dai": 4,
+    "thieu": 20,
+    "thua": 403
+   },
+   {
+    "dai": 5,
+    "thieu": 572,
+    "thua": 94
+   },
+   {
+    "dai": 6,
+    "thieu": 104,
+    "thua": 40
+   },
+   {
+    "dai": 7,
+    "thieu": 689,
+    "thua": 116
+   },
+   {
+    "dai": 8,
+    "thieu": 174,
+    "thua": 16
+   },
+   {
+    "dai": 9,
+    "thieu": 36,
+    "thua": 313
+   }
+  ],
+  "anh": "b2/doi-chieu-top.png",
+  "dat": true
+ },
+ "rear": {
+  "iou": 0.897,
+  "thieu_px": 5040,
+  "thua_px": 3322,
+  "dien_tich_to": 77776,
+  "theo_dai": [
+   {
+    "dai": 0,
+    "thieu": 811,
+    "thua": 308
+   },
+   {
+    "dai": 1,
+    "thieu": 344,
+    "thua": 234
+   },
+   {
+    "dai": 2,
+    "thieu": 696,
+    "thua": 345
+   },
+   {
+    "dai": 3,
+    "thieu": 363,
+    "thua": 59
+   },
+   {
+    "dai": 4,
+    "thieu": 695,
+    "thua": 1144
+   },
+   {
+    "dai": 5,
+    "thieu": 40,
+    "thua": 237
+   },
+   {
+    "dai": 6,
+    "thieu": 0,
+    "thua": 184
+   },
+   {
+    "dai": 7,
+    "thieu": 198,
+    "thua": 15
+   },
+   {
+    "dai": 8,
+    "thieu": 1681,
+    "thua": 796
+   },
+   {
+    "dai": 9,
+    "thieu": 212,
+    "thua": 0
+   }
+  ],
+  "anh": "b2/doi-chieu-rear.png",
+  "dat": true
+ },
+ "nguong": 0.85,
+ "dat": true
+}

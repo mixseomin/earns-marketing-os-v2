@@ -29,13 +29,13 @@
       "ma": "anh",
       "ten": "Ảnh",
       "chu": "Bộ ảnh theo khuôn: 12 ảnh cho mẫu bán (chup.py + bang-ky-thuat.sh), 4 ảnh cho mẫu miễn phí; bản đăng JPEG 2048 px.",
-      "xong_khi": "đủ số ảnh (máy kiểm), ảnh đầu tiên lên Kênh"
+      "xong_khi": "đủ 12 ảnh (mẫu miễn phí: 4) (máy kiểm), ảnh đầu tiên lên Kênh"
     },
     {
       "ma": "goi",
       "ten": "Gói tệp",
       "chu": "<tên>-STL.zip · -OBJ.zip · -FBX.zip (mọi cỡ, mm) + <tên>-us7.blend; mẫu miễn phí chỉ cần STL zip.",
-      "xong_khi": "goi/ hoặc dang/ có zip (máy kiểm)"
+      "xong_khi": "goi/ hoặc dang/ có zip chứa STL (máy kiểm)"
     },
     {
       "ma": "listing",
@@ -47,7 +47,7 @@
       "ma": "dang",
       "ten": "Đăng",
       "chu": "Đăng từng nơi trong 🌐 Nơi đăng; mỗi nơi một dòng sổ sản phẩm (~/bin/sanpham add). Nơi nào thu phí đăng thì báo anh số tiền trước.",
-      "xong_khi": "ít nhất một nơi đang bán / đã xuất bản, có link"
+      "xong_khi": "ít nhất một nơi đang bán / đã xuất bản, link mở được (máy kiểm)"
     },
     {
       "ma": "theo-doi",
@@ -104,6 +104,7 @@
         "ma": "jali-star-pendant",
         "ten": "Jali Star Pendant",
         "loai": "miễn phí, kéo khách về nhẫn",
+        "mien_phi": true,
         "thu_muc": "/Users/htuan/Me/earns/xuong-3d/jali-mat-day",
         "anh": "/store/jali-studio/sx/jali-star-pendant.jpg",
         "buoc": {

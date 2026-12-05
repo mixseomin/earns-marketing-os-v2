@@ -232,7 +232,7 @@ SC.fpA={dur:11,build(r){
 SC.fpB={dur:11,build(r){
  const{O,n,cot,hang,dai}=luoi(),FA=C.cho,sz=88/cot,ox=6,oy=76,gh=Math.min(14,58/hang),fs=Math.min(6,(sz-3)/(dai*.52));
  let cells='';O.forEach((w,i)=>{const x=ox+(i%cot)*sz,y=oy+Math.floor(i/cot)*gh;cells+=`<div class="ab" data-k="t${i}" data-fitw="1" style="white-space:nowrap;left:${x}cqw;top:${y}cqw;width:${sz}cqw;height:${gh}cqw;display:grid;place-items:center;font-family:Archivo,sans-serif;font-stretch:68%;font-weight:700;font-size:${fs}cqw;color:#22384F;letter-spacing:.01em">${esc(w)}</div>`});
- const day=oy+hang*gh;
+ const day=oy+hang*gh,lw=sz-1.2,lh=Math.min(gh+1,gh*1.1);   // kính = khung CHỮ NHẬT vừa một ô (front-porch #2088/#2218 05/12/2026: kính tròn 30cqw che nửa chữ ô bên cạnh + trùm lên nhãn tiêu đề)
  r.innerHTML=`<div class="st">
  <div class="ab fill" style="background:#EAF0F5"></div>
  <div class="ab" style="left:0;top:0;width:100cqw;height:62cqw;overflow:hidden;border-radius:0 0 6cqw 6cqw"><img data-k="img" src="${esc(C.nen)}"></div>
@@ -240,7 +240,7 @@ SC.fpB={dur:11,build(r){
  <div class="ab" style="left:4cqw;right:4cqw;top:72cqw;height:${day-68}cqw;background:#fff;border-radius:4cqw;box-shadow:0 1cqw 4cqw rgba(34,56,79,.12)"></div>
  ${cells}
  <div class="ab" style="left:6cqw;right:6cqw;top:${day+8}cqw;height:1.4cqw;border-radius:1cqw;background:#cfd9e3"><i data-k="bar" style="display:block;height:100%;border-radius:1cqw;background:#D9B562;transform-origin:left"></i></div>
- <div class="ab" data-k="lens" style="left:0;top:0;width:30cqw;height:30cqw;border-radius:50%;border:1.8cqw solid #22384F;background:#fff;box-shadow:0 2cqw 5cqw rgba(34,56,79,.3);overflow:hidden;display:grid;place-items:center"><span data-k="lt" style="white-space:nowrap;font-family:Archivo,sans-serif;font-stretch:65%;font-weight:800;font-size:${Math.min(5.4,40/dai)}cqw;color:#22384F"></span></div>
+ <div class="ab" data-k="lens" style="left:0;top:0;width:${lw}cqw;height:${lh}cqw;box-sizing:border-box;border-radius:3cqw;border:1.2cqw solid #22384F;background:#fff;box-shadow:0 2cqw 5cqw rgba(34,56,79,.3);overflow:hidden;display:grid;place-items:center"><span data-k="lt" style="white-space:nowrap;font-family:Archivo,sans-serif;font-stretch:65%;font-weight:800;font-size:${Math.min(5.4,(lw-3.4)/(dai*.5))}cqw;color:#22384F"></span></div>
  <div class="ab" data-k="cta" style="left:6cqw;right:6cqw;top:${day+22}cqw;${GEI};font-size:4.4cqw;line-height:1.4;color:#22384F">${esc(C.cta)}<br><b style="font-size:4.6cqw">${esc(C.site)}</b></div>
  </div>`;
  const q=k=>r.querySelector(`[data-k="${k}"]`),cen=i=>[ox+(i%cot)*sz+sz/2,oy+Math.floor(i/cot)*gh+gh/2];
@@ -252,9 +252,9 @@ SC.fpB={dur:11,build(r){
   const dim=eio(P(t,8,8.5));
   O.forEach((w,i)=>{const a=eo(P(t,.8+i*.025,1.1+i*.025)),el=q('t'+i);T(el,{y:(1-a)*2,o:a*(i===FA?1:1-.75*dim)});el.style.background=i===FA&&dim>0?`rgba(217,181,98,${.35*dim})`:'transparent';el.style.borderRadius='1.4cqw'});
   q('bar').style.transform=`scaleX(${1-P(t,2,7.5)})`;
-  const u=P(t,2,7.6)*(route.length-1),si=Math.min(route.length-2,Math.floor(u)),f=eio(u-si);
+  const u=P(t,2,7.6)*(route.length-1),si=Math.min(route.length-2,Math.floor(u)),fr=u-si,f=fr<.85?0:1,mo=Math.min(1,Math.abs(fr-.85)/.07);   // nhảy ô (mờ ra → vào) thay vì trượt: kính không bao giờ nằm giữa hai ô cắt chữ
   const a=cen(route[si]),b=cen(route[si+1]),lx=a[0]+(b[0]-a[0])*f,ly=a[1]+(b[1]-a[1])*f;
-  T(q('lens'),{x:lx-15,y:ly-15,s:1+.25*eo(P(t,7.6,8.1)),o:t>1.7?1:0});
+  T(q('lens'),{x:lx-lw/2,y:ly-lh/2,s:1+.08*eo(P(t,7.6,8.1)),o:t>1.7?(t>=7.6?1:mo):0});
   let near=0,bd=1e9;O.forEach((w,i)=>{const c=cen(i),d=(c[0]-lx)**2+(c[1]-ly)**2;if(d<bd){bd=d;near=i}});q('lt').textContent=O[near];
   q('lens').style.borderColor=t>7.6?'#D9B562':'#22384F';
   T(q('cta'),{o:eo(P(t,8.7,9.2))});

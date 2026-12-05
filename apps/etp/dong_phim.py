@@ -961,7 +961,7 @@ def mo_doi_lai():
           case when m.pha = 'dinh' then least(2, coalesce((g.gia_tri->>'so_camp')::int, 5)) else coalesce((g.gia_tri->>'so_camp')::int, 5) end
         from etp.phim_doi_lai d left join etp.phim p using (content_id) left join etp.mo_rong m using (content_id), (select (select gia_tri from etp.cau_hinh where khoa = 'len_doi_lai') gia_tri) g
         -- ĐỒNG HỒ THỊ TRƯỜNG (etp.mo_rong.pha, anh 06/11/2026 "các đồng hồ đang có chưa dùng đến à"): vượt sức chứa → không mở · quanh tối ưu → 2 camp · còn dư địa / chưa đủ số → so_camp
-        where coalesce(p.nhom_goc, 'au_my') in ('au_my', 'da_mau') and m.pha is distinct from 'bao_hoa' {loc}
+        where coalesce(p.nhom_goc, 'au_my') in {CG.SQL_NHOM_DUOC} and m.pha is distinct from 'bao_hoa' {loc}
           and not exists (select 1 from etp.dong_phim x where x.content_id = d.content_id and x.loai = {s(loai)} and x.trang_thai = 'chay')
           and not exists (select 1 from etp.dong_phim x where x.content_id = d.content_id and x.loai = {s(loai)} and x.ai like 'máy: phim đội lãi%' and x.tao_luc > now() - interval '24 hours')
         returning id, content_id; commit;""").splitlines():

@@ -2,8 +2,8 @@
 kiem(viec, camp_id=None, ns_moi=None, ns_cu=0, bo=None, content_id=None, ngoai=False, tay=False, roas=False, lenh_anh=False, bac=False) → None (cho qua) | câu lý do chặn.
   ngoai=True: camp trong tài khoản QC của người trong team (Luật tự động, apps/cty/worker/etp-tu-dong.mjs) — vẫn qua dừng khẩn / Âu-Mỹ / phim cất / trần camp,
   bỏ trần NGÀY + trần BỘ (hai trần đó cộng ngân sách camp NHÀ trong etp.camp — tiền của người đó không tính vào, cũng không bị trần nhà chặn).
-  CHỈ PHIM ÂU-MỸ (anh 29/10/2026 "dừng các phim ngoài âu mỹ … chặn thể loại này khi lên camp target US"): phim có etp.phim.nhom_goc khác au_my
-  (trung / an / latin / hoat_hinh / dong_a / da_mau) → chặn mọi việc tăng chi (tạo camp, nhân bản kể cả ROAS, bật lại, tăng). Phim ĐỘI THẮNG (camp_ngoai 7 ngày khép chi ≥ $100, ROI ≥ +20%) miễn luật này (anh 01/12/2026). Phim chưa chấm nhóm → chấm poster ngay, thiếu poster thì 4 khung video creative đã chấm (apps/etp/nhom_goc.py, ckey ~13–36₫), không chấm được → chặn (anh 29/10/2026 "làm cho kín").
+  CHỈ PHIM ÂU-MỸ (anh 29/10/2026 "dừng các phim ngoài âu mỹ … chặn thể loại này khi lên camp target US"): phim có etp.phim.nhom_goc ngoài NHOM_DUOC (au_my · da_mau — anh 05/12/2026)
+  (trung / an / latin / hoat_hinh / dong_a) → chặn mọi việc tăng chi (tạo camp, nhân bản kể cả ROAS, bật lại, tăng). Phim ĐỘI THẮNG (camp_ngoai 7 ngày khép chi ≥ $100, ROI ≥ +20%) miễn luật này (anh 01/12/2026). Phim chưa chấm nhóm → chấm poster ngay, thiếu poster thì 4 khung video creative đã chấm (apps/etp/nhom_goc.py, ckey ~13–36₫), không chấm được → chặn (anh 29/10/2026 "làm cho kín").
   TRÙNG PHIM VỚI ĐỘI: BỎ (anh 06/11/2026 "Bỏ tiêu chí ko lên camp cùng người trong đội") — luật 02/11/2026 chặn camp mới phim người khác trong đội đang chạy; nay lên bình thường.
   PHIM ĐÃ CẤT: điều kiện đã BỎ (anh 23/11/2026 "Bỏ điều kiện 'Cất phim' đi") — cổng không còn chặn tạo camp / nhân bản theo etp.phim.thu_vong.
   viec: tang | bat | nhan_ban | tao_camp (làm tăng chi) · giam | tat (luôn cho qua — dừng khẩn vẫn phải hạ được chi)
@@ -851,7 +851,7 @@ def ns_tao(body):
     return None, tran
 
 def _tu_kiem():
-    assert cam_cung(LY_AU_MY.format("da_mau")) and cam_cung(LY_PHIM_CAM.format(1, KHOA_PHIM_CAM, "x")) and cam_cung("phim #5 chưa chấm được nhóm gốc (x) — …"), "phim cấm / ngoài Âu-Mỹ = cấm cứng"
+    assert cam_cung(LY_AU_MY.format("trung")) and cam_cung(LY_PHIM_CAM.format(1, KHOA_PHIM_CAM, "x")) and cam_cung("phim #5 chưa chấm được nhóm gốc (x) — …"), "phim cấm / ngoài Âu-Mỹ = cấm cứng"
     assert not cam_cung("chờ phanh nhả: x") and not cam_cung(None) and not cam_cung("phim #5 lỗ 3 ngày"), "phanh thường không phải cấm cứng"
     assert phanh_giu_cham_doi({"phanh": "chờ phanh nhả: CHỈ LÊN CAMP MỚI THEO LỆNH ANH (etp.cau_hinh.chi_len_theo_lenh, …)", "chi_lenh": True}) is False, "phanh chỉ-lên-theo-lệnh không giữ chấm đội"
     assert phanh_giu_cham_doi({"phanh": "chờ phanh nhả: phanh chợ ROAS thấp", "chi_lenh": True}) is True, "phanh chợ vẫn giữ chấm đội"

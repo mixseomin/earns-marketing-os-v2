@@ -14,6 +14,7 @@ SPY = subprocess.run(["bash", "-c", ". /root/.secrets/spy.env; echo $DATABASE_UR
 qs = lambda s: subprocess.run(["psql", SPY, "-tA", "-F", "\t", "-c", s], capture_output=True, text=True).stdout.strip()
 T = q("select gia_tri->>'access_token' from xv_khoa_ngoai where ten='ethopex'")
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "etp")); import ethopex_api as EA   # cổng chung: chỉ tài khoản nhà (anh 28/10/2026)
+import cong as CG   # NHOM_DUOC: một nguồn nhóm gốc được chạy (apps/etp/cong.py)
 api = lambda p: json.load(urllib.request.urlopen(urllib.request.Request("https://api.ethopex.dev" + p, headers={"authorization": "Bearer " + T, "user-agent": "mos2-chon-phim"}), timeout=90))
 api = lambda p, b=None: EA.api(p, b)   # mọi lệnh Ethopex qua cổng chung apps/etp/ethopex_api.py: danh sách đủ mọi trang + chỉ camp tài khoản nhà, lệnh ghi vào camp ngoài bị chặn (anh 28/10/2026)
 
@@ -91,7 +92,7 @@ if "--co-the-test" in sys.argv:
     tt = json.loads(q("select coalesce(gia_tri, '{}'::jsonb)::text from xv_khoa_ngoai where ten='ethopex_phim_moi_tt'") or "{}")
     chinh = [x for x in chinh if not str((tt.get(str(x["id"])) or {}).get("tt", "")).endswith("_loai")]
     # phim đã chấm nhóm gốc NGOÀI Âu-Mỹ (etp.phim.nhom_goc) không còn là "có thể test" (anh 02/11/2026); chưa chấm vẫn ở danh sách — tab Phim hiện "Chưa rõ nhóm gốc", không cho Nhận
-    ngoai = set(q("select content_id from etp.phim where nhom_goc is not null and nhom_goc not in ('au_my', 'da_mau')").split())
+    ngoai = set(q("select content_id from etp.phim where nhom_goc is not null and nhom_goc not in " + CG.SQL_NHOM_DUOC).split())
     chinh = [x for x in chinh if str(x["id"]) not in ngoai]
     # số QC tra theo TÊN PHIM (qc-fb-phim.py) — phim chưa tra: qc_tra = null (cột hiện "chưa tra"), không lấy số gắn link của ethopex_uu_tien (thiếu, dễ hiểu nhầm là 0)
     for x in chinh:

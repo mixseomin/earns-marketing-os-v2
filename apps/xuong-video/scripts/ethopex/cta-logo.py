@@ -16,6 +16,7 @@ from PIL import Image
 D = os.path.dirname(os.path.abspath(__file__))
 _s = importlib.util.spec_from_file_location("dung_mau", os.path.join(D, "dung-mau.py")); DM = importlib.util.module_from_spec(_s); _s.loader.exec_module(DM)
 AT, W, H = DM.AT, DM.W, DM.H
+_c = importlib.util.spec_from_file_location("etp_cong", os.path.join(D, "..", "..", "..", "etp", "cong.py")); CG = importlib.util.module_from_spec(_c); _c.loader.exec_module(CG)   # NHOM_DUOC: một nguồn nhóm gốc được chạy
 HIEN = 0.3   # thẻ cuối nối sau thân phim: lớp logo hiện gần như ngay (mẫu AD đứng riêng thì chờ 1,5s cho người xem nhìn cảnh)
 
 
@@ -25,7 +26,7 @@ def dai(f): return float(AT.sh("ffprobe", "-v", "error", "-show_entries", "forma
 def main(than, cid, khung, ra, so_cau=0):
     p, lang, ten, tm = DM.ngu_canh(cid)
     ng = AT.sql(f"select case when vuot_au_my_luc is not null then 'au_my' else coalesce(nhom_goc, '') end from etp.phim where content_id = {int(cid)}")   # chỉ phim Âu-Mỹ (anh 29/10 + 28/11/2026) — chặn trước khi tốn AI / VE; anh bấm ⚡ Vượt chặn (0512, 01/12/2026) thì qua
-    if ng not in ("au_my", "da_mau"): raise SystemExit(f"phim #{cid} nhóm gốc '{ng or 'chưa chấm'}' — chỉ dựng phim Âu-Mỹ (etp.phim.nhom_goc)")
+    if ng not in CG.NHOM_DUOC: raise SystemExit(f"phim #{cid} nhóm gốc '{ng or 'chưa chấm'}' — chỉ dựng phim Âu-Mỹ (etp.phim.nhom_goc)")
     pj = os.path.join(tm, "poster.jpg")
     TT = DM._nap("tai_tap", "tai-tap.py")
     # logo gốc tách từ poster CÔNG KHAI của trang phim (og:image) — poster studio không mang logo, logo rơi về kiểu dải (166081, 27/11/2026).

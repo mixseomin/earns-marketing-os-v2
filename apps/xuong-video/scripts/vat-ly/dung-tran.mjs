@@ -98,6 +98,12 @@ const slugGoc = (t) => `${BS[t.nha.ten]?.ma ?? t.nha.ma}-${BS[t.khach.ten]?.ma ?
 const ssh = (lenh, input) => execFileSync('ssh', ['-o', 'BatchMode=yes', '-o', 'ConnectTimeout=20', BOX, lenh], { encoding: 'utf8', input, maxBuffer: 64 << 20, timeout: 20 * 60_000 });
 const ENV = 'cd /opt/earns-marketing-os-v2 && set -a; . ./.env.production; set +a';
 const TSX = 'cd apps/xuong-video && env NODE_OPTIONS=--conditions=react-server ../../node_modules/.bin/tsx';
+// Phòng Nội dung chấm: cùng lệnh với dang-lien-tuc / sx-may (nạp .env.production + CTY_DATA_DIR). Bản cũ gọi trần `node worker/cham-dang.mjs` → chết vì thiếu
+// DATABASE_URL, lại nuốt lỗi bằng >/dev/null → trận dựng xong mà không bao giờ được chấm, máy chỉ báo "chưa duyệt" rỗng (05/12/2026). Hỏng thì in đuôi lỗi.
+function chamDang() {
+  try { ssh(`cd /opt/cty && set -a; . /opt/earns-marketing-os-v2/.env.production; set +a; CTY_DATA_DIR=/var/lib/cty node worker/cham-dang.mjs --chay 2>&1 | tail -5`); }
+  catch (e) { console.warn(`⚠ Phòng Nội dung chấm hỏng: ${String(e.stdout || e.message).trim().slice(-300)}`); }
+}
 /** Sổ máy orbiball trên box3: slug → { ngay đăng/đã đăng } (bản reel bỏ qua — cặp tính một bài). */
 function laySo() {
   const ra = ssh(`${ENV}; psql "$DATABASE_URL" -tAc "select v.slug, coalesce(v.da_dang->'youtube'->>'ngay', v.dang->>'dang_tu', to_char(v.created_at at time zone 'Asia/Ho_Chi_Minh','YYYY-MM-DD')) from xv_may_video v join xv_may m on m.id=v.may_id where m.ma='${MAY}' and not coalesce(v.luu_tru,false)"`);
@@ -282,7 +288,7 @@ async function dungTran(t, ngayDang) {
   for (const s_ of [slug, `${slug}-reel`]) { const r = ssh(`${ENV}; ${T} --xuat ${s_} 2>&1 | tail -3; true`); if (!r.includes(`✓ ${s_}`)) { console.log(`  ! xuất ${s_} lần 1: ${r.trim().slice(-200)} — thử lại`); ssh(`${ENV}; ${T} --xuat ${s_} >/dev/null 2>&1; true`); } }
   const chuaXuat = ssh(`${ENV}; psql "$DATABASE_URL" -tAc "select slug from xv_may_video where slug in ('${slug}','${slug}-reel') and xuat_luc is null"`).trim();
   if (chuaXuat) throw new Error(`may-dung --xuat không ghi xuat_luc cho: ${chuaXuat.replace(/\n/g, ', ')}`);
-  ssh(`cd /opt/cty && node worker/cham-dang.mjs --chay >/dev/null 2>&1; true`);
+  chamDang();
   const kq = ssh(`${ENV}; psql "$DATABASE_URL" -tAc "select slug, cham->>'ket', cham->>'diem', coalesce(cham->>'chan_cung','') from xv_may_video where slug in ('${slug}','${slug}-reel') order by slug"`).trim();
   const ket = Object.fromEntries(kq.split('\n').map((l) => l.split('|')).map(([s_, k, d, c]) => [s_, { k, d, c }]));
   console.log(`  ${H} ${a}-${b} ${A} · đăng ${han.dang_tu} → ${han.dang_den} · chấm: ${kq.replace(/\n/g, ' ; ')}`);
@@ -330,7 +336,7 @@ if (!lich.length) { console.log(`✗ ${MAY} dung-tran: ESPN không trả trận 
 // bài đã nạp mà chấm dở (lượt trước đứt giữa chừng) → chấm lại, chưa DUYET thì kêu
 const dangDo = ssh(`${ENV}; psql "$DATABASE_URL" -tAc "select v.slug||'|'||coalesce(v.cham->>'ket','') from xv_may_video v join xv_may m on m.id=v.may_id where m.ma='${MAY}' and not coalesce(v.luu_tru,false) and v.da_dang->'youtube' is null and coalesce(v.cham->>'ket','')<>'DUYET'"`).trim();
 if (dangDo && !process.argv.includes('--xem')) {
-  ssh(`cd /opt/cty && node worker/cham-dang.mjs --chay >/dev/null 2>&1; true`);
+  chamDang();
   console.log(`✗ ${MAY} dung-tran: bài chưa duyệt trong sổ: ${dangDo.replace(/\n/g, ' ; ')} (đã chấm lại)`);
 }
 if (arg('espn')) {

@@ -1,23 +1,8 @@
 {
  "id": "xe-scorpion-xr30-v2",
- "cap_nhat": "2026-12-06T03:04:38+07:00",
+ "cap_nhat": "2026-12-06T03:06:31+07:00",
  "dang_lam": "",
  "nhat_ky": [
-  {
-   "luc": "2026-12-06T01:29:19+07:00",
-   "nut": "banh-1",
-   "chu": "Bánh: kích thước Ø 1,65–1,93 × rộng 0,70 m"
-  },
-  {
-   "luc": "2026-12-06T01:29:19+07:00",
-   "nut": "giam-chan",
-   "chu": "Giảm chấn đỏ: kích thước dài ~1,26 m"
-  },
-  {
-   "luc": "2026-12-06T01:29:19+07:00",
-   "nut": "be-phong",
-   "chu": "Bệ phóng tên lửa: kích thước rộng ~0,56 m (REAR; TOP không vẽ bệ)"
-  },
   {
    "luc": "2026-12-06T01:29:19+07:00",
    "nut": "cabin",
@@ -252,6 +237,21 @@
    "luc": "2026-12-06T03:04:38+07:00",
    "nut": "b4-den",
    "chu": "Đèn mũi + dàn đèn nóc + đèn sau: xong — 12 cụm, 31 bóng: 4 đèn tròn mũi hai bên lưới, 2 cụm đèn góc nóc mũi, hàng 6 đèn nóc trước, giá 2 tầng 4+5 đèn vuông, thanh 3 đèn đỏ, 2 đèn hậu đỏ + 2 đèn đỏ đứng + thanh vàng đỉnh đuôi. Đèn mũi và đèn góc đặt bằng tia dò lên mặt khối B2 (không đoán x/z); bên khuất đối xứng bên trái."
+  },
+  {
+   "luc": "2026-12-06T03:06:31+07:00",
+   "nut": "b4-ang-ten",
+   "chu": "Ăng-ten: bắt đầu"
+  },
+  {
+   "luc": "2026-12-06T03:06:31+07:00",
+   "nut": "b4-ang-ten",
+   "chu": "Ăng-ten: vị trí 5 khối"
+  },
+  {
+   "luc": "2026-12-06T03:06:31+07:00",
+   "nut": "b4-ang-ten",
+   "chu": "Ăng-ten: xong — 5 cụm, 9 cần, thay 4 cột giữ chỗ B2: 2 roi nóc trước (cao 1,35 m), 1 cột giữa giữa giá đèn và bệ phóng (1,7 m), 2 chùm 3 cần cuối nóc nghiêng 8° về sau (1,15/0,95/0,8 m). Mỗi cần có đế, chân lò xo, cần thon 3 đoạn, núm đỏ; bên khuất đối xứng bên trái."
   }
  ],
  "ke_hoach": {
@@ -3677,7 +3677,244 @@
       "id": "b4-ang-ten",
       "ten": "Ăng-ten",
       "cong": "Chấm trên ảnh cắt phóng to",
-      "trang_thai": "cho"
+      "trang_thai": "xong",
+      "bat_dau": "2026-12-06T03:06:31+07:00",
+      "vi_tri": {
+       "hop": [
+        [
+         1.79,
+         -0.8,
+         2.621
+        ],
+        [
+         8.826,
+         0.8,
+         4.529
+        ]
+       ],
+       "khoi": [
+        {
+         "ten": "ang-ten-truoc-t",
+         "tam": [
+          1.85,
+          -0.52,
+          3.607
+         ],
+         "kt": [
+          0.12,
+          0.1,
+          1.375
+         ],
+         "xoay_do": [
+          0,
+          0,
+          0
+         ],
+         "truc": "cần đứng theo +z",
+         "gan": {
+          "vao": "den-noc",
+          "mat": "nóc trước, sau hàng 6 đèn",
+          "diem": [
+           1.85,
+           -0.52,
+           2.92
+          ]
+         },
+         "dinh": [
+          [
+           1.85,
+           -0.52,
+           4.295
+          ]
+         ]
+        },
+        {
+         "ten": "ang-ten-sau-t",
+         "tam": [
+          8.583,
+          -0.65,
+          3.289
+         ],
+         "kt": [
+          0.486,
+          0.3,
+          1.336
+         ],
+         "xoay_do": [
+          0,
+          8,
+          0
+         ],
+         "truc": "cần đứng theo +z, nghiêng 8° về sau (+x)",
+         "gan": {
+          "vao": "than-noc",
+          "mat": "cuối nóc, mép trái, cạnh đuôi bệ phóng",
+          "diem": [
+           8.55,
+           -0.65,
+           2.713
+          ]
+         },
+         "dinh": [
+          [
+           8.564,
+           -0.55,
+           3.956
+          ],
+          [
+           8.686,
+           -0.65,
+           3.679
+          ],
+          [
+           8.815,
+           -0.75,
+           3.438
+          ]
+         ]
+        },
+        {
+         "ten": "ang-ten-truoc-p",
+         "tam": [
+          1.85,
+          0.52,
+          3.607
+         ],
+         "kt": [
+          0.12,
+          0.1,
+          1.375
+         ],
+         "xoay_do": [
+          0,
+          0,
+          0
+         ],
+         "truc": "cần đứng theo +z",
+         "gan": {
+          "vao": "den-noc",
+          "mat": "nóc trước, sau hàng 6 đèn",
+          "diem": [
+           1.85,
+           0.52,
+           2.92
+          ]
+         },
+         "dinh": [
+          [
+           1.85,
+           0.52,
+           4.295
+          ]
+         ]
+        },
+        {
+         "ten": "ang-ten-sau-p",
+         "tam": [
+          8.583,
+          0.65,
+          3.289
+         ],
+         "kt": [
+          0.486,
+          0.3,
+          1.336
+         ],
+         "xoay_do": [
+          0,
+          8,
+          0
+         ],
+         "truc": "cần đứng theo +z, nghiêng 8° về sau (+x)",
+         "gan": {
+          "vao": "than-noc",
+          "mat": "cuối nóc, mép phải, cạnh đuôi bệ phóng",
+          "diem": [
+           8.55,
+           0.65,
+           2.713
+          ]
+         },
+         "dinh": [
+          [
+           8.564,
+           0.55,
+           3.956
+          ],
+          [
+           8.686,
+           0.65,
+           3.679
+          ],
+          [
+           8.815,
+           0.75,
+           3.438
+          ]
+         ]
+        },
+        {
+         "ten": "ang-ten-giua",
+         "tam": [
+          4.25,
+          0.0,
+          3.667
+         ],
+         "kt": [
+          0.12,
+          0.1,
+          1.725
+         ],
+         "xoay_do": [
+          0,
+          0,
+          0
+         ],
+         "truc": "cần đứng theo +z",
+         "gan": {
+          "vao": "den-noc-gia",
+          "mat": "nóc sau giá đèn 2 tầng, giữa",
+          "diem": [
+           4.25,
+           0.0,
+           2.804
+          ]
+         },
+         "dinh": [
+          [
+           4.25,
+           0.0,
+           4.529
+          ]
+         ]
+        }
+       ]
+      },
+      "nguon_vi_tri": "b4/ang-ten.json (hộp bao đo từ xe-ang-ten.blend; z chân bằng tia dò xuống mặt thân B2)",
+      "xong_luc": "2026-12-06T03:06:31+07:00",
+      "tien": 1,
+      "ket_qua": "5 cụm, 9 cần, thay 4 cột giữ chỗ B2: 2 roi nóc trước (cao 1,35 m), 1 cột giữa giữa giá đèn và bệ phóng (1,7 m), 2 chùm 3 cần cuối nóc nghiêng 8° về sau (1,15/0,95/0,8 m). Mỗi cần có đế, chân lò xo, cần thon 3 đoạn, núm đỏ; bên khuất đối xứng bên trái.",
+      "nguon": "b4/ang_ten.py · b4/ang-ten.json · b4/xe-ang-ten.blend",
+      "kich_thuoc": "roi trước 1,35 m · cột giữa 1,7 m Ø0,05 · chùm sau 0,8–1,15 m",
+      "so_luong": 9,
+      "anh": [
+       {
+        "ten": "Phối cảnh",
+        "url": "anh/b4-ang-ten-0.jpg"
+       },
+       {
+        "ten": "Nhìn sau",
+        "url": "anh/b4-ang-ten-1.jpg"
+       },
+       {
+        "ten": "Nóc nghiêng",
+        "url": "anh/b4-ang-ten-2.jpg"
+       },
+       {
+        "ten": "Đối chiếu tờ",
+        "url": "anh/b4-ang-ten-3.jpg"
+       }
+      ]
      },
      {
       "id": "b4-cap",

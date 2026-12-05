@@ -180,6 +180,7 @@ assert.deepStrictEqual(loiTruyHinh({ trai: { truy: 'military family paperwork' }
   const tu = 'DASHBOARD PISTON SEDAN TAILFIN GEARSHIFT HUBCAP BUMPER MUFFLER CHROME FENDER RADIATOR SPARKPLUG CLUTCH TIRES WIPER HEADLAMP TRUNK HOOD GRILLE AXLE'.split(' ');
   for (let i = 0; i < 40; i++) { const d = tu[i % tu.length]!, t = tieuDeGame(d, khung, ten);
     assert.ok(!khuonTrung(t, ten.slice(0, 80)), `bài ${i} (${d}) trùng khung: ${t} ~ ${khuonTrung(t, ten.slice(0, 80))}`);
-    assert.deepStrictEqual(loiHook([t], khung.replace('CARDBOARD', d)), [], `bài ${i} lệch hook: ${t}`);
+    // thước của Phòng Nội dung: hook GỐC nguyên chữ (CARDBOARD giữ nguyên), không phải khung đã thay từ (front-porch #2304 CUPCAKES 25% < 35%)
+    assert.deepStrictEqual(loiHook([t], khung), [], `bài ${i} lệch hook: ${t}`);
     assert.ok(t.includes(d) && t.length <= 100, `bài ${i} thiếu từ / quá dài: ${t}`); ten.unshift(t); } }
 console.log('may-de: phần thuần đạt');

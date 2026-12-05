@@ -215,7 +215,6 @@ export function tachTieuDe(hook: string, daDung: string[]): string | null {
  *  (tachTieuDe) trên tiêu đề ĐÃ THAY TỪ. Bản cũ đưa khung gốc vào tachTieuDe → tiêu đề mang từ của video cũ ("Only ONE says CARDBOARD" trên đề
  *  DASHBOARD — front-porch #2087–2091, 05/12/2026, Ngọc chấm "hình lệch chủ đề tiêu đề" và video kẹt). Chốt: tiêu đề KHÔNG BAO GIỜ còn từ cũ của khung. Thuần. */
 export function tieuDeGame(dich: string, khung: string, tenCu: string[]): string {
-  const cu = /^Only ONE says ([A-Z]+)\./.exec(khung)?.[1];
   const t = khung.replace(/^Only ONE says [A-Z]+\./, `Only ONE says ${dich}.`);
   if (!khuonTrung(t, tenCu)) return t;
   // KHUNG ĐÃ BÃO HOÀ → GHÉP CÂU MỞ × CÂU KẾT (05/12/2026 front-porch #2087–2091: tachTieuDe chỉ đổi câu mở, đuôi "Can you spot it in 7 seconds? #shorts"
@@ -230,7 +229,10 @@ export function tieuDeGame(dich: string, khung: string, tenCu: string[]): string
   let h = 0; for (const c of dich) h = (h * 31 + c.charCodeAt(0)) >>> 0;
   const ung: string[] = [];
   for (let i = 0; i < mo.length * ket.length; i++) { const k = (h + i) % (mo.length * ket.length); ung.push(`${mo[Math.floor(k / ket.length)]} ${ket[k % ket.length]}${duoi}`); }
-  const dat = (x: string) => !loiHook([x], khung.replace(new RegExp(`\\b${cu ?? dich}\\b`, 'g'), dich)).length;
+  // đo trên HOOK GỐC (khung nguyên chữ, từ cũ vẫn là từ cũ) — đúng thước Phòng Nội dung (cham-dang soát loiHook với dang.hook.goc nguyên văn).
+  // Trước đây đo trên khung đã thay từ cũ → từ đích: thêm một chữ trùng giả → tổ hợp 25% vẫn "đạt" ở đây, phòng chấm chặn "sửa quá xa hook"
+  // (front-porch #2304 game-37240-cupcakes, hook "Only ONE says CARDBOARD…", 05/12/2026).
+  const dat = (x: string) => !loiHook([x], khung).length;
   const sach = ung.filter(dat);
   const tot = sach.find((x) => !khuonTrung(x, tenCu)); if (tot) return tot;
   // hết tổ hợp sạch trong 80 tên gần nhất: lấy tổ hợp mà tên trùng khung nằm XA nhất (cũ nhất), không quay về khung đang bị chặn

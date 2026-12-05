@@ -173,7 +173,7 @@ async function nenKhongLay(db: Db, mayId: number, idFn: (u: string | null | unde
   return new Set(ds.map((x) => idFn(x.u)).filter((x): x is number => x != null));
 }
 /** Dựng video của một dòng (0đ) → video_url + 3 khung. */
-export async function xuatVideo(db: Db, videoId: number): Promise<{ ok: true; url: string } | { ok: false; loi: string }> {
+export async function xuatVideo(db: Db, videoId: number): Promise<{ ok: true; url: string } | { ok: false; loi: string; cho?: true }> {
   const r = ((await db.execute(sql`SELECT v.slug, v.de, v.nen_url, coalesce(v.nen_them, '{}') AS nen_them, v.chu_de, v.may_id, coalesce(v.mau, m.mau) AS mau, v.hinh_code, v.cham FROM xv_may_video v JOIN xv_may m ON m.id = v.may_id WHERE v.id = ${videoId}`)) as unknown as Row[])[0];
   if (!r) return { ok: false, loi: `không có video #${videoId}` };
   // BÌNH CHỌN (bước 4 Dạng × Góc × Sản phẩm, 27/10/2026): X poll không có media — không ảnh, không video; "xuất" = chốt bản (xuat_luc) để Phòng Nội dung chấm chữ + lựa chọn
@@ -282,7 +282,8 @@ export async function xuatVideo(db: Db, videoId: number): Promise<{ ok: true; ur
     const hc = r.hinh_code as HinhCode | null, md5 = md5Hinh(r.de, r.nen_url as string | null);
     if (!hc?.url || hc.phien !== sc.phien || hc.de_md5 !== md5) {
       await db.execute(sql`UPDATE xv_may_video SET hinh_code = ${JSON.stringify({ cho: true, phien: sc.phien, de_md5: md5 })}::jsonb, updated_at = now() WHERE id = ${videoId}`);
-      return { ok: false, loi: 'chờ iMac dựng lớp hình shot code (scripts/shot-code/may.mts)' };
+      // cho: true = đã XẾP HÀNG cho iMac, không phải hỏng — bên gọi đếm là xong (sinh-game đếm ⚠ thành 0/N, Tài sản báo lỗi sx oan 05/12/2026)
+      return { ok: false, cho: true, loi: 'chờ iMac dựng lớp hình shot code (scripts/shot-code/may.mts)' };
     }
     hinhUrl = hc.url;
   }

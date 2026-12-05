@@ -434,7 +434,7 @@ if (a.includes('--nap')) {
         const o = tenMay.find((x) => Number(x.id) === Number(v.id)); if (o) o.t = moi;
         await db.execute(sql`UPDATE xv_may_video SET dang = dang || ${JSON.stringify({ title: moi, lam_lai: lan + 1 })}::jsonb, updated_at = now() WHERE id = ${v.id}`);
         const x = await xuatVideo(db, Number(v.id));
-        console.log(`${x.ok || /chờ iMac/.test(x.loi) ? '✓' : '✗'} ${v.slug}: ${cu === moi ? 'giữ tiêu đề' : `"${cu}" → "${moi}"`} · ${x.ok ? 'xuất lại' : x.loi.slice(0, 120)}`);
+        console.log(`${x.ok || x.cho ? '✓' : '✗'} ${v.slug}: ${cu === moi ? 'giữ tiêu đề' : `"${cu}" → "${moi}"`} · ${x.ok ? 'xuất lại' : x.loi.slice(0, 120)}`);
       }
     }
   }
@@ -613,7 +613,7 @@ if (a.includes('--nap')) {
       goc: { sp: g.sp, id: g.id, loai: g.loai, ten: g.ten }, hook: { qc: `kenh:${h.id}`, goc: h.title, page: 'video thắng của kênh', ngay: 0, nguon: 'kenh', luot_xem: h.luot_xem } } } as never]);
     const v = ((await db.execute(sql`SELECT id FROM xv_may_video WHERE may_id = ${m.id} AND slug = ${slug}`)) as unknown as { id: number }[])[0];
     const kq = v ? await xuatVideo(db, Number(v.id)) : { ok: false as const, loi: 'không thấy dòng vừa nạp' };
-    ra.push(`${kq.ok ? '✓' : '⚠'} ${slug} ← khung #${h.id} (${h.luot_xem} lượt)${kq.ok ? '' : ` · dựng ✗ ${kq.loi}`}`);
+    ra.push(`${kq.ok || ('cho' in kq && kq.cho) ? '✓' : '⚠'} ${slug} ← khung #${h.id} (${h.luot_xem} lượt)${kq.ok ? '' : ` · ${'cho' in kq && kq.cho ? 'chờ iMac dựng hình' : `dựng ✗ ${kq.loi}`}`}`);
   }
   // PAGE NGÁCH RIÊNG (nền có `uu_tien`, vd Page xe 580 / 589 / 591): từ sách đố chữ không đúng ngách → Page đó ghi "Hết video" mỗi 10 phút (94 lượt / tuần, 15/11/2026).
   // Giữ mỗi Page ngách ≥ 2 video chủ đề chưa lên Page nào trong nhóm: từ đúng ngách + ô sai sinh bằng mã (game-chu-de.mjs), 0₫, slug mang tên chủ đề để khớp uu_tien.
@@ -637,7 +637,7 @@ if (a.includes('--nap')) {
         goc: { sp: g.sp, id: g.id, loai: g.loai, ten: g.ten }, hook: { qc: `kenh:${h.id}`, goc: h.title, page: 'video thắng của kênh', ngay: 0, nguon: 'kenh', luot_xem: h.luot_xem } } } as never]);
       const v = ((await db.execute(sql`SELECT id FROM xv_may_video WHERE may_id = ${m.id} AND slug = ${slug}`)) as unknown as { id: number }[])[0];
       const kq = v ? await xuatVideo(db, Number(v.id)) : { ok: false as const, loi: 'không thấy dòng vừa nạp' };
-      ra.push(`${kq.ok ? '✓' : '⚠'} ${slug} (chủ đề ${cd} cho ${nenPg.join(', ')})${kq.ok ? '' : ` · dựng ✗ ${kq.loi}`}`);
+      ra.push(`${kq.ok || ('cho' in kq && kq.cho) ? '✓' : '⚠'} ${slug} (chủ đề ${cd} cho ${nenPg.join(', ')})${kq.ok ? '' : ` · ${'cho' in kq && kq.cho ? 'chờ iMac dựng hình' : `dựng ✗ ${kq.loi}`}`}`);
     }
   }
   console.log(ra.join('\n')); console.log(`sinh game ${ma}: ${ra.filter((x) => x.startsWith('✓')).length}/${N} video, 0₫`);

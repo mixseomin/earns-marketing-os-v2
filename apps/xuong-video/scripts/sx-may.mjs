@@ -153,8 +153,10 @@ function sinhKho(may, n, dang = null) {
   return docTongKho(ra);
 }
 // 0 đề mà không có lý do = mù (ratesbyroom 16/11/2026 "0/6 đề"): kèm các dòng ✗ / "· hết hook…" / "· … dừng lượt" vào loi để sổ may_sx_luot nói vì sao
+// mọi hook QC đều đang giữ một bài chờ đăng = kho ĐẦY, không phải hỏng (ratesbyroom 05/12/2026: 33 hook đều có bài chờ → hàng ⚠ oan trên Tài sản)
+const DU_KHO = /đều đã có bài chờ đăng/;
 const lyDoKho = (ra) => ra.split('\n').filter((l) => /^✗ |^· .*(hết hook|dừng)/.test(l)).slice(-3).join(' · ').slice(0, 280) || undefined;
-const docTongKho = (ra) => { const m = /sinh (?:kho|game) [^:]+: (\d+)\/(\d+) (?:đề|video), ([\d.,]+)₫/.exec(ra); return m ? { so: Number(m[1]), xin: Number(m[2]), vnd: Number(m[3].replace(/[.,]/g, '')), ...(Number(m[1]) ? {} : { loi: lyDoKho(ra) && `0/${m[2]} đề: ${lyDoKho(ra)}` }) } :{ so: 0, xin: 0, vnd: 0, loi: ra.trim().split('\n').slice(-2).join(' · ').slice(0, 200) }; };
+const docTongKho = (ra) => { const m = /sinh (?:kho|game) [^:]+: (\d+)\/(\d+) (?:đề|video), ([\d.,]+)₫/.exec(ra); return m ? { so: Number(m[1]), xin: Number(m[2]), vnd: Number(m[3].replace(/[.,]/g, '')), ...(Number(m[1]) ? {} : DU_KHO.test(ra) ? { du: true, ghiDu: (/^· .*đều đã có bài chờ đăng.*$/m.exec(ra)?.[0] ?? '').slice(2, 200) } : { loi: lyDoKho(ra) && `0/${m[2]} đề: ${lyDoKho(ra)}` }) } :{ so: 0, xin: 0, vnd: 0, loi: ra.trim().split('\n').slice(-2).join(' · ').slice(0, 200) }; };
 
 /** Link trang phim để tải tập (thư viện Ethopex, schema `etp` — KHÔNG phải public). */
 function urlPhim(id) {
@@ -265,7 +267,8 @@ const main = async () => {
     for (const [m, v] of Object.entries(KHO.rieng ?? {})) if (v.chay === 'imac') a.ok(Array.isArray(v.lenh) && existsSync(path.join(GOC, v.lenh[0])), `sổ _kho.rieng.${m}: lệnh iMac phải là mảng, tệp có thật`);
     a.ok(KHO && KHO.tran_vnd_luot < 5000 && KHO.may.length, 'sổ _kho: trần dưới ngưỡng tự chạy 5.000₫');
     a.deepEqual(docTongKho('✓ #1 top-n → x (26₫)\nsinh kho militarycalc: 5/6 đề, 1.150₫'), { so: 5, xin: 6, vnd: 1150 });
-    a.ok(docTongKho('✗ #9 top-n: hook trùng\n· hết hook QC chưa dùng (3 hook đều đã có bài chờ đăng) — dừng lượt\nsinh kho r: 0/6 đề, 0₫').loi.includes('hết hook'), '0 đề phải kèm lý do');
+    a.ok(docTongKho('· hết hook QC chưa dùng (3 hook đều đã có bài chờ đăng) — dừng lượt\nsinh kho r: 0/6 đề, 0₫').du, 'mọi hook đều có bài chờ = kho đầy, không phải lỗi');
+    a.ok(docTongKho('✗ #9 top-n: hook trùng\nsinh kho r: 0/6 đề, 0₫').loi.includes('hook trùng'), '0 đề phải kèm lý do');
     // máy lấp bằng lệnh riêng 0₫ (Front Porch --sinh-game): trần tiền đã chạm vẫn lấp được; đọc đúng dòng tổng của --sinh-game
     const K2 = { ...K, may: ['a', 'g'], rieng: { g: { lenh: '--sinh-game', vnd_de: 0 } } };
     a.deepEqual(keHoachKho([{ ma: 'a', nen: 'youtube', thieu: 9 }, { ma: 'g', nen: 'youtube', thieu: 3 }, { ma: 'g', nen: 'fb_link', thieu: 2 }], K2).map((x) => [x.may, x.loai, x.n]), [['a', 'video', 8], ['g', 'video', 3]], 'máy 0₫ không bị trần cắt; máy lệnh riêng không lấp link bằng --sinh-kho');
@@ -325,7 +328,7 @@ const main = async () => {
     try {
       const r = k.loai === 'bai' ? sinhBai(k.may, k.n) : k.loai === 'imac' ? sinhImac(k) : sinhKho(k.may, k.n, k.dang ?? null); tien += r.vnd;
       if (k.loai === 'imac' && r.so) daNapImac.push(k.may);
-      if (r.du && !r.so) { dongLuot(id, b, true, { vnd: r.vnd, ghi: 'máy báo đã đủ tập làm sẵn chưa đăng — không sinh thêm' }); console.log(`· kho ${k.may}: đã đủ tập làm sẵn`); continue; }
+      if (r.du && !r.so) { dongLuot(id, b, true, { vnd: r.vnd, ghi: r.ghiDu || 'máy báo đã đủ tập làm sẵn chưa đăng — không sinh thêm' }); console.log(`· kho ${k.may}: ${r.ghiDu || 'đã đủ tập làm sẵn'}`); continue; }
       if (r.loi || !r.so) { hong++; const l = `sinh ${k.loai === 'bai' ? 'bài viết' : 'kho'} ${k.may} hỏng: ${r.loi ?? `0/${r.xin} đề`}`; dongLuot(id, b, false, { vnd: r.vnd }, l); console.log(`✗ ${l}`); }
       else { const nhan = k.loai === 'bai' ? ' bài viết' : k.dang === 'binh-chon' ? ' bài bình chọn' : k.dang ? ' bài link' : '', ghi = `thiếu ${k.n} (${k.nen.join(', ')}) → +${r.so}${r.xin ? `/${r.xin}` : ''}${nhan || ' đề video'}`; dongLuot(id, b, true, { vnd: r.vnd, ghi }); console.log(`✓ kho ${k.may}: ${ghi} · ${r.vnd}₫`); }
     } catch (e) {

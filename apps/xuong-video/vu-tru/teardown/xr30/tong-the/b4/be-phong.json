@@ -1,0 +1,167 @@
+{
+ "so_be": 2,
+ "so_ong": 20,
+ "thay_khoi_b2": [
+  "bp-de-p",
+  "bp-de-t",
+  "bp-hop-p",
+  "bp-hop-t"
+ ],
+ "be_phong": [
+  {
+   "ten": "be-phong-t",
+   "tam": [
+    6.237,
+    -0.734,
+    3.158
+   ],
+   "kt": [
+    3.266,
+    0.66,
+    0.756
+   ],
+   "xoay_do": [
+    0,
+    0,
+    0
+   ],
+   "so_ong": 10,
+   "truc": {
+    "xoay_ngang": {
+     "diem": [
+      6.25,
+      -0.72,
+      2.92
+     ],
+     "huong": [
+      0,
+      0,
+      1
+     ]
+    },
+    "ngoc": {
+     "diem": [
+      6.25,
+      -0.72,
+      3.0
+     ],
+     "huong": [
+      0,
+      1,
+      0
+     ]
+    }
+   },
+   "phan": {
+    "dau_bat_giac": [
+     4.64,
+     5.5
+    ],
+    "co_gan": [
+     5.5,
+     5.88
+    ],
+    "than_sau": [
+     5.88,
+     7.62
+    ],
+    "vanh_duoi": [
+     7.62,
+     7.87
+    ],
+    "ong": "10 ống 3-4-3, Ø vòng 0,12 · lõi đỏ Ø 0,088, mặt trước x 4,61",
+    "mam_xoay": [
+     2.78,
+     2.92
+    ]
+   },
+   "gan": {
+    "vao": "than-noc",
+    "mat": "nóc sau, trái",
+    "diem": [
+     6.25,
+     -0.72,
+     2.78
+    ]
+   }
+  },
+  {
+   "ten": "be-phong-p",
+   "tam": [
+    6.237,
+    0.734,
+    3.158
+   ],
+   "kt": [
+    3.266,
+    0.66,
+    0.756
+   ],
+   "xoay_do": [
+    0,
+    0,
+    0
+   ],
+   "so_ong": 10,
+   "truc": {
+    "xoay_ngang": {
+     "diem": [
+      6.25,
+      0.72,
+      2.92
+     ],
+     "huong": [
+      0,
+      0,
+      1
+     ]
+    },
+    "ngoc": {
+     "diem": [
+      6.25,
+      0.72,
+      3.0
+     ],
+     "huong": [
+      0,
+      1,
+      0
+     ]
+    }
+   },
+   "phan": {
+    "dau_bat_giac": [
+     4.64,
+     5.5
+    ],
+    "co_gan": [
+     5.5,
+     5.88
+    ],
+    "than_sau": [
+     5.88,
+     7.62
+    ],
+    "vanh_duoi": [
+     7.62,
+     7.87
+    ],
+    "ong": "10 ống 3-4-3, Ø vòng 0,12 · lõi đỏ Ø 0,088, mặt trước x 4,61",
+    "mam_xoay": [
+     2.78,
+     2.92
+    ]
+   },
+   "gan": {
+    "vao": "than-noc",
+    "mat": "nóc sau, phải",
+    "diem": [
+     6.25,
+     0.72,
+     2.78
+    ]
+   }
+  }
+ ],
+ "nguon": "tờ phối cảnh b1/cat/phoi-canh.png (phóng to bệ phải) · bệ trái đối xứng · vỏ bao B2 giữ nguyên"
+}

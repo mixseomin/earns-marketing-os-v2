@@ -1,23 +1,8 @@
 {
  "id": "xe-scorpion-xr30-v2",
- "cap_nhat": "2026-12-06T03:09:18+07:00",
+ "cap_nhat": "2026-12-06T03:12:01+07:00",
  "dang_lam": "",
  "nhat_ky": [
-  {
-   "luc": "2026-12-06T01:29:19+07:00",
-   "nut": "duoi-cua",
-   "chu": "Cửa sau: kích thước rộng 0,89 × cao 1,32 m (REAR)"
-  },
-  {
-   "luc": "2026-12-06T01:29:19+07:00",
-   "nut": "den-noc",
-   "chu": "Dàn đèn nóc: kích thước rộng 0,66 m (REAR)"
-  },
-  {
-   "luc": "2026-12-06T01:29:19+07:00",
-   "nut": "ang-ten",
-   "chu": "Ăng-ten: kích thước cao ≥ 0,77 m (REAR cắt mất đầu)"
-  },
   {
    "luc": "2026-12-06T01:29:19+07:00",
    "nut": "xe",
@@ -252,6 +237,21 @@
    "luc": "2026-12-06T03:09:18+07:00",
    "nut": "b4-cap",
    "chu": "Ống cáp đỏ: xong — 8 cụm, 10 dây mỗi xe: mỗi bên 1 cáp đơn (nóc mũi sau đèn góc → võng dọc hông trước, 3 kẹp) + hộp nối + bó 4 cáp dưới chữ 30 vòng gờ loe lên hộp đầu nối sau. Neo bằng tia vào mặt thân thật, bên phải đối xứng."
+  },
+  {
+   "luc": "2026-12-06T03:12:01+07:00",
+   "nut": "b4-be-phong",
+   "chu": "Bệ phóng tên lửa (10 ống): bắt đầu"
+  },
+  {
+   "luc": "2026-12-06T03:12:01+07:00",
+   "nut": "b4-be-phong",
+   "chu": "Bệ phóng tên lửa (10 ống): vị trí 2 khối"
+  },
+  {
+   "luc": "2026-12-06T03:12:01+07:00",
+   "nut": "b4-be-phong",
+   "chu": "Bệ phóng tên lửa (10 ống): xong — 2 bệ phóng (trái/phải y ±0,72), mỗi bệ: đầu bát giác viền đỏ 10 ống 3-4-3, cổ gân + đĩa cảm biến hông, thân sau 2 vòng + hộp hông, vành đuôi, giá nôi 4 chân + chốt ngóc, mâm xoay; trục xoay ngang (z) và ngóc (y) ghi trong vị trí; thay 4 khối giữ chỗ B2"
   }
  ],
  "ke_hoach": {
@@ -4180,7 +4180,155 @@
       "id": "b4-be-phong",
       "ten": "Bệ phóng tên lửa (10 ống)",
       "cong": "Chấm trên ảnh cắt phóng to",
-      "trang_thai": "cho"
+      "trang_thai": "xong",
+      "bat_dau": "2026-12-06T03:12:01+07:00",
+      "vi_tri": {
+       "hop": [
+        [
+         4.604,
+         -1.064,
+         2.78
+        ],
+        [
+         7.87,
+         1.064,
+         3.536
+        ]
+       ],
+       "khoi": [
+        {
+         "ten": "be-phong-t",
+         "tam": [
+          6.237,
+          -0.734,
+          3.158
+         ],
+         "kt": [
+          3.266,
+          0.66,
+          0.756
+         ],
+         "xoay_do": [
+          0,
+          0,
+          0
+         ],
+         "gan": {
+          "vao": "than-noc",
+          "mat": "nóc sau, trái",
+          "diem": [
+           6.25,
+           -0.72,
+           2.78
+          ]
+         },
+         "truc": {
+          "xoay_ngang": {
+           "diem": [
+            6.25,
+            -0.72,
+            2.92
+           ],
+           "huong": [
+            0,
+            0,
+            1
+           ]
+          },
+          "ngoc": {
+           "diem": [
+            6.25,
+            -0.72,
+            3.0
+           ],
+           "huong": [
+            0,
+            1,
+            0
+           ]
+          }
+         }
+        },
+        {
+         "ten": "be-phong-p",
+         "tam": [
+          6.237,
+          0.734,
+          3.158
+         ],
+         "kt": [
+          3.266,
+          0.66,
+          0.756
+         ],
+         "xoay_do": [
+          0,
+          0,
+          0
+         ],
+         "gan": {
+          "vao": "than-noc",
+          "mat": "nóc sau, phải",
+          "diem": [
+           6.25,
+           0.72,
+           2.78
+          ]
+         },
+         "truc": {
+          "xoay_ngang": {
+           "diem": [
+            6.25,
+            0.72,
+            2.92
+           ],
+           "huong": [
+            0,
+            0,
+            1
+           ]
+          },
+          "ngoc": {
+           "diem": [
+            6.25,
+            0.72,
+            3.0
+           ],
+           "huong": [
+            0,
+            1,
+            0
+           ]
+          }
+         }
+        }
+       ]
+      },
+      "nguon_vi_tri": "b4/be-phong.json",
+      "xong_luc": "2026-12-06T03:12:01+07:00",
+      "tien": 1,
+      "ket_qua": "2 bệ phóng (trái/phải y ±0,72), mỗi bệ: đầu bát giác viền đỏ 10 ống 3-4-3, cổ gân + đĩa cảm biến hông, thân sau 2 vòng + hộp hông, vành đuôi, giá nôi 4 chân + chốt ngóc, mâm xoay; trục xoay ngang (z) và ngóc (y) ghi trong vị trí; thay 4 khối giữ chỗ B2",
+      "nguon": "b4/be_phong.py · tờ phối cảnh b1/cat/phoi-canh.png",
+      "kich_thuoc": "3,27 × 0,66 × 0,76 m mỗi bệ",
+      "so_luong": 20,
+      "anh": [
+       {
+        "ten": "Đối chiếu tờ",
+        "url": "anh/b4-be-phong-0.jpg"
+       },
+       {
+        "ten": "Phối cảnh",
+        "url": "anh/b4-be-phong-1.jpg"
+       },
+       {
+        "ten": "Trước",
+        "url": "anh/b4-be-phong-2.jpg"
+       },
+       {
+        "ten": "Hông",
+        "url": "anh/b4-be-phong-3.jpg"
+       }
+      ]
      }
     ]
    },

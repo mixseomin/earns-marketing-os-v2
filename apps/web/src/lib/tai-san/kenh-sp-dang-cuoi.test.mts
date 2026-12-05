@@ -33,3 +33,11 @@ assert.deepEqual(kh.t, ['het']); assert.match(kh.ly[0]!, /Hết bài đăng đư
 assert.deepEqual(tinhTrangKenh({ dangLam: [], dangCuoi: H, hom: H, luot: [het, { nen: 'facebook', ket: 'kho', loi: 'còn bài', bd: '2026-12-04 01:00' }] }).t, ['het']);
 assert.deepEqual(tinhTrangKenh({ dangLam: [], dangCuoi: H, hom: H, luot: [{ nen: 'pinterest', ket: 'hong', loi: 'kẹt', bd: '1' }, { nen: 'pinterest', ket: 'kho', loi: 'còn bài', bd: '2' }] }).t, ['loi']);
 console.log('dangCuoiKenh + tinhTrangKenh: 16/16 đạt');
+
+// nền bình luận: đăng rồi xả hết hàng chờ = ổn; còn bài bị loại = vẫn hết bài; chưa đăng được trong 24 giờ = vẫn hết bài; nền chính không áp
+const blDang = { nen: 'yt_binh_luan', ket: 'dang', loi: null, bd: '2026-12-05 03:00' };
+assert.deepEqual(tinhTrangKenh({ dangLam: [], dangCuoi: H, hom: H, luot: [blDang, { nen: 'yt_binh_luan', ket: 'het', loi: 'Hết bài đăng được — YouTube bình luận', bd: '2026-12-05 03:05' }] }).t, ['ok']);
+assert.deepEqual(tinhTrangKenh({ dangLam: [], dangCuoi: H, hom: H, luot: [blDang, { nen: 'yt_binh_luan', ket: 'het', loi: 'Hết bài đăng được (bài còn lại bị loại: 2 bị cổng hỏng theo bài)', bd: '2026-12-05 03:05' }] }).t, ['het']);
+assert.deepEqual(tinhTrangKenh({ dangLam: [], dangCuoi: H, hom: H, luot: [{ nen: 'fb_binh_luan', ket: 'het', loi: 'Hết bài đăng được', bd: '2026-12-05 03:05' }] }).t, ['het']);
+assert.deepEqual(tinhTrangKenh({ dangLam: [], dangCuoi: H, hom: H, luot: [{ nen: 'youtube', ket: 'dang', loi: null, bd: '1' }, { nen: 'youtube', ket: 'het', loi: 'Hết bài đăng được', bd: '2' }] }).t, ['het']);
+console.log('kenh-sp-dang-cuoi: bình luận xả hàng chờ ok');

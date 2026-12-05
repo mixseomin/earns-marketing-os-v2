@@ -520,6 +520,11 @@ export function tinhTrangKenh(x: { dangLam: DangLam[]; dangCuoi: string | null; 
   // Lượt dừng ở nhịp không tới bước chọn nên dòng 'het' cũ đứng 24 giờ (04/12/2026: 20 kênh "hết bài" giả). Máy đăng ghi kết luận kho ở mọi lượt dừng nhịp
   // (buoc.kho) → kết luận kho MỚI HƠN dòng het thắng: còn bài = bỏ cờ hết; hết thật = giữ cờ, lý do mới. Chỉ đè 'het' — lỗi đăng (hong) giữ nguyên tới lượt đăng được.
   for (const [n, l] of cuoi) { const k = kho.get(n); if (l.ket === 'het' && k && k.bd > l.bd) cuoi.set(n, k.ket === 'kho' ? { ...l, ket: 'kho' } : { ...l, loi: k.loi, bd: k.bd }); }
+  // NỀN BÌNH LUẬN XẢ HẾT HÀNG CHỜ (05/12/2026, anh "cần hiện Ổn tất cả"): seeding sinh vài bình luận mỗi 2 giờ rồi máy đăng đăng tới khi hết → lượt cuối LUÔN là 'het'
+  // dù nền vừa đăng xong. Nền bình luận đã đăng trong 24 giờ + lượt het không còn bài nào bị loại (không có "bị loại") = hàng chờ xả đúng nhịp, không phải hết bài.
+  // Còn bài bị loại (cổng hỏng theo bài, lệch mùa…) hoặc 24 giờ chưa đăng được bình luận nào thì vẫn báo.
+  const daDang = new Set(x.luot.filter((l) => l.ket === 'dang').map((l) => l.nen.split(':')[0]!));
+  for (const [n, l] of cuoi) if (l.ket === 'het' && NEN_BINH_LUAN.test(n) && daDang.has(n) && !/bị loại/.test(l.loi ?? '')) cuoi.set(n, { ...l, ket: 'xa' });
   const loi = [...cuoi.values()].filter((l) => l.ket === 'hong'), het = [...cuoi.values()].filter((l) => l.ket === 'het');
   if (loi.length) { t.push('loi'); chu.push(`🟠 lỗi đăng ${loi.map((l) => l.nen).join(', ')}`); ly.push(...loi.map((l) => `lỗi ${l.nen}: ${l.loi ?? '?'}`)); }
   // HỆ SẢN XUẤT (anh 04/12/2026 "lỗi mà giờ vẫn ko tự sửa"): lượt Máy SX CUỐI của từng kiểu hỏng / mất dấu → kênh báo lỗi sx ngay trên dòng, không phải mở tab Máy SX

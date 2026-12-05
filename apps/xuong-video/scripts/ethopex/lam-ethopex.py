@@ -134,6 +134,8 @@ def tat_loat(ids, luat, ai, t7=False, ep=False, bo=False):
     """TẮT HÀNG LOẠT (anh 26/10/2026: "sao ko gửi hàng loạt — backend có nút select all rồi set"): cùng chặn như `tat` nhưng đọc số MỘT lần cho cả danh sách
     (3 lượt Report: hôm nay · 2 ngày · từ đầu tháng) + một danh sách camp, rồi MỘT lệnh bulk mỗi 50 camp, đọc lại một lần. Bản cũ gọi từng camp ~25 giây/camp."""
     import datetime as dt
+    # luật tắt hết (sổ luật khoa.*.tat.bo_cam_bien, vd CH chợ nguy hiểm — anh 05/12/2026 "ko còn camp nào live"): không giữ camp cảm biến, khỏi cần worker truyền --bo-cam-bien
+    bo = bo or any((v.get("tat") or {}).get("bo_cam_bien") and (v.get("tat") or {}).get("luat") == luat for v in BANG_LUAT["khoa"].values() if isinstance(v, dict))
     if not ((ai or "").strip().lower().startswith("anh") or "(nút telegram)" in (ai or "").lower()): raise ValueError("cấm tự tắt camp — phải có anh duyệt")
     if not (luat or "").strip(): raise ValueError("tắt camp phải ghi rõ luật nào (--luat)")
     hn = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=7)).date(); mai = (hn + dt.timedelta(days=1)).isoformat()

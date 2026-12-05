@@ -2199,4 +2199,10 @@ export const LUAT = [
   { card: 'c85-0512', tep: 'apps/xuong-video/scripts/ethopex/luat-ethopex.py', co: '"tat_c85": m(tat_c85)', vi: 'danh sách C85 ra tới worker tắt' },
   { card: 'c85-0512', tep: 'apps/web/src/lib/etp-bang-luat.json', co: '"tep": "ethopex-tat-c85.json"', vi: 'sổ luật có C85: tắt luôn mọi khung giờ khi chợ ≤ 85%' },
   { card: 'c85-0512', tep: 'apps/web/src/lib/etp-bang-luat.json', co: '"cat85": {"chi_min": 2, "ns_thap": 5, "ns_cao": 15', vi: 'ngưỡng C85 nằm trong sổ luật chung, không ghi cứng trong máy luật' },
+  { card: 'ch-0512', tep: 'apps/xuong-video/scripts/ethopex/luat-ethopex.py', co: 'def ch_xet(g6, g6_nay, bay):', vi: 'luật CH (anh 05/12/2026): chợ dưới ngưỡng nguy hiểm thì tắt hết camp đang bật' },
+  { card: 'ch-0512', tep: 'apps/xuong-video/scripts/ethopex/luat-ethopex.py', co: '"tat_ch": m(tat_ch)', vi: 'danh sách CH ra tới worker tắt' },
+  { card: 'ch-0512', tep: 'apps/xuong-video/scripts/ethopex/lam-ethopex.py', co: '.get("bo_cam_bien") and', vi: 'luật tắt hết không giữ camp cảm biến — không còn camp nào live' },
+  { card: 'ch-0512', tep: 'apps/web/src/lib/etp-bang-luat.json', co: '"cat_het": {"gia": 0.75}', vi: 'ngưỡng chợ nguy hiểm nằm trong sổ luật chung' },
+  { card: 'ch-0512', tep: 'apps/xuong-video/scripts/ethopex/luat-ethopex.py', co: 'if _g in _ch_het: continue', vi: 'CH không giữ camp cuối của phim (chạy thử 05/12: 30 camp ★ lọt qua giu_cuoi)' },
+  { card: 'ch-0512', tep: 'apps/web/src/lib/etp-bang-luat.json', co: '"bo_cam_bien": true', vi: 'CH tắt cả camp cảm biến' },
 ];

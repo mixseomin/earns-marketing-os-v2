@@ -242,6 +242,10 @@ echo "set \$sprawl_ban \"$SP_BAN\";" > /tmp/sprawl-ban.conf
 if ! cmp -s /tmp/sprawl-ban.conf /etc/nginx/snippets/sprawl-ban.conf || ! cmp -s apps/sprawl/deploy/sprawl.on.tc.nginx /etc/nginx/sites-enabled/sprawl.on.tc; then
   cp /tmp/sprawl-ban.conf /etc/nginx/snippets/sprawl-ban.conf && cp apps/sprawl/deploy/sprawl.on.tc.nginx /etc/nginx/sites-enabled/sprawl.on.tc && nginx -t >/dev/null 2>&1 && systemctl reload nginx && echo "✓ nginx sprawl.on.tc cài/cập nhật (bản $SP_BAN)" || { echo "✗ nginx sprawl.on.tc: cấu hình lỗi"; rm -f /etc/nginx/sites-enabled/sprawl.on.tc; nginx -t >/dev/null 2>&1 && systemctl reload nginx; }
 fi
+# 5e8. TEARDOWN (apps/teardown/public, teardown.on.tc) — Xưởng Teardown: trang 3D ong/rồng/V8/Cessna/Strandbeest, tệp tĩnh sau SSO mos2 (anh 05/12/2026). Trang tự chứa (không .js/.css rời) nên không cần mã bản.
+if ! cmp -s apps/teardown/deploy/teardown.on.tc.nginx /etc/nginx/sites-enabled/teardown.on.tc; then
+  cp apps/teardown/deploy/teardown.on.tc.nginx /etc/nginx/sites-enabled/teardown.on.tc && nginx -t >/dev/null 2>&1 && systemctl reload nginx && echo "✓ nginx teardown.on.tc cài/cập nhật" || { echo "✗ nginx teardown.on.tc: cấu hình lỗi"; rm -f /etc/nginx/sites-enabled/teardown.on.tc; nginx -t >/dev/null 2>&1 && systemctl reload nginx; }
+fi
 # 5e7. WORLDS đã tách repo riêng mixseomin/worlds (23/11/2026): box3 /opt/worlds, lên bản bằng scripts/day.sh của repo đó → /opt/worlds/deploy/len.sh. KHÔNG cài vhost worlds ở đây.
 
 # 5z. vhost etp.on.tc cài từ repo (có trang "đang cập nhật" tự tải lại khi mos2-web khởi động lại) — chỉ khi tệp đổi

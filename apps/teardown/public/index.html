@@ -1,0 +1,133 @@
+<title>Xưởng Teardown</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* Bố cục: một bàn thí nghiệm — sân khấu 16:9 chạy mô phỏng ở trên, dải thẻ mẫu bên dưới, mỗi thẻ ghi đúng con số làm nên cỗ máy */
+:root {
+  --bg: #efebe5;
+  --sheet: #f8f6f2;
+  --ink: #1d1c1a;
+  --mute: #7d766c;
+  --line: rgba(45, 38, 30, .16);
+  --accent: #e2531f;
+  --stage: #e6e1d9;
+  --display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --body: 'IBM Plex Sans', system-ui, sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #191816; --sheet: #22201d; --ink: #ece7df; --mute: #a39b90; --line: rgba(236, 231, 223, .14); --accent: #f0683a; --stage: #2a2825; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --bg: #191816; --sheet: #22201d; --ink: #ece7df; --mute: #a39b90; --line: rgba(236, 231, 223, .14); --accent: #f0683a; --stage: #2a2825; color-scheme: dark; }
+
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.5; }
+.wrap { max-width: 1180px; margin: 0 auto; padding-block: 28px 48px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 22px; }
+header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 24px; border-bottom: 1px solid var(--line); padding-bottom: 14px; }
+.eyebrow { font: 600 11px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--mute); }
+h1 { margin: 2px 0 0; font: 700 clamp(34px, 6vw, 54px)/1 var(--display); letter-spacing: .01em; text-transform: uppercase; text-wrap: balance; }
+h1 span { color: var(--accent); }
+.lede { margin: 0; max-width: 46ch; color: var(--mute); font-size: 14px; }
+
+.stage { position: relative; width: 100%; aspect-ratio: 16 / 9; max-width: 100%; background: var(--stage); border: 1px solid var(--line); overflow: hidden; }
+.stage iframe { position: absolute; left: 0; top: 0; width: 1600px; height: 900px; border: 0; transform-origin: 0 0; background: #f2eee8; }
+.stage .poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.stage .load { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font: 600 14px var(--mono); letter-spacing: .1em; text-transform: uppercase; background: var(--accent); color: #fff; border: 0; padding: 12px 20px; cursor: pointer; }
+.stage .load:focus-visible, .card:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.caption { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: baseline; justify-content: space-between; }
+.caption b { font: 600 22px var(--display); letter-spacing: .03em; text-transform: uppercase; }
+.caption span { font: 400 12px var(--mono); color: var(--mute); flex: 1; min-width: 0; }
+.full { font: 600 11px var(--mono); letter-spacing: .1em; text-transform: uppercase; background: transparent; color: var(--ink); border: 1px solid var(--line); padding: 6px 12px; cursor: pointer; }
+.full:hover { border-color: var(--accent); color: var(--accent); }
+.stage:fullscreen { background: #f2eee8; display: grid; place-items: center; }
+
+.cards { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 1000px) { .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.card { text-align: left; background: var(--sheet); border: 1px solid var(--line); color: var(--ink); padding: 0; cursor: pointer; display: grid; grid-template-rows: auto 1fr; font: inherit; min-width: 0; }
+.card img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; border-bottom: 1px solid var(--line); }
+.card .tx { padding: 10px 12px 12px; display: grid; gap: 4px; align-content: start; }
+.card .nm { font: 600 19px/1.1 var(--display); letter-spacing: .03em; text-transform: uppercase; }
+.card .nb { font: 400 11.5px/1.45 var(--mono); color: var(--mute); }
+.card .kd { font: 600 10px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+.card[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.note { font-size: 13px; color: var(--mute); max-width: 70ch; margin: 0; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <div class="eyebrow">Mô phỏng máy tháo rời · dựng bằng mã · 0₫</div>
+      <h1>Xưởng <span>Teardown</span></h1>
+    </div>
+    <p class="lede">Mỗi mẫu là một cỗ máy thật dựng bằng three.js: một đại lượng đầu vào đẩy mọi chi tiết, bảng số đọc đúng hàm làm chi tiết chuyển động. Để yên thì trang tự chạy tour.</p>
+  </header>
+
+  <div class="stage" id="stage">
+    <img class="poster" id="poster" alt="">
+    <button class="load" id="load" type="button">Chạy mô phỏng</button>
+  </div>
+  <div class="caption"><b id="capName"></b><span id="capHint"></span><button class="full" id="full" type="button">Toàn màn hình</button></div>
+
+  <div class="cards" id="cards"></div>
+  <p class="note">Đây là trang mô phỏng chạy thật, không phải video. Bấm một thẻ để đổi mẫu. Kéo để xoay, lăn để phóng, bấm nút trên bảng để tách chi tiết; để yên một lúc thì trang tự chạy tour. Rồng và ong: nút trên bảng nhảy tới đúng cảnh (rồng có FLAME phun lửa, CORE mở ngực, WING bay), nhấp đúp để về góc nhìn gốc.</p>
+</div>
+
+<script>
+const SIMS = [
+  {id: 'rong', file: 'rong-film.html', img: 'rong.jpg', nm: 'Ignis DR-3', kd: 'Rồng máy · tự lái', nb: 'Cánh màng 4 ngón 3 đốt, sải 3,4 m · cổ 7 đốt, đuôi 14 đốt · lõi 4,2 kWh · phun lửa 0,9 L/s', hint: 'Kéo xoay · lăn phóng · nút FLAME phun lửa, CORE mở ngực, EXPLODED tách rời'},
+  {id: 'ong', file: 'ong-film.html', img: 'ong.jpg', nm: 'Mellis HB-7', kd: 'Robot ong · tự lái', nb: 'Đập cánh 120 Hz, quay chậm 1/16 · 1,9 g · pin LiPo 2S 12 mAh · 6 chân 2 khớp', hint: 'Kéo xoay · lăn phóng · nút EXPLODED tách rời'},
+  {id: 'v8', file: 'v8-live.html', img: 'v8.jpg', nm: 'V8 cross-plane', kd: 'Động cơ · tự lái', nb: 'Thứ tự nổ 1-8-4-3-6-5-7-2 · 8 piston theo tay quay thanh truyền · đồ thị áp suất buồng đốt', hint: 'Kéo xoay · chọn xi-lanh · cắt kính, cắt mặt'},
+  {id: 'cessna', file: 'cessna-live.html', img: 'cessna.jpg', nm: 'Cessna 337', kd: 'Càng đáp · tự lái', nb: 'Thanh răng 201 mm quay bánh răng 32 răng (module 4 mm) đúng 180° · gập vào thân khi cất cánh', hint: 'Kéo xoay · cất cánh, hạ cánh'},
+  {id: 'beest', file: 'strandbeest-live.html', img: 'strandbeest.jpg', nm: 'Strandbeest SB-10', kd: 'Máy đi bằng gió · tự lái', nb: '20 chân trên một trục khuỷu · 11 thanh Jansen mỗi chân · gió đẩy tay quay', hint: 'Kéo xoay · tách một chân · thanh gió'},
+];
+const $ = (id) => document.getElementById(id);
+const stage = $('stage');
+let cur = null;
+
+// trang mô phỏng có bố cục cố định 1600×900: thu phóng cả khung cho vừa sân khấu, giữ đúng tỉ lệ (toàn màn hình thì căn giữa)
+function fit() {
+  const f = stage.querySelector('iframe');
+  if (!f) return;
+  const k = Math.min(stage.clientWidth / 1600, stage.clientHeight / 900);
+  f.style.left = `${(stage.clientWidth - 1600 * k) / 2}px`;
+  f.style.top = `${(stage.clientHeight - 900 * k) / 2}px`;
+  f.style.transform = `scale(${k})`;
+}
+function show(id, run) {
+  cur = SIMS.find((s) => s.id === id) || SIMS[0];
+  stage.querySelector('iframe')?.remove();
+  $('poster').src = cur.img;
+  $('poster').alt = cur.nm;
+  $('poster').hidden = false;
+  $('load').hidden = false;
+  $('capName').textContent = cur.nm;
+  $('capHint').textContent = cur.hint;
+  document.querySelectorAll('.card').forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.id === cur.id)));
+  if (run) start();
+}
+function start() {
+  const f = document.createElement('iframe');
+  f.src = cur.file;
+  f.title = cur.nm;
+  stage.appendChild(f);
+  $('poster').hidden = true;
+  $('load').hidden = true;
+  fit();
+}
+$('cards').innerHTML = SIMS.map((s) => `<button class="card" type="button" data-id="${s.id}" aria-pressed="false"><img src="${s.img}" alt="" loading="lazy"><div class="tx"><div class="kd">${s.kd}</div><div class="nm">${s.nm}</div><div class="nb">${s.nb}</div></div></button>`).join('');
+$('cards').addEventListener('click', (e) => {
+  const c = e.target.closest('.card');
+  if (c) show(c.dataset.id, true);
+});
+$('load').addEventListener('click', start);
+addEventListener('resize', fit);
+const h = location.hash.slice(1);
+show(SIMS.some((s) => s.id === h) ? h : 'rong', true);
+$('full').addEventListener('click', () => {
+  const p = stage.requestFullscreen?.();
+  p?.catch?.(() => {});
+});
+document.addEventListener('fullscreenchange', () => setTimeout(fit, 50));
+</script>

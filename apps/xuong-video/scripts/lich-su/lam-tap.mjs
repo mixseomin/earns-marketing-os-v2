@@ -353,7 +353,7 @@ if (!existsSync(tepTap) || co('viet-lai') || sua) {
       continue;   // còn lỗi → lượt kế bắt đầu lại từ rút / thêm / vá câu; KHÔNG rơi xuống viết lại cả bản (05/12: 401 từ + 1 lỗi câu → viết lại → 289 từ + 2 lỗi mới)
     }
     // HỤT ĐỘ DÀI → chèn câu mới (viet-tap --chi-them), không bắt viết lại cả bản (YNT 05/12/2026: 3 lượt viết lại đều ra 24 câu / ~251 từ, khuôn 28–36 / 340–400)
-    if (loi.some((x) => /thêm ít nhất \d+ từ/.test(x)) || JSON.parse(readFileSync(tepTap, 'utf8')).cau.length < KENH.cau[0]) {
+    if (loi.some((x) => /thêm ít nhất \d+ từ/.test(x)) || (existsSync(tepTap) && JSON.parse(readFileSync(tepTap, 'utf8')).cau.length < KENH.cau[0])) {   // lượt 1 máy viết hỏng chưa ghi tệp tập → không đọc (ENOENT làm chết cả tập 20261205 hai lần)
       const [t0, t1c] = KENH.tu[nn] ?? KENH.tu.en, tran = Math.min(t1c, tranTuHieu(JSON.parse(readFileSync(tepTap, 'utf8'))) - 10), dich = Math.min(t0 + 15, tran - 5); len(tepTap, `${tmp}/tap.json`);   // đích + trần theo trần GIÂY, không chỉ khuôn từ
       try { console.log(await boxMang(`scripts/lich-su/viet-tap.mts ${tmp}/themc.json --id ${id} --nn ${nn} --kenh ${kenhId}${mauArg}${plMa ? ` --playlist ${q(plMa)}` : ''} --kho ${tmp}/kho.json --cu ${tmp}/tap.json ${nguonTuaF() ? ` --nguon ${q(nguonTuaF())}` : ''} --chi-them ${dich} --tran ${tran}`)); ve(`${tmp}/themc.json`, tepTap); }
       catch (e) { console.log(`⚠ thêm câu chưa đạt đích: ${String(e.stderr || e.message).trim().split('\n').slice(-2).join(' · ').slice(0, 300)}`);

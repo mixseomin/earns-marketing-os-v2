@@ -202,7 +202,7 @@ def doc_du_lieu(so, muc=None):
     def qua_cong(p):   # cùng điều kiện cổng lên camp cong.kiem: sổ phim cấm + chỉ Âu-Mỹ (trừ miễn) — không gọi ly_au_my vì nó chấm AI phim chưa chấm
         if L["nguon_doi"] == "doi_thang" and p not in thang: return "không phải phim Đội thắng"
         if p in cam: return "sổ phim cấm"
-        if p in mien or nhom.get(p) == "au_my": return None
+        if p in mien or nhom.get(p) in CG.NHOM_DUOC: return None
         return f"nhóm gốc {nhom.get(p) or 'chưa chấm'}"
     S3 = "select camp_id, sum(chi) chi, sum(thu) thu from etp.{t} where ngay >= current_date-3 and ngay < current_date group by 1"
     SN = "select camp_id, sum(chi) chi, sum(thu) thu from etp.{t} where ngay = current_date group by 1"

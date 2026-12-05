@@ -221,6 +221,10 @@ def phim_mien_au_my():
     try: av = {int(x) for x in _q(SQL_ANH_VUOT_AU_MY).split() if x.strip().isdigit()}
     except Exception: av = set()
     return phim_doi_thang() | av
+# NHÓM GỐC ĐƯỢC CHẠY (anh 05/12/2026 "da_mau ko bị chặn. Sửa lại"): da_mau lên camp như Âu-Mỹ — plan nhân bản 2026-12-04-174255 dòng phim 216076 bị chặn oan.
+# MỘT nguồn: mọi chỗ so nhóm gốc (ly_au_my, phim_chan_len, plan-nhan-ban.qua_cong) đọc hai hằng này, không gõ lại 'au_my'.
+NHOM_DUOC = ("au_my", "da_mau")
+SQL_NHOM_DUOC = "(" + ", ".join(f"'{x}'" for x in NHOM_DUOC) + ")"
 LY_AU_MY = "phim nhóm gốc '{}' — chỉ chạy phim Âu-Mỹ (anh 29/10/2026: dừng các phim ngoài Âu-Mỹ, chặn khi lên camp; nhóm chấm trên poster, etp.phim.nhom_goc)"
 
 # NGÀY THỊ TRƯỜNG XẤU (anh 09/11/2026 "Như hnay là ngày cả đội giảm sâu. Plan nên là gì" → "Làm đi"): ngày đã khép mà ROI CẢ ĐỘI (nhà + đội) thấp hơn
@@ -278,7 +282,7 @@ def phim_chan_len():
     Phim chưa chấm nhóm không có ở đây (kiem() chấm ngay lúc lên)."""
     ra = {}
     dt_ = phim_mien_au_my()
-    for l in _q("select content_id, coalesce(nhom_goc, ''), coalesce(thu_vong, ''), coalesce(thu_ly, '') from etp.phim where (nhom_goc is not null and nhom_goc <> 'au_my')").splitlines():   # phim đã cất không còn chặn (anh 23/11/2026 bỏ điều kiện cất phim)
+    for l in _q("select content_id, coalesce(nhom_goc, ''), coalesce(thu_vong, ''), coalesce(thu_ly, '') from etp.phim where (nhom_goc is not null and nhom_goc not in " + SQL_NHOM_DUOC + ")").splitlines():   # phim đã cất không còn chặn (anh 23/11/2026 bỏ điều kiện cất phim)
         cid, ng, tv, tl = l.split("|", 3)
         if int(cid) in dt_: continue   # phim Đội thắng / anh vượt chặn miễn Âu-Mỹ (anh 01/12/2026)
         ra[int(cid)] = LY_AU_MY.format(ng)
@@ -520,13 +524,13 @@ def ly_au_my(ct):
     Phim đội thắng / anh vượt chặn miễn (anh 01/12/2026). Chưa chấm → chấm poster NGAY (nhom_goc.py, ~36₫/phim); không chấm được → CHẶN (anh 29/10/2026 'làm cho kín')."""
     if not ct: return None
     ng = _q(f"select coalesce(nhom_goc, '') from etp.phim where content_id = {int(ct)}")
-    if ng != 'au_my' and int(ct) in phim_mien_au_my(): return None   # Đội thắng · anh bấm ⚡ Vượt chặn (etp.phim.vuot_au_my_luc)
+    if ng not in NHOM_DUOC and int(ct) in phim_mien_au_my(): return None   # Đội thắng · anh bấm ⚡ Vượt chặn (etp.phim.vuot_au_my_luc)
     if not ng:
         import importlib.util as _iu
         _s = _iu.spec_from_file_location("nhom_goc", os.path.join(os.path.dirname(os.path.abspath(__file__)), "nhom_goc.py")); NG = _iu.module_from_spec(_s); _s.loader.exec_module(NG)
         ng, _chi, _ly = NG.cham(int(ct))
         if not ng: return f"phim #{ct} chưa chấm được nhóm gốc ({_ly}) — chỉ lên camp phim Âu-Mỹ đã chấm (anh 29/10/2026 'làm cho kín')"
-    return LY_AU_MY.format(ng) if ng != 'au_my' else None
+    return LY_AU_MY.format(ng) if ng not in NHOM_DUOC else None
 def cam_cung(ly):
     """lý do CẤM CỨNG — phim cấm · phim ngoài Âu-Mỹ / chưa chấm nhóm gốc: vé trực tiếp của anh KHÔNG hạ thành cảnh báo (anh "phim Cấm + Ko phải ÂU MỸ VẪN CẤM";
     30/11/2026 nhan-ban --thay-cho đổi giờ camp phim 216076 nhóm da_mau vẫn lên camp 116459 vì bao_hay_chan hạ mọi lý do xuống cảnh báo)"""

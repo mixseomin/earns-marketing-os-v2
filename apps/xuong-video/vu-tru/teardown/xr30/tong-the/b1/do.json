@@ -1,0 +1,24 @@
+{
+ "top_px": [
+  9,
+  5,
+  319,
+  429
+ ],
+ "rear_px": [
+  4,
+  0,
+  489,
+  242
+ ],
+ "top_px_m_dai": 51.71,
+ "top_px_m_rong": 86.11,
+ "rear_px_m_rong": 134.72,
+ "rear_px_m_cao": 75.62,
+ "top_ti_le_dai_rong": 1.368,
+ "thong_so_dai_rong": 2.278,
+ "rear_ti_le_rong_cao": 2.004,
+ "thong_so_rong_cao": 1.125,
+ "lech_top_%": -39.9,
+ "lech_rear_%": 78.1
+}

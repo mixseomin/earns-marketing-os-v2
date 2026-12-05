@@ -143,7 +143,7 @@ def main():
     for k in ('--ket-qua', '--mo-ta', '--nguon', '--kich-thuoc', '--khop-voi', '--cong', '--nut'): ap.add_argument(k)
     ap.add_argument('--tien', type=float); ap.add_argument('--so-luong', type=int)
     ap.add_argument('--anh', action='append', default=[]); ap.add_argument('--diem', action='append', default=[])
-    ap.add_argument('--khong-day', action='store_true')
+    ap.add_argument('--khong-day', action='store_true'); ap.add_argument('--kt')
     a = ap.parse_args()
     if a.lenh == 'khoi-tao':
         if os.path.exists(TEP): sys.exit(f'✗ đã có {TEP} — không ghi đè')
@@ -154,6 +154,11 @@ def main():
     elif a.lenh == 'day': day(); return
     elif a.lenh == 'ghi':
         d = doc(); nk(d, ' '.join(a.thu), a.nut or ''); ghi_tep(d)
+    elif a.lenh == 'kich':   # chỉ ghi kích thước (mọi nút, cả nút cha), không đổi trạng thái
+        d = doc(); n = tim(d, a.thu[0]); n['kich_thuoc'] = ' '.join(a.thu[1:])
+        if a.kt: n['kt'] = json.loads(a.kt)   # số đo theo thành phần: {tên: {m, hinh, truc, px, px_m, dung_sai}} — máy chấm 3D đọc chỗ này
+        if a.nguon: n['nguon_kich_thuoc'] = a.nguon
+        nk(d, f"{n['ten']}: kích thước {n['kich_thuoc']}", n['id']); ghi_tep(d)
     elif a.lenh in ('dang', 'dat'):
         d = doc(); n = tim(d, a.thu[0])
         if n.get('con'): sys.exit('✗ chỉ ghi nút lá — nút cha tự tính')

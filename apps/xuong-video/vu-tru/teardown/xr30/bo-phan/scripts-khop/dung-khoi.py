@@ -15,20 +15,55 @@ KHE_MIN = 10.0          # mm — hai chi tiết không ghép nhau mà sát hơn 
 CHONG_MIN = 1000.0      # mm³ (1 cm³) — dưới mức này là sai số dựng mặt, bỏ qua
 
 d = json.loads((DIR / 'chi-tiet.json').read_text())
-ma = []
+goc = []
 for k, v in d.items():
     if not isinstance(v, list):
         continue
     for i, c in enumerate(v):
         if c.get('khoi'):
-            ma.append({'id': f'{k}.{i+1}', 'ten': c.get('ten', ''), 'khoi': copy.deepcopy(c['khoi']), 'lap': set(c.get('lap') or [])})
-tim = {m['id']: m for m in ma}
+            goc.append({'id': f'{k}.{i+1}', 'ten': c.get('ten', ''), 'khoi': copy.deepcopy(c['khoi']),
+                        'lap': set(c.get('lap') or []), 'nhan': c.get('nhan')})
+tim = {m['id']: m for m in goc}
 
 if PHA:  # cùng bộ số cũ như kiem-khop.mjs --pha
     tim['khung-xuong.1']['khoi'] = [{'hop': {'x': [2100, 3300], 'y': [600, 800], 'z': [550, 850]}}]
     tim['gam-cang.1']['khoi'] = [{'cang_a': {'x0': 2700, 'y': [730, 1430], 'z': [880, 970], 'rong': 380, 'chan': 80}}]
     tim['mam.1']['khoi'] = [{'ong': {'a': [2700, 1475, 700], 'b': [2700, 1635, 700], 'r': [60, 210]}}]
     tim['dong-co-banh.5']['khoi'] = [{'hop': {'x': [2570, 2830], 'y': [1430, 1550], 'z': [870, 1010]}}]
+
+# NHÂN BẢN: khối khai ở GÓC TRƯỚC-TRÁI (T) / một bên trái → máy nhân ra các bản còn lại.
+# T = gốc · G = cầu giữa (x − 2700) · S = cầu sau (soi gương x → −x) · hậu tố P = bên phải (y → −y)
+NHAN = {'6goc': ['T', 'TP', 'G', 'GP', 'S', 'SP'], '4goc': ['T', 'TP', 'S', 'SP'],
+        '3cau': ['T', 'G', 'S'], '2cau': ['T', 'S'], 'doi_y': ['T', 'TP'], None: ['T']}
+CAU = {'T': 'truoc', 'G': 'giua', 'S': 'sau'}
+
+
+def bien(ma):
+    fx = (lambda x: x - 2700) if ma[0] == 'G' else (lambda x: -x) if ma[0] == 'S' else (lambda x: x)
+    fy = (lambda y: -y) if ma.endswith('P') else (lambda y: y)
+    def mot(h):
+        if 'hop' in h:
+            b = h['hop']
+            return {'hop': {'x': sorted(map(fx, b['x'])), 'y': sorted(map(fy, b['y'])), 'z': b['z']}}
+        if 'ong' in h:
+            b = h['ong']
+            return {'ong': {'a': [fx(b['a'][0]), fy(b['a'][1]), b['a'][2]], 'b': [fx(b['b'][0]), fy(b['b'][1]), b['b'][2]], 'r': b['r']}}
+        b = h['cang_a']
+        return {'cang_a': {**b, 'x0': fx(b['x0']), 'y': [fy(b['y'][0]), fy(b['y'][1])]}}
+    return mot
+
+
+ma = []
+for g in goc:
+    for c in NHAN[g['nhan']]:
+        ma.append({'id': g['id'] if g['nhan'] is None else f"{g['id']}@{c}", 'goc': g['id'], 'ten': g['ten'], 'lap': g['lap'],
+                   'khoi': [bien(c)(h) for h in g['khoi']], 'ma': c,
+                   'cau': CAU[c[0]] if g['nhan'] in ('6goc', '4goc', '3cau', '2cau') else None,
+                   'ben': ('phai' if c.endswith('P') else 'trai') if g['nhan'] in ('6goc', '4goc', 'doi_y') else None})
+
+
+def hop_nhau(a, b):  # cùng cầu / cùng bên, hoặc một bên không phân cầu / bên
+    return all(a[k] is None or b[k] is None or a[k] == b[k] for k in ('cau', 'ben'))
 
 
 def ong(a, b, r):
@@ -75,7 +110,7 @@ for m in ma:
 loi, canh = [], []
 for i, A in enumerate(ma):
     for B in ma[i + 1:]:
-        ghep = B['id'] in A['lap'] or A['id'] in B['lap']
+        ghep = (B['goc'] in A['lap'] or A['goc'] in B['lap']) and hop_nhau(A, B)
         a, b = A['bb'], B['bb']
         xa = all(tuple(a.min)[k] - KHE_MIN <= tuple(b.max)[k] and tuple(b.min)[k] - KHE_MIN <= tuple(a.max)[k] for k in range(3))
         if not xa or ghep:
@@ -90,7 +125,7 @@ for i, A in enumerate(ma):
         if kc < KHE_MIN:
             canh.append(f"SÁT {A['id']} ↔ {B['id']}: hở {kc:.1f} mm (< {KHE_MIN:.0f})")
 
-print(f"dung-khoi{' (PHÁ THỬ — số cũ)' if PHA else ''}: {len(ma)} khối đặc build123d, giao khối chính xác")
+print(f"dung-khoi{' (PHÁ THỬ — số cũ)' if PHA else ''}: {len(goc)} chi tiết → {len(ma)} khối đặc build123d (nhân góc), giao khối chính xác")
 for s in loi:
     print('  ✗ ' + s)
 for s in canh:
@@ -98,18 +133,32 @@ for s in canh:
 
 if not PHA:
     MAU = {'lop': (0.15, 0.15, 0.15), 'mam': (0.85, 0.85, 0.8), 'khung-xuong': (0.35, 0.4, 0.3), 'dong-co-banh': (0.55, 0.55, 0.6),
-           'lai': (0.8, 0.5, 0.2), 'giam-xoc': (0.75, 0.2, 0.2), 'gam-cang': (0.3, 0.45, 0.6)}
-    phan = []
-    for m in ma:
-        s = m['khoi_dac']
-        s.label = m['id']
-        s.color = Color(*MAU.get(m['id'].split('.')[0], (0.6, 0.6, 0.6)))
-        phan.append(s)
+           'lai': (0.8, 0.5, 0.2), 'giam-xoc': (0.75, 0.2, 0.2), 'gam-cang': (0.3, 0.45, 0.6), 'pin': (0.2, 0.55, 0.35),
+           'dong-co': (0.45, 0.35, 0.3), 'lam-mat': (0.3, 0.6, 0.75), 'ca-bin': (0.55, 0.6, 0.45), 'khoang-lai': (0.5, 0.4, 0.55),
+           'cua-nap': (0.6, 0.55, 0.35), 'de-vu-khi': (0.4, 0.42, 0.45), 'ong-phong': (0.5, 0.52, 0.4), 'gian-den': (0.85, 0.6, 0.15),
+           'dien-tu': (0.25, 0.3, 0.35), 'dau-xe': (0.6, 0.62, 0.5), 'duoi-xe': (0.58, 0.6, 0.48)}
     ra = DIR / '6-khoi-3d'
     ra.mkdir(exist_ok=True)
-    tep = ra / 'goc-truoc-trai.glb'
-    export_gltf(Compound(label='xr30-goc-truoc-trai', children=phan), str(tep), unit=Unit.MM, binary=True)
-    print(f'  → {tep} ({tep.stat().st_size // 1024} KB)')
+
+    def xuat(ten, cac):
+        phan = []
+        for m in cac:
+            s = copy.copy(m['khoi_dac'])
+            s.label = m['id']
+            s.color = Color(*MAU.get(m['goc'].split('.')[0], (0.6, 0.6, 0.6)))
+            phan.append(s)
+        tep = ra / f'{ten}.glb'
+        # lưới xuất: sai lệch 2 mm / 0,35 rad — đủ mịn cho khung xem web (mặc định 0,001 ra 12,5 MB cả xe)
+        export_gltf(Compound(label=f'xr30-{ten}', children=phan), str(tep), unit=Unit.MM, binary=True, linear_deflection=2.0, angular_deflection=0.35)
+        print(f'  → {tep} ({tep.stat().st_size // 1024} KB, {len(phan)} khối)')
+
+    xuat('xe', ma)
+    xuat('goc-truoc-trai', [m for m in ma if m['ma'] == 'T' and tim[m['goc']]['nhan'] in ('6goc', '4goc')])
+    bb = Compound(children=[copy.copy(m['khoi_dac']) for m in ma]).bounding_box()
+    print(f'  bao cả xe: dài {bb.size.X:.0f} · rộng {bb.size.Y:.0f} · cao {bb.size.Z:.0f} mm (Z {bb.min.Z:.0f}…{bb.max.Z:.0f})')
+    # số kiểm đi kèm GLB — xuat-worlds.py chép sang cây worlds để ô 3D ghi đúng kết quả lần dựng này (không gõ tay)
+    (ra / 'kiem.json').write_text(json.dumps({'chi_tiet': len(goc), 'khoi': len(ma), 'chong': loi, 'sat': len(canh), 'khe_min_mm': KHE_MIN,
+        'bao_mm': [round(bb.size.X), round(bb.size.Y), round(bb.size.Z)]}, ensure_ascii=False, indent=1))
 
 print(f'ĐỎ: {len(loi)} lỗi chồng' if loi else f'XANH: không chồng · {len(canh)} chỗ sát dưới {KHE_MIN:.0f} mm')
 sys.exit(1 if loi else 0)

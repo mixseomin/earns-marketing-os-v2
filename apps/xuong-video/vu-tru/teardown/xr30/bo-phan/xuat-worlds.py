@@ -47,7 +47,7 @@ def anh_chi_tiet(ma, c):
     if a: c['anh'] = a
 
 def ct(ma):   # chi tiết (cấp 3) của bộ phận ma, lấy từ sổ
-    return [{'loai': 'chi_tiet', **{k: v for k, v in x.items() if k not in ('khoi', 'lap')}} for x in CHI_TIET[ma]]   # khoi/lap chỉ cho kiem-khop.mjs
+    return [{'loai': 'chi_tiet', **{k: v for k, v in x.items() if k not in ('khoi', 'lap', 'nhan')}} for x in CHI_TIET[ma]]   # khoi/lap chỉ cho kiem-khop.mjs
 
 def bp(ma, ten, cat, chuc_nang, noi=None, con=()):
     n = {'id': ma, 'loai': 'bo_phan', 'ten': ten, 'chuc_nang': chuc_nang, 'anh': anh(ma, cat), 'con': list(con)}
@@ -99,6 +99,13 @@ cay = {'id': 'xe', 'loai': 'he_thong', 'ten': 'Xe Scorpion XR-30', 'chuc_nang': 
     bp('dien-tu', 'Cảm biến + điện tử', [], 'Bó dây chính có nhánh, bốn lidar trụ, tám mắt camera, hai tấm radar, máy tính nhiệm vụ, hộp vô tuyến.', con=ct('dien-tu')),
   ]),
 ]}
+
+# KHỐI 3D CẢ XE (scripts-khop/dung-khoi.py → 6-khoi-3d/xe.glb + kiem.json): chép GLB sang thu-vien/3d, gắn đường + số kiểm lên gốc cây
+glb, kiem = os.path.join(DIR, '6-khoi-3d', 'xe.glb'), os.path.join(DIR, '6-khoi-3d', 'kiem.json')
+if os.path.exists(glb) and os.path.exists(kiem):
+    import shutil
+    os.makedirs(f'{WORLDS}/3d', exist_ok=True); shutil.copyfile(glb, f'{WORLDS}/3d/xr30-khoi-xe.glb')
+    cay['khoi_3d'] = {'glb': '3d/xr30-khoi-xe.glb', **json.load(open(kiem))}
 
 json.dump({'id': ID, 'cap': ['Hệ thống', 'Tổng thành', 'Bộ phận', 'Chi tiết'], 'cay': cay, 'cap_nhat': '2026-12-05'},
           open(f'{WORLDS}/cay/{ID}.json' if os.makedirs(f'{WORLDS}/cay', exist_ok=True) is None else '', 'w'), ensure_ascii=False, indent=1)

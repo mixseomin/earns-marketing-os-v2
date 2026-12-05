@@ -29,8 +29,8 @@ dat('khung-xuong',4,khop='mỗi góc 4 tai: 2 cho càng trên trên mặt tháp 
     khoi=[H([2350,2410],[700,760],[880,960]),H([2990,3050],[700,760],[880,960]),H([2445,2505],[600,700],[400,620]),H([2895,2955],[600,700],[400,620])],lap=['khung-xuong.1','khung-xuong.3','gam-cang.1','gam-cang.2'])
 dat('khung-xuong',6,kt={'rộng':1200},khop='bắt dưới hai dầm dọc (Y ±600) bằng 40 bu-lông M16; lòng chữ V chứa khối pin',khoi=[H([2100,3300],[0,600],[520,550])],lap=['khung-xuong.1'])
 # CÀNG
-dat('gam-cang',1,kt={'dài':420,'rộng':640},khop='hai chân chốt Ø40 (X cách nhau 640) vào 2 tai trên mặt tháp treo ở Y 730; khớp cầu ở Y 1150 vào đỉnh trụ đứng; lòng chữ A để lò xo giảm xóc xuyên qua',
-    khoi=[A([730,1150],[880,970],640,80)],lap=['khung-xuong.4','dong-co-banh.6','gam-cang.3'])
+dat('gam-cang',1,kt={'dài':420,'rộng':580},khop='hai chân chốt Ø40 (X cách nhau 580, chừa chỗ bộ chấp hành lái phía sau) vào 2 tai trên mặt tháp treo ở Y 730; khớp cầu ở Y 1150 vào đỉnh trụ đứng; lòng chữ A để lò xo giảm xóc xuyên qua',
+    khoi=[A([730,1150],[880,970],580,80)],lap=['khung-xuong.4','dong-co-banh.6','gam-cang.3'])
 dat('gam-cang',2,kt={'dài':500},khop='hai chân chốt Ø40 vào 2 tai dưới dầm dọc ở Y 650; thanh giằng mang mắt dưới giảm xóc ở Y 860; khớp cầu ở Y 1150 vào chân trụ đứng',
     khoi=[A([650,1150],[420,540],450,90),H([2610,2790],[820,900],[420,540])],lap=['khung-xuong.4','dong-co-banh.6','gam-cang.3','giam-xoc.5'])
 dat('gam-cang',3,khoi=[O([2700,1150,880],[2700,1150,960],[0,40]),O([2700,1150,440],[2700,1150,520],[0,40])],lap=['gam-cang.1','gam-cang.2','dong-co-banh.6'])

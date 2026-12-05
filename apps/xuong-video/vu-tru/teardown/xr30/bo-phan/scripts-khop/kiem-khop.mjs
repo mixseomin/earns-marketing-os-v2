@@ -68,7 +68,7 @@ ma.forEach((m, mi) => {
       const e = dem.get(key) || { n: 0, p: [x, y, z] }; e.n++; dem.set(key, e)
     }
   }
-  if (!n) ngoai.push(m.id)
+  if (!n) ngoai.push(m.id)   // ngoài lưới góc — dung-khoi.py (build123d, cả xe) mới là chỗ dò chồng toàn xe
 })
 
 // số khớp: hai đầu một mối ghép phải cùng số
@@ -100,11 +100,12 @@ for (const m of ma) for (const h of m.khoi) {
   const dk = ['dày', 'rộng', 'dài'].find(x => typeof k[x] === 'number')
   if (dk && Math.abs(k[dk] - L) > Math.max(2, .02 * L) && m.khoi.length === 1) lechKhoi.push(`${m.id} ${dk} sổ ${k[dk]} ≠ khối ${Math.round(L)}`)
   const ok = ['đường kính ngoài', 'đường kính bích', 'đường kính'].find(x => typeof k[x] === 'number')
-  if (ok && Math.abs(k[ok] - 2 * r[1]) > 2) lechKhoi.push(`${m.id} ${ok} sổ ${k[ok]} ≠ khối ${2 * r[1]}`)
+  const rMax = Math.max(...m.khoi.filter(x => x.ong).map(x => x.ong.r[1]))   // nhiều ống: so ống to nhất (thân), bỏ ống phụ / chốt
+  if (ok && r[1] === rMax && Math.abs(k[ok] - 2 * r[1]) > 2) lechKhoi.push(`${m.id} ${ok} sổ ${k[ok]} ≠ khối ${2 * r[1]}`)
 }
 
 const loi = [...dem].map(([k, e]) => `CHỒNG ${k}: ${e.n * B ** 3 / 1e3 | 0} cm³ quanh (${e.p.map(Math.round).join(', ')})`)
-console.log(`kiem-khop${PHA ? ' (PHÁ THỬ — số cũ)' : ''}: ${ma.length} chi tiết có khối, lưới ${B} mm`)
-for (const s of [...loi, ...lechSo.map(s => 'SỐ ' + s), ...lechKhoi.map(s => 'KHỐI≠SỔ ' + s), ...ngoai.map(s => 'NGOÀI VÙNG ' + s)]) console.log('  ✗ ' + s)
-const n = loi.length + lechSo.length + lechKhoi.length + ngoai.length
+console.log(`kiem-khop${PHA ? " (PHÁ THỬ — số cũ)" : ""}: ${ma.length} chi tiết có khối, lưới ${B} mm ở góc trước-trái (${ngoai.length} chi tiết ngoài góc — chồng cả xe: dung-khoi.py)`)
+for (const s of [...loi, ...lechSo.map(s => 'SỐ ' + s), ...lechKhoi.map(s => 'KHỐI≠SỔ ' + s), ]) console.log('  ✗ ' + s)
+const n = loi.length + lechSo.length + lechKhoi.length
 console.log(n ? `ĐỎ: ${n} lỗi` : 'XANH: không chồng, số khớp đều khớp'); process.exit(n ? 1 : 0)

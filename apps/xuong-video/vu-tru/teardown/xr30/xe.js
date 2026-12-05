@@ -461,14 +461,50 @@ export function buildXe(M) {
     N.add(fquad(surf(3.63, 6, 0.08, 1, 0.014), surf(3.92, 6, 0.08, 1, 0.014), surf(3.92, 6, 0.08, -1, 0.014), surf(3.63, 6, 0.08, -1, 0.014), n6, M.glass));
     for (const sd of [1, -1]) win(N, 5, sd, 3.62, 3.92, 3.62, 3.92, 0.18, 0.86);
   }
-  const FX = 4.13;
+  // khối mặt bát giác nhô 0,3 m khỏi đầu thân (ảnh gốc: mặt mũi là một hộp xám dày, viền tối, ốc quanh viền)
+  const FX = 4.43;
+  {
+    const [, yb, yt] = stAt(4.12);
+    const yc = (yb + yt) / 2;
+    const ring = [];
+    for (let i = 0; i < PROF.length; i++) ring.push(P3(4.12, i, 1));
+    for (let i = PROF.length - 2; i > 0; i--) ring.push(P3(4.12, i, -1));
+    const R = (x, k) => ring.map((p) => [x, yc + (p[1] - yc) * k, p[2] * k]);
+    const frustum = (x0, x1, k0, k1, mat) => {
+      const A = R(x0, k0);
+      const B = R(x1, k1);
+      const pos = [];
+      for (let i = 0; i < A.length; i++) {
+        const j = (i + 1) % A.length;
+        const n = [0.2, (A[i][1] + A[j][1]) / 2 - yc, (A[i][2] + A[j][2]) / 2];
+        triPush(pos, A[i], B[i], B[j], n);
+        triPush(pos, A[i], B[j], A[j], n);
+      }
+      return mesh(geoOf(pos), mat);
+    };
+    N.add(frustum(4.1, FX - 0.03, 0.97, 0.93, M.grey));
+    N.add(frustum(FX - 0.03, FX, 0.93, 0.92, M.dark));
+    N.add(cap(FX, 1, M.plate, 0.92));
+    // ốc quanh viền mặt + đường ghép giữa khối
+    R(FX - 0.015, 0.935).forEach((p, i, arr) => {
+      const q = arr[(i + 1) % arr.length];
+      for (let k = 0; k < 3; k++) {
+        const u = (k + 0.5) / 3;
+        const y = p[1] + (q[1] - p[1]) * u;
+        const z = p[2] + (q[2] - p[2]) * u;
+        bolt(N, [FX + 0.002, yc + (y - yc) * 0.95, z * 0.95], [1, 0, 0], 'hex', M.bolt);
+      }
+    });
+    N.add(frustum(4.26, 4.28, 0.955, 0.952, M.dark));
+    for (const sd of [1, -1]) for (const y of [1.3, 1.68, 2.05]) bolt(N, [4.19, y, sd * 0.7], [0, 0, sd], 'hex', M.bolt);
+  }
   // lưới: tấm đen + lưới thanh dọc / ngang + khung tối bắt ốc
-  N.add(box(FX, FX + 0.02, 1.2, 1.62, -0.3, 0.3, M.black));
-  for (let i = 0; i < 9; i++) N.add(box(FX + 0.02, FX + 0.035, 1.22, 1.6, -0.28 + i * 0.07 - 0.008, -0.28 + i * 0.07 + 0.008, M.plate));
-  for (let i = 0; i < 6; i++) N.add(box(FX + 0.02, FX + 0.035, 1.25 + i * 0.065 - 0.008, 1.25 + i * 0.065 + 0.008, -0.28, 0.28, M.plate));
-  for (const [y0, y1, z0, z1] of [[1.17, 1.2, -0.33, 0.33], [1.62, 1.65, -0.33, 0.33], [1.17, 1.65, -0.33, -0.3], [1.17, 1.65, 0.3, 0.33]]) N.add(box(FX, FX + 0.05, y0, y1, z0, z1, M.dark));
-  boltRow(N, [FX + 0.05, 1.185, -0.3], [FX + 0.05, 1.185, 0.3], [1, 0, 0], 0.1);
-  boltRow(N, [FX + 0.05, 1.635, -0.3], [FX + 0.05, 1.635, 0.3], [1, 0, 0], 0.1);
+  N.add(box(FX, FX + 0.02, 1.15, 1.66, -0.34, 0.34, M.black));
+  for (let i = 0; i < 11; i++) N.add(box(FX + 0.02, FX + 0.035, 1.17, 1.64, -0.32 + i * 0.064 - 0.008, -0.32 + i * 0.064 + 0.008, M.plate));
+  for (let i = 0; i < 7; i++) N.add(box(FX + 0.02, FX + 0.035, 1.2 + i * 0.072 - 0.008, 1.2 + i * 0.072 + 0.008, -0.32, 0.32, M.plate));
+  for (const [y0, y1, z0, z1] of [[1.11, 1.15, -0.38, 0.38], [1.66, 1.7, -0.38, 0.38], [1.11, 1.7, -0.38, -0.34], [1.11, 1.7, 0.34, 0.38]]) N.add(box(FX, FX + 0.05, y0, y1, z0, z1, M.dark));
+  boltRow(N, [FX + 0.05, 1.13, -0.34], [FX + 0.05, 1.13, 0.34], [1, 0, 0], 0.085);
+  boltRow(N, [FX + 0.05, 1.68, -0.34], [FX + 0.05, 1.68, 0.34], [1, 0, 0], 0.085);
   // biển SCORPION
   const scorp = canvasTex(1024, 160, (g, w, h) => {
     g.fillStyle = '#1b1c1f';
@@ -489,7 +525,7 @@ export function buildXe(M) {
   for (const z of [-0.4, 0.4]) for (const y of [1.81, 1.95]) bolt(N, [FX + 0.03, y, z], [1, 0, 0], 'hex', M.boltW);
   // 2×2 đèn hổ phách mỗi bên lưới, vỏ đen 2 ốc
   for (const sd of [1, -1]) {
-    for (const z of [0.43, 0.6]) {
+    for (const z of [0.47, 0.63]) {
       for (const y of [1.3, 1.48]) {
         N.add(box(FX, FX + 0.045, y - 0.078, y + 0.078, sd * z - 0.075, sd * z + 0.075, M.black));
         N.add(box(FX + 0.04, FX + 0.06, y - 0.058, y + 0.058, sd * z - 0.056, sd * z + 0.056, M.amber));
@@ -504,18 +540,19 @@ export function buildXe(M) {
     N.add(box(FX, FX + 0.025, 1.7, 1.76, sd * 0.36, sd * 0.68, M.dark));
   }
   // cản trước + móc kéo đỏ + tời
-  N.add(prism([[4.1, 0.98], [4.42, 1.02], [4.42, 1.24], [4.1, 1.28]], -1.0, 1.0, M.plate, 0.03));
-  boltRow(N, [4.421, 1.13, -0.9], [4.421, 1.13, 0.9], [1, 0, 0], 0.3);
+  N.add(prism([[4.1, 0.96], [4.72, 1.0], [4.72, 1.24], [4.1, 1.3]], -1.0, 1.0, M.plate, 0.03));
+  boltRow(N, [4.721, 1.07, -0.9], [4.721, 1.07, 0.9], [1, 0, 0], 0.15);
+  boltRow(N, [4.721, 1.17, -0.9], [4.721, 1.17, 0.9], [1, 0, 0], 0.15);
   for (const sd of [1, -1]) {
-    const hook = mesh(new THREE.TorusGeometry(0.08, 0.026, 10, 24, Math.PI * 1.2), M.red, [4.48, 1.1, sd * 0.72]);
+    const hook = mesh(new THREE.TorusGeometry(0.08, 0.026, 10, 24, Math.PI * 1.2), M.red, [4.78, 1.1, sd * 0.72]);
     hook.rotation.set(0, Math.PI / 2, -Math.PI * 0.6);
     N.add(hook);
-    N.add(box(4.4, 4.46, 1.04, 1.18, sd * 0.72 - 0.06, sd * 0.72 + 0.06, M.dark));
-    bolt(N, [4.462, 1.07, sd * 0.68], [1, 0, 0]);
-    bolt(N, [4.462, 1.15, sd * 0.76], [1, 0, 0]);
+    N.add(box(4.7, 4.76, 1.04, 1.18, sd * 0.72 - 0.06, sd * 0.72 + 0.06, M.dark));
+    bolt(N, [4.762, 1.07, sd * 0.68], [1, 0, 0]);
+    bolt(N, [4.762, 1.15, sd * 0.76], [1, 0, 0]);
   }
-  N.add(cylAt(0.07, 0.5, M.dark, [4.3, 1.1, 0], 'z'));
-  N.add(cylAt(0.075, 0.36, M.steel, [4.3, 1.1, 0], 'z'));
+  N.add(cylAt(0.07, 0.5, M.dark, [4.6, 1.1, 0], 'z'));
+  N.add(cylAt(0.075, 0.36, M.steel, [4.6, 1.1, 0], 'z'));
   anchor('grille', N, FX + 0.04, 1.42, 0.2);
 
   // ============================================================ ĐUÔI XE: mặt bát giác, biển XR-30, đèn hậu, móc kéo, ống xả
@@ -597,7 +634,20 @@ export function buildXe(M) {
     const arm = part(sd > 0 ? 'armorR' : 'armorL', V(0, 2.15, sd * 1.0), V(0, 0.12, sd), 1.8, 0.1);
     const A = arm.inner;
     A.add(loft(-3.55, 3.55, [3, 4], [sd], M.white));
-    for (const x of [2.65, 1.55, -0.2, -2.2]) seam(A, x, [3, 4], [sd]);
+    // ảnh gốc: vách trên chia ô tấm dày, mỗi đường ghép một hàng ốc dọc; chừa ô số 30
+    const SEAMS = [3.05, 2.65, 2.1, 1.55, 1.0, 0.45, -0.2, -1.85, -2.2, -2.6];
+    for (const x of SEAMS) {
+      seam(A, x, [3, 4], [sd]);
+      boltRow(A, surf(x + 0.045, 4, 0.08, sd, 0.006), surf(x + 0.045, 4, 0.92, sd, 0.006), nrm(4, sd), 0.11, 'rivet', M.bolt);
+    }
+    // đường ghép ngang giữa vách trên (đoạn thân thẳng) + ô tấm nổi nhẹ xen kẽ
+    A.add(fquad(surf(-2.85, 4, 0.49, sd, 0.006), surf(2.25, 4, 0.49, sd, 0.006), surf(2.25, 4, 0.51, sd, 0.006), surf(-2.85, 4, 0.51, sd, 0.006), nrm(4, sd), M.dark));
+    for (const [x0, x1] of [[1.6, 2.05], [0.5, 0.95]]) {
+      const n4 = nrm(4, sd);
+      A.add(fquad(surf(x0, 4, 0.56, sd, 0.012), surf(x1, 4, 0.56, sd, 0.012), surf(x1, 4, 0.9, sd, 0.012), surf(x0, 4, 0.9, sd, 0.012), n4, M.grey));
+      rowOn(A, 4, 0.58, sd, x0 + 0.04, x1 - 0.04, 0.1, 'hex', M.bolt, 0.012);
+      rowOn(A, 4, 0.88, sd, x0 + 0.04, x1 - 0.04, 0.1, 'hex', M.bolt, 0.012);
+    }
     // mô-đun giáp xám nổi hai đầu, ốc viền
     for (const [x0, x1] of [[2.75, 3.45], [-3.45, -2.95]]) {
       A.add(loft(x0, x1, [4], [sd], M.grey, 0.016));
@@ -813,10 +863,10 @@ export function buildXe(M) {
   // ============================================================ BÁNH (6): lốp bóng, gai đá tròn, mâm vòm trắng, huy hiệu đỏ
   // bánh dựng hướng ra ngoài theo +z cục bộ; bánh bên trái quay nhóm 180° quanh y
   const V2 = (pts) => pts.map(([r, y]) => new THREE.Vector2(r, y));
-  const TIRE = new THREE.LatheGeometry(V2([[0.55, -0.37], [0.68, -0.4], [0.79, -0.39], [0.85, -0.34], [0.875, -0.2], [0.88, 0], [0.875, 0.2], [0.85, 0.34], [0.79, 0.39], [0.68, 0.4], [0.55, 0.37]]), 64).rotateX(Math.PI / 2);
+  const TIRE = new THREE.LatheGeometry(V2([[0.55, -0.42], [0.66, -0.47], [0.77, -0.48], [0.845, -0.45], [0.885, -0.36], [0.9, -0.19], [0.905, 0], [0.9, 0.19], [0.885, 0.36], [0.845, 0.45], [0.77, 0.48], [0.66, 0.47], [0.55, 0.42]]), 64).rotateX(Math.PI / 2);
   const RIM = new THREE.LatheGeometry(V2([[0.53, -0.36], [0.55, -0.35], [0.55, 0.35], [0.53, 0.36]]), 48).rotateX(Math.PI / 2);
   // mâm vòm: biên dạng từ trong ra ngoài (u quanh vòng, v theo điểm biên dạng → tô hình in lên đúng vòng bán kính)
-  const HUBP = [[0.31, 0.475], [0.32, 0.495], [0.42, 0.49], [0.58, 0.475], [0.7, 0.445], [0.755, 0.41], [0.75, 0.37]];
+  const HUBP = [[0.31, 0.6], [0.32, 0.625], [0.42, 0.62], [0.58, 0.6], [0.7, 0.565], [0.79, 0.51], [0.8, 0.46]];
   const HUB = new THREE.LatheGeometry(V2(HUBP), 72).rotateX(Math.PI / 2);
   const vOfR = (r) => {
     for (let j = 0; j < 5; j++) {
@@ -916,20 +966,20 @@ export function buildXe(M) {
       out.push(m4.compose(pos, q1, s).clone());
     };
     // mặt gai: 3 hàng so le × 15 khối đá to
-    [-0.25, 0, 0.25].forEach((zc, r) => {
+    [-0.32, 0, 0.32].forEach((zc, r) => {
       for (let k = 0; k < 15; k++) {
         const a = ((k + (r % 2) * 0.5 + (lr() - 0.5) * 0.1) / 15) * Math.PI * 2;
         const n = V(Math.cos(a), Math.sin(a), 0);
-        put(V(n.x * 0.9, n.y * 0.9, zc + (lr() - 0.5) * 0.02), n, 0.17, 0.085, 0.13);
+        put(V(n.x * 0.92, n.y * 0.92, zc + (lr() - 0.5) * 0.02), n, 0.19, 0.09, 0.15);
       }
     });
     // vai lốp hai bên: khối đá nghiêng ôm hông lốp
     for (const sz of [1, -1]) {
       for (let k = 0; k < 15; k++) {
         const a = ((k + 0.25) / 15) * Math.PI * 2;
-        put(V(Math.cos(a) * 0.82, Math.sin(a) * 0.82, sz * 0.37), V(Math.cos(a), Math.sin(a), sz * 0.9).normalize(), 0.15, 0.075, 0.12);
+        put(V(Math.cos(a) * 0.85, Math.sin(a) * 0.85, sz * 0.44), V(Math.cos(a), Math.sin(a), sz * 0.9).normalize(), 0.16, 0.08, 0.13);
         const b = ((k + 0.75) / 15) * Math.PI * 2;
-        put(V(Math.cos(b) * 0.73, Math.sin(b) * 0.73, sz * 0.42), V(Math.cos(b) * 0.3, Math.sin(b) * 0.3, sz).normalize(), 0.11, 0.05, 0.09);
+        put(V(Math.cos(b) * 0.86, Math.sin(b) * 0.86, sz * 0.47), V(Math.cos(b) * 0.6, Math.sin(b) * 0.6, sz).normalize(), 0.11, 0.05, 0.09);
       }
     }
     return out;
@@ -954,13 +1004,13 @@ export function buildXe(M) {
     spin.add(mesh(RIM, M.steel));
     spin.add(mesh(HUB, hubMat));
     // lõi tối + huy hiệu hoa đỏ + vòng đỏ, ốc vòng ngoài / vòng trong mâm
-    spin.add(mesh(new THREE.CircleGeometry(0.315, 40), M.black, [0, 0, 0.474], false));
-    spin.add(mesh(new THREE.CircleGeometry(0.3, 48), emblemMat, [0, 0, 0.478], false));
-    spin.add(mesh(new THREE.TorusGeometry(0.315, 0.014, 8, 48), M.red, [0, 0, 0.482], false));
-    boltRing(spin, [0, 0, 0.455], [0, 0, 1], 0.66, 18, 'hex', M.boltW);
-    boltRing(spin, [0, 0, 0.492], [0, 0, 1], 0.37, 12, 'hex', M.bolt);
+    spin.add(mesh(new THREE.CircleGeometry(0.315, 40), M.black, [0, 0, 0.604], false));
+    spin.add(mesh(new THREE.CircleGeometry(0.3, 48), emblemMat, [0, 0, 0.608], false));
+    spin.add(mesh(new THREE.TorusGeometry(0.315, 0.014, 8, 48), M.red, [0, 0, 0.612], false));
+    boltRing(spin, [0, 0, 0.578], [0, 0, 1], 0.66, 18, 'hex', M.boltW);
+    boltRing(spin, [0, 0, 0.622], [0, 0, 1], 0.37, 12, 'hex', M.bolt);
     // mờ chuyển động trên vai gai khi chạy nhanh
-    travel.add(mesh(new THREE.RingGeometry(0.76, 0.99, 64), M.blur, [0, 0, 0.46], false));
+    travel.add(mesh(new THREE.RingGeometry(0.8, 1.0, 64), M.blur, [0, 0, 0.5], false));
     const blur = travel.children[travel.children.length - 1];
     // mô-tơ trong moay-ơ + kẹp phanh đỏ (không quay)
     travel.add(cylAt(0.44, 0.3, M.dark, [0, 0, -0.2], 'z', 32));
@@ -971,7 +1021,7 @@ export function buildXe(M) {
     travel.add(box(-0.1, 0.1, 0.4, 0.52, -0.38, -0.22, M.red));
     bolt(travel, [-0.06, 0.52, -0.3], [0, 1, 0]);
     bolt(travel, [0.06, 0.52, -0.3], [0, 1, 0]);
-    if (i === 0) anchor('wheel', spin, 0, 0, 0.48);
+    if (i === 0) anchor('wheel', spin, 0, 0, 0.62);
     wheels.push({wp, travel, spin, blur, zs});
   });
 

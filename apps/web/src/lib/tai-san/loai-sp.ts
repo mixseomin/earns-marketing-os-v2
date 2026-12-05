@@ -12,7 +12,7 @@ export const LOAI_SP: { key: LoaiSp; chu: string; moTa: string }[] = [
   { key: 'extension', chu: 'Extension', moTa: 'tiện ích trình duyệt (Chrome Web Store…)' },
   { key: 'plugin', chu: 'Plugin', moTa: 'plugin WordPress' },
   { key: 'course', chu: 'Khoá học', moTa: 'Udemy và khoá học khác' },
-  { key: 'mo_hinh_3d', chu: 'Mô hình 3D', moTa: 'CGTrader, TurboSquid, Sketchfab…' },
+  { key: 'mo_hinh_3d', chu: 'Mô hình 3D', moTa: 'CGTrader, TurboSquid, Cults3D, RenderHub, Fab…' },
   { key: 'tai_lieu_so', chu: 'Tài liệu số', moTa: 'cheatsheet, prompt toolkit, playbook bán trên Gumroad' },
   { key: 'phan_mem', chu: 'Phần mềm trading', moTa: 'EA / chỉ báo MQL5 Market' },
   { key: 'api', chu: 'API', moTa: 'API bán trên RapidAPI' },
@@ -24,7 +24,7 @@ export const LOAI_SP: { key: LoaiSp; chu: string; moTa: string }[] = [
 const BO_NEN = new Set(['mos', 'chaturbate', 'stripcash']);
 const NEN_LOAI: Record<string, LoaiSp> = {
   kdp: 'sach', etsy: 'sach', 'app-store': 'app', 'ms-store': 'app', 'google-play': 'app', 'chrome-web-store': 'extension', 'firefox-addons': 'extension',
-  'wordpress.org': 'plugin', udemy: 'course', course: 'course', teachable: 'course', cgtrader: 'mo_hinh_3d', turbosquid: 'mo_hinh_3d', sketchfab: 'mo_hinh_3d',
+  'wordpress.org': 'plugin', udemy: 'course', course: 'course', teachable: 'course', cgtrader: 'mo_hinh_3d', turbosquid: 'mo_hinh_3d', sketchfab: 'mo_hinh_3d', cults3d: 'mo_hinh_3d', renderhub: 'mo_hinh_3d', fab: 'mo_hinh_3d', printables: 'mo_hinh_3d', myminifactory: 'mo_hinh_3d',
   'mql5-market': 'phan_mem', rapidapi: 'api', astrolas: 'saas', stripe: 'saas', gumroad: 'tai_lieu_so',
 };
 /** Gumroad: cửa hàng puzzle bán sách printable, không phải tài liệu số. */

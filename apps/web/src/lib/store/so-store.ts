@@ -28,6 +28,8 @@ export type Store = { ma: string; ten: string; loai: LoaiStore; trang_thai: Tran
 export const KHUON_NHOM: { ma: string; ten: string; buoc: boolean | LoaiStore; muc?: string[]; vi_sao: string }[] = [
   { ma: 'triet-ly', ten: '🧭 Triết lý', buoc: true, vi_sao: 'luật mọi sản phẩm của store phải theo' },
   { ma: 'mo-ta', ten: '📝 Mô tả store', buoc: true, muc: ['Store bán gì', 'Nền tảng'], vi_sao: 'bán gì, cho ai, chạy trên tài khoản nào' },
+  { ma: 'quy-trinh', ten: '🛠 Quy trình', buoc: true, muc: ['Sản xuất', 'Đăng bán'],
+    vi_sao: 'sản phẩm làm ra bằng gì (repo / lệnh / máy), lên chợ bằng đường nào và ai bấm — dây chuyền máy gom ở khối 🏭 đối chiếu với đây' },
   { ma: 'noi-dang', ten: '🌐 Nơi đăng', buoc: true, vi_sao: 'mọi nơi store đang / sẽ bán, mỗi nơi một link + trạng thái' },
   { ma: 'nhan-dien', ten: '🎨 Nhận diện', buoc: 'thuong_hieu', vi_sao: 'logo + bảng màu của thương hiệu' },
   { ma: 'phan-tich', ten: '🔍 Phân tích', buoc: false, vi_sao: 'bảng so sánh, thử nghiệm' },
@@ -91,19 +93,41 @@ const sach = (u: string | null | undefined) => goc(u).split(/[?#]/)[0]!;
 
 /** Nhóm của một store để vẽ: 🛒 Sản phẩm (sổ bán + trang công khai, khử trùng theo link; luôn có) → 📣 Kênh social (luôn có)
  *  → nhóm sổ tay. Nhóm rỗng vẫn hiện một dòng nói rõ "chưa có" để không ai tưởng widget quên. */
+/** Các chặng của một sản phẩm trong sổ bán (trangThai), theo thứ tự đi tới lúc bán. Chặng lạ giữ nguyên chữ, xếp cuối. */
+export const CHANG_SX: [string, string][] = [['du_kien', 'dự kiến'], ['dang_lam', 'đang làm'], ['san_sang', 'sẵn sàng'], ['cho_duyet', 'chờ duyệt'],
+  ['dang_ban', 'đang bán'], ['ngung', 'ngừng']];
+const nhanChang = (t: string) => CHANG_SX.find((c) => c[0] === t)?.[1] ?? t;
+const thuChang = (t: string) => { const i = CHANG_SX.findIndex((c) => c[0] === t); return i < 0 ? CHANG_SX.length : i; };
+/** Đếm sản phẩm theo chặng (bỏ chặng 0), để widget ghi "14 sẵn sàng · 8 đang làm". */
+export function demChang(sp: DongSp[]): [string, number][] {
+  const m = new Map<string, number>();
+  for (const d of sp) m.set(d.x.trangThai, (m.get(d.x.trangThai) ?? 0) + 1);
+  return [...m.entries()].sort((a, b) => thuChang(a[0]) - thuChang(b[0])).map(([t, n]) => [nhanChang(t), n]);
+}
+const DANG_SX = new Set(['du_kien', 'dang_lam', 'san_sang', 'cho_duyet']);
+/** Sản phẩm chưa tới tay người mua (dự kiến → chờ duyệt): cột "Đang sx" + khối 🏭. */
+export const laDangSx = (d: DongSp) => DANG_SX.has(d.x.trangThai);
+
+/** Nhóm của một store để vẽ: 🛒 Sản phẩm (CHỈ món đang bán: sổ bán + trang công khai, khử trùng theo link; luôn có)
+ *  → 🏭 Dây chuyền (món chưa bán / đã ngừng, theo chặng; luôn có) → 📣 Kênh social (luôn có) → nhóm sổ tay theo KHUON_NHOM.
+ *  Nhóm rỗng vẫn hiện một dòng nói rõ "chưa có" để không ai tưởng widget quên. */
 export function nhomStore(st: Store, dong: DongSp[], trang: SpTrang[] = []): NhomStore[] {
-  const sp = spCuaStore(st, dong);
-  const daCo = new Set(sp.map((d) => sach(d.x.url)));
-  const tuSo: MucStore[] = sp.map((d) => ({ ten: d.x.ten, anh: d.x.anh ?? undefined, link: d.x.url ?? undefined,
-    phu: [d.x.trangThai === 'dang_ban' ? 'đang bán' : d.x.trangThai, d.x.gia != null ? `$${d.x.gia}` : null, d.x.don != null ? `${d.x.don} đơn` : null].filter(Boolean).join(' · ') }));
+  const tat = spCuaStore(st, dong), sp = tat.filter((d) => d.x.trangThai === 'dang_ban');
+  const daCo = new Set(tat.map((d) => sach(d.x.url)));
+  const dongMuc = (d: DongSp): MucStore => ({ ten: d.x.ten, anh: d.x.anh ?? undefined, link: d.x.url ?? undefined,
+    phu: [nhanChang(d.x.trangThai), d.x.gia != null ? `$${d.x.gia}` : null, d.x.don != null ? `${d.x.don} đơn` : null].filter(Boolean).join(' · ') });
   const tuTrang: MucStore[] = trang.filter((t) => !daCo.has(sach(t.url))).map((t) => ({ ten: t.ten, anh: t.anh, link: t.url,
     phu: ['đang bán', t.gia != null ? `${t.tien && t.tien !== 'USD' ? t.tien + ' ' : '$'}${t.gia}` : null, t.mo_ta].filter(Boolean).join(' · ') }));
-  const hang = [...tuSo, ...tuTrang];
-  const sanPham: NhomStore = { ma: 'san-pham', ten: '🛒 Sản phẩm', mo_ta: `đọc từ ${st.nen} (sổ bán + trang công khai), không ghi tay`,
+  const hang = [...sp.map(dongMuc), ...tuTrang];
+  const sanPham: NhomStore = { ma: 'san-pham', ten: '🛒 Sản phẩm', mo_ta: `món đang bán, đọc từ ${st.nen} (sổ bán + trang công khai), không ghi tay`,
     muc: hang.length ? hang : [{ ten: 'Chưa có sản phẩm nào đang bán', chu: `Trang ${st.url} chưa liệt kê sản phẩm.` }] };
+  const chua = tat.filter((d) => d.x.trangThai !== 'dang_ban').sort((a, b) => thuChang(a.x.trangThai) - thuChang(b.x.trangThai));
+  const dayChuyen: NhomStore = { ma: 'day-chuyen', ten: '🏭 Dây chuyền',
+    mo_ta: chua.length ? demChang(chua).map(([t, n]) => `${n} ${t}`).join(' · ') : 'món chưa bán, theo chặng — đọc từ sổ bán',
+    muc: chua.length ? chua.map(dongMuc) : [{ ten: 'Chưa có món nào đang sản xuất', chu: 'Sổ bán không có món nào ở chặng dự kiến / đang làm / sẵn sàng / chờ duyệt / ngừng của store này.' }] };
   const ks = st.social ?? [];
   const social: NhomStore = { ma: 'social', ten: '📣 Kênh social', mo_ta: 'kênh chính thức của store',
     muc: ks.length ? ks.map((k) => ({ ten: `${k.nen} · ${k.ten}`, link: k.url, chu: k.url, phu: k.tk ? `vault #${k.tk}` : undefined }))
       : [{ ten: 'Chưa có kênh social chính thức', chu: 'Store chưa có trang Pinterest / Instagram / TikTok / YouTube / Facebook nào. Lập kênh xong thì ghi vào "social" của store trong apps/web/src/lib/store/so-store.json.' }] };
-  return [sanPham, social, ...st.nhom];
+  return [sanPham, dayChuyen, social, ...st.nhom];
 }

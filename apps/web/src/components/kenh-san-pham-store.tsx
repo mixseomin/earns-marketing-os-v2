@@ -9,14 +9,14 @@ import { MenuBaCham } from '@/components/ui/menu-ba-cham';
 import { SiteFavicon } from '@/components/ui/site-favicon';
 import { extLinkProps } from '@/lib/external-url';
 import { pkCua } from '@/lib/ho-nen';
-import { nhomStore, shopChuaVaoSo, lechChuan, NHAN_TRANG_THAI, spCuaStore, type MucStore, type NhomStore, type SpTrang, type Store } from '@/lib/store/so-store';
+import { nhomStore, shopChuaVaoSo, lechChuan, laDangSx, NHAN_TRANG_THAI, spCuaStore, type MucStore, type NhomStore, type SpTrang, type Store } from '@/lib/store/so-store';
 import type { DongSp } from '@/lib/tai-san/loai-sp';
 
 const so = (n: number | null | undefined) => (n == null ? '–' : n.toLocaleString('vi-VN'));
 const mo: React.CSSProperties = { color: 'var(--fg-4)' };
 const MO_TA_PANEL = 'mỗi store một dòng · ▸ mở các khối · "–" = chưa đo';
 
-type TomStore = { ma: string; ten: string; st: Store; nhom: NhomStore[]; sp: number; don: number | null; social: number; muc: number };
+type TomStore = { ma: string; ten: string; st: Store; nhom: NhomStore[]; sp: number; sx: number; don: number | null; social: number; muc: number };
 type Dong = { loai: 'store'; s: TomStore }
   | { loai: 'nhom'; s: TomStore; n: NhomStore }
   | { loai: 'muc'; s: TomStore; n: NhomStore; m: MucStore; i: number }
@@ -28,9 +28,9 @@ const laTrong = (n: NhomStore) => n.muc.length === 1 && !n.muc[0]!.link && !n.mu
 const khoaChu = (s: TomStore, n: NhomStore, i: number) => `chu|${s.ma}:${n.ma}|${i}`;
 
 function tom(st: Store, dong: DongSp[], trang: SpTrang[]): TomStore {
-  const nhom = nhomStore(st, dong, trang), sp = nhom.find((n) => n.ma === 'san-pham')!, ds = spCuaStore(st, dong);
+  const nhom = nhomStore(st, dong, trang), sp = nhom.find((n) => n.ma === 'san-pham')!, ds = spCuaStore(st, dong), sx = ds.filter(laDangSx).length;
   const don = ds.some((d) => d.x.don != null) ? ds.reduce((a, d) => a + (d.x.don ?? 0), 0) : null;
-  return { ma: st.ma, ten: st.ten, st, nhom, sp: laTrong(sp) ? 0 : sp.muc.length, don, social: st.social?.length ?? 0,
+  return { ma: st.ma, ten: st.ten, st, nhom, sp: laTrong(sp) ? 0 : sp.muc.length, sx, don, social: st.social?.length ?? 0,
     muc: nhom.reduce((a, n) => a + (laTrong(n) ? 0 : n.muc.length), 0) };
 }
 
@@ -86,8 +86,10 @@ export function KenhSanPhamStore({ stores, dong, trang = {} }: { stores: Store[]
         : d.loai === 'chu' ? <OChuCay>{d.m.chu}</OChuCay>
         : d.loai === 'nhom' ? <ONhomCay gap={cay.gap.has(`${d.s.ma}:${d.n.ma}`)} onDoi={() => cay.doiGap(`${d.s.ma}:${d.n.ma}`)} ten={d.n.ten} so={laTrong(d.n) ? 0 : d.n.muc.length} />
         : d.loai === 'muc' ? oMuc(d) : oStore(d.s) },
-    { key: 'sp', header: 'Sản phẩm', width: 84, sortValue: chiS((s) => s.sp), cellTitle: (d) => (laS(d) ? 'sản phẩm đang bán (sổ bán + trang công khai)' : undefined),
+    { key: 'sp', header: 'Đang bán', width: 80, sortValue: chiS((s) => s.sp), cellTitle: (d) => (laS(d) ? 'món đang bán (sổ bán + trang công khai)' : undefined),
       cell: (d) => (!laS(d) ? null : d.s.sp ? <b style={{ fontVariantNumeric: 'tabular-nums' }}>{so(d.s.sp)}</b> : <span style={mo}>0</span>) },
+    { key: 'sx', header: 'Đang sx', width: 76, sortValue: chiS((s) => s.sx), cellTitle: (d) => (laS(d) ? 'món dự kiến / đang làm / sẵn sàng / chờ duyệt — xem khối 🏭 Dây chuyền' : undefined),
+      cell: (d) => (!laS(d) ? null : d.s.sx ? so(d.s.sx) : <span style={mo}>0</span>) },
     { key: 'don', header: 'Đơn', width: 64, sortValue: chiS((s) => s.don), cellTitle: (d) => (laS(d) ? '"–" = nền chưa có máy đọc đơn (khác 0)' : undefined),
       cell: (d) => (!laS(d) ? null : d.s.don == null ? <span style={mo}>–</span> : so(d.s.don)) },
     { key: 'social', header: 'Kênh social', width: 92, sortValue: chiS((s) => s.social), cell: (d) => (!laS(d) ? null : d.s.social ? so(d.s.social) : <span style={mo}>0</span>) },

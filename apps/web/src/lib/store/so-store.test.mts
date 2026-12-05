@@ -13,11 +13,11 @@ for (const s of STORES) {
   assert.deepEqual(l.sai, [], `${s.ma} lệch khuôn: ${l.sai.join('; ')}`);
   assert.ok(l.thieu.every((t) => ['logo', 'bộ nhận diện'].includes(t)), `${s.ma}: thiếu lạ ${l.thieu}`);
 }
-const thieuLogo = STORES.filter((s) => lechChuan(s).thieu.length).map((s) => s.ma).sort();
-assert.deepEqual(thieuLogo, ['codecrate', 'front-porch-puzzles', 'win-tips'], 'chỉ 3 thương hiệu chưa có logo thật');
+const thieu = STORES.filter((s) => lechChuan(s).thieu.length).map((s) => s.ma);
+assert.deepEqual(thieu, [], 'mọi store đủ khuôn (logo + nhận diện + quy trình)');
 const hong = { ...STORES[1]!, nhom: [...STORES[1]!.nhom].reverse(), khau_hieu: '' };
 assert.ok(lechChuan(hong).sai.length >= 2, 'lechChuan bắt sai thứ tự + thiếu khẩu hiệu');
-assert.ok(KHUON_NHOM.slice(0, 3).every((k) => k.buoc === true), 'triết lý / mô tả / nơi đăng bắt buộc mọi store');
+assert.ok(KHUON_NHOM.slice(0, 4).every((k) => k.buoc === true), 'triết lý / mô tả / quy trình / nơi đăng bắt buộc mọi store');
 for (const s of STORES) {
   if (s.logo) assert.ok(existsSync(pub + s.logo), `thiếu logo ${s.logo}`);
   assert.ok([s.shop].flat().every((k) => /^[a-z0-9.-]+:/.test(k)), `${s.ma}: khoá shop dạng <nền>:<handle>`);
@@ -43,7 +43,14 @@ const ds = [sp('gumroad:jalistudio', 'https://x.com/a'), sp('gumroad:makalyn', '
 assert.equal(spCuaStore(jali!, ds).length, 2, 'khớp theo khoá shop hoặc link dưới url store, không khớp tiền tố tên');
 assert.equal(nhomStore(jali!, ds)[0]!.ma, 'san-pham');
 const rong = nhomStore(jali!, []);
-assert.deepEqual(rong.slice(0, 2).map((n) => n.ma), ['san-pham', 'social'], 'nhóm sản phẩm + social luôn có');
+assert.deepEqual(rong.slice(0, 3).map((n) => n.ma), ['san-pham', 'day-chuyen', 'social'], 'nhóm sản phẩm + dây chuyền + social luôn có');
+assert.match(rong[1]!.muc[0]!.ten, /Chưa có/, 'dây chuyền rỗng nói rõ');
+// dây chuyền: món chưa bán tách khỏi 🛒, xếp theo chặng
+const sx = (t: string, u: string) => ({ ...sp('gumroad:jalistudio', u), x: { ...(sp('gumroad:jalistudio', u) as any).x, trangThai: t, ten: t } }) as never;
+const dc = nhomStore(jali!, [sx('san_sang', 'https://x/1'), sx('dang_ban', 'https://x/2'), sx('du_kien', 'https://x/3')]);
+assert.deepEqual(dc[0]!.muc.map((m) => m.ten), ['dang_ban'], '🛒 chỉ món đang bán');
+assert.deepEqual(dc[1]!.muc.map((m) => m.ten), ['du_kien', 'san_sang'], '🏭 theo thứ tự chặng');
+assert.equal(dc[1]!.mo_ta, '1 dự kiến · 1 sẵn sàng');
 assert.match(rong[0]!.muc[0]!.ten, /Chưa có/, 'rỗng thì nói rõ chưa có');
 const trang = [{ url: 'https://jalistudio.gumroad.com/l/jali-star-ring?x=1', ten: 'Trùng' }, { url: 'https://jalistudio.gumroad.com/l/moi', ten: 'Mới', gia: 9 }];
 const g = nhomStore(jali!, ds, trang)[0]!.muc;
@@ -57,3 +64,10 @@ assert.deepEqual(shopChuaVaoSo([jali!, nhieu], ds2).map((c) => c.khoa), ['gumroa
 const khoaSo = new Set(STORES.flatMap((s) => [s.shop].flat()));
 assert.equal(khoaSo.size, STORES.flatMap((s) => [s.shop].flat()).length, 'một khoá shop chỉ thuộc một store');
 console.log('so-store: đạt', STORES.length, 'store');
+
+// Quy trình: mỗi store có đủ hai mục Sản xuất + Đăng bán, chữ không rỗng
+for (const st of STORES) {
+  const q = st.nhom.find((n) => n.ma === 'quy-trinh');
+  assert.ok(q, `${st.ma} thiếu nhóm quy trình`);
+  for (const m of ['Sản xuất', 'Đăng bán']) assert.ok(q!.muc.some((x) => x.ten === m && (x.chu ?? '').length > 10), `${st.ma}: quy trình thiếu mục ${m}`);
+}

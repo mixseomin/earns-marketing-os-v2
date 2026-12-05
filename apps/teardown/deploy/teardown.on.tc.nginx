@@ -8,6 +8,7 @@ server {
   ssl_certificate /etc/letsencrypt/live/on.tc/fullchain.pem;
   ssl_certificate_key /etc/letsencrypt/live/on.tc/privkey.pem;
   root /opt/earns-marketing-os-v2/apps/teardown/public;
+  charset utf-8; charset_types text/html text/css application/javascript application/json text/plain;
   add_header X-Robots-Tag "noindex, nofollow" always;
   gzip on; gzip_types text/css application/javascript image/svg+xml application/json; gzip_min_length 1024;
   auth_request /_mos2auth;

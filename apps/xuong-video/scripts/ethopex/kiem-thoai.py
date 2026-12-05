@@ -52,7 +52,11 @@ _MAU_CHO = re.compile(r"\s*\|?\s*(" + "|".join(re.escape(x) for x in CHO_FREE) +
 # creative anh đã duyệt kẹt mãi ở Chờ lên (cho_len 105–107, 28/11/2026). Gỡ tối đa 3 ký tự không phải chữ/số (hoặc một "I/l/1" đứng một mình) DÍNH LIỀN nhãn —
 # chỉ ở NHÃN, không ở nút: mũi tên cạnh nút "Watch For Free" vẫn là mũi tên chỉ trỏ, vẫn chặn.
 _NHAN_FREE = sorted({v[0] for v in CQ.LOP_FREE.values()}, key=len, reverse=True)
-_MAU_NHAN = re.compile(r"\s*\|?\s*(?:[^\w\s|]{1,3}\s*)?(" + "|".join(re.escape(x) for x in _NHAN_FREE) + r")(?:\s*[^\w\s|]{1,3}|\s+[Il1](?=\s*(?:\||$)))?\s*\|?", re.I)
+# HOA VĂN RƠI SANG DÒNG TÊN PHIM (anh 05/12/2026 "chúng mày ko tự sửa với nhau hiện ra đây làm gì" — cho_len 394 / 409 / 416): Vision tách hoa văn bên phải nhãn thành
+# "ALL EPISODES RELEASED | → 1995:4 | Picked Up a…" — mũi tên nằm SAU dấu ngăn nên mẫu cũ không gỡ, creative đã duyệt kẹt ở Chờ lên. Gỡ thêm hoa văn ngay sau "nhãn |"
+# khi thứ đứng sau nó KHÔNG phải nút / lời kêu gọi (mũi tên trước "WATCH FREE", "Watch For Free", "Tap…" vẫn là mũi tên chỉ trỏ → vẫn chặn).
+_SAU_HOA_VAN = "|".join(re.escape(x) for x in CHO_FREE) + r"|watch|ver\b|m[ií]ra|tap\b|toca|clic|learn|m[aá]s\b|download|descarga"
+_MAU_NHAN = re.compile(r"\s*\|?\s*(?:[^\w\s|]{1,3}\s*)?(" + "|".join(re.escape(x) for x in _NHAN_FREE) + r")(?:\s*\|\s*[^\w\s|]{1,3}(?=\s*[^\s|])(?!\s*(?:" + _SAU_HOA_VAN + r"))|\s*[^\w\s|]{1,3}|\s+[Il1](?=\s*(?:\||$)))?\s*\|?", re.I)
 # OCR ĐỌC SAI MỘT HAI CHỮ của chính câu Free nhà vẽ ("NATCH FREE" — cho_len 123 "Step Back", 28/11/2026: 24 khung đúng, 1 khung sai → cả bản kẹt).
 # Đoạn chữ (tách theo "|") dài lệch ≤ 1 chữ VÀ giống câu Free nhà ≥ 85% (so chữ + số, bỏ cách / dấu) thì coi là câu đó. Đoạn có mũi tên KHÔNG gỡ (mũi tên cạnh nút vẫn chặn);
 # đoạn dài hơn / có thêm chữ ("WATCH FREE · TAP LEARN MORE", "Watch for free for a limited time") giống thấp → vẫn chặn.
@@ -160,6 +164,11 @@ def tu_kiem():
         assert not soat(c, True), "hoa văn nhãn Free nhà phải qua: %s (khớp %s)" % (c, soat(c, True))
     for c in ("→ ALL EPISODES RELEASED I | X | → WATCH FREE", "ALL EPISODES RELEASED | WATCH MORE →", "→ X | ALL EPISODES RELEASED"): assert soat(c, True), "mũi tên ngoài nhãn vẫn chặn: " + c
     assert soat("→ ALL EPISODES RELEASED I | X"), "không cờ --free thì hoa văn vẫn chặn"
+    # hoa văn rơi sang dòng tên phim (cho_len 394 / 409 / 416, 05/12/2026): qua khi có cờ; mũi tên ngay trước nút / lời kêu gọi vẫn chặn
+    for c in ("ALL EPISODES RELEASED | → 1995:4 | Picked Up a | BILLONARE HUSBAND | Son Christmas Eves | WATCH FREE", "ALL EPISODES RELEASED | →A Understand Animals, | I Saved My Aquarium's | WATCH FREE", "Todos los episodios ya disponibles | → X | VER GRATIS"):
+        assert not soat(c, True), "hoa văn rơi sang tên phim phải qua: %s (khớp %s)" % (c, soat(c, True))
+    for c in ("ALL EPISODES RELEASED | → WATCH FREE", "ALL EPISODES RELEASED | → Watch For Free", "ALL EPISODES RELEASED | X | → WATCH FREE", "ALL EPISODES RELEASED | → Download now", "ALL EPISODES RELEASED | →"): assert soat(c, True), "mũi tên trước nút vẫn chặn: " + c
+    assert soat("ALL EPISODES RELEASED | → 1995:4 | X"), "không cờ --free thì hoa văn rơi dòng vẫn chặn"
     # OCR sai một hai chữ của câu Free nhà (cho_len 123, 28/11/2026): qua khi có cờ; thêm chữ / mũi tên / không cờ vẫn chặn
     for c in ("ALL EPISODES RELEASED | Step Back! | That Homeless | Man Is Not to be Messed with | NATCH FREE", "ALL EPISODES RELEASFD | X | WATCH FRFE", "X | VER GRATlS"):
         assert not soat(c, True), "câu Free nhà OCR lệch phải qua: %s (khớp %s)" % (c, soat(c, True))

@@ -41,6 +41,9 @@ export interface DataColumn<T> {
   cellRowStyle?: (row: T, index: number, truoc?: T) => CSSProperties | undefined; // kiểu riêng ô này theo dòng (vd làm mờ ô của dòng chờ giờ chạy mà ô trạng thái vẫn rõ — etp2 #1881); truoc = dòng vẽ NGAY TRÊN trong cùng nhóm (etp2: chỉ mờ khi chung bài post với dòng trên)
   onCellClick?: (row: T, index: number) => void;             // click THIS cell (stops row propagation)
   total?: (rows: T[], o?: { tong?: boolean }) => ReactNode;     // if ANY column sets this, a totals row renders · o.tong = dòng Tổng cuối bảng (không phải dòng nhóm)
+  // DÒNG NHÓM: ô tổng của cột này KHÔNG chặn tên nhóm tràn sang — tên gộp luôn cột này, ô tổng (vd nút ＋) đứng sát mép phải ô gộp = mép phải cột này,
+  // vẫn thẳng cột với ô của dòng con; cột này là cột CUỐI ô gộp (etp2 #2059 anh 05/12/2026 "Tận dụng khoảng trống này": ô TT dòng phim chỉ có nút ＋ mà chặn tên phim)
+  totalVaoTen?: boolean;
   // Sort: set this → header becomes clickable, cycles ↑asc → ↓desc → off. Return the comparable
   // value for a row (number sorts numerically, string via localeCompare; null/undefined sort last).
   // Omit → column not sortable (e.g. action/icon columns). Sort is client-side + uncontrolled.
@@ -713,11 +716,14 @@ export function DataTable<T>({
     // cột CÓ hàm tổng nhưng trả trống cho đúng nhóm này cũng là chỗ trống → tên tràn qua luôn (etp2 #1823 anh 24/11/2026 "tận dụng không gian này để mở rộng tên phim": ô TT dòng phim trống vì đồng hồ sản xuất tạm ẩn mà tên vẫn bị cắt)
     const tongNhom = visible.map((c, ci) => (ci > 0 && c.total ? c.total(nh.rows) : null));
     let gop = 1; while (gop < visible.length && (tongNhom[gop] == null || tongNhom[gop] === false)) gop++;
+    // cột totalVaoTen: gộp nốt cột đó vào ô tên, ô tổng của nó đứng mép phải ô gộp (etp2 #2059)
+    const duoi = gop < visible.length && visible[gop]!.totalVaoTen ? tongNhom[gop++] : null;
     const doiNhom = () => (tree && groupBy ? tree.onOpen([`g:${nh.v}`], gap) : setDongNhom((d) => (gap ? d.filter((x) => x !== nh.v) : [...d, nh.v])));
     return <tr key={`g:${nh.v}`} className={dinh ? 'dt-nhom dt-nhom-dinh' : 'dt-nhom'} data-nhom={dinh ? undefined : nh.v} onClick={doiNhom} style={{ cursor: 'pointer', background: 'var(--bg-2)' }}>
       {visible.map((c, ci) => (ci > 0 && ci < gop ? null :
         <td key={c.key} colSpan={ci === 0 && gop > 1 ? gop : undefined} style={{ ...cellStyle(c, { fontWeight: 700, background: 'var(--bg-2)', ...(ci === 0 ? { textAlign: 'left', color: 'var(--fg-1)' } : {}) }, ci), ...(ci === 0 && gop > 1 ? { width: undefined, maxWidth: undefined } : {}) }}>
-          {ci === 0 ? ((x: ReactNode) => (gop > 1 ? <div style={{ maxWidth: 600, overflow: 'hidden' }}>{x}</div> : x))(groupBy?.label ? <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, maxWidth: '100%' }}><span style={{ width: 12, flex: 'none', color: 'var(--fg-3)' }}>{gap ? '▸' : '▾'}</span>{groupBy.label(nh.v, nh.rows)}</span>
+          {ci === 0 ? ((x: ReactNode) => (duoi != null ? <div data-nhom-duoi style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 0 }}><div style={{ flex: 1, minWidth: 0, maxWidth: 600, overflow: 'hidden', display: 'flex' }}>{x}</div><div style={{ flex: 'none', marginLeft: 'auto' }}>{duoi}</div></div>
+            : gop > 1 ? <div style={{ maxWidth: 600, overflow: 'hidden' }}>{x}</div> : x))(groupBy?.label ? <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, maxWidth: '100%', flex: 1, minWidth: 0 }}><span style={{ width: 12, flex: 'none', color: 'var(--fg-3)' }}>{gap ? '▸' : '▾'}</span>{groupBy.label(nh.v, nh.rows)}</span>
             : <>{gap ? '▸' : '▾'} {nh.v} <span style={{ color: 'var(--fg-3)', fontWeight: 400 }}>· {nh.rows.length}</span></>) : tongNhom[ci]}
         </td>
       ))}

@@ -15,7 +15,8 @@ export type MucStore = {
 export type NhomStore = { ma: string; ten: string; mo_ta?: string; muc: MucStore[] };
 /** Kênh social chính thức của store — chỉ ghi kênh CÓ THẬT (đã lập, đã kiểm link). */
 export type KenhSocial = { nen: string; ten: string; url: string; tk?: number };
-export type Store = { ma: string; ten: string; nen: string; shop: string; url: string; tk?: number; logo: string; khau_hieu?: string; social?: KenhSocial[]; nhom: NhomStore[] };
+/** `shop`: khoá shop trong sổ bán (docTaiSanBan `khoa`, vd 'gumroad:codecrate', 'kdp:htuan82') — một thương hiệu bán trên nhiều nền thì ghi mảng. */
+export type Store = { ma: string; ten: string; nen: string; shop: string | string[]; url: string; tk?: number; logo?: string; khau_hieu?: string; social?: KenhSocial[]; nhom: NhomStore[] };
 /** Sản phẩm đọc từ trang công khai của store (trang-cong-khai.ts) — khai ở đây để hàm vẽ thuần, test được. */
 export type SpTrang = { url: string; ten: string; mo_ta?: string; gia?: number; tien?: string; anh?: string };
 
@@ -29,8 +30,17 @@ const goc = (u: string | null | undefined) => (u ?? '').replace(/^https?:\/\//, 
 /** Sản phẩm của store trong dữ liệu bán: shop khớp khoá `shop`, HOẶC link sản phẩm nằm dưới url store
  *  (store con Gumroad dùng chung token tài khoản mẹ → khoá shop là handle mẹ, chỉ link mới chỉ đúng store). */
 export function spCuaStore(st: Pick<Store, 'shop' | 'url'>, dong: DongSp[]): DongSp[] {
-  const g = goc(st.url);
-  return dong.filter((d) => d.s.khoa === st.shop || (!!g && goc(d.x.url).startsWith(g + '/')));
+  const g = goc(st.url), khoa = new Set([st.shop].flat());
+  return dong.filter((d) => khoa.has(d.s.khoa) || (!!g && goc(d.x.url).startsWith(g + '/')));
+}
+
+/** SỔ LÀ NGUỒN DUY NHẤT (anh 05/12/2026: "tập hợp mọi kênh sản phẩm đang có về đây! Đây sẽ là source of truth"):
+ *  shop nào có sản phẩm trong dữ liệu bán mà chưa store nào trong sổ nhận → trả về để widget kêu to "chưa vào sổ". */
+export function shopChuaVaoSo(stores: Pick<Store, 'shop' | 'url'>[], dong: DongSp[]): { khoa: string; ten: string; sp: number }[] {
+  const nhan = new Set(stores.flatMap((st) => spCuaStore(st, dong)));
+  const ra = new Map<string, { khoa: string; ten: string; sp: number }>();
+  for (const d of dong) if (!nhan.has(d)) { const o = ra.get(d.s.khoa) ?? { khoa: d.s.khoa, ten: d.s.ten, sp: 0 }; o.sp++; ra.set(d.s.khoa, o); }
+  return [...ra.values()];
 }
 
 const sach = (u: string | null | undefined) => goc(u).split(/[?#]/)[0]!;

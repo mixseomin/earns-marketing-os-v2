@@ -1,5 +1,5 @@
 {
-  "_ghi_chu": "SỔ STORE (anh 04/12/2026): mỗi store là một mục, tổ chức như sổ kênh nội dung — nhiều nhóm (triết lý, mô tả, nhận diện, phân tích, mẫu sản xuất, khuôn…), mỗi nhóm phân trang trên màn Kênh sản phẩm (/home?man=sanpham, widget D10). Ảnh / tệp đặt ở apps/web/public/store/<mã store>/ rồi trỏ bằng đường /store/<mã store>/…; TÊN NHÓM NGẮN: emoji + tối đa 3 chữ, không '·', ngoặc, nháy (anh góp ý #2055) — chi tiết ghi vào mo_ta / mục, bài kiểm chặn; nhóm '🛒 Sản phẩm' máy tự gom từ dữ liệu bán (shop khớp khoá 'shop'). Kiểm: node_modules/.bin/tsx apps/web/src/lib/store/so-store.test.mts",
+  "_ghi_chu": "SỔ STORE = NGUỒN DUY NHẤT của mọi kênh sản phẩm (anh 05/12/2026: 'tập hợp mọi kênh sản phẩm đang có về đây! Đây sẽ là source of truth'). Mỗi store một mục; 'shop' là khoá shop trong sổ bán (docTaiSanBan khoa, dạng <nền>:<handle>) — một thương hiệu bán nhiều nền thì ghi mảng; một khoá chỉ thuộc một store. Shop có sản phẩm mà chưa store nào nhận → widget D10 hiện ô cảnh báo 'chưa vào sổ'. Tổ chức như sổ kênh nội dung — nhiều nhóm (triết lý, mô tả, nhận diện, phân tích, mẫu sản xuất, khuôn…). Ảnh / tệp đặt ở apps/web/public/store/<mã store>/ rồi trỏ bằng đường /store/<mã store>/…; TÊN NHÓM NGẮN: emoji + tối đa 3 chữ, không '·', ngoặc, nháy (góp ý #2055). Nhóm '🛒 Sản phẩm' máy tự gom từ dữ liệu bán + trang công khai Gumroad. Kiểm: node_modules/.bin/tsx apps/web/src/lib/store/so-store.test.mts",
   "jali-studio": {
     "ten": "Jali Studio",
     "nen": "gumroad",
@@ -81,5 +81,20 @@
         { "ten": "Kiểm trước khi lên", "chu": "Xuất STL từng cỡ → kiểm độc lập (cạnh hở, cạnh không đa tạp, thể tích, vách mỏng nhất) → ghi kiem/<tên>-us<N>.json → số trong mô tả lấy từ tệp kiểm, không lấy từ tham số dựng." }
       ] }
     ]
-  }
+  },
+  "codecrate": { "ten": "CodeCrate", "nen": "gumroad", "shop": "gumroad:codecrate", "url": "https://codecrate.gumroad.com", "khau_hieu": "Bộ prompt AI, cheatsheet lập trình, sách hướng dẫn số", "nhom": [] },
+  "examweight": { "ten": "ExamWeight", "nen": "gumroad", "shop": "gumroad:examweight", "url": "https://examweight.gumroad.com", "tk": 505, "khau_hieu": "Ngân hàng đề luyện thi NREMT, TEAS, PTCB", "nhom": [] },
+  "front-porch-puzzles": { "ten": "Front Porch Puzzles", "nen": "gumroad", "shop": ["gumroad:frontporchpuzzles", "etsy:FrontPorchZ"], "url": "https://frontporchpuzzles.gumroad.com", "tk": 504, "khau_hieu": "Câu đố in chữ to cho người lớn tuổi — Gumroad + Etsy FrontPorchZ (vault #514)", "nhom": [] },
+  "anglebrief": { "ten": "AngleBrief", "nen": "gumroad", "shop": "gumroad:anglebrief", "url": "https://anglebrief.gumroad.com", "khau_hieu": "Báo cáo phân tích bán trên Gumroad (vault chưa có token API — sản phẩm đọc từ trang công khai)", "nhom": [] },
+  "militarycalc": { "ten": "MilitaryCalc", "nen": "gumroad", "shop": "gumroad:militarycalc", "url": "https://militarycalc.gumroad.com", "tk": 169, "khau_hieu": "Sách tiền bạc khi xuất ngũ — tài khoản đã đóng", "nhom": [] },
+  "gumroad-me": { "ten": "Gumroad tài khoản mẹ", "nen": "gumroad", "shop": "gumroad:", "url": "https://gumroad.com", "tk": 157, "khau_hieu": "Sản phẩm Gumroad chưa gắn store con (ImageCrate…)", "nhom": [] },
+  "kdp": { "ten": "KDP htuan82", "nen": "kdp", "shop": "kdp:htuan82", "url": "https://kdp.amazon.com", "tk": 511, "khau_hieu": "Sách in chữ to, lịch, sổ, sách bài tập trên Amazon KDP", "nhom": [] },
+  "app-store": { "ten": "App Store htuan82", "nen": "app-store", "shop": "app-store:htuan82", "url": "https://apps.apple.com", "tk": 470, "khau_hieu": "App iOS: MilitaryCalc, Giỗ Chạp, BigBP…", "nhom": [] },
+  "ms-store": { "ten": "Microsoft Store htuan82", "nen": "ms-store", "shop": "ms-store:htuan82", "url": "https://apps.microsoft.com", "tk": 555, "khau_hieu": "App Windows: Giỗ Chạp, Saidly, Sidecue", "nhom": [] },
+  "mql5": { "ten": "MQL5 Market", "nen": "mql5", "shop": "mql5-market:", "url": "https://www.mql5.com/en/market", "tk": 391, "khau_hieu": "Công cụ giao dịch MT5: Hedge Manager Pro, Market Regime Radar", "nhom": [] },
+  "rapidapi": { "ten": "RapidAPI", "nen": "rapidapi", "shop": "rapidapi:", "url": "https://rapidapi.com/peternohatan", "khau_hieu": "Website Traffic Analytics API", "nhom": [] },
+  "astrolas": { "ten": "Astrolas", "nen": "astrolas", "shop": "astrolas:", "url": "https://astrolas.com", "tk": 516, "khau_hieu": "Gói thành viên, báo cáo bản đồ sao, gói Star Credits", "nhom": [] },
+  "win-tips": { "ten": "Win Betting Tips", "nen": "stripe", "shop": "stripe:", "url": "https://tips.on.tc", "khau_hieu": "Gói tips trả phí qua Stripe", "nhom": [] },
+  "udemy": { "ten": "Udemy", "nen": "udemy", "shop": ["udemy:", "course:"], "url": "https://www.udemy.com", "tk": 158, "khau_hieu": "Khoá học — tài khoản Evergreen Programming bị khoá", "nhom": [] },
+  "wordpress-org": { "ten": "WordPress.org", "nen": "wordpress", "shop": "wordpress.org:", "url": "https://wordpress.org/plugins", "khau_hieu": "Plugin miễn phí: MilitaryCalc BAH Map (chờ duyệt)", "nhom": [] }
 }

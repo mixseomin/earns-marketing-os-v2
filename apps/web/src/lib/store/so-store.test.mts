@@ -1,14 +1,15 @@
 import assert from 'node:assert';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { STORES, nhomStore, spCuaStore } from './so-store';
+import { STORES, nhomStore, shopChuaVaoSo, spCuaStore } from './so-store';
 
 const jali = STORES.find((s) => s.ma === 'jali-studio');
 assert.ok(jali, 'có store jali-studio');
 assert.ok(!STORES.some((s) => s.ma.startsWith('_')), 'bỏ khoá ghi chú');
 const pub = fileURLToPath(new URL('../../../public', import.meta.url));
 for (const s of STORES) {
-  assert.ok(existsSync(pub + s.logo), `thiếu logo ${s.logo}`);
+  if (s.logo) assert.ok(existsSync(pub + s.logo), `thiếu logo ${s.logo}`);
+  assert.ok([s.shop].flat().every((k) => /^[a-z0-9.-]+:/.test(k)), `${s.ma}: khoá shop dạng <nền>:<handle>`);
   // Tên nhóm NGẮN (anh góp ý #2055): emoji + tối đa 3 chữ, không "·", ngoặc, nháy — chi tiết để trong mo_ta / mục, không nhét vào tên.
   for (const n of nhomStore(s, [])) {
     const chu = n.ten.replace(/^\P{L}+/u, '').trim();
@@ -37,4 +38,11 @@ const trang = [{ url: 'https://jalistudio.gumroad.com/l/jali-star-ring?x=1', ten
 const g = nhomStore(jali!, ds, trang)[0]!.muc;
 assert.deepEqual(g.map((m) => m.ten), ['R', 'R', 'Mới'], 'trang công khai chỉ lấp món sổ bán chưa có');
 assert.match(g[2]!.phu!, /\$9/);
+// sổ là nguồn duy nhất: shop có sản phẩm mà không store nào nhận → kêu
+const ds2 = [...ds, sp('kdp:htuan82', 'https://amazon.com/dp/1'), sp('ms-store:htuan82', 'https://apps.microsoft.com/x')];
+const nhieu = { shop: ['kdp:htuan82', 'etsy:x'], url: 'https://kdp.amazon.com' };
+assert.deepEqual(spCuaStore(nhieu, ds2).length, 1, 'shop dạng mảng');
+assert.deepEqual(shopChuaVaoSo([jali!, nhieu], ds2).map((c) => c.khoa), ['gumroad:makalyn', 'ms-store:htuan82'], 'chỉ báo shop chưa store nào nhận');
+const khoaSo = new Set(STORES.flatMap((s) => [s.shop].flat()));
+assert.equal(khoaSo.size, STORES.flatMap((s) => [s.shop].flat()).length, 'một khoá shop chỉ thuộc một store');
 console.log('so-store: đạt', STORES.length, 'store');

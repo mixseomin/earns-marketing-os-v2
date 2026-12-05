@@ -9,7 +9,7 @@ import { MenuBaCham } from '@/components/ui/menu-ba-cham';
 import { SiteFavicon } from '@/components/ui/site-favicon';
 import { extLinkProps } from '@/lib/external-url';
 import { pkCua } from '@/lib/ho-nen';
-import { nhomStore, spCuaStore, type MucStore, type NhomStore, type SpTrang, type Store } from '@/lib/store/so-store';
+import { nhomStore, shopChuaVaoSo, spCuaStore, type MucStore, type NhomStore, type SpTrang, type Store } from '@/lib/store/so-store';
 import type { DongSp } from '@/lib/tai-san/loai-sp';
 
 const so = (n: number | null | undefined) => (n == null ? '–' : n.toLocaleString('vi-VN'));
@@ -38,6 +38,7 @@ function tom(st: Store, dong: DongSp[], trang: SpTrang[]): TomStore {
 export function KenhSanPhamStore({ stores, dong, trang = {} }: { stores: Store[]; dong: DongSp[]; trang?: Record<string, SpTrang[]> }) {
   const v = useMediaViewer(), cay = useCayBang('store'), khung = useRef<HTMLDivElement>(null);
   const tomDs = useMemo(() => stores.map((st) => tom(st, dong, trang[st.ma] ?? [])), [stores, dong, trang]);
+  const chuaSo = useMemo(() => shopChuaVaoSo(stores, dong), [stores, dong]);
 
   // cây của store đã mở: khối + mục qua dongCay (gập + trang), dòng chữ bung chèn SAU khi cắt trang (không đếm vào trang)
   const dongDs: Dong[] = tomDs.flatMap((s): Dong[] => [{ loai: 'store', s }, ...(!cay.moCay.has(s.ma) ? [] : dongCay<Dong>(cay,
@@ -96,6 +97,9 @@ export function KenhSanPhamStore({ stores, dong, trang = {} }: { stores: Store[]
   return (
     <Panel title="🏬 Store" subtitle={MO_TA_PANEL}>
       <style>{CSS_CAY_BANG}</style>
+      {chuaSo.length > 0 && <div role="alert" style={{ fontSize: 12, padding: '8px 10px', marginBottom: 8, borderRadius: 6, border: '1px solid var(--warn)', background: 'color-mix(in srgb, var(--warn) 10%, transparent)' }}>
+        ⚠ <b>{chuaSo.length} shop đang có sản phẩm nhưng chưa vào sổ Store</b> (sổ là nguồn duy nhất của kênh sản phẩm): {chuaSo.map((c) => `${c.ten} (${c.sp})`).join(', ')}.
+        {' '}Thêm vào <code>apps/web/src/lib/store/so-store.json</code> (khoá <code>shop</code>: {chuaSo.map((c) => c.khoa).join(', ')}).</div>}
       {tomDs.length ? <div ref={khung} className="cay-bang"><DataTable rows={dongDs} columns={cot}
         getRowKey={(d) => (d.loai === 'store' ? d.s.ma : d.loai === 'nhom' ? `${d.s.ma}/${d.n.ma}` : d.loai === 'trang' ? `${d.khoa}/trang` : `${d.s.ma}/${d.n.ma}/${d.loai}/${d.i}`)}
         rowData={(d) => duLieuDongCay(d.s.ma, d.loai === 'nhom' ? d.n.ma : null, d.loai === 'store')}

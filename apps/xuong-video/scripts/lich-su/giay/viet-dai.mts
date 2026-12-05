@@ -69,9 +69,11 @@ if (D.chuong.some((c) => /[^\x00-\x7F’–]/.test(c.ten))) { rmSync(tepDy, { fo
 const idBc = new Set(D.boi_canh.map((b) => b.id)), idNv = new Map(D.nhan_vat.map((n) => [n.id, n]));
 
 // ---------- từng chương ----------
+// MÃ bối cảnh / vai là ENUM lấy từ dàn ý (05/12/2026): để chuỗi tự do thì mô hình ghi mô tả ("Upper Egypt, by the Nile, late December 1798") thay vì mã,
+// 3 lượt liền cùng lỗi → chương 7 tập dài Napoleon hỏng. Schema chỉ cho chọn mã có thật, lỗi "boi_canh không có" không sinh ra được nữa.
 const Cau = z.object({ chu: z.string().describe('MỘT câu đọc, ≤ 24 từ'), su_that: z.array(z.string()).describe('trích NGUYÊN VĂN 4–20 từ từ nguồn; câu đùa / chuyển ý để []'),
   loai: z.enum(['san_khau', 'ban_do', 'ho_so']), nam: z.number().int().nullable(),
-  boi_canh: z.string().nullable(), nguoi: z.array(z.object({ id: z.string(), dang: z.enum(['goc', 'chi_tay', 'khoanh_tay', 'nam_dam', 'ngac_nhien', 'suy_nghi', 'buon', 'cuoi']), x: z.number().describe('0,15–0,85') })).describe('san_khau: 0–3 người'),
+  boi_canh: z.enum(D.boi_canh.map((b) => b.id) as [string, ...string[]]).nullable().describe('MÃ bối cảnh trong danh sách BỐI CẢNH (không viết mô tả); null khi không phải san_khau'), nguoi: z.array(z.object({ id: z.enum(D.nhan_vat.map((n) => n.id) as [string, ...string[]]).describe('MÃ vai trong danh sách VAI'), dang: z.enum(['goc', 'chi_tay', 'khoanh_tay', 'nam_dam', 'ngac_nhien', 'suy_nghi', 'buon', 'cuoi']), x: z.number().describe('0,15–0,85') })).describe('san_khau: 0–3 người'),
   so: z.object({ chu: z.string(), nhan: z.string() }).nullable().describe('số lớn đáng nhớ có trong câu'), dau: z.string().nullable().describe('con dấu 1–2 chữ cho khoảnh khắc lật ngược'),
   ban_do: z.object({ tam: z.array(z.number()).describe('[lon, lat]'), zoom: z.number().describe('1 cả châu Âu – 6 một vùng'), ten: z.array(z.object({ tu: z.array(z.number()).describe('[lon, lat]'), den: z.array(z.number()).describe('[lon, lat]') })), ghim: z.array(z.object({ o: z.array(z.number()).describe('[lon, lat] độ địa lý thật, cùng hệ với tam'), chu: z.string() })) }).nullable(),
   anh: z.string().nullable().describe('ho_so: mã ảnh A…') });

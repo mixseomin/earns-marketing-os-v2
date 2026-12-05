@@ -80,14 +80,16 @@ async function videoMoi(kenhId, boQua = new Set()) {
   const ds = await ytJ(['--flat-playlist', '--playlist-end', '10', `https://www.youtube.com/channel/${kenhId}/videos`]).catch(() => ({ entries: [] }));
   const han = Date.now() - TUOI_MAX * 864e5, ra = [];
   for (const e of ds.entries ?? []) {
-    if (!e?.id || boQua.has(e.id) || !CH.khop(e.title ?? '')) continue;
+    // Kênh đích đã được chọn vì đúng chủ đề → tiêu đề không khớp từ khoá vẫn lấy được (xếp SAU video khớp); chỉ bỏ hẳn tiêu đề dính 'bo'.
+    // 05/12/2026: lọc cứng theo 'hop' làm YNT (37 kênh lịch sử) báo 'không còn video nào' vì tiêu đề kiểu "Lost Secrets of…" không chứa histor|king|war.
+    if (!e?.id || boQua.has(e.id) || (CH.bo && new RegExp(CH.bo, 'i').test(e.title ?? ''))) continue;
     const i = await ytJ([`https://www.youtube.com/watch?v=${e.id}`]).catch(() => null);
     if (!i?.upload_date) continue;
     const ngay = Date.parse(`${i.upload_date.slice(0, 4)}-${i.upload_date.slice(4, 6)}-${i.upload_date.slice(6, 8)}`), bl = Number(i.comment_count ?? 0);
     if (ngay < han) break;   // danh sách xếp mới → cũ: quá hạn là dừng
-    if (bl <= BL_MAX) ra.push({ vid: e.id, vten: i.title, xem: i.view_count, bl, ngay: i.upload_date });
+    if (bl <= BL_MAX) ra.push({ vid: e.id, vten: i.title, xem: i.view_count, bl, ngay: i.upload_date, khop: CH.khop(i.title ?? '') });
   }
-  return ra.sort((x, y) => x.bl - y.bl);
+  return ra.sort((x, y) => (y.khop - x.khop) || (x.bl - y.bl));
 }
 // Chữ cào từ Facebook mở bằng ~30 dòng "Facebook" (khung trang) + "Tên · Follow ·" và đuôi toàn số like (03/12/2026: video_ten = 140 ký tự đầu → hai bài khác nhau cùng tiêu đề
 // "Comment: Facebook Facebook …" → Phòng Nội dung chặn "tiêu đề trùng" và bài kẹt SỬA LẠI nhiều ngày). Làm sạch TRƯỚC khi lấy tiêu đề / đưa cho AI.
@@ -191,11 +193,16 @@ Facts: never invent scores, minutes or results not stated in the title or commen
   process.exit(0);
 }
 
-// 1. chọn video: mỗi kênh chưa có bình luận nào của máy (hoặc --kenh), lấy video MỚI ít bình luận nhất chưa bình luận; kênh to trước.
+// 1. chọn video: XOAY VÒNG kênh đích (hoặc --kenh) — kênh chưa có bình luận nào của máy trước, rồi kênh có bình luận LÂU nhất; kênh vừa có bình luận
+// trong NGHI_KENH ngày thì nghỉ. Mỗi kênh lấy video MỚI ít bình luận nhất mà máy CHƯA bình luận (boBl).
+// 05/12/2026: luật cũ "mỗi kênh đích chỉ một bình luận suốt đời" làm hết kênh sau vài vòng → 'không còn video nào để bình luận', Tài sản ⚪ hết bài.
+const NGHI_KENH = CH.nghi_kenh ?? 3;
 const ds = [], boBl = daCo('');
-for (const k of JSON.parse(sql(`SELECT coalesce(json_agg(x),'[]') FROM (SELECT k.kenh_id, k.ten, k.nguoi_dk FROM xv_seeding_kenh k
-  WHERE k.may='${MAY.replace(/'/g, '')}' AND k.bat ${KENH ? `AND k.kenh_id='${KENH.replace(/'/g, '')}'` : `AND NOT EXISTS (SELECT 1 FROM xv_seeding_bl b WHERE b.may=k.may AND b.nen='youtube' AND b.kenh_id=k.kenh_id)`}
-  ORDER BY k.nguoi_dk DESC NULLS LAST) x`))) {
+for (const k of JSON.parse(sql(`SELECT coalesce(json_agg(x),'[]') FROM (SELECT * FROM (SELECT k.kenh_id, k.ten, k.nguoi_dk,
+    (SELECT max(b.created_at) FROM xv_seeding_bl b WHERE b.may=k.may AND b.nen='youtube' AND b.kenh_id=k.kenh_id AND b.tra_loi_cho IS NULL) AS cuoi FROM xv_seeding_kenh k
+  WHERE k.may='${MAY.replace(/'/g, '')}' AND k.bat ${KENH ? `AND k.kenh_id='${KENH.replace(/'/g, '')}'` : ''}) y
+  ${KENH ? '' : `WHERE y.cuoi IS NULL OR y.cuoi < now() - interval '${Number(NGHI_KENH)} days'`}
+  ORDER BY y.cuoi ASC NULLS FIRST, y.nguoi_dk DESC NULLS LAST) x`))) {
   if (ds.length >= SO) break;
   const v = (await videoMoi(k.kenh_id, boBl))[0];
   if (v) { ds.push({ ...k, ...v }); console.log(`· ${k.ten}: ${v.vten} · ${v.ngay} · ${v.bl} bình luận`); }

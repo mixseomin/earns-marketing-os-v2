@@ -355,14 +355,21 @@ if (a.includes('--nap')) {
   // đúng câu vừa bị chặn (ratesbyroom-scam-or-real 29/11/2026 #40800 so-sanh + #40801 spot-the-fake: cùng hook Prague chết cả hai đề,
   // đốt 2×3 lượt gọi). Hook còn hợp ngách thì đề kế vẫn có kho dùng, không mất gì.
   const hookChan = new Set<string>();
-  for (const g of thuTu) {
-    if (n >= N) break;
-    const d = DANG_VIDEO[i++ % DANG_VIDEO.length]!;
-    const hk = hooksCho(g, n).filter((h) => !hookChan.has(h.id)); if (!hk.length) { ra.push(`· hết hook QC chưa dùng (${hookDaDung.size} hook đều đã có bài chờ đăng) — dừng lượt`); break; }
-    const kq = await sinhDe({ sp, goc: g, dang_bai: d, daDung, hooks: hk, xetHook, bo: [...hookChan] }); vnd += kq.vnd;
-    if (!kq.ok) for (const id of kq.bo ?? []) hookChan.add(id);
-    // 3 đề hỏng liền nhau = lỗi hệ thống, không phải đề xấu → dừng, không đốt tiền tiếp (31/10/2026: 5/6 hỏng cùng một lỗi, 449₫)
-    if (!kq.ok) { ra.push(`✗ #${g.id} ${d}: ${kq.loi}`); hongLien++; if (/TỐN TIỀN/.test(kq.loi) || hongLien >= 6) { if (hongLien >= 6) ra.push('· 6 đề hỏng liền — dừng lượt'); break; } continue; }
+  // MỘT ĐỀ HỎNG KHÔNG ĐƯỢC LÀ 0 BÀI (05/12/2026, ratesbyroom + examweight --sinh-kho 0/1: góc duy nhất thử đúng MỘT dạng, Ngọc chặn hook 3 lượt là bỏ cả lượt):
+  // góc hỏng ở dạng này → thử tiếp dạng KẾ trong vòng xoay (tối đa 3 dạng / góc — khác khuôn đề = khác cách viết tiêu đề), hết góc mà chưa đủ N thì đi thêm vòng góc
+  // (tối đa 3 vòng; daDung chặn tiêu đề trùng). "hỏng liền" đếm theo GÓC đã thử đủ dạng; vẫn dừng ngay khi chạm trần tiền.
+  const thuDang = Math.min(3, DANG_VIDEO.length);
+  vongGoc: for (let vong = 0; vong < 3 && n < N; vong++) for (const g of thuTu) {
+    if (n >= N) break vongGoc;
+    let kq: Awaited<ReturnType<typeof sinhDe>> | null = null, d = ''; const loiG: string[] = [];
+    for (let t = 0; t < thuDang; t++) {
+      const hk = hooksCho(g, n).filter((h) => !hookChan.has(h.id)); if (!hk.length) { ra.push(`· hết hook QC chưa dùng (${hookDaDung.size} hook đều đã có bài chờ đăng) — dừng lượt`); break vongGoc; }
+      d = DANG_VIDEO[i++ % DANG_VIDEO.length]!;
+      kq = await sinhDe({ sp, goc: g, dang_bai: d, daDung, hooks: hk, xetHook, bo: [...hookChan] }); vnd += kq.vnd;
+      if (kq.ok) break; for (const id of kq.bo ?? []) hookChan.add(id); loiG.push(`${d}: ${kq.loi}`); if (/TỐN TIỀN/.test(kq.loi)) break;
+    }
+    // 2 góc hỏng liền (mỗi góc đã thử đủ dạng = 6 đề) = lỗi hệ thống, không phải đề xấu → dừng, không đốt tiền tiếp (31/10/2026: 5/6 hỏng cùng một lỗi, 449₫)
+    if (!kq || !kq.ok) { ra.push(`✗ #${g.id} ${loiG.join(' | ')}`); hongLien++; if (loiG.some((l) => /TỐN TIỀN/.test(l)) || hongLien >= 2) { if (hongLien >= 2) ra.push('· 2 góc hỏng liền (mỗi góc đã thử nhiều dạng) — dừng lượt'); break vongGoc; } continue; }
     hongLien = 0;
     await napVideo(db, ma, [kq.de]); daDung.push(kq.de.dang.title ?? ''); const hq = (kq.de.dang as { hook?: { qc?: string } }).hook?.qc; if (hq) { hookDaDung.add(hq); hookCho.add(hq); }
     const v = ((await db.execute(sql`SELECT id FROM xv_may_video WHERE may_id = ${m.id} AND slug = ${kq.de.slug}`)) as unknown as { id: number }[])[0];

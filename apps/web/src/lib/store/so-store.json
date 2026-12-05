@@ -27,8 +27,9 @@
         {"ten": "Cults3D", "phu": "đã đăng 05/12 · 18 € · CU-ND", "chu": "Tài khoản jalistudio3d (vault #732). Nhẫn đã lên bán; còn thiếu Identity + email nhận tiền (chủ tài khoản tự điền) thì mới rút được tiền bán.", "link": "https://cults3d.com/en/3d-model/jewelry/jali-star-ring-pierced-khatam-band-us-5-12-print-ready"},
         {"ten": "MyMiniFactory", "phu": "gác lại · anh không duyệt", "chu": "Tài khoản jalistudio (vault #735) đã có. Bán tệp trả phí cần gói cửa hàng $9,99/tháng; anh không duyệt 05/12/2026, chưa làm tới.", "link": "https://www.myminifactory.com"},
         {"ten": "Etsy", "phu": "chưa có tài khoản", "chu": "Bán tệp số (digital download): khách mua trang sức tìm ở đây nhiều. Mỗi tin đăng tốn phí đăng tin (chưa kiểm mức), nên phải anh duyệt tiền trước.", "link": "https://www.etsy.com"},
-        {"ten": "TurboSquid", "phu": "chưa có tài khoản", "chu": "Chợ mô hình 3D (CGI), nhận cả STL; hợp bản OBJ/FBX/Blend của nhẫn.", "link": "https://www.turbosquid.com"},
-        {"ten": "Fab (Epic)", "phu": "chưa có tài khoản", "chu": "Chợ tài sản 3D của Epic, thay cho Sketchfab Store; hợp bản FBX/OBJ.", "link": "https://www.fab.com"},
+        {"ten": "TurboSquid", "phu": "đã đăng 05/12 · $19 · vault #737", "chu": "Jali Star Ring mã 2673616. Ảnh xem trước phải ≥ 1920 px và có 1 ảnh wireframe (bộ anh-jpg-2048 dựng bằng chup.py --px=2048).", "link": "https://www.turbosquid.com/FullPreview/2673616"},
+        {"ten": "RenderHub", "phu": "đã đăng 05/12 · $19 · vault #739", "chu": "Tài khoản jalistudio; Jali Star Ring đã lên bán.", "link": "https://www.renderhub.com/jalistudio/jali-star-ring-pierced-khatam-band-us-5-12-print-ready"},
+        {"ten": "Fab (Epic)", "phu": "tk Epic vault #741 · chờ giải hCaptcha lúc đăng nhập", "chu": "Chợ tài sản 3D của Epic, thay cho Sketchfab Store; hợp bản FBX/OBJ.", "link": "https://www.fab.com"},
         {"ten": "Printables", "phu": "chưa có tài khoản · đăng mẫu miễn phí", "chu": "Cộng đồng Prusa: đăng một mẫu nhỏ miễn phí (vd một mảnh hoa văn jali) để kéo người xem về Gumroad.", "link": "https://www.printables.com"},
         {"ten": "Thingiverse", "phu": "chưa có tài khoản · đăng mẫu miễn phí", "chu": "Chỉ mẫu miễn phí; dùng như Printables, để giới thiệu store.", "link": "https://www.thingiverse.com"}
       ] },

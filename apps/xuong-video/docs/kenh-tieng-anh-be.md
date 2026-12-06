@@ -1,4 +1,6 @@
-# Kênh YouTube hoạt hình: tiếng Anh tình huống gia đình cho bé 3–10 tuổi
+# Kênh YouTube "Mabel & Tup": tiếng Anh tình huống gia đình cho bé 3–10 tuổi
+
+> Đổi 07/12/2026: nhân vật thật là gia đình GẤU con rối giấy (Mabel = Momo, Tup = Pip, Mama, Papa). Bảng gấu trúc đỏ bên dưới là bản nháp đầu, giữ để đối chiếu kịch bản.
 
 Tham chiếu thị trường: Bluey (nhân vật bản quyền BBC/Ludo, KHÔNG dùng). Nhân vật dưới đây do nhà dựng riêng.
 
@@ -45,3 +47,30 @@ Câu ≤ 6 từ, tốc độ ~100 từ/phút. Phụ đề song ngữ Anh–Việ
 2. Tập thử 1 phút (tập 1, cảnh đánh răng): keyframe → video H3 → giọng `scripts/sinh-giong-tap.mts`, kiểm nhân vật `scripts/thu-nhan-vat.mts`; đo giá thật/phút. Tốn tiền video → báo giá trước.
 3. Đạt → 5 tập đầu + dựng kênh (ảnh đại diện, banner thật) + đăng qua máy đăng chung.
 4. Nhịp 2 tập/tuần + Shorts 30–60s cắt từ mỗi tập.
+
+## CHUẨN SẢN XUẤT (chốt 07/12/2026, tập 1 "Brush Your Teeth" là bản mẫu)
+
+Gốc: /Users/htuan/Me/GitHub/earns-marketing-os-v2/apps/xuong-video/giay-cat/ (iMac). Mọi tập dùng lại, không chép.
+
+| Phần | Chuẩn | Tệp |
+|---|---|---|
+| Nhân vật | con rối giấy, mặt vẽ bằng mã; tư thế vay/chi/nam/danh/khoanh/ngoi | con-roi.mjs, mat.mjs, nhan-vat/<nv>/ |
+| Giọng | giọng Anh bản xứ đã chốt, mỗi vai một giong.json; cười = cuoi-1/2 của chính vai | nhan-vat/<nv>/giong.json, doc-loi.mjs (+ Rhubarb khẩu hình) |
+| Chữ | font Fredoka, màu thương hiệu, mọi chữ qua chu() — KHÔNG dấu câu cuối (luật Phòng Nội dung) | thuong-hieu/thuong-hieu.mjs, thuong-hieu.json |
+| Nhạc | bài hát chủ đề d-hat.mp3; mở = câu hát đầu cắt ở chỗ ngắt thật (catNhac); nền ukulele lặp đoạn đều [9,0–18,8] có crossfade, vào chồng câu đầu; kết = câu cuối bài hát tới khi tự hết + nghỉ 1,5s; không lỗ im | tronNhac(), outroGiay() |
+| Tiếng động | kho chung, khớp đồ vật theo giây; soatCam() kiểm im lặng | tieng-dong.mjs |
+| Khuôn tập | 0–4s tựa + cả nhà vẫy · cảnh (mỗi câu chính lặp ≥3) · ôn "Let's say it together" chữ to + 2s cho bé nói · Tup "Bye-bye, see you" · logo + outro | canh/tap1-danh-rang.mjs |
+| Độ dài | GIAY = mốc lời cuối + outroGiay() (≈5,8s), không cắt cứng | |
+
+Chạy một tập: `node giay-cat/doc-loi.mjs tai/mabel/tapN` (giọng) → `node giay-cat/canh/tapN-*.mjs --moc=...` (soát ảnh mốc) → `node giay-cat/canh/tapN-*.mjs` (xuất ra giay-cat/ra/).
+
+Chi phí tập 1 (≈57s): giọng ~17 câu + tiếng động, dưới 5.000₫; nhạc chủ đề đã trả một lần (~19.500₫), các tập sau dùng lại = 0₫.
+
+## Plan sản xuất hàng loạt
+
+1. Khuôn tập từ kịch bản: tách phần chung của tap1 thành khuôn; mỗi tập mới chỉ là một tệp kịch bản (lời, cảnh, tư thế, tiếng động, câu ôn).
+2. Viết lời tập 2–10 theo bảng 10 kịch bản, sinh giọng cả loạt (ước dưới 5.000₫/tập).
+3. Bối cảnh mới: bếp, phòng ngủ, phòng khách, sân sau (ảnh nền + đồ vật).
+4. Soát tự động mỗi tập: không lỗ âm, chữ không dấu cuối, chữ không tràn / che mặt, khẩu hình khớp.
+5. Thumbnail + mô tả + Shorts 30–60s cắt từ phần ôn.
+6. Đăng qua máy đăng chung (dang-may.mjs), nhịp 2 tập/tuần.

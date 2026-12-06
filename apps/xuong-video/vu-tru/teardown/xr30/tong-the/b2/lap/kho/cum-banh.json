@@ -96,6 +96,22 @@
     ]
    ]
   },
+  "cum-phanh": {
+   "vn": "Cùm phanh nhiều piston",
+   "tam_giac": 72,
+   "hop_m": [
+    [
+     0.085,
+     -0.2687,
+     0.0778
+    ],
+    [
+     0.1495,
+     -0.0778,
+     0.2687
+    ]
+   ]
+  },
   "decal": {
    "vn": "Decal hông lốp",
    "tam_giac": 6,
@@ -109,6 +125,38 @@
      0.753,
      -0.088,
      0.6956
+    ]
+   ]
+  },
+  "dia-phanh": {
+   "vn": "Đĩa phanh thông gió",
+   "tam_giac": 1588,
+   "hop_m": [
+    [
+     0.1,
+     -0.24,
+     -0.24
+    ],
+    [
+     0.132,
+     0.24,
+     0.24
+    ]
+   ]
+  },
+  "giac-cap": {
+   "vn": "Giắc cáp động cơ",
+   "tam_giac": 32,
+   "hop_m": [
+    [
+     -0.52,
+     0.15,
+     -0.03
+    ],
+    [
+     -0.451,
+     0.21,
+     0.03
     ]
    ]
   },
@@ -256,6 +304,22 @@
     ]
    ]
   },
+  "ro-to": {
+   "vn": "Rô-to nam châm",
+   "tam_giac": 480,
+   "hop_m": [
+    [
+     -0.41,
+     -0.2615,
+     -0.2615
+    ],
+    [
+     0.02,
+     0.2615,
+     0.2615
+    ]
+   ]
+  },
   "ruot-khi": {
    "vn": "Ruột khí trong",
    "tam_giac": 4352,
@@ -288,6 +352,38 @@
     ]
    ]
   },
+  "tru-dung": {
+   "vn": "Trụ đứng (khớp cầu + tai lái)",
+   "tam_giac": 660,
+   "hop_m": [
+    [
+     -0.68,
+     -0.13,
+     -0.34
+    ],
+    [
+     -0.451,
+     0.33,
+     0.34
+    ]
+   ]
+  },
+  "truc-ra": {
+   "vn": "Trục ra then hoa",
+   "tam_giac": 392,
+   "hop_m": [
+    [
+     -0.425,
+     -0.05,
+     -0.05
+    ],
+    [
+     0.34,
+     0.05,
+     0.05
+    ]
+   ]
+  },
   "vanh-phan-doan": {
    "vn": "Vành ngoài phân đoạn (2)",
    "tam_giac": 388,
@@ -317,6 +413,22 @@
      0.6133,
      0.1775,
      0.1775
+    ]
+   ]
+  },
+  "vo-dong-co": {
+   "vn": "Vỏ động cơ trong bánh",
+   "tam_giac": 1362,
+   "hop_m": [
+    [
+     -0.45,
+     -0.334,
+     -0.334
+    ],
+    [
+     0.084,
+     0.334,
+     0.359
     ]
    ]
   },
@@ -391,6 +503,11 @@
   "vành ngoài phân đoạn: Ø740–798 nằm TRONG lòng vành (phiếu Ø842–931 trùng vòng khoá tanh)",
   "ruột khí: mặt ngoài ôm lòng bố thân cách 2 mm, bo theo vai (phiếu rộng 1383 thẳng sẽ lòi khỏi vai)",
   "khung lưới: Ø886–1217, rộng 1153 như phiếu; vòng bu-lông lốp Ø886 (phiếu Ø800 nằm trong lòng vành, không bắt được)",
-  "lòng vành rộng 1400 (phiếu 1498) — hai mép nhường tanh bố thân"
+  "lòng vành rộng 1400 (phiếu 1498) — hai mép nhường tanh bố thân",
+  "động cơ trong bánh: vỏ Ø600 dài 500 (bản tách Ø560 × 200 — trục co ×2,5 như cả cụm), nằm hẳn trong lòng vành phía thân xe",
+  "rô-to Ø490 + nam châm tới Ø524 (bản tách Ø500) — chừa khe 8 mm với vỏ",
+  "trục ra Ø68 (bản tách Ø120): vòng bi moay-ơ trong Ø90 không chứa nổi Ø120; vai Ø100 nằm giữa vỏ và đĩa",
+  "đĩa phanh Ø480 × 32, lỗ giữa Ø120 như bản tách; lỗ khoan 36 lỗ Ø16",
+  "trụ đứng đặt trong lòng vành (x ≥ −0,69) thay vì lòi ra ngoài lốp — giữ bề rộng cụm 1518"
  ]
 }

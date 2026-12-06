@@ -182,6 +182,58 @@ for k in range(8): luc_giac(bm, mat_x(0.70, 0.345, 2 * math.pi * (k + .5) / 8), 
 for k in range(8): luc_giac(bm, mat_x(xd(0.166) + 0.0155, 0.166, 2 * math.pi * k / 8), 0.012, 0.005, oy=0.001)
 xong(bm, 'bulong-mam', 'thep', 'Bu-lông, ốc mâm (32)')
 
+# ---------- ĐỘNG CƠ TRONG BÁNH (bo-phan/chi-tiet.json › dong-co-banh) — nằm trong lòng vành phía thân xe (−X), x −0.69…0.149, r < 0.3985
+def hop_xyz(bm, a, b):  # hộp thẳng trục từ góc a tới góc b
+    g = bmesh.ops.create_cube(bm, size=1.0)['verts']; c = [(a[i] + b[i]) / 2 for i in range(3)]; d = [b[i] - a[i] for i in range(3)]
+    bmesh.ops.transform(bm, matrix=Matrix.Translation(c) @ Matrix.Diagonal((*d, 1)), verts=g)
+TH_PHANH = 0.75 * math.pi   # góc đặt cùm phanh
+# Vỏ động cơ: ống r .27–.30 dài 500 + nắp hai đầu + 32 cánh tản nhiệt + hộp đấu dây + tai ngàm phanh
+bm = bmesh.new(); xoay(bm, vanh(-0.43, 0.03, 0.27, 0.30), 96); xoay(bm, vanh(-0.45, -0.43, 0.0, 0.30), 96); xoay(bm, vanh(0.03, 0.05, 0.04, 0.30), 96)
+for k in range(36):
+    th = 2 * math.pi * k / 36
+    if abs(math.remainder(th - math.pi / 2, 2 * math.pi)) < 0.3: continue
+    hop(bm, khung_tai(-0.2, 0, th), 0.40, 0.035, 0.008, oy=0.299)
+hop(bm, khung_tai(-0.225, 0, math.pi / 2), 0.15, 0.06, 0.12, oy=0.299)
+hop(bm, khung_tai(0.067, 0, TH_PHANH), 0.034, 0.04, 0.06, oy=0.25)
+xong(bm, 'vo-dong-co', 'xam', 'Vỏ động cơ trong bánh')
+# Rô-to: lõi r .04–.245 trong khoang vỏ + 16 đoạn nam châm
+bm = bmesh.new(); xoay(bm, vanh(-0.41, 0.02, 0.04, 0.245), 96)
+for k in range(16): hop(bm, khung_tai(-0.195, 0, 2 * math.pi * k / 16), 0.39, 0.017, 0.07, oy=0.2445)
+xong(bm, 'ro-to', 'vang', 'Rô-to nam châm')
+# Trục ra: trục bậc r .034 → vai r .05 giữa vỏ và đĩa → then hoa 12 răng lồng vào moay-ơ
+bm = bmesh.new(); xoay(bm, vanh(-0.425, 0.34, 0.0, 0.034), 32); xoay(bm, vanh(0.052, 0.095, 0.0, 0.05), 48)
+for k in range(12): hop(bm, khung_tai(0.25, 0, 2 * math.pi * k / 12), 0.16, 0.0065, 0.008, oy=0.0335)
+xong(bm, 'truc-ra', 'thep', 'Trục ra then hoa')
+# Đĩa phanh thông gió: hai đĩa + 30 cánh giữa + lỗ khoan 2 vòng × 18
+# (khoan trên riêng hai đĩa — hai vỏ kín rời nhau — rồi mới thêm moay-ơ đĩa + cánh, để boolean không lẫn các vỏ chồng nhau)
+bm = bmesh.new(); xoay(bm, vanh(0.10, 0.111, 0.06, 0.24), 96); xoay(bm, vanh(0.121, 0.132, 0.06, 0.24), 96)
+o = xong(bm, 'dia-phanh', 'thep', 'Đĩa phanh thông gió')
+bm = bmesh.new()
+for k in range(18):
+    for r_, lech in ((0.165, 0), (0.205, 0.5)): tru(bm, mat_x(0.09, r_, 2 * math.pi * (k + lech) / 18), 0.008, 0.06, 12)
+me = bpy.data.meshes.new('dao'); bm.to_mesh(me); bm.free(); dao = bpy.data.objects.new('dao', me); sc.collection.objects.link(dao)
+md = o.modifiers.new('khoan', 'BOOLEAN'); md.operation = 'DIFFERENCE'; md.object = dao
+bpy.context.view_layer.objects.active = o; bpy.ops.object.modifier_apply(modifier=md.name); bpy.data.objects.remove(dao, do_unlink=True)
+bm = bmesh.new(); bm.from_mesh(o.data); xoay(bm, vanh(0.1105, 0.1215, 0.06, 0.09), 64)
+for k in range(30): hop(bm, khung_tai(0.116, 0, 2 * math.pi * k / 30), 0.0105, 0.15, 0.008, oy=0.09)
+bm.to_mesh(o.data); bm.free()
+# Cùm phanh: hai má ôm mép đĩa (r .20–.29) + cầu nối ngoài mép + 3 piston mặt ngoài
+bm = bmesh.new(); M = khung_tai(0, 0, TH_PHANH)
+for xc in (0.0915, 0.1405): hop(bm, khung_tai(xc, 0, TH_PHANH), 0.013, 0.09, 0.18, oy=0.2)
+hop(bm, khung_tai(0.116, 0, TH_PHANH), 0.062, 0.04, 0.18, oy=0.25)
+for d in (-0.055, 0, 0.055): tru(bm, mat_x(0.147, 0.255, TH_PHANH + d / 0.255), 0.02, 0.0025, 16)
+xong(bm, 'cum-phanh', 'do', 'Cùm phanh nhiều piston')
+# Trụ đứng: thân 160 × 260 × 520 sát mép trong + 2 mắt khớp cầu Ø80 + tai lái + 4 vấu bắt vào nắp vỏ
+bm = bmesh.new(); hop_xyz(bm, (-0.68, -0.13, -0.26), (-0.52, 0.13, 0.26))
+for z in (-0.30, 0.30):
+    g = bmesh.ops.create_uvsphere(bm, u_segments=24, v_segments=12, radius=0.04)['verts']; bmesh.ops.translate(bm, vec=(-0.60, 0, z), verts=g)
+hop_xyz(bm, (-0.68, 0.13, -0.20), (-0.65, 0.33, -0.16))
+for k in range(4): tru(bm, mat_x(-0.52, 0.09, math.pi / 4 + k * math.pi / 2), 0.02, 0.069, 16)
+xong(bm, 'tru-dung', 'xam', 'Trụ đứng (khớp cầu + tai lái)')
+# Giắc cáp động cơ: ống Ø60 dài 49 trên nắp trong, lệch tâm 180
+bm = bmesh.new(); tru(bm, mat_x(-0.50, 0.18, 0), 0.03, 0.049, 16); tru(bm, mat_x(-0.52, 0.18, 0), 0.018, 0.02, 12)
+xong(bm, 'giac-cap', 'den', 'Giắc cáp động cơ')
+
 # ---------- đo + kiểm giao khối
 bpy.context.view_layer.update()
 ds = [o for o in goc.children]
@@ -204,7 +256,12 @@ ra = {'phieu': 'cum-banh', 'duong_kinh_mm': round(1000 * max(hi[1] - lo[1], hi[2
           'vành ngoài phân đoạn: Ø740–798 nằm TRONG lòng vành (phiếu Ø842–931 trùng vòng khoá tanh)',
           'ruột khí: mặt ngoài ôm lòng bố thân cách 2 mm, bo theo vai (phiếu rộng 1383 thẳng sẽ lòi khỏi vai)',
           'khung lưới: Ø886–1217, rộng 1153 như phiếu; vòng bu-lông lốp Ø886 (phiếu Ø800 nằm trong lòng vành, không bắt được)',
-          'lòng vành rộng 1400 (phiếu 1498) — hai mép nhường tanh bố thân']}
+          'lòng vành rộng 1400 (phiếu 1498) — hai mép nhường tanh bố thân',
+          'động cơ trong bánh: vỏ Ø600 dài 500 (bản tách Ø560 × 200 — trục co ×2,5 như cả cụm), nằm hẳn trong lòng vành phía thân xe',
+          'rô-to Ø490 + nam châm tới Ø524 (bản tách Ø500) — chừa khe 8 mm với vỏ',
+          'trục ra Ø68 (bản tách Ø120): vòng bi moay-ơ trong Ø90 không chứa nổi Ø120; vai Ø100 nằm giữa vỏ và đĩa',
+          'đĩa phanh Ø480 × 32, lỗ giữa Ø120 như bản tách; lỗ khoan 36 lỗ Ø16',
+          'trụ đứng đặt trong lòng vành (x ≥ −0,69) thay vì lòi ra ngoài lốp — giữ bề rộng cụm 1518']}
 json.dump(ra, open(f'{L}/kho/cum-banh.json', 'w'), ensure_ascii=False, indent=1)
 print('DO', ra['duong_kinh_mm'], ra['rong_mm'], 'giao', len(giao)); [print('  ', g) for g in giao]
 bpy.ops.object.select_all(action='DESELECT')
@@ -222,6 +279,10 @@ def chup(ten, vi, nhin, ortho):
     cd.type = 'ORTHO'; cd.ortho_scale = ortho; cd.clip_end = 100
     sc.render.filepath = f'{L}/kho/cum-banh-{ten}.png'; bpy.ops.render.render(write_still=True)
 chup('lap', (5, 3.2, 1.6), (0, 0, 0), 2.6)
+LOP = {'bo-than', 'khoi-gai', 'giap-hong-ngoai', 'vo-hong-trong', 'vong-khoa-tanh', 'bulong-lop', 'vong-giu-tanh', 'khung-luoi', 'ruot-khi', 'cam-bien', 'decal'}
+for o in ds: o.hide_render = o.name in LOP or o.name == 'long-vanh'
+chup('trong', (-5, 3.2, 1.6), (0, 0, 0), 1.6)   # bỏ lốp + lòng vành, nhìn từ phía thân xe: thấy động cơ, phanh, trụ đứng
+for o in ds: o.hide_render = False
 # phiếu từng chi tiết: mỗi chi tiết một ảnh riêng (ẩn phần còn lại, camera ôm hộp), ghép bảng bằng PIL ở ghep_kho.py
 import os; os.makedirs(f'{L}/kho/chi-tiet', exist_ok=True)
 huong = Vector((1, 0.55, 0.35)).normalized(); sc.render.resolution_x = sc.render.resolution_y = 520

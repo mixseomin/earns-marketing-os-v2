@@ -41,16 +41,34 @@ export function veLogo(ctx, cx, cy, co, { mo = 1, nay = 0, t = 0 } = {}) {
   ctx.restore();
 }
 
-/** Trộn nhạc chủ đề với rãnh thoại: to ở các đoạn `to` [[a,b],...], nền nhỏ ở giữa, lướt 0,8 giây giữa hai mức.
- *  OUTRO thương hiệu (anh 07/12/2026): `ket` giây cuối phát lại ĐÚNG câu mở đầu của nhạc chủ đề (cùng câu intro) ở mức to,
- *  nhạc nền tắt dần ngay trước đó → tập nào cũng mở và khép bằng cùng một câu nhạc. ket = 0 thì bỏ. */
-export function tronNhac(thoai, giay, ra, { to = [], nen = 0.1, muc = 0.75, nhac = TH.nhac.chu_de, ket = TH.nhac.outro_giay ?? 3.2 } = {}) {
-  const L = 0.8, len = to.length ? to.map(([a, b]) => `min(1,max(0,min((t-${a - L})/${L},(${b + L}-t)/${L})))`).reduce((s, x) => `max(${s},${x})`) : '0';
-  const hetNen = ket ? giay - ket : giay;
-  const loc = [`[0]atrim=0:${giay},asetpts=N/SR/TB,volume='${nen}+(${muc}-${nen})*${len}':eval=frame,afade=t=out:st=${hetNen - 1.2}:d=1.2[m]`];
-  const vao = ['[m]', '[1]'];
-  if (ket) { loc.push(`[2]atrim=0:${ket},asetpts=N/SR/TB,volume=${muc},afade=t=in:d=0.05,afade=t=out:st=${ket - 0.9}:d=0.9,adelay=${Math.round(hetNen * 1000)}:all=1[k]`); vao.push('[k]'); }
-  execFileSync('ffmpeg', ['-v', 'error', '-y', '-stream_loop', '-1', '-i', join(GOC, nhac), '-i', thoai, ...(ket ? ['-i', join(GOC, nhac)] : []), '-filter_complex',
-    `${loc.join(';')};${vao.join('')}amix=inputs=${vao.length}:normalize=0:duration=longest,atrim=0:${giay}[o]`,
+/** ĐIỂM CẮT của bài chủ đề, ĐO từ chính tệp (anh 07/12/2026: "đang có nhạc tự nhiên cắt cụt"):
+ *  bài có lời mà cắt ở giây cố định là đứt giữa chữ. Chỉ cắt ở CHỖ NGẮT CÂU (khung 50 ms lặng ≤ −25 dB) và dùng đoạn KẾT THẬT của bài.
+ *  → { moHet: chỗ ngắt gần nhất sau giây `sau` (hết câu mở đầu), ketTu: chỗ ngắt mở câu cuối, het: bài tắt hẳn }. */
+const _cat = {};
+export function catNhac(tep = TH.nhac.chu_de, sau = 3.4) {
+  const k = `${tep}@${sau}`; if (_cat[k]) return _cat[k];
+  const raw = execFileSync('ffmpeg', ['-v', 'error', '-i', join(GOC, tep), '-ac', '1', '-ar', '8000', '-f', 's16le', '-'], { maxBuffer: 1 << 26 });
+  const a = new Int16Array(raw.buffer, raw.byteOffset, raw.length >> 1), N = 400, db = [];
+  for (let i = 0; i + N <= a.length; i += N) { let q = 0; for (let j = i; j < i + N; j++) q += a[j] * a[j]; db.push(10 * Math.log10(q / N / 32768 ** 2 + 1e-12)); }
+  const g = (i) => i * 0.05, lanCuoi = db.findLastIndex((x) => x > -40), het = Math.min(g(db.length), g(lanCuoi) + 1.5);
+  const ngat = db.map((x, i) => i).filter((i) => db[i] <= -25 && db[i] <= (db[i - 1] ?? 0) && db[i] <= (db[i + 1] ?? 0)).map(g);
+  const moHet = ngat.find((x) => x >= sau - 0.6) ?? sau;
+  const ketTu = [...ngat].reverse().find((x) => x <= g(lanCuoi) - 2.5) ?? Math.max(0, het - 4);
+  return (_cat[k] = { moHet, ketTu, het });
+}
+/** Giây outro (câu cuối bài tới khi tắt hẳn) — tập đặt GIAY = lúc logo chào + outroGiay(). */
+export const outroGiay = () => { const c = catNhac(); return +(c.het - c.ketTu).toFixed(2); };
+
+/** Trộn nhạc với rãnh thoại. Bài chủ đề (có lời) chỉ phát NGUYÊN CÂU: mở đầu 0 → hết câu đầu (catNhac), outro = câu cuối tới khi bài tự kết.
+ *  Giữa tập là nhạc nền KHÔNG LỜI (TH.nhac.nen) để tiếng hát không chồng lời thoại; `to` [[a,b],...] nâng nền ở đoạn khác nếu cần. */
+export function tronNhac(thoai, giay, ra, { to = [], nen = 0.1, muc = 0.75, nhac = TH.nhac.chu_de, nenNhac = TH.nhac.nen ?? nhac } = {}) {
+  const c = catNhac(nhac, to[0]?.[1] ?? 3.4), ket = c.het - c.ketTu, batKet = giay - ket, L = 0.8;
+  const len = to.slice(1).length ? to.slice(1).map(([a, b]) => `min(1,max(0,min((t-${a - L})/${L},(${b + L}-t)/${L})))`).reduce((s, x) => `max(${s},${x})`) : '0';
+  const bed = batKet - c.moHet;
+  execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', join(GOC, nhac), '-stream_loop', '-1', '-i', join(GOC, nenNhac), '-i', thoai, '-i', join(GOC, nhac), '-filter_complex', [
+    `[0]atrim=0:${c.moHet},asetpts=N/SR/TB,volume=${muc},afade=t=out:st=${c.moHet - 0.15}:d=0.15[mo]`,
+    `[1]atrim=0:${bed},asetpts=N/SR/TB,volume='${nen}+(${muc}-${nen})*${len}':eval=frame,afade=t=in:d=1.2,afade=t=out:st=${bed - 1}:d=1,adelay=${Math.round(c.moHet * 1000)}:all=1[n]`,
+    `[3]atrim=${c.ketTu}:${c.het},asetpts=N/SR/TB,volume=${muc},adelay=${Math.round(batKet * 1000)}:all=1[k]`,
+    `[mo][n][2][k]amix=inputs=4:normalize=0:duration=longest,atrim=0:${giay}[o]`].join(';'),
     '-map', '[o]', '-ac', '2', '-ar', '48000', ra]);
 }

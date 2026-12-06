@@ -1,0 +1,186 @@
+{
+ "vong": 11,
+ "vung": "mui",
+ "nhac": "CHỈ cụm mũi: mặt mũi, mép trên/dưới mũi, cản trước, chỗ mũi nối cabin.",
+ "may_cham": "claude-opus-5-5",
+ "may_sua": "gpt-5.4",
+ "cham": {
+  "diem_khop": 7.1,
+  "loi": [
+   {
+    "huong": "dài/trước hơn tờ",
+    "lech_px": 42,
+    "mo_ta": "Mặt mũi và đường bao trước của bản dựng vươn sang trái xa hơn tờ; so tại cùng cao độ phần đầu, bản dựng bắt đầu khoảng x=24 px còn tờ khoảng x=66 px.",
+    "muc_do": 4,
+    "px_dung": [
+     24,
+     300
+    ],
+    "px_to": [
+     66,
+     300
+    ],
+    "vung": "mặt mũi"
+   },
+   {
+    "huong": "thấp hơn tờ",
+    "lech_px": 26,
+    "mo_ta": "Khối cản trước của bản dựng kéo xuống thấp hơn mép dưới mũi trên tờ.",
+    "muc_do": 3,
+    "px_dung": [
+     170,
+     492
+    ],
+    "px_to": [
+     170,
+     466
+    ],
+    "vung": "cản trước"
+   },
+   {
+    "huong": "cao hơn tờ",
+    "lech_px": 31,
+    "mo_ta": "Mép trên mũi/đường nóc mũi ở bản dựng nằm cao hơn; bản dựng khoảng y=137 px so với tờ khoảng y=168 px tại vùng trước cabin.",
+    "muc_do": 3,
+    "px_dung": [
+     285,
+     137
+    ],
+    "px_to": [
+     285,
+     168
+    ],
+    "vung": "mép trên mũi"
+   },
+   {
+    "huong": "dài hơn về phía trước và dốc khác",
+    "lech_px": 18,
+    "mo_ta": "Mặt nghiêng nối từ mép trên xuống mặt mũi của bản dựng gặp đầu xe sớm hơn và dốc thoải hơn tờ.",
+    "muc_do": 2,
+    "px_dung": [
+     78,
+     224
+    ],
+    "px_to": [
+     96,
+     224
+    ],
+    "vung": "mặt mũi"
+   },
+   {
+    "huong": "cao hơn và lùi hơn tờ",
+    "lech_px": 15,
+    "mo_ta": "Chỗ mũi nối cabin trên bản dựng nằm cao hơn và lệch sang phải (về phía sau xe) so với chỗ tương ứng trên tờ.",
+    "muc_do": 2,
+    "px_dung": [
+     260,
+     157
+    ],
+    "px_to": [
+     245,
+     172
+    ],
+    "vung": "chỗ mũi nối cabin"
+   }
+  ]
+ },
+ "sua": {
+  "bo_qua": [
+   "Không đổi D_BANH, VET, TRUC1, TRUC2, TRUC3: không có lỗi bánh cụ thể; đây là các mốc chuẩn máy ảnh.",
+   "Lỗi mặt mũi vươn sang trái 42 px không có tham số x trực tiếp của mũi trong bảng; không dùng tham số khác để sửa cưỡng ép.",
+   "Lỗi mặt nghiêng 'dốc khác' không đủ số đo độ dốc (chỉ có lệch ngang), nên chưa đổi DAI_DOC."
+  ],
+  "doi": [
+   {
+    "gia_tri": 0.981,
+    "k": "MUI_Z0",
+    "ly_do": "Cản trước đang thấp hơn tờ 26 px; tăng z 26/198.7 = 0.131 m: 0.850 + 0.131 = 0.981 m."
+   },
+   {
+    "gia_tri": 1.919,
+    "k": "MUI_Z1",
+    "ly_do": "Mép trên mũi đang cao hơn tờ 31 px; hạ z 31/198.7 = 0.156 m: 2.075 - 0.156 = 1.919 m."
+   },
+   {
+    "gia_tri": 0.6,
+    "k": "CABIN_X0",
+    "ly_do": "Chỗ nối mũi-cabin đang lùi 15 px; đưa mép trước cabin về trước 15/120.4 = 0.125 m: 0.725 - 0.125 = 0.600 m."
+   },
+   {
+    "gia_tri": 2.075,
+    "k": "DAI0",
+    "ly_do": "Chỗ nối mũi-cabin đang cao hơn tờ 15 px; hạ cao độ đai 15/198.7 = 0.075 m: 2.150 - 0.075 = 2.075 m."
+   }
+  ]
+ },
+ "da_ap": {
+  "MUI_Z0": {
+   "tu": 0.85,
+   "thanh": 0.975,
+   "ly_do": "Cản trước đang thấp hơn tờ 26 px; tăng z 26/198.7 = 0.131 m: 0.850 + 0.131 = 0.981 m."
+  },
+  "MUI_Z1": {
+   "tu": 2.075,
+   "thanh": 1.95,
+   "ly_do": "Mép trên mũi đang cao hơn tờ 31 px; hạ z 31/198.7 = 0.156 m: 2.075 - 0.156 = 1.919 m."
+  },
+  "CABIN_X0": {
+   "tu": 0.725,
+   "thanh": 0.6,
+   "ly_do": "Chỗ nối mũi-cabin đang lùi 15 px; đưa mép trước cabin về trước 15/120.4 = 0.125 m: 0.725 - 0.125 = 0.600 m."
+  },
+  "DAI0": {
+   "tu": 2.15,
+   "thanh": 2.075,
+   "ly_do": "Chỗ nối mũi-cabin đang cao hơn tờ 15 px; hạ cao độ đai 15/198.7 = 0.075 m: 2.150 - 0.075 = 2.075 m."
+  }
+ },
+ "kep": [
+  "MUI_Z0: đề xuất 0.981 → kẹp 0.975",
+  "MUI_Z1: đề xuất 1.919 → kẹp 1.95"
+ ],
+ "diem_sau": 7.05,
+ "ket_qua": "tụt 7.05 < 7.5 → quay về bản vòng 9",
+ "chi": [
+  {
+   "viec": "xr30-vong-cham",
+   "model": "donk:claude-opus-5-5",
+   "usd": 0.0000524,
+   "vao": 1944,
+   "ra": 1462
+  },
+  {
+   "viec": "xr30-vong-sua",
+   "model": "donkg:gpt-6.2-sol",
+   "usd": 0.0008230855163181127,
+   "vao": 2229,
+   "ra": 2055
+  },
+  {
+   "viec": "xr30-vong-diem",
+   "model": "donk:claude-opus-5-5",
+   "usd": 0.00006292307692307692,
+   "vao": 1899,
+   "ra": 2191
+  },
+  {
+   "viec": "xr30-vong-diem",
+   "model": "donk:claude-opus-5-5",
+   "usd": 0.00007735384615384616,
+   "vao": 3585,
+   "ra": 1443
+  }
+ ],
+ "chi_usd": 0.001015762439395036,
+ "chi_vnd": 27,
+ "anh": {
+  "truoc": {
+   "chong": "/Users/htuan/Me/GitHub/earns-marketing-os-v2/apps/xuong-video/vu-tru/teardown/xr30/tong-the/b2/vong/v11-truoc-chong.png",
+   "cap": "/Users/htuan/Me/GitHub/earns-marketing-os-v2/apps/xuong-video/vu-tru/teardown/xr30/tong-the/b2/vong/v11-truoc-cap.png"
+  },
+  "sau": {
+   "chong": "/Users/htuan/Me/GitHub/earns-marketing-os-v2/apps/xuong-video/vu-tru/teardown/xr30/tong-the/b2/vong/v11-sau-chong.png",
+   "cap": "/Users/htuan/Me/GitHub/earns-marketing-os-v2/apps/xuong-video/vu-tru/teardown/xr30/tong-the/b2/vong/v11-sau-cap.png"
+  }
+ }
+}

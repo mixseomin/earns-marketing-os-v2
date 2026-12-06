@@ -1,0 +1,63 @@
+{
+ "vong": 13,
+ "vung": "be-phong",
+ "nhac": "CHỈ hai bệ phóng: vị trí trước/sau, độ cao, cỡ ống, đế bệ.",
+ "may_cham": "claude-opus-5-5",
+ "may_sua": "gpt-5.4",
+ "cham": {
+  "diem_khop": 8.6,
+  "loi": []
+ },
+ "sua": {
+  "bo_qua": [
+   "Không có nhận xét hoặc tọa độ mục tiêu của thợ kiểm về hai bệ phóng; không đủ căn cứ xác định sai lệch hay đổi tham số."
+  ],
+  "doi": []
+ },
+ "da_ap": {},
+ "kep": [],
+ "diem_sau": 6.7,
+ "ket_qua": "tụt 6.7 < 7.5 → quay về bản vòng 9",
+ "chi": [
+  {
+   "viec": "xr30-vong-cham",
+   "model": "donk:claude-opus-5-5",
+   "usd": 0.00003824615384615385,
+   "vao": 1937,
+   "ra": 549
+  },
+  {
+   "viec": "xr30-vong-sua",
+   "model": "donkg:gpt-6.2-sol",
+   "usd": 0.00012081418698892829,
+   "vao": 1771,
+   "ra": 61
+  },
+  {
+   "viec": "xr30-vong-diem",
+   "model": "donk:claude-opus-5-5",
+   "usd": 0.00008181538461538463,
+   "vao": 3585,
+   "ra": 1733
+  },
+  {
+   "viec": "xr30-vong-diem",
+   "model": "donk:claude-opus-5-5",
+   "usd": 0.00009020000000000001,
+   "vao": 3585,
+   "ra": 2278
+  }
+ ],
+ "chi_usd": 0.0003310757254504668,
+ "chi_vnd": 9,
+ "anh": {
+  "truoc": {
+   "chong": "/Users/htuan/Me/GitHub/earns-marketing-os-v2/apps/xuong-video/vu-tru/teardown/xr30/tong-the/b2/vong/v13-truoc-chong.png",
+   "cap": "/Users/htuan/Me/GitHub/earns-marketing-os-v2/apps/xuong-video/vu-tru/teardown/xr30/tong-the/b2/vong/v13-truoc-cap.png"
+  },
+  "sau": {
+   "chong": "/Users/htuan/Me/GitHub/earns-marketing-os-v2/apps/xuong-video/vu-tru/teardown/xr30/tong-the/b2/vong/v13-sau-chong.png",
+   "cap": "/Users/htuan/Me/GitHub/earns-marketing-os-v2/apps/xuong-video/vu-tru/teardown/xr30/tong-the/b2/vong/v13-sau-cap.png"
+  }
+ }
+}

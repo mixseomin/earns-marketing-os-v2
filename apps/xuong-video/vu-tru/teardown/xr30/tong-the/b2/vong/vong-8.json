@@ -1,0 +1,162 @@
+{
+ "vong": 8,
+ "vung": "be-phong",
+ "nhac": "CHỈ hai bệ phóng: vị trí trước/sau, độ cao, cỡ ống, đế bệ.",
+ "may_cham": "claude-opus-5-5",
+ "may_sua": "gpt-5.4",
+ "cham": {
+  "diem_khop": 6.5,
+  "loi": [
+   {
+    "huong": "sau hơn và thấp hơn",
+    "lech_px": 55,
+    "mo_ta": "Bệ phóng xa phía sau: khối bệ trong bản dựng bắt đầu lệch về phía sau so với mép trước tương ứng trên tờ, đồng thời nằm thấp hơn; nét trước trên tờ khoảng [450,58], trên bản dựng khoảng [505,91] sau khi trừ 578 px ở trục y.",
+    "muc_do": 3,
+    "px_dung": [
+     450,
+     58
+    ],
+    "px_to": [
+     505,
+     91
+    ],
+    "vung": "bệ phóng xa phía sau"
+   },
+   {
+    "huong": "thấp hơn và lớn/dài hơn",
+    "lech_px": 18,
+    "mo_ta": "Bệ phóng gần: mép dưới của khối ống trên bản dựng thấp hơn mép dưới trên tờ và thân kéo dài hơn về phía sau; mép dưới phía sau trên tờ khoảng [943,126], trên bản dựng khoảng [969,145] sau khi trừ 578 px.",
+    "muc_do": 2,
+    "px_dung": [
+     943,
+     126
+    ],
+    "px_to": [
+     969,
+     145
+    ],
+    "vung": "bệ phóng gần"
+   },
+   {
+    "huong": "sau hơn",
+    "lech_px": 28,
+    "mo_ta": "Bệ phóng gần có đầu/khối trước trên bản dựng lùi về sau so với vị trí trên tờ; điểm đầu tương ứng trên tờ khoảng [690,54], trên bản dựng khoảng [718,61] sau khi trừ 578 px.",
+    "muc_do": 2,
+    "px_dung": [
+     690,
+     54
+    ],
+    "px_to": [
+     718,
+     61
+    ],
+    "vung": "bệ phóng gần"
+   },
+   {
+    "huong": "cao hơn",
+    "lech_px": 12,
+    "mo_ta": "Phần nóc/đỉnh ống của bệ phóng gần trên bản dựng cao hơn nhẹ so với tờ; đỉnh trên tờ khoảng [790,18], trên bản dựng khoảng [790,6] sau khi trừ 578 px.",
+    "muc_do": 1,
+    "px_dung": [
+     790,
+     18
+    ],
+    "px_to": [
+     790,
+     6
+    ],
+    "vung": "bệ phóng gần"
+   }
+  ]
+ },
+ "sua": {
+  "bo_qua": [
+   "Không đổi tham số bánh vì là mốc chuẩn.",
+   "Không áp dụng riêng độ cao cho bệ xa: lệch [-55,-33] px cho Δx≈-0,91 m, Δz≈+0,17 m; khác đáng kể với đầu bệ gần và mô hình chỉ có tham số chung. Không đủ dữ liệu xác định vị trí hay đế riêng của bệ xa.",
+   "Đỉnh bệ gần có cùng hoành độ px, nhưng giảm bán kính cũng làm dịch ngang; phép đổi px là xấp xỉ."
+  ],
+  "doi": [
+   {
+    "gia_tri": 4.13,
+    "k": "BP_X0",
+    "ly_do": "Đầu bệ gần cần dịch [-28,-7] px; giải 54,5Δx+16,4Δz=-28 và 11,8Δx-132Δz=-7 được Δx≈-0,515 m, Δz≈+0,007 m. BP_X0=4,64-0,515≈4,13 m."
+   },
+   {
+    "gia_tri": 7.2,
+    "k": "BP_X1",
+    "ly_do": "Mép dưới sau cần dịch [-26,-19] px; nếu tạm coi là dịch x và z, được Δx≈-0,50 m; 7,67-0,50≈7,17 m, chặn ở cận dưới 7,20 m. Giảm bán kính cũng giúp nâng mép dưới, nên đây chỉ là ước lượng kết hợp."
+   },
+   {
+    "gia_tri": 0.229,
+    "k": "BP_R",
+    "ly_do": "Đỉnh ống cao hơn 12 px và mép dưới cũng thấp hơn tờ: thu nhỏ bán kính khoảng 12/132≈0,091 m, từ 0,32 xuống 0,229 m; đồng thời nâng mép dưới khoảng 12 px."
+   }
+  ]
+ },
+ "da_ap": {
+  "BP_X0": {
+   "tu": 4.64,
+   "thanh": 4.29,
+   "ly_do": "Đầu bệ gần cần dịch [-28,-7] px; giải 54,5Δx+16,4Δz=-28 và 11,8Δx-132Δz=-7 được Δx≈-0,515 m, Δz≈+0,007 m. BP_X0=4,64-0,515≈4,13 m."
+  },
+  "BP_X1": {
+   "tu": 7.67,
+   "thanh": 7.32,
+   "ly_do": "Mép dưới sau cần dịch [-26,-19] px; nếu tạm coi là dịch x và z, được Δx≈-0,50 m; 7,67-0,50≈7,17 m, chặn ở cận dưới 7,20 m. Giảm bán kính cũng giúp nâng mép dưới, nên đây chỉ là ước lượng kết hợp."
+  },
+  "BP_R": {
+   "tu": 0.32,
+   "thanh": 0.2625,
+   "ly_do": "Đỉnh ống cao hơn 12 px và mép dưới cũng thấp hơn tờ: thu nhỏ bán kính khoảng 12/132≈0,091 m, từ 0,32 xuống 0,229 m; đồng thời nâng mép dưới khoảng 12 px."
+  }
+ },
+ "kep": [
+  "BP_X0: đề xuất 4.13 → kẹp 4.29",
+  "BP_X1: đề xuất 7.2 → kẹp 7.32",
+  "BP_R: đề xuất 0.229 → kẹp 0.2625"
+ ],
+ "diem_sau": 6.5,
+ "ket_qua": "tụt 6.5 < 7.1 → quay về bản vòng 5",
+ "chi": [
+  {
+   "viec": "xr30-vong-cham",
+   "model": "donk:claude-opus-5-5",
+   "usd": 0.000049015384615384616,
+   "vao": 1937,
+   "ra": 1249
+  },
+  {
+   "viec": "xr30-vong-sua",
+   "model": "donkg:gpt-6.2-sol",
+   "usd": 0.00033281849265504016,
+   "vao": 2257,
+   "ra": 605
+  },
+  {
+   "viec": "xr30-vong-diem",
+   "model": "donk:claude-opus-5-5",
+   "usd": 0.000054046153846153845,
+   "vao": 1899,
+   "ra": 1614
+  },
+  {
+   "viec": "xr30-vong-diem",
+   "model": "donk:claude-opus-5-5",
+   "usd": 0.00007524615384615384,
+   "vao": 3585,
+   "ra": 1306
+  }
+ ],
+ "chi_usd": 0.0005111261849627324,
+ "chi_vnd": 14,
+ "anh": {
+  "truoc": {
+   "chong": "/Users/htuan/Me/GitHub/earns-marketing-os-v2/apps/xuong-video/vu-tru/teardown/xr30/tong-the/b2/vong/v8-truoc-chong.png",
+   "cap": "/Users/htuan/Me/GitHub/earns-marketing-os-v2/apps/xuong-video/vu-tru/teardown/xr30/tong-the/b2/vong/v8-truoc-cap.png"
+  },
+  "sau": {
+   "chong": "/Users/htuan/Me/GitHub/earns-marketing-os-v2/apps/xuong-video/vu-tru/teardown/xr30/tong-the/b2/vong/v8-sau-chong.png",
+   "cap": "/Users/htuan/Me/GitHub/earns-marketing-os-v2/apps/xuong-video/vu-tru/teardown/xr30/tong-the/b2/vong/v8-sau-cap.png"
+  }
+ }
+}

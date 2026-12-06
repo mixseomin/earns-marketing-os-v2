@@ -73,7 +73,7 @@ const cham = await goi({ viec: 'xr30-vong-cham', model: MAY_CHAM, max_tokens: 30
   messages: [{ role: 'user', content: [anh(truoc.chong), anh(truoc.cap), { type: 'text', text: 'Chấm theo hướng dẫn, trả JSON.' }] }] });
 console.log(`vòng ${N} · điểm khớp ${cham.diem_khop}/10`); for (const l of cham.loi) console.log(`  [${l.muc_do}] ${l.vung}: ${l.mo_ta} — ${l.huong} ~${l.lech_px}px`);
 
-let sua = null, ap = {}, kep = [];
+let sua = null, ap = {}, kep = [], diem_sau = null, ket_qua = null;
 if (!CHI_CHAM) {
   const b = bang();
   sua = await goi({ viec: 'xr30-vong-sua', model: MAY_SUA, max_tokens: 3000, schema: SCHEMA_SUA,
@@ -92,9 +92,20 @@ if (!CHI_CHAM) {
   for (const [k, a] of Object.entries(ap)) console.log(`  sửa ${k}: ${a.tu} → ${a.thanh} · ${a.ly_do}`);
   for (const s of sua.bo_qua || []) console.log(`  bỏ qua: ${s}`);
   for (const s of kep) console.log(`  kẹp: ${s}`);
-  dung(`v${N}-sau`);
+  const sau = dung(`v${N}-sau`);
+  // ĐIỂM BẢN SAU: chấm cả xe 2 lần lấy trung bình (một lần nhiễu ±0,5). Giữ bản tốt nhất (tham-so-tot.json); tụt > 0,3 so với tốt nhất → quay về tốt nhất.
+  const LOI_DIEM = LOI_CHAM.replace(`Vùng cần chấm lần này: ${VUNG_MO[VUNG]}.`, 'Vùng cần chấm lần này: cả xe.');
+  const d = [];
+  for (let i = 0; i < 2; i++) d.push((await goi({ viec: 'xr30-vong-diem', model: MAY_CHAM, max_tokens: 3000, schema: SCHEMA_CHAM, system: LOI_DIEM,
+    messages: [{ role: 'user', content: [anh(sau.chong), anh(sau.cap), { type: 'text', text: 'Chấm theo hướng dẫn, trả JSON.' }] }] })).diem_khop);
+  diem_sau = +(d.reduce((a, b) => a + b, 0) / d.length).toFixed(2);
+  const TOT = join(B2, 'tham-so-tot.json'), tot = existsSync(TOT) ? JSON.parse(readFileSync(TOT, 'utf8')) : { diem: -1, tham_so: {} };
+  if (diem_sau > tot.diem) { writeFileSync(TOT, JSON.stringify({ diem: diem_sau, vong: N, tham_so: cu }, null, 1)); ket_qua = `TỐT NHẤT MỚI ${diem_sau} (cũ ${tot.diem})`; }
+  else if (diem_sau < tot.diem - 0.3) { writeFileSync(TS, JSON.stringify(tot.tham_so, null, 1)); ket_qua = `tụt ${diem_sau} < ${tot.diem} → quay về bản vòng ${tot.vong}`; }
+  else ket_qua = `giữ ${diem_sau} (tốt nhất ${tot.diem} vòng ${tot.vong})`;
+  console.log(`điểm sau: ${d.join(' / ')} → ${ket_qua}`);
 }
 const usd = chi.reduce((a, c) => a + (c.usd || 0), 0);
-writeFileSync(join(V, `vong-${N}.json`), JSON.stringify({ vong: N, vung: VUNG, nhac: NHAC, may_cham: MAY_CHAM, may_sua: MAY_SUA, cham, sua, da_ap: ap, kep, chi, chi_usd: usd,
+writeFileSync(join(V, `vong-${N}.json`), JSON.stringify({ vong: N, vung: VUNG, nhac: NHAC, may_cham: MAY_CHAM, may_sua: MAY_SUA, cham, sua, da_ap: ap, kep, diem_sau, ket_qua, chi, chi_usd: usd,
   chi_vnd: Math.round(usd * 26500), anh: { truoc, sau: CHI_CHAM ? null : { chong: join(V, `v${N}-sau-chong.png`), cap: join(V, `v${N}-sau-cap.png`) } } }, null, 1));
 console.log(`tiền vòng ${N}: $${usd.toFixed(5)} ≈ ${Math.round(usd * 26500)}₫ · nhật ký b2/vong/vong-${N}.json`);

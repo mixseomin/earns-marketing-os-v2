@@ -1,0 +1,158 @@
+{
+ "vong": 5,
+ "vung": "cabin",
+ "nhac": "CHỈ cụm cabin: kính, đai kính, nóc cabin, giá đèn nóc — mép trước/sau và độ cao.",
+ "may_cham": "claude-opus-5-5",
+ "may_sua": "gpt-5.4",
+ "cham": {
+  "diem_khop": 7.2,
+  "loi": [
+   {
+    "huong": "cao hơn tờ",
+    "lech_px": 19,
+    "mo_ta": "Cabin kính: mép nóc phía trước của khối kính trên bản dựng nằm cao hơn mép tương ứng trên tờ; tờ khoảng (301,111), bản dựng khoảng (301,92).",
+    "muc_do": 3,
+    "px_dung": [
+     301,
+     111
+    ],
+    "px_to": [
+     301,
+     92
+    ],
+    "vung": "cabin kính"
+   },
+   {
+    "huong": "dài về phía sau hơn tờ",
+    "lech_px": 28,
+    "mo_ta": "Cabin kính: mép sau/đỉnh khối kính trên bản dựng kéo dài thêm về bên phải so với mép sau trên tờ; tờ khoảng (548,109), bản dựng khoảng (576,109).",
+    "muc_do": 3,
+    "px_dung": [
+     548,
+     109
+    ],
+    "px_to": [
+     576,
+     109
+    ],
+    "vung": "cabin kính"
+   },
+   {
+    "huong": "thấp hơn tờ",
+    "lech_px": 14,
+    "mo_ta": "Đai kính (mép dưới kính): mép dưới phía sau trên bản dựng thấp hơn tờ; tờ khoảng (541,166), bản dựng khoảng (541,180).",
+    "muc_do": 2,
+    "px_dung": [
+     541,
+     166
+    ],
+    "px_to": [
+     541,
+     180
+    ],
+    "vung": "đai kính"
+   },
+   {
+    "huong": "cao hơn tờ",
+    "lech_px": 12,
+    "mo_ta": "Nóc cabin: mặt nóc/đường nóc của bản dựng cao hơn đường tương ứng trên tờ, làm phần kính bị nén theo chiều cao; tờ khoảng (382,103), bản dựng khoảng (382,91).",
+    "muc_do": 2,
+    "px_dung": [
+     382,
+     103
+    ],
+    "px_to": [
+     382,
+     91
+    ],
+    "vung": "nóc cabin"
+   },
+   {
+    "huong": "cao hơn tờ",
+    "lech_px": 11,
+    "mo_ta": "Giá đèn nóc: chân giá trên bản dựng nằm cao hơn vị trí chân giá trên tờ; tờ khoảng (505,91), bản dựng khoảng (505,80).",
+    "muc_do": 2,
+    "px_dung": [
+     505,
+     91
+    ],
+    "px_to": [
+     505,
+     80
+    ],
+    "vung": "giá đèn nóc"
+   },
+   {
+    "huong": "cao hơn tờ",
+    "lech_px": 10,
+    "mo_ta": "Đèn nóc: đỉnh cụm đèn trên bản dựng cao hơn đỉnh cụm đèn trên tờ; tờ khoảng (520,34), bản dựng khoảng (520,24).",
+    "muc_do": 2,
+    "px_dung": [
+     520,
+     34
+    ],
+    "px_to": [
+     520,
+     24
+    ],
+    "vung": "đèn nóc"
+   }
+  ]
+ },
+ "sua": {
+  "bo_qua": [
+   "Mép nóc trước: bản dựng thợ đọc (301,92) không khớp mốc hiện tại (416,127); không thể quy đổi lệch một cách tin cậy.",
+   "Mép sau cabin: bản dựng thợ đọc (576,109) không khớp mốc nóc mép sau hiện tại (701,118).",
+   "Đai kính sau: điểm thợ đọc (541,180) không được định vị tương ứng với mốc đai kính hiện tại; thiếu x hoặc mốc cùng vị trí để đối chiếu.",
+   "Đường nóc và chân giá đèn: thiếu mốc bản dựng cùng vị trí để kiểm chứng các lệch 12 px và 11 px.",
+   "Đỉnh đèn: bản dựng thợ đọc (520,24) không khớp mốc đỉnh giá đèn hiện tại (565,39)."
+  ],
+  "doi": []
+ },
+ "da_ap": {},
+ "kep": [],
+ "diem_sau": 7.1,
+ "ket_qua": "TỐT NHẤT MỚI 7.1 (cũ 7.05)",
+ "chi": [
+  {
+   "viec": "xr30-vong-cham",
+   "model": "donk:claude-opus-5-5",
+   "usd": 0.000055907692307692306,
+   "vao": 1940,
+   "ra": 1694
+  },
+  {
+   "viec": "xr30-vong-sua",
+   "model": "donkg:gpt-6.2-sol",
+   "usd": 0.00024117609812576886,
+   "vao": 2364,
+   "ra": 317
+  },
+  {
+   "viec": "xr30-vong-diem",
+   "model": "donk:claude-opus-5-5",
+   "usd": 0.0000785076923076923,
+   "vao": 3585,
+   "ra": 1518
+  },
+  {
+   "viec": "xr30-vong-diem",
+   "model": "donk:claude-opus-5-5",
+   "usd": 0.0000886,
+   "vao": 3585,
+   "ra": 2174
+  }
+ ],
+ "chi_usd": 0.00046419148274115345,
+ "chi_vnd": 12,
+ "anh": {
+  "truoc": {
+   "chong": "/Users/htuan/Me/GitHub/earns-marketing-os-v2/apps/xuong-video/vu-tru/teardown/xr30/tong-the/b2/vong/v5-truoc-chong.png",
+   "cap": "/Users/htuan/Me/GitHub/earns-marketing-os-v2/apps/xuong-video/vu-tru/teardown/xr30/tong-the/b2/vong/v5-truoc-cap.png"
+  },
+  "sau": {
+   "chong": "/Users/htuan/Me/GitHub/earns-marketing-os-v2/apps/xuong-video/vu-tru/teardown/xr30/tong-the/b2/vong/v5-sau-chong.png",
+   "cap": "/Users/htuan/Me/GitHub/earns-marketing-os-v2/apps/xuong-video/vu-tru/teardown/xr30/tong-the/b2/vong/v5-sau-cap.png"
+  }
+ }
+}

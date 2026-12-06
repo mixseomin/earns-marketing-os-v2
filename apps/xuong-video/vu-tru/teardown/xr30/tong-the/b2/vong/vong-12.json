@@ -1,0 +1,226 @@
+{
+ "vong": 12,
+ "vung": "than",
+ "nhac": "CHỈ thân hông trước/sau, gầm, vai hông sau, đuôi.",
+ "may_cham": "claude-opus-5-5",
+ "may_sua": "gpt-5.4",
+ "cham": {
+  "diem_khop": 7.2,
+  "loi": [
+   {
+    "huong": "cao hơn tờ",
+    "lech_px": 24,
+    "mo_ta": "Thân hông nửa trước: mép trên khối hông của bản dựng nằm cao hơn đường mép tương ứng trên tờ ở đoạn giữa sau cabin đến trước bánh giữa; đọc theo lưới, nét trên tờ khoảng [260,183] còn nét trên bản dựng khoảng [260,159] sau khi trừ 578 px theo trục y.",
+    "muc_do": 2,
+    "px_dung": [
+     260,
+     183
+    ],
+    "px_to": [
+     260,
+     159
+    ],
+    "vung": "thân hông nửa trước"
+   },
+   {
+    "huong": "thấp hơn tờ",
+    "lech_px": 18,
+    "mo_ta": "Thân hông nửa trước: mép dưới/đường vai phía trên bánh giữa của bản dựng thấp hơn tờ, làm mảng hông trước dày hơn theo chiều đứng; nét tờ khoảng [390,303], nét bản dựng khoảng [390,321] sau khi quy đổi.",
+    "muc_do": 2,
+    "px_dung": [
+     390,
+     303
+    ],
+    "px_to": [
+     390,
+     321
+    ],
+    "vung": "thân hông nửa trước"
+   },
+   {
+    "huong": "cao hơn tờ",
+    "lech_px": 21,
+    "mo_ta": "Thân hông nửa sau: mép trên khối hông phía sau cabin của bản dựng cao hơn tờ; tại vùng giữa hai bánh sau, nét tờ khoảng [790,218], nét bản dựng khoảng [790,197] sau khi trừ 578 px.",
+    "muc_do": 2,
+    "px_dung": [
+     790,
+     218
+    ],
+    "px_to": [
+     790,
+     197
+    ],
+    "vung": "thân hông nửa sau"
+   },
+   {
+    "huong": "thấp hơn tờ",
+    "lech_px": 16,
+    "mo_ta": "Vai hông sau: mặt vai trên cụm bánh sau của bản dựng hạ thấp hơn đường vai trên tờ, khiến phần hông sau kéo xuống; nét tờ khoảng [875,263], nét bản dựng khoảng [875,279] sau khi quy đổi.",
+    "muc_do": 2,
+    "px_dung": [
+     875,
+     263
+    ],
+    "px_to": [
+     875,
+     279
+    ],
+    "vung": "vai hông sau"
+   },
+   {
+    "huong": "dài hơn về phía sau",
+    "lech_px": 14,
+    "mo_ta": "Đuôi: mút khối đuôi của bản dựng vươn ra sau hơn tờ một đoạn nhỏ; đầu mút tờ khoảng [1005,244], đầu mút bản dựng khoảng [1019,244] sau khi quy đổi.",
+    "muc_do": 2,
+    "px_dung": [
+     1005,
+     244
+    ],
+    "px_to": [
+     1019,
+     244
+    ],
+    "vung": "đuôi"
+   },
+   {
+    "huong": "thấp hơn tờ",
+    "lech_px": 19,
+    "mo_ta": "Đuôi: mép dưới khối đuôi của bản dựng thấp hơn tờ ở phía ngoài bánh sau; nét tờ khoảng [1000,330], nét bản dựng khoảng [1000,349] sau khi quy đổi.",
+    "muc_do": 2,
+    "px_dung": [
+     1000,
+     330
+    ],
+    "px_to": [
+     1000,
+     349
+    ],
+    "vung": "đuôi"
+   },
+   {
+    "huong": "cao hơn tờ",
+    "lech_px": 12,
+    "mo_ta": "Gầm: đường gầm giữa bánh giữa và bánh sau của bản dựng cao hơn tờ, làm khoảng hở dưới thân lớn hơn; nét tờ khoảng [690,390], nét bản dựng khoảng [690,378] sau khi quy đổi.",
+    "muc_do": 1,
+    "px_dung": [
+     690,
+     390
+    ],
+    "px_to": [
+     690,
+     378
+    ],
+    "vung": "gầm"
+   }
+  ]
+ },
+ "sua": {
+  "bo_qua": [
+   "Gầm: cao hơn tờ 12 px (mức độ 1), tạm bỏ vì giới hạn tối đa 6 tham số và ưu tiên 6 lỗi mức độ 2.",
+   "Các mốc bánh dùng làm chuẩn máy ảnh, không đổi D_BANH/VET/TRUC1/TRUC2/TRUC3."
+  ],
+  "doi": [
+   {
+    "gia_tri": 1.99,
+    "k": "DAI0",
+    "ly_do": "Mép trên khối hông nửa trước cao hơn tờ 24 px; hạ đường đai kính khoảng 24/145.6 = 0.165 m theo z, nên DAI0: 2.15 - 0.165 = 1.985 ≈ 1.99 m."
+   },
+   {
+    "gia_tri": 1.46,
+    "k": "Z0",
+    "ly_do": "Mép dưới/đường vai nửa trước thấp hơn tờ 18 px; nâng gầm hông trước khoảng 18/145.6 = 0.124 m theo z, nên Z0: 1.34 + 0.124 = 1.464 ≈ 1.46 m."
+   },
+   {
+    "gia_tri": 1.54,
+    "k": "Z0S",
+    "ly_do": "Mép trên khối hông nửa sau cao hơn tờ 21 px; hạ cao độ khoảng 21/114.1 = 0.184 m theo z ở vùng đuôi, nên Z0S: 1.72 - 0.184 = 1.536 ≈ 1.54 m."
+   },
+   {
+    "gia_tri": 2.77,
+    "k": "Z1S",
+    "ly_do": "Vai hông sau thấp hơn tờ 16 px; nâng vai khoảng 16/114.1 = 0.140 m theo z, nên Z1S: 2.63 + 0.140 = 2.770 m."
+   },
+   {
+    "gia_tri": 8.86,
+    "k": "X_DUOI",
+    "ly_do": "Mút đuôi dài hơn tờ 14 px; rút ngắn theo x khoảng 14/40.6 = 0.345 m, nên X_DUOI: 9.20 - 0.345 = 8.855 ≈ 8.86 m."
+   }
+  ]
+ },
+ "da_ap": {
+  "DAI0": {
+   "tu": 2.15,
+   "thanh": 2,
+   "ly_do": "Mép trên khối hông nửa trước cao hơn tờ 24 px; hạ đường đai kính khoảng 24/145.6 = 0.165 m theo z, nên DAI0: 2.15 - 0.165 = 1.985 ≈ 1.99 m."
+  },
+  "Z0": {
+   "tu": 1.34,
+   "thanh": 1.46,
+   "ly_do": "Mép dưới/đường vai nửa trước thấp hơn tờ 18 px; nâng gầm hông trước khoảng 18/145.6 = 0.124 m theo z, nên Z0: 1.34 + 0.124 = 1.464 ≈ 1.46 m."
+  },
+  "Z0S": {
+   "tu": 1.72,
+   "thanh": 1.545,
+   "ly_do": "Mép trên khối hông nửa sau cao hơn tờ 21 px; hạ cao độ khoảng 21/114.1 = 0.184 m theo z ở vùng đuôi, nên Z0S: 1.72 - 0.184 = 1.536 ≈ 1.54 m."
+  },
+  "Z1S": {
+   "tu": 2.63,
+   "thanh": 2.77,
+   "ly_do": "Vai hông sau thấp hơn tờ 16 px; nâng vai khoảng 16/114.1 = 0.140 m theo z, nên Z1S: 2.63 + 0.140 = 2.770 m."
+  },
+  "X_DUOI": {
+   "tu": 9.2,
+   "thanh": 9,
+   "ly_do": "Mút đuôi dài hơn tờ 14 px; rút ngắn theo x khoảng 14/40.6 = 0.345 m, nên X_DUOI: 9.20 - 0.345 = 8.855 ≈ 8.86 m."
+  }
+ },
+ "kep": [
+  "DAI0: đề xuất 1.99 → kẹp 2",
+  "Z0S: đề xuất 1.54 → kẹp 1.545",
+  "X_DUOI: đề xuất 8.86 → kẹp 9"
+ ],
+ "diem_sau": 7.45,
+ "ket_qua": "giữ 7.45 (tốt nhất 7.5 vòng 9)",
+ "chi": [
+  {
+   "viec": "xr30-vong-cham",
+   "model": "donk:claude-opus-5-5",
+   "usd": 0.00004966153846153846,
+   "vao": 1931,
+   "ra": 1297
+  },
+  {
+   "viec": "xr30-vong-sua",
+   "model": "donkg:gpt-6.2-sol",
+   "usd": 0.000831678757507779,
+   "vao": 2597,
+   "ra": 2019
+  },
+  {
+   "viec": "xr30-vong-diem",
+   "model": "donk:claude-opus-5-5",
+   "usd": 0.000064,
+   "vao": 1899,
+   "ra": 2261
+  },
+  {
+   "viec": "xr30-vong-diem",
+   "model": "donk:claude-opus-5-5",
+   "usd": 0.00008187692307692307,
+   "vao": 3585,
+   "ra": 1737
+  }
+ ],
+ "chi_usd": 0.0010272172190462405,
+ "chi_vnd": 27,
+ "anh": {
+  "truoc": {
+   "chong": "/Users/htuan/Me/GitHub/earns-marketing-os-v2/apps/xuong-video/vu-tru/teardown/xr30/tong-the/b2/vong/v12-truoc-chong.png",
+   "cap": "/Users/htuan/Me/GitHub/earns-marketing-os-v2/apps/xuong-video/vu-tru/teardown/xr30/tong-the/b2/vong/v12-truoc-cap.png"
+  },
+  "sau": {
+   "chong": "/Users/htuan/Me/GitHub/earns-marketing-os-v2/apps/xuong-video/vu-tru/teardown/xr30/tong-the/b2/vong/v12-sau-chong.png",
+   "cap": "/Users/htuan/Me/GitHub/earns-marketing-os-v2/apps/xuong-video/vu-tru/teardown/xr30/tong-the/b2/vong/v12-sau-cap.png"
+  }
+ }
+}

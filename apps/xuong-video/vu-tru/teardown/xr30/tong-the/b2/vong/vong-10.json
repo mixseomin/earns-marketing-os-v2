@@ -1,0 +1,213 @@
+{
+ "vong": 10,
+ "vung": "cabin",
+ "nhac": "CHỈ cụm cabin: kính, đai kính, nóc cabin, giá đèn nóc — mép trước/sau và độ cao.",
+ "may_cham": "claude-opus-5-5",
+ "may_sua": "gpt-5.4",
+ "cham": {
+  "diem_khop": 7,
+  "loi": [
+   {
+    "huong": "bản dựng thấp hơn tờ",
+    "lech_px": 18,
+    "mo_ta": "Cụm kính cabin: mép nóc/kính trên của bản dựng nằm thấp hơn rõ so với mép tương ứng trên tờ; tờ khoảng y=113–122, bản dựng khoảng y=131–140 sau khi trừ 578.",
+    "muc_do": 2,
+    "px_dung": [
+     310,
+     113,
+     455,
+     121
+    ],
+    "px_to": [
+     310,
+     131,
+     455,
+     139
+    ],
+    "vung": "cabin kính"
+   },
+   {
+    "huong": "bản dựng ngắn hơn về phía trước",
+    "lech_px": 24,
+    "mo_ta": "Mép trước cụm kính cabin của bản dựng lùi về phải, nên phần kính bị ngắn ở đầu mũi; tờ khoảng x=300, bản dựng khoảng x=324, cùng vùng y khoảng 135–150.",
+    "muc_do": 2,
+    "px_dung": [
+     324,
+     136,
+     341,
+     151
+    ],
+    "px_to": [
+     300,
+     136,
+     317,
+     151
+    ],
+    "vung": "cabin kính – mép trước"
+   },
+   {
+    "huong": "bản dựng thấp hơn tờ",
+    "lech_px": 16,
+    "mo_ta": "Đai kính, tức mép dưới kính, của bản dựng thấp hơn mép tờ; tờ khoảng y=180–188, bản dựng khoảng y=196–204 sau quy đổi.",
+    "muc_do": 2,
+    "px_dung": [
+     330,
+     196,
+     552,
+     204
+    ],
+    "px_to": [
+     330,
+     180,
+     552,
+     188
+    ],
+    "vung": "đai kính"
+   },
+   {
+    "huong": "bản dựng ngắn hơn về phía sau",
+    "lech_px": 20,
+    "mo_ta": "Mép sau cụm cabin kính của bản dựng kết thúc sớm hơn về bên trái so với đường bao trên tờ; tờ khoảng x=566, bản dựng khoảng x=546, với các mép ở y khoảng 128–190.",
+    "muc_do": 2,
+    "px_dung": [
+     546,
+     130,
+     546,
+     190
+    ],
+    "px_to": [
+     566,
+     128,
+     566,
+     190
+    ],
+    "vung": "cabin kính – mép sau"
+   },
+   {
+    "huong": "bản dựng thấp hơn tờ",
+    "lech_px": 20,
+    "mo_ta": "Nóc cabin của bản dựng thấp hơn nóc trên tờ; đường nóc tờ khoảng y=101–110, còn bản dựng khoảng y=121–130 sau khi trừ 578.",
+    "muc_do": 2,
+    "px_dung": [
+     300,
+     121,
+     603,
+     130
+    ],
+    "px_to": [
+     300,
+     101,
+     603,
+     110
+    ],
+    "vung": "nóc cabin"
+   },
+   {
+    "huong": "bản dựng thấp hơn tờ",
+    "lech_px": 13,
+    "mo_ta": "Giá đèn nóc trên bản dựng thấp hơn vị trí giá trên tờ; tờ khoảng y=34–45, bản dựng khoảng y=47–58 sau khi trừ 578.",
+    "muc_do": 1,
+    "px_dung": [
+     503,
+     47,
+     602,
+     58
+    ],
+    "px_to": [
+     503,
+     34,
+     602,
+     45
+    ],
+    "vung": "giá đèn nóc"
+   },
+   {
+    "huong": "bản dựng thấp hơn tờ",
+    "lech_px": 14,
+    "mo_ta": "Cụm đèn nóc của bản dựng thấp hơn cụm đèn trên tờ; tờ khoảng y=31–72, bản dựng khoảng y=45–86 sau khi trừ 578.",
+    "muc_do": 1,
+    "px_dung": [
+     509,
+     45,
+     591,
+     86
+    ],
+    "px_to": [
+     509,
+     31,
+     591,
+     72
+    ],
+    "vung": "đèn nóc"
+   }
+  ]
+ },
+ "sua": {
+  "bo_qua": [
+   "Mép trước cabin: mốc hiện tại x=401/416 không khớp vị trí bản dựng x=324 của thợ kiểm; không đủ cơ sở đổi CABIN_X0.",
+   "Mép sau cabin: mốc nóc mép sau hiện tại x=701 không khớp x=546; không đủ cơ sở đổi CABIN_X1.",
+   "Đai kính: mốc hiện tại tại mép trước [401,164] không khớp dải bản dựng y=196–204, và đã cao hơn dải tờ y=180–188.",
+   "Giá và cụm đèn nóc: đỉnh giá hiện tại [565,39] đã nằm trong dải tờ y=34–45; không tăng chiều cao giá.",
+   "Mép trên kính: nhận xét trùng vùng và cùng chiều với lỗi nóc; không cộng thêm một lần nâng riêng khi thiếu mốc độc lập."
+  ],
+  "doi": [
+   {
+    "gia_tri": 2.447,
+    "k": "NOC0",
+    "ly_do": "Nâng nóc cabin khoảng 20 px: Δz=20/145,6≈0,137 m; NOC0=2,31+0,137=2,447 m, giữ nguyên độ dốc."
+   }
+  ]
+ },
+ "da_ap": {
+  "NOC0": {
+   "tu": 2.31,
+   "thanh": 2.447,
+   "ly_do": "Nâng nóc cabin khoảng 20 px: Δz=20/145,6≈0,137 m; NOC0=2,31+0,137=2,447 m, giữ nguyên độ dốc."
+  }
+ },
+ "kep": [],
+ "diem_sau": 7.25,
+ "ket_qua": "giữ 7.25 (tốt nhất 7.5 vòng 9)",
+ "chi": [
+  {
+   "viec": "xr30-vong-cham",
+   "model": "donk:claude-opus-5-5",
+   "usd": 0.00007155384615384615,
+   "vao": 3713,
+   "ra": 938
+  },
+  {
+   "viec": "xr30-vong-sua",
+   "model": "donkg:gpt-6.2-sol",
+   "usd": 0.000305455803603734,
+   "vao": 2547,
+   "ra": 476
+  },
+  {
+   "viec": "xr30-vong-diem",
+   "model": "donk:claude-opus-5-5",
+   "usd": 0.000058107692307692305,
+   "vao": 1899,
+   "ra": 1878
+  },
+  {
+   "viec": "xr30-vong-diem",
+   "model": "donk:claude-opus-5-5",
+   "usd": 0.000056492307692307696,
+   "vao": 1899,
+   "ra": 1773
+  }
+ ],
+ "chi_usd": 0.0004916096497575802,
+ "chi_vnd": 13,
+ "anh": {
+  "truoc": {
+   "chong": "/Users/htuan/Me/GitHub/earns-marketing-os-v2/apps/xuong-video/vu-tru/teardown/xr30/tong-the/b2/vong/v10-truoc-chong.png",
+   "cap": "/Users/htuan/Me/GitHub/earns-marketing-os-v2/apps/xuong-video/vu-tru/teardown/xr30/tong-the/b2/vong/v10-truoc-cap.png"
+  },
+  "sau": {
+   "chong": "/Users/htuan/Me/GitHub/earns-marketing-os-v2/apps/xuong-video/vu-tru/teardown/xr30/tong-the/b2/vong/v10-sau-chong.png",
+   "cap": "/Users/htuan/Me/GitHub/earns-marketing-os-v2/apps/xuong-video/vu-tru/teardown/xr30/tong-the/b2/vong/v10-sau-cap.png"
+  }
+ }
+}

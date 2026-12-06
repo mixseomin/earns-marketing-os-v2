@@ -1,0 +1,190 @@
+{
+ "vong": 6,
+ "vung": "mui",
+ "nhac": "CHỈ cụm mũi: mặt mũi, mép trên/dưới mũi, cản trước, chỗ mũi nối cabin.",
+ "may_cham": "claude-opus-5-5",
+ "may_sua": "gpt-5.4",
+ "cham": {
+  "diem_khop": 7.4,
+  "loi": [
+   {
+    "huong": "cao hơn tờ",
+    "lech_px": 38,
+    "mo_ta": "Cụm mặt mũi/đỉnh nắp mũi của bản dựng nằm cao hơn nét tương ứng trên tờ; so theo mép trên: tờ khoảng [108,198], bản dựng khoảng [108,160].",
+    "muc_do": 3,
+    "px_dung": [
+     108,
+     160
+    ],
+    "px_to": [
+     108,
+     198
+    ],
+    "vung": "mặt mũi – mép trên"
+   },
+   {
+    "huong": "ngắn hơn tờ",
+    "lech_px": 28,
+    "mo_ta": "Mũi bản dựng kết thúc sớm hơn theo chiều ngang, phần đầu vát không vươn tới mũi của tờ; điểm đầu trên tờ khoảng [8,289], bản dựng khoảng [0,261].",
+    "muc_do": 2,
+    "px_dung": [
+     0,
+     261
+    ],
+    "px_to": [
+     8,
+     289
+    ],
+    "vung": "mặt mũi – đầu trước"
+   },
+   {
+    "huong": "cao hơn tờ",
+    "lech_px": 31,
+    "mo_ta": "Mép trên cản trước của bản dựng cao hơn tờ; tờ khoảng [74,344], bản dựng khoảng [74,313].",
+    "muc_do": 2,
+    "px_dung": [
+     74,
+     313
+    ],
+    "px_to": [
+     74,
+     344
+    ],
+    "vung": "cản trước – mép trên"
+   },
+   {
+    "huong": "thấp hơn tờ",
+    "lech_px": 18,
+    "mo_ta": "Đáy cản/đáy cụm mũi của bản dựng thấp hơn một chút so với tờ; tờ khoảng [78,461], bản dựng khoảng [78,479].",
+    "muc_do": 1,
+    "px_dung": [
+     78,
+     479
+    ],
+    "px_to": [
+     78,
+     461
+    ],
+    "vung": "cản trước – mép dưới"
+   },
+   {
+    "huong": "cao hơn tờ",
+    "lech_px": 24,
+    "mo_ta": "Chỗ nối mũi với cabin ở bản dựng cao hơn đường nối tương ứng trên tờ; tờ khoảng [214,205], bản dựng khoảng [214,181].",
+    "muc_do": 2,
+    "px_dung": [
+     214,
+     181
+    ],
+    "px_to": [
+     214,
+     205
+    ],
+    "vung": "mũi nối cabin"
+   },
+   {
+    "huong": "cao hơn tờ",
+    "lech_px": 22,
+    "mo_ta": "Mép trên khối ngay phía trên bánh 1 cao hơn tờ; tờ khoảng [171,273], bản dựng khoảng [171,251]. Không chấm hình học bánh.",
+    "muc_do": 1,
+    "px_dung": [
+     171,
+     251
+    ],
+    "px_to": [
+     171,
+     273
+    ],
+    "vung": "bánh 1 – vòm/khối chắn phía trên"
+   }
+  ]
+ },
+ "sua": {
+  "bo_qua": [
+   "Đầu trước: mô tả ngắn hơn không nhất quán với tọa độ ngang (bản dựng x=0, tờ x=8); không có tham số chiều dài mũi độc lập.",
+   "Mép trên cản: không có tham số riêng cho mép này; MUI_Z1 điều chỉnh mép trên mặt mũi chứ không xác lập được mép trên cản.",
+   "Khối phía trên bánh 1: không có tham số vòm/chắn bánh riêng; giữ nguyên các tham số bánh làm chuẩn."
+  ],
+  "doi": [
+   {
+    "gia_tri": 1.884,
+    "k": "MUI_Z1",
+    "ly_do": "Mép trên mặt mũi cao hơn 38 px; hạ 38/198,7 ≈ 0,191 m: 2,075 − 0,191 ≈ 1,884 m."
+   },
+   {
+    "gia_tri": 0.941,
+    "k": "MUI_Z0",
+    "ly_do": "Đáy cản thấp hơn 18 px; nâng 18/198,7 ≈ 0,091 m: 0,85 + 0,091 ≈ 0,941 m."
+   },
+   {
+    "gia_tri": 2.029,
+    "k": "DAI0",
+    "ly_do": "Chỗ nối mũi–cabin cao hơn 24 px; giả sử đường nối theo đai kính, hạ đai 24/198,7 ≈ 0,121 m: 2,15 − 0,121 ≈ 2,029 m; giữ nguyên độ dốc."
+   }
+  ]
+ },
+ "da_ap": {
+  "MUI_Z1": {
+   "tu": 2.075,
+   "thanh": 1.95,
+   "ly_do": "Mép trên mặt mũi cao hơn 38 px; hạ 38/198,7 ≈ 0,191 m: 2,075 − 0,191 ≈ 1,884 m."
+  },
+  "MUI_Z0": {
+   "tu": 0.85,
+   "thanh": 0.941,
+   "ly_do": "Đáy cản thấp hơn 18 px; nâng 18/198,7 ≈ 0,091 m: 0,85 + 0,091 ≈ 0,941 m."
+  },
+  "DAI0": {
+   "tu": 2.15,
+   "thanh": 2.029,
+   "ly_do": "Chỗ nối mũi–cabin cao hơn 24 px; giả sử đường nối theo đai kính, hạ đai 24/198,7 ≈ 0,121 m: 2,15 − 0,121 ≈ 2,029 m; giữ nguyên độ dốc."
+  }
+ },
+ "kep": [
+  "MUI_Z1: đề xuất 1.884 → kẹp 1.95"
+ ],
+ "diem_sau": 7.1,
+ "ket_qua": "giữ 7.1 (tốt nhất 7.1 vòng 5)",
+ "chi": [
+  {
+   "viec": "xr30-vong-cham",
+   "model": "donk:claude-opus-5-5",
+   "usd": 0.00005035384615384615,
+   "vao": 1944,
+   "ra": 1329
+  },
+  {
+   "viec": "xr30-vong-sua",
+   "model": "donkg:gpt-6.2-sol",
+   "usd": 0.0002783192524784717,
+   "vao": 2349,
+   "ra": 429
+  },
+  {
+   "viec": "xr30-vong-diem",
+   "model": "donk:claude-opus-5-5",
+   "usd": 0.000057153846153846154,
+   "vao": 1899,
+   "ra": 1816
+  },
+  {
+   "viec": "xr30-vong-diem",
+   "model": "donk:claude-opus-5-5",
+   "usd": 0.0000845076923076923,
+   "vao": 3585,
+   "ra": 1908
+  }
+ ],
+ "chi_usd": 0.0004703346370938563,
+ "chi_vnd": 12,
+ "anh": {
+  "truoc": {
+   "chong": "/Users/htuan/Me/GitHub/earns-marketing-os-v2/apps/xuong-video/vu-tru/teardown/xr30/tong-the/b2/vong/v6-truoc-chong.png",
+   "cap": "/Users/htuan/Me/GitHub/earns-marketing-os-v2/apps/xuong-video/vu-tru/teardown/xr30/tong-the/b2/vong/v6-truoc-cap.png"
+  },
+  "sau": {
+   "chong": "/Users/htuan/Me/GitHub/earns-marketing-os-v2/apps/xuong-video/vu-tru/teardown/xr30/tong-the/b2/vong/v6-sau-chong.png",
+   "cap": "/Users/htuan/Me/GitHub/earns-marketing-os-v2/apps/xuong-video/vu-tru/teardown/xr30/tong-the/b2/vong/v6-sau-cap.png"
+  }
+ }
+}

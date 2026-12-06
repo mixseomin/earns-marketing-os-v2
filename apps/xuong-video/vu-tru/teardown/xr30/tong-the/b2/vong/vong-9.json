@@ -1,0 +1,185 @@
+{
+ "vong": 9,
+ "vung": "toan-xe",
+ "nhac": "Chấm cả xe; ưu tiên khối lớn lệch nhiều nhất.",
+ "may_cham": "claude-opus-5-5",
+ "may_sua": "gpt-5.4",
+ "cham": {
+  "diem_khop": 6.8,
+  "loi": [
+   {
+    "huong": "thấp hơn tờ",
+    "lech_px": 22,
+    "mo_ta": "Khối mũi/ca-pô phía trước nằm thấp hơn rõ; mép trên dốc của mũi bị hạ xuống so với bản vẽ.",
+    "muc_do": 3,
+    "px_dung": [
+     95,
+     157
+    ],
+    "px_to": [
+     95,
+     179
+    ],
+    "vung": "mũi"
+   },
+   {
+    "huong": "thấp hơn tờ",
+    "lech_px": 17,
+    "mo_ta": "Cabin kính và đường bao nóc cabin thấp hơn; đường nóc đi cùng dốc nhưng toàn bộ cụm bị hạ xuống.",
+    "muc_do": 3,
+    "px_dung": [
+     250,
+     111
+    ],
+    "px_to": [
+     250,
+     128
+    ],
+    "vung": "cabin kính / nóc cabin"
+   },
+   {
+    "huong": "thấp hơn tờ",
+    "lech_px": 24,
+    "mo_ta": "Đai kính (mép dưới vùng kính bên) thấp hơn, làm thân trên cabin dày và hạ so với tờ.",
+    "muc_do": 3,
+    "px_dung": [
+     430,
+     186
+    ],
+    "px_to": [
+     430,
+     210
+    ],
+    "vung": "đai kính"
+   },
+   {
+    "huong": "thấp hơn tờ",
+    "lech_px": 29,
+    "mo_ta": "Thân hông nửa trước có mép dưới thấp hơn; khối hông dựng dày hơn theo phương đứng.",
+    "muc_do": 4,
+    "px_dung": [
+     350,
+     275
+    ],
+    "px_to": [
+     350,
+     304
+    ],
+    "vung": "thân hông nửa trước"
+   },
+   {
+    "huong": "thấp hơn tờ",
+    "lech_px": 31,
+    "mo_ta": "Thân hông nửa sau và bậc bên bị hạ rõ; mép trên phía đuôi cũng bắt đầu từ vị trí thấp hơn.",
+    "muc_do": 4,
+    "px_dung": [
+     820,
+     187
+    ],
+    "px_to": [
+     820,
+     218
+    ],
+    "vung": "thân hông nửa sau"
+   },
+   {
+    "huong": "thấp hơn tờ",
+    "lech_px": 32,
+    "mo_ta": "Khối đuôi nằm thấp hơn tờ, đặc biệt ở mép trên và góc sau; phần đuôi vì vậy bị tụt xuống so với bánh đã khớp.",
+    "muc_do": 4,
+    "px_dung": [
+     985,
+     166
+    ],
+    "px_to": [
+     985,
+     198
+    ],
+    "vung": "đuôi"
+   },
+   {
+    "huong": "dài hơn và thấp hơn tờ",
+    "lech_px": 18,
+    "mo_ta": "Bệ phóng tên lửa gần kéo dài thêm về phía trước và đáy bệ thấp hơn; cụm ống có chiều cao lớn hơn khối tương ứng trên tờ.",
+    "muc_do": 4,
+    "px_dung": [
+     700,
+     32
+    ],
+    "px_to": [
+     700,
+     45
+    ],
+    "vung": "bệ phóng tên lửa gần"
+   },
+   {
+    "huong": "dài hơn và thấp hơn tờ",
+    "lech_px": 20,
+    "mo_ta": "Bệ phóng tên lửa xa phía sau dài hơn về phía sau, đồng thời mép dưới nằm thấp hơn bản vẽ.",
+    "muc_do": 3,
+    "px_dung": [
+     640,
+     42
+    ],
+    "px_to": [
+     640,
+     62
+    ],
+    "vung": "bệ phóng tên lửa xa"
+   }
+  ]
+ },
+ "sua": {
+  "bo_qua": [
+   "Cả 8 nhận xét nói bản dựng thấp hơn tờ, nhưng các cặp px_dung/px_to đều cho thấy bản dựng có y nhỏ hơn, tức cao hơn tờ; không đủ cơ sở chọn chiều sửa.",
+   "Không đổi các tham số bánh vì bánh là mốc chuẩn."
+  ],
+  "doi": []
+ },
+ "da_ap": {},
+ "kep": [],
+ "diem_sau": 7.5,
+ "ket_qua": "TỐT NHẤT MỚI 7.5 (cũ 7.1)",
+ "chi": [
+  {
+   "viec": "xr30-vong-cham",
+   "model": "donk:claude-opus-5-5",
+   "usd": 0.00004884615384615385,
+   "vao": 1918,
+   "ra": 1257
+  },
+  {
+   "viec": "xr30-vong-sua",
+   "model": "donkg:gpt-6.2-sol",
+   "usd": 0.00018673339243071134,
+   "vao": 2445,
+   "ra": 143
+  },
+  {
+   "viec": "xr30-vong-diem",
+   "model": "donk:claude-opus-5-5",
+   "usd": 0.00007590769230769231,
+   "vao": 3585,
+   "ra": 1349
+  },
+  {
+   "viec": "xr30-vong-diem",
+   "model": "donk:claude-opus-5-5",
+   "usd": 0.0000807076923076923,
+   "vao": 3585,
+   "ra": 1661
+  }
+ ],
+ "chi_usd": 0.0003921949308922498,
+ "chi_vnd": 10,
+ "anh": {
+  "truoc": {
+   "chong": "/Users/htuan/Me/GitHub/earns-marketing-os-v2/apps/xuong-video/vu-tru/teardown/xr30/tong-the/b2/vong/v9-truoc-chong.png",
+   "cap": "/Users/htuan/Me/GitHub/earns-marketing-os-v2/apps/xuong-video/vu-tru/teardown/xr30/tong-the/b2/vong/v9-truoc-cap.png"
+  },
+  "sau": {
+   "chong": "/Users/htuan/Me/GitHub/earns-marketing-os-v2/apps/xuong-video/vu-tru/teardown/xr30/tong-the/b2/vong/v9-sau-chong.png",
+   "cap": "/Users/htuan/Me/GitHub/earns-marketing-os-v2/apps/xuong-video/vu-tru/teardown/xr30/tong-the/b2/vong/v9-sau-cap.png"
+  }
+ }
+}

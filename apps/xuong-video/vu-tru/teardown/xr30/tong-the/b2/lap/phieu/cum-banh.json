@@ -1,0 +1,1256 @@
+{
+ "phieu": "cum-banh",
+ "dung_cho": [
+  "banh-1p",
+  "banh-1t",
+  "banh-2p",
+  "banh-2t",
+  "banh-3p",
+  "banh-3t"
+ ],
+ "so_ban": 6,
+ "dich": {
+  "duong_kinh_mm": 1551,
+  "rong_mm": 1498,
+  "he_so": {
+   "kinh": 1.108,
+   "truc": 2.882
+  }
+ },
+ "goc_toa_do": "tâm trục bánh; trục X = trục quay; mặt ngoài mâm hướng +X (phía ngoài xe) — giống sổ v1",
+ "diem_gan": {
+  "banh-1p": {
+   "tam_m": [
+    1.537,
+    2.07,
+    0.772
+   ],
+   "mat_ngoai": "+y"
+  },
+  "banh-1t": {
+   "tam_m": [
+    1.547,
+    -2.05,
+    0.778
+   ],
+   "mat_ngoai": "-y"
+  },
+  "banh-2p": {
+   "tam_m": [
+    3.578,
+    2.234,
+    0.772
+   ],
+   "mat_ngoai": "+y"
+  },
+  "banh-2t": {
+   "tam_m": [
+    3.578,
+    -2.214,
+    0.778
+   ],
+   "mat_ngoai": "-y"
+  },
+  "banh-3p": {
+   "tam_m": [
+    5.656,
+    2.175,
+    0.772
+   ],
+   "mat_ngoai": "+y"
+  },
+  "banh-3t": {
+   "tam_m": [
+    5.666,
+    -2.165,
+    0.778
+   ],
+   "mat_ngoai": "-y"
+  }
+ },
+ "chi_tiet_con": [
+  {
+   "bo_phan": "lop",
+   "ten": "Khối gai lục giác",
+   "en": "Tread block assemblies",
+   "so_luong_v1": 96,
+   "kich_thuoc_v1_mm": {
+    "rộng qua cạnh lục giác": 120,
+    "cao khối": 60,
+    "đáy cong theo bán kính": 640
+   },
+   "kich_thuoc_dich_mm": {
+    "rộng qua cạnh lục giác": 120,
+    "cao khối": 60,
+    "đáy cong theo bán kính": 709
+   },
+   "cach_co": {
+    "rộng qua cạnh lục giác": "giữ",
+    "cao khối": "giữ",
+    "đáy cong theo bán kính": "×1.11 kính"
+   },
+   "khop": "đáy khối dán / bắt lên mặt ngoài bố thân Ø1280 — 96 khối = 4 hàng × 24 khối quanh chu vi",
+   "hinh": "one rubber tread block: hexagonal prism, slightly domed top with a shallow groove, base curved to fit the tyre crown",
+   "khoi_v1": [
+    {
+     "ong": {
+      "a": [
+       2700,
+       1080,
+       700
+      ],
+      "b": [
+       2700,
+       1600,
+       700
+      ],
+      "r": [
+       640,
+       700
+      ]
+     }
+    }
+   ],
+   "so_luong_dich": 324,
+   "ghi": "giữ cỡ khối, tăng hàng 4 → 12, mỗi hàng 24 → 27 (đối chiếu số hàng gai trên ảnh cắt top)"
+  },
+  {
+   "bo_phan": "lop",
+   "ten": "Giáp hông lốp ngoài",
+   "en": "Outer sidewall armor",
+   "so_luong_v1": null,
+   "kich_thuoc_v1_mm": {
+    "đường kính ngoài": 1280,
+    "đường kính trong": 780,
+    "dày": 40
+   },
+   "kich_thuoc_dich_mm": {
+    "đường kính ngoài": 1418,
+    "đường kính trong": 864,
+    "dày": 40
+   },
+   "cach_co": {
+    "đường kính ngoài": "×1.11 kính",
+    "đường kính trong": "×1.11 kính",
+    "dày": "giữ"
+   },
+   "khop": "ốp lên hông ngoài bố thân; mép trong Ø780 tì lên vòng khoá tanh Ø840",
+   "hinh": "a FLAT annular plate like a giant washer, only 40 thick, NOT a tyre: no tread, no rounded shoulder, the outer edge is a plain flat cylinder face; its front face carries raised hexagonal armour facets and bolt-head bosses",
+   "khoi_v1": [
+    {
+     "ong": {
+      "a": [
+       2700,
+       1560,
+       700
+      ],
+      "b": [
+       2700,
+       1600,
+       700
+      ],
+      "r": [
+       390,
+       640
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "bo_phan": "lop",
+   "ten": "Vỏ hông lốp trong",
+   "en": "Inner sidewall shell",
+   "so_luong_v1": null,
+   "kich_thuoc_v1_mm": {
+    "đường kính ngoài": 1280,
+    "đường kính trong": 780,
+    "dày": 40
+   },
+   "kich_thuoc_dich_mm": {
+    "đường kính ngoài": 1418,
+    "đường kính trong": 864,
+    "dày": 40
+   },
+   "cach_co": {
+    "đường kính ngoài": "×1.11 kính",
+    "đường kính trong": "×1.11 kính",
+    "dày": "giữ"
+   },
+   "khop": "ốp hông phía xe của bố thân, đối xứng giáp hông ngoài qua mặt giữa lốp",
+   "hinh": "a FLAT annular plate like a giant washer, only 40 thick, NOT a tyre: no tread, no rounded shoulder, the outer edge is a plain flat cylinder face; its front face is smooth with shallow radial ribs",
+   "khoi_v1": [
+    {
+     "ong": {
+      "a": [
+       2700,
+       1080,
+       700
+      ],
+      "b": [
+       2700,
+       1120,
+       700
+      ],
+      "r": [
+       390,
+       640
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "bo_phan": "lop",
+   "ten": "Vòng khoá tanh gia cường",
+   "en": "Reinforced bead lock ring",
+   "so_luong_v1": null,
+   "kich_thuoc_v1_mm": {
+    "đường kính ngoài": 840,
+    "đường kính trong": 760,
+    "dày": 25,
+    "lỗ bu-lông": "24 × Ø13 trên vòng Ø800"
+   },
+   "kich_thuoc_dich_mm": {
+    "đường kính ngoài": 931,
+    "đường kính trong": 842,
+    "dày": 25,
+    "lỗ bu-lông": "24 × Ø13 trên vòng Ø800"
+   },
+   "cach_co": {
+    "đường kính ngoài": "×1.11 kính",
+    "đường kính trong": "×1.11 kính",
+    "dày": "giữ",
+    "lỗ bu-lông": "giữ"
+   },
+   "khop": "kẹp tanh lốp vào vành ngoài mâm Ø760–840 bằng 24 bu-lông M12 trên vòng Ø800",
+   "hinh": "thin flat metal ring (like a big washer) with 24 evenly spaced bolt holes around its face, no tread, no lugs",
+   "khoi_v1": [
+    {
+     "ong": {
+      "a": [
+       2700,
+       1600,
+       700
+      ],
+      "b": [
+       2700,
+       1625,
+       700
+      ],
+      "r": [
+       380,
+       420
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "bo_phan": "lop",
+   "ten": "Bố thân + lớp đai",
+   "en": "Structural carcass & belts",
+   "so_luong_v1": null,
+   "kich_thuoc_v1_mm": {
+    "đường kính ngoài": 1280,
+    "đường kính tanh": 760,
+    "rộng": 520
+   },
+   "kich_thuoc_dich_mm": {
+    "đường kính ngoài": 1418,
+    "đường kính tanh": 842,
+    "rộng": 1498
+   },
+   "cach_co": {
+    "đường kính ngoài": "×1.11 kính",
+    "đường kính tanh": "×1.11 kính",
+    "rộng": "×2.88 trục"
+   },
+   "khop": "tanh Ø760 ngồi trên vành mâm Ø760; mặt ngoài Ø1280 nhận khối gai cao 60 → lốp Ø1400",
+   "hinh": "tyre casing without tread: toroidal shell with layered fabric/steel belt lines on the crown, open bead hole",
+   "khoi_v1": [
+    {
+     "ong": {
+      "a": [
+       2700,
+       1080,
+       700
+      ],
+      "b": [
+       2700,
+       1600,
+       700
+      ],
+      "r": [
+       380,
+       640
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "bo_phan": "lop",
+   "ten": "Khung lưới chạy khi xẹp",
+   "en": "Internal run-flat lattice",
+   "so_luong_v1": null,
+   "kich_thuoc_v1_mm": {
+    "đường kính ngoài": 1100,
+    "đường kính trong": 800,
+    "rộng": 400
+   },
+   "kich_thuoc_dich_mm": {
+    "đường kính ngoài": 1219,
+    "đường kính trong": 886,
+    "rộng": 1153
+   },
+   "cach_co": {
+    "đường kính ngoài": "×1.11 kính",
+    "đường kính trong": "×1.11 kính",
+    "rộng": "×2.88 trục"
+   },
+   "khop": "lồng trên vành mâm, nằm trong ruột khí; khi xẹp đỡ bố thân ở Ø1100",
+   "hinh": "open honeycomb/lattice cylinder ring (run-flat insert), rectangular cross-section, many cells",
+   "khoi_v1": [
+    {
+     "ong": {
+      "a": [
+       2700,
+       1140,
+       700
+      ],
+      "b": [
+       2700,
+       1540,
+       700
+      ],
+      "r": [
+       400,
+       550
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "bo_phan": "lop",
+   "ten": "Ruột khí trong",
+   "en": "Pneumatic inner bladder",
+   "so_luong_v1": null,
+   "kich_thuoc_v1_mm": {
+    "đường kính ngoài": 1240,
+    "đường kính trong": 1100,
+    "rộng": 480
+   },
+   "kich_thuoc_dich_mm": {
+    "đường kính ngoài": 1374,
+    "đường kính trong": 1219,
+    "rộng": 1383
+   },
+   "cach_co": {
+    "đường kính ngoài": "×1.11 kính",
+    "đường kính trong": "×1.11 kính",
+    "rộng": "×2.88 trục"
+   },
+   "khop": "nằm giữa khung lưới Ø1100 và lòng bố thân Ø1240 (bố thân Ø1280 dày 20); van ra qua vành mâm",
+   "hinh": "a WIDE FLAT rubber band ring, NOT a fat donut: a short wide cylinder sleeve whose wall is only 70 thick radially (outer Ø1240, inner Ø1100) and 480 wide along the axle, so the big centre opening is almost the full diameter; the four edges of its rectangular cross-section are fully rounded; one short valve stem with a cap sticks out of the INNER face toward the centre",
+   "khoi_v1": [
+    {
+     "ong": {
+      "a": [
+       2700,
+       1100,
+       700
+      ],
+      "b": [
+       2700,
+       1580,
+       700
+      ],
+      "r": [
+       550,
+       620
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "bo_phan": "lop",
+   "ten": "Vòng giữ tanh",
+   "en": "Bead seat retainers",
+   "so_luong_v1": 2,
+   "kich_thuoc_v1_mm": {
+    "đường kính ngoài": 820,
+    "đường kính trong": 760,
+    "dày": 15,
+    "rộng": 30
+   },
+   "kich_thuoc_dich_mm": {
+    "đường kính ngoài": 908,
+    "đường kính trong": 842,
+    "dày": 15,
+    "rộng": 86
+   },
+   "cach_co": {
+    "đường kính ngoài": "×1.11 kính",
+    "đường kính trong": "×1.11 kính",
+    "dày": "giữ",
+    "rộng": "×2.88 trục"
+   },
+   "khop": "hai vòng ép tanh hai bên lên vành Ø760",
+   "hinh": "thin flat metal band ring, rectangular section, plain",
+   "khoi_v1": [
+    {
+     "ong": {
+      "a": [
+       2700,
+       1080,
+       700
+      ],
+      "b": [
+       2700,
+       1110,
+       700
+      ],
+      "r": [
+       380,
+       410
+      ]
+     }
+    },
+    {
+     "ong": {
+      "a": [
+       2700,
+       1570,
+       700
+      ],
+      "b": [
+       2700,
+       1600,
+       700
+      ],
+      "r": [
+       380,
+       410
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "bo_phan": "lop",
+   "ten": "Bu-lông, ốc",
+   "en": "Fasteners & bolts",
+   "so_luong_v1": 24,
+   "kich_thuoc_v1_mm": {
+    "ren": "M12",
+    "dài": 40,
+    "đầu lục giác": 18
+   },
+   "kich_thuoc_dich_mm": {
+    "ren": "M12",
+    "dài": 40,
+    "đầu lục giác": 18
+   },
+   "cach_co": {
+    "ren": "giữ",
+    "dài": "giữ",
+    "đầu lục giác": "giữ"
+   },
+   "khop": "24 con qua vòng khoá tanh vào vành mâm trên vòng Ø800",
+   "hinh": "one hex-head bolt with a flat washer",
+   "khoi_v1": [
+    {
+     "ong": {
+      "a": [
+       3046.4101615137756,
+       1600,
+       900.0
+      ],
+      "b": [
+       3046.4101615137756,
+       1645,
+       900.0
+      ],
+      "r": [
+       0,
+       11
+      ]
+     }
+    },
+    {
+     "ong": {
+      "a": [
+       2500.0,
+       1600,
+       1046.4101615137756
+      ],
+      "b": [
+       2500.0,
+       1645,
+       1046.4101615137756
+      ],
+      "r": [
+       0,
+       11
+      ]
+     }
+    },
+    {
+     "ong": {
+      "a": [
+       2353.5898384862244,
+       1600,
+       499.99999999999994
+      ],
+      "b": [
+       2353.5898384862244,
+       1645,
+       499.99999999999994
+      ],
+      "r": [
+       0,
+       11
+      ]
+     }
+    },
+    {
+     "ong": {
+      "a": [
+       2900.0,
+       1600,
+       353.58983848622455
+      ],
+      "b": [
+       2900.0,
+       1645,
+       353.58983848622455
+      ],
+      "r": [
+       0,
+       11
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "bo_phan": "lop",
+   "ten": "Decal + cảm biến áp suất",
+   "en": "Decal & sensors",
+   "so_luong_v1": 6,
+   "kich_thuoc_v1_mm": {
+    "cảm biến (dài × rộng × cao)": "60 × 40 × 20",
+    "decal": "150 × 80"
+   },
+   "kich_thuoc_dich_mm": {
+    "cảm biến (dài × rộng × cao)": "60 × 40 × 20",
+    "decal": "150 × 80"
+   },
+   "cach_co": {
+    "cảm biến (dài × rộng × cao)": "giữ",
+    "decal": "giữ"
+   },
+   "khop": "cảm biến gắn mặt trong bố thân cạnh tanh; decal dán hông ngoài",
+   "hinh": "small rectangular pressure-sensor box with a strap mount, plus a flat rectangular decal sticker shown beside it",
+   "khoi_v1": [
+    {
+     "hop": {
+      "x": [
+       2659,
+       2741
+      ],
+      "y": [
+       1300,
+       1340
+      ],
+      "z": [
+       1080,
+       1100
+      ]
+     }
+    },
+    {
+     "hop": {
+      "x": [
+       3175,
+       3255
+      ],
+      "y": [
+       1600,
+       1601
+      ],
+      "z": [
+       625,
+       775
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "bo_phan": "mam",
+   "ten": "Ổ bi + moay-ơ dẫn động",
+   "en": "Bearing & drive hub assembly",
+   "so_luong_v1": null,
+   "kich_thuoc_v1_mm": {
+    "đường kính bích": 380,
+    "lỗ tâm": 120,
+    "dày": 70,
+    "bu-lông bích": "10 × M16 trên vòng Ø335"
+   },
+   "kich_thuoc_dich_mm": {
+    "đường kính bích": 421,
+    "lỗ tâm": 133,
+    "dày": 70,
+    "bu-lông bích": "10 × M16 trên vòng Ø335"
+   },
+   "cach_co": {
+    "đường kính bích": "×1.11 kính",
+    "lỗ tâm": "×1.11 kính",
+    "dày": "giữ",
+    "bu-lông bích": "giữ"
+   },
+   "khop": "lỗ Ø120 then hoa trên trục ra; bích Ø380 Y 1475–1545 mang 10 × M16 trên vòng Ø335 vào khung trong",
+   "hinh": "short thick cylindrical hub: round flange with 10 bolt holes, central bore, bearing visible inside",
+   "khoi_v1": [
+    {
+     "ong": {
+      "a": [
+       2700,
+       1475,
+       700
+      ],
+      "b": [
+       2700,
+       1545,
+       700
+      ],
+      "r": [
+       60,
+       190
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "bo_phan": "mam",
+   "ten": "Khung trong gia cường",
+   "en": "Reinforced inner frame",
+   "so_luong_v1": null,
+   "kich_thuoc_v1_mm": {
+    "đường kính ngoài": 720,
+    "lỗ tâm": 120,
+    "dày": 90,
+    "số nan": 10,
+    "lỗ bắt moay-ơ": "10 × Ø17 trên vòng Ø335"
+   },
+   "kich_thuoc_dich_mm": {
+    "đường kính ngoài": 798,
+    "lỗ tâm": 133,
+    "dày": 90,
+    "số nan": 10,
+    "lỗ bắt moay-ơ": "10 × Ø17 trên vòng Ø335"
+   },
+   "cach_co": {
+    "đường kính ngoài": "×1.11 kính",
+    "lỗ tâm": "×1.11 kính",
+    "dày": "giữ",
+    "số nan": "giữ",
+    "lỗ bắt moay-ơ": "giữ"
+   },
+   "khop": "10 lỗ Ø17 trên vòng Ø335 bắt bích moay-ơ; vành ngoài Ø720 hàn vào mép ngoài lòng vành (tang trống)",
+   "hinh": "spoked wheel disc frame: outer rim ring joined to central boss by 10 straight spokes, bore in the centre",
+   "khoi_v1": [
+    {
+     "ong": {
+      "a": [
+       2700,
+       1545,
+       700
+      ],
+      "b": [
+       2700,
+       1635,
+       700
+      ],
+      "r": [
+       60,
+       360
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "bo_phan": "mam",
+   "ten": "Bó dây điện trong",
+   "en": "Internal wiring harness",
+   "so_luong_v1": null,
+   "kich_thuoc_v1_mm": {
+    "đường kính vòng dây": 520,
+    "số giắc": 8,
+    "tiết diện bó": 25
+   },
+   "kich_thuoc_dich_mm": {
+    "đường kính vòng dây": 576,
+    "số giắc": 8,
+    "tiết diện bó": 25
+   },
+   "cach_co": {
+    "đường kính vòng dây": "×1.11 kính",
+    "số giắc": "giữ",
+    "tiết diện bó": "giữ"
+   },
+   "khop": "nằm trong khung trong Ø700; giắc chính cắm động cơ trong bánh",
+   "hinh": "circular loop of bundled cables with 8 small connector plugs on short tails",
+   "khoi_v1": [
+    {
+     "ong": {
+      "a": [
+       2700,
+       1500,
+       700
+      ],
+      "b": [
+       2700,
+       1525,
+       700
+      ],
+      "r": [
+       247,
+       273
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "bo_phan": "mam",
+   "ten": "Vỏ giáp ngoài (chỏm cầu)",
+   "en": "Outer armored shell",
+   "so_luong_v1": null,
+   "kich_thuoc_v1_mm": {
+    "đường kính ngoài": 760,
+    "lỗ giữa": 300,
+    "độ lồi": 120
+   },
+   "kich_thuoc_dich_mm": {
+    "đường kính ngoài": 842,
+    "lỗ giữa": 332,
+    "độ lồi": 120
+   },
+   "cach_co": {
+    "đường kính ngoài": "×1.11 kính",
+    "lỗ giữa": "×1.11 kính",
+    "độ lồi": "giữ"
+   },
+   "khop": "mép Ø760 ngồi trong vành phân đoạn; lỗ giữa Ø300 nhận viền khoá Ø320",
+   "hinh": "shallow domed armour cap (spherical segment) with a round hole at the apex, plated surface with panel lines",
+   "khoi_v1": [
+    {
+     "ong": {
+      "a": [
+       2700,
+       1635,
+       700
+      ],
+      "b": [
+       2700,
+       1755,
+       700
+      ],
+      "r": [
+       150,
+       380
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "bo_phan": "mam",
+   "ten": "Vành ngoài phân đoạn",
+   "en": "Segmented outer rim",
+   "so_luong_v1": 2,
+   "kich_thuoc_v1_mm": {
+    "đường kính ngoài": 840,
+    "đường kính trong": 760,
+    "rộng": 80,
+    "mỗi đoạn": "180°"
+   },
+   "kich_thuoc_dich_mm": {
+    "đường kính ngoài": 931,
+    "đường kính trong": 842,
+    "rộng": 231,
+    "mỗi đoạn": "180°"
+   },
+   "cach_co": {
+    "đường kính ngoài": "×1.11 kính",
+    "đường kính trong": "×1.11 kính",
+    "rộng": "×2.88 trục",
+    "mỗi đoạn": "giữ"
+   },
+   "khop": "hai nửa vòng ôm mép vỏ giáp Ø760; mặt Ø760–840 nhận tanh lốp + vòng khoá tanh (24 lỗ ren M12 trên Ø800)",
+   "hinh": "one half-ring rim segment (180 degrees), rectangular section, threaded holes on its face",
+   "khoi_v1": [
+    {
+     "ong": {
+      "a": [
+       2700,
+       1560,
+       700
+      ],
+      "b": [
+       2700,
+       1640,
+       700
+      ],
+      "r": [
+       380,
+       420
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "bo_phan": "mam",
+   "ten": "Kẹp giữ vành",
+   "en": "Retention clamps",
+   "so_luong_v1": 8,
+   "kich_thuoc_v1_mm": {
+    "dài × rộng × cao": "90 × 60 × 40"
+   },
+   "kich_thuoc_dich_mm": {
+    "dài × rộng × cao": "90 × 60 × 40"
+   },
+   "cach_co": {
+    "dài × rộng × cao": "giữ"
+   },
+   "khop": "8 kẹp cách đều 45° nối hai nửa vành vào khung trong",
+   "hinh": "one small blocky clamp: rectangular body with a bolt through it and a hooked lip",
+   "khoi_v1": [
+    {
+     "hop": {
+      "x": [
+       2655,
+       2745
+      ],
+      "y": [
+       1640,
+       1680
+      ],
+      "z": [
+       1080,
+       1140
+      ]
+     }
+    },
+    {
+     "hop": {
+      "x": [
+       2655,
+       2745
+      ],
+      "y": [
+       1640,
+       1680
+      ],
+      "z": [
+       260,
+       320
+      ]
+     }
+    },
+    {
+     "hop": {
+      "x": [
+       3080,
+       3140
+      ],
+      "y": [
+       1640,
+       1680
+      ],
+      "z": [
+       655,
+       745
+      ]
+     }
+    },
+    {
+     "hop": {
+      "x": [
+       2260,
+       2320
+      ],
+      "y": [
+       1640,
+       1680
+      ],
+      "z": [
+       655,
+       745
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "bo_phan": "mam",
+   "ten": "Tấm biểu tượng giữa",
+   "en": "Central emblem plate",
+   "so_luong_v1": null,
+   "kich_thuoc_v1_mm": {
+    "đường kính": 280,
+    "dày": 12
+   },
+   "kich_thuoc_dich_mm": {
+    "đường kính": 310,
+    "dày": 12
+   },
+   "cach_co": {
+    "đường kính": "×1.11 kính",
+    "dày": "giữ"
+   },
+   "khop": "nằm trong viền khoá Ø280, che lỗ giữa vỏ giáp",
+   "hinh": "flat round emblem plate, thin disc with an embossed star/glyph",
+   "khoi_v1": [
+    {
+     "ong": {
+      "a": [
+       2700,
+       1743,
+       700
+      ],
+      "b": [
+       2700,
+       1755,
+       700
+      ],
+      "r": [
+       0,
+       140
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "bo_phan": "mam",
+   "ten": "Viền khoá tấm biểu tượng",
+   "en": "Retaining bezel",
+   "so_luong_v1": null,
+   "kich_thuoc_v1_mm": {
+    "đường kính ngoài": 320,
+    "đường kính trong": 280,
+    "dày": 15
+   },
+   "kich_thuoc_dich_mm": {
+    "đường kính ngoài": 355,
+    "đường kính trong": 310,
+    "dày": 15
+   },
+   "cach_co": {
+    "đường kính ngoài": "×1.11 kính",
+    "đường kính trong": "×1.11 kính",
+    "dày": "giữ"
+   },
+   "khop": "lồng vào lỗ giữa vỏ giáp Ø300, giữ tấm biểu tượng Ø280",
+   "hinh": "thin round bezel ring with small screw holes",
+   "khoi_v1": [
+    {
+     "ong": {
+      "a": [
+       2700,
+       1740,
+       700
+      ],
+      "b": [
+       2700,
+       1755,
+       700
+      ],
+      "r": [
+       140,
+       160
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "bo_phan": "mam",
+   "ten": "Tấm ký hiệu đỏ",
+   "en": "Glyph insert panels",
+   "so_luong_v1": 6,
+   "kich_thuoc_v1_mm": {
+    "dài × rộng × dày": "110 × 90 × 5"
+   },
+   "kich_thuoc_dich_mm": {
+    "dài × rộng × dày": "110 × 90 × 5"
+   },
+   "cach_co": {
+    "dài × rộng × dày": "giữ"
+   },
+   "khop": "khảm vào hốc trên mặt vỏ giáp ngoài",
+   "hinh": "one small flat rectangular red glyph plate with a raised symbol",
+   "khoi_v1": [
+    {
+     "hop": {
+      "x": [
+       2645.0,
+       2755.0
+      ],
+      "y": [
+       1755,
+       1760
+      ],
+      "z": [
+       920.0,
+       1010.0
+      ]
+     }
+    },
+    {
+     "hop": {
+      "x": [
+       2415.5032679971237,
+       2525.5032679971237
+      ],
+      "y": [
+       1755,
+       1760
+      ],
+      "z": [
+       522.5,
+       612.5
+      ]
+     }
+    },
+    {
+     "hop": {
+      "x": [
+       2874.4967320028763,
+       2984.4967320028763
+      ],
+      "y": [
+       1755,
+       1760
+      ],
+      "z": [
+       522.4999999999999,
+       612.4999999999999
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "bo_phan": "mam",
+   "ten": "Bu-lông, ốc",
+   "en": "Fasteners",
+   "so_luong_v1": 32,
+   "kich_thuoc_v1_mm": {
+    "ren": "M10",
+    "dài": 30,
+    "đầu lục giác": 16
+   },
+   "kich_thuoc_dich_mm": {
+    "ren": "M10",
+    "dài": 30,
+    "đầu lục giác": 16
+   },
+   "cach_co": {
+    "ren": "giữ",
+    "dài": "giữ",
+    "đầu lục giác": "giữ"
+   },
+   "khop": "bắt vỏ giáp, kẹp vành và viền khoá vào khung trong",
+   "hinh": "one hex-head bolt with a flat washer",
+   "khoi_v1": [
+    {
+     "ong": {
+      "a": [
+       2982.842712474619,
+       1640,
+       982.842712474619
+      ],
+      "b": [
+       2982.842712474619,
+       1679,
+       982.842712474619
+      ],
+      "r": [
+       0,
+       12.5
+      ]
+     }
+    },
+    {
+     "ong": {
+      "a": [
+       2417.157287525381,
+       1640,
+       982.842712474619
+      ],
+      "b": [
+       2417.157287525381,
+       1679,
+       982.842712474619
+      ],
+      "r": [
+       0,
+       12.5
+      ]
+     }
+    },
+    {
+     "ong": {
+      "a": [
+       2417.157287525381,
+       1640,
+       417.15728752538104
+      ],
+      "b": [
+       2417.157287525381,
+       1679,
+       417.15728752538104
+      ],
+      "r": [
+       0,
+       12.5
+      ]
+     }
+    },
+    {
+     "ong": {
+      "a": [
+       2982.842712474619,
+       1640,
+       417.1572875253809
+      ],
+      "b": [
+       2982.842712474619,
+       1679,
+       417.1572875253809
+      ],
+      "r": [
+       0,
+       12.5
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "bo_phan": "mam",
+   "ten": "Lòng vành (tang trống)",
+   "en": "Rim barrel",
+   "so_luong_v1": 1,
+   "kich_thuoc_v1_mm": {
+    "đường kính ngoài": 760,
+    "đường kính trong": 720,
+    "rộng": 520
+   },
+   "kich_thuoc_dich_mm": {
+    "đường kính ngoài": 842,
+    "đường kính trong": 798,
+    "rộng": 1498
+   },
+   "cach_co": {
+    "đường kính ngoài": "×1.11 kính",
+    "đường kính trong": "×1.11 kính",
+    "rộng": "×2.88 trục"
+   },
+   "khop": "ống thép Ø760 rộng 520 (Y 1080–1600) — chỗ ngồi tanh lốp cả hai bên; mép ngoài hàn khung trong Ø720 và mang vành ghép đoạn; lòng ống chứa trụ đứng, động cơ, phanh",
+   "hinh": "one wide steel cylindrical rim barrel Ø760 × 520 wide with bead seat humps on both edges",
+   "khoi_v1": [
+    {
+     "ong": {
+      "a": [
+       2700,
+       1080,
+       700
+      ],
+      "b": [
+       2700,
+       1600,
+       700
+      ],
+      "r": [
+       360,
+       380
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "viec_thiet_ke_tu_quyet": [
+  "Hoa lốp theo ẢNH bản vẽ (khối gai to, xếp so le), không chép nguyên v1 — số hàng / số khối mỗi vòng đếm trên ảnh cắt top + phối cảnh",
+  "Vai lốp: bản vẽ lốp phình tròn (balloon) — bố thân rộng gấp 2.9 lần v1, mặt cắt phải tròn vai, không phải ống thẳng",
+  "Mâm: bản vẽ thấy mâm lõm sâu trong lốp ở hình rear — giữ cấu tạo v1, chỉnh độ lõm cho khớp ảnh"
+ ],
+ "anh_tham_chieu": {
+  "ban_ve_cat": "phieu/cum-banh.jpg (ô 1–2: cắt bánh trên top + rear)",
+  "phoi_canh_goc": "goc/xr30-goc.jpeg",
+  "hinh_no_v1": [
+   "bo-phan/2b-thanh-phan/lop.png",
+   "bo-phan/2b-thanh-phan/mam.png"
+  ],
+  "ban_2d_v1": [
+   "bo-phan/3-ban-2d/lop.png",
+   "bo-phan/3-ban-2d/mam.png"
+  ],
+  "diem_noi_v1": [
+   "bo-phan/4-diem-noi/lop.png",
+   "bo-phan/4-diem-noi/mam.png"
+  ],
+  "ban_ve_tung_chi_tiet_v1": [
+   "bo-phan/5-chi-tiet-ve/lop.1.png",
+   "bo-phan/5-chi-tiet-ve/lop.10.png",
+   "bo-phan/5-chi-tiet-ve/lop.2.png",
+   "bo-phan/5-chi-tiet-ve/lop.3.png",
+   "bo-phan/5-chi-tiet-ve/lop.4.png",
+   "bo-phan/5-chi-tiet-ve/lop.5.png",
+   "bo-phan/5-chi-tiet-ve/lop.6.png",
+   "bo-phan/5-chi-tiet-ve/lop.7.png",
+   "bo-phan/5-chi-tiet-ve/lop.8.png",
+   "bo-phan/5-chi-tiet-ve/lop.9.png",
+   "bo-phan/5-chi-tiet-ve/mam.1.png",
+   "bo-phan/5-chi-tiet-ve/mam.10.png",
+   "bo-phan/5-chi-tiet-ve/mam.11.png",
+   "bo-phan/5-chi-tiet-ve/mam.2.png",
+   "bo-phan/5-chi-tiet-ve/mam.3.png",
+   "bo-phan/5-chi-tiet-ve/mam.4.png",
+   "bo-phan/5-chi-tiet-ve/mam.5.png",
+   "bo-phan/5-chi-tiet-ve/mam.6.png",
+   "bo-phan/5-chi-tiet-ve/mam.7.png",
+   "bo-phan/5-chi-tiet-ve/mam.8.png",
+   "bo-phan/5-chi-tiet-ve/mam.9.png"
+  ],
+  "khoi_3d_v1": "bo-phan/6-khoi-3d/xe.glb (khối lop.*@T, mam.*@T)"
+ },
+ "cong": {
+  "duong_kinh_mm": [
+   1520,
+   1582
+  ],
+  "rong_mm": [
+   1469,
+   1528
+  ],
+  "bong_trung_mat_na_toi_thieu_pct": 95,
+  "mat_na": [
+   "vong/module/mat-na/banh-1t-top.png",
+   "vong/module/mat-na/banh-1t-rear.png"
+  ],
+  "khop_noi": "tanh lốp = vành mâm, khung lưới / ruột khí nằm trong bố thân — kiểm bằng giao khối = 0"
+ },
+ "nop": "lap/kho/cum-banh.glb + lap/kho/cum-banh.json (kích thước đo lại từ khối đã dựng)"
+}

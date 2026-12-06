@@ -157,7 +157,9 @@ def o_luoi(poly):
 # ── 1–3: cắt, nâng, lọc nhìn thấy ──
 #   mặt nhìn rõ (≤ 60°) từ CẢ TOP lẫn REAR (dốc sau, vát góc) → cắt theo đường ghép của CẢ HAI tờ: hình nhìn thẳng hơn cắt trước,
 #   hình kia cắt tiếp những mảnh nó thấy được trong miền của nó. Tấm tối: hình nào nhìn rõ mặt đó thì đặt vùng tối của hình đó.
-BV = {h: bvh_cho(khoi_cho(h)) for h in HINH}
+# vật che: bánh, giảm chấn, tay đòn, dè bánh không mang tấm nhưng che mặt thân sau chúng (B6 đo: tấm tối REAR dán lên mặt x 5,6 sau giảm chấn 2t-1 → bánh 2 kẹt 0°)
+CHE = ('banh', 'giam-chan', 'tay-duoi', 'dum')
+BV = {h: bvh_cho(khoi_cho(h) + [ob for ob in sc.objects if ob.type == 'MESH' and ob.name.startswith(CHE)]) for h in HINH}
 SANG = {h: hcn_cua(h) for h in HINH}; TOI = {h: toi_cua(h) for h in ('top', 'rear')}
 
 

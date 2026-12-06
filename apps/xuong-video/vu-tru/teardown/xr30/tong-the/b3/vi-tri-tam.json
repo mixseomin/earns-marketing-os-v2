@@ -47,19 +47,19 @@
     4
    ],
    "tam_m": [
-    0.463,
-    0.727,
-    1.188
+    0.233,
+    0.631,
+    1.257
    ],
    "phap_tuyen": [
-    -0.436,
-    0.868,
-    -0.236
+    -0.441,
+    0.864,
+    -0.244
    ],
    "lech_phap_tuyen_do": 0.0,
-   "goc_nhin_do": 29.7,
-   "dien_tich_m2": 0.1654,
-   "so_mat": 70,
+   "goc_nhin_do": 30.2,
+   "dien_tich_m2": 0.0911,
+   "so_mat": 42,
    "nguon": "SUY: đường ghép x dải ngoài TOP kéo xuống hông (tờ không có hình hông)"
   },
   {
@@ -108,19 +108,19 @@
     20
    ],
    "tam_m": [
-    0.243,
-    0.605,
-    1.797
+    0.182,
+    0.567,
+    1.825
    ],
    "phap_tuyen": [
-    -0.419,
-    0.855,
-    0.305
+    -0.42,
+    0.854,
+    0.306
    ],
    "lech_phap_tuyen_do": 0.0,
-   "goc_nhin_do": 31.2,
-   "dien_tich_m2": 0.0193,
-   "so_mat": 14,
+   "goc_nhin_do": 31.3,
+   "dien_tich_m2": 0.0184,
+   "so_mat": 13,
    "nguon": "SUY: đường ghép x dải ngoài TOP kéo xuống hông (tờ không có hình hông)"
   },
   {
@@ -138,9 +138,9 @@
     12
    ],
    "tam_m": [
-    0.779,
-    0.911,
-    1.756
+    0.732,
+    0.872,
+    1.85
    ],
    "phap_tuyen": [
     -0.522,
@@ -149,8 +149,8 @@
    ],
    "lech_phap_tuyen_do": 0.0,
    "goc_nhin_do": 32.1,
-   "dien_tich_m2": 0.026,
-   "so_mat": 10,
+   "dien_tich_m2": 0.0151,
+   "so_mat": 6,
    "nguon": "SUY: đường ghép x dải ngoài TOP kéo xuống hông (tờ không có hình hông)"
   },
   {
@@ -214,66 +214,6 @@
    "nguon": "SUY: đường ghép x dải ngoài TOP kéo xuống hông (tờ không có hình hông)"
   },
   {
-   "ten": "tam-hong-p-0·than-day·0",
-   "tam_goc": [
-    "tam-hong-p-0"
-   ],
-   "hinh": "hong-p",
-   "hinh_cat": [
-    "hong-p"
-   ],
-   "loai": "tam",
-   "gan_vao": "than-day",
-   "mat_khoi": [
-    4
-   ],
-   "tam_m": [
-    1.101,
-    0.617,
-    1.152
-   ],
-   "phap_tuyen": [
-    0.0,
-    0.89,
-    -0.455
-   ],
-   "lech_phap_tuyen_do": 0.0,
-   "goc_nhin_do": 27.1,
-   "dien_tich_m2": 0.0226,
-   "so_mat": 16,
-   "nguon": "SUY: đường ghép x dải ngoài TOP kéo xuống hông (tờ không có hình hông)"
-  },
-  {
-   "ten": "tam-hong-p-0·than-day·1",
-   "tam_goc": [
-    "tam-hong-p-0"
-   ],
-   "hinh": "hong-p",
-   "hinh_cat": [
-    "hong-p"
-   ],
-   "loai": "tam",
-   "gan_vao": "than-day",
-   "mat_khoi": [
-    5
-   ],
-   "tam_m": [
-    1.012,
-    0.555,
-    1.148
-   ],
-   "phap_tuyen": [
-    -0.646,
-    0.646,
-    -0.406
-   ],
-   "lech_phap_tuyen_do": 0.0,
-   "goc_nhin_do": 49.7,
-   "dien_tich_m2": 0.0701,
-   "so_mat": 33,
-   "nguon": "SUY: đường ghép x dải ngoài TOP kéo xuống hông (tờ không có hình hông)"
-  },
-  {
    "ten": "tam-hong-p-0·than-hong-p·0",
    "tam_goc": [
     "tam-hong-p-0"
@@ -288,9 +228,9 @@
     2
    ],
    "tam_m": [
-    1.046,
-    0.969,
-    1.92
+    1.045,
+    0.955,
+    2.107
    ],
    "phap_tuyen": [
     0.0,
@@ -299,8 +239,8 @@
    ],
    "lech_phap_tuyen_do": 0.0,
    "goc_nhin_do": 4.3,
-   "dien_tich_m2": 0.1899,
-   "so_mat": 93,
+   "dien_tich_m2": 0.1214,
+   "so_mat": 62,
    "nguon": "SUY: đường ghép x dải ngoài TOP kéo xuống hông (tờ không có hình hông)"
   },
   {
@@ -348,9 +288,9 @@
     4
    ],
    "tam_m": [
-    2.397,
-    0.619,
-    1.157
+    2.886,
+    0.622,
+    1.162
    ],
    "phap_tuyen": [
     0.0,
@@ -359,8 +299,8 @@
    ],
    "lech_phap_tuyen_do": 0.0,
    "goc_nhin_do": 27.1,
-   "dien_tich_m2": 1.1192,
-   "so_mat": 452,
+   "dien_tich_m2": 0.673,
+   "so_mat": 275,
    "nguon": "SUY: đường ghép x dải ngoài TOP kéo xuống hông (tờ không có hình hông)"
   },
   {
@@ -378,9 +318,9 @@
     2
    ],
    "tam_m": [
-    2.375,
-    0.97,
-    1.909
+    2.48,
+    0.967,
+    1.954
    ],
    "phap_tuyen": [
     0.0,
@@ -389,8 +329,8 @@
    ],
    "lech_phap_tuyen_do": 0.0,
    "goc_nhin_do": 4.3,
-   "dien_tich_m2": 2.6728,
-   "so_mat": 1184,
+   "dien_tich_m2": 2.3681,
+   "so_mat": 1054,
    "nguon": "SUY: đường ghép x dải ngoài TOP kéo xuống hông (tờ không có hình hông)"
   },
   {
@@ -528,9 +468,9 @@
     4
    ],
    "tam_m": [
-    6.433,
-    0.609,
-    1.136
+    5.503,
+    0.616,
+    1.15
    ],
    "phap_tuyen": [
     0.0,
@@ -539,8 +479,8 @@
    ],
    "lech_phap_tuyen_do": 0.0,
    "goc_nhin_do": 27.1,
-   "dien_tich_m2": 1.9342,
-   "so_mat": 789,
+   "dien_tich_m2": 0.7583,
+   "so_mat": 308,
    "nguon": "SUY: đường ghép x dải ngoài TOP kéo xuống hông (tờ không có hình hông)"
   },
   {
@@ -558,9 +498,9 @@
     2
    ],
    "tam_m": [
-    8.151,
-    1.072,
-    1.518
+    8.06,
+    0.872,
+    1.698
    ],
    "phap_tuyen": [
     0.0,
@@ -569,8 +509,8 @@
    ],
    "lech_phap_tuyen_do": 0.0,
    "goc_nhin_do": 0.0,
-   "dien_tich_m2": 0.126,
-   "so_mat": 67,
+   "dien_tich_m2": 0.0055,
+   "so_mat": 6,
    "nguon": "SUY: đường ghép x dải ngoài TOP kéo xuống hông (tờ không có hình hông)"
   },
   {
@@ -648,9 +588,9 @@
     2
    ],
    "tam_m": [
-    7.267,
-    0.995,
-    1.909
+    7.255,
+    0.994,
+    1.92
    ],
    "phap_tuyen": [
     0.0,
@@ -659,8 +599,8 @@
    ],
    "lech_phap_tuyen_do": 0.0,
    "goc_nhin_do": 5.2,
-   "dien_tich_m2": 0.8866,
-   "so_mat": 406,
+   "dien_tich_m2": 0.8229,
+   "so_mat": 371,
    "nguon": "SUY: đường ghép x dải ngoài TOP kéo xuống hông (tờ không có hình hông)"
   },
   {
@@ -678,9 +618,9 @@
     2
    ],
    "tam_m": [
-    7.106,
+    7.03,
     0.812,
-    1.529
+    1.557
    ],
    "phap_tuyen": [
     0.0,
@@ -689,8 +629,8 @@
    ],
    "lech_phap_tuyen_do": 0.0,
    "goc_nhin_do": 0.0,
-   "dien_tich_m2": 1.0036,
-   "so_mat": 456,
+   "dien_tich_m2": 0.3773,
+   "so_mat": 171,
    "nguon": "SUY: đường ghép x dải ngoài TOP kéo xuống hông (tờ không có hình hông)"
   },
   {
@@ -738,19 +678,19 @@
     0
    ],
    "tam_m": [
-    0.474,
-    -0.728,
-    1.184
+    0.245,
+    -0.622,
+    1.214
    ],
    "phap_tuyen": [
-    -0.43,
-    -0.872,
-    -0.234
+    -0.416,
+    -0.874,
+    -0.251
    ],
    "lech_phap_tuyen_do": 0.0,
-   "goc_nhin_do": 29.3,
-   "dien_tich_m2": 0.1651,
-   "so_mat": 69,
+   "goc_nhin_do": 29.1,
+   "dien_tich_m2": 0.0901,
+   "so_mat": 41,
    "nguon": "SUY: đường ghép x dải ngoài TOP kéo xuống hông (tờ không có hình hông)"
   },
   {
@@ -799,19 +739,19 @@
     16
    ],
    "tam_m": [
-    0.699,
-    -0.882,
-    1.727
+    0.624,
+    -0.833,
+    1.794
    ],
    "phap_tuyen": [
-    -0.433,
-    -0.896,
+    -0.438,
+    -0.893,
     0.099
    ],
    "lech_phap_tuyen_do": 0.0,
-   "goc_nhin_do": 26.4,
-   "dien_tich_m2": 0.0253,
-   "so_mat": 11,
+   "goc_nhin_do": 26.7,
+   "dien_tich_m2": 0.0142,
+   "so_mat": 7,
    "nguon": "SUY: đường ghép x dải ngoài TOP kéo xuống hông (tờ không có hình hông)"
   },
   {
@@ -905,66 +845,6 @@
    "nguon": "SUY: đường ghép x dải ngoài TOP kéo xuống hông (tờ không có hình hông)"
   },
   {
-   "ten": "tam-hong-t-0·than-day·0",
-   "tam_goc": [
-    "tam-hong-t-0"
-   ],
-   "hinh": "hong-t",
-   "hinh_cat": [
-    "hong-t"
-   ],
-   "loai": "tam",
-   "gan_vao": "than-day",
-   "mat_khoi": [
-    0
-   ],
-   "tam_m": [
-    1.102,
-    -0.613,
-    1.145
-   ],
-   "phap_tuyen": [
-    0.0,
-    -0.89,
-    -0.455
-   ],
-   "lech_phap_tuyen_do": 0.0,
-   "goc_nhin_do": 27.1,
-   "dien_tich_m2": 0.0226,
-   "so_mat": 17,
-   "nguon": "SUY: đường ghép x dải ngoài TOP kéo xuống hông (tờ không có hình hông)"
-  },
-  {
-   "ten": "tam-hong-t-0·than-day·1",
-   "tam_goc": [
-    "tam-hong-t-0"
-   ],
-   "hinh": "hong-t",
-   "hinh_cat": [
-    "hong-t"
-   ],
-   "loai": "tam",
-   "gan_vao": "than-day",
-   "mat_khoi": [
-    7
-   ],
-   "tam_m": [
-    1.015,
-    -0.562,
-    1.155
-   ],
-   "phap_tuyen": [
-    -0.646,
-    -0.646,
-    -0.406
-   ],
-   "lech_phap_tuyen_do": 0.0,
-   "goc_nhin_do": 49.7,
-   "dien_tich_m2": 0.0701,
-   "so_mat": 32,
-   "nguon": "SUY: đường ghép x dải ngoài TOP kéo xuống hông (tờ không có hình hông)"
-  },
-  {
    "ten": "tam-hong-t-0·than-hong-t·0",
    "tam_goc": [
     "tam-hong-t-0"
@@ -979,9 +859,9 @@
     0
    ],
    "tam_m": [
-    1.046,
-    -0.972,
-    1.882
+    1.044,
+    -0.957,
+    2.089
    ],
    "phap_tuyen": [
     0.0,
@@ -990,8 +870,8 @@
    ],
    "lech_phap_tuyen_do": 0.0,
    "goc_nhin_do": 4.3,
-   "dien_tich_m2": 0.1899,
-   "so_mat": 92,
+   "dien_tich_m2": 0.1214,
+   "so_mat": 57,
    "nguon": "SUY: đường ghép x dải ngoài TOP kéo xuống hông (tờ không có hình hông)"
   },
   {
@@ -1039,9 +919,9 @@
     0
    ],
    "tam_m": [
-    2.376,
-    -0.606,
-    1.131
+    2.896,
+    -0.61,
+    1.138
    ],
    "phap_tuyen": [
     0.0,
@@ -1050,8 +930,8 @@
    ],
    "lech_phap_tuyen_do": 0.0,
    "goc_nhin_do": 27.1,
-   "dien_tich_m2": 1.1192,
-   "so_mat": 461,
+   "dien_tich_m2": 0.6714,
+   "so_mat": 271,
    "nguon": "SUY: đường ghép x dải ngoài TOP kéo xuống hông (tờ không có hình hông)"
   },
   {
@@ -1069,9 +949,9 @@
     0
    ],
    "tam_m": [
-    2.376,
-    -0.972,
-    1.888
+    2.499,
+    -0.968,
+    1.939
    ],
    "phap_tuyen": [
     0.0,
@@ -1080,8 +960,8 @@
    ],
    "lech_phap_tuyen_do": 0.0,
    "goc_nhin_do": 4.3,
-   "dien_tich_m2": 2.6728,
-   "so_mat": 1185,
+   "dien_tich_m2": 2.3675,
+   "so_mat": 1035,
    "nguon": "SUY: đường ghép x dải ngoài TOP kéo xuống hông (tờ không có hình hông)"
   },
   {
@@ -1219,9 +1099,9 @@
     0
    ],
    "tam_m": [
-    6.405,
-    -0.617,
-    1.151
+    5.537,
+    -0.62,
+    1.159
    ],
    "phap_tuyen": [
     0.0,
@@ -1230,8 +1110,8 @@
    ],
    "lech_phap_tuyen_do": 0.0,
    "goc_nhin_do": 27.1,
-   "dien_tich_m2": 1.9342,
-   "so_mat": 777,
+   "dien_tich_m2": 0.7592,
+   "so_mat": 315,
    "nguon": "SUY: đường ghép x dải ngoài TOP kéo xuống hông (tờ không có hình hông)"
   },
   {
@@ -1249,9 +1129,9 @@
     0
    ],
    "tam_m": [
-    8.149,
-    -1.072,
-    1.518
+    8.065,
+    -0.872,
+    1.698
    ],
    "phap_tuyen": [
     0.0,
@@ -1260,8 +1140,8 @@
    ],
    "lech_phap_tuyen_do": 0.0,
    "goc_nhin_do": 0.0,
-   "dien_tich_m2": 0.126,
-   "so_mat": 67,
+   "dien_tich_m2": 0.0055,
+   "so_mat": 4,
    "nguon": "SUY: đường ghép x dải ngoài TOP kéo xuống hông (tờ không có hình hông)"
   },
   {
@@ -1339,9 +1219,9 @@
     0
    ],
    "tam_m": [
-    7.179,
-    -0.995,
-    1.906
+    7.16,
+    -0.994,
+    1.918
    ],
    "phap_tuyen": [
     0.0,
@@ -1350,8 +1230,8 @@
    ],
    "lech_phap_tuyen_do": 0.0,
    "goc_nhin_do": 5.2,
-   "dien_tich_m2": 0.8866,
-   "so_mat": 404,
+   "dien_tich_m2": 0.8204,
+   "so_mat": 368,
    "nguon": "SUY: đường ghép x dải ngoài TOP kéo xuống hông (tờ không có hình hông)"
   },
   {
@@ -1369,9 +1249,9 @@
     0
    ],
    "tam_m": [
-    7.092,
+    7.029,
     -0.812,
-    1.525
+    1.553
    ],
    "phap_tuyen": [
     0.0,
@@ -1380,8 +1260,8 @@
    ],
    "lech_phap_tuyen_do": 0.0,
    "goc_nhin_do": 0.0,
-   "dien_tich_m2": 0.9975,
-   "so_mat": 399,
+   "dien_tich_m2": 0.375,
+   "so_mat": 150,
    "nguon": "SUY: đường ghép x dải ngoài TOP kéo xuống hông (tờ không có hình hông)"
   },
   {
@@ -1742,36 +1622,6 @@
    "goc_nhin_do": 13.1,
    "dien_tich_m2": 0.0008,
    "so_mat": 4,
-   "nguon": "đường ghép tờ gốc REAR"
-  },
-  {
-   "ten": "tam-rear-0-0·than-hoc-gc-t·0",
-   "tam_goc": [
-    "tam-rear-0-0"
-   ],
-   "hinh": "rear",
-   "hinh_cat": [
-    "rear"
-   ],
-   "loai": "tam",
-   "gan_vao": "than-hoc-gc-t",
-   "mat_khoi": [
-    1
-   ],
-   "tam_m": [
-    8.312,
-    -0.939,
-    1.54
-   ],
-   "phap_tuyen": [
-    1.0,
-    0.0,
-    0.0
-   ],
-   "lech_phap_tuyen_do": 0.0,
-   "goc_nhin_do": 0.0,
-   "dien_tich_m2": 0.09,
-   "so_mat": 57,
    "nguon": "đường ghép tờ gốc REAR"
   },
   {
@@ -2732,36 +2582,6 @@
    "goc_nhin_do": 49.7,
    "dien_tich_m2": 0.0003,
    "so_mat": 1,
-   "nguon": "đường ghép tờ gốc REAR"
-  },
-  {
-   "ten": "tam-rear-2-0·than-hoc-gc-p·0",
-   "tam_goc": [
-    "tam-rear-2-0"
-   ],
-   "hinh": "rear",
-   "hinh_cat": [
-    "rear"
-   ],
-   "loai": "tam",
-   "gan_vao": "than-hoc-gc-p",
-   "mat_khoi": [
-    1
-   ],
-   "tam_m": [
-    8.312,
-    0.941,
-    1.55
-   ],
-   "phap_tuyen": [
-    1.0,
-    0.0,
-    0.0
-   ],
-   "lech_phap_tuyen_do": 0.0,
-   "goc_nhin_do": 0.0,
-   "dien_tich_m2": 0.09,
-   "so_mat": 61,
    "nguon": "đường ghép tờ gốc REAR"
   },
   {
@@ -6996,66 +6816,6 @@
    "nguon": "một tấm mỗi mặt trước (tờ không có hình trước)"
   },
   {
-   "ten": "tam-truoc·than-hoc-gc-p·0",
-   "tam_goc": [
-    "tam-truoc"
-   ],
-   "hinh": "truoc",
-   "hinh_cat": [
-    "truoc"
-   ],
-   "loai": "tam",
-   "gan_vao": "than-hoc-gc-p",
-   "mat_khoi": [
-    3
-   ],
-   "tam_m": [
-    7.988,
-    1.031,
-    1.496
-   ],
-   "phap_tuyen": [
-    -1.0,
-    0.0,
-    0.0
-   ],
-   "lech_phap_tuyen_do": 0.0,
-   "goc_nhin_do": 0.0,
-   "dien_tich_m2": 0.0277,
-   "so_mat": 22,
-   "nguon": "một tấm mỗi mặt trước (tờ không có hình trước)"
-  },
-  {
-   "ten": "tam-truoc·than-hoc-gc-t·0",
-   "tam_goc": [
-    "tam-truoc"
-   ],
-   "hinh": "truoc",
-   "hinh_cat": [
-    "truoc"
-   ],
-   "loai": "tam",
-   "gan_vao": "than-hoc-gc-t",
-   "mat_khoi": [
-    3
-   ],
-   "tam_m": [
-    7.988,
-    -1.029,
-    1.53
-   ],
-   "phap_tuyen": [
-    -1.0,
-    0.0,
-    0.0
-   ],
-   "lech_phap_tuyen_do": 0.0,
-   "goc_nhin_do": 0.0,
-   "dien_tich_m2": 0.0286,
-   "so_mat": 24,
-   "nguon": "một tấm mỗi mặt trước (tờ không có hình trước)"
-  },
-  {
    "ten": "tam-truoc·than-hong-p·0",
    "tam_goc": [
     "tam-truoc"
@@ -7356,7 +7116,7 @@
    "nguon": "vùng tối tờ gốc REAR"
   },
   {
-   "ten": "toi-rear-0·than-hoc-gc-t·0",
+   "ten": "toi-rear-0·than-hong-t·0",
    "tam_goc": [
     "toi-rear-0"
    ],
@@ -7365,14 +7125,14 @@
     "rear"
    ],
    "loai": "toi",
-   "gan_vao": "than-hoc-gc-t",
+   "gan_vao": "than-hong-t",
    "mat_khoi": [
     1
    ],
    "tam_m": [
-    8.324,
-    -0.939,
-    1.547
+    5.624,
+    -0.961,
+    1.714
    ],
    "phap_tuyen": [
     1.0,
@@ -7381,8 +7141,8 @@
    ],
    "lech_phap_tuyen_do": 0.0,
    "goc_nhin_do": 0.0,
-   "dien_tich_m2": 0.0874,
-   "so_mat": 164,
+   "dien_tich_m2": 0.0005,
+   "so_mat": 1,
    "nguon": "vùng tối tờ gốc REAR"
   },
   {
@@ -7506,7 +7266,7 @@
    "nguon": "vùng tối tờ gốc REAR"
   },
   {
-   "ten": "toi-rear-1·than-hoc-gc-p·0",
+   "ten": "toi-rear-1·than-hong-p·0",
    "tam_goc": [
     "toi-rear-1"
    ],
@@ -7515,14 +7275,14 @@
     "rear"
    ],
    "loai": "toi",
-   "gan_vao": "than-hoc-gc-p",
+   "gan_vao": "than-hong-p",
    "mat_khoi": [
     1
    ],
    "tam_m": [
-    8.324,
-    0.942,
-    1.553
+    5.624,
+    0.961,
+    1.714
    ],
    "phap_tuyen": [
     1.0,
@@ -7531,8 +7291,8 @@
    ],
    "lech_phap_tuyen_do": 0.0,
    "goc_nhin_do": 0.0,
-   "dien_tich_m2": 0.0874,
-   "so_mat": 172,
+   "dien_tich_m2": 0.0005,
+   "so_mat": 1,
    "nguon": "vùng tối tờ gốc REAR"
   },
   {

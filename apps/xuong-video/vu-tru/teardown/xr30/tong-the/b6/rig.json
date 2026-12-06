@@ -220,13 +220,13 @@
    },
    "tam": {
     "len_do": 2.0,
-    "xuong_do": 8.0,
+    "xuong_do": 10.5,
     "dau_len": -1,
     "banh_len_m": 0.026,
-    "banh_xuong_m": 0.102,
+    "banh_xuong_m": 0.133,
     "chan_boi": {
      "len": "va chạm cap-bo-sau-t-kep",
-     "xuong": "va chạm bu-long·than-loi-bl"
+     "xuong": "va chạm than-hong-t-sau"
     },
     "ty_le_coilover": {
      "len": [
@@ -234,8 +234,8 @@
       0.985
      ],
      "xuong": [
-      1.038,
-      1.058
+      1.049,
+      1.074
      ]
     }
    }
@@ -379,23 +379,23 @@
     ]
    },
    "tam": {
-    "len_do": 0.0,
-    "xuong_do": 0.0,
+    "len_do": 4.5,
+    "xuong_do": 10.5,
     "dau_len": -1,
-    "banh_len_m": 0.0,
-    "banh_xuong_m": -0.0,
+    "banh_len_m": 0.058,
+    "banh_xuong_m": 0.133,
     "chan_boi": {
-     "len": "va chạm bu-long·than-hoc-gc-t-bl",
-     "xuong": "va chạm bu-long·than-hoc-gc-t-bl"
+     "len": "va chạm bu-long·than-hong-t-sau-bl",
+     "xuong": "va chạm than-hong-t-sau"
     },
     "ty_le_coilover": {
      "len": [
-      1.001,
-      1.001
+      0.978,
+      0.978
      ],
      "xuong": [
-      1.001,
-      1.001
+      1.049,
+      1.049
      ]
     }
    }
@@ -459,23 +459,23 @@
     ]
    },
    "tam": {
-    "len_do": 0.0,
-    "xuong_do": 0.0,
+    "len_do": 4.5,
+    "xuong_do": 10.5,
     "dau_len": 1,
-    "banh_len_m": 0.0,
-    "banh_xuong_m": -0.0,
+    "banh_len_m": 0.058,
+    "banh_xuong_m": 0.133,
     "chan_boi": {
-     "len": "va chạm bu-long·than-hoc-gc-p-bl",
-     "xuong": "va chạm bu-long·than-hoc-gc-p-bl"
+     "len": "va chạm than-hong-p-sau",
+     "xuong": "va chạm than-hong-p-sau"
     },
     "ty_le_coilover": {
      "len": [
-      1.001,
-      1.001
+      0.978,
+      0.978
      ],
      "xuong": [
-      1.001,
-      1.001
+      1.049,
+      1.049
      ]
     }
    }
@@ -669,16 +669,8 @@
   "treo-2p · giam-chan-2p-2 ↔ than-hong-p",
   "treo-2t · giam-chan-2t-1 ↔ than-hong-t-sau",
   "treo-2t · giam-chan-2t-2 ↔ than-hong-t",
-  "treo-3p · banh-3p ↔ bu-long·than-hoc-gc-p-bl",
-  "treo-3p · banh-3p ↔ bu-long·than-hoc-gc-p-ghep",
-  "treo-3p · banh-3p ↔ tam-hong-p-3·than-hoc-gc-p·0",
-  "treo-3p · banh-3p ↔ than-hoc-gc-p",
   "treo-3p · giam-chan-3p-1 ↔ than-hong-p-sau",
   "treo-3p · giam-chan-3p-2 ↔ than-hong-p-sau",
-  "treo-3t · banh-3t ↔ bu-long·than-hoc-gc-t-bl",
-  "treo-3t · banh-3t ↔ bu-long·than-hoc-gc-t-ghep",
-  "treo-3t · banh-3t ↔ tam-hong-t-3·than-hoc-gc-t·0",
-  "treo-3t · banh-3t ↔ than-hoc-gc-t",
   "treo-3t · giam-chan-3t-1 ↔ than-hong-t-sau",
   "treo-3t · giam-chan-3t-2 ↔ than-hong-t-sau"
  ],

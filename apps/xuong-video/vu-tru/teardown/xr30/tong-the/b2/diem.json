@@ -1,124 +1,124 @@
 {
  "top": {
-  "iou": 0.935,
-  "thieu_px": 2883,
-  "thua_px": 4080,
+  "iou": 0.697,
+  "thieu_px": 19928,
+  "thua_px": 16069,
   "dien_tich_to": 102538,
   "theo_dai": [
    {
     "dai": 0,
-    "thieu": 191,
-    "thua": 936
+    "thieu": 122,
+    "thua": 2782
    },
    {
     "dai": 1,
-    "thieu": 4,
-    "thua": 1288
+    "thieu": 404,
+    "thua": 1340
    },
    {
     "dai": 2,
-    "thieu": 577,
-    "thua": 676
+    "thieu": 3245,
+    "thua": 92
    },
    {
     "dai": 3,
-    "thieu": 516,
-    "thua": 198
+    "thieu": 4660,
+    "thua": 0
    },
    {
     "dai": 4,
-    "thieu": 20,
-    "thua": 403
+    "thieu": 5809,
+    "thua": 0
    },
    {
     "dai": 5,
-    "thieu": 572,
-    "thua": 94
+    "thieu": 3367,
+    "thua": 0
    },
    {
     "dai": 6,
-    "thieu": 104,
-    "thua": 40
+    "thieu": 180,
+    "thua": 24
    },
    {
     "dai": 7,
-    "thieu": 689,
-    "thua": 116
+    "thieu": 900,
+    "thua": 213
    },
    {
     "dai": 8,
-    "thieu": 174,
-    "thua": 16
+    "thieu": 103,
+    "thua": 5446
    },
    {
     "dai": 9,
-    "thieu": 36,
-    "thua": 313
+    "thieu": 1138,
+    "thua": 6172
    }
   ],
   "anh": "b2/doi-chieu-top.png",
-  "dat": true
+  "dat": false
  },
  "rear": {
-  "iou": 0.897,
-  "thieu_px": 5040,
-  "thua_px": 3322,
+  "iou": 0.781,
+  "thieu_px": 15855,
+  "thua_px": 1499,
   "dien_tich_to": 77776,
   "theo_dai": [
    {
     "dai": 0,
-    "thieu": 811,
-    "thua": 308
+    "thieu": 3514,
+    "thua": 571
    },
    {
     "dai": 1,
-    "thieu": 344,
-    "thua": 234
+    "thieu": 1101,
+    "thua": 713
    },
    {
     "dai": 2,
-    "thieu": 696,
-    "thua": 345
+    "thieu": 1301,
+    "thua": 13
    },
    {
     "dai": 3,
-    "thieu": 363,
-    "thua": 59
+    "thieu": 684,
+    "thua": 0
    },
    {
     "dai": 4,
-    "thieu": 695,
-    "thua": 1144
+    "thieu": 1414,
+    "thua": 0
    },
    {
     "dai": 5,
-    "thieu": 40,
-    "thua": 237
+    "thieu": 1345,
+    "thua": 32
    },
    {
     "dai": 6,
-    "thieu": 0,
-    "thua": 184
+    "thieu": 251,
+    "thua": 119
    },
    {
     "dai": 7,
-    "thieu": 198,
+    "thieu": 2126,
     "thua": 15
    },
    {
     "dai": 8,
-    "thieu": 1681,
-    "thua": 796
+    "thieu": 3887,
+    "thua": 36
    },
    {
     "dai": 9,
-    "thieu": 212,
+    "thieu": 232,
     "thua": 0
    }
   ],
   "anh": "b2/doi-chieu-rear.png",
-  "dat": true
+  "dat": false
  },
  "nguong": 0.85,
- "dat": true
+ "dat": false
 }

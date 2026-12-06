@@ -1,6 +1,6 @@
 {
- "so_bu_long": 1461,
- "duong_ghep_m": 589.3,
+ "so_bu_long": 1337,
+ "duong_ghep_m": 553.3,
  "bu_long": {
   "dang": "lục giác",
   "r_m": 0.016,
@@ -202,7 +202,7 @@
    ],
    "kt": [
     0.978,
-    2.03,
+    1.984,
     1.605
    ],
    "xoay_do": [
@@ -210,8 +210,8 @@
     0,
     0
    ],
-   "so_bu_long": 95,
-   "duong_ghep_m": 53.36,
+   "so_bu_long": 73,
+   "duong_ghep_m": 46.68,
    "so_tam": 33,
    "gan": {
     "vao": "mui",
@@ -226,90 +226,90 @@
   {
    "ten": "bu-long·than-day",
    "tam": [
-    4.876,
-    0.004,
-    1.161
+    5.429,
+    0.0,
+    1.159
    ],
    "kt": [
-    7.878,
-    1.446,
-    0.444
+    6.771,
+    1.438,
+    0.448
    ],
    "xoay_do": [
     0,
     0,
     0
    ],
-   "so_bu_long": 132,
-   "duong_ghep_m": 42.41,
-   "so_tam": 15,
+   "so_bu_long": 80,
+   "duong_ghep_m": 25.87,
+   "so_tam": 11,
    "gan": {
     "vao": "than-day",
     "mat": "mép ngoài các tấm B3 trên khối này",
     "diem": [
-     4.876,
-     0.004,
-     1.161
+     5.429,
+     0.0,
+     1.159
     ]
    }
   },
   {
    "ten": "bu-long·than-hoc-gc-p",
    "tam": [
-    8.164,
-    0.938,
-    1.51
+    8.075,
+    0.874,
+    1.685
    ],
    "kt": [
-    0.34,
-    0.288,
-    0.432
+    0.162,
+    0.0,
+    0.082
    ],
    "xoay_do": [
     0,
     0,
     0
    ],
-   "so_bu_long": 13,
-   "duong_ghep_m": 3.85,
-   "so_tam": 3,
+   "so_bu_long": 0,
+   "duong_ghep_m": 0.44,
+   "so_tam": 1,
    "gan": {
     "vao": "than-hoc-gc-p",
     "mat": "mép ngoài các tấm B3 trên khối này",
     "diem": [
-     8.164,
-     0.938,
-     1.51
+     8.075,
+     0.874,
+     1.685
     ]
    }
   },
   {
    "ten": "bu-long·than-hoc-gc-t",
    "tam": [
-    8.164,
-    -0.938,
-    1.51
+    8.075,
+    -0.874,
+    1.685
    ],
    "kt": [
-    0.34,
-    0.288,
-    0.432
+    0.162,
+    0.0,
+    0.082
    ],
    "xoay_do": [
     0,
     0,
     0
    ],
-   "so_bu_long": 13,
-   "duong_ghep_m": 3.84,
-   "so_tam": 3,
+   "so_bu_long": 0,
+   "duong_ghep_m": 0.44,
+   "so_tam": 1,
    "gan": {
     "vao": "than-hoc-gc-t",
     "mat": "mép ngoài các tấm B3 trên khối này",
     "diem": [
-     8.164,
-     -0.938,
-     1.51
+     8.075,
+     -0.874,
+     1.685
     ]
    }
   },
@@ -330,8 +330,8 @@
     0,
     0
    ],
-   "so_bu_long": 64,
-   "duong_ghep_m": 32.0,
+   "so_bu_long": 61,
+   "duong_ghep_m": 31.3,
    "so_tam": 11,
    "gan": {
     "vao": "than-hong-p",
@@ -390,8 +390,8 @@
     0,
     0
    ],
-   "so_bu_long": 69,
-   "duong_ghep_m": 22.0,
+   "so_bu_long": 70,
+   "duong_ghep_m": 22.32,
    "so_tam": 7,
    "gan": {
     "vao": "than-hong-p-sau",
@@ -420,8 +420,8 @@
     0,
     0
    ],
-   "so_bu_long": 81,
-   "duong_ghep_m": 31.63,
+   "so_bu_long": 79,
+   "duong_ghep_m": 30.94,
    "so_tam": 11,
    "gan": {
     "vao": "than-hong-t",
@@ -467,12 +467,12 @@
    "ten": "bu-long·than-hong-t-sau",
    "tam": [
     7.289,
-    -0.907,
+    -0.908,
     2.17
    ],
    "kt": [
     3.39,
-    0.226,
+    0.228,
     0.911
    ],
    "xoay_do": [
@@ -480,15 +480,15 @@
     0,
     0
    ],
-   "so_bu_long": 72,
-   "duong_ghep_m": 21.89,
+   "so_bu_long": 73,
+   "duong_ghep_m": 22.21,
    "so_tam": 6,
    "gan": {
     "vao": "than-hong-t-sau",
     "mat": "mép ngoài các tấm B3 trên khối này",
     "diem": [
      7.289,
-     -0.907,
+     -0.908,
      2.17
     ]
    }
@@ -498,20 +498,20 @@
    "tam": [
     7.189,
     0.0,
-    1.894
+    1.89
    ],
    "kt": [
     3.19,
     1.644,
-    1.101
+    1.109
    ],
    "xoay_do": [
     0,
     0,
     0
    ],
-   "so_bu_long": 81,
-   "duong_ghep_m": 28.3,
+   "so_bu_long": 60,
+   "duong_ghep_m": 23.11,
    "so_tam": 11,
    "gan": {
     "vao": "than-loi",
@@ -519,7 +519,7 @@
     "diem": [
      7.189,
      0.0,
-     1.894
+     1.89
     ]
    }
   },

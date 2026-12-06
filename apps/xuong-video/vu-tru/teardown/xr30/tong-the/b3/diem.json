@@ -323,7 +323,7 @@
     }
    ]
   },
-  "iou_toi": 0.773,
+  "iou_toi": 0.738,
   "vung_nhin_ro": 0.985,
   "duong_ghep_to_bi_loai": 1,
   "toi_to_ngoai_vung_m2": 0.04,
@@ -331,7 +331,7 @@
   "dat": true
  },
  "tam": {
-  "vat": 307,
+  "vat": 299,
   "tam_to_co_mat": "96/98",
   "thieu": [
    "tam-rear-3-0",

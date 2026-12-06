@@ -66,9 +66,10 @@ def bang():
                                                                 (hcn(5.6, 8.95, min(k(0.8), k(0.92)), max(k(0.8), k(0.92))), Z1S)],
                    G('than-loi', 'hông ' + bt + ', sau', (7.3, k(0.8), 2.1)), ghi='nửa sau: gầm 1,73 · vai 2,6'))
         # hốc giảm chấn sau: tờ REAR tối kín |y| 0,54–1,32 · z 1,37–2,05 (lò xo đỏ sẫm trong hốc); thiếu khối này tia từ sau xuyên tới mũi (06/12/2026)
-        K.append(V(f'than-hoc-gc-{ten}', f'than-hong-{ten}', [(hcn(8.0, 8.3, min(k(0.72), k(1.06)), max(k(0.72), k(1.06))), 1.3),
-                                                              (hcn(8.0, 8.3, min(k(0.72), k(1.06)), max(k(0.72), k(1.06))), Z0S)],
-                   G(f'than-hong-{ten}-sau', 'dưới, trước bánh 3', (8.15, k(0.9), Z0S)), mau='den', ghi='vách hốc giảm chấn sau, nằm sau lò xo bánh 3'))
+        # |y| ngoài 0,86 (trước 1,06): mặt trong lốp bánh 3 ở |y| 0,945, tay đòn xoay quanh trục x nên nhún lên 6° mép trên lốp vào trong ~7 cm → chừa 8,5 cm (B6 đo: vách cũ lấn lốp 0,45 m, bánh 3 kẹt 0°)
+        K.append(V(f'than-hoc-gc-{ten}', f'than-hong-{ten}', [(hcn(8.0, 8.3, min(k(0.72), k(0.86)), max(k(0.72), k(0.86))), 1.3),
+                                                              (hcn(8.0, 8.3, min(k(0.72), k(0.86)), max(k(0.72), k(0.86))), Z0S)],
+                   G(f'than-hong-{ten}-sau', 'dưới, trước bánh 3', (8.15, k(0.79), Z0S)), mau='den', ghi='vách hốc giảm chấn sau, nằm sau lò xo bánh 3'))
         K.append(V(f'than-hong-{ten}-loe', f'than-hong-{ten}', [(hcn(5.7, 8.9, min(k(0.95), k(1.3)), max(k(0.95), k(1.3))), 1.95),
                                                                 (hcn(5.7, 8.9, min(k(0.95), k(1.24)), max(k(0.95), k(1.24))), 2.4),
                                                                 (hcn(5.8, 8.85, min(k(0.95), k(1.05)), max(k(0.95), k(1.05))), 2.62)],

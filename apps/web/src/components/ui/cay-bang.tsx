@@ -137,7 +137,8 @@ export function TieuDeCay<G extends { ma: string; ten: string }>({ nhan, cay, kh
   const ds = g ? khoi(g) : [];
   // góp ý #2082: khối đang gập thì mở trước, đợi bảng vẽ lại rồi cuộn KHUNG CUỘN GẦN NHẤT (widget có thanh cuộn riêng) — không có mới cuộn cửa sổ
   const toi = (id: string) => { if (!g || !khung.current) return; const kh = `${g.ma}:${id}`; if (cay.gap.has(kh)) cay.doiGap(kh);
-    const cuon = () => { const k = khung.current; if (!k) return;
+    // bảng dàn lại sau khi mở khối (ảnh, dòng mới) → cuộn rồi chỉnh lại lúc 450ms khi đã ổn định
+    const cuon = (muot = true) => { const k = khung.current; if (!k) return;
       const tr = k.querySelector<HTMLElement>(`tr[data-cay-goc="${CSS.escape(g.ma)}"][data-cay-khoi="${CSS.escape(id)}"]`); if (!tr) return;
       let cha: HTMLElement | null = tr.parentElement;
       while (cha && !(/(auto|scroll)/.test(getComputedStyle(cha).overflowY) && cha.scrollHeight > cha.clientHeight + 1)) cha = cha.parentElement;
@@ -145,8 +146,8 @@ export function TieuDeCay<G extends { ma: string; ten: string }>({ nhan, cay, kh
       const dinh = cha ? cha.getBoundingClientRect().top : 0;
       const td = Array.from(k.querySelectorAll<HTMLElement>('[data-cay-tieu-de]')).map((e) => e.getBoundingClientRect()).filter((r) => r.bottom > dinh && r.top >= dinh - 1).map((r) => r.bottom);
       const lech = tr.getBoundingClientRect().top - (td.length ? Math.max(...td) : dinh) - 2;
-      (cha ?? window).scrollBy({ top: lech, behavior: 'smooth' }); };
-    requestAnimationFrame(() => requestAnimationFrame(cuon)); };
+      if (Math.abs(lech) > 1) (cha ?? window).scrollBy({ top: lech, behavior: muot ? 'smooth' : 'auto' }); };
+    requestAnimationFrame(() => requestAnimationFrame(() => cuon())); setTimeout(() => cuon(false), 450); };
   return <span data-cay-tieu-de style={{ display: 'flex', flexDirection: 'column', gap: 3, minWidth: 0 }}>
     <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>{nhan}
       {g && <><span style={{ color: 'var(--accent)', fontWeight: 700, textTransform: 'none', letterSpacing: 0, fontSize: 11, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>· {g.ten}</span>

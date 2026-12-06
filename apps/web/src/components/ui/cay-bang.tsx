@@ -26,11 +26,15 @@ export function useCayBang(p: string) {
   const [moUrl, datMo] = useShallowParam(`${p}_mo`, '');
   const [gapUrl, datGap] = useShallowParam(`${p}_gap`, '');
   const [trangUrl, datTrangUrl] = useShallowParam(`${p}_trang`, '');
+  const [xemUrl, datXemUrl] = useShallowParam(`${p}_xem`, '');
   const moCay = new Set(tachDs(moUrl)), gap = new Set(tachDs(gapUrl));
   const trangCua = new Map(tachDs(trangUrl).map((x) => { const i = x.lastIndexOf(':'); return [x.slice(0, i), Math.max(0, Number(x.slice(i + 1)) - 1 || 0)] as const; }));
+  /** cách xem từng khối: khoá khối → 'luoi' | 'truot' (không có = danh sách) */
+  const xem = new Map(tachDs(xemUrl).map((x) => { const i = x.lastIndexOf(':'); return [x.slice(0, i), x.slice(i + 1)] as const; }));
   const lat = (s: Set<string>, k: string) => { const n = new Set(s); if (n.has(k)) n.delete(k); else n.add(k); return [...n].join(','); };
   return {
-    moCay, gap, trangCua, khoaUrl: moUrl + '|' + gapUrl + '|' + trangUrl,
+    moCay, gap, trangCua, xem, khoaUrl: moUrl + '|' + gapUrl + '|' + trangUrl + '|' + xemUrl,
+    /** đổi cách xem một khối ('' = danh sách) */ datXem: (kh: string, v: string) => { const n = new Map(xem); if (v) n.set(kh, v); else n.delete(kh); datXemUrl([...n].map(([k, x]) => `${k}:${x}`).join(',')); },
     /** mở / thu cây của một gốc */ doi: (ma: string) => datMo(lat(moCay, ma)),
     /** mở / gập một khối (hoặc một dòng chữ bung: khoá tuỳ ý) */ doiGap: (kh: string) => datGap(lat(gap, kh)),
     datTrang: (kh: string, t: number) => { const n = new Map(trangCua); if (t > 0) n.set(kh, t); else n.delete(kh); datTrangUrl([...n].map(([k, v]) => `${k}:${v + 1}`).join(',')); },
@@ -68,12 +72,14 @@ export function ODauCay({ mo, onDoi, moTitle, anh, ten, tenTitle, onTen, menu, t
 }
 
 /** DÒNG KHỐI: ▾/▸ · tên đậm · số mục · mô tả (co + "…") */
-export function ONhomCay({ gap: dong_, onDoi, ten, so, phu }: { gap: boolean; onDoi: () => void; ten: ReactNode; so?: number; phu?: string }) {
+export function ONhomCay({ gap: dong_, onDoi, ten, so, phu, them }: { gap: boolean; onDoi: () => void; ten: ReactNode; so?: number; phu?: string;
+  /** điều khiển riêng của khối (chọn cách xem, nút thêm…) — nằm cuối dòng, sau phu */ them?: ReactNode }) {
   return <span style={{ display: 'flex', alignItems: 'baseline', gap: 8, paddingLeft: THUT_NHOM, fontFamily: 'var(--font-sans)', minWidth: 0, whiteSpace: 'nowrap' }}>
     <NutMoCay mo={!dong_} onDoi={onDoi} title={dong_ ? 'mở khối' : 'gập khối'} rong={14} />
     <span style={{ fontWeight: 700, color: 'var(--fg-1)' }}>{ten}</span>
     {so != null && <span style={{ color: 'var(--fg-3)', fontSize: 11, fontVariantNumeric: 'tabular-nums' }}>{so}</span>}
-    {phu && <span style={{ color: 'var(--fg-3)', fontSize: 11, overflow: 'hidden', textOverflow: 'ellipsis', flex: '1 1 0', minWidth: 0 }} title={phu}>{phu}</span>}</span>;
+    {phu && <span style={{ color: 'var(--fg-3)', fontSize: 11, overflow: 'hidden', textOverflow: 'ellipsis', flex: '1 1 0', minWidth: 0 }} title={phu}>{phu}</span>}
+    {them && <span onClick={(e) => e.stopPropagation()} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, marginLeft: phu ? 0 : 4 }}>{them}</span>}</span>;
 }
 
 /** DÒNG MỤC: └ rồi nội dung (một dòng, co + "…") */

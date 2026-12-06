@@ -12,6 +12,7 @@ export type MucStore = {
   /** nền đặt sau ảnh trong suốt (logo bản gốc) */ nen?: string;
   /** bảng màu: [tên, hex] */ mau?: [string, string][];
   /** link ngoài (trang bán…) */ link?: string;
+  /** mục 💡 Concept: id dòng store_concept + trạng thái (nút Chọn / Bỏ) */ concept?: { id: number; trang_thai: TrangThaiConcept };
 };
 export type NhomStore = { ma: string; ten: string; mo_ta?: string; muc: MucStore[] };
 /** Kênh social chính thức của store — chỉ ghi kênh CÓ THẬT (đã lập, đã kiểm link). */
@@ -90,10 +91,25 @@ export function shopChuaVaoSo(stores: Pick<Store, 'shop' | 'url'>[], dong: DongS
   return [...ra.values()];
 }
 
+/** 💡 CONCEPT (anh 06/12/2026) — bảng store_concept, đọc/ghi ở lib/store/concept.ts. */
+export type NguonConcept = 'nano' | 'anh' | 'url' | 'spy';
+export type TrangThaiConcept = 'moi' | 'chon' | 'bo';
+export type Concept = { id: number; store_ma: string; ten: string; anh: string; nguon: NguonConcept; nguon_url: string | null; ma: string | null; prompt: string | null; ghi: string | null; trang_thai: TrangThaiConcept; ngay: string };
+export const NHAN_NGUON: Record<NguonConcept, string> = { nano: 'Nano Banana', anh: 'ảnh tải lên', url: 'từ URL', spy: 'từ spy' };
+export const NHAN_TT: Record<TrangThaiConcept, string> = { moi: 'mới', chon: '✓ đã chọn làm', bo: '✕ bỏ' };
+
+/** Nhóm 💡 Concept: đã chọn lên đầu, bỏ xuống cuối; trong cùng trạng thái giữ thứ tự mới → cũ. */
+export function nhomConcept(ds: Concept[]): NhomStore {
+  const hang = (t: TrangThaiConcept) => (t === 'chon' ? 0 : t === 'moi' ? 1 : 2);
+  const xep = [...ds].sort((a, b) => hang(a.trang_thai) - hang(b.trang_thai));
+  return { ma: 'concept', ten: '💡 Concept', mo_ta: 'ảnh ý tưởng mẫu mới: Nano Banana (sinh.mjs) hoặc thêm tay (ảnh / URL / spy)',
+    muc: xep.length ? xep.map((c) => ({ ten: c.ten, anh: c.anh, link: c.nguon_url ?? undefined, concept: { id: c.id, trang_thai: c.trang_thai },
+      phu: [NHAN_TT[c.trang_thai], NHAN_NGUON[c.nguon], c.ngay, c.ghi].filter(Boolean).join(' · '), chu: c.prompt ?? undefined }))
+      : [{ ten: 'Chưa có concept nào', chu: 'Bấm "+ Thêm" trên dòng 💡 Concept (tải ảnh / dán URL / chọn từ spy), hoặc sinh bằng Nano Banana: cd /Users/htuan/Me/earns/xuong-3d/_y-tuong && node sinh.mjs (iMac).' }] };
+}
+
 const sach = (u: string | null | undefined) => goc(u).split(/[?#]/)[0]!;
 
-/** Nhóm của một store để vẽ: 🛒 Sản phẩm (sổ bán + trang công khai, khử trùng theo link; luôn có) → 📣 Kênh social (luôn có)
- *  → nhóm sổ tay. Nhóm rỗng vẫn hiện một dòng nói rõ "chưa có" để không ai tưởng widget quên. */
 /** Các chặng của một sản phẩm trong sổ bán (trangThai), theo thứ tự đi tới lúc bán. Chặng lạ giữ nguyên chữ, xếp cuối. */
 export const CHANG_SX: [string, string][] = [['du_kien', 'dự kiến'], ['dang_lam', 'đang làm'], ['san_sang', 'sẵn sàng'], ['cho_duyet', 'chờ duyệt'],
   ['dang_ban', 'đang bán'], ['ngung', 'ngừng']];
@@ -159,9 +175,9 @@ export function nhomSx(ma: string, qt: BuocSx[] = QUY_TRINH, ds: MauSx[] | null 
 }
 
 /** Nhóm của một store để vẽ: 🛒 Sản phẩm (CHỈ món đang bán: sổ bán + trang công khai, khử trùng theo link; luôn có)
- *  → 🏭 Dây chuyền (món chưa bán / đã ngừng, theo chặng; luôn có) → 📣 Kênh social (luôn có) → 📒 Nhật ký SX (khi store có sổ SX) → nhóm sổ tay theo KHUON_NHOM.
+ *  → 🏭 Dây chuyền (món chưa bán / đã ngừng, theo chặng; luôn có) → 💡 Concept (ảnh ý tưởng mẫu mới; luôn có) → 📣 Kênh social (luôn có) → 📒 Nhật ký SX (khi store có sổ SX) → nhóm sổ tay theo KHUON_NHOM.
  *  Nhóm rỗng vẫn hiện một dòng nói rõ "chưa có" để không ai tưởng widget quên. */
-export function nhomStore(st: Store, dong: DongSp[], trang: SpTrang[] = []): NhomStore[] {
+export function nhomStore(st: Store, dong: DongSp[], trang: SpTrang[] = [], concept: Concept[] = []): NhomStore[] {
   const tat = spCuaStore(st, dong), sp = tat.filter((d) => d.x.trangThai === 'dang_ban');
   const daCo = new Set(tat.map((d) => sach(d.x.url)));
   const dongMuc = (d: DongSp): MucStore => ({ ten: d.x.ten, anh: d.x.anh ?? undefined, link: d.x.url ?? undefined,
@@ -179,5 +195,5 @@ export function nhomStore(st: Store, dong: DongSp[], trang: SpTrang[] = []): Nho
   const social: NhomStore = { ma: 'social', ten: '📣 Kênh social', mo_ta: 'kênh chính thức của store',
     muc: ks.length ? ks.map((k) => ({ ten: `${k.nen} · ${k.ten}`, link: k.url, chu: k.url, phu: k.tk ? `vault #${k.tk}` : undefined }))
       : [{ ten: 'Chưa có kênh social chính thức', chu: 'Store chưa có trang Pinterest / Instagram / TikTok / YouTube / Facebook nào. Lập kênh xong thì ghi vào "social" của store trong apps/web/src/lib/store/so-store.json.' }] };
-  return [sanPham, dayChuyen, social, ...nhomSx(st.ma), ...st.nhom];
+  return [sanPham, dayChuyen, nhomConcept(concept.filter((c) => c.store_ma === st.ma)), social, ...nhomSx(st.ma), ...st.nhom];
 }

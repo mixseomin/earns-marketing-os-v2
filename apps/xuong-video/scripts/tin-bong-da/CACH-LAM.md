@@ -84,6 +84,8 @@ United this Season" của Body Animation (597K lượt xem).
 ## Soát phim trước khi gửi anh (06/12/2026)
 
 Phim ghép xong → `python3 apps/xuong-video/scripts/tin-bong-da/goi-soat.py <phim.mp4> --ra <thư mục> --moc <giờ tiếng cười, phẩy cách>` → gọi agent `cham-kich-ban-hai` Phần B với thư mục đó + bảng dàn cảnh. PHẢI SỬA thì sửa rồi soát lại, ĐẠT mới gửi anh.
+
+Cùng gói đó gọi THÊM một agent `cham-kich-ban-hai` MỚI chấm MÙ Phần C (tiếp nhận): chỉ đưa thư mục gói, KHÔNG đưa kịch bản. Agent kể lại phim + vì sao nhân vật cười; phiên gọi đối chiếu với kịch bản, điểm tiếp nhận < 8/10 là phải sửa dù Phần B đạt (anh 06/12/2026: bản 12 qua Phần B mà vẫn "hơi khó hiểu", "chưa rõ lý do Bruno cười lần 2 bằng video"). Kịch bản cũng qua khối TIẾP NHẬN (cổng T1–T5) trong Phần A trước khi trình anh.
 Giờ mốc lấy theo dòng "Chỗ cắt máy dò được" trong `goi.md`, đừng cộng tay độ dài đoạn (bản 2: cộng tay ra 13,7 s, chỗ cắt thật 12,97 s).
 Dàn cảnh: viết MỘT đoạn dàn cảnh cố định cho mỗi bối cảnh (ai ngồi đâu, ai cầm gì) và chép nguyên vào câu lệnh khung đầu + câu lệnh chuyển động của mọi cảnh cùng bối cảnh. Câu lệnh chuyển động không được giao cho nhân vật đồ vật ngoài vai ("đập vô lăng" làm Bruno thành tài xế).
 Cảnh khớp miệng (`vx-mot --am`): khung đầu chỉ được có MỘT gương mặt rõ, là nhân vật phải cười / nói. Bản c7v2 (06/12) có Bruno và tài xế cùng rõ mặt → VideoExpress cho tài xế cười, Bruno vẫn tỉnh bơ. Người khác chỉ lộ tay / lưng, hoặc nhỏ, mờ, ngậm miệng.

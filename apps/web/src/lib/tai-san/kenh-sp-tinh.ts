@@ -178,7 +178,8 @@ export type YTuong = { ma: string; mau: string; chu_de: string; ngay?: string; t
 export type SoKenh = { /** 'social' = máy social đã chuyển sang kiểu trình bày kênh (mos2 › tab Kênh nội dung) */ loai?: 'social';
   /** kênh social: dạng bài gốc của máy (mã trong dang-bai.json) — bài cũ không ghi dạng tính vào đây */ dang_mac_dinh?: string;
   /** NGUỒN TIỀN của kênh (anh 14/11/2026 "để có cột tiền phải thêm mục nguồn tiền"): mỗi nơi trả tiền một dòng — khối 💰 Nguồn tiền + cột Tiền 30 ngày */ nguon_tien?: NguonTien[]; ten?: string; plan?: string; muc_tieu?: string; cap_nhat?: string; playlist?: PlaylistKh[]; giai_doan: GiaiDoan[];
-  dinh_vi?: { cho_ai?: string; dich?: string; cau_ket?: string; ngon_ngu?: string }; luat?: string[]; mau?: MauKenh[]; hang_cho?: YTuong[]; mo_dau?: string;
+  dinh_vi?: { cho_ai?: string; dich?: string; cau_ket?: string; ngon_ngu?: string }; luat?: string[];
+  /** LINK THAM KHẢO của kênh (anh 06/12/2026 "lưu vào kênh nội dung với link tham khảo cũng ở đó"): kênh mẫu, tham chiếu thị trường — mỗi link một dòng bấm được trong 📘 Sổ kênh */ tham_khao?: { ten: string; url: string }[]; mau?: MauKenh[]; hang_cho?: YTuong[]; mo_dau?: string;
   nguon_y_tuong?: { mau: string; tep: string; ngay_toi?: number; ghi?: string }[]; /** sổ người nổi tiếng (giờ sinh + hạng Rodden), đường dưới lich-su/ */ nguoi_tep?: string };
 /** NGƯỜI NỔI TIẾNG trong sổ người (la-so/nguoi.json): giờ sinh + hạng Rodden; cung Mọc / nhà chỉ cho hạng trong rodden_dung_nha. */
 export type NguoiLaSo = { slug: string; ten: string; sinh: { ngay: number; thang: number; nam: number; gio: number; phut: number; noi: string }; rodden: string; nguon?: string; ghi?: string; khong_dung?: string };
@@ -221,12 +222,13 @@ export function cayPlaylist(lt: SoKenh): DongKe[] {
 }
 /** Khối 📘 SỔ KÊNH: cho ai · đích · câu kết · từng luật. Thuần. */
 export function caySoKenh(so: SoKenh): DongKe[] {
-  const d = so.dinh_vi ?? {}, luat = so.luat ?? [];
-  if (!d.cho_ai && !luat.length) return [];
-  return [{ id: 'so', nhom: true, chu: '📘 Sổ kênh', phu: `định vị + ${luat.length} luật · mọi tập phải theo` },
+  const d = so.dinh_vi ?? {}, luat = so.luat ?? [], tk = so.tham_khao ?? [];
+  if (!d.cho_ai && !luat.length && !tk.length) return [];
+  return [{ id: 'so', nhom: true, chu: '📘 Sổ kênh', phu: `định vị + ${luat.length} luật${tk.length ? ` + ${tk.length} link tham khảo` : ''} · mọi tập phải theo` },
     ...[d.cho_ai && ['cho', `Cho ai: ${d.cho_ai}`], d.dich && ['dich', `Đích: ${d.dich}`], d.cau_ket && ['ket', `Câu kết bắt buộc: "${d.cau_ket}"`]].filter((x): x is string[] => !!x)
       .map(([id, chu]): DongKe => ({ id: `so/${id}`, chu: chu! })),
-    ...luat.map((l, i): DongKe => ({ id: `so/l${i}`, chu: `Luật ${i + 1}: ${l}`, mau: 'var(--fg-2)' }))];
+    ...luat.map((l, i): DongKe => ({ id: `so/l${i}`, chu: `Luật ${i + 1}: ${l}`, mau: 'var(--fg-2)' })),
+    ...tk.map((t, i): DongKe => ({ id: `so/tk${i}`, chu: `🔗 Tham khảo: ${t.ten}`, ra: t.url }))];
 }
 /** SỐ THEO MẪU (anh 04/11/2026 "các mẫu này hãy có bảng thống kê số bài, video đã sx, đang plan"): ý tưởng (hàng chờ + tự sinh) theo trạng thái + tập thật
  *  (tập khai mau, hoặc khai y_tuong / slug trùng một ý tưởng của mẫu) đã làm / đã đăng / lượt xem. Thuần. */

@@ -124,7 +124,11 @@ import { caySoKenh, cayMau, cayHangCho, trangThaiY } from './kenh-sp-tinh';
   assert.deepStrictEqual(h.map((x) => x.chu), ['💡 Hàng chờ ý tưởng (4)', '⏳ C', '○ B', '🎬 A', '✅ D']);   // sẵn sàng → chưa làm → demo → đã đăng
   assert.ok(h[2]!.phu!.includes('10/02/2027'));
   // kênh chưa khai sổ → không khối nào
-  assert.deepStrictEqual([...caySoKenh({ giai_doan: [] }), ...cayMau({ giai_doan: [] }), ...cayHangCho({ giai_doan: [] }, [])], []); }
+  assert.deepStrictEqual([...caySoKenh({ giai_doan: [] }), ...cayMau({ giai_doan: [] }), ...cayHangCho({ giai_doan: [] }, [])], []);
+  // link tham khảo (06/12/2026): mỗi link một dòng có ra = url (bấm mở tab), đếm ở dòng nhóm; kênh chỉ có tham khảo vẫn hiện khối
+  { const t = caySoKenh({ ...so, tham_khao: [{ ten: 'Kênh mẫu', url: 'https://example.com/k' }] });
+    assert.strictEqual(t.length, 1 + 3 + 2 + 1); assert.strictEqual(t.at(-1)!.ra, 'https://example.com/k'); assert.ok(t.at(-1)!.chu.includes('Kênh mẫu')); assert.ok(t[0]!.phu!.includes('1 link tham khảo'));
+    assert.strictEqual(caySoKenh({ giai_doan: [], tham_khao: [{ ten: 'x', url: 'https://x.y' }] }).length, 2); } }
 console.log('kenh-sp-tinh: sổ kênh đạt');
 // Ý TƯỞNG TỰ SINH (lịch trời): chỉ sự kiện trong 60 ngày tới, bỏ mã đã có trong hàng chờ tay; giờ hiện theo giờ VN
 import { yTuongTuSinh } from './kenh-sp-tinh';

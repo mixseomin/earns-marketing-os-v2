@@ -513,6 +513,12 @@
             "ngay": "06-12",
             "luc": "2026-12-06T07:07:43.616Z",
             "ghi": "listing.md tiếng Anh: CGTrader Bracelets, $24, Royalty Free, bảng 3 cỡ S/M/L (bạc 33.2/36.0/38.9 g), 20 tag"
+          },
+          "dang": {
+            "ngay": "06-12",
+            "luc": "2026-12-06T07:14:58.672Z",
+            "ghi": "lên cgtrader bằng len-cho.mjs",
+            "link": "https://www.cgtrader.com/3d-print-models/jewelry/bracelet/celtic-interlace-cuff-open-woven-knot-bracelet-s-m-l"
           }
         },
         "loi": [
@@ -527,10 +533,10 @@
       }
     ],
     "_chi_so": {
-      "cap_nhat": "2026-12-06T07:11:46.446Z",
+      "cap_nhat": "2026-12-06T07:14:58.672Z",
       "so_mau": 7,
-      "da_dang": 4,
-      "tb_gio_lich_mo_toi_dang": 6.5,
+      "da_dang": 5,
+      "tb_gio_lich_mo_toi_dang": 5.4,
       "tb_gio_lich_moi_buoc": {
         "phan-tich": 0,
         "brief": 0,
@@ -539,7 +545,7 @@
         "anh": 0.5,
         "goi": -0.4,
         "listing": 0,
-        "dang": 5.9
+        "dang": 4.7
       },
       "tong_chi_vnd": 0,
       "tb_chi_vnd_moi_mau": 0,

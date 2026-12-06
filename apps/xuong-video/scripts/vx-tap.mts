@@ -48,8 +48,11 @@ const KHONG_CHU = ' No on-screen text, no captions, no subtitles, no written wor
 const cauPrompt = (s: Shot): string => {
   let p = PROMPT[String(s.id)] ?? '';
   if (!p) return p;
-  if (cam.has(s.so)) p = p.replace(/On-camera dialogue \([^)]*\):[\s\S]*?(?=Keep the drawn look)/, 'The speaking characters talk with natural mouth movement (voices are dubbed later). ')
-    .replace(/[“"][^”"]*[”"]/g, '(speaks)');
+  // Lần 2 (06/12/2026, #7 #13): prompt hết câu thoại mà còn "talk / speaking / dubbed" → VideoExpress VẪN tự bịa phụ đề ("Copy's pially…").
+  // Clip câm = không ai nói: mọi chữ nói/thoại bị gỡ, miệng khép; khẩu hình do bước lồng giọng làm sau.
+  if (cam.has(s.so)) p = p.replace(/On-camera dialogue \([^)]*\):[\s\S]*?(?=Keep the drawn look)/, 'Nobody speaks in this clip: mouths stay gently closed or smiling, acting is shown through body and face only. ')
+    .replace(/[“"][^”"]*[”"]/g, '')
+    .replace(/,?\s*(?:mouth moving as \w+ talks?|while speaking|and speaks?(?: back)?|speaks? back|as \w+ (?:talks?|speaks?))\b/gi, '');
   return p + KHONG_CHU;
 };
 

@@ -15,3 +15,11 @@ export function traLoi(msg) {
 }
 export const laDuyet = (t) => /^(duyệt|duyet|ok|đồng ý|dong y|yes|đc|được)/.test(t);
 export const laBo = (t) => /^(không|khong|bỏ|bo|no)\b/.test(t);
+/** gửi ẢNH (tệp cục bộ trên máy đang chạy) kèm chú thích để anh duyệt khi không ngồi máy — trả message_id; anh reply tin ảnh như tin chữ, traLoi(msg) đọc */
+export const guiAnh = (tep, chu = '') => {
+  const ten = `/tmp/tg-duyet-${Date.now()}-${tep.split('/').pop()}`;
+  try {
+    execFileSync('scp', ['-q', tep, `${BOX}:${ten}`]);
+    return JSON.parse(execFileSync('ssh', [BOX, `set -a; . /root/.secrets/mine-tg.env; set +a; curl -s https://api.telegram.org/bot$TG_BOT_TOKEN/sendPhoto -F chat_id=$TG_CHAT -F photo=@${ten} --form-string caption="$(cat)"; rm -f ${ten}`], { input: chu.slice(0, 1000), encoding: 'utf8' }) || '{}').result?.message_id ?? null;
+  } catch (e) { console.log(`⚠ Telegram ảnh: ${e.message}`); return null; }
+};

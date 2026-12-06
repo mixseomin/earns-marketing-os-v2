@@ -62,6 +62,8 @@ Gốc: /Users/htuan/Me/GitHub/earns-marketing-os-v2/apps/xuong-video/giay-cat/ (
 | Khuôn tập | 0–4s tựa + cả nhà vẫy · cảnh (mỗi câu chính lặp ≥3) · ôn "Let's say it together" chữ to + 2s cho bé nói · Tup "Bye-bye, see you" · logo + outro | canh/tap1-danh-rang.mjs |
 | Độ dài | GIAY = mốc lời cuối + outroGiay() (≈5,8s), không cắt cứng | |
 
+Duyệt thứ mới (nhân vật / bối cảnh / đồ vật): máy gửi ảnh ghép lên Telegram của anh bằng `guiAnh()` (scripts/lich-su/tg-duyet.mjs, bot mine-tg); anh reply "Duyệt" / "Không …" ngay dưới ảnh, máy đọc bằng `traLoi()` rồi mới đưa vào kho. Không cần anh ngồi phiên Claude.
+
 Chạy một tập: `node giay-cat/doc-loi.mjs tai/mabel/tapN` (giọng) → `node giay-cat/canh/tapN-*.mjs --moc=...` (soát ảnh mốc) → `node giay-cat/canh/tapN-*.mjs` (xuất ra giay-cat/ra/).
 
 Chi phí tập 1 (≈57s): giọng ~17 câu + tiếng động, dưới 5.000₫; nhạc chủ đề đã trả một lần (~19.500₫), các tập sau dùng lại = 0₫.

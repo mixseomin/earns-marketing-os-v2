@@ -50,15 +50,27 @@ export function chayAgent(so, ten, repo, loiGiao, { themQuyen = [], cam = '', ph
   // bảng agents cty / mos2 home?man=agents đọc nhật ký box3 → thấy "đang làm" (anh 06/12/2026 hỏi "Chạy chưa" khi bảng ghi tắt)
   const viecCty = String(fm.viec_chung ?? 'việc ngoài').replace(/\s+#.*$/, '').trim(); baoCty(ten, `▶ bắt đầu: ${viecCty}`);
   return new Promise((ok) => {
-    const c = spawn('claude', ['-p', LUAT_LENH + loiGiao, '--model', model, '--output-format', 'json', '--permission-mode', 'dontAsk', '--setting-sources', 'project,local',
+    const c = spawn('claude', ['-p', LUAT_LENH + loiGiao, '--model', model, '--output-format', 'stream-json', '--verbose', '--permission-mode', 'dontAsk', '--setting-sources', 'project,local',
       '--settings', caiDat, '--strict-mcp-config', '--allowedTools', ...CHO, ...themQuyen, '--disallowedTools', ...CAM], { cwd: repo, env });
-    let out = '', err = ''; c.stdout.on('data', (b) => { out += b; }); c.stderr.on('data', (b) => { err += b; });
+    // TỪNG BƯỚC (anh 06/12/2026 "làm sao thấy chi tiết việc từng con đang làm"): stream-json → mỗi công cụ agent gọi thành một dòng
+    // trong T/buoc-<ten>.log + nhật ký điều phối; bước mới nhất đẩy lên cty dạng '◆' (bảng agents hiện thay cho tên việc, ≥30 giây một lần).
+    let out = '', err = '', du = '', j = null, baoLuc = 0; const nkBuoc = path.join(T, `buoc-${ten}.log`);
+    const moTa = (t) => { const i = t.input ?? {}, f = (x) => String(x ?? '').replace(repo + '/', '');
+      return t.name === 'Bash' ? `chạy: ${f(i.command).slice(0, 110)}` : /Edit|Write/.test(t.name) ? `sửa ${f(i.file_path)}` : t.name === 'Read' ? `đọc ${f(i.file_path)}` : `${t.name} ${f(JSON.stringify(i)).slice(0, 80)}`; };
+    const buoc = (chu) => { const dong = `${new Date(Date.now() + 7 * 3600e3).toISOString().slice(11, 19)} ${chu}`; fs.appendFileSync(nkBuoc, dong + '\n'); log(`  · ${ten}: ${chu}`);
+      if (Date.now() - baoLuc > 30e3) { baoLuc = Date.now(); baoCty(ten, `◆ ${viecCty}: ${chu.slice(0, 120)}`); } };
+    fs.writeFileSync(nkBuoc, `# ${tenNguoi} [${ten}] — ${new Date().toISOString()}\n`);
+    c.stdout.on('data', (b) => { du += b; let k; while ((k = du.indexOf('\n')) >= 0) { const ln = du.slice(0, k); du = du.slice(k + 1); if (!ln.trim()) continue;
+      let e; try { e = JSON.parse(ln); } catch { out += ln; continue; }
+      if (e.type === 'result') j = e;
+      else if (e.type === 'assistant') for (const x of e.message?.content ?? []) { if (x.type === 'tool_use') buoc(moTa(x)); else if (x.type === 'text' && x.text?.trim()) buoc(`nghĩ: ${x.text.trim().replace(/\s+/g, ' ').slice(0, 140)}`); } } });
+    c.stderr.on('data', (b) => { err += b; });
     const hen = setTimeout(() => c.kill('SIGTERM'), phutToiDa * 60e3);
     // Nhịp sống mỗi 2 phút: agent chạy lâu mà điều phối im thì han-chay --im coi là treo và giết cả nhóm (06/12/2026 13:20 lượt dựng 1 chết đúng như vậy).
     const song = setInterval(() => log(`… ${ten} đang chạy ${Math.round((Date.now() - t0) / 60e3)} phút`), 120e3);
     c.on('close', (st) => {
       clearTimeout(hen); clearInterval(song);
-      let j = {}; try { j = JSON.parse(out.trim()); } catch { j = { result: out.slice(-1500), loi: err.slice(-1500) }; }
+      if (!j) j = { result: out.slice(-1500), loi: err.slice(-1500) };
       const u = j.usage ?? {}, cong = tienCong(ten, t0);
       const kq = { ten, model, phut: Math.round((Date.now() - t0) / 6000) / 10, luot_goi: j.num_turns ?? null, loi: j.is_error || st ? (j.loi ?? j.result ?? `thoát ${st}`) : null,
         token: { vao: (u.input_tokens ?? 0) + (u.cache_read_input_tokens ?? 0) + (u.cache_creation_input_tokens ?? 0), ra: u.output_tokens ?? 0 }, cong,

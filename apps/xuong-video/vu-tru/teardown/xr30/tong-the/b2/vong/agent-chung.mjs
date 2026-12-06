@@ -73,7 +73,7 @@ export function chayAgent(so, ten, repo, loiGiao, { themQuyen = [], cam = '', ph
       try { const m = fs.statSync(theoDoi.tep).mtimeMs; if (m > mt && m > t0) { mt = m; const { d, chu } = theoDoi.diem(JSON.parse(fs.readFileSync(theoDoi.tep, 'utf8')));
         if (d > tot + 0.5) { tot = d; tTot = Date.now(); } baoLuc = 0; buoc(`📈 đo: ${chu} · tốt nhất ${tot}`); } } catch { /* tệp chưa có / đang ghi dở — lần sau đọc */ }
       if (!khongTien && Date.now() - tTot > theoDoi.phutKhongTien * 60e3) { khongTien = true; baoLuc = 0;
-        buoc(`⛔ ${theoDoi.phutKhongTien} phút không tiến (tốt nhất ${tot}) — dừng phiên`); c.kill('SIGTERM'); }
+        buoc(`⛔ ${theoDoi.phutKhongTien} phút không có số đo mới tốt hơn (tốt nhất ${tot}${mt ? '' : ', chưa đo lần nào'}) — dừng phiên`); c.kill('SIGTERM'); }
     }, 20e3);
     // Nhịp sống mỗi 2 phút: agent chạy lâu mà điều phối im thì han-chay --im coi là treo và giết cả nhóm (06/12/2026 13:20 lượt dựng 1 chết đúng như vậy).
     const song = setInterval(() => log(`… ${ten} đang chạy ${Math.round((Date.now() - t0) / 60e3)} phút`), 120e3);

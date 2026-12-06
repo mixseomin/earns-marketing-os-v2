@@ -4,6 +4,7 @@
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { ImageAttach } from '@/components/ui/image-attach';
+import { THUT_MUC } from '@/components/ui/cay-bang';
 import { Drawer, MediaOpen, ModalHeader, SearchInput, Segmented, type MediaViewerItem } from '@/components/ui';
 import { extLinkProps } from '@/lib/external-url';
 import { doiTrangThaiConcept, themConceptAnh, themConceptSpy, themConceptUrl, timSpy, type KetQuaSpy } from '@/lib/actions/store-concept';
@@ -44,9 +45,12 @@ function TheMuc({ m, co, onXem }: { m: MucStore; co: number; onXem: (it: MediaVi
 /** Ruột khối ở kiểu Catalog / Carousel (một dòng tràn cả bảng, thay cho các dòng mục) */
 export function KhoiLuoi({ muc, kieu, onXem }: { muc: MucStore[]; kieu: 'luoi' | 'truot'; onXem: (it: MediaViewerItem) => void }) {
   const co = kieu === 'truot' ? 240 : 150;
-  return <div style={{ padding: '8px 12px 10px 44px', display: kieu === 'truot' ? 'flex' : 'grid', gap: 10, whiteSpace: 'normal',
-    ...(kieu === 'truot' ? { overflowX: 'auto', scrollSnapType: 'x mandatory', paddingBottom: 12 } : { gridTemplateColumns: `repeat(auto-fill, ${co}px)` }) }}>
-    {muc.map((m, i) => <TheMuc key={`${m.ten}-${i}`} m={m} co={co} onXem={onXem} />)}
+  // thụt đúng mức dòng mục của cây + vạch nhánh bên trái: lưới nằm TRONG store, không trôi ra mép bảng (anh 06/12/2026)
+  return <div style={{ marginLeft: THUT_MUC, borderLeft: '1px solid var(--line)', padding: '8px 12px 10px 12px', minWidth: 0 }}>
+    <div style={{ display: kieu === 'truot' ? 'flex' : 'grid', gap: 10, whiteSpace: 'normal',
+      ...(kieu === 'truot' ? { overflowX: 'auto', scrollSnapType: 'x mandatory', paddingBottom: 6 } : { gridTemplateColumns: `repeat(auto-fill, ${co}px)` }) }}>
+      {muc.map((m, i) => <TheMuc key={`${m.ten}-${i}`} m={m} co={co} onXem={onXem} />)}
+    </div>
   </div>;
 }
 

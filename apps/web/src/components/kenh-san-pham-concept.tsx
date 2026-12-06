@@ -35,7 +35,8 @@ function TheMuc({ m, co, onXem }: { m: MucStore; co: number; onXem: (it: MediaVi
     <div style={{ padding: '6px 8px', display: 'grid', gap: 3, fontFamily: 'var(--font-sans)' }}>
       {m.link ? <a {...extLinkProps(m.link)} title={m.ten} style={{ fontSize: 12, fontWeight: 600, color: 'var(--fg-1)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{m.ten} ↗</a>
         : <span title={m.ten} style={{ fontSize: 12, fontWeight: 600, color: 'var(--fg-1)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{m.ten}</span>}
-      {m.phu && <span title={m.phu} style={{ fontSize: 11, color: 'var(--fg-3)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{m.phu}</span>}
+      {(() => { const t = [...Object.values(m.so ?? {}).filter((x) => x != null && x !== ''), m.phu].filter(Boolean).join(' · ');
+        return t ? <span title={t} style={{ fontSize: 11, color: 'var(--fg-3)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t}</span> : null; })()}
       {/* chọn = xếp hàng cho máy iMac (xuong-3d/tu-lam.mjs) tự SX + đăng chợ; đang làm / xong thì khoá nút, lỗi thì cho xếp lại */}
       {m.concept && (tt === 'dang_lam' || tt === 'xong'
         ? <span style={{ fontSize: 11, marginTop: 2, color: tt === 'xong' ? 'var(--ok)' : 'var(--accent)' }}>{tt === 'xong' ? '✓ máy đã làm + đăng chợ' : '⚙ máy iMac đang sản xuất…'}</span>

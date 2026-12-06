@@ -12,6 +12,7 @@ export type MucStore = {
   /** nền đặt sau ảnh trong suốt (logo bản gốc) */ nen?: string;
   /** bảng màu: [tên, hex] */ mau?: [string, string][];
   /** link ngoài (trang bán…) */ link?: string;
+  /** số liệu theo cột của khối (góp ý #2083): mỗi khối có bảng số riêng, tên cột = khoá; null = chưa đo */ so?: Record<string, string | number | null>;
   /** mục 💡 Concept: id dòng store_concept + trạng thái (nút Chọn / Bỏ) */ concept?: { id: number; trang_thai: TrangThaiConcept; ket_qua?: string | null };
 };
 export type NhomStore = { ma: string; ten: string; mo_ta?: string; muc: MucStore[] };
@@ -106,7 +107,8 @@ export function nhomConcept(ds: Concept[]): NhomStore {
   const xep = [...ds].sort((a, b) => hang(a.trang_thai) - hang(b.trang_thai));
   return { ma: 'concept', ten: '💡 Concept', mo_ta: 'ảnh ý tưởng mẫu mới: Nano Banana (sinh.mjs) hoặc thêm tay (ảnh / URL / spy). Bấm ✓ Chọn làm → máy iMac tự sản xuất + đăng lên các chợ (một mẫu / lượt, lượt 30 phút)',
     muc: xep.length ? xep.map((c) => ({ ten: c.ten, anh: c.anh, link: c.nguon_url ?? undefined, concept: { id: c.id, trang_thai: c.trang_thai, ket_qua: c.ket_qua },
-      phu: [NHAN_TT[c.trang_thai] + (c.doi_luc && c.trang_thai !== 'moi' ? ` ${c.doi_luc}` : ''), c.trang_thai === 'loi' ? null : c.ket_qua, NHAN_NGUON[c.nguon], c.ngay, c.ghi].filter(Boolean).join(' · '), chu: c.prompt ?? undefined }))
+      phu: [c.trang_thai === 'loi' ? null : c.ket_qua, c.ghi].filter(Boolean).join(' · '), chu: c.prompt ?? undefined,
+      so: { 'Trạng thái': NHAN_TT[c.trang_thai] + (c.doi_luc && c.trang_thai !== 'moi' ? ` ${c.doi_luc}` : ''), 'Nguồn': NHAN_NGUON[c.nguon], 'Ngày': c.ngay ?? null } }))
       : [{ ten: 'Chưa có concept nào', chu: 'Bấm "+ Thêm" trên dòng 💡 Concept (tải ảnh / dán URL / chọn từ spy), hoặc sinh bằng Nano Banana: cd /Users/htuan/Me/earns/xuong-3d/_y-tuong && node sinh.mjs (iMac).' }] };
 }
 
@@ -167,7 +169,7 @@ export function nhomSx(ma: string, qt: BuocSx[] = QUY_TRINH, ds: MauSx[] | null 
   const mau: MucStore[] = ds.map((m) => {
     const xong = qt.filter((b) => m.buoc[b.ma]).length, ke = qt.find((b) => !m.buoc[b.ma]);
     return { ten: m.ten, anh: m.anh, link: Object.values(m.buoc).map((g) => g.link).filter(Boolean).pop(),
-      phu: [m.loai, `${xong}/${qt.length} bước`, ke ? `kế: ${ke.ten}` : 'đủ bước', m.loi?.length ? `${m.loi.length} lỗi` : null].filter(Boolean).join(' · '),
+      so: { 'Loại': m.loai ?? null, 'Bước': `${xong}/${qt.length}`, 'Bước kế': ke ? ke.ten : 'đủ bước', 'Lỗi': m.loi?.length ?? 0 },
       chu: qt.map((b, i) => { const g = m.buoc[b.ma]; return g ? `✅ ${i + 1}. ${b.ten} (${g.ngay}): ${g.ghi}` : `⏳ ${i + 1}. ${b.ten}: chưa làm`; }).join('\n')
         + (m.loi?.length ? `\nLỗi:\n${m.loi.map((l) => `  ✗ ${l.buoc} (${l.nguon}): ${l.ly_do}`).join('\n')}` : '')
         + (m.thu_muc ? `\nThư mục (iMac): ${m.thu_muc}` : '') };
@@ -183,9 +185,9 @@ export function nhomStore(st: Store, dong: DongSp[], trang: SpTrang[] = [], conc
   const tat = spCuaStore(st, dong), sp = tat.filter((d) => d.x.trangThai === 'dang_ban');
   const daCo = new Set(tat.map((d) => sach(d.x.url)));
   const dongMuc = (d: DongSp): MucStore => ({ ten: d.x.ten, anh: d.x.anh ?? undefined, link: d.x.url ?? undefined,
-    phu: [nhanChang(d.x.trangThai), d.x.gia != null ? `$${d.x.gia}` : null, d.x.don != null ? `${d.x.don} đơn` : null].filter(Boolean).join(' · ') });
-  const tuTrang: MucStore[] = trang.filter((t) => !daCo.has(sach(t.url))).map((t) => ({ ten: t.ten, anh: t.anh, link: t.url,
-    phu: ['đang bán', t.gia != null ? `${t.tien && t.tien !== 'USD' ? t.tien + ' ' : '$'}${t.gia}` : null, t.mo_ta].filter(Boolean).join(' · ') }));
+    so: { 'Trạng thái': nhanChang(d.x.trangThai), 'Giá': d.x.gia != null ? `$${d.x.gia}` : null, 'Đơn': d.x.don ?? null } });
+  const tuTrang: MucStore[] = trang.filter((t) => !daCo.has(sach(t.url))).map((t) => ({ ten: t.ten, anh: t.anh, link: t.url, phu: t.mo_ta || undefined,
+    so: { 'Trạng thái': 'đang bán', 'Giá': t.gia != null ? `${t.tien && t.tien !== 'USD' ? t.tien + ' ' : '$'}${t.gia}` : null, 'Đơn': null } }));
   const hang = [...sp.map(dongMuc), ...tuTrang];
   const sanPham: NhomStore = { ma: 'san-pham', ten: '🛒 Sản phẩm', mo_ta: `món đang bán, đọc từ ${st.nen} (sổ bán + trang công khai), không ghi tay`,
     muc: hang.length ? hang : [{ ten: 'Chưa có sản phẩm nào đang bán', chu: `Trang ${st.url} chưa liệt kê sản phẩm.` }] };

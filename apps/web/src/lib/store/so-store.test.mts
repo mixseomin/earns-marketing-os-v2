@@ -55,7 +55,7 @@ assert.match(rong[0]!.muc[0]!.ten, /Chưa có/, 'rỗng thì nói rõ chưa có'
 const trang = [{ url: 'https://jalistudio.gumroad.com/l/jali-star-ring?x=1', ten: 'Trùng' }, { url: 'https://jalistudio.gumroad.com/l/moi', ten: 'Mới', gia: 9 }];
 const g = nhomStore(jali!, ds, trang)[0]!.muc;
 assert.deepEqual(g.map((m) => m.ten), ['R', 'R', 'Mới'], 'trang công khai chỉ lấp món sổ bán chưa có');
-assert.match(g[2]!.phu!, /\$9/);
+assert.equal(g[2]!.so!['Giá'], '$9');
 // sổ là nguồn duy nhất: shop có sản phẩm mà không store nào nhận → kêu
 const ds2 = [...ds, sp('kdp:htuan82', 'https://amazon.com/dp/1'), sp('ms-store:htuan82', 'https://apps.microsoft.com/x')];
 const nhieu = { shop: ['kdp:htuan82', 'etsy:x'], url: 'https://kdp.amazon.com' };
@@ -80,7 +80,7 @@ for (const st of STORES) for (const m of mauSx(st.ma) ?? []) {
 }
 const [nk] = nhomSx('x', QUY_TRINH, [{ ma: 'a', ten: 'A', buoc: { 'phan-tich': { ngay: '01/12', ghi: 'g' } } }]);
 assert.match(nk!.muc[0]!.ten, /^Khuôn 9 bước$/);
-assert.match(nk!.muc[1]!.phu!, /1\/9 bước · kế: Brief/);
+assert.deepEqual([nk!.muc[1]!.so!['Bước'], nk!.muc[1]!.so!['Bước kế']], ['1/9', 'Brief']);
 assert.match(nk!.muc[1]!.chu!, /✅ 1\. Phân tích \(01\/12\): g\n⏳ 2\. Brief/);
 assert.deepEqual(nhomSx('khong-co-so'), [], 'store không có sổ SX thì không hiện khối');
 assert.deepEqual(nhomStore(jali!, []).map((n) => n.ma).slice(0, 5), ['san-pham', 'day-chuyen', 'concept', 'social', 'nhat-ky-sx']);
@@ -92,7 +92,7 @@ assert.match(mc.chu!, /theo bước: Kiểm 2 · Đăng 1/);
 assert.match(mc.chu!, /Chưa đo .*: cu/);
 const [nk2] = nhomSx('x', QUY_TRINH, [{ ma: 'a', ten: 'A', buoc: {}, loi: [{ luc: 'x', buoc: 'kiem', nguon: 'máy kiểm', ly_do: 'vách 0,6' }] }], cs);
 assert.equal(nk2!.muc[1]!.ten, '📊 Chỉ số SX', 'chỉ số ngay sau khuôn');
-assert.match(nk2!.muc[2]!.phu!, /1 lỗi$/);
+assert.equal(nk2!.muc[2]!.so!['Lỗi'], 1);
 assert.match(nk2!.muc[2]!.chu!, /✗ kiem \(máy kiểm\): vách 0,6/);
 console.log('nhật ký SX: đạt');
 

@@ -135,11 +135,17 @@ export function TieuDeCay<G extends { ma: string; ten: string }>({ nhan, cay, kh
   const dx = useDangXem(khung, cay.khoaUrl);
   const g = (dx && cay.moCay.has(dx.goc) ? goc.find((x) => x.ma === dx.goc) : null) ?? goc.find((x) => cay.moCay.has(x.ma)) ?? null;
   const ds = g ? khoi(g) : [];
+  // góp ý #2082: khối đang gập thì mở trước, đợi bảng vẽ lại rồi cuộn KHUNG CUỘN GẦN NHẤT (widget có thanh cuộn riêng) — không có mới cuộn cửa sổ
   const toi = (id: string) => { if (!g || !khung.current) return; const kh = `${g.ma}:${id}`; if (cay.gap.has(kh)) cay.doiGap(kh);
-    const tr = khung.current.querySelector<HTMLElement>(`tr[data-cay-goc="${CSS.escape(g.ma)}"][data-cay-khoi="${CSS.escape(id)}"]`);
-    const td = Array.from(khung.current.querySelectorAll<HTMLElement>('[data-cay-tieu-de]')).map((e) => e.getBoundingClientRect().bottom).filter((x) => x > 0);
-    if (tr) window.scrollBy({ top: tr.getBoundingClientRect().top - (td.length ? Math.max(...td) : 0) - 2, behavior: 'smooth' }); };
-  return <span data-cay-tieu-de style={{ display: 'flex', flexDirection: 'column-reverse', gap: 3, minWidth: 0 }}>
+    const cuon = () => { const k = khung.current; if (!k) return;
+      const tr = k.querySelector<HTMLElement>(`tr[data-cay-goc="${CSS.escape(g.ma)}"][data-cay-khoi="${CSS.escape(id)}"]`); if (!tr) return;
+      const td = Array.from(k.querySelectorAll<HTMLElement>('[data-cay-tieu-de]')).map((e) => e.getBoundingClientRect().bottom).filter((x) => x > 0);
+      const lech = tr.getBoundingClientRect().top - (td.length ? Math.max(...td) : 0) - 2;
+      let cha: HTMLElement | null = tr.parentElement;
+      while (cha && !(/(auto|scroll)/.test(getComputedStyle(cha).overflowY) && cha.scrollHeight > cha.clientHeight + 1)) cha = cha.parentElement;
+      if (cha) cha.scrollBy({ top: lech, behavior: 'smooth' }); else window.scrollBy({ top: lech, behavior: 'smooth' }); };
+    requestAnimationFrame(() => requestAnimationFrame(cuon)); };
+  return <span data-cay-tieu-de style={{ display: 'flex', flexDirection: 'column', gap: 3, minWidth: 0 }}>
     <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>{nhan}
       {g && <><span style={{ color: 'var(--accent)', fontWeight: 700, textTransform: 'none', letterSpacing: 0, fontSize: 11, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>· {g.ten}</span>
         <span style={{ marginLeft: 'auto', display: 'flex', gap: 4 }}>

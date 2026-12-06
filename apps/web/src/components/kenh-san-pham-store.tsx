@@ -15,6 +15,11 @@ import type { DongSp } from '@/lib/tai-san/loai-sp';
 
 const so = (n: number | null | undefined) => (n == null ? '–' : n.toLocaleString('vi-VN'));
 const mo: React.CSSProperties = { color: 'var(--fg-4)' };
+/** cột số liệu của một khối = mọi khoá `so` có trong các mục, giữ thứ tự gặp đầu (góp ý #2083) */
+const cotSo = (n: NhomStore) => [...new Set(n.muc.flatMap((m) => Object.keys(m.so ?? {})))];
+/** ô số liệu bám mép phải, bề rộng cố định → tiêu đề và mọi dòng mục thẳng cột */
+const oSo = (cot: string[], ve: (k: string) => React.ReactNode) => (cot.length ? <span style={{ marginLeft: 'auto', display: 'flex', flex: 'none' }}>
+  {cot.map((k) => <span key={k} data-cot={k} data-cot-can="phai" style={{ width: 96, flex: 'none', textAlign: 'right', fontSize: 11, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{ve(k)}</span>)}</span> : null);
 const MO_TA_PANEL = 'mỗi store một dòng · ▸ mở các khối · "–" = chưa đo';
 
 type TomStore = { ma: string; ten: string; st: Store; nhom: NhomStore[]; sp: number; sx: number; don: number | null; social: number; muc: number };
@@ -23,6 +28,7 @@ type Dong = { loai: 'store'; s: TomStore }
   | { loai: 'muc'; s: TomStore; n: NhomStore; m: MucStore; i: number }
   | { loai: 'chu'; s: TomStore; n: NhomStore; m: MucStore; i: number }
   | { loai: 'luoi'; s: TomStore; n: NhomStore; kieu: 'luoi' | 'truot' }
+  | { loai: 'dau'; s: TomStore; n: NhomStore; cot: string[] }
   | { loai: 'trang'; s: TomStore; khoa: string; trang: number; soTrang: number; tong: number };
 
 /** khối rỗng (nhomStore để một mục "Chưa có …") — không đếm là mục thật */
@@ -53,7 +59,10 @@ export function KenhSanPhamStore({ stores, dong, trang = {}, concept = [] }: { s
       return [{ loai: 'nhom', s, n }, ...(k ? [{ loai: 'luoi' as const, s, n, kieu: k }] : n.muc.map((m, i): Dong => ({ loai: 'muc', s, n, m, i })))]; }),
     (d) => (d.loai === 'nhom' ? `${s.ma}:${d.n.ma}` : null),
     (khoa, t, soTrang, tong) => ({ loai: 'trang', s, khoa, trang: t, soTrang, tong }),
-  ).flatMap((d): Dong[] => (d.loai === 'muc' && d.m.chu && cay.gap.has(khoaChu(s, d.n, d.i)) ? [d, { ...d, loai: 'chu' }] : [d])))]);
+  ).flatMap((d): Dong[] => {
+    // góp ý #2083: khối có số liệu (Sản phẩm, Dây chuyền, Concept, Nhật ký SX) → dòng tiêu đề cột ngay dưới tên khối
+    if (d.loai === 'nhom') { const c = cotSo(d.n); return c.length && !cay.gap.has(`${s.ma}:${d.n.ma}`) && !kieuCua(s, d.n) ? [d, { loai: 'dau', s, n: d.n, cot: c }] : [d]; }
+    return d.loai === 'muc' && d.m.chu && cay.gap.has(khoaChu(s, d.n, d.i)) ? [d, { ...d, loai: 'chu' }] : [d]; }))]);
   const laS = (d: Dong): d is Extract<Dong, { loai: 'store' }> => d.loai === 'store';
   const chiS = (f: (s: TomStore) => number | null) => (d: Dong) => (laS(d) ? f(d.s) : null);
 
@@ -71,6 +80,7 @@ export function KenhSanPhamStore({ stores, dong, trang = {}, concept = [] }: { s
       {m.mau && <span style={{ display: 'inline-flex', gap: 3, flex: 'none' }}>{m.mau.map(([ten, hex]) => <span key={hex} title={`${ten} ${hex}`} style={{ width: 14, height: 14, borderRadius: 3, background: hex, border: '1px solid var(--line)' }} />)}</span>}
       {m.chu && <button type="button" onClick={(e) => { e.stopPropagation(); cay.doiGap(khChu); }} style={{ border: 'none', background: 'none', padding: 0, cursor: 'pointer', color: 'var(--accent)', fontSize: 11, flex: 'none' }}>{cay.gap.has(khChu) ? 'thu' : 'đọc'}</button>}
       {phu && <span style={{ color: 'var(--fg-3)', fontSize: 11, overflow: 'hidden', textOverflow: 'ellipsis', flex: '1 1 0', minWidth: 0 }} title={phu}>{phu}</span>}
+      {oSo(cotSo(d.n), (k) => { const x = m.so?.[k]; return x == null || x === '' ? <span style={mo}>–</span> : typeof x === 'number' ? so(x) : x; })}
     </OMucCay>;
   };
 
@@ -91,6 +101,7 @@ export function KenhSanPhamStore({ stores, dong, trang = {}, concept = [] }: { s
       header: <TieuDeCay nhan="Store" cay={cay} khung={khung} goc={tomDs} khoi={(s) => s.nhom.map((n) => ({ id: n.ma, chu: n.ten }))} />,
       cell: (d) => d.loai === 'trang' ? <OTrangCay cay={cay} khoa={d.khoa} trang={d.trang} soTrang={d.soTrang} tong={d.tong} />
         : d.loai === 'chu' ? <OChuCay>{d.m.chu}</OChuCay>
+        : d.loai === 'dau' ? <OMucCay><span style={{ flex: '1 1 0' }} />{oSo(d.cot, (k) => <span style={{ color: 'var(--fg-3)', fontSize: 10, textTransform: 'uppercase', letterSpacing: 0.4 }}>{k}</span>)}</OMucCay>
         : d.loai === 'luoi' ? <KhoiLuoi muc={d.n.muc} kieu={d.kieu} onXem={v.open} />
         : d.loai === 'nhom' ? <ONhomCay gap={cay.gap.has(`${d.s.ma}:${d.n.ma}`)} onDoi={() => cay.doiGap(`${d.s.ma}:${d.n.ma}`)} ten={d.n.ten} so={laTrong(d.n) ? 0 : d.n.muc.length}
           them={<>{coAnh(d.n) && <ChonCachXem value={kieuCua(d.s, d.n)} onChange={(x) => cay.datXem(`${d.s.ma}:${d.n.ma}`, x)} />}
@@ -116,7 +127,7 @@ export function KenhSanPhamStore({ stores, dong, trang = {}, concept = [] }: { s
       {lech.length > 0 && <div role="alert" style={{ fontSize: 12, padding: '8px 10px', marginBottom: 8, borderRadius: 6, border: '1px solid var(--warn)', background: 'color-mix(in srgb, var(--warn) 10%, transparent)' }}>
         ⚠ <b>{lech.length} store lệch khuôn store</b> (KHUON_NHOM trong <code>apps/web/src/lib/store/so-store.ts</code>): {lech.map((x) => `${x.st.ten}: ${[...x.sai, ...x.thieu.map((m) => `chưa có ${m} (cần thiết kế)`)].join('; ')}`).join(' · ')}</div>}
       {tomDs.length ? <div ref={khung} className="cay-bang"><DataTable rows={dongDs} columns={cot}
-        getRowKey={(d) => (d.loai === 'store' ? d.s.ma : d.loai === 'nhom' ? `${d.s.ma}/${d.n.ma}` : d.loai === 'trang' ? `${d.khoa}/trang` : d.loai === 'luoi' ? `${d.s.ma}/${d.n.ma}/luoi` : `${d.s.ma}/${d.n.ma}/${d.loai}/${d.i}`)}
+        getRowKey={(d) => (d.loai === 'store' ? d.s.ma : d.loai === 'nhom' ? `${d.s.ma}/${d.n.ma}` : d.loai === 'trang' ? `${d.khoa}/trang` : d.loai === 'luoi' ? `${d.s.ma}/${d.n.ma}/luoi` : d.loai === 'dau' ? `${d.s.ma}/${d.n.ma}/dau` : `${d.s.ma}/${d.n.ma}/${d.loai}/${d.i}`)}
         rowData={(d) => duLieuDongCay(d.s.ma, d.loai === 'nhom' ? d.n.ma : null, d.loai === 'store')}
         persistKey="kenh-sp-store" fixedLayout fullRow={(d) => d.loai !== 'store'}
         minWidth={440 + 84 + 64 + 92 + 64 + 64} card /></div>

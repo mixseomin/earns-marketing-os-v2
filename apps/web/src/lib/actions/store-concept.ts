@@ -33,15 +33,18 @@ export async function themConceptUrl(store: string, url: string, ten: string): P
 
 export type KetQuaSpy = { library_id: string; page_ten: string; anh: string; noi_dung: string };
 
-/** Tìm QC trong spy (Meta Ad Library đã cào) theo từ khoá — chỉ QC có ảnh. */
+/** link fbcdn mang hạn ở tham số oe (giờ unix, hệ 16) — quá hạn thì ảnh trả 403, hiện thành khung vỡ */
+const conHan = (u: string) => { const m = /[?&]oe=([0-9a-f]+)/i.exec(u); return !m || parseInt(m[1]!, 16) * 1000 > Date.now() + 10 * 60_000; };
+
+/** Tìm QC trong spy (Meta Ad Library đã cào) theo từ khoá — chỉ QC có ảnh CÒN HẠN (kho ảnh bền của spy chỉ giữ QC Ethopex). */
 export async function timSpy(q: string): Promise<{ ok: true; ds: KetQuaSpy[] } | { ok: false; loi: string }> {
   if (!(await laAdmin())) return { ok: false, loi: 'chỉ admin' };
   if (!q.trim()) return { ok: true, ds: [] };
   try {
-    const r = await fetch(`${SPY}/api/meta?q=${encodeURIComponent(q.trim())}&limit=36`, { signal: AbortSignal.timeout(20_000) });
+    const r = await fetch(`${SPY}/api/meta?q=${encodeURIComponent(q.trim())}&limit=200`, { signal: AbortSignal.timeout(20_000) });
     if (!r.ok) return { ok: false, loi: `spy trả HTTP ${r.status}` };
     const j = (await r.json()) as { rows?: Array<Record<string, unknown>> };
-    const ds = (j.rows ?? []).filter((x) => typeof x.anh === 'string' && x.anh).map((x) => ({
+    const ds = (j.rows ?? []).filter((x) => typeof x.anh === 'string' && x.anh && conHan(x.anh)).slice(0, 36).map((x) => ({
       library_id: String(x.library_id ?? ''), page_ten: String(x.page_ten ?? ''), anh: String(x.anh), noi_dung: String(x.noi_dung ?? '').slice(0, 200) }));
     return { ok: true, ds };
   } catch (e) { return { ok: false, loi: `không gọi được spy: ${(e as Error).message}` }; }

@@ -97,7 +97,7 @@ export function ThemConcept({ store, tenStore, onClose }: { store: string; tenSt
             <img src={x.anh} alt="" loading="lazy" style={{ display: 'block', width: 140, height: 140, objectFit: 'cover' }} />
             <span style={{ display: 'block', padding: '3px 6px', fontSize: 11, color: 'var(--fg-2)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{x.page_ten || '—'}</span>
           </button>)}</div>
-          : <div style={{ fontSize: 12, color: 'var(--fg-3)' }}>spy không có QC có ảnh cho từ khoá này</div>)}</>}
+          : <div style={{ fontSize: 12, color: 'var(--fg-3)' }}>spy không có QC nào còn ảnh xem được cho từ khoá này (ảnh Meta hết hạn sau vài ngày; chỉ QC mới cào mới còn)</div>)}</>}
 
       {bao && !baoLoi && <div style={{ fontSize: 12, color: 'var(--ok)' }}>{bao}</div>}
       {baoLoi && <div style={loiCss}>Không thêm được: {baoLoi}</div>}

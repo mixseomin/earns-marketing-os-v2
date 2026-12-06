@@ -259,3 +259,5 @@
   .hm-to .hm-ob { max-height: none; }
 }
 @media (prefers-reduced-motion: reduce) { .hm-nav { transition: none; } }
+.ag-nao-repo { color: var(--fg-1); text-decoration: none; font-weight: 500; }
+.ag-nao-repo:hover { color: var(--accent, var(--fg-1)); text-decoration: underline; }

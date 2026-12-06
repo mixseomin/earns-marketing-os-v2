@@ -107,8 +107,8 @@ function NaoCua({ hs }: { hs: HoSo }) {
   const n = hs.nao;
   if (!n) return <BaoLoi loi="cty.on.tc chưa trả phần não của agent (bản cty cũ) — chờ cty lên bản mới." />;
   const cot: DataColumn<{ repo: string; url: string; vi: string }>[] = [
-    { key: 'repo', header: 'Repo git', align: 'left', cell: (r) => <a href={`https://href.li/?${r.url}`} target="_blank" rel="noreferrer">{r.repo}</a>, sortValue: (r) => r.repo },
-    { key: 'vi', header: 'Vì sao nằm trong não', align: 'left', cell: (r) => <span className="ag-mo">{r.vi}</span> },
+    { key: 'repo', header: 'Repo git', align: 'left', cell: (r) => <a href={`https://href.li/?${r.url}`} target="_blank" rel="noreferrer" className="ag-nao-repo">{r.repo}</a>, sortValue: (r) => r.repo },
+    { key: 'vi', header: 'Vai trò trong não', align: 'left', cell: (r) => <span className="ag-mo">{r.vi}</span> },
   ];
   return <div className="ag-hs-phan">
     {n.git.length ? <DataTable rows={n.git} columns={cot} getRowKey={(r) => r.repo} persistKey="ag-hs-nao" minWidth={0} locTuDong={false} timNgoai giuCot fixedLayout />

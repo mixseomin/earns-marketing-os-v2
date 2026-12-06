@@ -27,10 +27,12 @@ def nhan(os_, tam_v1, M_local, dich):
 kk, kt = ph['dich']['he_so']['kinh'], ph['dich']['he_so']['truc']
 mau = nhom(lambda b, v: b in ('lop', 'mam') and v == 'T'); lo, hi = hop(mau); tam = (lo + hi) / 2
 kho_banh = f'{L}/kho/cum-banh.glb'
-for g in gan:
-    if g['loai'] != 'cum-banh': continue
-    s = -1 if g['ten'].endswith('t') else 1   # v1 mặt ngoài +y (trái) → bản vẽ trái −y
-    nhan(mau, tam, Matrix(((-kk, 0, 0, 0), (0, s * kt, 0, 0), (0, 0, kk, 0), (0, 0, 0, 1))), g['tam'])
+co_kho = os.path.exists(kho_banh)
+if not co_kho:
+    for g in gan:
+        if g['loai'] != 'cum-banh': continue
+        s = -1 if g['ten'].endswith('t') else 1   # v1 mặt ngoài +y (trái) → bản vẽ trái −y
+        nhan(mau, tam, Matrix(((-kk, 0, 0, 0), (0, s * kt, 0, 0), (0, 0, kk, 0), (0, 0, 0, 1))), g['tam'])
 bo(nhom(lambda b, v: b in ('lop', 'mam')))
 # --- bệ tên lửa
 tl = [g for g in gan if g['ten'] == 'ten-lua'][0]; op = nhom(lambda b, v: b == 'ong-phong')
@@ -39,6 +41,18 @@ if op:
     nhan(op, (lo + hi) / 2, Matrix(((-8.2 / 8.3, 0, 0, 0), (0, -c['rong'], 0, 0), (0, 0, c['cao'], 0), (0, 0, 0, 1))), tl['tam']); bo(op)
 # --- thân v1 còn lại: đổi trục
 for o in nhom(lambda b, v: True): o.matrix_world = V1 @ o.matrix_world
+# --- cụm bánh từ kho (gốc chi tiết: tâm trục, X = trục quay, mặt ngoài +X) → quay về điểm gắn: mặt ngoài ra phía ngoài xe
+if co_kho:
+    cu = set(bpy.context.scene.objects); bpy.ops.import_scene.gltf(filepath=kho_banh)
+    nhap = [o for o in bpy.context.scene.objects if o not in cu]; moi = [o for o in nhap if o.type == 'MESH']
+    for g in gan:
+        if g['loai'] != 'cum-banh': continue
+        s = -1 if g['ten'].endswith('t') else 1   # bánh trái (t): mặt ngoài −y; phải (p): +y
+        M = Matrix(((0, -s, 0, 0), (s, 0, 0, 0), (0, 0, 1, 0), (0, 0, 0, 1)))
+        for o in moi:
+            c = o.copy(); c.name = o.name + '#'; c.parent = None; bpy.context.scene.collection.objects.link(c)
+            c.matrix_world = Matrix.Translation(Vector(g['tam'])) @ M @ o.matrix_world
+    for o in nhap: bpy.data.objects.remove(o, do_unlink=True)
 # --- render
 sc = bpy.context.scene; sc.render.engine = 'BLENDER_WORKBENCH'; sc.render.resolution_x, sc.render.resolution_y = 1200, 900
 sh = sc.display.shading; sh.light = 'STUDIO'; sh.color_type = 'MATERIAL'; sh.show_cavity = True; sh.show_object_outline = True

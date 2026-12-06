@@ -147,7 +147,8 @@ export function TieuDeCay<G extends { ma: string; ten: string }>({ nhan, cay, kh
       const td = Array.from(k.querySelectorAll<HTMLElement>('[data-cay-tieu-de]')).map((e) => e.getBoundingClientRect()).filter((r) => r.bottom > dinh && r.top >= dinh - 1).map((r) => r.bottom);
       const lech = tr.getBoundingClientRect().top - (td.length ? Math.max(...td) : dinh) - 2;
       if (Math.abs(lech) > 1) (cha ?? window).scrollBy({ top: lech, behavior: muot ? 'smooth' : 'auto' }); };
-    requestAnimationFrame(() => requestAnimationFrame(() => cuon())); setTimeout(() => cuon(false), 450); };
+    // cuộn thẳng (không 'smooth'): cuộn mượt còn đang chạy thì nhịp chỉnh sau đo sai → khối mở từ gập bị lệch tên khối lên trên mép
+    requestAnimationFrame(() => requestAnimationFrame(() => cuon(false))); for (const ms of [200, 500, 1000]) setTimeout(() => cuon(false), ms); };
   return <span data-cay-tieu-de style={{ display: 'flex', flexDirection: 'column', gap: 3, minWidth: 0 }}>
     <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>{nhan}
       {g && <><span style={{ color: 'var(--accent)', fontWeight: 700, textTransform: 'none', letterSpacing: 0, fontSize: 11, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>· {g.ten}</span>

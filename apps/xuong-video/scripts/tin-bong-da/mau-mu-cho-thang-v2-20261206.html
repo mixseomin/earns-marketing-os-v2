@@ -1,0 +1,92 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+html,body{margin:0;background:#000}
+#k{position:relative;width:1080px;height:1920px;overflow:hidden;background:#cdb99a}
+#k *{position:absolute}
+#cam{left:0;top:0;width:1080px;height:1920px;transform-origin:0 0}
+#bg{left:0;top:0;width:1080px;height:1920px;object-fit:cover}
+#lop{left:0;top:0;width:1080px;height:1920px}
+#toi{left:0;top:0;width:1080px;height:1920px;background:#0d1530;pointer-events:none}
+.s{transform-origin:50% 100%;filter:drop-shadow(0 22px 20px rgba(0,0,0,.45))}
+#tit{left:50px;right:50px;top:110px;height:120px;background:#fff;border-radius:22px;box-shadow:0 10px 0 rgba(0,0,0,.25);font:900 42px/120px "Arial Black",Arial;color:#1b1b1b;text-align:center;letter-spacing:-1px;white-space:nowrap;z-index:5}
+.bang{background:#2a1a10;color:#fff;font:900 76px/1 "Arial Black";padding:24px 40px;border-radius:24px;border:6px solid #fff3d6;white-space:nowrap;z-index:4}
+.bui{border-radius:50%;background:#f3ead8}
+.to{background:#fbf6ea;border-radius:6px;box-shadow:0 6px 10px rgba(0,0,0,.3)}
+.to i{left:14%;right:14%;height:6px;background:#c9bfa8;border-radius:3px}
+</style></head><body>
+<div id="k"><div id="cam"><img id="bg" src="https://img.on.tc/xuong-video/kenh/tin-bong-da/tai-san/cho/bc-ham.jpg"><div id="lop"></div><div id="toi"></div></div>
+<div id="tit">UNITED WAITING FOR A LEAGUE WIN 😂</div><div id="tren"></div></div>
+<script>
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)), eo=k=>1-Math.pow(1-cl(k),3), eio=k=>{k=cl(k);return k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2}, pha=(t,a,b)=>cl((t-a)/(b-a)), lerp=(a,b,k)=>a+(b-a)*k;
+const pop=k=>{k=cl(k);return k<.55?eo(k/.55)*1.18:1.18-.18*eo((k-.55)/.45)};
+const lop=document.getElementById('lop'), cam=document.getElementById('cam'), toi=document.getElementById('toi'), tren=document.getElementById('tren'), AR={}; let out='';
+// s(ảnh, tâm x, đáy y, cao, {dx,dy,r,sx,sy,lat})
+function s(src,x,y,h,o={}){const a=AR[src]||.66,w=h*a;out+=`<img class="s" src="https://img.on.tc/xuong-video/kenh/tin-bong-da/tai-san/${src}.png" style="left:${x-w/2}px;top:${y-h}px;height:${h}px;width:${w}px;transform:translate(${o.dx||0}px,${o.dy||0}px) rotate(${o.r||0}deg) scale(${(o.sx||1)*(o.lat?-1:1)},${o.sy||1})">`;}
+function bui(x,y,k,n=8,to=1){if(k<=0||k>=1)return;for(let i=0;i<n;i++){const a=i/n*6.28,d=(60+260*eo(k))*to,r=(110*(1-k)+30)*to;out+=`<div class="bui" style="left:${x+Math.cos(a)*d-r}px;top:${y+Math.sin(a)*d*.7-r}px;width:${2*r}px;height:${2*r}px;opacity:${1-k}"></div>`;}}
+// Bruno: một khung, đổi trạng thái mỗi ~1,6 giây
+const NHIP=[[0,'bru/bruno-dongho',900],[1.6,'bru/bruno-ngap',1000],[3.2,'bru/bruno-rau',900],[4.8,'bru/bruno-gia',900],[6.6,'bru/bruno-xuong',900],[9.6,'bru/bruno-xuong_mung',1050]];
+// đội khác chạy ngang ăn mừng, đông dần: [bắt đầu, dài, ảnh, từ x, tới x, đáy y, cao, lật]
+const D1='doi/doi-chay_xanh', D2='doi/doi-cup', D3='doi/doi-chi_cuoi';
+const CHAY=[
+  [0.35,1.1,D1,-300,1400,1430,640,0],                                   // nhịp 1: một đội
+  [1.75,1.1,D2,1400,-300,1430,640,0],[2.05,1.0,D1,-300,1400,1470,700,0], // nhịp 2: hai đội
+  [4.85,0.9,D1,-300,1400,1500,700,0],[4.95,0.9,D2,1400,-300,1440,620,0],[5.15,0.8,D1,1400,-300,1880,980,1],[5.6,0.9,D2,-300,1400,1460,660,1], // nhịp 4: giẫm qua
+];
+// nhịp 5: cả giải nhảy vòng quanh bộ xương
+const VONG=[[D1,0],[D2,1],[D1,1],[D2,0],[D1,0],[D2,1]];
+const TT=9.2, NHAY=9.6;
+function ve(t){out='';
+  let j=0;for(let i=0;i<NHIP.length;i++) if(t>=NHIP[i][0]) j=i;
+  const [t0,d,h]=NHIP[j], l=t-t0;
+  // ngày đêm trôi nhanh dần
+  toi.style.opacity=t<1.2||t>=TT?0:(.28*(.5-.5*Math.cos(t*t*.55)));
+  // các vòng đội khác phía sau (vẽ trước Bruno)
+  const truoc=[];
+  for(const [a,dur,src,x0,x1,y,hh,lat] of CHAY){const k=pha(t,a,a+dur);if(k<=0||k>=1)continue;
+    const o={dy:-Math.abs(Math.sin(k*dur*16))*40,r:Math.sin(k*dur*16)*5,lat:x1<x0?!lat:!!lat};
+    const ve1=()=>{s(src,lerp(x0,x1,k),y,hh,o);bui(lerp(x0,x1,k)-(x1>x0?1:-1)*120,y-30,(k*dur*3)%1,5,.35)};
+    (y>1700?truoc:[]).push(ve1); if(y<=1700) ve1();}
+  // nhịp 3: đội áo xanh đứng cạnh cười chỉ vào Bruno
+  if(t>=3.25&&t<4.85){const k=pha(t,3.25,3.5);s(D3,905,1600,720,{sx:pop(k),sy:pop(k)*(1+.04*Math.sin(t*22)),lat:0});}
+  // nhịp 5: nhảy vòng quanh bộ xương; tới tỉ số thì đổ rạp
+  if(t>=6.7){for(let i=0;i<VONG.length;i++){const [src,lat]=VONG[i];
+      const vao=eo(pha(t,6.7+i*.12,7.2+i*.12)), g=(t*1.6+i/VONG.length)*6.283, rx=470*vao, sau=Math.sin(g)<0;
+      if(!(sau||Math.abs(Math.cos(g))<.62)) continue; // nửa vòng sau + đứa đi ngang giữa: vẽ sau Bruno
+      const ngã=eo(pha(t,NHAY+.05+i*.06,NHAY+.4+i*.06));
+      s(src,560+Math.cos(g)*rx,1430+Math.sin(g)*40,580,{dy:t<TT?-Math.abs(Math.sin(t*9+i))*60:0,r:t<TT?Math.sin(t*9+i)*6:(i%2?-1:1)*88*ngã,lat:Math.cos(g+1.57)>0?!lat:!!lat});}}
+  // Bruno
+  let o={};
+  if(d.endsWith('dongho')) o.r=Math.sin(t*9)*1.5;
+  if(d.endsWith('ngap')) o.sy=1+.03*Math.sin(l*4);
+  if(d.endsWith('rau')) o.r=Math.sin(t*7)*1;
+  if(d.endsWith('gia')){o.sy=1+.01*Math.sin(l*2.5); if(t>5.1&&t<5.9){o.r=Math.sin(t*40)*6;o.dx=Math.sin(t*33)*14;}}
+  if(d.endsWith('xuong')){o.sy=1+.01*Math.sin(l*2.5); if(t>=TT) o.dx=Math.sin(t*80)*10;}
+  if(d.endsWith('xuong_mung')){o.dy=-Math.abs(Math.sin(l*7))*140;o.r=Math.sin(l*9)*6;}
+  s(d,560,1680,h,o);
+  bui(640,1250,pha(l,0,.45));
+  // nửa vòng trước của vòng nhảy
+  if(t>=6.7){for(let i=0;i<VONG.length;i++){const [src,lat]=VONG[i];
+      const vao=eo(pha(t,6.7+i*.12,7.2+i*.12)), g=(t*1.6+i/VONG.length)*6.283, rx=470*vao;
+      if(Math.sin(g)<0||Math.abs(Math.cos(g))<.62) continue;
+      const ngã=eo(pha(t,NHAY+.05+i*.06,NHAY+.4+i*.06));
+      s(src,560+Math.cos(g)*rx,1560+Math.sin(g)*140,700,{dy:t<TT?-Math.abs(Math.sin(t*9+i))*60:0,r:t<TT?Math.sin(t*9+i)*6:(i%2?-1:1)*88*ngã,lat:Math.cos(g+1.57)>0?!lat:!!lat});
+      if(t>=NHAY) bui(560+Math.cos(g)*rx,1560,pha(t,NHAY+.3+i*.06,NHAY+.9+i*.06),6,.5);}}
+  for(const f of truoc) f();
+  // tờ lịch bay (ngày tháng trôi)
+  for(let n=0;n<14;n++){const a=4.8+n*.3,k=pha(t,a,a+1.4);if(k<=0||k>=1||a>=TT)continue;
+    out+=`<div class="to" style="left:${700-k*640+Math.sin(k*9+n)*50}px;top:${520+k*k*700}px;width:110px;height:140px;transform:rotate(${k*540*(n%2?1:-1)}deg)"><i style="top:30px"></i><i style="top:60px"></i><i style="top:90px"></i></div>`;}
+  lop.innerHTML=out;
+  // máy quay: đẩy chậm, cận mặt ở nhịp 3, rung khi giẫm qua, rung khi bật dậy
+  let z=1+t*.012, cx=540, cy=1100;
+  const can=eio(pha(t,3.3,3.6))*(1-eio(pha(t,4.55,4.8)));
+  z=lerp(z,2.0,can); cx=lerp(cx,640,can); cy=lerp(cy,980,can);
+  let rx=0,ry=0; if(t>5.1&&t<5.9){rx=Math.sin(t*71)*10;ry=Math.sin(t*53)*8;} if(t>=NHAY&&t<NHAY+.5){const e=1-pha(t,NHAY,NHAY+.5);rx=Math.sin(t*90)*16*e;ry=Math.sin(t*77)*12*e;}
+  cam.style.transform=`translate(${540-cx*z+rx}px,${1100-cy*z+ry}px) scale(${z})`;
+  // tỉ số (không nằm trong máy quay)
+  tren.innerHTML=t>=TT?`<div class="bang" style="left:540px;top:1760px;transform:translate(-50%,-50%) scale(${pop(pha(t,TT,TT+.3))})">MUN 3 - 1 COV</div>`:'';
+}
+window.ve=ve;
+const DS=[...NHIP.map(n=>n[1]),D1,D2,D3];
+Promise.all(DS.map(n=>new Promise(r=>{const im=new Image();im.onload=()=>{AR[n]=im.naturalWidth/im.naturalHeight;r()};im.onerror=r;im.src=`https://img.on.tc/xuong-video/kenh/tin-bong-da/tai-san/${n}.png`}))).then(()=>{window.san=1;const q=new URLSearchParams(location.search);if(q.has('t'))ve(+q.get('t'));else{const st=performance.now();(function f(){ve(((performance.now()-st)/1000)%12.5);requestAnimationFrame(f)})();}});
+</script></body></html>

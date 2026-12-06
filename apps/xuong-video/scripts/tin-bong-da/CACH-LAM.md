@@ -11,8 +11,13 @@ United this Season" của Body Animation (597K lượt xem).
    Dài 12–15 giây. Mẫu đạt: `mau-cho-20261205.html` (COVENTRY WAITING FOR UNITED 😂).
    Hai bản 05/12 trước (chuỗi sự kiện xe → sân → bảng) bị chê là "thiên về kể truyện".
 00. **MU luôn là nhân vật chính** (cầu thủ, HLV hoặc fan MU). Đội khác chỉ là vai phụ.
-   Bản lấy cầu thủ Coventry làm trung tâm bị anh chửi. Mẫu chuẩn: `mau-mu-cho-thang-20261205.html`
-   (UNITED WAITING FOR A LEAGUE WIN 😂). `mau-cho-20261205.html` chỉ giữ để tham khảo khuôn.
+   Bản lấy cầu thủ Coventry làm trung tâm bị anh chửi. Mẫu chuẩn: `mau-mu-cho-thang-v2-20261206.html`
+   (UNITED WAITING FOR A LEAGUE WIN 😂, bản 2). Bản 1 `mau-mu-cho-thang-20261205.html` bị chê "đơn điệu". `mau-cho-20261205.html` chỉ giữ để tham khảo khuôn.
+0000. **Không đơn điệu** (anh chê bản 1 ngày 06/12/2026: chỉ một mình Bruno đổi dáng trên nền đứng yên).
+   Trong cùng một khung phải có thêm: (a) vai phụ leo thang bằng nhân số (1 → 2 → cả đám) làm ngược
+   với nhân vật chính, (b) một cú máy quay cận mặt ở nhịp 3, rung máy khi va chạm, đẩy chậm suốt,
+   (c) dấu thời gian trôi (tờ lịch bay, sáng tối), (d) tiếng động `tieng-dong.py` theo đúng mốc nhịp,
+   (e) lật cuối làm vai phụ đổ rạp. Vai phụ đội khác mặc áo màu trơn không huy hiệu, cấm màu đỏ của MU.
 000. Xuất video xong phải **xoá khung PNG ngay trong cùng lệnh**. Ngày 06/12/2026, khung của
    6 bản (nhân đôi qua scratch-keep) làm đầy ổ iMac, máy không chạy nổi lệnh nào.
 

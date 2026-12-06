@@ -1,0 +1,240 @@
+{
+ "xe": {
+  "dai": 8.2,
+  "rong": 5.995,
+  "cao": 2.991,
+  "noc_vo_z": 2.138,
+  "than_rong_rear": [
+   -2.206,
+   2.268
+  ]
+ },
+ "v1_xe": {
+  "dai": 8.3,
+  "rong": 3.52,
+  "cao": 4.26
+ },
+ "khung_xuong": {
+  "v1": {
+   "x": [
+    0.346,
+    7.854
+   ],
+   "y": [
+    -1.2,
+    1.2
+   ],
+   "z": [
+    0.2,
+    2.41
+   ]
+  },
+  "dich_rong": 5.551
+ },
+ "diem_gan": [
+  {
+   "ten": "banh-1p",
+   "loai": "cum-banh",
+   "tam": [
+    1.537,
+    2.07,
+    0.772
+   ],
+   "dich": {
+    "duong_kinh": 1.545,
+    "rong": 1.431,
+    "dai_top": 1.953
+   },
+   "v1": {
+    "khoi": "lop.*@TP",
+    "tam": [
+     1.433,
+     1.363,
+     0.7
+    ],
+    "duong_kinh": 1.4,
+    "rong": 0.565
+   },
+   "co": {
+    "duong_kinh": 1.1,
+    "rong": 2.53
+   }
+  },
+  {
+   "ten": "banh-1t",
+   "loai": "cum-banh",
+   "tam": [
+    1.547,
+    -2.05,
+    0.778
+   ],
+   "dich": {
+    "duong_kinh": 1.557,
+    "rong": 1.431,
+    "dai_top": 1.972
+   },
+   "v1": {
+    "khoi": "lop.*@T",
+    "tam": [
+     1.433,
+     -1.363,
+     0.7
+    ],
+    "duong_kinh": 1.4,
+    "rong": 0.565
+   },
+   "co": {
+    "duong_kinh": 1.11,
+    "rong": 2.53
+   }
+  },
+  {
+   "ten": "banh-2p",
+   "loai": "cum-banh",
+   "tam": [
+    3.578,
+    2.234,
+    0.772
+   ],
+   "dich": {
+    "duong_kinh": 1.545,
+    "rong": 1.411,
+    "dai_top": 1.934
+   },
+   "v1": {
+    "khoi": "lop.*@GP",
+    "tam": [
+     4.1,
+     1.363,
+     0.7
+    ],
+    "duong_kinh": 1.4,
+    "rong": 0.565
+   },
+   "co": {
+    "duong_kinh": 1.1,
+    "rong": 2.5
+   }
+  },
+  {
+   "ten": "banh-2t",
+   "loai": "cum-banh",
+   "tam": [
+    3.578,
+    -2.214,
+    0.778
+   ],
+   "dich": {
+    "duong_kinh": 1.557,
+    "rong": 1.412,
+    "dai_top": 1.934
+   },
+   "v1": {
+    "khoi": "lop.*@G",
+    "tam": [
+     4.1,
+     -1.363,
+     0.7
+    ],
+    "duong_kinh": 1.4,
+    "rong": 0.565
+   },
+   "co": {
+    "duong_kinh": 1.11,
+    "rong": 2.5
+   }
+  },
+  {
+   "ten": "banh-3p",
+   "loai": "cum-banh",
+   "tam": [
+    5.656,
+    2.175,
+    0.772
+   ],
+   "dich": {
+    "duong_kinh": 1.545,
+    "rong": 1.643,
+    "dai_top": 1.953
+   },
+   "v1": {
+    "khoi": "lop.*@SP",
+    "tam": [
+     6.768,
+     1.363,
+     0.7
+    ],
+    "duong_kinh": 1.4,
+    "rong": 0.565
+   },
+   "co": {
+    "duong_kinh": 1.1,
+    "rong": 2.91
+   }
+  },
+  {
+   "ten": "banh-3t",
+   "loai": "cum-banh",
+   "tam": [
+    5.666,
+    -2.165,
+    0.778
+   ],
+   "dich": {
+    "duong_kinh": 1.557,
+    "rong": 1.663,
+    "dai_top": 1.972
+   },
+   "v1": {
+    "khoi": "lop.*@S",
+    "tam": [
+     6.768,
+     -1.363,
+     0.7
+    ],
+    "duong_kinh": 1.4,
+    "rong": 0.565
+   },
+   "co": {
+    "duong_kinh": 1.11,
+    "rong": 2.94
+   }
+  },
+  {
+   "ten": "ten-lua",
+   "loai": "be-ten-lua",
+   "tam": [
+    3.957,
+    -1.254,
+    2.627
+   ],
+   "dich": {
+    "rong": 1.113,
+    "cao": 0.729
+   },
+   "x_muon_v1": true,
+   "v1": {
+    "khoi": "ong-phong.*",
+    "rong": 1.2,
+    "cao": 0.9
+   },
+   "co": {
+    "rong": 0.93,
+    "cao": 0.81
+   }
+  },
+  {
+   "ten": "ang-ten",
+   "loai": "ang-ten",
+   "tam": [
+    null,
+    1.724,
+    2.447
+   ],
+   "dich": {
+    "cao": 0.483
+   },
+   "x_thieu": true
+  }
+ ]
+}

@@ -121,12 +121,44 @@
     [
      -3.1022,
      -1.548,
-     1.763
+     1.818
     ],
     [
      2.5007,
      1.548,
-     1.787
+     1.842
+    ]
+   ]
+  },
+  "chu-bien": {
+   "vn": "Chữ trên biển SCORPION + XR-30",
+   "tam_giac": 1730,
+   "hop_m": [
+    [
+     -3.947,
+     -0.2079,
+     0.75
+    ],
+    [
+     3.942,
+     0.2079,
+     1.5416
+    ]
+   ]
+  },
+  "chu-scorpion-hong": {
+   "vn": "Chữ SCORPION hông (2)",
+   "tam_giac": 2098,
+   "hop_m": [
+    [
+     0.0233,
+     -1.5097,
+     1.7344
+    ],
+    [
+     0.3767,
+     1.5097,
+     1.7796
     ]
    ]
   },
@@ -191,6 +223,22 @@
      -2.18,
      0.83,
      2.46
+    ]
+   ]
+  },
+  "duong-chia-tam": {
+   "vn": "Đường chia tấm nóc",
+   "tam_giac": 36,
+   "hop_m": [
+    [
+     -2.16,
+     -0.63,
+     2.141
+    ],
+    [
+     3.16,
+     0.63,
+     2.145
     ]
    ]
   },
@@ -450,6 +498,22 @@
     ]
    ]
   },
+  "nap-ky-thuat": {
+   "vn": "Nắp kỹ thuật nóc (5)",
+   "tam_giac": 30,
+   "hop_m": [
+    [
+     -2.05,
+     -0.275,
+     2.141
+    ],
+    [
+     1.25,
+     0.275,
+     2.158
+    ]
+   ]
+  },
   "san-giap-bung": {
    "vn": "Sàn giáp bụng",
    "tam_giac": 6,
@@ -463,6 +527,22 @@
      3.2,
      0.66,
      0.335
+    ]
+   ]
+  },
+  "so-30": {
+   "vn": "Số 30 đỏ (2 hông + nóc)",
+   "tam_giac": 1392,
+   "hop_m": [
+    [
+     1.219,
+     -1.4425,
+     1.9257
+    ],
+    [
+     3.0151,
+     1.4425,
+     2.145
     ]
    ]
   },
@@ -504,6 +584,7 @@
   "vai che bánh REAR rộng tới ±2,2 không dựng: TOP vẽ bánh lộ hẳn (vỏ chỉ ±1,5) — chọn theo TOP, vỏ trên ±1,05–1,52",
   "càng ngắn 0,32–0,49 m: bánh bản vẽ nằm sát thân (tâm ±2,05–2,23) nên khớp cầu trụ đứng chỉ cách thùng 0,4 m",
   "giảm xóc đứng thẳng giữa hai thanh càng chữ A (đế trên càng dưới, mắt trên dưới vai) thay vì nghiêng như v1 — tránh lốp",
-  "tên lửa + ăng-ten là module riêng (bước 3), thân chưa có đế ống phóng"
+  "tên lửa + ăng-ten là module riêng (bước 3), thân chưa có đế ống phóng",
+  "số 30 hông đặt trên mặt vát nóc (cao 0,29 m) vì thân dựng thấp hơn tranh phối cảnh; chữ SCORPION hông nằm dải đứng của vai, cáp đỏ dời lên 1,83"
  ]
 }

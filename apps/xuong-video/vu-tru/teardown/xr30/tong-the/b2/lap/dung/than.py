@@ -141,7 +141,7 @@ xong(bm, 'kinh-hong', 'kinh', 'Kính hông (4)')
 # 18. cáp đỏ chạy dọc vai (mặt đứng 1,70–1,85)
 bm = bmesh.new()
 for s in (-1, 1):
-    xs = [1.0, 1.2, 2.6, 5.6, 6.6]; pts = [Vector((x, s * (noi(W, x) + .016), 1.775)) for x in xs]
+    xs = [1.0, 1.2, 2.6, 5.6, 6.6]; pts = [Vector((x, s * (noi(W, x) + .016), 1.83)) for x in xs]   # sát mép trên dải đứng, chừa chỗ chữ SCORPION
     for a, b in zip(pts, pts[1:]): ong(bm, a, b, 0.012, 10)
     for p in pts[1:-1]: cau(bm, p, 0.012)
 xong(bm, 'cap-do', 'do', 'Bó cáp đỏ dọc vai (2)')
@@ -162,6 +162,46 @@ hop(bm, (5.60, -0.39, 2.140), (5.66, 0.39, 2.20)); hop(bm, (6.34, -0.39, 2.140),
 xong(bm, 'khung-cua-noc', 'xam', 'Khung viền cửa nóc')
 bm = bmesh.new(); hop(bm, (5.63, -0.42, 2.202), (6.37, 0.42, 2.25)); hop(bm, (5.70, -0.06, 2.25), (6.30, 0.06, 2.265))
 xong(bm, 'nap-cua-noc', 'trang', 'Nắp cửa giáp nóc')
+
+# 21b. nóc: nắp kỹ thuật tối dọc tim (TOP vẽ dãy ô tối) + đường chia tấm (gờ mảnh 4 mm)
+bm = bmesh.new()
+for xc in (2.30, 3.00, 3.70, 4.40, 5.10): hop(bm, (xc - .25, -0.275, 2.141), (xc + .25, 0.275, 2.158))
+xong(bm, 'nap-ky-thuat', 'thep', 'Nắp kỹ thuật nóc (5)')
+bm = bmesh.new()
+for s in (-1, 1): hop(bm, (1.94, s * .62 - .01, 2.141), (7.26, s * .62 + .01, 2.145))
+for x in (1.95, 5.48, 6.50, 7.25): hop(bm, (x - .01, -0.61, 2.141), (x + .01, 0.61, 2.145))
+xong(bm, 'duong-chia-tam', 'thep', 'Đường chia tấm nóc')
+
+# 21c. chữ + số sơn nổi (Arial Black, dày 3 mm, cách mặt 4 mm) — số 30 đỏ hai hông + nóc đuôi, SCORPION hông + mũi, XR-30 biển sau
+FONT = bpy.data.fonts.load('/System/Library/Fonts/Supplemental/Arial Black.ttf')
+def chu(bm, txt, size, M, e=.0015):
+    """Chữ đặc: hệ cục bộ X = chiều đọc, Y = lên, Z = pháp tuyến ra ngoài; gốc = tâm chữ trên mặt phẳng mặt sau."""
+    cu = bpy.data.curves.new('t', 'FONT'); cu.body = txt; cu.font = FONT; cu.size = size; cu.extrude = e; cu.resolution_u = 3
+    o = bpy.data.objects.new('t', cu); sc.collection.objects.link(o); bpy.context.view_layer.update()
+    me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+    v = [p.co for p in me.vertices]; c = Vector(((min(p.x for p in v) + max(p.x for p in v)) / 2, (min(p.y for p in v) + max(p.y for p in v)) / 2, -e))
+    me.transform(M @ Matrix.Translation(-c)); bm.from_mesh(me)
+    bpy.data.objects.remove(o); bpy.data.curves.remove(cu); bpy.data.meshes.remove(me)
+def khung(X, Y, goc_):
+    X, Y = Vector(X).normalized(), Vector(Y).normalized(); Z = X.cross(Y)
+    return Matrix.Translation(goc_) @ Matrix((X, Y, Z)).transposed().to_4x4()
+GAP = .004
+bm_so, bm_chu_den, bm_chu_trang = bmesh.new(), bmesh.new(), bmesh.new()
+for s in (-1, 1):
+    # số 30 trên mặt vát hông, sau kính hông (x 5,2–5,8)
+    x = 5.50; w, t = noi(W, x), noi(T, x); p2, p3 = Vector((s * w, 1.85)), Vector((s * (w - VAT), t))
+    up = (p3 - p2).normalized(); nrm = Vector((s * (t - 1.85), VAT)).normalized(); m = (p2 + p3) / 2 + nrm * GAP
+    chu(bm_so, '30', 0.40, khung((-s, 0, 0), (0, up.x, up.y), Vector((x, m.x, m.y))))
+    # SCORPION trên dải đứng của vai, dưới bó cáp
+    x = 4.30; w = noi(W, x)
+    chu(bm_chu_den, 'SCORPION', 0.085, khung((-s, 0, 0), (0, 0, 1), Vector((x, s * (w + GAP), 1.757))))
+# số 30 nóc đuôi (TOP: đọc thẳng khi mũi hướng lên)
+chu(bm_so, '30', 0.62, khung((0, 1, 0), (-1, 0, 0), Vector((6.95, 0, 2.138 + GAP))))
+xong(bm_so, 'so-30', 'do', 'Số 30 đỏ (2 hông + nóc)')
+xong(bm_chu_den, 'chu-scorpion-hong', 'den', 'Chữ SCORPION hông (2)')
+chu(bm_chu_trang, 'SCORPION', 0.10, khung((0, -1, 0), (0, 0, 1), Vector((0.16 - GAP, 0, 1.515))))   # mặt biển mũi x 0,16 nhìn về −x
+chu(bm_chu_trang, 'XR-30', 0.075, khung((0, 1, 0), (0, 0, 1), Vector((8.035 + GAP, 0, 0.77))))     # mặt biển sau x 8,035 nhìn về +x
+xong(bm_chu_trang, 'chu-bien', 'trang', 'Chữ trên biển SCORPION + XR-30')
 
 # 22–25. treo mỗi góc: giá càng (trên thùng), càng trên, càng dưới (+ đế lò xo), giảm xóc (thân + ty) + lò xo đỏ
 GOC_BANH = [g for g in kh['diem_gan'] if g['loai'] == 'cum-banh']
@@ -251,7 +291,8 @@ ra = {'phieu': 'than', 'goc': 'điểm gắn than ' + str(list(GOC)) + ' (hệ b
           'vai che bánh REAR rộng tới ±2,2 không dựng: TOP vẽ bánh lộ hẳn (vỏ chỉ ±1,5) — chọn theo TOP, vỏ trên ±1,05–1,52',
           'càng ngắn 0,32–0,49 m: bánh bản vẽ nằm sát thân (tâm ±2,05–2,23) nên khớp cầu trụ đứng chỉ cách thùng 0,4 m',
           'giảm xóc đứng thẳng giữa hai thanh càng chữ A (đế trên càng dưới, mắt trên dưới vai) thay vì nghiêng như v1 — tránh lốp',
-          'tên lửa + ăng-ten là module riêng (bước 3), thân chưa có đế ống phóng']}
+          'tên lửa + ăng-ten là module riêng (bước 3), thân chưa có đế ống phóng',
+          'số 30 hông đặt trên mặt vát nóc (cao 0,29 m) vì thân dựng thấp hơn tranh phối cảnh; chữ SCORPION hông nằm dải đứng của vai, cáp đỏ dời lên 1,83']}
 os.makedirs(f'{L}/kho/chi-tiet-than', exist_ok=True)
 json.dump(ra, open(f'{L}/kho/than.json', 'w'), ensure_ascii=False, indent=1)
 bpy.ops.object.select_all(action='DESELECT')

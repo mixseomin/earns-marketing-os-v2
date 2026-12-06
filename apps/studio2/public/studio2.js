@@ -2253,7 +2253,8 @@ function chay() {
 }
 /** các đoạn [đầu, cuối] (giây) của vùng phát: shot chọn nhiều (E.vung) hoặc một shot đang chọn; null = cả phim. Shot liền nhau gộp thành một đoạn. */
 // E.chon.tu = máy tự chọn shot theo đối tượng bấm ở mặt bằng: không thành vùng phát (chỉ shot người dùng tự bấm mới giới hạn Phát)
-function doanVung() { const ids = E.vung?.length ? E.vung : E.chon && !E.chon.tu && E.chon.loai === 'canh' && canh(E.chon.id) ? [E.chon.id] : null; if (!ids) return null;
+// góp ý #2081: chỉ chọn MỘT shot thì không thành vùng phát (phát từ shot đó chạy tiếp cả phim) — vùng phát chỉ khi chọn từ 2 shot trở lên
+function doanVung() { const ids = E.vung?.length > 1 ? E.vung : null; if (!ids) return null;
   const ds = ids.map((id) => vt(id)).filter((i) => i >= 0).sort((a, b) => a - b), r = []; for (const i of ds) { const a = batDau(i), b = a + D.canh[i].tg; if (r.length && Math.abs(r.at(-1)[1] - a) < 0.01) r.at(-1)[1] = b; else r.push([a, b]); } return r.length ? r : null; }
 /** chọn thêm shot: 'dai' (Shift) = cả dải từ shot đang chọn tới shot bấm; 'le' (⌘ / Ctrl) = bật / tắt riêng shot bấm */
 function chonVung(id, kieu) { const goc = E.vung?.length ? E.vung : E.chon && E.chon.id !== 'nhac' && canh(E.chon.id) ? [E.chon.id] : [];

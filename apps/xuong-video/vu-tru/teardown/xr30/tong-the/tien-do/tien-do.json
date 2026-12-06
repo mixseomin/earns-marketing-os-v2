@@ -1,18 +1,8 @@
 {
  "id": "xe-scorpion-xr30-v2",
- "cap_nhat": "2026-12-06T09:06:21+07:00",
+ "cap_nhat": "2026-12-06T09:30:35+07:00",
  "dang_lam": "",
  "nhat_ky": [
-  {
-   "luc": "2026-12-06T02:07:29+07:00",
-   "nut": "b3-tach",
-   "chu": "Cắt khối thô thành tấm theo đường ghép: xong — 94/98 tấm đặt lên khối thô (75 tấm thường + 19 tấm tối từ TOP + REAR); 4 tấm mép không trúng thân: tam-rear-3-0/3-1, tam-top-1-15, tam-top-3-0. Hạn chế: tấm chỉ chiếu từ 2 hình thẳng nên tấm tối loang xuống vách nghiêng — Bước 4 xử theo cụm."
-  },
-  {
-   "luc": "2026-12-06T02:07:29+07:00",
-   "nut": "b3-cong",
-   "chu": "Chấm đường ghép + vùng màu 3 hình: xong — ĐẠT. TOP: đường ghép phủ 53% · đúng 58% · IoU vùng tối 0.8. REAR: phủ 16% · đúng 16%. Ngưỡng phủ 80%, đúng 70%, IoU 0,7. Chưa chấm hình phối cảnh."
-  },
   {
    "luc": "2026-12-06T02:07:43+07:00",
    "nut": "b3-cong",
@@ -252,6 +242,16 @@
    "luc": "2026-12-06T09:06:21+07:00",
    "nut": "b6-rig",
    "chu": "rig.json + khop-rig.py: bánh quay, giảm chấn, bệ phóng xoay: xong — Rig 10 khớp trong b6/xe-rig.blend, tầm đo bằng va chạm tam giác. Treo bánh 1: lên 6° (0,078 m), xuống 10,5°. Bánh 2: lên 2° (0,026 m, chặn bởi kẹp bó cáp sau), xuống 8–10,5°. Bánh 3: lên 4,5° (0,058 m), xuống 10,5°. Bệ phóng: xoay ngang chung ±64° (hai bệ chạm nhau), một bệ xoay vào trong 33°, ngóc -3…+4° (càng đỡ chặn). Lưới tổ hợp bệ 9/9 sạch. Lúc nghỉ còn 68 cặp mặt chồng (14 cặp object, toàn giảm chấn/tay đòn ↔ khối thân B2), ghi là lỗi mẫu. Sửa gốc: vách hốc giảm chấn B2 thu về |y| 0,72–0,86 (b2/khoi.py); B3 coi bánh, giảm chấn, tay đòn, dè là vật che khi xét nhìn thấy (b3/dung.py), bỏ 13 tấm dán sau vật che; mâm xoay hạ 2 cm và gỡ 3 tấm lơ lửng trên đế cũ (b4/be_phong.py)."
+  },
+  {
+   "luc": "2026-12-06T09:29:58+07:00",
+   "nut": "b7-cay",
+   "chu": "Dựng lại cây thành phần từ dữ liệu thật: 85 lá, 83 ảnh cắt, 3 lá lỗi (Tay đòn 2t, Tay đòn 2p, Sọc đỏ nóc)."
+  },
+  {
+   "luc": "2026-12-06T09:30:35+07:00",
+   "nut": "b7-cay",
+   "chu": "Dựng lại cây thành phần từ dữ liệu thật: 85 lá, 83 ảnh cắt, 3 lá lỗi (Tay đòn 2t, Tay đòn 2p, Sọc đỏ nóc)."
   }
  ],
  "ke_hoach": {
@@ -5440,7 +5440,8 @@
      {
       "id": "b7-cay",
       "ten": "Cây thành phần: ảnh cắt gốc · khối 3D · ảnh chồng + điểm",
-      "trang_thai": "cho"
+      "trang_thai": "xong",
+      "ket_qua": "85 lá từ dữ liệu B2–B6 · mỗi lá kích thước/tâm/xoay/gắn + ảnh tờ|dựng · lỗi: Tay đòn 2t, Tay đòn 2p, Sọc đỏ nóc"
      },
      {
       "id": "b7-bang",
@@ -5453,13 +5454,18 @@
  },
  "thanh_phan": {
   "id": "xe",
-  "ten": "Xe XR-30",
-  "kich_thuoc": "8,2 × 3,6 × 3,2 m",
-  "nguon": "theo bản vẽ",
+  "ten": "Xe XR-30 Scorpion",
+  "kich_thuoc": "9,38 × 3,79 × 3,69 m",
+  "nguon": "dựng Blender từ tờ gốc · b2–b6",
+  "mo_ta": "hộp bao (0; -1,9; 0,01) → (9,38; 1,9; 3,7) m · m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
   "anh": [
    {
     "ten": "Tờ concept gốc",
     "url": "anh/goc.jpg"
+   },
+   {
+    "ten": "Toàn xe",
+    "url": "anh/cay/xe.jpg"
    }
   ],
   "con": [
@@ -5468,607 +5474,15 @@
     "ten": "Thân giáp",
     "con": [
      {
-      "id": "than-hong-t",
-      "ten": "Tấm hông trái",
-      "trang_thai": "cho",
+      "id": "k-than-loi",
+      "ten": "Lõi thân",
+      "trang_thai": "xong",
+      "kich_thuoc": "7,8 × 1,6 × 1,07 m",
+      "mo_ta": "Tâm (4,85; 0; 1,89) m · xoay (0; 0; 0)° · dạng vong · khối gốc: mọi khối khác gắn dần vào đây",
+      "khop_voi": "gắn vào  · gốc · điểm (4,8; 0; 1,35) m",
+      "nguon": "B2 b2/khoi.json · tấm B3 b3/vi-tri-tam.json · bu lông B5 b5/bu-long.json",
       "vi_tri": {
        "he": "m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
-       "hop": [
-        [
-         0.95,
-         -1.3,
-         1.3
-        ],
-        [
-         8.95,
-         -0.72,
-         2.62
-        ]
-       ],
-       "khoi": [
-        {
-         "ten": "than-hong-t",
-         "tam": [
-          3.275,
-          -0.9,
-          1.885
-         ],
-         "kt": [
-          4.65,
-          0.2,
-          1.07
-         ],
-         "xoay_do": [
-          0.0,
-          0.0,
-          0.0
-         ],
-         "truc": [
-          0.0,
-          0.0,
-          1.0
-         ],
-         "gan": {
-          "vao": "than-loi",
-          "mat": "hông trái",
-          "diem": [
-           3.2,
-           -0.8,
-           1.9
-          ]
-         },
-         "hop": [
-          [
-           0.95,
-           -1.0,
-           1.35
-          ],
-          [
-           5.6,
-           -0.8,
-           2.42
-          ]
-         ]
-        },
-        {
-         "ten": "than-hong-t-sau",
-         "tam": [
-          7.275,
-          -0.9,
-          2.16
-         ],
-         "kt": [
-          3.35,
-          0.2,
-          0.88
-         ],
-         "xoay_do": [
-          0.0,
-          0.0,
-          0.0
-         ],
-         "truc": [
-          0.0,
-          0.0,
-          1.0
-         ],
-         "gan": {
-          "vao": "than-loi",
-          "mat": "hông trái, sau",
-          "diem": [
-           7.3,
-           -0.8,
-           2.1
-          ]
-         },
-         "hop": [
-          [
-           5.6,
-           -1.0,
-           1.72
-          ],
-          [
-           8.95,
-           -0.8,
-           2.6
-          ]
-         ]
-        },
-        {
-         "ten": "than-hoc-gc-t",
-         "tam": [
-          8.15,
-          -0.79,
-          1.51
-         ],
-         "kt": [
-          0.3,
-          0.14,
-          0.42
-         ],
-         "xoay_do": [
-          0.0,
-          0.0,
-          0.0
-         ],
-         "truc": [
-          0.0,
-          0.0,
-          1.0
-         ],
-         "gan": {
-          "vao": "than-hong-t-sau",
-          "mat": "dưới, trước bánh 3",
-          "diem": [
-           8.15,
-           -0.79,
-           1.72
-          ]
-         },
-         "hop": [
-          [
-           8.0,
-           -0.86,
-           1.3
-          ],
-          [
-           8.3,
-           -0.72,
-           1.72
-          ]
-         ]
-        },
-        {
-         "ten": "than-hong-t-loe",
-         "tam": [
-          7.3,
-          -1.125,
-          2.285
-         ],
-         "kt": [
-          3.2,
-          0.35,
-          0.67
-         ],
-         "xoay_do": [
-          0.0,
-          0.0,
-          0.0
-         ],
-         "truc": [
-          0.0,
-          0.0,
-          1.0
-         ],
-         "gan": {
-          "vao": "than-hong-t-sau",
-          "mat": "mặt ngoài, trên cặp bánh sau",
-          "diem": [
-           7.3,
-           -0.95,
-           2.2
-          ]
-         },
-         "hop": [
-          [
-           5.7,
-           -1.3,
-           1.95
-          ],
-          [
-           8.9,
-           -0.95,
-           2.62
-          ]
-         ]
-        }
-       ]
-      },
-      "nguon_vi_tri": "b2/khoi.py"
-     },
-     {
-      "id": "than-hong-p",
-      "ten": "Tấm hông phải",
-      "trang_thai": "cho",
-      "vi_tri": {
-       "he": "m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
-       "hop": [
-        [
-         0.95,
-         0.72,
-         1.3
-        ],
-        [
-         8.95,
-         1.3,
-         2.62
-        ]
-       ],
-       "khoi": [
-        {
-         "ten": "than-hong-p",
-         "tam": [
-          3.275,
-          0.9,
-          1.885
-         ],
-         "kt": [
-          4.65,
-          0.2,
-          1.07
-         ],
-         "xoay_do": [
-          0.0,
-          0.0,
-          0.0
-         ],
-         "truc": [
-          0.0,
-          0.0,
-          1.0
-         ],
-         "gan": {
-          "vao": "than-loi",
-          "mat": "hông phải",
-          "diem": [
-           3.2,
-           0.8,
-           1.9
-          ]
-         },
-         "hop": [
-          [
-           0.95,
-           0.8,
-           1.35
-          ],
-          [
-           5.6,
-           1.0,
-           2.42
-          ]
-         ]
-        },
-        {
-         "ten": "than-hong-p-sau",
-         "tam": [
-          7.275,
-          0.9,
-          2.16
-         ],
-         "kt": [
-          3.35,
-          0.2,
-          0.88
-         ],
-         "xoay_do": [
-          0.0,
-          0.0,
-          0.0
-         ],
-         "truc": [
-          0.0,
-          0.0,
-          1.0
-         ],
-         "gan": {
-          "vao": "than-loi",
-          "mat": "hông phải, sau",
-          "diem": [
-           7.3,
-           0.8,
-           2.1
-          ]
-         },
-         "hop": [
-          [
-           5.6,
-           0.8,
-           1.72
-          ],
-          [
-           8.95,
-           1.0,
-           2.6
-          ]
-         ]
-        },
-        {
-         "ten": "than-hoc-gc-p",
-         "tam": [
-          8.15,
-          0.79,
-          1.51
-         ],
-         "kt": [
-          0.3,
-          0.14,
-          0.42
-         ],
-         "xoay_do": [
-          0.0,
-          0.0,
-          0.0
-         ],
-         "truc": [
-          0.0,
-          0.0,
-          1.0
-         ],
-         "gan": {
-          "vao": "than-hong-p-sau",
-          "mat": "dưới, trước bánh 3",
-          "diem": [
-           8.15,
-           0.79,
-           1.72
-          ]
-         },
-         "hop": [
-          [
-           8.0,
-           0.72,
-           1.3
-          ],
-          [
-           8.3,
-           0.86,
-           1.72
-          ]
-         ]
-        },
-        {
-         "ten": "than-hong-p-loe",
-         "tam": [
-          7.3,
-          1.125,
-          2.285
-         ],
-         "kt": [
-          3.2,
-          0.35,
-          0.67
-         ],
-         "xoay_do": [
-          0.0,
-          0.0,
-          0.0
-         ],
-         "truc": [
-          0.0,
-          0.0,
-          1.0
-         ],
-         "gan": {
-          "vao": "than-hong-p-sau",
-          "mat": "mặt ngoài, trên cặp bánh sau",
-          "diem": [
-           7.3,
-           0.95,
-           2.2
-          ]
-         },
-         "hop": [
-          [
-           5.7,
-           0.95,
-           1.95
-          ],
-          [
-           8.9,
-           1.3,
-           2.62
-          ]
-         ]
-        }
-       ]
-      },
-      "nguon_vi_tri": "b2/khoi.py"
-     },
-     {
-      "id": "than-noc",
-      "ten": "Nóc",
-      "trang_thai": "cho",
-      "vi_tri": {
-       "he": "m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
-       "hop": [
-        [
-         3.9,
-         -0.85,
-         2.6
-        ],
-        [
-         9.0,
-         0.85,
-         2.78
-        ]
-       ],
-       "khoi": [
-        {
-         "ten": "than-noc",
-         "tam": [
-          6.45,
-          0.0,
-          2.69
-         ],
-         "kt": [
-          5.1,
-          1.7,
-          0.18
-         ],
-         "xoay_do": [
-          0.0,
-          0.0,
-          0.0
-         ],
-         "truc": [
-          0.0,
-          0.0,
-          1.0
-         ],
-         "gan": {
-          "vao": "than-loi",
-          "mat": "trên, sau cabin",
-          "diem": [
-           6.0,
-           0,
-           2.42
-          ]
-         },
-         "hop": [
-          [
-           3.9,
-           -0.85,
-           2.6
-          ],
-          [
-           9.0,
-           0.85,
-           2.78
-          ]
-         ]
-        }
-       ]
-      },
-      "nguon_vi_tri": "b2/khoi.py"
-     },
-     {
-      "id": "than-day",
-      "ten": "Đáy",
-      "trang_thai": "cho",
-      "vi_tri": {
-       "he": "m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
-       "hop": [
-        [
-         0.9,
-         -0.72,
-         0.95
-        ],
-        [
-         8.8,
-         0.72,
-         1.38
-        ]
-       ],
-       "khoi": [
-        {
-         "ten": "than-day",
-         "tam": [
-          4.85,
-          0.0,
-          1.165
-         ],
-         "kt": [
-          7.9,
-          1.44,
-          0.43
-         ],
-         "xoay_do": [
-          0.0,
-          0.0,
-          0.0
-         ],
-         "truc": [
-          0.0,
-          0.0,
-          1.0
-         ],
-         "gan": {
-          "vao": "than-loi",
-          "mat": "dưới",
-          "diem": [
-           4.8,
-           0,
-           1.35
-          ]
-         },
-         "hop": [
-          [
-           0.9,
-           -0.72,
-           0.95
-          ],
-          [
-           8.8,
-           0.72,
-           1.38
-          ]
-         ]
-        }
-       ]
-      },
-      "nguon_vi_tri": "b2/khoi.py"
-     }
-    ],
-    "kich_thuoc": "rộng 2,00–2,52 · cao thân 1,72 · gầm 0,49 m",
-    "nguon_kich_thuoc": "b1/kich_thuoc.py",
-    "kt": {
-     "rong_top": {
-      "m": 2.0,
-      "hinh": "top",
-      "truc": "ngang",
-      "px": [
-       78,
-       250
-      ],
-      "px_m": 86.11,
-      "dung_sai": 0.05,
-      "anh": "b1/kt-top.png"
-     },
-     "rong_rear": {
-      "m": 2.52,
-      "hinh": "rear",
-      "truc": "ngang",
-      "px": [
-       75,
-       415
-      ],
-      "px_m": 134.72,
-      "dung_sai": 0.05,
-      "anh": "b1/kt-rear.png"
-     },
-     "cao_than": {
-      "m": 1.72,
-      "hinh": "rear",
-      "truc": "cao",
-      "px": [
-       75,
-       205
-      ],
-      "px_m": 75.62,
-      "dung_sai": 0.05,
-      "anh": "b1/kt-rear.png"
-     },
-     "gam": {
-      "m": 0.49,
-      "hinh": "rear",
-      "truc": "cao",
-      "px": [
-       205,
-       242
-      ],
-      "px_m": 75.62,
-      "dung_sai": 0.05,
-      "anh": "b1/kt-rear.png"
-     }
-    },
-    "vi_tri": {
-     "he": "m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
-     "hop": [
-      [
-       0.95,
-       -0.8,
-       1.35
-      ],
-      [
-       8.75,
-       0.8,
-       2.42
-      ]
-     ],
-     "khoi": [
-      {
-       "ten": "than-loi",
        "tam": [
         4.85,
         0.0,
@@ -6083,11 +5497,6 @@
         0.0,
         0.0,
         0.0
-       ],
-       "truc": [
-        0.0,
-        0.0,
-        1.0
        ],
        "gan": {
         "vao": "",
@@ -6110,60 +5519,619 @@
          2.42
         ]
        ]
-      }
-     ]
-    },
-    "nguon_vi_tri": "b2/khoi.py"
-   },
-   {
-    "id": "cabin",
-    "ten": "Cabin kính đa giác",
-    "trang_thai": "cho",
-    "kich_thuoc": "dài 2,22 × rộng 1,71 m (TOP)",
-    "kt": {
-     "dai_top": {
-      "m": 2.22,
-      "hinh": "top",
-      "truc": "doc",
-      "px": [
-       50,
-       165
-      ],
-      "px_m": 51.71,
-      "dung_sai": 0.05,
-      "anh": "b1/kt-top.png"
-     },
-     "rong_top": {
-      "m": 1.71,
-      "hinh": "top",
-      "truc": "ngang",
-      "px": [
-       93,
-       240
-      ],
-      "px_m": 86.11,
-      "dung_sai": 0.05,
-      "anh": "b1/kt-top.png"
-     }
-    },
-    "nguon_kich_thuoc": "b1/kich_thuoc.py",
-    "vi_tri": {
-     "he": "m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
-     "hop": [
-      [
-       0.95,
-       -0.9,
-       2.42
-      ],
-      [
-       3.95,
-       0.9,
-       2.78
+      },
+      "diem": {
+       "tấm giáp": 11,
+       "bu lông": 60,
+       "đường ghép (m)": 23.11
+      },
+      "anh": [
+       {
+        "ten": "Lõi thân",
+        "url": "anh/cay/k-than-loi.jpg"
+       }
       ]
-     ],
-     "khoi": [
-      {
-       "ten": "cabin",
+     },
+     {
+      "id": "k-than-day",
+      "ten": "Đáy thân",
+      "trang_thai": "xong",
+      "kich_thuoc": "7,9 × 1,44 × 0,43 m",
+      "mo_ta": "Tâm (4,85; 0; 1,17) m · xoay (0; 0; 0)° · dạng vong · khung gầm: tờ phối cảnh thấy tay đòn + lò xo dưới thân",
+      "khop_voi": "gắn vào than-loi · dưới · điểm (4,8; 0; 1,35) m",
+      "nguon": "B2 b2/khoi.json · tấm B3 b3/vi-tri-tam.json · bu lông B5 b5/bu-long.json",
+      "vi_tri": {
+       "he": "m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
+       "tam": [
+        4.85,
+        0.0,
+        1.165
+       ],
+       "kt": [
+        7.9,
+        1.44,
+        0.43
+       ],
+       "xoay_do": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "gan": {
+        "vao": "than-loi",
+        "mat": "dưới",
+        "diem": [
+         4.8,
+         0,
+         1.35
+        ]
+       },
+       "hop": [
+        [
+         0.9,
+         -0.72,
+         0.95
+        ],
+        [
+         8.8,
+         0.72,
+         1.38
+        ]
+       ]
+      },
+      "diem": {
+       "tấm giáp": 11,
+       "bu lông": 80,
+       "đường ghép (m)": 25.87
+      },
+      "anh": [
+       {
+        "ten": "Đáy thân",
+        "url": "anh/cay/k-than-day.jpg"
+       }
+      ]
+     },
+     {
+      "id": "k-than-hong-t",
+      "ten": "Hông trái trước",
+      "trang_thai": "xong",
+      "kich_thuoc": "4,65 × 0,2 × 1,07 m",
+      "mo_ta": "Tâm (3,27; -0,9; 1,89) m · xoay (0; 0; 0)° · dạng vong · nửa trước: gầm 1,34 · đai 2,4 (chiếu ngược tờ phối cảnh)",
+      "khop_voi": "gắn vào than-loi · hông trái · điểm (3,2; -0,8; 1,9) m",
+      "nguon": "B2 b2/khoi.json · tấm B3 b3/vi-tri-tam.json · bu lông B5 b5/bu-long.json",
+      "vi_tri": {
+       "he": "m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
+       "tam": [
+        3.275,
+        -0.9,
+        1.885
+       ],
+       "kt": [
+        4.65,
+        0.2,
+        1.07
+       ],
+       "xoay_do": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "gan": {
+        "vao": "than-loi",
+        "mat": "hông trái",
+        "diem": [
+         3.2,
+         -0.8,
+         1.9
+        ]
+       },
+       "hop": [
+        [
+         0.95,
+         -1.0,
+         1.35
+        ],
+        [
+         5.6,
+         -0.8,
+         2.42
+        ]
+       ]
+      },
+      "diem": {
+       "tấm giáp": 12,
+       "bu lông": 79,
+       "đường ghép (m)": 30.94
+      },
+      "anh": [
+       {
+        "ten": "Hông trái trước",
+        "url": "anh/cay/k-than-hong-t.jpg"
+       }
+      ]
+     },
+     {
+      "id": "k-than-hong-t-sau",
+      "ten": "Hông trái sau",
+      "trang_thai": "xong",
+      "kich_thuoc": "3,35 × 0,2 × 0,88 m",
+      "mo_ta": "Tâm (7,28; -0,9; 2,16) m · xoay (0; 0; 0)° · dạng vong · nửa sau: gầm 1,73 · vai 2,6",
+      "khop_voi": "gắn vào than-loi · hông trái, sau · điểm (7,3; -0,8; 2,1) m",
+      "nguon": "B2 b2/khoi.json · tấm B3 b3/vi-tri-tam.json · bu lông B5 b5/bu-long.json",
+      "vi_tri": {
+       "he": "m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
+       "tam": [
+        7.275,
+        -0.9,
+        2.16
+       ],
+       "kt": [
+        3.35,
+        0.2,
+        0.88
+       ],
+       "xoay_do": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "gan": {
+        "vao": "than-loi",
+        "mat": "hông trái, sau",
+        "diem": [
+         7.3,
+         -0.8,
+         2.1
+        ]
+       },
+       "hop": [
+        [
+         5.6,
+         -1.0,
+         1.72
+        ],
+        [
+         8.95,
+         -0.8,
+         2.6
+        ]
+       ]
+      },
+      "diem": {
+       "tấm giáp": 7,
+       "bu lông": 73,
+       "đường ghép (m)": 22.21
+      },
+      "anh": [
+       {
+        "ten": "Hông trái sau",
+        "url": "anh/cay/k-than-hong-t-sau.jpg"
+       }
+      ]
+     },
+     {
+      "id": "k-than-hoc-gc-t",
+      "ten": "Hốc giảm chấn trái",
+      "trang_thai": "xong",
+      "kich_thuoc": "0,3 × 0,14 × 0,42 m",
+      "mo_ta": "Tâm (8,15; -0,79; 1,51) m · xoay (0; 0; 0)° · dạng vong · vách hốc giảm chấn sau, nằm sau lò xo bánh 3",
+      "khop_voi": "gắn vào than-hong-t-sau · dưới, trước bánh 3 · điểm (8,15; -0,79; 1,72) m",
+      "nguon": "B2 b2/khoi.json · tấm B3 b3/vi-tri-tam.json · bu lông B5 b5/bu-long.json",
+      "vi_tri": {
+       "he": "m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
+       "tam": [
+        8.15,
+        -0.79,
+        1.51
+       ],
+       "kt": [
+        0.3,
+        0.14,
+        0.42
+       ],
+       "xoay_do": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "gan": {
+        "vao": "than-hong-t-sau",
+        "mat": "dưới, trước bánh 3",
+        "diem": [
+         8.15,
+         -0.79,
+         1.72
+        ]
+       },
+       "hop": [
+        [
+         8.0,
+         -0.86,
+         1.3
+        ],
+        [
+         8.3,
+         -0.72,
+         1.72
+        ]
+       ]
+      },
+      "diem": {
+       "tấm giáp": 1,
+       "bu lông": 0,
+       "đường ghép (m)": 0.44
+      },
+      "anh": [
+       {
+        "ten": "Hốc giảm chấn trái",
+        "url": "anh/cay/k-than-hoc-gc-t.jpg"
+       }
+      ]
+     },
+     {
+      "id": "k-than-hong-t-loe",
+      "ten": "Loe hông trái",
+      "trang_thai": "xong",
+      "kich_thuoc": "3,2 × 0,35 × 0,67 m",
+      "mo_ta": "Tâm (7,3; -1,12; 2,29) m · xoay (0; 0; 0)° · dạng vong · hông loe trên cặp bánh 2–3 (REAR ±1,3)",
+      "khop_voi": "gắn vào than-hong-t-sau · mặt ngoài, trên cặp bánh sau · điểm (7,3; -0,95; 2,2) m",
+      "nguon": "B2 b2/khoi.json · tấm B3 b3/vi-tri-tam.json · bu lông B5 b5/bu-long.json",
+      "vi_tri": {
+       "he": "m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
+       "tam": [
+        7.3,
+        -1.125,
+        2.285
+       ],
+       "kt": [
+        3.2,
+        0.35,
+        0.67
+       ],
+       "xoay_do": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "gan": {
+        "vao": "than-hong-t-sau",
+        "mat": "mặt ngoài, trên cặp bánh sau",
+        "diem": [
+         7.3,
+         -0.95,
+         2.2
+        ]
+       },
+       "hop": [
+        [
+         5.7,
+         -1.3,
+         1.95
+        ],
+        [
+         8.9,
+         -0.95,
+         2.62
+        ]
+       ]
+      },
+      "diem": {
+       "tấm giáp": 9,
+       "bu lông": 54,
+       "đường ghép (m)": 20.03
+      },
+      "anh": [
+       {
+        "ten": "Loe hông trái",
+        "url": "anh/cay/k-than-hong-t-loe.jpg"
+       }
+      ]
+     },
+     {
+      "id": "k-than-hong-p",
+      "ten": "Hông phải trước",
+      "trang_thai": "xong",
+      "kich_thuoc": "4,65 × 0,2 × 1,07 m",
+      "mo_ta": "Tâm (3,27; 0,9; 1,89) m · xoay (0; 0; 0)° · dạng vong · nửa trước: gầm 1,34 · đai 2,4 (chiếu ngược tờ phối cảnh)",
+      "khop_voi": "gắn vào than-loi · hông phải · điểm (3,2; 0,8; 1,9) m",
+      "nguon": "B2 b2/khoi.json · tấm B3 b3/vi-tri-tam.json · bu lông B5 b5/bu-long.json",
+      "vi_tri": {
+       "he": "m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
+       "tam": [
+        3.275,
+        0.9,
+        1.885
+       ],
+       "kt": [
+        4.65,
+        0.2,
+        1.07
+       ],
+       "xoay_do": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "gan": {
+        "vao": "than-loi",
+        "mat": "hông phải",
+        "diem": [
+         3.2,
+         0.8,
+         1.9
+        ]
+       },
+       "hop": [
+        [
+         0.95,
+         0.8,
+         1.35
+        ],
+        [
+         5.6,
+         1.0,
+         2.42
+        ]
+       ]
+      },
+      "diem": {
+       "tấm giáp": 12,
+       "bu lông": 61,
+       "đường ghép (m)": 31.3
+      },
+      "anh": [
+       {
+        "ten": "Hông phải trước (đối xứng)",
+        "url": "anh/cay/k-than-hong-p.jpg"
+       }
+      ]
+     },
+     {
+      "id": "k-than-hong-p-sau",
+      "ten": "Hông phải sau",
+      "trang_thai": "xong",
+      "kich_thuoc": "3,35 × 0,2 × 0,88 m",
+      "mo_ta": "Tâm (7,28; 0,9; 2,16) m · xoay (0; 0; 0)° · dạng vong · nửa sau: gầm 1,73 · vai 2,6",
+      "khop_voi": "gắn vào than-loi · hông phải, sau · điểm (7,3; 0,8; 2,1) m",
+      "nguon": "B2 b2/khoi.json · tấm B3 b3/vi-tri-tam.json · bu lông B5 b5/bu-long.json",
+      "vi_tri": {
+       "he": "m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
+       "tam": [
+        7.275,
+        0.9,
+        2.16
+       ],
+       "kt": [
+        3.35,
+        0.2,
+        0.88
+       ],
+       "xoay_do": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "gan": {
+        "vao": "than-loi",
+        "mat": "hông phải, sau",
+        "diem": [
+         7.3,
+         0.8,
+         2.1
+        ]
+       },
+       "hop": [
+        [
+         5.6,
+         0.8,
+         1.72
+        ],
+        [
+         8.95,
+         1.0,
+         2.6
+        ]
+       ]
+      },
+      "diem": {
+       "tấm giáp": 8,
+       "bu lông": 70,
+       "đường ghép (m)": 22.32
+      },
+      "anh": [
+       {
+        "ten": "Hông phải sau (đối xứng)",
+        "url": "anh/cay/k-than-hong-p-sau.jpg"
+       }
+      ]
+     },
+     {
+      "id": "k-than-hoc-gc-p",
+      "ten": "Hốc giảm chấn phải",
+      "trang_thai": "xong",
+      "kich_thuoc": "0,3 × 0,14 × 0,42 m",
+      "mo_ta": "Tâm (8,15; 0,79; 1,51) m · xoay (0; 0; 0)° · dạng vong · vách hốc giảm chấn sau, nằm sau lò xo bánh 3",
+      "khop_voi": "gắn vào than-hong-p-sau · dưới, trước bánh 3 · điểm (8,15; 0,79; 1,72) m",
+      "nguon": "B2 b2/khoi.json · tấm B3 b3/vi-tri-tam.json · bu lông B5 b5/bu-long.json",
+      "vi_tri": {
+       "he": "m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
+       "tam": [
+        8.15,
+        0.79,
+        1.51
+       ],
+       "kt": [
+        0.3,
+        0.14,
+        0.42
+       ],
+       "xoay_do": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "gan": {
+        "vao": "than-hong-p-sau",
+        "mat": "dưới, trước bánh 3",
+        "diem": [
+         8.15,
+         0.79,
+         1.72
+        ]
+       },
+       "hop": [
+        [
+         8.0,
+         0.72,
+         1.3
+        ],
+        [
+         8.3,
+         0.86,
+         1.72
+        ]
+       ]
+      },
+      "diem": {
+       "tấm giáp": 1,
+       "bu lông": 0,
+       "đường ghép (m)": 0.44
+      },
+      "anh": [
+       {
+        "ten": "Hốc giảm chấn phải (đối xứng)",
+        "url": "anh/cay/k-than-hoc-gc-p.jpg"
+       }
+      ]
+     },
+     {
+      "id": "k-than-hong-p-loe",
+      "ten": "Loe hông phải",
+      "trang_thai": "xong",
+      "kich_thuoc": "3,2 × 0,35 × 0,67 m",
+      "mo_ta": "Tâm (7,3; 1,12; 2,29) m · xoay (0; 0; 0)° · dạng vong · hông loe trên cặp bánh 2–3 (REAR ±1,3)",
+      "khop_voi": "gắn vào than-hong-p-sau · mặt ngoài, trên cặp bánh sau · điểm (7,3; 0,95; 2,2) m",
+      "nguon": "B2 b2/khoi.json · tấm B3 b3/vi-tri-tam.json · bu lông B5 b5/bu-long.json",
+      "vi_tri": {
+       "he": "m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
+       "tam": [
+        7.3,
+        1.125,
+        2.285
+       ],
+       "kt": [
+        3.2,
+        0.35,
+        0.67
+       ],
+       "xoay_do": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "gan": {
+        "vao": "than-hong-p-sau",
+        "mat": "mặt ngoài, trên cặp bánh sau",
+        "diem": [
+         7.3,
+         0.95,
+         2.2
+        ]
+       },
+       "hop": [
+        [
+         5.7,
+         0.95,
+         1.95
+        ],
+        [
+         8.9,
+         1.3,
+         2.62
+        ]
+       ]
+      },
+      "diem": {
+       "tấm giáp": 13,
+       "bu lông": 52,
+       "đường ghép (m)": 22.73
+      },
+      "anh": [
+       {
+        "ten": "Loe hông phải (đối xứng)",
+        "url": "anh/cay/k-than-hong-p-loe.jpg"
+       }
+      ]
+     },
+     {
+      "id": "k-than-noc",
+      "ten": "Nóc",
+      "trang_thai": "xong",
+      "kich_thuoc": "5,1 × 1,7 × 0,18 m",
+      "mo_ta": "Tâm (6,45; 0; 2,69) m · xoay (0; 0; 0)° · dạng vong · sàn nóc sau + khối nổi giữa",
+      "khop_voi": "gắn vào than-loi · trên, sau cabin · điểm (6; 0; 2,42) m",
+      "nguon": "B2 b2/khoi.json · tấm B3 b3/vi-tri-tam.json · bu lông B5 b5/bu-long.json",
+      "vi_tri": {
+       "he": "m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
+       "tam": [
+        6.45,
+        0.0,
+        2.69
+       ],
+       "kt": [
+        5.1,
+        1.7,
+        0.18
+       ],
+       "xoay_do": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "gan": {
+        "vao": "than-loi",
+        "mat": "trên, sau cabin",
+        "diem": [
+         6.0,
+         0,
+         2.42
+        ]
+       },
+       "hop": [
+        [
+         3.9,
+         -0.85,
+         2.6
+        ],
+        [
+         9.0,
+         0.85,
+         2.78
+        ]
+       ]
+      },
+      "diem": {
+       "tấm giáp": 71,
+       "bu lông": 408,
+       "đường ghép (m)": 155.17
+      },
+      "anh": [
+       {
+        "ten": "Nóc",
+        "url": "anh/cay/k-than-noc.jpg"
+       }
+      ]
+     },
+     {
+      "id": "k-cabin",
+      "ten": "Cabin",
+      "trang_thai": "xong",
+      "kich_thuoc": "3 × 1,8 × 0,36 m",
+      "mo_ta": "Tâm (2,45; 0; 2,6) m · xoay (0; 0; 0)° · dạng vong",
+      "khop_voi": "gắn vào than-loi · trên, trước · điểm (2,4; 0; 2,42) m",
+      "nguon": "B2 b2/khoi.json · tấm B3 b3/vi-tri-tam.json · bu lông B5 b5/bu-long.json",
+      "vi_tri": {
+       "he": "m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
        "tam": [
         2.45,
         0.0,
@@ -6178,11 +6146,6 @@
         0.0,
         0.0,
         0.0
-       ],
-       "truc": [
-        0.0,
-        0.0,
-        1.0
        ],
        "gan": {
         "vao": "than-loi",
@@ -6205,72 +6168,29 @@
          2.78
         ]
        ]
-      }
-     ]
-    },
-    "nguon_vi_tri": "b2/khoi.py"
-   },
-   {
-    "id": "mui",
-    "ten": "Mũi lục giác",
-    "con": [
-     {
-      "id": "mui-luoi",
-      "ten": "Lưới tản nhiệt",
-      "trang_thai": "cho"
-     },
-     {
-      "id": "mui-den",
-      "ten": "Cụm đèn mũi",
-      "so_luong": 6,
-      "trang_thai": "cho"
-     }
-    ],
-    "kich_thuoc": "dài 0,87 × rộng 1,30 m (TOP)",
-    "kt": {
-     "dai_top": {
-      "m": 0.87,
-      "hinh": "top",
-      "truc": "doc",
-      "px": [
-       5,
-       50
-      ],
-      "px_m": 51.71,
-      "dung_sai": 0.05,
-      "anh": "b1/kt-top.png"
-     },
-     "rong_top": {
-      "m": 1.3,
-      "hinh": "top",
-      "truc": "ngang",
-      "px": [
-       113,
-       225
-      ],
-      "px_m": 86.11,
-      "dung_sai": 0.05,
-      "anh": "b1/kt-top.png"
-     }
-    },
-    "nguon_kich_thuoc": "b1/kich_thuoc.py",
-    "vi_tri": {
-     "he": "m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
-     "hop": [
-      [
-       0.0,
-       -1.0,
-       0.85
-      ],
-      [
-       0.95,
-       1.0,
-       2.42
+      },
+      "diem": {
+       "tấm giáp": 52,
+       "bu lông": 283,
+       "đường ghép (m)": 99.4
+      },
+      "anh": [
+       {
+        "ten": "Cabin",
+        "url": "anh/cay/k-cabin.jpg"
+       }
       ]
-     ],
-     "khoi": [
-      {
-       "ten": "mui",
+     },
+     {
+      "id": "k-mui",
+      "ten": "Mũi",
+      "trang_thai": "xong",
+      "kich_thuoc": "0,95 × 2 × 1,57 m",
+      "mo_ta": "Tâm (0,47; 0; 1,64) m · xoay (0; 0; 0)° · dạng vong",
+      "khop_voi": "gắn vào than-loi · trước · điểm (0,95; 0; 1,6) m",
+      "nguon": "B2 b2/khoi.json · tấm B3 b3/vi-tri-tam.json · bu lông B5 b5/bu-long.json",
+      "vi_tri": {
+       "he": "m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
        "tam": [
         0.475,
         0.0,
@@ -6285,11 +6205,6 @@
         0.0,
         0.0,
         0.0
-       ],
-       "truc": [
-        0.0,
-        0.0,
-        1.0
        ],
        "gan": {
         "vao": "than-loi",
@@ -6312,161 +6227,29 @@
          2.42
         ]
        ]
-      }
-     ]
-    },
-    "nguon_vi_tri": "b2/khoi.py"
-   },
-   {
-    "id": "duoi",
-    "ten": "Đuôi",
-    "con": [
-     {
-      "id": "duoi-cua",
-      "ten": "Cửa sau",
-      "trang_thai": "cho",
-      "kich_thuoc": "rộng 0,89 × cao 1,32 m (REAR)",
-      "kt": {
-       "rong_rear": {
-        "m": 0.89,
-        "hinh": "rear",
-        "truc": "ngang",
-        "px": [
-         190,
-         310
-        ],
-        "px_m": 134.72,
-        "dung_sai": 0.05,
-        "anh": "b1/kt-rear.png"
-       },
-       "cao_rear": {
-        "m": 1.32,
-        "hinh": "rear",
-        "truc": "cao",
-        "px": [
-         45,
-         145
-        ],
-        "px_m": 75.62,
-        "dung_sai": 0.05,
-        "anh": "b1/kt-rear.png"
-       }
       },
-      "nguon_kich_thuoc": "b1/kich_thuoc.py",
+      "diem": {
+       "tấm giáp": 33,
+       "bu lông": 73,
+       "đường ghép (m)": 46.68
+      },
+      "anh": [
+       {
+        "ten": "Mũi",
+        "url": "anh/cay/k-mui.jpg"
+       }
+      ]
+     },
+     {
+      "id": "k-duoi",
+      "ten": "Đuôi",
+      "trang_thai": "xong",
+      "kich_thuoc": "0,31 × 2 × 0,88 m",
+      "mo_ta": "Tâm (8,9; 0; 2,16) m · xoay (0; 0; 0)° · dạng vong",
+      "khop_voi": "gắn vào than-loi · sau · điểm (8,75; 0; 2,1) m",
+      "nguon": "B2 b2/khoi.json · tấm B3 b3/vi-tri-tam.json · bu lông B5 b5/bu-long.json",
       "vi_tri": {
        "he": "m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
-       "hop": [
-        [
-         9.02,
-         -0.42,
-         1.85
-        ],
-        [
-         9.1,
-         0.42,
-         2.5
-        ]
-       ],
-       "khoi": [
-        {
-         "ten": "duoi-cua",
-         "tam": [
-          9.06,
-          0.0,
-          2.175
-         ],
-         "kt": [
-          0.08,
-          0.84,
-          0.65
-         ],
-         "xoay_do": [
-          0.0,
-          0.0,
-          0.0
-         ],
-         "truc": [
-          0.0,
-          0.0,
-          1.0
-         ],
-         "gan": {
-          "vao": "duoi",
-          "mat": "mặt sau",
-          "diem": [
-           9.04,
-           0,
-           2.15
-          ]
-         },
-         "hop": [
-          [
-           9.02,
-           -0.42,
-           1.85
-          ],
-          [
-           9.1,
-           0.42,
-           2.5
-          ]
-         ]
-        }
-       ]
-      },
-      "nguon_vi_tri": "b2/khoi.py"
-     },
-     {
-      "id": "duoi-den",
-      "ten": "Đèn sau",
-      "trang_thai": "cho"
-     }
-    ],
-    "kich_thuoc": "dài 1,62 × rộng 1,18 m (TOP)",
-    "kt": {
-     "dai_top": {
-      "m": 1.62,
-      "hinh": "top",
-      "truc": "doc",
-      "px": [
-       345,
-       429
-      ],
-      "px_m": 51.71,
-      "dung_sai": 0.05,
-      "anh": "b1/kt-top.png"
-     },
-     "rong_top": {
-      "m": 1.18,
-      "hinh": "top",
-      "truc": "ngang",
-      "px": [
-       120,
-       222
-      ],
-      "px_m": 86.11,
-      "dung_sai": 0.05,
-      "anh": "b1/kt-top.png"
-     }
-    },
-    "nguon_kich_thuoc": "b1/kich_thuoc.py",
-    "vi_tri": {
-     "he": "m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
-     "hop": [
-      [
-       8.75,
-       -1.0,
-       1.72
-      ],
-      [
-       9.06,
-       1.0,
-       2.6
-      ]
-     ],
-     "khoi": [
-      {
-       "ten": "duoi",
        "tam": [
         8.905,
         0.0,
@@ -6481,11 +6264,6 @@
         0.0,
         0.0,
         0.0
-       ],
-       "truc": [
-        0.0,
-        0.0,
-        1.0
        ],
        "gan": {
         "vao": "than-loi",
@@ -6508,299 +6286,88 @@
          2.6
         ]
        ]
-      }
-     ]
-    },
-    "nguon_vi_tri": "b2/khoi.py"
-   },
-   {
-    "id": "be-phong",
-    "ten": "Bệ phóng tên lửa",
-    "con": [
-     {
-      "id": "bp-hop",
-      "ten": "Hộp phóng",
-      "trang_thai": "cho",
-      "vi_tri": {
-       "he": "m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
-       "hop": [
-        [
-         4.64,
-         -1.029,
-         2.911
-        ],
-        [
-         7.87,
-         1.029,
-         3.529
-        ]
-       ],
-       "khoi": [
-        {
-         "ten": "bp-hop-t",
-         "tam": [
-          6.255,
-          -0.72,
-          3.22
-         ],
-         "kt": [
-          3.23,
-          0.618,
-          0.618
-         ],
-         "xoay_do": [
-          -0.0,
-          90.0,
-          0.0
-         ],
-         "truc": [
-          1.0,
-          0.0,
-          0.0
-         ],
-         "gan": {
-          "vao": "bp-de-t",
-          "mat": "trên",
-          "diem": [
-           6.25,
-           -0.72,
-           2.92
-          ]
-         },
-         "hop": [
-          [
-           4.64,
-           -1.029,
-           2.911
-          ],
-          [
-           7.87,
-           -0.411,
-           3.529
-          ]
-         ]
-        },
-        {
-         "ten": "bp-hop-p",
-         "tam": [
-          6.255,
-          0.72,
-          3.22
-         ],
-         "kt": [
-          3.23,
-          0.618,
-          0.618
-         ],
-         "xoay_do": [
-          -0.0,
-          90.0,
-          0.0
-         ],
-         "truc": [
-          1.0,
-          0.0,
-          0.0
-         ],
-         "gan": {
-          "vao": "bp-de-p",
-          "mat": "trên",
-          "diem": [
-           6.25,
-           0.72,
-           2.92
-          ]
-         },
-         "hop": [
-          [
-           4.64,
-           0.411,
-           2.911
-          ],
-          [
-           7.87,
-           1.029,
-           3.529
-          ]
-         ]
-        }
-       ]
       },
-      "nguon_vi_tri": "b2/khoi.py"
-     },
-     {
-      "id": "bp-ong",
-      "ten": "Ống phóng",
-      "so_luong": 10,
-      "nguon": "theo bản vẽ (bảng ghi 12)",
-      "trang_thai": "cho"
-     },
-     {
-      "id": "bp-de",
-      "ten": "Đế xoay",
-      "trang_thai": "cho",
-      "vi_tri": {
-       "he": "m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
-       "hop": [
-        [
-         5.6,
-         -0.92,
-         2.78
-        ],
-        [
-         6.9,
-         0.92,
-         2.92
-        ]
-       ],
-       "khoi": [
-        {
-         "ten": "bp-de-t",
-         "tam": [
-          6.25,
-          -0.72,
-          2.85
-         ],
-         "kt": [
-          1.3,
-          0.4,
-          0.14
-         ],
-         "xoay_do": [
-          0.0,
-          0.0,
-          0.0
-         ],
-         "truc": [
-          0.0,
-          0.0,
-          1.0
-         ],
-         "gan": {
-          "vao": "than-noc",
-          "mat": "trên, mép trái",
-          "diem": [
-           6.25,
-           -0.72,
-           2.78
-          ]
-         },
-         "hop": [
-          [
-           5.6,
-           -0.92,
-           2.78
-          ],
-          [
-           6.9,
-           -0.52,
-           2.92
-          ]
-         ]
-        },
-        {
-         "ten": "bp-de-p",
-         "tam": [
-          6.25,
-          0.72,
-          2.85
-         ],
-         "kt": [
-          1.3,
-          0.4,
-          0.14
-         ],
-         "xoay_do": [
-          0.0,
-          0.0,
-          0.0
-         ],
-         "truc": [
-          0.0,
-          0.0,
-          1.0
-         ],
-         "gan": {
-          "vao": "than-noc",
-          "mat": "trên, mép phải",
-          "diem": [
-           6.25,
-           0.72,
-           2.78
-          ]
-         },
-         "hop": [
-          [
-           5.6,
-           0.52,
-           2.78
-          ],
-          [
-           6.9,
-           0.92,
-           2.92
-          ]
-         ]
-        }
-       ]
+      "diem": {
+       "tấm giáp": 32,
+       "bu lông": 19,
+       "đường ghép (m)": 28.02
       },
-      "nguon_vi_tri": "b2/khoi.py"
-     }
-    ],
-    "kich_thuoc": "rộng ~0,56 m (REAR; TOP không vẽ bệ)",
-    "nguon_kich_thuoc": "b1/kich_thuoc.py",
-    "kt": {
-     "rong_rear": {
-      "m": 0.56,
-      "hinh": "rear",
-      "truc": "ngang",
-      "px": [
-       105,
-       180
-      ],
-      "px_m": 134.72,
-      "dung_sai": 0.05,
-      "anh": "b1/kt-rear.png"
-     }
-    }
-   },
-   {
-    "id": "den-noc",
-    "ten": "Dàn đèn nóc",
-    "trang_thai": "cho",
-    "kich_thuoc": "rộng 0,66 m (REAR)",
-    "kt": {
-     "rong_rear": {
-      "m": 0.66,
-      "hinh": "rear",
-      "truc": "ngang",
-      "px": [
-       213,
-       302
-      ],
-      "px_m": 134.72,
-      "dung_sai": 0.05,
-      "anh": "b1/kt-rear.png"
-     }
-    },
-    "nguon_kich_thuoc": "b1/kich_thuoc.py",
-    "vi_tri": {
-     "he": "m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
-     "hop": [
-      [
-       1.5,
-       -0.6,
-       2.78
-      ],
-      [
-       3.8,
-       0.6,
-       3.25
+      "anh": [
+       {
+        "ten": "Đuôi",
+        "url": "anh/cay/k-duoi.jpg"
+       }
       ]
-     ],
-     "khoi": [
-      {
-       "ten": "den-noc",
+     },
+     {
+      "id": "k-duoi-cua",
+      "ten": "Cửa đuôi",
+      "trang_thai": "xong",
+      "kich_thuoc": "0,08 × 0,84 × 0,65 m",
+      "mo_ta": "Tâm (9,06; 0; 2,17) m · xoay (0; 0; 0)° · dạng vong · cửa sau",
+      "khop_voi": "gắn vào duoi · mặt sau · điểm (9,04; 0; 2,15) m",
+      "nguon": "B2 b2/khoi.json · tấm B3 b3/vi-tri-tam.json · bu lông B5 b5/bu-long.json",
+      "vi_tri": {
+       "he": "m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
+       "tam": [
+        9.06,
+        0.0,
+        2.175
+       ],
+       "kt": [
+        0.08,
+        0.84,
+        0.65
+       ],
+       "xoay_do": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "gan": {
+        "vao": "duoi",
+        "mat": "mặt sau",
+        "diem": [
+         9.04,
+         0,
+         2.15
+        ]
+       },
+       "hop": [
+        [
+         9.02,
+         -0.42,
+         1.85
+        ],
+        [
+         9.1,
+         0.42,
+         2.5
+        ]
+       ]
+      },
+      "diem": {
+       "tấm giáp": 9,
+       "bu lông": 25,
+       "đường ghép (m)": 20.91
+      },
+      "anh": [
+       {
+        "ten": "Cửa đuôi",
+        "url": "anh/cay/k-duoi-cua.jpg"
+       }
+      ]
+     },
+     {
+      "id": "k-den-noc",
+      "ten": "Giá đèn nóc",
+      "trang_thai": "xong",
+      "kich_thuoc": "1,2 × 1,2 × 0,14 m",
+      "mo_ta": "Tâm (2,1; 0; 2,85) m · xoay (0; 0; 0)° · dạng vong",
+      "khop_voi": "gắn vào cabin · nóc · điểm (2,1; 0; 2,78) m",
+      "nguon": "B2 b2/khoi.json · tấm B3 b3/vi-tri-tam.json · bu lông B5 b5/bu-long.json",
+      "vi_tri": {
+       "he": "m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
        "tam": [
         2.1,
         0.0,
@@ -6815,11 +6382,6 @@
         0.0,
         0.0,
         0.0
-       ],
-       "truc": [
-        0.0,
-        0.0,
-        1.0
        ],
        "gan": {
         "vao": "cabin",
@@ -6843,8 +6405,28 @@
         ]
        ]
       },
-      {
-       "ten": "den-noc-gia",
+      "diem": {
+       "tấm giáp": 5,
+       "bu lông": 0,
+       "đường ghép (m)": 0
+      },
+      "anh": [
+       {
+        "ten": "Giá đèn nóc",
+        "url": "anh/cay/k-den-noc.jpg"
+       }
+      ]
+     },
+     {
+      "id": "k-den-noc-gia",
+      "ten": "Gờ giá đèn nóc",
+      "trang_thai": "xong",
+      "kich_thuoc": "1 × 0,9 × 0,47 m",
+      "mo_ta": "Tâm (3,3; 0; 3,02) m · xoay (0; 0; 0)° · dạng vong · giá đèn cao hai tầng; tờ REAR thấy 4 đèn tròn + thanh đèn",
+      "khop_voi": "gắn vào cabin · nóc · điểm (3,3; 0; 2,78) m",
+      "nguon": "B2 b2/khoi.json · tấm B3 b3/vi-tri-tam.json · bu lông B5 b5/bu-long.json",
+      "vi_tri": {
+       "he": "m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
        "tam": [
         3.3,
         0.0,
@@ -6859,11 +6441,6 @@
         0.0,
         0.0,
         0.0
-       ],
-       "truc": [
-        0.0,
-        0.0,
-        1.0
        ],
        "gan": {
         "vao": "cabin",
@@ -6886,1480 +6463,3835 @@
          3.25
         ]
        ]
-      }
-     ]
-    },
-    "nguon_vi_tri": "b2/khoi.py"
+      },
+      "diem": {
+       "tấm giáp": 4,
+       "bu lông": 0,
+       "đường ghép (m)": 0.77
+      },
+      "anh": [
+       {
+        "ten": "Gờ giá đèn nóc",
+        "url": "anh/cay/k-den-noc-gia.jpg"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "treo",
+    "ten": "Treo & bánh",
+    "so_luong": 6,
+    "con": [
+     {
+      "id": "treo-1t",
+      "ten": "Cụm treo 1t",
+      "so_luong": 1,
+      "con": [
+       {
+        "id": "banh-1t",
+        "ten": "Bánh 1t",
+        "trang_thai": "xong",
+        "kich_thuoc": "1,77 × 0,7 × 1,77 m",
+        "mo_ta": "Tâm (1,3; -1,42; 0,9) m · xoay (0; 0; 180)°",
+        "khop_voi": "gắn vào giam-chan-1t · đầu dưới (đùm trong) · điểm (1,3; -0,95; 0,9) m",
+        "nguon": "B4 b4/banh.json (cỡ từ B2)",
+        "vi_tri": {
+         "he": "m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
+         "tam": [
+          1.3,
+          -1.42,
+          0.895
+         ],
+         "kt": [
+          1.768,
+          0.7,
+          1.768
+         ],
+         "xoay_do": [
+          0,
+          0,
+          180
+         ],
+         "gan": {
+          "vao": "giam-chan-1t",
+          "mat": "đầu dưới (đùm trong)",
+          "diem": [
+           1.3,
+           -0.95,
+           0.895
+          ]
+         },
+         "hop": [
+          [
+           0.416,
+           -1.77,
+           0.011
+          ],
+          [
+           2.184,
+           -1.07,
+           1.779
+          ]
+         ]
+        },
+        "anh": [
+         {
+          "ten": "Bánh 1t",
+          "url": "anh/cay/banh-1t.jpg"
+         }
+        ]
+       },
+       {
+        "id": "tay-don-1t",
+        "ten": "Tay đòn 1t",
+        "trang_thai": "xong",
+        "kich_thuoc": "0,4 × 0,25 × 0,2 m",
+        "mo_ta": "Tâm (1,3; -0,82; 0,96) m · xoay (0; 0; 0)° · đầu ngoài gắn vào banh-1t · đùm trong · điểm (1,3; -0,98; 0,9) m",
+        "khop_voi": "gắn vào than-day · đáy trái · điểm (1,3; -0,68; 1,02) m",
+        "nguon": "B4 b4/giam-chan.json · khớp B6 b6/rig.json",
+        "vi_tri": {
+         "he": "m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
+         "tam": [
+          1.3,
+          -0.82,
+          0.958
+         ],
+         "kt": [
+          0.3999999999999999,
+          0.25,
+          0.2
+         ],
+         "xoay_do": [
+          0,
+          0,
+          0
+         ],
+         "gan": {
+          "vao": "than-day",
+          "mat": "đáy trái",
+          "diem": [
+           1.3,
+           -0.68,
+           1.02
+          ]
+         },
+         "hop": [
+          [
+           1.1,
+           -0.945,
+           0.858
+          ],
+          [
+           1.5,
+           -0.695,
+           1.058
+          ]
+         ]
+        },
+        "diem": {
+         "lên (°)": 6.0,
+         "xuống (°)": 10.5,
+         "bánh lên (m)": 0.078,
+         "bánh xuống (m)": 0.133
+        },
+        "ket_qua": "Khớp khop-treo-1t quanh trục (1; 0; 0) tại (1,3; -0,68; 1,02) · lên 6° chặn bởi va chạm bu-long·than-hong-t-ghep · xuống 10,5° chặn bởi va chạm than-hong-t",
+        "anh": [
+         {
+          "ten": "Tay đòn 1t",
+          "url": "anh/cay/tay-don-1t.jpg"
+         }
+        ]
+       },
+       {
+        "id": "giam-chan-1t-1",
+        "ten": "Giảm chấn 1t-1",
+        "trang_thai": "xong",
+        "kich_thuoc": "0,14 × 0,14 × 0,61 m",
+        "mo_ta": "Tâm (2,05; -0,94; 1,02) m · xoay (-6,5; 0; 0)° · dài nghỉ 0,614 m · chân gắn vào tay-don-1t · mắt đòn gánh (chân) · điểm (2,05; -0,98; 0,72) m",
+        "khop_voi": "gắn vào than-hong-t · giá treo hông (đỉnh) · điểm (2,05; -0,91; 1,33) m",
+        "nguon": "B4 b4/giam-chan.json",
+        "vi_tri": {
+         "he": "m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
+         "tam": [
+          2.05,
+          -0.945,
+          1.025
+         ],
+         "kt": [
+          0.14,
+          0.14,
+          0.614
+         ],
+         "xoay_do": [
+          -6.5,
+          0.0,
+          0.0
+         ],
+         "gan": {
+          "vao": "than-hong-t",
+          "mat": "giá treo hông (đỉnh)",
+          "diem": [
+           2.05,
+           -0.91,
+           1.33
+          ]
+         },
+         "hop": [
+          [
+           1.9799999999999998,
+           -1.015,
+           0.718
+          ],
+          [
+           2.1199999999999997,
+           -0.875,
+           1.3319999999999999
+          ]
+         ]
+        },
+        "anh": [
+         {
+          "ten": "Giảm chấn 1t-1",
+          "url": "anh/cay/giam-chan-1t-1.jpg"
+         }
+        ]
+       },
+       {
+        "id": "giam-chan-1t-2",
+        "ten": "Giảm chấn 1t-2",
+        "trang_thai": "xong",
+        "kich_thuoc": "0,14 × 0,14 × 0,61 m",
+        "mo_ta": "Tâm (2,3; -0,94; 1,02) m · xoay (-6,5; 0; 0)° · dài nghỉ 0,614 m · chân gắn vào tay-don-1t · mắt đòn gánh (chân) · điểm (2,3; -0,98; 0,72) m",
+        "khop_voi": "gắn vào than-hong-t · giá treo hông (đỉnh) · điểm (2,3; -0,91; 1,33) m",
+        "nguon": "B4 b4/giam-chan.json",
+        "vi_tri": {
+         "he": "m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
+         "tam": [
+          2.3,
+          -0.945,
+          1.025
+         ],
+         "kt": [
+          0.14,
+          0.14,
+          0.614
+         ],
+         "xoay_do": [
+          -6.5,
+          0.0,
+          0.0
+         ],
+         "gan": {
+          "vao": "than-hong-t",
+          "mat": "giá treo hông (đỉnh)",
+          "diem": [
+           2.3,
+           -0.91,
+           1.33
+          ]
+         },
+         "hop": [
+          [
+           2.23,
+           -1.015,
+           0.718
+          ],
+          [
+           2.3699999999999997,
+           -0.875,
+           1.3319999999999999
+          ]
+         ]
+        },
+        "anh": [
+         {
+          "ten": "Giảm chấn 1t-2",
+          "url": "anh/cay/giam-chan-1t-2.jpg"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "treo-2t",
+      "ten": "Cụm treo 2t",
+      "so_luong": 1,
+      "con": [
+       {
+        "id": "banh-2t",
+        "ten": "Bánh 2t",
+        "trang_thai": "xong",
+        "kich_thuoc": "1,77 × 0,7 × 1,77 m",
+        "mo_ta": "Tâm (6,45; -1,42; 0,9) m · xoay (0; 0; 180)°",
+        "khop_voi": "gắn vào giam-chan-2t · đầu dưới (đùm trong) · điểm (6,45; -0,95; 0,9) m",
+        "nguon": "B4 b4/banh.json (cỡ từ B2)",
+        "vi_tri": {
+         "he": "m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
+         "tam": [
+          6.45,
+          -1.42,
+          0.895
+         ],
+         "kt": [
+          1.768,
+          0.7,
+          1.768
+         ],
+         "xoay_do": [
+          0,
+          0,
+          180
+         ],
+         "gan": {
+          "vao": "giam-chan-2t",
+          "mat": "đầu dưới (đùm trong)",
+          "diem": [
+           6.45,
+           -0.95,
+           0.895
+          ]
+         },
+         "hop": [
+          [
+           5.566,
+           -1.77,
+           0.011
+          ],
+          [
+           7.334,
+           -1.07,
+           1.779
+          ]
+         ]
+        },
+        "anh": [
+         {
+          "ten": "Bánh 2t",
+          "url": "anh/cay/banh-2t.jpg"
+         }
+        ]
+       },
+       {
+        "id": "tay-don-2t",
+        "ten": "Tay đòn 2t",
+        "trang_thai": "loi",
+        "kich_thuoc": "0,4 × 0,25 × 0,2 m",
+        "mo_ta": "Tâm (6,45; -0,82; 0,96) m · xoay (0; 0; 0)° · đầu ngoài gắn vào banh-2t · đùm trong · điểm (6,45; -0,98; 0,9) m",
+        "khop_voi": "gắn vào than-day · đáy trái · điểm (6,45; -0,68; 1,02) m",
+        "nguon": "B4 b4/giam-chan.json · khớp B6 b6/rig.json",
+        "vi_tri": {
+         "he": "m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
+         "tam": [
+          6.45,
+          -0.82,
+          0.958
+         ],
+         "kt": [
+          0.3999999999999999,
+          0.25,
+          0.2
+         ],
+         "xoay_do": [
+          0,
+          0,
+          0
+         ],
+         "gan": {
+          "vao": "than-day",
+          "mat": "đáy trái",
+          "diem": [
+           6.45,
+           -0.68,
+           1.02
+          ]
+         },
+         "hop": [
+          [
+           6.25,
+           -0.945,
+           0.858
+          ],
+          [
+           6.65,
+           -0.695,
+           1.058
+          ]
+         ]
+        },
+        "diem": {
+         "lên (°)": 2.0,
+         "xuống (°)": 10.5,
+         "bánh lên (m)": 0.026,
+         "bánh xuống (m)": 0.133
+        },
+        "ket_qua": "Khớp khop-treo-2t quanh trục (1; 0; 0) tại (6,45; -0,68; 1,02) · lên 2° chặn bởi va chạm cap-bo-sau-t-kep — HÀNH TRÌNH LÊN QUÁ NGẮN, cần nới · xuống 10,5° chặn bởi va chạm than-hong-t-sau",
+        "anh": [
+         {
+          "ten": "Tay đòn 2t",
+          "url": "anh/cay/tay-don-2t.jpg"
+         }
+        ]
+       },
+       {
+        "id": "giam-chan-2t-1",
+        "ten": "Giảm chấn 2t-1",
+        "trang_thai": "xong",
+        "kich_thuoc": "0,14 × 0,14 × 0,98 m",
+        "mo_ta": "Tâm (5,7; -0,94; 1,21) m · xoay (-4,1; 0; 0)° · dài nghỉ 0,982 m · chân gắn vào tay-don-2t · mắt đòn gánh (chân) · điểm (5,7; -0,98; 0,72) m",
+        "khop_voi": "gắn vào than-hong-t · giá treo hông (đỉnh) · điểm (5,7; -0,91; 1,7) m",
+        "nguon": "B4 b4/giam-chan.json",
+        "vi_tri": {
+         "he": "m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
+         "tam": [
+          5.7,
+          -0.945,
+          1.21
+         ],
+         "kt": [
+          0.14,
+          0.14,
+          0.982
+         ],
+         "xoay_do": [
+          -4.1,
+          0.0,
+          0.0
+         ],
+         "gan": {
+          "vao": "than-hong-t",
+          "mat": "giá treo hông (đỉnh)",
+          "diem": [
+           5.7,
+           -0.91,
+           1.7
+          ]
+         },
+         "hop": [
+          [
+           5.63,
+           -1.015,
+           0.719
+          ],
+          [
+           5.7700000000000005,
+           -0.875,
+           1.701
+          ]
+         ]
+        },
+        "anh": [
+         {
+          "ten": "Giảm chấn 2t-1",
+          "url": "anh/cay/giam-chan-2t-1.jpg"
+         }
+        ]
+       },
+       {
+        "id": "giam-chan-2t-2",
+        "ten": "Giảm chấn 2t-2",
+        "trang_thai": "xong",
+        "kich_thuoc": "0,14 × 0,14 × 0,61 m",
+        "mo_ta": "Tâm (5,45; -0,94; 1,02) m · xoay (-6,5; 0; 0)° · dài nghỉ 0,614 m · chân gắn vào tay-don-2t · mắt đòn gánh (chân) · điểm (5,45; -0,98; 0,72) m",
+        "khop_voi": "gắn vào than-hong-t · giá treo hông (đỉnh) · điểm (5,45; -0,91; 1,33) m",
+        "nguon": "B4 b4/giam-chan.json",
+        "vi_tri": {
+         "he": "m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
+         "tam": [
+          5.45,
+          -0.945,
+          1.025
+         ],
+         "kt": [
+          0.14,
+          0.14,
+          0.614
+         ],
+         "xoay_do": [
+          -6.5,
+          0.0,
+          0.0
+         ],
+         "gan": {
+          "vao": "than-hong-t",
+          "mat": "giá treo hông (đỉnh)",
+          "diem": [
+           5.45,
+           -0.91,
+           1.33
+          ]
+         },
+         "hop": [
+          [
+           5.38,
+           -1.015,
+           0.718
+          ],
+          [
+           5.5200000000000005,
+           -0.875,
+           1.3319999999999999
+          ]
+         ]
+        },
+        "anh": [
+         {
+          "ten": "Giảm chấn 2t-2",
+          "url": "anh/cay/giam-chan-2t-2.jpg"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "treo-3t",
+      "ten": "Cụm treo 3t",
+      "so_luong": 1,
+      "con": [
+       {
+        "id": "banh-3t",
+        "ten": "Bánh 3t",
+        "trang_thai": "xong",
+        "kich_thuoc": "1,77 × 0,7 × 1,77 m",
+        "mo_ta": "Tâm (8,5; -1,42; 0,9) m · xoay (0; 0; 180)°",
+        "khop_voi": "gắn vào giam-chan-3t · đầu dưới (đùm trong) · điểm (8,5; -0,95; 0,9) m",
+        "nguon": "B4 b4/banh.json (cỡ từ B2)",
+        "vi_tri": {
+         "he": "m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
+         "tam": [
+          8.5,
+          -1.42,
+          0.895
+         ],
+         "kt": [
+          1.768,
+          0.7,
+          1.768
+         ],
+         "xoay_do": [
+          0,
+          0,
+          180
+         ],
+         "gan": {
+          "vao": "giam-chan-3t",
+          "mat": "đầu dưới (đùm trong)",
+          "diem": [
+           8.5,
+           -0.95,
+           0.895
+          ]
+         },
+         "hop": [
+          [
+           7.616,
+           -1.77,
+           0.011
+          ],
+          [
+           9.384,
+           -1.07,
+           1.779
+          ]
+         ]
+        },
+        "anh": [
+         {
+          "ten": "Bánh 3t",
+          "url": "anh/cay/banh-3t.jpg"
+         }
+        ]
+       },
+       {
+        "id": "tay-don-3t",
+        "ten": "Tay đòn 3t",
+        "trang_thai": "xong",
+        "kich_thuoc": "0,4 × 0,25 × 0,2 m",
+        "mo_ta": "Tâm (8,5; -0,82; 0,96) m · xoay (0; 0; 0)° · đầu ngoài gắn vào banh-3t · đùm trong · điểm (8,5; -0,98; 0,9) m",
+        "khop_voi": "gắn vào than-day · đáy trái · điểm (8,5; -0,68; 1,02) m",
+        "nguon": "B4 b4/giam-chan.json · khớp B6 b6/rig.json",
+        "vi_tri": {
+         "he": "m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
+         "tam": [
+          8.5,
+          -0.82,
+          0.958
+         ],
+         "kt": [
+          0.3999999999999999,
+          0.25,
+          0.2
+         ],
+         "xoay_do": [
+          0,
+          0,
+          0
+         ],
+         "gan": {
+          "vao": "than-day",
+          "mat": "đáy trái",
+          "diem": [
+           8.5,
+           -0.68,
+           1.02
+          ]
+         },
+         "hop": [
+          [
+           8.3,
+           -0.945,
+           0.858
+          ],
+          [
+           8.7,
+           -0.695,
+           1.058
+          ]
+         ]
+        },
+        "diem": {
+         "lên (°)": 4.5,
+         "xuống (°)": 10.5,
+         "bánh lên (m)": 0.058,
+         "bánh xuống (m)": 0.133
+        },
+        "ket_qua": "Khớp khop-treo-3t quanh trục (1; 0; 0) tại (8,5; -0,68; 1,02) · lên 4,5° chặn bởi va chạm bu-long·than-hong-t-sau-bl · xuống 10,5° chặn bởi va chạm than-hong-t-sau",
+        "anh": [
+         {
+          "ten": "Tay đòn 3t",
+          "url": "anh/cay/tay-don-3t.jpg"
+         }
+        ]
+       },
+       {
+        "id": "giam-chan-3t-1",
+        "ten": "Giảm chấn 3t-1",
+        "trang_thai": "xong",
+        "kich_thuoc": "0,14 × 0,14 × 0,98 m",
+        "mo_ta": "Tâm (7,75; -0,94; 1,21) m · xoay (-4,1; 0; 0)° · dài nghỉ 0,982 m · chân gắn vào tay-don-3t · mắt đòn gánh (chân) · điểm (7,75; -0,98; 0,72) m",
+        "khop_voi": "gắn vào than-hong-t · giá treo hông (đỉnh) · điểm (7,75; -0,91; 1,7) m",
+        "nguon": "B4 b4/giam-chan.json",
+        "vi_tri": {
+         "he": "m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
+         "tam": [
+          7.75,
+          -0.945,
+          1.21
+         ],
+         "kt": [
+          0.14,
+          0.14,
+          0.982
+         ],
+         "xoay_do": [
+          -4.1,
+          0.0,
+          0.0
+         ],
+         "gan": {
+          "vao": "than-hong-t",
+          "mat": "giá treo hông (đỉnh)",
+          "diem": [
+           7.75,
+           -0.91,
+           1.7
+          ]
+         },
+         "hop": [
+          [
+           7.68,
+           -1.015,
+           0.719
+          ],
+          [
+           7.82,
+           -0.875,
+           1.701
+          ]
+         ]
+        },
+        "anh": [
+         {
+          "ten": "Giảm chấn 3t-1",
+          "url": "anh/cay/giam-chan-3t-1.jpg"
+         }
+        ]
+       },
+       {
+        "id": "giam-chan-3t-2",
+        "ten": "Giảm chấn 3t-2",
+        "trang_thai": "xong",
+        "kich_thuoc": "0,14 × 0,14 × 0,98 m",
+        "mo_ta": "Tâm (7,5; -0,94; 1,21) m · xoay (-4,1; 0; 0)° · dài nghỉ 0,982 m · chân gắn vào tay-don-3t · mắt đòn gánh (chân) · điểm (7,5; -0,98; 0,72) m",
+        "khop_voi": "gắn vào than-hong-t · giá treo hông (đỉnh) · điểm (7,5; -0,91; 1,7) m",
+        "nguon": "B4 b4/giam-chan.json",
+        "vi_tri": {
+         "he": "m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
+         "tam": [
+          7.5,
+          -0.945,
+          1.21
+         ],
+         "kt": [
+          0.14,
+          0.14,
+          0.982
+         ],
+         "xoay_do": [
+          -4.1,
+          0.0,
+          0.0
+         ],
+         "gan": {
+          "vao": "than-hong-t",
+          "mat": "giá treo hông (đỉnh)",
+          "diem": [
+           7.5,
+           -0.91,
+           1.7
+          ]
+         },
+         "hop": [
+          [
+           7.43,
+           -1.015,
+           0.719
+          ],
+          [
+           7.57,
+           -0.875,
+           1.701
+          ]
+         ]
+        },
+        "anh": [
+         {
+          "ten": "Giảm chấn 3t-2",
+          "url": "anh/cay/giam-chan-3t-2.jpg"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "treo-1p",
+      "ten": "Cụm treo 1p",
+      "so_luong": 1,
+      "con": [
+       {
+        "id": "banh-1p",
+        "ten": "Bánh 1p",
+        "trang_thai": "xong",
+        "kich_thuoc": "1,77 × 0,7 × 1,77 m",
+        "mo_ta": "Tâm (1,3; 1,42; 0,9) m · xoay (0; 0; 0)°",
+        "khop_voi": "gắn vào giam-chan-1p · đầu dưới (đùm trong) · điểm (1,3; 0,95; 0,9) m",
+        "nguon": "B4 b4/banh.json (cỡ từ B2)",
+        "vi_tri": {
+         "he": "m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
+         "tam": [
+          1.3,
+          1.42,
+          0.895
+         ],
+         "kt": [
+          1.768,
+          0.7,
+          1.768
+         ],
+         "xoay_do": [
+          0,
+          0,
+          0
+         ],
+         "gan": {
+          "vao": "giam-chan-1p",
+          "mat": "đầu dưới (đùm trong)",
+          "diem": [
+           1.3,
+           0.95,
+           0.895
+          ]
+         },
+         "hop": [
+          [
+           0.416,
+           1.07,
+           0.011
+          ],
+          [
+           2.184,
+           1.77,
+           1.779
+          ]
+         ]
+        },
+        "anh": [
+         {
+          "ten": "Bánh 1p (đối xứng)",
+          "url": "anh/cay/banh-1p.jpg"
+         }
+        ]
+       },
+       {
+        "id": "tay-don-1p",
+        "ten": "Tay đòn 1p",
+        "trang_thai": "xong",
+        "kich_thuoc": "0,4 × 0,25 × 0,2 m",
+        "mo_ta": "Tâm (1,3; 0,82; 0,96) m · xoay (0; 0; 0)° · đầu ngoài gắn vào banh-1p · đùm trong · điểm (1,3; 0,98; 0,9) m",
+        "khop_voi": "gắn vào than-day · đáy phải · điểm (1,3; 0,68; 1,02) m",
+        "nguon": "B4 b4/giam-chan.json · khớp B6 b6/rig.json",
+        "vi_tri": {
+         "he": "m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
+         "tam": [
+          1.3,
+          0.82,
+          0.958
+         ],
+         "kt": [
+          0.3999999999999999,
+          0.25,
+          0.2
+         ],
+         "xoay_do": [
+          0,
+          0,
+          0
+         ],
+         "gan": {
+          "vao": "than-day",
+          "mat": "đáy phải",
+          "diem": [
+           1.3,
+           0.68,
+           1.02
+          ]
+         },
+         "hop": [
+          [
+           1.1,
+           0.695,
+           0.858
+          ],
+          [
+           1.5,
+           0.945,
+           1.058
+          ]
+         ]
+        },
+        "diem": {
+         "lên (°)": 6.0,
+         "xuống (°)": 10.5,
+         "bánh lên (m)": 0.078,
+         "bánh xuống (m)": 0.133
+        },
+        "ket_qua": "Khớp khop-treo-1p quanh trục (1; 0; 0) tại (1,3; 0,68; 1,02) · lên 6° chặn bởi va chạm bu-long·than-hong-p-ghep · xuống 10,5° chặn bởi va chạm than-hong-p",
+        "anh": [
+         {
+          "ten": "Tay đòn 1p (đối xứng)",
+          "url": "anh/cay/tay-don-1p.jpg"
+         }
+        ]
+       },
+       {
+        "id": "giam-chan-1p-1",
+        "ten": "Giảm chấn 1p-1",
+        "trang_thai": "xong",
+        "kich_thuoc": "0,14 × 0,14 × 0,61 m",
+        "mo_ta": "Tâm (2,05; 0,94; 1,02) m · xoay (6,5; 0; 0)° · dài nghỉ 0,614 m · chân gắn vào tay-don-1p · mắt đòn gánh (chân) · điểm (2,05; 0,98; 0,72) m",
+        "khop_voi": "gắn vào than-hong-p · giá treo hông (đỉnh) · điểm (2,05; 0,91; 1,33) m",
+        "nguon": "B4 b4/giam-chan.json",
+        "vi_tri": {
+         "he": "m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
+         "tam": [
+          2.05,
+          0.945,
+          1.025
+         ],
+         "kt": [
+          0.14,
+          0.14,
+          0.614
+         ],
+         "xoay_do": [
+          6.5,
+          0.0,
+          0.0
+         ],
+         "gan": {
+          "vao": "than-hong-p",
+          "mat": "giá treo hông (đỉnh)",
+          "diem": [
+           2.05,
+           0.91,
+           1.33
+          ]
+         },
+         "hop": [
+          [
+           1.9799999999999998,
+           0.875,
+           0.718
+          ],
+          [
+           2.1199999999999997,
+           1.015,
+           1.3319999999999999
+          ]
+         ]
+        },
+        "anh": [
+         {
+          "ten": "Giảm chấn 1p-1 (đối xứng)",
+          "url": "anh/cay/giam-chan-1p-1.jpg"
+         }
+        ]
+       },
+       {
+        "id": "giam-chan-1p-2",
+        "ten": "Giảm chấn 1p-2",
+        "trang_thai": "xong",
+        "kich_thuoc": "0,14 × 0,14 × 0,61 m",
+        "mo_ta": "Tâm (2,3; 0,94; 1,02) m · xoay (6,5; 0; 0)° · dài nghỉ 0,614 m · chân gắn vào tay-don-1p · mắt đòn gánh (chân) · điểm (2,3; 0,98; 0,72) m",
+        "khop_voi": "gắn vào than-hong-p · giá treo hông (đỉnh) · điểm (2,3; 0,91; 1,33) m",
+        "nguon": "B4 b4/giam-chan.json",
+        "vi_tri": {
+         "he": "m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
+         "tam": [
+          2.3,
+          0.945,
+          1.025
+         ],
+         "kt": [
+          0.14,
+          0.14,
+          0.614
+         ],
+         "xoay_do": [
+          6.5,
+          0.0,
+          0.0
+         ],
+         "gan": {
+          "vao": "than-hong-p",
+          "mat": "giá treo hông (đỉnh)",
+          "diem": [
+           2.3,
+           0.91,
+           1.33
+          ]
+         },
+         "hop": [
+          [
+           2.23,
+           0.875,
+           0.718
+          ],
+          [
+           2.3699999999999997,
+           1.015,
+           1.3319999999999999
+          ]
+         ]
+        },
+        "anh": [
+         {
+          "ten": "Giảm chấn 1p-2 (đối xứng)",
+          "url": "anh/cay/giam-chan-1p-2.jpg"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "treo-2p",
+      "ten": "Cụm treo 2p",
+      "so_luong": 1,
+      "con": [
+       {
+        "id": "banh-2p",
+        "ten": "Bánh 2p",
+        "trang_thai": "xong",
+        "kich_thuoc": "1,77 × 0,7 × 1,77 m",
+        "mo_ta": "Tâm (6,45; 1,42; 0,9) m · xoay (0; 0; 0)°",
+        "khop_voi": "gắn vào giam-chan-2p · đầu dưới (đùm trong) · điểm (6,45; 0,95; 0,9) m",
+        "nguon": "B4 b4/banh.json (cỡ từ B2)",
+        "vi_tri": {
+         "he": "m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
+         "tam": [
+          6.45,
+          1.42,
+          0.895
+         ],
+         "kt": [
+          1.768,
+          0.7,
+          1.768
+         ],
+         "xoay_do": [
+          0,
+          0,
+          0
+         ],
+         "gan": {
+          "vao": "giam-chan-2p",
+          "mat": "đầu dưới (đùm trong)",
+          "diem": [
+           6.45,
+           0.95,
+           0.895
+          ]
+         },
+         "hop": [
+          [
+           5.566,
+           1.07,
+           0.011
+          ],
+          [
+           7.334,
+           1.77,
+           1.779
+          ]
+         ]
+        },
+        "anh": [
+         {
+          "ten": "Bánh 2p (đối xứng)",
+          "url": "anh/cay/banh-2p.jpg"
+         }
+        ]
+       },
+       {
+        "id": "tay-don-2p",
+        "ten": "Tay đòn 2p",
+        "trang_thai": "loi",
+        "kich_thuoc": "0,4 × 0,25 × 0,2 m",
+        "mo_ta": "Tâm (6,45; 0,82; 0,96) m · xoay (0; 0; 0)° · đầu ngoài gắn vào banh-2p · đùm trong · điểm (6,45; 0,98; 0,9) m",
+        "khop_voi": "gắn vào than-day · đáy phải · điểm (6,45; 0,68; 1,02) m",
+        "nguon": "B4 b4/giam-chan.json · khớp B6 b6/rig.json",
+        "vi_tri": {
+         "he": "m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
+         "tam": [
+          6.45,
+          0.82,
+          0.958
+         ],
+         "kt": [
+          0.3999999999999999,
+          0.25,
+          0.2
+         ],
+         "xoay_do": [
+          0,
+          0,
+          0
+         ],
+         "gan": {
+          "vao": "than-day",
+          "mat": "đáy phải",
+          "diem": [
+           6.45,
+           0.68,
+           1.02
+          ]
+         },
+         "hop": [
+          [
+           6.25,
+           0.695,
+           0.858
+          ],
+          [
+           6.65,
+           0.945,
+           1.058
+          ]
+         ]
+        },
+        "diem": {
+         "lên (°)": 2.0,
+         "xuống (°)": 8.0,
+         "bánh lên (m)": 0.026,
+         "bánh xuống (m)": 0.102
+        },
+        "ket_qua": "Khớp khop-treo-2p quanh trục (1; 0; 0) tại (6,45; 0,68; 1,02) · lên 2° chặn bởi va chạm cap-bo-sau-p-kep — HÀNH TRÌNH LÊN QUÁ NGẮN, cần nới · xuống 8° chặn bởi va chạm bu-long·than-loi-bl",
+        "anh": [
+         {
+          "ten": "Tay đòn 2p (đối xứng)",
+          "url": "anh/cay/tay-don-2p.jpg"
+         }
+        ]
+       },
+       {
+        "id": "giam-chan-2p-1",
+        "ten": "Giảm chấn 2p-1",
+        "trang_thai": "xong",
+        "kich_thuoc": "0,14 × 0,14 × 0,98 m",
+        "mo_ta": "Tâm (5,7; 0,94; 1,21) m · xoay (4,1; 0; 0)° · dài nghỉ 0,982 m · chân gắn vào tay-don-2p · mắt đòn gánh (chân) · điểm (5,7; 0,98; 0,72) m",
+        "khop_voi": "gắn vào than-hong-p · giá treo hông (đỉnh) · điểm (5,7; 0,91; 1,7) m",
+        "nguon": "B4 b4/giam-chan.json",
+        "vi_tri": {
+         "he": "m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
+         "tam": [
+          5.7,
+          0.945,
+          1.21
+         ],
+         "kt": [
+          0.14,
+          0.14,
+          0.982
+         ],
+         "xoay_do": [
+          4.1,
+          0.0,
+          0.0
+         ],
+         "gan": {
+          "vao": "than-hong-p",
+          "mat": "giá treo hông (đỉnh)",
+          "diem": [
+           5.7,
+           0.91,
+           1.7
+          ]
+         },
+         "hop": [
+          [
+           5.63,
+           0.875,
+           0.719
+          ],
+          [
+           5.7700000000000005,
+           1.015,
+           1.701
+          ]
+         ]
+        },
+        "anh": [
+         {
+          "ten": "Giảm chấn 2p-1 (đối xứng)",
+          "url": "anh/cay/giam-chan-2p-1.jpg"
+         }
+        ]
+       },
+       {
+        "id": "giam-chan-2p-2",
+        "ten": "Giảm chấn 2p-2",
+        "trang_thai": "xong",
+        "kich_thuoc": "0,14 × 0,14 × 0,61 m",
+        "mo_ta": "Tâm (5,45; 0,94; 1,02) m · xoay (6,5; 0; 0)° · dài nghỉ 0,614 m · chân gắn vào tay-don-2p · mắt đòn gánh (chân) · điểm (5,45; 0,98; 0,72) m",
+        "khop_voi": "gắn vào than-hong-p · giá treo hông (đỉnh) · điểm (5,45; 0,91; 1,33) m",
+        "nguon": "B4 b4/giam-chan.json",
+        "vi_tri": {
+         "he": "m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
+         "tam": [
+          5.45,
+          0.945,
+          1.025
+         ],
+         "kt": [
+          0.14,
+          0.14,
+          0.614
+         ],
+         "xoay_do": [
+          6.5,
+          0.0,
+          0.0
+         ],
+         "gan": {
+          "vao": "than-hong-p",
+          "mat": "giá treo hông (đỉnh)",
+          "diem": [
+           5.45,
+           0.91,
+           1.33
+          ]
+         },
+         "hop": [
+          [
+           5.38,
+           0.875,
+           0.718
+          ],
+          [
+           5.5200000000000005,
+           1.015,
+           1.3319999999999999
+          ]
+         ]
+        },
+        "anh": [
+         {
+          "ten": "Giảm chấn 2p-2 (đối xứng)",
+          "url": "anh/cay/giam-chan-2p-2.jpg"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "treo-3p",
+      "ten": "Cụm treo 3p",
+      "so_luong": 1,
+      "con": [
+       {
+        "id": "banh-3p",
+        "ten": "Bánh 3p",
+        "trang_thai": "xong",
+        "kich_thuoc": "1,77 × 0,7 × 1,77 m",
+        "mo_ta": "Tâm (8,5; 1,42; 0,9) m · xoay (0; 0; 0)°",
+        "khop_voi": "gắn vào giam-chan-3p · đầu dưới (đùm trong) · điểm (8,5; 0,95; 0,9) m",
+        "nguon": "B4 b4/banh.json (cỡ từ B2)",
+        "vi_tri": {
+         "he": "m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
+         "tam": [
+          8.5,
+          1.42,
+          0.895
+         ],
+         "kt": [
+          1.768,
+          0.7,
+          1.768
+         ],
+         "xoay_do": [
+          0,
+          0,
+          0
+         ],
+         "gan": {
+          "vao": "giam-chan-3p",
+          "mat": "đầu dưới (đùm trong)",
+          "diem": [
+           8.5,
+           0.95,
+           0.895
+          ]
+         },
+         "hop": [
+          [
+           7.616,
+           1.07,
+           0.011
+          ],
+          [
+           9.384,
+           1.77,
+           1.779
+          ]
+         ]
+        },
+        "anh": [
+         {
+          "ten": "Bánh 3p (đối xứng)",
+          "url": "anh/cay/banh-3p.jpg"
+         }
+        ]
+       },
+       {
+        "id": "tay-don-3p",
+        "ten": "Tay đòn 3p",
+        "trang_thai": "xong",
+        "kich_thuoc": "0,4 × 0,25 × 0,2 m",
+        "mo_ta": "Tâm (8,5; 0,82; 0,96) m · xoay (0; 0; 0)° · đầu ngoài gắn vào banh-3p · đùm trong · điểm (8,5; 0,98; 0,9) m",
+        "khop_voi": "gắn vào than-day · đáy phải · điểm (8,5; 0,68; 1,02) m",
+        "nguon": "B4 b4/giam-chan.json · khớp B6 b6/rig.json",
+        "vi_tri": {
+         "he": "m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
+         "tam": [
+          8.5,
+          0.82,
+          0.958
+         ],
+         "kt": [
+          0.3999999999999999,
+          0.25,
+          0.2
+         ],
+         "xoay_do": [
+          0,
+          0,
+          0
+         ],
+         "gan": {
+          "vao": "than-day",
+          "mat": "đáy phải",
+          "diem": [
+           8.5,
+           0.68,
+           1.02
+          ]
+         },
+         "hop": [
+          [
+           8.3,
+           0.695,
+           0.858
+          ],
+          [
+           8.7,
+           0.945,
+           1.058
+          ]
+         ]
+        },
+        "diem": {
+         "lên (°)": 4.5,
+         "xuống (°)": 10.5,
+         "bánh lên (m)": 0.058,
+         "bánh xuống (m)": 0.133
+        },
+        "ket_qua": "Khớp khop-treo-3p quanh trục (1; 0; 0) tại (8,5; 0,68; 1,02) · lên 4,5° chặn bởi va chạm than-hong-p-sau · xuống 10,5° chặn bởi va chạm than-hong-p-sau",
+        "anh": [
+         {
+          "ten": "Tay đòn 3p (đối xứng)",
+          "url": "anh/cay/tay-don-3p.jpg"
+         }
+        ]
+       },
+       {
+        "id": "giam-chan-3p-1",
+        "ten": "Giảm chấn 3p-1",
+        "trang_thai": "xong",
+        "kich_thuoc": "0,14 × 0,14 × 0,98 m",
+        "mo_ta": "Tâm (7,75; 0,94; 1,21) m · xoay (4,1; 0; 0)° · dài nghỉ 0,982 m · chân gắn vào tay-don-3p · mắt đòn gánh (chân) · điểm (7,75; 0,98; 0,72) m",
+        "khop_voi": "gắn vào than-hong-p · giá treo hông (đỉnh) · điểm (7,75; 0,91; 1,7) m",
+        "nguon": "B4 b4/giam-chan.json",
+        "vi_tri": {
+         "he": "m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
+         "tam": [
+          7.75,
+          0.945,
+          1.21
+         ],
+         "kt": [
+          0.14,
+          0.14,
+          0.982
+         ],
+         "xoay_do": [
+          4.1,
+          0.0,
+          0.0
+         ],
+         "gan": {
+          "vao": "than-hong-p",
+          "mat": "giá treo hông (đỉnh)",
+          "diem": [
+           7.75,
+           0.91,
+           1.7
+          ]
+         },
+         "hop": [
+          [
+           7.68,
+           0.875,
+           0.719
+          ],
+          [
+           7.82,
+           1.015,
+           1.701
+          ]
+         ]
+        },
+        "anh": [
+         {
+          "ten": "Giảm chấn 3p-1 (đối xứng)",
+          "url": "anh/cay/giam-chan-3p-1.jpg"
+         }
+        ]
+       },
+       {
+        "id": "giam-chan-3p-2",
+        "ten": "Giảm chấn 3p-2",
+        "trang_thai": "xong",
+        "kich_thuoc": "0,14 × 0,14 × 0,98 m",
+        "mo_ta": "Tâm (7,5; 0,94; 1,21) m · xoay (4,1; 0; 0)° · dài nghỉ 0,982 m · chân gắn vào tay-don-3p · mắt đòn gánh (chân) · điểm (7,5; 0,98; 0,72) m",
+        "khop_voi": "gắn vào than-hong-p · giá treo hông (đỉnh) · điểm (7,5; 0,91; 1,7) m",
+        "nguon": "B4 b4/giam-chan.json",
+        "vi_tri": {
+         "he": "m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
+         "tam": [
+          7.5,
+          0.945,
+          1.21
+         ],
+         "kt": [
+          0.14,
+          0.14,
+          0.982
+         ],
+         "xoay_do": [
+          4.1,
+          0.0,
+          0.0
+         ],
+         "gan": {
+          "vao": "than-hong-p",
+          "mat": "giá treo hông (đỉnh)",
+          "diem": [
+           7.5,
+           0.91,
+           1.7
+          ]
+         },
+         "hop": [
+          [
+           7.43,
+           0.875,
+           0.719
+          ],
+          [
+           7.57,
+           1.015,
+           1.701
+          ]
+         ]
+        },
+        "anh": [
+         {
+          "ten": "Giảm chấn 3p-2 (đối xứng)",
+          "url": "anh/cay/giam-chan-3p-2.jpg"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "be-phong",
+    "ten": "Bệ phóng tên lửa",
+    "so_luong": 2,
+    "con": [
+     {
+      "id": "be-phong-t",
+      "ten": "Bệ phóng trái",
+      "trang_thai": "xong",
+      "kich_thuoc": "3,27 × 0,66 × 0,76 m",
+      "mo_ta": "Tâm (6,24; -0,73; 3,16) m · xoay (0; 0; 0)° · xoay ngang quanh (0; 0; 1) tại (6,25; -0,72; 2,92) · ngóc quanh (0; 1; 0) tại (6,25; -0,72; 3)",
+      "khop_voi": "gắn vào than-noc · nóc sau, trái · điểm (6,25; -0,72; 2,78) m",
+      "nguon": "B4 b4/be-phong.json · khớp B6 b6/rig.json",
+      "vi_tri": {
+       "he": "m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
+       "tam": [
+        6.237,
+        -0.734,
+        3.158
+       ],
+       "kt": [
+        3.266,
+        0.66,
+        0.756
+       ],
+       "xoay_do": [
+        0,
+        0,
+        0
+       ],
+       "gan": {
+        "vao": "than-noc",
+        "mat": "nóc sau, trái",
+        "diem": [
+         6.25,
+         -0.72,
+         2.78
+        ]
+       },
+       "hop": [
+        [
+         4.604,
+         -1.064,
+         2.78
+        ],
+        [
+         7.87,
+         -0.40399999999999997,
+         3.536
+        ]
+       ]
+      },
+      "so_luong": 1,
+      "diem": {
+       "ống phóng": 10,
+       "xoay trái (°)": 64.0,
+       "xoay phải (°)": 64.0,
+       "ngóc lên (°)": 4.0,
+       "chúc xuống (°)": -3.0
+      },
+      "ket_qua": "10 ống 3-4-3, Ø vòng 0,12 · lõi đỏ Ø 0,088, mặt trước x 4,61",
+      "anh": [
+       {
+        "ten": "Bệ phóng trái",
+        "url": "anh/cay/be-phong-t.jpg"
+       }
+      ]
+     },
+     {
+      "id": "be-phong-p",
+      "ten": "Bệ phóng phải",
+      "trang_thai": "xong",
+      "kich_thuoc": "3,27 × 0,66 × 0,76 m",
+      "mo_ta": "Tâm (6,24; 0,73; 3,16) m · xoay (0; 0; 0)° · xoay ngang quanh (0; 0; 1) tại (6,25; 0,72; 2,92) · ngóc quanh (0; 1; 0) tại (6,25; 0,72; 3)",
+      "khop_voi": "gắn vào than-noc · nóc sau, phải · điểm (6,25; 0,72; 2,78) m",
+      "nguon": "B4 b4/be-phong.json · khớp B6 b6/rig.json",
+      "vi_tri": {
+       "he": "m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
+       "tam": [
+        6.237,
+        0.734,
+        3.158
+       ],
+       "kt": [
+        3.266,
+        0.66,
+        0.756
+       ],
+       "xoay_do": [
+        0,
+        0,
+        0
+       ],
+       "gan": {
+        "vao": "than-noc",
+        "mat": "nóc sau, phải",
+        "diem": [
+         6.25,
+         0.72,
+         2.78
+        ]
+       },
+       "hop": [
+        [
+         4.604,
+         0.40399999999999997,
+         2.78
+        ],
+        [
+         7.87,
+         1.064,
+         3.536
+        ]
+       ]
+      },
+      "so_luong": 1,
+      "diem": {
+       "ống phóng": 10,
+       "xoay trái (°)": 64.0,
+       "xoay phải (°)": 64.0,
+       "ngóc lên (°)": 4.0,
+       "chúc xuống (°)": -3.0
+      },
+      "ket_qua": "10 ống 3-4-3, Ø vòng 0,12 · lõi đỏ Ø 0,088, mặt trước x 4,61",
+      "anh": [
+       {
+        "ten": "Bệ phóng phải (đối xứng)",
+        "url": "anh/cay/be-phong-p.jpg"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "den",
+    "ten": "Đèn",
+    "con": [
+     {
+      "id": "den-mui-t",
+      "ten": "Đèn mũi trái",
+      "trang_thai": "xong",
+      "kich_thuoc": "0,13 × 0,2 × 0,41 m",
+      "mo_ta": "Tâm (0,04; -0,36; 1,56) m · xoay (0; 0; 0)°",
+      "khop_voi": "gắn vào mui · mặt trước, hai bên lưới tản nhiệt · điểm (0; -0,36; 1,56) m",
+      "nguon": "B4 b4/den.json",
+      "vi_tri": {
+       "he": "m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
+       "tam": [
+        0.035,
+        -0.36,
+        1.56
+       ],
+       "kt": [
+        0.13,
+        0.2,
+        0.41
+       ],
+       "xoay_do": [
+        0,
+        0,
+        0
+       ],
+       "gan": {
+        "vao": "mui",
+        "mat": "mặt trước, hai bên lưới tản nhiệt",
+        "diem": [
+         0.004,
+         -0.36,
+         1.56
+        ]
+       },
+       "hop": [
+        [
+         -0.03,
+         -0.45999999999999996,
+         1.355
+        ],
+        [
+         0.1,
+         -0.26,
+         1.7650000000000001
+        ]
+       ]
+      },
+      "so_luong": 2,
+      "diem": {
+       "bóng": 2
+      },
+      "anh": [
+       {
+        "ten": "Đèn mũi trái",
+        "url": "anh/cay/den-mui-t.jpg"
+       }
+      ]
+     },
+     {
+      "id": "den-goc-mui-t",
+      "ten": "Đèn góc mũi trái",
+      "trang_thai": "xong",
+      "kich_thuoc": "0,15 × 0,32 × 0,1 m",
+      "mo_ta": "Tâm (0,41; -0,62; 2,18) m · xoay (0; 0; 0)°",
+      "khop_voi": "gắn vào mui · nóc mũi, góc trước · điểm (0,42; -0,62; 2,13) m",
+      "nguon": "B4 b4/den.json",
+      "vi_tri": {
+       "he": "m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
+       "tam": [
+        0.414,
+        -0.62,
+        2.178
+       ],
+       "kt": [
+        0.152,
+        0.32,
+        0.1
+       ],
+       "xoay_do": [
+        0,
+        0,
+        0
+       ],
+       "gan": {
+        "vao": "mui",
+        "mat": "nóc mũi, góc trước",
+        "diem": [
+         0.42,
+         -0.62,
+         2.128
+        ]
+       },
+       "hop": [
+        [
+         0.33799999999999997,
+         -0.78,
+         2.128
+        ],
+        [
+         0.49,
+         -0.45999999999999996,
+         2.2279999999999998
+        ]
+       ]
+      },
+      "so_luong": 2,
+      "diem": {
+       "bóng": 2
+      },
+      "anh": [
+       {
+        "ten": "Đèn góc mũi trái",
+        "url": "anh/cay/den-goc-mui-t.jpg"
+       }
+      ]
+     },
+     {
+      "id": "den-hau-t",
+      "ten": "Đèn hậu trái",
+      "trang_thai": "xong",
+      "kich_thuoc": "0,07 × 0,23 × 0,14 m",
+      "mo_ta": "Tâm (8,95; -0,9; 2,02) m · xoay (0; 0; 0)°",
+      "khop_voi": "gắn vào than-hong-t-sau · mặt sau đuôi hông · điểm (8,96; -0,9; 2,02) m",
+      "nguon": "B4 b4/den.json",
+      "vi_tri": {
+       "he": "m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
+       "tam": [
+        8.951,
+        -0.9,
+        2.02
+       ],
+       "kt": [
+        0.072,
+        0.23,
+        0.14
+       ],
+       "xoay_do": [
+        0,
+        0,
+        0
+       ],
+       "gan": {
+        "vao": "than-hong-t-sau",
+        "mat": "mặt sau đuôi hông",
+        "diem": [
+         8.955,
+         -0.9,
+         2.02
+        ]
+       },
+       "hop": [
+        [
+         8.915000000000001,
+         -1.0150000000000001,
+         1.95
+        ],
+        [
+         8.987,
+         -0.785,
+         2.09
+        ]
+       ]
+      },
+      "so_luong": 1,
+      "diem": {
+       "bóng": 1
+      },
+      "anh": [
+       {
+        "ten": "Đèn hậu trái",
+        "url": "anh/cay/den-hau-t.jpg"
+       }
+      ]
+     },
+     {
+      "id": "den-hau-nho-t",
+      "ten": "Đèn hậu nhỏ trái",
+      "trang_thai": "xong",
+      "kich_thuoc": "0,05 × 0,08 × 0,28 m",
+      "mo_ta": "Tâm (9,06; -0,53; 1,98) m · xoay (0; 0; 0)°",
+      "khop_voi": "gắn vào duoi · mặt sau đuôi, cạnh cửa · điểm (9,06; -0,53; 1,98) m",
+      "nguon": "B4 b4/den.json",
+      "vi_tri": {
+       "he": "m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
+       "tam": [
+        9.061,
+        -0.53,
+        1.98
+       ],
+       "kt": [
+        0.052,
+        0.08,
+        0.28
+       ],
+       "xoay_do": [
+        0,
+        0,
+        0
+       ],
+       "gan": {
+        "vao": "duoi",
+        "mat": "mặt sau đuôi, cạnh cửa",
+        "diem": [
+         9.06,
+         -0.53,
+         1.98
+        ]
+       },
+       "hop": [
+        [
+         9.035,
+         -0.5700000000000001,
+         1.8399999999999999
+        ],
+        [
+         9.087,
+         -0.49000000000000005,
+         2.12
+        ]
+       ]
+      },
+      "so_luong": 1,
+      "diem": {
+       "bóng": 1
+      },
+      "anh": [
+       {
+        "ten": "Đèn hậu nhỏ trái",
+        "url": "anh/cay/den-hau-nho-t.jpg"
+       }
+      ]
+     },
+     {
+      "id": "den-mui-p",
+      "ten": "Đèn mũi phải",
+      "trang_thai": "xong",
+      "kich_thuoc": "0,13 × 0,2 × 0,41 m",
+      "mo_ta": "Tâm (0,04; 0,36; 1,56) m · xoay (0; 0; 0)°",
+      "khop_voi": "gắn vào mui · mặt trước, hai bên lưới tản nhiệt · điểm (0; 0,36; 1,56) m",
+      "nguon": "B4 b4/den.json",
+      "vi_tri": {
+       "he": "m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
+       "tam": [
+        0.035,
+        0.36,
+        1.56
+       ],
+       "kt": [
+        0.13,
+        0.2,
+        0.41
+       ],
+       "xoay_do": [
+        0,
+        0,
+        0
+       ],
+       "gan": {
+        "vao": "mui",
+        "mat": "mặt trước, hai bên lưới tản nhiệt",
+        "diem": [
+         0.004,
+         0.36,
+         1.56
+        ]
+       },
+       "hop": [
+        [
+         -0.03,
+         0.26,
+         1.355
+        ],
+        [
+         0.1,
+         0.45999999999999996,
+         1.7650000000000001
+        ]
+       ]
+      },
+      "so_luong": 2,
+      "diem": {
+       "bóng": 2
+      },
+      "anh": [
+       {
+        "ten": "Đèn mũi phải (đối xứng)",
+        "url": "anh/cay/den-mui-p.jpg"
+       }
+      ]
+     },
+     {
+      "id": "den-goc-mui-p",
+      "ten": "Đèn góc mũi phải",
+      "trang_thai": "xong",
+      "kich_thuoc": "0,15 × 0,32 × 0,1 m",
+      "mo_ta": "Tâm (0,41; 0,62; 2,18) m · xoay (0; 0; 0)°",
+      "khop_voi": "gắn vào mui · nóc mũi, góc trước · điểm (0,42; 0,62; 2,13) m",
+      "nguon": "B4 b4/den.json",
+      "vi_tri": {
+       "he": "m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
+       "tam": [
+        0.414,
+        0.62,
+        2.178
+       ],
+       "kt": [
+        0.152,
+        0.32,
+        0.1
+       ],
+       "xoay_do": [
+        0,
+        0,
+        0
+       ],
+       "gan": {
+        "vao": "mui",
+        "mat": "nóc mũi, góc trước",
+        "diem": [
+         0.42,
+         0.62,
+         2.128
+        ]
+       },
+       "hop": [
+        [
+         0.33799999999999997,
+         0.45999999999999996,
+         2.128
+        ],
+        [
+         0.49,
+         0.78,
+         2.2279999999999998
+        ]
+       ]
+      },
+      "so_luong": 2,
+      "diem": {
+       "bóng": 2
+      },
+      "anh": [
+       {
+        "ten": "Đèn góc mũi phải (đối xứng)",
+        "url": "anh/cay/den-goc-mui-p.jpg"
+       }
+      ]
+     },
+     {
+      "id": "den-hau-p",
+      "ten": "Đèn hậu phải",
+      "trang_thai": "xong",
+      "kich_thuoc": "0,07 × 0,23 × 0,14 m",
+      "mo_ta": "Tâm (8,95; 0,9; 2,02) m · xoay (0; 0; 0)°",
+      "khop_voi": "gắn vào than-hong-p-sau · mặt sau đuôi hông · điểm (8,96; 0,9; 2,02) m",
+      "nguon": "B4 b4/den.json",
+      "vi_tri": {
+       "he": "m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
+       "tam": [
+        8.951,
+        0.9,
+        2.02
+       ],
+       "kt": [
+        0.072,
+        0.23,
+        0.14
+       ],
+       "xoay_do": [
+        0,
+        0,
+        0
+       ],
+       "gan": {
+        "vao": "than-hong-p-sau",
+        "mat": "mặt sau đuôi hông",
+        "diem": [
+         8.955,
+         0.9,
+         2.02
+        ]
+       },
+       "hop": [
+        [
+         8.915000000000001,
+         0.785,
+         1.95
+        ],
+        [
+         8.987,
+         1.0150000000000001,
+         2.09
+        ]
+       ]
+      },
+      "so_luong": 1,
+      "diem": {
+       "bóng": 1
+      },
+      "anh": [
+       {
+        "ten": "Đèn hậu phải (đối xứng)",
+        "url": "anh/cay/den-hau-p.jpg"
+       }
+      ]
+     },
+     {
+      "id": "den-hau-nho-p",
+      "ten": "Đèn hậu nhỏ phải",
+      "trang_thai": "xong",
+      "kich_thuoc": "0,05 × 0,08 × 0,28 m",
+      "mo_ta": "Tâm (9,06; 0,53; 1,98) m · xoay (0; 0; 0)°",
+      "khop_voi": "gắn vào duoi · mặt sau đuôi, cạnh cửa · điểm (9,06; 0,53; 1,98) m",
+      "nguon": "B4 b4/den.json",
+      "vi_tri": {
+       "he": "m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
+       "tam": [
+        9.061,
+        0.53,
+        1.98
+       ],
+       "kt": [
+        0.052,
+        0.08,
+        0.28
+       ],
+       "xoay_do": [
+        0,
+        0,
+        0
+       ],
+       "gan": {
+        "vao": "duoi",
+        "mat": "mặt sau đuôi, cạnh cửa",
+        "diem": [
+         9.06,
+         0.53,
+         1.98
+        ]
+       },
+       "hop": [
+        [
+         9.035,
+         0.49000000000000005,
+         1.8399999999999999
+        ],
+        [
+         9.087,
+         0.5700000000000001,
+         2.12
+        ]
+       ]
+      },
+      "so_luong": 1,
+      "diem": {
+       "bóng": 1
+      },
+      "anh": [
+       {
+        "ten": "Đèn hậu nhỏ phải (đối xứng)",
+        "url": "anh/cay/den-hau-nho-p.jpg"
+       }
+      ]
+     },
+     {
+      "id": "den-noc-hang",
+      "ten": "Hàng đèn nóc",
+      "trang_thai": "xong",
+      "kich_thuoc": "0,13 × 1,16 × 0,18 m",
+      "mo_ta": "Tâm (1,61; 0; 3,01) m · xoay (0; 0; 0)°",
+      "khop_voi": "gắn vào den-noc · nóc giá đèn trước, mép trước · điểm (1,62; 0; 2,92) m",
+      "nguon": "B4 b4/den.json",
+      "vi_tri": {
+       "he": "m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
+       "tam": [
+        1.614,
+        0.0,
+        3.01
+       ],
+       "kt": [
+        0.132,
+        1.16,
+        0.18
+       ],
+       "xoay_do": [
+        0,
+        0,
+        0
+       ],
+       "gan": {
+        "vao": "den-noc",
+        "mat": "nóc giá đèn trước, mép trước",
+        "diem": [
+         1.62,
+         0.0,
+         2.92
+        ]
+       },
+       "hop": [
+        [
+         1.548,
+         -0.58,
+         2.92
+        ],
+        [
+         1.6800000000000002,
+         0.58,
+         3.0999999999999996
+        ]
+       ]
+      },
+      "so_luong": 6,
+      "diem": {
+       "bóng": 6
+      },
+      "anh": [
+       {
+        "ten": "Hàng đèn nóc",
+        "url": "anh/cay/den-noc-hang.jpg"
+       }
+      ]
+     },
+     {
+      "id": "den-noc-gia-bang",
+      "ten": "Đèn gờ nóc",
+      "trang_thai": "xong",
+      "kich_thuoc": "0,11 × 0,87 × 0,35 m",
+      "mo_ta": "Tâm (2,84; 0; 3,06) m · xoay (0; 0; 0)°",
+      "khop_voi": "gắn vào den-noc-gia · mặt trước giá đèn · điểm (2,8; 0; 3,06) m",
+      "nguon": "B4 b4/den.json",
+      "vi_tri": {
+       "he": "m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
+       "tam": [
+        2.839,
+        0.0,
+        3.06
+       ],
+       "kt": [
+        0.112,
+        0.87,
+        0.35
+       ],
+       "xoay_do": [
+        0,
+        0,
+        0
+       ],
+       "gan": {
+        "vao": "den-noc-gia",
+        "mat": "mặt trước giá đèn",
+        "diem": [
+         2.8,
+         0.0,
+         3.06
+        ]
+       },
+       "hop": [
+        [
+         2.783,
+         -0.435,
+         2.8850000000000002
+        ],
+        [
+         2.895,
+         0.435,
+         3.235
+        ]
+       ]
+      },
+      "so_luong": 9,
+      "diem": {
+       "bóng": 9
+      },
+      "anh": [
+       {
+        "ten": "Đèn gờ nóc",
+        "url": "anh/cay/den-noc-gia-bang.jpg"
+       }
+      ]
+     },
+     {
+      "id": "den-noc-do",
+      "ten": "Đèn đỏ nóc",
+      "trang_thai": "xong",
+      "kich_thuoc": "0,12 × 0,4 × 0,16 m",
+      "mo_ta": "Tâm (2,54; 0; 3) m · xoay (0; 0; 0)°",
+      "khop_voi": "gắn vào den-noc · nóc giá đèn trước, sát giá 2 tầng · điểm (2,55; 0; 2,92) m",
+      "nguon": "B4 b4/den.json",
+      "vi_tri": {
+       "he": "m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
+       "tam": [
+        2.542,
+        0.0,
+        3.0
+       ],
+       "kt": [
+        0.117,
+        0.4,
+        0.16
+       ],
+       "xoay_do": [
+        0,
+        0,
+        0
+       ],
+       "gan": {
+        "vao": "den-noc",
+        "mat": "nóc giá đèn trước, sát giá 2 tầng",
+        "diem": [
+         2.55,
+         0.0,
+         2.92
+        ]
+       },
+       "hop": [
+        [
+         2.4835,
+         -0.2,
+         2.92
+        ],
+        [
+         2.6005,
+         0.2,
+         3.08
+        ]
+       ]
+      },
+      "so_luong": 3,
+      "diem": {
+       "bóng": 3
+      },
+      "anh": [
+       {
+        "ten": "Đèn đỏ nóc",
+        "url": "anh/cay/den-noc-do.jpg"
+       }
+      ]
+     },
+     {
+      "id": "den-hau-noc",
+      "ten": "Đèn hậu nóc",
+      "trang_thai": "xong",
+      "kich_thuoc": "0,09 × 0,34 × 0,07 m",
+      "mo_ta": "Tâm (8,97; 0; 2,66) m · xoay (0; 0; 0)°",
+      "khop_voi": "gắn vào duoi · đỉnh mặt sau đuôi, giữa · điểm (8,96; 0; 2,6) m",
+      "nguon": "B4 b4/den.json",
+      "vi_tri": {
+       "he": "m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
+       "tam": [
+        8.966,
+        0.0,
+        2.66
+       ],
+       "kt": [
+        0.092,
+        0.34,
+        0.07
+       ],
+       "xoay_do": [
+        0,
+        0,
+        0
+       ],
+       "gan": {
+        "vao": "duoi",
+        "mat": "đỉnh mặt sau đuôi, giữa",
+        "diem": [
+         8.96,
+         0.0,
+         2.6
+        ]
+       },
+       "hop": [
+        [
+         8.92,
+         -0.17,
+         2.625
+        ],
+        [
+         9.011999999999999,
+         0.17,
+         2.6950000000000003
+        ]
+       ]
+      },
+      "so_luong": 1,
+      "diem": {
+       "bóng": 1
+      },
+      "anh": [
+       {
+        "ten": "Đèn hậu nóc",
+        "url": "anh/cay/den-hau-noc.jpg"
+       }
+      ]
+     }
+    ]
    },
    {
     "id": "ang-ten",
     "ten": "Ăng-ten",
-    "trang_thai": "cho",
-    "kich_thuoc": "cao ≥ 0,77 m (REAR cắt mất đầu)",
-    "kt": {
-     "cao_toi_thieu": {
-      "m": 0.77,
-      "hinh": "rear",
-      "truc": "cao",
-      "px": [
-       0,
-       58
-      ],
-      "px_m": 75.62,
-      "dung_sai": 0.05,
-      "anh": "b1/kt-rear.png",
-      "ghi_chu": "đầu bị mép cắt REAR cắt mất; chiều cao thật lớn hơn"
-     }
-    },
-    "nguon_kich_thuoc": "b1/kich_thuoc.py",
-    "vi_tri": {
-     "he": "m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
-     "hop": [
-      [
-       8.375,
-       -0.772,
-       2.62
-      ],
-      [
-       8.625,
-       0.772,
-       3.7
+    "con": [
+     {
+      "id": "ang-ten-truoc-t",
+      "ten": "Ăng-ten trước trái",
+      "trang_thai": "xong",
+      "kich_thuoc": "0,12 × 0,1 × 1,38 m",
+      "mo_ta": "Tâm (1,85; -0,52; 3,61) m · xoay (0; 0; 0)° · đỉnh (1,85; -0,52; 4,29)",
+      "khop_voi": "gắn vào den-noc · nóc trước, sau hàng 6 đèn · điểm (1,85; -0,52; 2,92) m",
+      "nguon": "B4 b4/ang-ten.json",
+      "vi_tri": {
+       "he": "m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
+       "tam": [
+        1.85,
+        -0.52,
+        3.607
+       ],
+       "kt": [
+        0.12,
+        0.1,
+        1.375
+       ],
+       "xoay_do": [
+        0,
+        0,
+        0
+       ],
+       "gan": {
+        "vao": "den-noc",
+        "mat": "nóc trước, sau hàng 6 đèn",
+        "diem": [
+         1.85,
+         -0.52,
+         2.92
+        ]
+       },
+       "hop": [
+        [
+         1.79,
+         -0.5700000000000001,
+         2.9195
+        ],
+        [
+         1.9100000000000001,
+         -0.47000000000000003,
+         4.2945
+        ]
+       ]
+      },
+      "so_luong": 1,
+      "anh": [
+       {
+        "ten": "Ăng-ten trước trái",
+        "url": "anh/cay/ang-ten-truoc-t.jpg"
+       }
       ]
-     ],
-     "khoi": [
-      {
-       "ten": "ang-ten-1t",
+     },
+     {
+      "id": "ang-ten-sau-t",
+      "ten": "Ăng-ten sau trái",
+      "trang_thai": "xong",
+      "kich_thuoc": "0,49 × 0,3 × 1,34 m",
+      "mo_ta": "Tâm (8,58; -0,65; 3,29) m · xoay (0; 8; 0)° · đỉnh (8,56; -0,55; 3,96), (8,69; -0,65; 3,68), (8,81; -0,75; 3,44)",
+      "khop_voi": "gắn vào than-noc · cuối nóc, mép trái, cạnh đuôi bệ phóng · điểm (8,55; -0,65; 2,71) m",
+      "nguon": "B4 b4/ang-ten.json",
+      "vi_tri": {
+       "he": "m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
        "tam": [
-        8.4,
-        -0.55,
-        3.24
+        8.583,
+        -0.65,
+        3.289
        ],
        "kt": [
-        0.05,
-        0.044,
-        0.92
+        0.486,
+        0.3,
+        1.336
        ],
        "xoay_do": [
-        -0.0,
-        0.0,
-        0.0
-       ],
-       "truc": [
-        0.0,
-        0.0,
-        1.0
+        0,
+        8,
+        0
        ],
        "gan": {
         "vao": "than-noc",
-        "mat": "trên, mép trái",
+        "mat": "cuối nóc, mép trái, cạnh đuôi bệ phóng",
         "diem": [
-         8.4,
-         -0.55,
-         2.78
+         8.55,
+         -0.65,
+         2.713
         ]
        },
        "hop": [
         [
-         8.375,
-         -0.572,
-         2.78
+         8.34,
+         -0.8,
+         2.621
         ],
         [
-         8.425,
-         -0.528,
-         3.7
+         8.826,
+         -0.5,
+         3.9570000000000003
         ]
        ]
       },
-      {
-       "ten": "ang-ten-2t",
+      "so_luong": 3,
+      "anh": [
+       {
+        "ten": "Ăng-ten sau trái",
+        "url": "anh/cay/ang-ten-sau-t.jpg"
+       }
+      ]
+     },
+     {
+      "id": "ang-ten-truoc-p",
+      "ten": "Ăng-ten trước phải",
+      "trang_thai": "xong",
+      "kich_thuoc": "0,12 × 0,1 × 1,38 m",
+      "mo_ta": "Tâm (1,85; 0,52; 3,61) m · xoay (0; 0; 0)° · đỉnh (1,85; 0,52; 4,29)",
+      "khop_voi": "gắn vào den-noc · nóc trước, sau hàng 6 đèn · điểm (1,85; 0,52; 2,92) m",
+      "nguon": "B4 b4/ang-ten.json",
+      "vi_tri": {
+       "he": "m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
        "tam": [
-        8.6,
-        -0.75,
-        3.06
+        1.85,
+        0.52,
+        3.607
        ],
        "kt": [
-        0.05,
-        0.044,
-        0.88
+        0.12,
+        0.1,
+        1.375
        ],
        "xoay_do": [
-        -0.0,
-        0.0,
-        0.0
-       ],
-       "truc": [
-        0.0,
-        0.0,
-        1.0
+        0,
+        0,
+        0
        ],
        "gan": {
-        "vao": "than-hong-t-loe",
-        "mat": "trên",
+        "vao": "den-noc",
+        "mat": "nóc trước, sau hàng 6 đèn",
         "diem": [
-         8.6,
-         -0.75,
-         2.62
+         1.85,
+         0.52,
+         2.92
         ]
        },
        "hop": [
         [
-         8.575,
-         -0.772,
-         2.62
+         1.79,
+         0.47000000000000003,
+         2.9195
         ],
         [
-         8.625,
-         -0.728,
-         3.5
+         1.9100000000000001,
+         0.5700000000000001,
+         4.2945
         ]
        ]
       },
-      {
-       "ten": "ang-ten-1p",
+      "so_luong": 1,
+      "anh": [
+       {
+        "ten": "Ăng-ten trước phải (đối xứng)",
+        "url": "anh/cay/ang-ten-truoc-p.jpg"
+       }
+      ]
+     },
+     {
+      "id": "ang-ten-sau-p",
+      "ten": "Ăng-ten sau phải",
+      "trang_thai": "xong",
+      "kich_thuoc": "0,49 × 0,3 × 1,34 m",
+      "mo_ta": "Tâm (8,58; 0,65; 3,29) m · xoay (0; 8; 0)° · đỉnh (8,56; 0,55; 3,96), (8,69; 0,65; 3,68), (8,81; 0,75; 3,44)",
+      "khop_voi": "gắn vào than-noc · cuối nóc, mép phải, cạnh đuôi bệ phóng · điểm (8,55; 0,65; 2,71) m",
+      "nguon": "B4 b4/ang-ten.json",
+      "vi_tri": {
+       "he": "m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
        "tam": [
-        8.4,
-        0.55,
-        3.24
+        8.583,
+        0.65,
+        3.289
        ],
        "kt": [
-        0.05,
-        0.044,
-        0.92
+        0.486,
+        0.3,
+        1.336
        ],
        "xoay_do": [
-        -0.0,
-        0.0,
-        0.0
-       ],
-       "truc": [
-        0.0,
-        0.0,
-        1.0
+        0,
+        8,
+        0
        ],
        "gan": {
         "vao": "than-noc",
-        "mat": "trên, mép phải",
+        "mat": "cuối nóc, mép phải, cạnh đuôi bệ phóng",
         "diem": [
-         8.4,
-         0.55,
-         2.78
+         8.55,
+         0.65,
+         2.713
         ]
        },
        "hop": [
         [
-         8.375,
-         0.528,
-         2.78
+         8.34,
+         0.5,
+         2.621
         ],
         [
-         8.425,
-         0.572,
-         3.7
+         8.826,
+         0.8,
+         3.9570000000000003
         ]
        ]
       },
-      {
-       "ten": "ang-ten-2p",
+      "so_luong": 3,
+      "anh": [
+       {
+        "ten": "Ăng-ten sau phải (đối xứng)",
+        "url": "anh/cay/ang-ten-sau-p.jpg"
+       }
+      ]
+     },
+     {
+      "id": "ang-ten-giua",
+      "ten": "Ăng-ten giữa",
+      "trang_thai": "xong",
+      "kich_thuoc": "0,12 × 0,1 × 1,73 m",
+      "mo_ta": "Tâm (4,25; 0; 3,67) m · xoay (0; 0; 0)° · đỉnh (4,25; 0; 4,53)",
+      "khop_voi": "gắn vào den-noc-gia · nóc sau giá đèn 2 tầng, giữa · điểm (4,25; 0; 2,8) m",
+      "nguon": "B4 b4/ang-ten.json",
+      "vi_tri": {
+       "he": "m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
        "tam": [
-        8.6,
-        0.75,
-        3.06
+        4.25,
+        0.0,
+        3.667
        ],
        "kt": [
-        0.05,
-        0.044,
-        0.88
+        0.12,
+        0.1,
+        1.725
        ],
        "xoay_do": [
-        -0.0,
-        0.0,
-        0.0
-       ],
-       "truc": [
-        0.0,
-        0.0,
-        1.0
+        0,
+        0,
+        0
        ],
        "gan": {
-        "vao": "than-hong-p-loe",
-        "mat": "trên",
+        "vao": "den-noc-gia",
+        "mat": "nóc sau giá đèn 2 tầng, giữa",
         "diem": [
-         8.6,
-         0.75,
-         2.62
+         4.25,
+         0.0,
+         2.804
         ]
        },
        "hop": [
         [
-         8.575,
-         0.728,
-         2.62
+         4.19,
+         -0.05,
+         2.8045
         ],
         [
-         8.625,
-         0.772,
-         3.5
+         4.31,
+         0.05,
+         4.5295
         ]
        ]
-      }
-     ]
-    },
-    "nguon_vi_tri": "b2/khoi.py"
+      },
+      "so_luong": 1,
+      "anh": [
+       {
+        "ten": "Ăng-ten giữa",
+        "url": "anh/cay/ang-ten-giua.jpg"
+       }
+      ]
+     }
+    ]
    },
    {
     "id": "cap",
-    "ten": "Ống cáp đỏ",
-    "trang_thai": "cho"
-   },
-   {
-    "id": "banh",
-    "ten": "Cụm bánh",
+    "ten": "Cáp & hộp nối",
     "con": [
      {
-      "id": "banh-1",
-      "ten": "Bánh",
-      "so_luong": 6,
-      "trang_thai": "cho",
-      "kich_thuoc": "Ø 1,65–1,93 × rộng 0,70 m",
-      "nguon_kich_thuoc": "b1/kich_thuoc.py",
-      "kt": {
-       "duong_kinh_top": {
-        "m": 1.93,
-        "hinh": "top",
-        "truc": "doc",
-        "px": [
-         30,
-         130
-        ],
-        "px_m": 51.71,
-        "dung_sai": 0.05,
-        "anh": "b1/kt-top.png"
-       },
-       "duong_kinh_rear": {
-        "m": 1.65,
-        "hinh": "rear",
-        "truc": "cao",
-        "px": [
-         118,
-         243
-        ],
-        "px_m": 75.62,
-        "dung_sai": 0.05,
-        "anh": "b1/kt-rear.png"
-       },
-       "rong_top": {
-        "m": 0.7,
-        "hinh": "top",
-        "truc": "ngang",
-        "px": [
-         22,
-         82
-        ],
-        "px_m": 86.11,
-        "dung_sai": 0.05,
-        "anh": "b1/kt-top.png"
-       },
-       "rong_rear": {
-        "m": 0.71,
-        "hinh": "rear",
-        "truc": "ngang",
-        "px": [
-         5,
-         100
-        ],
-        "px_m": 134.72,
-        "dung_sai": 0.05,
-        "anh": "b1/kt-rear.png"
-       }
-      },
+      "id": "cap-hong-t",
+      "ten": "Cáp hông trái",
+      "trang_thai": "xong",
+      "kich_thuoc": "4,66 × 0,42 × 0,46 m",
+      "mo_ta": "Tâm (2,87; -0,81; 2,16) m · xoay (0; 0; 0)°",
+      "khop_voi": "gắn vào than-hong-t · nóc mũi sau đèn góc → mép nắp → võng dọc hông trước · điểm (0,56; -0,62; 2,25) m",
+      "nguon": "B4 b4/cap.json",
       "vi_tri": {
        "he": "m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
+       "tam": [
+        2.871,
+        -0.812,
+        2.16
+       ],
+       "kt": [
+        4.659,
+        0.422,
+        0.461
+       ],
+       "xoay_do": [
+        0,
+        0,
+        0
+       ],
+       "gan": {
+        "vao": "than-hong-t",
+        "mat": "nóc mũi sau đèn góc → mép nắp → võng dọc hông trước",
+        "diem": [
+         0.56,
+         -0.62,
+         2.255
+        ]
+       },
        "hop": [
         [
-         0.416,
-         -1.895,
-         0.011
+         0.5415000000000001,
+         -1.0230000000000001,
+         1.9295000000000002
         ],
         [
-         9.384,
-         1.895,
-         1.779
+         5.2005,
+         -0.6010000000000001,
+         2.3905000000000003
         ]
-       ],
-       "khoi": [
-        {
-         "ten": "banh-1t",
-         "tam": [
-          1.3,
-          -1.42,
-          0.895
-         ],
-         "kt": [
-          1.768,
-          0.7,
-          1.768
-         ],
-         "xoay_do": [
-          -90.0,
-          0.0,
-          0.0
-         ],
-         "truc": [
-          0.0,
-          1.0,
-          0.0
-         ],
-         "gan": {
-          "vao": "giam-chan-1t",
-          "mat": "đầu dưới (đùm)",
-          "diem": [
-           1.3,
-           -1.07,
-           0.895
-          ]
-         },
-         "hop": [
-          [
-           0.416,
-           -1.77,
-           0.011
-          ],
-          [
-           2.184,
-           -1.07,
-           1.779
-          ]
-         ]
-        },
-        {
-         "ten": "dum-1t",
-         "tam": [
-          1.3,
-          -1.833,
-          0.895
-         ],
-         "kt": [
-          1.02,
-          0.125,
-          1.02
-         ],
-         "xoay_do": [
-          90.0,
-          0.0,
-          0.0
-         ],
-         "truc": [
-          0.0,
-          -1.0,
-          0.0
-         ],
-         "gan": {
-          "vao": "banh-1t",
-          "mat": "mặt ngoài",
-          "diem": [
-           1.3,
-           -1.77,
-           0.895
-          ]
-         },
-         "hop": [
-          [
-           0.79,
-           -1.895,
-           0.385
-          ],
-          [
-           1.81,
-           -1.77,
-           1.405
-          ]
-         ]
-        },
-        {
-         "ten": "banh-1p",
-         "tam": [
-          1.3,
-          1.42,
-          0.895
-         ],
-         "kt": [
-          1.768,
-          0.7,
-          1.768
-         ],
-         "xoay_do": [
-          -90.0,
-          0.0,
-          0.0
-         ],
-         "truc": [
-          0.0,
-          1.0,
-          0.0
-         ],
-         "gan": {
-          "vao": "giam-chan-1p",
-          "mat": "đầu dưới (đùm)",
-          "diem": [
-           1.3,
-           1.07,
-           0.895
-          ]
-         },
-         "hop": [
-          [
-           0.416,
-           1.07,
-           0.011
-          ],
-          [
-           2.184,
-           1.77,
-           1.779
-          ]
-         ]
-        },
-        {
-         "ten": "dum-1p",
-         "tam": [
-          1.3,
-          1.833,
-          0.895
-         ],
-         "kt": [
-          1.02,
-          0.125,
-          1.02
-         ],
-         "xoay_do": [
-          -90.0,
-          0.0,
-          0.0
-         ],
-         "truc": [
-          0.0,
-          1.0,
-          0.0
-         ],
-         "gan": {
-          "vao": "banh-1p",
-          "mat": "mặt ngoài",
-          "diem": [
-           1.3,
-           1.77,
-           0.895
-          ]
-         },
-         "hop": [
-          [
-           0.79,
-           1.77,
-           0.385
-          ],
-          [
-           1.81,
-           1.895,
-           1.405
-          ]
-         ]
-        },
-        {
-         "ten": "banh-2t",
-         "tam": [
-          6.45,
-          -1.42,
-          0.895
-         ],
-         "kt": [
-          1.768,
-          0.7,
-          1.768
-         ],
-         "xoay_do": [
-          -90.0,
-          0.0,
-          0.0
-         ],
-         "truc": [
-          0.0,
-          1.0,
-          0.0
-         ],
-         "gan": {
-          "vao": "giam-chan-2t",
-          "mat": "đầu dưới (đùm)",
-          "diem": [
-           6.45,
-           -1.07,
-           0.895
-          ]
-         },
-         "hop": [
-          [
-           5.566,
-           -1.77,
-           0.011
-          ],
-          [
-           7.334,
-           -1.07,
-           1.779
-          ]
-         ]
-        },
-        {
-         "ten": "dum-2t",
-         "tam": [
-          6.45,
-          -1.833,
-          0.895
-         ],
-         "kt": [
-          1.02,
-          0.125,
-          1.02
-         ],
-         "xoay_do": [
-          90.0,
-          0.0,
-          0.0
-         ],
-         "truc": [
-          0.0,
-          -1.0,
-          0.0
-         ],
-         "gan": {
-          "vao": "banh-2t",
-          "mat": "mặt ngoài",
-          "diem": [
-           6.45,
-           -1.77,
-           0.895
-          ]
-         },
-         "hop": [
-          [
-           5.94,
-           -1.895,
-           0.385
-          ],
-          [
-           6.96,
-           -1.77,
-           1.405
-          ]
-         ]
-        },
-        {
-         "ten": "banh-2p",
-         "tam": [
-          6.45,
-          1.42,
-          0.895
-         ],
-         "kt": [
-          1.768,
-          0.7,
-          1.768
-         ],
-         "xoay_do": [
-          -90.0,
-          0.0,
-          0.0
-         ],
-         "truc": [
-          0.0,
-          1.0,
-          0.0
-         ],
-         "gan": {
-          "vao": "giam-chan-2p",
-          "mat": "đầu dưới (đùm)",
-          "diem": [
-           6.45,
-           1.07,
-           0.895
-          ]
-         },
-         "hop": [
-          [
-           5.566,
-           1.07,
-           0.011
-          ],
-          [
-           7.334,
-           1.77,
-           1.779
-          ]
-         ]
-        },
-        {
-         "ten": "dum-2p",
-         "tam": [
-          6.45,
-          1.833,
-          0.895
-         ],
-         "kt": [
-          1.02,
-          0.125,
-          1.02
-         ],
-         "xoay_do": [
-          -90.0,
-          0.0,
-          0.0
-         ],
-         "truc": [
-          0.0,
-          1.0,
-          0.0
-         ],
-         "gan": {
-          "vao": "banh-2p",
-          "mat": "mặt ngoài",
-          "diem": [
-           6.45,
-           1.77,
-           0.895
-          ]
-         },
-         "hop": [
-          [
-           5.94,
-           1.77,
-           0.385
-          ],
-          [
-           6.96,
-           1.895,
-           1.405
-          ]
-         ]
-        },
-        {
-         "ten": "banh-3t",
-         "tam": [
-          8.5,
-          -1.42,
-          0.895
-         ],
-         "kt": [
-          1.768,
-          0.7,
-          1.768
-         ],
-         "xoay_do": [
-          -90.0,
-          0.0,
-          0.0
-         ],
-         "truc": [
-          0.0,
-          1.0,
-          0.0
-         ],
-         "gan": {
-          "vao": "giam-chan-3t",
-          "mat": "đầu dưới (đùm)",
-          "diem": [
-           8.5,
-           -1.07,
-           0.895
-          ]
-         },
-         "hop": [
-          [
-           7.616,
-           -1.77,
-           0.011
-          ],
-          [
-           9.384,
-           -1.07,
-           1.779
-          ]
-         ]
-        },
-        {
-         "ten": "dum-3t",
-         "tam": [
-          8.5,
-          -1.833,
-          0.895
-         ],
-         "kt": [
-          1.02,
-          0.125,
-          1.02
-         ],
-         "xoay_do": [
-          90.0,
-          0.0,
-          0.0
-         ],
-         "truc": [
-          0.0,
-          -1.0,
-          0.0
-         ],
-         "gan": {
-          "vao": "banh-3t",
-          "mat": "mặt ngoài",
-          "diem": [
-           8.5,
-           -1.77,
-           0.895
-          ]
-         },
-         "hop": [
-          [
-           7.99,
-           -1.895,
-           0.385
-          ],
-          [
-           9.01,
-           -1.77,
-           1.405
-          ]
-         ]
-        },
-        {
-         "ten": "banh-3p",
-         "tam": [
-          8.5,
-          1.42,
-          0.895
-         ],
-         "kt": [
-          1.768,
-          0.7,
-          1.768
-         ],
-         "xoay_do": [
-          -90.0,
-          0.0,
-          0.0
-         ],
-         "truc": [
-          0.0,
-          1.0,
-          0.0
-         ],
-         "gan": {
-          "vao": "giam-chan-3p",
-          "mat": "đầu dưới (đùm)",
-          "diem": [
-           8.5,
-           1.07,
-           0.895
-          ]
-         },
-         "hop": [
-          [
-           7.616,
-           1.07,
-           0.011
-          ],
-          [
-           9.384,
-           1.77,
-           1.779
-          ]
-         ]
-        },
-        {
-         "ten": "dum-3p",
-         "tam": [
-          8.5,
-          1.833,
-          0.895
-         ],
-         "kt": [
-          1.02,
-          0.125,
-          1.02
-         ],
-         "xoay_do": [
-          -90.0,
-          0.0,
-          0.0
-         ],
-         "truc": [
-          0.0,
-          1.0,
-          0.0
-         ],
-         "gan": {
-          "vao": "banh-3p",
-          "mat": "mặt ngoài",
-          "diem": [
-           8.5,
-           1.77,
-           0.895
-          ]
-         },
-         "hop": [
-          [
-           7.99,
-           1.77,
-           0.385
-          ],
-          [
-           9.01,
-           1.895,
-           1.405
-          ]
-         ]
-        }
        ]
       },
-      "nguon_vi_tri": "b2/khoi.py"
+      "so_luong": 1,
+      "diem": {
+       "dài (m)": 4.83,
+       "bán kính (m)": 0.024
+      },
+      "anh": [
+       {
+        "ten": "Cáp hông trái",
+        "url": "anh/cay/cap-hong-t.jpg"
+       }
+      ]
      },
      {
-      "id": "giam-chan",
-      "ten": "Giảm chấn đỏ",
-      "so_luong": 6,
-      "trang_thai": "cho",
-      "kich_thuoc": "dài ~1,26 m",
-      "nguon_kich_thuoc": "b1/kich_thuoc.py",
-      "kt": {
-       "dai": {
-        "m": 1.26,
-        "hinh": "rear",
-        "truc": "cao",
-        "px": [
-         120,
-         215
-        ],
-        "px_m": 75.62,
-        "dung_sai": 0.05,
-        "anh": "b1/kt-rear.png"
-       }
-      },
+      "id": "cap-hop-noi-t",
+      "ten": "Hộp nối cáp trái",
+      "trang_thai": "xong",
+      "kich_thuoc": "0,24 × 0,09 × 0,15 m",
+      "mo_ta": "Tâm (5,36; -1,02; 1,93) m · xoay (0; 0; 0)°",
+      "khop_voi": "gắn vào than-hong-t · hông trước, sát mép tấm hông sau · điểm (5,36; -1,02; 1,93) m",
+      "nguon": "B4 b4/cap.json",
       "vi_tri": {
        "he": "m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
+       "tam": [
+        5.36,
+        -1.022,
+        1.934
+       ],
+       "kt": [
+        0.24,
+        0.091,
+        0.15
+       ],
+       "xoay_do": [
+        0,
+        0,
+        0
+       ],
+       "gan": {
+        "vao": "than-hong-t",
+        "mat": "hông trước, sát mép tấm hông sau",
+        "diem": [
+         5.36,
+         -1.017,
+         1.934
+        ]
+       },
        "hop": [
         [
-         1.189,
-         -1.108,
-         0.824
+         5.24,
+         -1.0675000000000001,
+         1.859
         ],
         [
-         8.611,
-         1.108,
-         2.193
+         5.48,
+         -0.9765,
+         2.009
         ]
-       ],
-       "khoi": [
-        {
-         "ten": "giam-chan-1t",
-         "tam": [
-          1.3,
-          -0.875,
-          1.397
-         ],
-         "kt": [
-          0.222,
-          0.462,
-          0.871
-         ],
-         "xoay_do": [
-          17.25,
-          180.0,
-          0.0
-         ],
-         "truc": [
-          0.0,
-          -0.2966,
-          -0.955
-         ],
-         "gan": {
-          "vao": "than-loi",
-          "mat": "hông trái",
-          "diem": [
-           1.3,
-           -0.75,
-           1.8
-          ]
-         },
-         "hop": [
-          [
-           1.189,
-           -1.106,
-           0.962
-          ],
-          [
-           1.411,
-           -0.644,
-           1.833
-          ]
-         ]
-        },
-        {
-         "ten": "tay-duoi-1t",
-         "tam": [
-          1.3,
-          -0.75,
-          0.972
-         ],
-         "kt": [
-          0.148,
-          0.544,
-          0.297
-         ],
-         "xoay_do": [
-          72.78,
-          180.0,
-          0.0
-         ],
-         "truc": [
-          0.0,
-          -0.9552,
-          -0.2961
-         ],
-         "gan": {
-          "vao": "than-day",
-          "mat": "đáy trái",
-          "diem": [
-           1.3,
-           -0.5,
-           1.05
-          ]
-         },
-         "hop": [
-          [
-           1.226,
-           -1.022,
-           0.824
-          ],
-          [
-           1.374,
-           -0.478,
-           1.121
-          ]
-         ]
-        },
-        {
-         "ten": "giam-chan-1p",
-         "tam": [
-          1.3,
-          0.875,
-          1.397
-         ],
-         "kt": [
-          0.222,
-          0.462,
-          0.871
-         ],
-         "xoay_do": [
-          -17.25,
-          180.0,
-          0.0
-         ],
-         "truc": [
-          0.0,
-          0.2966,
-          -0.955
-         ],
-         "gan": {
-          "vao": "than-loi",
-          "mat": "hông phải",
-          "diem": [
-           1.3,
-           0.75,
-           1.8
-          ]
-         },
-         "hop": [
-          [
-           1.189,
-           0.644,
-           0.962
-          ],
-          [
-           1.411,
-           1.106,
-           1.833
-          ]
-         ]
-        },
-        {
-         "ten": "tay-duoi-1p",
-         "tam": [
-          1.3,
-          0.75,
-          0.972
-         ],
-         "kt": [
-          0.148,
-          0.544,
-          0.297
-         ],
-         "xoay_do": [
-          -72.78,
-          180.0,
-          0.0
-         ],
-         "truc": [
-          0.0,
-          0.9552,
-          -0.2961
-         ],
-         "gan": {
-          "vao": "than-day",
-          "mat": "đáy phải",
-          "diem": [
-           1.3,
-           0.5,
-           1.05
-          ]
-         },
-         "hop": [
-          [
-           1.226,
-           0.478,
-           0.824
-          ],
-          [
-           1.374,
-           1.022,
-           1.121
-          ]
-         ]
-        },
-        {
-         "ten": "giam-chan-2t",
-         "tam": [
-          6.45,
-          -0.875,
-          1.583
-         ],
-         "kt": [
-          0.222,
-          0.466,
-          1.221
-         ],
-         "xoay_do": [
-          12.01,
-          180.0,
-          0.0
-         ],
-         "truc": [
-          0.0,
-          -0.2081,
-          -0.9781
-         ],
-         "gan": {
-          "vao": "than-loi",
-          "mat": "hông trái",
-          "diem": [
-           6.45,
-           -0.75,
-           2.17
-          ]
-         },
-         "hop": [
-          [
-           6.339,
-           -1.108,
-           0.972
-          ],
-          [
-           6.561,
-           -0.642,
-           2.193
-          ]
-         ]
-        },
-        {
-         "ten": "tay-duoi-2t",
-         "tam": [
-          6.45,
-          -0.75,
-          0.972
-         ],
-         "kt": [
-          0.148,
-          0.544,
-          0.297
-         ],
-         "xoay_do": [
-          72.78,
-          180.0,
-          0.0
-         ],
-         "truc": [
-          0.0,
-          -0.9552,
-          -0.2961
-         ],
-         "gan": {
-          "vao": "than-day",
-          "mat": "đáy trái",
-          "diem": [
-           6.45,
-           -0.5,
-           1.05
-          ]
-         },
-         "hop": [
-          [
-           6.376,
-           -1.022,
-           0.824
-          ],
-          [
-           6.524,
-           -0.478,
-           1.121
-          ]
-         ]
-        },
-        {
-         "ten": "giam-chan-2p",
-         "tam": [
-          6.45,
-          0.875,
-          1.583
-         ],
-         "kt": [
-          0.222,
-          0.466,
-          1.221
-         ],
-         "xoay_do": [
-          -12.01,
-          180.0,
-          0.0
-         ],
-         "truc": [
-          0.0,
-          0.2081,
-          -0.9781
-         ],
-         "gan": {
-          "vao": "than-loi",
-          "mat": "hông phải",
-          "diem": [
-           6.45,
-           0.75,
-           2.17
-          ]
-         },
-         "hop": [
-          [
-           6.339,
-           0.642,
-           0.972
-          ],
-          [
-           6.561,
-           1.108,
-           2.193
-          ]
-         ]
-        },
-        {
-         "ten": "tay-duoi-2p",
-         "tam": [
-          6.45,
-          0.75,
-          0.972
-         ],
-         "kt": [
-          0.148,
-          0.544,
-          0.297
-         ],
-         "xoay_do": [
-          -72.78,
-          180.0,
-          0.0
-         ],
-         "truc": [
-          0.0,
-          0.9552,
-          -0.2961
-         ],
-         "gan": {
-          "vao": "than-day",
-          "mat": "đáy phải",
-          "diem": [
-           6.45,
-           0.5,
-           1.05
-          ]
-         },
-         "hop": [
-          [
-           6.376,
-           0.478,
-           0.824
-          ],
-          [
-           6.524,
-           1.022,
-           1.121
-          ]
-         ]
-        },
-        {
-         "ten": "giam-chan-3t",
-         "tam": [
-          8.5,
-          -0.875,
-          1.583
-         ],
-         "kt": [
-          0.222,
-          0.466,
-          1.221
-         ],
-         "xoay_do": [
-          12.01,
-          180.0,
-          0.0
-         ],
-         "truc": [
-          0.0,
-          -0.2081,
-          -0.9781
-         ],
-         "gan": {
-          "vao": "than-loi",
-          "mat": "hông trái",
-          "diem": [
-           8.5,
-           -0.75,
-           2.17
-          ]
-         },
-         "hop": [
-          [
-           8.389,
-           -1.108,
-           0.972
-          ],
-          [
-           8.611,
-           -0.642,
-           2.193
-          ]
-         ]
-        },
-        {
-         "ten": "tay-duoi-3t",
-         "tam": [
-          8.5,
-          -0.75,
-          0.972
-         ],
-         "kt": [
-          0.148,
-          0.544,
-          0.297
-         ],
-         "xoay_do": [
-          72.78,
-          180.0,
-          0.0
-         ],
-         "truc": [
-          0.0,
-          -0.9552,
-          -0.2961
-         ],
-         "gan": {
-          "vao": "than-day",
-          "mat": "đáy trái",
-          "diem": [
-           8.5,
-           -0.5,
-           1.05
-          ]
-         },
-         "hop": [
-          [
-           8.426,
-           -1.022,
-           0.824
-          ],
-          [
-           8.574,
-           -0.478,
-           1.121
-          ]
-         ]
-        },
-        {
-         "ten": "giam-chan-3p",
-         "tam": [
-          8.5,
-          0.875,
-          1.583
-         ],
-         "kt": [
-          0.222,
-          0.466,
-          1.221
-         ],
-         "xoay_do": [
-          -12.01,
-          180.0,
-          0.0
-         ],
-         "truc": [
-          0.0,
-          0.2081,
-          -0.9781
-         ],
-         "gan": {
-          "vao": "than-loi",
-          "mat": "hông phải",
-          "diem": [
-           8.5,
-           0.75,
-           2.17
-          ]
-         },
-         "hop": [
-          [
-           8.389,
-           0.642,
-           0.972
-          ],
-          [
-           8.611,
-           1.108,
-           2.193
-          ]
-         ]
-        },
-        {
-         "ten": "tay-duoi-3p",
-         "tam": [
-          8.5,
-          0.75,
-          0.972
-         ],
-         "kt": [
-          0.148,
-          0.544,
-          0.297
-         ],
-         "xoay_do": [
-          -72.78,
-          180.0,
-          0.0
-         ],
-         "truc": [
-          0.0,
-          0.9552,
-          -0.2961
-         ],
-         "gan": {
-          "vao": "than-day",
-          "mat": "đáy phải",
-          "diem": [
-           8.5,
-           0.5,
-           1.05
-          ]
-         },
-         "hop": [
-          [
-           8.426,
-           0.478,
-           0.824
-          ],
-          [
-           8.574,
-           1.022,
-           1.121
-          ]
-         ]
-        }
        ]
       },
-      "nguon_vi_tri": "b2/khoi.py"
-     }
-    ],
-    "kich_thuoc": "vệt bánh 2,65 · trục 1–2 2,13 · 2–3 2,03 m",
-    "nguon_kich_thuoc": "b1/kich_thuoc.py",
-    "kt": {
-     "vet_banh": {
-      "m": 2.65,
-      "hinh": "top",
-      "truc": "ngang",
-      "px": [
-       52,
-       280
-      ],
-      "px_m": 86.11,
-      "dung_sai": 0.05,
-      "anh": "b1/kt-top.png"
+      "diem": {
+       "dài (m)": 0,
+       "bán kính (m)": 0
+      },
+      "anh": [
+       {
+        "ten": "Hộp nối cáp trái",
+        "url": "anh/cay/cap-hop-noi-t.jpg"
+       }
+      ]
      },
-     "truc_1_2": {
-      "m": 2.13,
-      "hinh": "top",
-      "truc": "doc",
-      "px": [
-       80,
-       190
-      ],
-      "px_m": 51.71,
-      "dung_sai": 0.05,
-      "anh": "b1/kt-top.png"
+     {
+      "id": "cap-bo-sau-t",
+      "ten": "Bó cáp sau trái",
+      "trang_thai": "xong",
+      "kich_thuoc": "2,02 × 0,39 × 0,48 m",
+      "mo_ta": "Tâm (6,51; -1,17; 1,98) m · xoay (0; 0; 0)°",
+      "khop_voi": "gắn vào than-hong-t-sau · hộp nối → thấp dưới chữ 30 → vòng gờ loe → leo mặt loe → hộp đầu nối sau · điểm (5,5; -1; 1,83) m",
+      "nguon": "B4 b4/cap.json",
+      "vi_tri": {
+       "he": "m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
+       "tam": [
+        6.506,
+        -1.169,
+        1.98
+       ],
+       "kt": [
+        2.016,
+        0.386,
+        0.482
+       ],
+       "xoay_do": [
+        0,
+        0,
+        0
+       ],
+       "gan": {
+        "vao": "than-hong-t-sau",
+        "mat": "hộp nối → thấp dưới chữ 30 → vòng gờ loe → leo mặt loe → hộp đầu nối sau",
+        "diem": [
+         5.5,
+         -1.0,
+         1.828
+        ]
+       },
+       "hop": [
+        [
+         5.498,
+         -1.362,
+         1.7389999999999999
+        ],
+        [
+         7.514,
+         -0.976,
+         2.221
+        ]
+       ]
+      },
+      "so_luong": 4,
+      "diem": {
+       "dài (m)": 2.14,
+       "bán kính (m)": 0.016
+      },
+      "anh": [
+       {
+        "ten": "Bó cáp sau trái",
+        "url": "anh/cay/cap-bo-sau-t.jpg"
+       }
+      ]
      },
-     "truc_2_3": {
-      "m": 2.03,
-      "hinh": "top",
-      "truc": "doc",
-      "px": [
-       190,
-       295
-      ],
-      "px_m": 51.71,
-      "dung_sai": 0.05,
-      "anh": "b1/kt-top.png"
+     {
+      "id": "cap-hop-sau-t",
+      "ten": "Hộp cáp sau trái",
+      "trang_thai": "xong",
+      "kich_thuoc": "0,3 × 0,12 × 0,28 m",
+      "mo_ta": "Tâm (7,66; -1,36; 2,23) m · xoay (0; 0; 0)°",
+      "khop_voi": "gắn vào than-hong-t-loe · mặt hông sau loe, sau chữ 30 · điểm (7,66; -1,34; 2,23) m",
+      "nguon": "B4 b4/cap.json",
+      "vi_tri": {
+       "he": "m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
+       "tam": [
+        7.66,
+        -1.357,
+        2.229
+       ],
+       "kt": [
+        0.3,
+        0.125,
+        0.28
+       ],
+       "xoay_do": [
+        0,
+        0,
+        0
+       ],
+       "gan": {
+        "vao": "than-hong-t-loe",
+        "mat": "mặt hông sau loe, sau chữ 30",
+        "diem": [
+         7.66,
+         -1.344,
+         2.229
+        ]
+       },
+       "hop": [
+        [
+         7.51,
+         -1.4195,
+         2.089
+        ],
+        [
+         7.8100000000000005,
+         -1.2945,
+         2.369
+        ]
+       ]
+      },
+      "diem": {
+       "dài (m)": 0,
+       "bán kính (m)": 0
+      },
+      "anh": [
+       {
+        "ten": "Hộp cáp sau trái",
+        "url": "anh/cay/cap-hop-sau-t.jpg"
+       }
+      ]
+     },
+     {
+      "id": "cap-hong-p",
+      "ten": "Cáp hông phải",
+      "trang_thai": "xong",
+      "kich_thuoc": "4,66 × 0,42 × 0,46 m",
+      "mo_ta": "Tâm (2,87; 0,81; 2,16) m · xoay (0; 0; 0)°",
+      "khop_voi": "gắn vào than-hong-p · nóc mũi sau đèn góc → mép nắp → võng dọc hông trước · điểm (0,56; 0,62; 2,25) m",
+      "nguon": "B4 b4/cap.json",
+      "vi_tri": {
+       "he": "m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
+       "tam": [
+        2.871,
+        0.812,
+        2.16
+       ],
+       "kt": [
+        4.659,
+        0.422,
+        0.461
+       ],
+       "xoay_do": [
+        0,
+        0,
+        0
+       ],
+       "gan": {
+        "vao": "than-hong-p",
+        "mat": "nóc mũi sau đèn góc → mép nắp → võng dọc hông trước",
+        "diem": [
+         0.56,
+         0.62,
+         2.255
+        ]
+       },
+       "hop": [
+        [
+         0.5415000000000001,
+         0.6010000000000001,
+         1.9295000000000002
+        ],
+        [
+         5.2005,
+         1.0230000000000001,
+         2.3905000000000003
+        ]
+       ]
+      },
+      "so_luong": 1,
+      "diem": {
+       "dài (m)": 4.83,
+       "bán kính (m)": 0.024
+      },
+      "anh": [
+       {
+        "ten": "Cáp hông phải (đối xứng)",
+        "url": "anh/cay/cap-hong-p.jpg"
+       }
+      ]
+     },
+     {
+      "id": "cap-hop-noi-p",
+      "ten": "Hộp nối cáp phải",
+      "trang_thai": "xong",
+      "kich_thuoc": "0,24 × 0,09 × 0,15 m",
+      "mo_ta": "Tâm (5,36; 1,02; 1,93) m · xoay (0; 0; 0)°",
+      "khop_voi": "gắn vào than-hong-p · hông trước, sát mép tấm hông sau · điểm (5,36; 1,02; 1,93) m",
+      "nguon": "B4 b4/cap.json",
+      "vi_tri": {
+       "he": "m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
+       "tam": [
+        5.36,
+        1.022,
+        1.934
+       ],
+       "kt": [
+        0.24,
+        0.091,
+        0.15
+       ],
+       "xoay_do": [
+        0,
+        0,
+        0
+       ],
+       "gan": {
+        "vao": "than-hong-p",
+        "mat": "hông trước, sát mép tấm hông sau",
+        "diem": [
+         5.36,
+         1.017,
+         1.934
+        ]
+       },
+       "hop": [
+        [
+         5.24,
+         0.9765,
+         1.859
+        ],
+        [
+         5.48,
+         1.0675000000000001,
+         2.009
+        ]
+       ]
+      },
+      "diem": {
+       "dài (m)": 0,
+       "bán kính (m)": 0
+      },
+      "anh": [
+       {
+        "ten": "Hộp nối cáp phải (đối xứng)",
+        "url": "anh/cay/cap-hop-noi-p.jpg"
+       }
+      ]
+     },
+     {
+      "id": "cap-bo-sau-p",
+      "ten": "Bó cáp sau phải",
+      "trang_thai": "xong",
+      "kich_thuoc": "2,02 × 0,39 × 0,48 m",
+      "mo_ta": "Tâm (6,51; 1,17; 1,98) m · xoay (0; 0; 0)°",
+      "khop_voi": "gắn vào than-hong-p-sau · hộp nối → thấp dưới chữ 30 → vòng gờ loe → leo mặt loe → hộp đầu nối sau · điểm (5,5; 1; 1,83) m",
+      "nguon": "B4 b4/cap.json",
+      "vi_tri": {
+       "he": "m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
+       "tam": [
+        6.506,
+        1.169,
+        1.98
+       ],
+       "kt": [
+        2.016,
+        0.386,
+        0.482
+       ],
+       "xoay_do": [
+        0,
+        0,
+        0
+       ],
+       "gan": {
+        "vao": "than-hong-p-sau",
+        "mat": "hộp nối → thấp dưới chữ 30 → vòng gờ loe → leo mặt loe → hộp đầu nối sau",
+        "diem": [
+         5.5,
+         1.0,
+         1.828
+        ]
+       },
+       "hop": [
+        [
+         5.498,
+         0.976,
+         1.7389999999999999
+        ],
+        [
+         7.514,
+         1.362,
+         2.221
+        ]
+       ]
+      },
+      "so_luong": 4,
+      "diem": {
+       "dài (m)": 2.14,
+       "bán kính (m)": 0.016
+      },
+      "anh": [
+       {
+        "ten": "Bó cáp sau phải (đối xứng)",
+        "url": "anh/cay/cap-bo-sau-p.jpg"
+       }
+      ]
+     },
+     {
+      "id": "cap-hop-sau-p",
+      "ten": "Hộp cáp sau phải",
+      "trang_thai": "xong",
+      "kich_thuoc": "0,3 × 0,12 × 0,28 m",
+      "mo_ta": "Tâm (7,66; 1,36; 2,23) m · xoay (0; 0; 0)°",
+      "khop_voi": "gắn vào than-hong-p-loe · mặt hông sau loe, sau chữ 30 · điểm (7,66; 1,34; 2,23) m",
+      "nguon": "B4 b4/cap.json",
+      "vi_tri": {
+       "he": "m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
+       "tam": [
+        7.66,
+        1.357,
+        2.229
+       ],
+       "kt": [
+        0.3,
+        0.125,
+        0.28
+       ],
+       "xoay_do": [
+        0,
+        0,
+        0
+       ],
+       "gan": {
+        "vao": "than-hong-p-loe",
+        "mat": "mặt hông sau loe, sau chữ 30",
+        "diem": [
+         7.66,
+         1.344,
+         2.229
+        ]
+       },
+       "hop": [
+        [
+         7.51,
+         1.2945,
+         2.089
+        ],
+        [
+         7.8100000000000005,
+         1.4195,
+         2.369
+        ]
+       ]
+      },
+      "diem": {
+       "dài (m)": 0,
+       "bán kính (m)": 0
+      },
+      "anh": [
+       {
+        "ten": "Hộp cáp sau phải (đối xứng)",
+        "url": "anh/cay/cap-hop-sau-p.jpg"
+       }
+      ]
      }
+    ]
+   },
+   {
+    "id": "decal",
+    "ten": "Decal & chữ",
+    "con": [
+     {
+      "id": "decal-30-t",
+      "ten": "Decal “30” · 30-t",
+      "trang_thai": "xong",
+      "kich_thuoc": "0,79 × 0,48 × 0 m",
+      "mo_ta": "Tâm (4,21; -0,96; 2,09) m · xoay (85,7; 0; 0)° · chữ Impact màu đỏ · pháp tuyến (0; -1; 0,07)",
+      "khop_voi": "gắn vào tam-hong-t-2·than-hong-t·0 · hông sau, trên bó cáp · điểm (4,21; -0,96; 2,09) m",
+      "nguon": "B5 b5/decal.json",
+      "vi_tri": {
+       "he": "m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
+       "tam": [
+        4.209,
+        -0.96,
+        2.09
+       ],
+       "kt": [
+        0.791,
+        0.479,
+        0.002
+       ],
+       "xoay_do": [
+        85.7,
+        0.0,
+        0.0
+       ],
+       "gan": {
+        "vao": "tam-hong-t-2·than-hong-t·0",
+        "mat": "hông sau, trên bó cáp",
+        "diem": [
+         4.209,
+         -0.96,
+         2.09
+        ]
+       },
+       "hop": [
+        [
+         3.8134999999999994,
+         -1.1995,
+         2.089
+        ],
+        [
+         4.6045,
+         -0.7204999999999999,
+         2.0909999999999997
+        ]
+       ]
+      },
+      "anh": [
+       {
+        "ten": "Decal “30” · 30-t",
+        "url": "anh/cay/decal-30-t.jpg"
+       }
+      ]
+     },
+     {
+      "id": "decal-30-p",
+      "ten": "Decal “30” · 30-p",
+      "trang_thai": "xong",
+      "kich_thuoc": "0,79 × 0,48 × 0 m",
+      "mo_ta": "Tâm (4,21; 0,96; 2,09) m · xoay (85,7; -0; 180)° · chữ Impact màu đỏ · pháp tuyến (0; 1; 0,07)",
+      "khop_voi": "gắn vào tam-hong-p-2·than-hong-p·0 · hông sau, trên bó cáp · điểm (4,21; 0,96; 2,09) m",
+      "nguon": "B5 b5/decal.json",
+      "vi_tri": {
+       "he": "m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
+       "tam": [
+        4.209,
+        0.957,
+        2.09
+       ],
+       "kt": [
+        0.791,
+        0.479,
+        0.002
+       ],
+       "xoay_do": [
+        85.7,
+        -0.0,
+        180.0
+       ],
+       "gan": {
+        "vao": "tam-hong-p-2·than-hong-p·0",
+        "mat": "hông sau, trên bó cáp",
+        "diem": [
+         4.209,
+         0.957,
+         2.09
+        ]
+       },
+       "hop": [
+        [
+         3.8134999999999994,
+         0.7175,
+         2.089
+        ],
+        [
+         4.6045,
+         1.1965,
+         2.0909999999999997
+        ]
+       ]
+      },
+      "anh": [
+       {
+        "ten": "Decal “30” · 30-p (đối xứng)",
+        "url": "anh/cay/decal-30-p.jpg"
+       }
+      ]
+     },
+     {
+      "id": "decal-scorpion-hong-t",
+      "ten": "Decal “SCORPION” · scorpion-hong-t",
+      "trang_thai": "xong",
+      "kich_thuoc": "0,87 × 0,14 × 0 m",
+      "mo_ta": "Tâm (3,21; -1; 1,54) m · xoay (85,7; 0; 0)° · chữ Arial Bold Italic màu đen · pháp tuyến (0; -1; 0,07)",
+      "khop_voi": "gắn vào tam-hong-t-1·than-hong-t·0 · hông dưới, dưới chữ 30 · điểm (3,21; -1; 1,54) m",
+      "nguon": "B5 b5/decal.json",
+      "vi_tri": {
+       "he": "m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
+       "tam": [
+        3.21,
+        -0.997,
+        1.545
+       ],
+       "kt": [
+        0.872,
+        0.139,
+        0.002
+       ],
+       "xoay_do": [
+        85.7,
+        0.0,
+        0.0
+       ],
+       "gan": {
+        "vao": "tam-hong-t-1·than-hong-t·0",
+        "mat": "hông dưới, dưới chữ 30",
+        "diem": [
+         3.21,
+         -0.997,
+         1.545
+        ]
+       },
+       "hop": [
+        [
+         2.774,
+         -1.0665,
+         1.544
+        ],
+        [
+         3.646,
+         -0.9275,
+         1.5459999999999998
+        ]
+       ]
+      },
+      "anh": [
+       {
+        "ten": "Decal “SCORPION” · scorpion-hong-t",
+        "url": "anh/cay/decal-scorpion-hong-t.jpg"
+       }
+      ]
+     },
+     {
+      "id": "decal-scorpion-hong-p",
+      "ten": "Decal “SCORPION” · scorpion-hong-p",
+      "trang_thai": "xong",
+      "kich_thuoc": "0,87 × 0,14 × 0 m",
+      "mo_ta": "Tâm (3,21; 1; 1,54) m · xoay (85,7; -0; 180)° · chữ Arial Bold Italic màu đen · pháp tuyến (0; 1; 0,07)",
+      "khop_voi": "gắn vào tam-hong-p-1·than-hong-p·0 · hông dưới, dưới chữ 30 · điểm (3,21; 1; 1,54) m",
+      "nguon": "B5 b5/decal.json",
+      "vi_tri": {
+       "he": "m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
+       "tam": [
+        3.21,
+        0.997,
+        1.545
+       ],
+       "kt": [
+        0.872,
+        0.139,
+        0.002
+       ],
+       "xoay_do": [
+        85.7,
+        -0.0,
+        180.0
+       ],
+       "gan": {
+        "vao": "tam-hong-p-1·than-hong-p·0",
+        "mat": "hông dưới, dưới chữ 30",
+        "diem": [
+         3.21,
+         0.997,
+         1.545
+        ]
+       },
+       "hop": [
+        [
+         2.774,
+         0.9275,
+         1.544
+        ],
+        [
+         3.646,
+         1.0665,
+         1.5459999999999998
+        ]
+       ]
+      },
+      "anh": [
+       {
+        "ten": "Decal “SCORPION” · scorpion-hong-p (đối xứng)",
+        "url": "anh/cay/decal-scorpion-hong-p.jpg"
+       }
+      ]
+     },
+     {
+      "id": "decal-scorpion-mui",
+      "ten": "Decal “SCORPION (tấm tối)” · scorpion-mui",
+      "trang_thai": "xong",
+      "kich_thuoc": "0,61 × 0,15 × 0 m",
+      "mo_ta": "Tâm (0,04; 0; 1,7) m · xoay (75,1; -0; -90)° · chữ Arial Black màu trắng trên tấm đen · pháp tuyến (-0,97; 0; 0,26)",
+      "khop_voi": "gắn vào tam-truoc·mui·1 · mặt mũi, trên lưới tản nhiệt · điểm (0,04; 0; 1,7) m",
+      "nguon": "B5 b5/decal.json",
+      "vi_tri": {
+       "he": "m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
+       "tam": [
+        0.041,
+        0.0,
+        1.701
+       ],
+       "kt": [
+        0.614,
+        0.151,
+        0.002
+       ],
+       "xoay_do": [
+        75.1,
+        -0.0,
+        -90.0
+       ],
+       "gan": {
+        "vao": "tam-truoc·mui·1",
+        "mat": "mặt mũi, trên lưới tản nhiệt",
+        "diem": [
+         0.041,
+         0.0,
+         1.701
+        ]
+       },
+       "hop": [
+        [
+         -0.266,
+         -0.0755,
+         1.7000000000000002
+        ],
+        [
+         0.348,
+         0.0755,
+         1.702
+        ]
+       ]
+      },
+      "anh": [
+       {
+        "ten": "Decal “SCORPION (tấm tối)” · scorpion-mui",
+        "url": "anh/cay/decal-scorpion-mui.jpg"
+       }
+      ]
+     },
+     {
+      "id": "decal-z3-t",
+      "ten": "Decal “Z-3 (khung đỏ)” · z3-t",
+      "trang_thai": "xong",
+      "kich_thuoc": "0,16 × 0,11 × 0 m",
+      "mo_ta": "Tâm (0,09; -0,61; 1,57) m · xoay (71,8; -0; -31,7)° · chữ Arial Black màu đỏ trên trắng · pháp tuyến (-0,5; -0,81; 0,31)",
+      "khop_voi": "gắn vào tam-hong-t-0·mui·3 · hông mũi, cạnh cụm đèn · điểm (0,09; -0,61; 1,57) m",
+      "nguon": "B5 b5/decal.json",
+      "vi_tri": {
+       "he": "m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
+       "tam": [
+        0.089,
+        -0.614,
+        1.566
+       ],
+       "kt": [
+        0.157,
+        0.107,
+        0.002
+       ],
+       "xoay_do": [
+        71.8,
+        -0.0,
+        -31.7
+       ],
+       "gan": {
+        "vao": "tam-hong-t-0·mui·3",
+        "mat": "hông mũi, cạnh cụm đèn",
+        "diem": [
+         0.089,
+         -0.614,
+         1.566
+        ]
+       },
+       "hop": [
+        [
+         0.010499999999999995,
+         -0.6675,
+         1.5650000000000002
+        ],
+        [
+         0.16749999999999998,
+         -0.5605,
+         1.567
+        ]
+       ]
+      },
+      "anh": [
+       {
+        "ten": "Decal “Z-3 (khung đỏ)” · z3-t",
+        "url": "anh/cay/decal-z3-t.jpg"
+       }
+      ]
+     },
+     {
+      "id": "decal-z3-p",
+      "ten": "Decal “Z-3 (khung đỏ)” · z3-p",
+      "trang_thai": "xong",
+      "kich_thuoc": "0,16 × 0,11 × 0 m",
+      "mo_ta": "Tâm (0,09; 0,61; 1,56) m · xoay (71,8; -0; -148,3)° · chữ Arial Black màu đỏ trên trắng · pháp tuyến (-0,5; 0,81; 0,31)",
+      "khop_voi": "gắn vào tam-hong-p-0·mui·2 · hông mũi, cạnh cụm đèn · điểm (0,09; 0,61; 1,56) m",
+      "nguon": "B5 b5/decal.json",
+      "vi_tri": {
+       "he": "m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
+       "tam": [
+        0.091,
+        0.611,
+        1.565
+       ],
+       "kt": [
+        0.157,
+        0.107,
+        0.002
+       ],
+       "xoay_do": [
+        71.8,
+        -0.0,
+        -148.3
+       ],
+       "gan": {
+        "vao": "tam-hong-p-0·mui·2",
+        "mat": "hông mũi, cạnh cụm đèn",
+        "diem": [
+         0.091,
+         0.611,
+         1.565
+        ]
+       },
+       "hop": [
+        [
+         0.012499999999999997,
+         0.5575,
+         1.564
+        ],
+        [
+         0.16949999999999998,
+         0.6645,
+         1.5659999999999998
+        ]
+       ]
+      },
+      "anh": [
+       {
+        "ten": "Decal “Z-3 (khung đỏ)” · z3-p (đối xứng)",
+        "url": "anh/cay/decal-z3-p.jpg"
+       }
+      ]
+     },
+     {
+      "id": "decal-xr30-duoi",
+      "ten": "Decal “XR-30 (biển)” · xr30-duoi",
+      "trang_thai": "xong",
+      "kich_thuoc": "0,6 × 0,17 × 0 m",
+      "mo_ta": "Tâm (9,11; 0; 1,86) m · xoay (90; -0; 90)° · chữ Arial Bold màu đen trên trắng · pháp tuyến (1; 0; 0)",
+      "khop_voi": "gắn vào tam-rear-1-2·duoi-cua·0 · mặt sau đuôi, giữa hai đèn đỏ nhỏ · điểm (9,11; 0; 1,86) m",
+      "nguon": "B5 b5/decal.json",
+      "vi_tri": {
+       "he": "m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
+       "tam": [
+        9.112,
+        0.0,
+        1.86
+       ],
+       "kt": [
+        0.6,
+        0.17,
+        0.002
+       ],
+       "xoay_do": [
+        90.0,
+        -0.0,
+        90.0
+       ],
+       "gan": {
+        "vao": "tam-rear-1-2·duoi-cua·0",
+        "mat": "mặt sau đuôi, giữa hai đèn đỏ nhỏ",
+        "diem": [
+         9.112,
+         0.0,
+         1.86
+        ]
+       },
+       "hop": [
+        [
+         8.812,
+         -0.085,
+         1.8590000000000002
+        ],
+        [
+         9.412,
+         0.085,
+         1.861
+        ]
+       ]
+      },
+      "anh": [
+       {
+        "ten": "Decal “XR-30 (biển)” · xr30-duoi",
+        "url": "anh/cay/decal-xr30-duoi.jpg"
+       }
+      ]
+     },
+     {
+      "id": "decal-30-noc",
+      "ten": "Decal “30” · 30-noc",
+      "trang_thai": "xong",
+      "kich_thuoc": "0,5 × 0,34 × 0 m",
+      "mo_ta": "Tâm (8,62; 0; 2,8) m · xoay (0; 0; 90)° · chữ Impact màu đỏ · pháp tuyến (0; 0; 1)",
+      "khop_voi": "gắn vào toi-top-18·than-noc·0 · nóc đuôi, giữa (đọc từ trên, mũi phía trước) · điểm (8,62; 0; 2,8) m",
+      "nguon": "B5 b5/decal.json",
+      "vi_tri": {
+       "he": "m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
+       "tam": [
+        8.62,
+        0.0,
+        2.804
+       ],
+       "kt": [
+        0.5,
+        0.34,
+        0.002
+       ],
+       "xoay_do": [
+        0.0,
+        0.0,
+        90.0
+       ],
+       "gan": {
+        "vao": "toi-top-18·than-noc·0",
+        "mat": "nóc đuôi, giữa (đọc từ trên, mũi phía trước)",
+        "diem": [
+         8.62,
+         0.0,
+         2.804
+        ]
+       },
+       "hop": [
+        [
+         8.37,
+         -0.17,
+         2.803
+        ],
+        [
+         8.87,
+         0.17,
+         2.8049999999999997
+        ]
+       ]
+      },
+      "anh": [
+       {
+        "ten": "Decal “30” · 30-noc",
+        "url": "anh/cay/decal-30-noc.jpg"
+       }
+      ]
+     },
+     {
+      "id": "decal-vanh-banh-1p",
+      "ten": "Decal “hoa 8 cánh trên lõi đỏ + XR-30 + 2 cụm vạch” · vanh-banh-1p",
+      "trang_thai": "xong",
+      "kich_thuoc": "0,76 × 0,76 × 0 m",
+      "mo_ta": "Tâm (1,3; 1,86; 0,9) m · xoay (90; -0; 180)° · chữ Arial Bold màu đỏ / đen · pháp tuyến (0; 1; 0)",
+      "khop_voi": "gắn vào banh-1p · mặt ngoài vành (quay theo bánh) · điểm (1,3; 1,86; 0,9) m",
+      "nguon": "B5 b5/decal.json",
+      "vi_tri": {
+       "he": "m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
+       "tam": [
+        1.3,
+        1.86,
+        0.895
+       ],
+       "kt": [
+        0.76,
+        0.76,
+        0.002
+       ],
+       "xoay_do": [
+        90.0,
+        -0.0,
+        180.0
+       ],
+       "gan": {
+        "vao": "banh-1p",
+        "mat": "mặt ngoài vành (quay theo bánh)",
+        "diem": [
+         1.3,
+         1.86,
+         0.895
+        ]
+       },
+       "hop": [
+        [
+         0.92,
+         1.48,
+         0.894
+        ],
+        [
+         1.6800000000000002,
+         2.24,
+         0.896
+        ]
+       ]
+      },
+      "anh": [
+       {
+        "ten": "Decal “hoa 8 cánh trên lõi đỏ + XR-30 + 2 cụm vạch” · vanh-banh-1p (đối xứng)",
+        "url": "anh/cay/decal-vanh-banh-1p.jpg"
+       }
+      ]
+     },
+     {
+      "id": "decal-vanh-banh-1t",
+      "ten": "Decal “hoa 8 cánh trên lõi đỏ + XR-30 + 2 cụm vạch” · vanh-banh-1t",
+      "trang_thai": "xong",
+      "kich_thuoc": "0,76 × 0,76 × 0 m",
+      "mo_ta": "Tâm (1,3; -1,86; 0,9) m · xoay (90; -0; 180)° · chữ Arial Bold màu đỏ / đen · pháp tuyến (0; -1; 0)",
+      "khop_voi": "gắn vào banh-1t · mặt ngoài vành (quay theo bánh) · điểm (1,3; -1,86; 0,9) m",
+      "nguon": "B5 b5/decal.json",
+      "vi_tri": {
+       "he": "m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
+       "tam": [
+        1.3,
+        -1.86,
+        0.895
+       ],
+       "kt": [
+        0.76,
+        0.76,
+        0.002
+       ],
+       "xoay_do": [
+        90.0,
+        -0.0,
+        180.0
+       ],
+       "gan": {
+        "vao": "banh-1t",
+        "mat": "mặt ngoài vành (quay theo bánh)",
+        "diem": [
+         1.3,
+         -1.86,
+         0.895
+        ]
+       },
+       "hop": [
+        [
+         0.92,
+         -2.24,
+         0.894
+        ],
+        [
+         1.6800000000000002,
+         -1.48,
+         0.896
+        ]
+       ]
+      },
+      "anh": [
+       {
+        "ten": "Decal “hoa 8 cánh trên lõi đỏ + XR-30 + 2 cụm vạch” · vanh-banh-1t",
+        "url": "anh/cay/decal-vanh-banh-1t.jpg"
+       }
+      ]
+     },
+     {
+      "id": "decal-vanh-banh-2p",
+      "ten": "Decal “hoa 8 cánh trên lõi đỏ + XR-30 + 2 cụm vạch” · vanh-banh-2p",
+      "trang_thai": "xong",
+      "kich_thuoc": "0,76 × 0,76 × 0 m",
+      "mo_ta": "Tâm (6,45; 1,86; 0,9) m · xoay (90; -0; 180)° · chữ Arial Bold màu đỏ / đen · pháp tuyến (0; 1; 0)",
+      "khop_voi": "gắn vào banh-2p · mặt ngoài vành (quay theo bánh) · điểm (6,45; 1,86; 0,9) m",
+      "nguon": "B5 b5/decal.json",
+      "vi_tri": {
+       "he": "m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
+       "tam": [
+        6.45,
+        1.86,
+        0.895
+       ],
+       "kt": [
+        0.76,
+        0.76,
+        0.002
+       ],
+       "xoay_do": [
+        90.0,
+        -0.0,
+        180.0
+       ],
+       "gan": {
+        "vao": "banh-2p",
+        "mat": "mặt ngoài vành (quay theo bánh)",
+        "diem": [
+         6.45,
+         1.86,
+         0.895
+        ]
+       },
+       "hop": [
+        [
+         6.07,
+         1.48,
+         0.894
+        ],
+        [
+         6.83,
+         2.24,
+         0.896
+        ]
+       ]
+      },
+      "anh": [
+       {
+        "ten": "Decal “hoa 8 cánh trên lõi đỏ + XR-30 + 2 cụm vạch” · vanh-banh-2p (đối xứng)",
+        "url": "anh/cay/decal-vanh-banh-2p.jpg"
+       }
+      ]
+     },
+     {
+      "id": "decal-vanh-banh-2t",
+      "ten": "Decal “hoa 8 cánh trên lõi đỏ + XR-30 + 2 cụm vạch” · vanh-banh-2t",
+      "trang_thai": "xong",
+      "kich_thuoc": "0,76 × 0,76 × 0 m",
+      "mo_ta": "Tâm (6,45; -1,86; 0,9) m · xoay (90; -0; 180)° · chữ Arial Bold màu đỏ / đen · pháp tuyến (0; -1; 0)",
+      "khop_voi": "gắn vào banh-2t · mặt ngoài vành (quay theo bánh) · điểm (6,45; -1,86; 0,9) m",
+      "nguon": "B5 b5/decal.json",
+      "vi_tri": {
+       "he": "m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
+       "tam": [
+        6.45,
+        -1.86,
+        0.895
+       ],
+       "kt": [
+        0.76,
+        0.76,
+        0.002
+       ],
+       "xoay_do": [
+        90.0,
+        -0.0,
+        180.0
+       ],
+       "gan": {
+        "vao": "banh-2t",
+        "mat": "mặt ngoài vành (quay theo bánh)",
+        "diem": [
+         6.45,
+         -1.86,
+         0.895
+        ]
+       },
+       "hop": [
+        [
+         6.07,
+         -2.24,
+         0.894
+        ],
+        [
+         6.83,
+         -1.48,
+         0.896
+        ]
+       ]
+      },
+      "anh": [
+       {
+        "ten": "Decal “hoa 8 cánh trên lõi đỏ + XR-30 + 2 cụm vạch” · vanh-banh-2t",
+        "url": "anh/cay/decal-vanh-banh-2t.jpg"
+       }
+      ]
+     },
+     {
+      "id": "decal-vanh-banh-3p",
+      "ten": "Decal “hoa 8 cánh trên lõi đỏ + XR-30 + 2 cụm vạch” · vanh-banh-3p",
+      "trang_thai": "xong",
+      "kich_thuoc": "0,76 × 0,76 × 0 m",
+      "mo_ta": "Tâm (8,5; 1,86; 0,9) m · xoay (90; -0; 180)° · chữ Arial Bold màu đỏ / đen · pháp tuyến (0; 1; 0)",
+      "khop_voi": "gắn vào banh-3p · mặt ngoài vành (quay theo bánh) · điểm (8,5; 1,86; 0,9) m",
+      "nguon": "B5 b5/decal.json",
+      "vi_tri": {
+       "he": "m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
+       "tam": [
+        8.5,
+        1.86,
+        0.895
+       ],
+       "kt": [
+        0.76,
+        0.76,
+        0.002
+       ],
+       "xoay_do": [
+        90.0,
+        -0.0,
+        180.0
+       ],
+       "gan": {
+        "vao": "banh-3p",
+        "mat": "mặt ngoài vành (quay theo bánh)",
+        "diem": [
+         8.5,
+         1.86,
+         0.895
+        ]
+       },
+       "hop": [
+        [
+         8.12,
+         1.48,
+         0.894
+        ],
+        [
+         8.88,
+         2.24,
+         0.896
+        ]
+       ]
+      },
+      "anh": [
+       {
+        "ten": "Decal “hoa 8 cánh trên lõi đỏ + XR-30 + 2 cụm vạch” · vanh-banh-3p (đối xứng)",
+        "url": "anh/cay/decal-vanh-banh-3p.jpg"
+       }
+      ]
+     },
+     {
+      "id": "decal-vanh-banh-3t",
+      "ten": "Decal “hoa 8 cánh trên lõi đỏ + XR-30 + 2 cụm vạch” · vanh-banh-3t",
+      "trang_thai": "xong",
+      "kich_thuoc": "0,76 × 0,76 × 0 m",
+      "mo_ta": "Tâm (8,5; -1,86; 0,9) m · xoay (90; -0; 180)° · chữ Arial Bold màu đỏ / đen · pháp tuyến (0; -1; 0)",
+      "khop_voi": "gắn vào banh-3t · mặt ngoài vành (quay theo bánh) · điểm (8,5; -1,86; 0,9) m",
+      "nguon": "B5 b5/decal.json",
+      "vi_tri": {
+       "he": "m · gốc mặt đất dưới mũi xe, giữa ngang · x mũi→đuôi · y + bên phải · z lên",
+       "tam": [
+        8.5,
+        -1.86,
+        0.895
+       ],
+       "kt": [
+        0.76,
+        0.76,
+        0.002
+       ],
+       "xoay_do": [
+        90.0,
+        -0.0,
+        180.0
+       ],
+       "gan": {
+        "vao": "banh-3t",
+        "mat": "mặt ngoài vành (quay theo bánh)",
+        "diem": [
+         8.5,
+         -1.86,
+         0.895
+        ]
+       },
+       "hop": [
+        [
+         8.12,
+         -2.24,
+         0.894
+        ],
+        [
+         8.88,
+         -1.48,
+         0.896
+        ]
+       ]
+      },
+      "anh": [
+       {
+        "ten": "Decal “hoa 8 cánh trên lõi đỏ + XR-30 + 2 cụm vạch” · vanh-banh-3t",
+        "url": "anh/cay/decal-vanh-banh-3t.jpg"
+       }
+      ]
+     },
+     {
+      "id": "decal-soc-noc",
+      "ten": "Sọc đỏ nóc",
+      "trang_thai": "loi",
+      "nguon": "B5 b5/decal.json (chua_dat)",
+      "ket_qua": "CHƯA ĐẶT: sọc đỏ nóc ở tờ trên: tờ trên vẽ trục bánh cách đều lệch tờ phối cảnh, vùng sọc nằm dưới bệ phóng"
+     }
+    ]
+   },
+   {
+    "id": "bu-long",
+    "ten": "Bu lông & đường ghép",
+    "trang_thai": "xong",
+    "nguon": "B5 b5/bu-long.json",
+    "so_luong": 1337,
+    "kich_thuoc": "lục giác Ø32 mm cao 1 mm · bước 0,28 m",
+    "mo_ta": "rải trên 299 tấm giáp B3, lùi mép 35 mm, tránh decal; số theo từng khối ở mục Thân giáp",
+    "diem": {
+     "bu lông": 1337,
+     "đường ghép (m)": 553.3,
+     "tấm giáp": 299
     }
    }
-  ],
-  "kt": {
-   "dai": {
-    "m": 8.2,
-    "hinh": "thong_so",
-    "dung_sai": 0.02
-   },
-   "rong": {
-    "m": 3.6,
-    "hinh": "thong_so",
-    "dung_sai": 0.02
-   },
-   "cao": {
-    "m": 3.2,
-    "hinh": "thong_so",
-    "dung_sai": 0.02
-   },
-   "cao_do_rear": {
-    "m": 3.13,
-    "hinh": "rear",
-    "truc": "cao",
-    "px": [
-     5,
-     242
-    ],
-    "px_m": 75.62,
-    "dung_sai": 0.05,
-    "anh": "b1/kt-rear.png"
-   }
-  },
-  "nguon_kich_thuoc": "b1/kich_thuoc.py"
+  ]
  }
 }

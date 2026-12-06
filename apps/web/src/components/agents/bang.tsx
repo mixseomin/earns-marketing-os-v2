@@ -59,7 +59,7 @@ export function BangAgents({ ds, admin, thang, cardKet = [] }: { ds: Agent[]; ad
         { v: 'ket', nhan: 'Kẹt', so: dem((a) => khopTt(a, 'ket', giu)), xau: true }, { v: 'ranh', nhan: 'Rảnh', so: dem((a) => khopTt(a, 'ranh', giu)) }, { v: 'tat', nhan: 'Tắt', so: dem((a) => khopTt(a, 'tat', giu)) }] }}
       phu={[{ nhan: 'Loại', v: loai, doi: datLoai, ds: [{ v: '', nhan: 'Mọi loại' }, { v: 'cli', nhan: 'CLI', so: dem((a) => a.loai === 'cli' || a.loai === 'cong') }, { v: 'api', nhan: 'API', so: dem((a) => a.loai === 'api') }, { v: 'nguoi', nhan: 'Người', so: dem((a) => a.loai === 'nguoi') }] },
         { nhan: 'Phòng', v: phong, doi: datPhong, ds: [{ v: '', nhan: 'Mọi phòng' }, ...phongs.map(([v, t]) => ({ v, nhan: t, so: dem((a) => a.phong === v) }))] },
-        { nhan: 'Việc chung', v: viecC, doi: datViecC, ds: [{ v: '', nhan: 'Mọi việc' }, ...viecs.map((v) => ({ v, nhan: v, so: dem((a) => a.viecChung === v) }))] }]} />
+        { nhan: 'Việc chung', noi: viecs.length > 0, v: viecC, doi: datViecC, ds: [{ v: '', nhan: 'Mọi việc' }, ...viecs.map((v) => ({ v, nhan: v, so: dem((a) => a.viecChung === v) }))] }]} />
     {hien.length ? <DataTable rows={hien} columns={cotTheoRong(cot, rong)} getRowKey={(a) => a.id} persistKey="ag-bang" minWidth={0} locTuDong={false} timNgoai giuCot fixedLayout pageSize={60}
       rowStyle={(a) => (ketCua(a, giu).length ? { boxShadow: 'inset 3px 0 0 #f87171' } : undefined)} />
       : <div className="ag-mo ag-trong">Không ai khớp bộ lọc.</div>}

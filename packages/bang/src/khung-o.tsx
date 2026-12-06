@@ -36,7 +36,7 @@ export function cotTheoRong<C extends { uu?: 1 | 2 | 3 }>(cot: C[], rong: number
 }
 
 export type ChipO = { v: string; nhan: string; so?: number; xau?: boolean };
-export type LocO = { nhan: string; ds: ChipO[]; v: string; doi: (v: string) => void };
+export type LocO = { nhan: string; ds: ChipO[]; v: string; doi: (v: string) => void; noi?: boolean };   // noi: bộ lọc phụ hiện thẳng trên hàng khi ô đủ rộng (không gập vào nút Lọc)
 const chipCss = (on: boolean, xau?: boolean) => `hm-chip${on ? ' on' : ''}${xau ? ' xau' : ''}`;
 
 function Chips({ l }: { l: LocO }) {
@@ -46,17 +46,19 @@ function Chips({ l }: { l: LocO }) {
     </button>))}</span>;
 }
 
-/** chinh: bộ lọc chính (chip ngay trên hàng khi ô đủ rộng) · phu: bộ lọc phụ (luôn trong nút Lọc) · tim: ô tìm bung khi bấm 🔍 · dem: "12 / 51" · them: nút riêng của khối (cuối hàng) */
+/** chinh: bộ lọc chính (chip ngay trên hàng khi ô đủ rộng) · phu: bộ lọc phụ (trong nút Lọc; noi: true thì nổi trên hàng khi ô đủ rộng) · tim: ô tìm bung khi bấm 🔍 · dem: "12 / 51" · them: nút riêng của khối (cuối hàng) */
 export function ThanhO({ chinh, phu = [], tim, setTim, dem, them, goiYTim = 'Tìm…' }: {
   chinh?: LocO; phu?: LocO[]; tim?: string; setTim?: (s: string) => void; dem?: ReactNode; them?: ReactNode; goiYTim?: string;
 }) {
   const rong = useKhungO(); const hep = rong > 0 && rong < 440;
   const [moTim, setMoTim] = useState(!!tim); const [moLoc, setMoLoc] = useState(false); const nutLoc = useRef<HTMLButtonElement | null>(null);
-  const trongLoc = [...(hep && chinh ? [chinh] : []), ...phu];
+  const noi = hep ? [] : phu.filter((l) => l.noi);
+  const trongLoc = [...(hep && chinh ? [chinh] : []), ...phu.filter((l) => !noi.includes(l))];
   const dangLoc = trongLoc.filter((l) => l.v !== (l.ds[0]?.v ?? '')).length;
   return (
     <div className="hm-thanh">
       {chinh && !hep && <Chips l={chinh} />}
+      {noi.map((l) => <Chips key={l.nhan} l={l} />)}
       {trongLoc.length > 0 && <>
         <button ref={nutLoc} type="button" className={chipCss(dangLoc > 0)} onClick={() => setMoLoc((m) => !m)} aria-expanded={moLoc} title="Bộ lọc">
           Lọc{dangLoc > 0 && <small>{dangLoc}</small>} ▾

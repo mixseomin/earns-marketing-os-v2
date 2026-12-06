@@ -37,7 +37,7 @@ United this Season" của Body Animation (597K lượt xem).
    trước khi vẽ dáng.
 6. Mọi chi tiết phải là sự thật (tỉ số, người ghi bàn, hạng). Gag được phóng đại, sự thật thì không.
 
-- **Điệu cười riêng của kênh = điệu A** (anh chọn 06/12/2026): khúc khích tinh quái "hehehe" qua kẽ răng. Bản ngắn 1,5 giây đặt ngay sau một đòn trúng giữa phim, bản dài 3,5 giây đặt ở cú chốt cuối. Mọi tập dùng đúng hai tệp này (tai-san.json: cuoi/kenh-ngan.mp3, cuoi/kenh-dai.mp3), không sinh lại, không dùng điệu cười kênh khác. Sinh bằng ElevenLabs SFX qua cổng AI, mô tả: "a single cartoon character mischievous high-pitched snicker laugh, hehehehe through the teeth, playful and cheeky, dry studio recording, no music".
+- **Điệu cười riêng của kênh = điệu D, cười cù nách** (anh chọn 06/12/2026, đổi từ điệu A): tiếng cười lanh lảnh không nhịn được, hụt hơi, ré lên giữa các tràng "hihihi hahaha". Bản ngắn 1,5 giây đặt ngay sau một đòn trúng giữa phim, bản dài 3,5 giây đặt ở cú chốt cuối. Mọi tập dùng đúng hai tệp này (tai-san.json: cuoi/kenh-ngan.mp3, cuoi/kenh-dai.mp3), không sinh lại, không dùng điệu cười kênh khác. Sinh bằng ElevenLabs SFX qua cổng AI, mô tả: "a single cartoon character being tickled, helpless uncontrollable high-pitched giggling laugh, breathless squeals and gasps between giggles, hihihi hahaha, cannot stop laughing, dry studio recording, no music".
 
 ## Quy trình một tin
 

@@ -1,0 +1,120 @@
+// XR-30 THEO BẢN VẼ — bộ điều phối nhiều agent (anh 06/12/2026: "thiết kế phải theo bản vẽ", Claude chỉ điều phối).
+//   doc  : máy đọc (repo xr30-bang) lập bảng kích thước từng bộ phận từ thông số + TOP + REAR (phối cảnh cuối).
+//   (pha sau: máy đo xác định so từng dòng; máy dựng theo hệ thống sửa khoi.py tới khi mọi dòng trong dung sai.)
+// Chạy: node theo-ban-ve.mjs doc   (model của từng agent đọc từ hồ sơ cty /Users/htuan/Me/GitHub/cty/cong-ty/nhan-su/<id>/SOUL.md)
+// tra-repo-ok: bộ điều phối nội bộ.
+import path from 'node:path';
+import fs from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { T, KY, PY, BLENDER, log, git, docJ, ghiJ, chayAgent, tienDaTieu, VND_USD } from './agent-chung.mjs';
+
+const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
+const PHA = process.argv[2] ?? 'doc';
+const SO_F = path.join(T, `theo-ban-ve-${PHA}-${new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 16).replace(/[-:T]/g, '')}.json`);
+const SO = { bat_dau: new Date().toISOString(), pha: PHA, phien: [] };
+const luu = () => ghiJ(SO_F, SO);
+const DO_HOP = ['dx', 'dy', 'dz', 'x0', 'x1', 'y0', 'y1', 'z0', 'z1', 'cx', 'cy', 'cz'];
+
+const LOI_DOC = {
+  doc: 'Lượt 1: đọc CLAUDE.md và skill bang-xr30, rồi lập ra/bang.json + ra/xung-dot.md cho xe XR-30 theo bản vẽ (thông số → TOP/REAR → phối cảnh cuối). Tái dùng số B1 trong ke-thua/, chỉ đo thêm phần còn thiếu. Viết script tự kiểm nhất quán trong cong-cu/ và chạy nó. Commit. Dòng cuối: KET <số dòng> dòng · <số xung đột> xung đột.',
+  // Lượt 2 — người điều phối soát ra-bang 8806c90: lỗi NGHĨA của phép đo + thiếu phủ.
+  'doc-2': 'Lượt 2: bảng ra/bang.json (commit 8806c90) có hai lớp lỗi, sửa cả hai rồi commit. '
+    + '(A) Phép đo trên HỘP GỘP: dòng gộp khối hai bên trái/phải mà đo kích thước MỘT chiếc là sai nghĩa — banh-rong (dy 0,7 trên banh-1t+1p+2t ra cả vệt ~3,3 m), be-phong-rong (dy 0,56 trên bp-hop-t+p ra ~2 m), banh-vet (dy trên hộp gộp là mép ngoài–mép ngoài, không phải tâm–tâm 2,65), giam-xoc-cao, banh-duong-kinh, ang-ten-cao. Kích thước một chiếc thì liệt kê MỘT khối (hoặc tách mỗi bên một dòng); vệt tâm–tâm thì đo cy của banh-1p trừ cy của banh-1t → ghi hai dòng cy ±1,325. Thêm vào cong-cu/kiem-bang.py luật bắt lớp lỗi này (dòng nhiều khối mà do là dx/dy/dz của một chiếc, hoặc khối hai bên t/p gộp mà đo dy) và chứng minh nó đỏ trên bảng cũ. '
+    + '(B) Thiếu phủ: bảng chỉ có kích thước, gần như không có VỊ TRÍ. Mỗi bộ phận chính (thân lõi, hông loe, nóc, cabin, mũi, đuôi, cửa đuôi, gầm, bệ phóng hai bên, giá đèn, ăng-ten, giảm chấn) cần đủ để đặt được nó: x0 hoặc x1 (dọc), z0 hoặc z1 (cao), cy nếu lệch tâm — từ TOP/REAR theo thước từng trục, thiếu mới lấy phối cảnh. Cao cabin, cao nóc, cao mũi, cao đuôi đều đang thiếu. Mọi bộ phận trong ke-thua/cay-worlds.json phải có ít nhất một dòng hoặc ghi lý do bỏ trong ra/xung-dot.md. '
+    + 'Dòng cuối: KET <số dòng> dòng · <số xung đột> xung đột · kiểm gộp: đỏ trên bảng cũ <có/không>.',
+  // Lượt 3 — soát bảng 87 dòng (chưa commit): mâu thuẫn trong bảng mà kiem-bang không bắt.
+  'doc-3': 'Lượt 3 (ngắn): bảng ra/bang.json hiện có 87 dòng, CHƯA commit. Ba việc rồi commit: '
+    + '(A) Mâu thuẫn nội bộ: giam-xoc-cao dz 1,26 nhưng giam-xoc-z1 − giam-xoc-z0 = 1,83 − 0,96 = 0,87. Đo lại từ REAR theo thước trục z, giữ một bộ số nhất quán. '
+    + '(B) Thêm vào cong-cu/kiem-bang.py luật nhất quán cùng khối: có đủ x0,x1 thì dx = x1−x0 và cx = (x0+x1)/2 (sai lệch ≤ tổng dung sai), tương tự y, z; dòng nguồn rear không được đo trục x, dòng nguồn top không được đo trục z. Chạy, chứng minh nó đỏ trên bảng hiện tại (ca giam-xoc), rồi sửa bảng cho xanh. Sửa luôn nguồn của giam-xoc-x0/x1 (rear không cho x). '
+    + '(C) git add -A rồi git commit. Dòng cuối: KET <số dòng> dòng · kiểm nhất quán: đỏ trước sửa <số dòng đỏ> · xanh sau sửa <có/không>.',
+};
+if (LOI_DOC[PHA]) {
+  const R = `${KY}/xr30-bang`;
+  const kq = await chayAgent(SO, 'uyen', R, LOI_DOC[PHA], { phutToiDa: 40 });
+  SO.ket = kq; luu();
+  const b = docJ(`${R}/ra/bang.json`);
+  if (!b?.hang?.length) { log('✗ không có ra/bang.json hợp lệ'); process.exit(1); }
+  const thieu = b.hang.filter((h) => !DO_HOP.includes(h.do) || typeof h.gia_tri !== 'number' || !Array.isArray(h.khoi));
+  const nguon = b.hang.reduce((m, h) => ((m[h.nguon] = (m[h.nguon] ?? 0) + 1), m), {});
+  SO.bang = { so_hang: b.hang.length, sai_mau: thieu.map((h) => h.id), nguon, commit: git(R, 'log', '--oneline', '-1') };
+  log(`bảng: ${b.hang.length} dòng · sai mẫu ${thieu.length} · nguồn ${JSON.stringify(nguon)} · ${SO.bang.commit}`);
+}
+if (PHA === 'do') {
+  // Máy đo (repo xr30-do): viết bộ đo xác định bảng ↔ khoi.json + tự kiểm biết báo sai. Người điều phối phá thử lại sau.
+  const R = `${KY}/xr30-do`;
+  const kq = await chayAgent(SO, 'nhan', R,
+    'Đọc CLAUDE.md rồi làm đủ 4 mục phần "Phải ra": cong-cu/do_bang.py, cong-cu/tu_kiem.py (chạy và mọi ca ĐẠT), ra/do-mau.json, so-tay.md, commit. Dòng cuối: KET do-mau DAT <n>/<N> · tu_kiem <số ca đạt>/<số ca>.', { phutToiDa: 25 });
+  SO.ket = kq; SO.commit = git(R, 'log', '--oneline', '-1'); log(SO.commit);
+}
+if (PHA === 'do-bong') {
+  // Máy đo (repo xr30-do) viết thêm bộ so DÁNG bản vẽ ↔ bản dựng cho ảnh cổng (anh 06/12/2026: "mày phải để agent sửa" — điều phối không tự viết bộ đo).
+  const R = `${KY}/xr30-do`;
+  const kq = await chayAgent(SO, 'nhan', R,
+    'Việc mới: viết cong-cu/do_bong.py — so DÁNG xe trên bản vẽ với bản dựng, từng hình chiếu top và rear. Đầu vào trong vao/bong/: top.png, rear.png (bản vẽ), dung-top.png, dung-rear.png (ảnh Blender của bản dựng, nền xám phẳng), thuoc-top-rear.json (top_px / rear_px = khung [x0,y0,x1,y1] của xe trên bản vẽ, kèm px/m), khoi.json (hộp từng khối của bản dựng, mét: x mũi→đuôi, y+ bên phải, z lên). '
+    + 'Yêu cầu: (1) bóng bản vẽ: chỉ trong khung top_px / rear_px, bỏ nền giấy, khung kẻ, thước, chữ, mặt đất / đá ở hình rear — chỉ giữ thân xe; (2) bóng bản dựng: điểm khác nền xám; (3) đưa hai bóng về CÙNG thang mét (bản vẽ theo px/m trong thước; bản dựng theo hộp cả xe trong khoi.json) và canh tâm, KHÔNG kéo giãn mỗi bóng cho vừa khung riêng (to sai thì phải lộ ra); (4) in và ghi JSON: IoU % mỗi hình chiếu + lệch dài/rộng/cao (m) + ảnh khác biệt <ra>/bong-<view>.png (xanh = chỉ bản vẽ có, đỏ = chỉ bản dựng có, xám = trùng). '
+    + 'Lệnh: python3 cong-cu/do_bong.py --ve-top vao/bong/top.png --ve-rear vao/bong/rear.png --dung-top vao/bong/dung-top.png --dung-rear vao/bong/dung-rear.png --thuoc vao/bong/thuoc-top-rear.json --khoi vao/bong/khoi.json --ra <thư mục>. '
+    + 'Thêm ca vào cong-cu/tu_kiem.py: bóng giống hệt → 100; dời 20% → thấp hẳn; phóng 1,3 lần → thấp hẳn; chạy và mọi ca ĐẠT. Chạy thật trên vao/bong ra ra/bong/, tự xem ảnh khác biệt thu nhỏ xem bóng bản vẽ có sạch không (không dính đất / thước). Ghi so-tay.md. Commit message MỘT dòng. '
+    + 'Dòng cuối: KET top IoU <n>% · rear IoU <n>% · tu_kiem <đạt>/<tổng>.', { phutToiDa: 25 });
+  SO.ket = kq; SO.commit = git(R, 'log', '--oneline', '-1'); log(SO.commit);
+}
+if (PHA === 'do-bong-2') {
+  // Anh 06/12/2026 "95% trùng mới đc": cổng dáng là IoU ≥95% — bóng bản vẽ phải SẠCH thì con số mới có nghĩa.
+  const R = `${KY}/xr30-do`;
+  const kq = await chayAgent(SO, 'nhan', R,
+    'Sửa cong-cu/do_bong.py (đang chạy được, commit trước đó của mày). Lỗi: bóng bản vẽ REAR bị tô kín khoảng trống giữa hai bánh dưới gầm xe (vùng giấy trắng bị bánh + dải đất đá bao quanh nên flood từ mép không vào được, rồi bị lấp thành "xe"). Hệ quả: rear IoU thấp giả, cổng 95% không bao giờ đạt dù xe đúng. '
+    + 'Yêu cầu: (1) bỏ hẳn dải mặt đất / đá / bóng đổ ở đáy hình rear (và mọi vùng giấy trắng kín không phải thân xe) — giấy trắng là nền dù bị bao kín; chỉ lấp lỗ nhỏ do nét vẽ; (2) soát luôn bóng TOP cùng kiểu lỗi; (3) ghi ảnh bóng bản vẽ đã tách <ra>/mask-ve-top.png và <ra>/mask-ve-rear.png để người khác soát bằng mắt, thu nhỏ rồi tự xem; (4) thêm ca vào cong-cu/tu_kiem.py: hình có vùng trắng kín giữa hai khối đặc → vùng đó KHÔNG thuộc bóng; (5) chạy lại trên vao/bong ra ra/bong/ với --nen-top 206,212,218 --nen-rear 206,212,218 (màu nền thật của ảnh Blender). Ghi so-tay.md, commit message MỘT dòng. '
+    + 'Dòng cuối: KET top IoU <n>% · rear IoU <n>% · tu_kiem <đạt>/<tổng>.', { phutToiDa: 25 });
+  SO.ket = kq; SO.commit = git(R, 'log', '--oneline', '-1'); log(SO.commit);
+}
+if (PHA === 'dung') {
+  // Máy dựng (repo xr30-dung): sửa khoi.py tới khi mọi dòng bảng trong dung sai. Bảng + bộ đo chép vào và KHOÁ ghi;
+  // điều phối đo lại bằng BẢN GỐC của bộ đo (repo xr30-do) sau mỗi lượt — không tin con số agent tự báo.
+  const R = `${KY}/xr30-dung`, BANG = `${KY}/xr30-bang/ra/bang.json`, DO = `${KY}/xr30-do/cong-cu/do_bang.py`;
+  fs.copyFileSync(BANG, `${R}/vao/bang.json`); fs.copyFileSync(DO, `${R}/cong-cu/do_bang.py`);
+  // Cổng DÁNG (anh 06/12/2026 "95% trùng mới đc"): bộ so bóng của máy đo, chép vào + khoá ghi như bộ đo bảng.
+  const DO_BONG = `${KY}/xr30-do/cong-cu/do_bong.py`, VB = `${KY}/xr30-do/vao/bong`, NGUONG = Number(arg('--nguong', 95));
+  fs.mkdirSync(`${R}/vao/bong`, { recursive: true }); fs.copyFileSync(DO_BONG, `${R}/cong-cu/do_bong.py`);
+  for (const f of ['top.png', 'rear.png', 'thuoc-top-rear.json']) fs.copyFileSync(`${VB}/${f}`, `${R}/vao/bong/${f}`);
+  const doBong = (nhan) => {
+    const ra = `/tmp/xr30-bong-${nhan}`; fs.mkdirSync(ra, { recursive: true });
+    execFileSync(PY, ['-I', DO_BONG, '--ve-top', `${VB}/top.png`, '--ve-rear', `${VB}/rear.png`, '--dung-top', `${R}/xem-top.png`, '--dung-rear', `${R}/xem-rear.png`,
+      '--thuoc', `${VB}/thuoc-top-rear.json`, '--khoi', `${R}/khoi.json`, '--nen-top', '206,212,218', '--nen-rear', '206,212,218', '--ra', ra], { encoding: 'utf8' });
+    const d = docJ(`${ra}/do-bong.json`); const b = { top: d.top.iou_pct, rear: d.rear.iou_pct, json: `${ra}/do-bong.json` };
+    log(`dáng ${nhan}: top IoU ${b.top}% · rear IoU ${b.rear}% (cổng ${NGUONG}%)`); return b;
+  };
+  const doLai = (nhan) => {
+    execFileSync(PY, ['khoi.py'], { cwd: R, encoding: 'utf8' });
+    const ra = `/tmp/xr30-do-${nhan}.json`;
+    execFileSync(PY, [DO, '--bang', BANG, '--khoi', `${R}/khoi.json`, '--ra', ra], { encoding: 'utf8' });
+    const d = docJ(ra); log(`đo ${nhan}: ĐẠT ${d.dat}/${d.tong} · trượt ${d.truot.length} · thiếu khối ${d.thieu_khoi.length}`);
+    return { dat: d.dat, tong: d.tong, truot: d.truot, thieu_khoi: d.thieu_khoi };
+  };
+  // CỔNG (anh 06/12/2026: "xem từng bước có ổn không trước khi mở rộng"): mặc định MỘT lượt rồi dừng;
+  // sau lượt: dựng Blender, ghép ảnh bản vẽ ↔ bản dựng + số dòng đạt, ghi nhật ký worlds, chờ anh gật mới chạy tiếp.
+  const cong = (nhan) => {
+    execFileSync(BLENDER, ['-b', '-P', 'dung.py'], { cwd: R, encoding: 'utf8', stdio: 'pipe' });
+    const bong = doBong(nhan);
+    const anh = path.join(T, `cong-dung-${nhan}.jpg`);
+    execFileSync(PY, [path.join(T, 'cong_anh.py'), R, `/tmp/xr30-do-${nhan}.json`, anh, '/tmp/xr30-do-truoc.json', bong.json], { encoding: 'utf8' });
+    log(`CỔNG ${nhan}: ${anh}`); return { anh, bong };
+  };
+  SO.truoc = doLai('truoc'); { const c = cong('truoc'); SO.anh_truoc = c.anh; SO.truoc.bong = c.bong; } luu();
+  const LUOT = Number(arg('--luot', 1));
+  for (let n = 1; n <= LUOT; n++) {
+    const kq = await chayAgent(SO, 'truong', R,
+      `Lượt ${n}: đọc CLAUDE.md, làm đúng "Mỗi lượt". Hiện bảng ${(SO.sau ?? SO.truoc).dat}/${SO.truoc.tong} dòng đạt · dáng top IoU ${(SO.sau ?? SO.truoc).bong.top}% · rear IoU ${(SO.sau ?? SO.truoc).bong.rear}%. `
+      + `CỔNG (anh chốt): top IoU ≥ ${NGUONG}% VÀ rear IoU ≥ ${NGUONG}% VÀ bảng ${SO.truoc.tong}/${SO.truoc.tong}. Đo dáng: chạy Blender rồi python3 -I cong-cu/do_bong.py --ve-top vao/bong/top.png --ve-rear vao/bong/rear.png --dung-top xem-top.png --dung-rear xem-rear.png --thuoc vao/bong/thuoc-top-rear.json --khoi khoi.json --nen-top 206,212,218 --nen-rear 206,212,218 --ra thu/bong `
+      + `→ thu/bong/bong-top.png, bong-rear.png (xanh = bản vẽ có mà xe chưa có → thêm / nới khối; đỏ = xe thừa → bớt / thu). Thu nhỏ hai ảnh khác biệt rồi xem, sửa HÌNH khối (bo góc, vát, loe hông, giảm chấn, bệ phóng…) cho bóng khớp, giữ bảng không trượt. Lặp đo–sửa tới khi qua cổng, rồi commit. Dòng cuối: KET DAT <n>/<N> · top <n>% · rear <n>%.`,
+      { phutToiDa: 40, cam: 'vao/:cong-cu/do_bang.py:cong-cu/do_bong.py:camera-pc.json:de/', themQuyen: [`Bash(${BLENDER}:*)`] });
+    SO.sau = doLai(`sau-${n}`); SO.sau.commit = git(R, 'log', '--oneline', '-1'); SO.sau.agent_bao = kq.ket.split('\n').pop(); { const c = cong(`sau-${n}`); SO.sau.anh = c.anh; SO.sau.bong = c.bong; } luu();
+    if (SO.sau.dat === SO.sau.tong && SO.sau.bong.top >= NGUONG && SO.sau.bong.rear >= NGUONG) { log(`✓ QUA CỔNG ${NGUONG}% ở lượt ${n}`); break; }
+  }
+}
+SO.tien = { usd: tienDaTieu(SO), vnd: Math.round(tienDaTieu(SO) * VND_USD) }; luu();
+log(`tiền: $${SO.tien.usd} ≈ ${SO.tien.vnd}₫ · sổ ${SO_F}`);
+// Nhật ký worlds (worlds.on.tc #thu-vien/xe-scorpion-xr30-v2) — mỗi pha một dòng, rồi DỪNG chờ anh duyệt.
+const tom = PHA === 'dung' ? `dựng theo bản vẽ: ĐẠT ${SO.truoc.dat}/${SO.truoc.tong} → ${SO.sau?.dat ?? '?'}/${SO.truoc.tong} · dáng top ${SO.truoc.bong?.top}→${SO.sau?.bong?.top ?? '?'}% rear ${SO.truoc.bong?.rear}→${SO.sau?.bong?.rear ?? '?'}%`
+  : PHA.startsWith('do') ? `máy đo ${PHA === 'do' ? 'bảng' : 'dáng'}: ${String(SO.ket?.ket ?? '').split('\n').pop()}` : `bảng kích thước: ${SO.bang?.so_hang ?? '?'} dòng`;
+try { execFileSync('python3', [path.join(T, '..', '..', 'tien_do.py'), 'ghi', `Theo bản vẽ · ${PHA} — ${tom} · ${SO.tien.vnd}₫ — chờ anh duyệt`], { encoding: 'utf8' }); }
+catch (e) { log('✗ ghi sổ worlds: ' + String(e.message).slice(0, 200)); }
+log('■ DỪNG ở cổng — chờ anh duyệt rồi mới chạy pha / lượt kế.');

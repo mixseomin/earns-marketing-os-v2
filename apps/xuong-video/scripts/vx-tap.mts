@@ -41,7 +41,17 @@ const ghiVx = (id: number, vx: Vx) => psql(`UPDATE xv_canh SET ky_thuat = jsonb_
 // PROMPT CHUẨN của studio (sinh-shot.mts --prompt-json → promptVideoCanh: thẻ shot, sơ đồ cảnh, sổ đồ vật, thoại tiếng Việt, whitelist) — anh 11/11/2026
 // "thiếu bố cục trong từng shot… sao không dùng chuẩn": bản tự ghép trước bỏ sót bố cục / trạng thái đồ → tàu đỗ tự chạy, chú nhìn ngược hướng nhóc.
 const promptChuan = (ids: number[]): Record<string, string> => JSON.parse(execFileSync('ssh', [BOX, `cd /opt/earns-marketing-os-v2 && set -a && . ./.env.production && set +a && cd apps/xuong-video && NODE_OPTIONS=--conditions=react-server ../../node_modules/.bin/tsx scripts/sinh-shot.mts --canh=${ids.join(',')} --prompt-json`], { encoding: 'utf8', timeout: 300e3 }).trim().split('\n').pop()!);
-const cauPrompt = (s: Shot): string => PROMPT[String(s.id)] ?? '';
+// CẤM CHỮ TRONG HÌNH (06/12/2026, tập #8890): câu thoại nằm nguyên văn trong prompt → VideoExpress in phụ đề méo ("Time toruh! Like this?") vào #3 #7;
+// "Music: warm acoustic guitar" → #11 nhảy sang phòng đầy đàn guitar. Clip câm (--cam): giọng lồng sau, nên khối thoại chỉ còn "nói, cử động miệng" —
+// không đưa chữ câu thoại cho mô hình. Mọi clip: nhạc là nhạc nền ngoài hình, cấm chữ / phụ đề (chữ màn do bản xuất chèn).
+const KHONG_CHU = ' No on-screen text, no captions, no subtitles, no written words anywhere in the frame. Music is off-screen score only: no musical instruments appear.';
+const cauPrompt = (s: Shot): string => {
+  let p = PROMPT[String(s.id)] ?? '';
+  if (!p) return p;
+  if (cam.has(s.so)) p = p.replace(/On-camera dialogue \([^)]*\):[\s\S]*?(?=Keep the drawn look)/, 'The speaking characters talk with natural mouth movement (voices are dubbed later). ')
+    .replace(/[“"][^”"]*[”"]/g, '(speaks)');
+  return p + KHONG_CHU;
+};
 
 let ds = docShot().filter((s) => !loc.length || loc.includes(s.so));
 if (!ds.length) { console.error('không có shot nào'); process.exit(1); }

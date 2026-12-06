@@ -1,6 +1,6 @@
 # Chụp bản LẮP hiện tại (06/12/2026): ghép chi tiết vào điểm gắn khung.json rồi render 3 góc (phối cảnh, trên, sau) — không chồng bóng.
 # Chi tiết đã nộp ở lap/kho/<loại>.glb thì dùng; chưa có thì lấy TẠM từ thư viện v1 (cụm bánh = lop+mam @T co theo phiếu; bệ tên lửa = ong-phong co theo khung),
-# phần còn lại của v1 (thân) chỉ đổi trục + co chiều dài — thân chưa có phiếu nên nhìn sẽ lệch, đó là việc của phiếu thân.
+# thân lấy từ lap/kho/than.glb (dung/than.py); chỉ khi chưa có kho mới dùng thân v1 đổi trục.
 # Hệ bản vẽ: x từ mũi về đuôi, y+ bên phải, z lên (tay phải). v1: x_bv = (4,15 − x)·8,2/8,3; y_bv = −y.
 # Dùng: Blender -b -P chup.py -- <xr30 gốc>  → lap/chup/{phoi-canh,tren,sau}.png + lap/chup/lap.jpg (ghép 3 góc + ảnh gốc)
 import bpy, sys, json, os, math
@@ -39,8 +39,16 @@ tl = [g for g in gan if g['ten'] == 'ten-lua'][0]; op = nhom(lambda b, v: b == '
 if op:
     lo, hi = hop(op); c = tl['co']
     nhan(op, (lo + hi) / 2, Matrix(((-8.2 / 8.3, 0, 0, 0), (0, -c['rong'], 0, 0), (0, 0, c['cao'], 0), (0, 0, 0, 1))), tl['tam']); bo(op)
-# --- thân v1 còn lại: đổi trục
-for o in nhom(lambda b, v: True): o.matrix_world = V1 @ o.matrix_world
+# --- thân: kho/than.glb (gốc = điểm gắn 'than', lắp không xoay) thay toàn bộ khối thân v1; chưa có kho thì lấy v1 đổi trục
+kho_than = f'{L}/kho/than.glb'
+if os.path.exists(kho_than):
+    bo(nhom(lambda b, v: True))
+    cu = set(bpy.context.scene.objects); bpy.ops.import_scene.gltf(filepath=kho_than)
+    g_than = [g for g in gan if g['ten'] == 'than'][0]
+    for o in [o for o in bpy.context.scene.objects if o not in cu and o.parent is None]:
+        o.matrix_world = Matrix.Translation(Vector(g_than['tam'])) @ o.matrix_world
+else:
+    for o in nhom(lambda b, v: True): o.matrix_world = V1 @ o.matrix_world
 # --- cụm bánh từ kho (gốc chi tiết: tâm trục, X = trục quay, mặt ngoài +X) → quay về điểm gắn: mặt ngoài ra phía ngoài xe
 if co_kho:
     cu = set(bpy.context.scene.objects); bpy.ops.import_scene.gltf(filepath=kho_banh)

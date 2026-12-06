@@ -82,6 +82,20 @@ if (PHA === 'do-bong-3') {
     + 'Dòng cuối: KET tran top <n>% · tran rear <n>% · tu_kiem <đạt>/<tổng>.', { phutToiDa: 25 });
   SO.ket = kq; SO.commit = git(R, 'log', '--oneline', '-1'); log(SO.commit);
 }
+if (PHA === 'thuoc-1b') {
+  // thuoc-1 (15:07) dừng giữa chừng: thuoc-top-rear.json thành hai khối JSON dính nhau, do_bong.py vẫn gọi khoá thước riêng trục.
+  const R = `${KY}/xr30-do`;
+  const kq = await chayAgent(SO, 'nhan', R,
+    'Lượt trước dừng giữa chừng; làm tiếp cho xong, các bước nhỏ, kiểm sau mỗi bước. '
+    + '(1) Ghi ĐÈ toàn bộ vao/bong/thuoc-top-rear.json (dùng Write cả tệp, không sửa từng đoạn) đúng nội dung: {"top_px":[9,5,319,429],"rear_px":[4,0,489,242],"top_px_m":51.71,"rear_px_m":80.9,"ve_m":{"dai":8.2,"rong":5.995,"cao":2.991},"ghi_chu":"một px/m mỗi hình cho cả hai trục; TOP neo dài 8,2 m (424 px); REAR neo rộng = rộng TOP 5,995 m (485 px); khớp bảng xr30-bang 19244ff"}. Kiểm bằng python3 -c json.load. '
+    + '(2) do_bong.py dòng gọi compare cho top và rear: truyền ruler["top_px_m"] cho cả hai trục của top, ruler["rear_px_m"] cho cả hai trục của rear. grep để chắc không còn chỗ nào đọc top_px_m_rong / top_px_m_dai / rear_px_m_rong / rear_px_m_cao. '
+    + '(3) Chạy do_bong.py như so-tay.md ra ra/bong/: lệch rộng top phải khoảng −2,4 m (bản dựng hiện rộng 3,6 m, hình 5,995 m). '
+    + '(4) Mặt nạ thủng: đóng khe 1–2 điểm, rồi lấp mọi lỗ kín (không nối ra mép ảnh) nhỏ hơn 3% diện tích hộp xe; khoảng gầm rear nối mép dưới vẫn là nền. Chạy python3 /Users/htuan/Me/GitHub/earns-marketing-os-v2/apps/xuong-video/vu-tru/teardown/xr30/tong-the/b2/vong/tran_thuoc.py ra/bong → top và rear ≥ 99. '
+    + '(5) tu_kiem.py thêm ca: mặt nạ dựng = mặt nạ vẽ kéo rộng 20% theo ngang → IoU < 90 và le_rong_m > 0; mặt nạ dựng = mặt nạ vẽ → IoU ≥ 99; lỗ nhỏ trong thân được lấp; vùng trắng lớn nối mép dưới không lấp. Chạy tu_kiem. '
+    + '(6) Cập nhật so-tay.md, rồi git add -A và git commit -m một dòng. Lệnh nào bị từ chối thì ghi nguyên văn lệnh vào dòng cuối rồi đi tiếp bước sau. '
+    + 'Dòng cuối: KET lệch rộng top <m> · rear <m> · IoU top <n>% rear <n>% · tran top <n>% rear <n>% · tu_kiem <đạt>/<tổng> · commit <mã hoặc lệnh bị từ chối>.', { phutToiDa: 30 });
+  SO.ket = kq; SO.commit = git(R, 'log', '--oneline', '-1'); log(SO.commit);
+}
 if (PHA === 'thuoc-1') {
   // Gốc lỗi anh chửi 06/12/2026: compare() quy đổi bản vẽ bằng px/m RIÊNG từng trục (top 51,71 dọc · 86,11 ngang) → hình vẽ bị kéo về đúng hộp của bảng, le_rong_m luôn ≈ 0, bản dựng hẹp 40% vẫn "hoàn hảo".
   const R = `${KY}/xr30-do`;

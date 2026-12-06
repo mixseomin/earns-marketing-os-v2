@@ -42,7 +42,7 @@ export function brEval<T = unknown>(js: string): T {
   return out.trim() as unknown as T;
 }
 
-export type VxItem = { id: number; name: string; uuid: string; isPending: boolean; mediaPath: string; frameSize: string; duration: number; extension: string };
+export type VxItem = { id: number; name: string; uuid: string; isPending: boolean; mediaPath: string; frameSize: string; duration: number; extension: string; size: number };
 export function getMedia(catId: number, limit = 50): { total: string; results: VxItem[] } {
   return brEval(`fetch("/api/library/get_media/4?categoryId=${catId}&page=1&start=0&limit=${limit}&orderBy=id&orderDir=desc",{headers:{"X-Requested-With":"XMLHttpRequest"}}).then(r=>r.json())`);
 }
@@ -79,7 +79,11 @@ export async function napKhung(file: string, catDefault: number): Promise<number
     nguDb(3000);
   }
   if (!/^OK$/i.test(res)) { console.log(`  ! upload hỏng: ${res}`); return null; }
-  const moi = getMedia(catDefault, 1).results[0];           // ảnh mới nhất = ảnh vừa nạp (upload đồng bộ)
+  // Nhận đúng tệp vừa nạp theo SỐ BYTE, không lấy "mới nhất" (06/12/2026: 5 clip tin bóng đá nạp song song, lượt A bị rơi tab phải nạp lại,
+  // lượt A3 nạp chen vào giữa → clip A dựng nhầm khung của A3). VideoExpress giữ nguyên byte (size == tệp gốc, đã đối chiếu 6 tệp).
+  const size = statSync(file).size;
+  const moi = getMedia(catDefault, 30).results.find((m) => m.size === size);
+  if (!moi) console.log(`  ! không thấy tệp ${size} byte vừa nạp trong 30 mục mới nhất`);
   return moi ? moi.id : null;
 }
 

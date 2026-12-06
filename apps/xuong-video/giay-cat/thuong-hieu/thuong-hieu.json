@@ -2,6 +2,6 @@
  "kenh": "Mabel & Tup",
  "font": { "ten": "Fredoka", "giay_phep": "SIL OFL 1.1 (font/OFL.txt) — dùng thương mại, nhúng video thoải mái", "tep": ["font/fredoka-500.ttf", "font/fredoka-600.ttf", "font/fredoka-700.ttf"], "dung": "700 tiêu đề + logo · 600 phụ đề · 500 chữ phụ" },
  "mau": { "kem": "#fff8ec", "nau": "#5a3418", "mat_ong": "#f2a93b", "hong_mabel": "#ef7aa0", "xanh_tup": "#4aa3df", "xanh_la": "#6cbf5a" },
- "nhac": { "chu_de": "nhac/a-ukulele.mp3", "phuong_an": ["nhac/a-ukulele.mp3", "nhac/b-xylophone.mp3", "nhac/c-bang.mp3"], "dung": "đầu tập to (mở bài) → nền rất nhỏ dưới thoại → to lại ở cảnh chào cuối", "nguon": "CassetteAI qua scripts/nhac-kenh-be.mts" },
+ "nhac": { "chu_de": "nhac/a-ukulele.mp3", "phuong_an": ["nhac/a-ukulele.mp3", "nhac/b-xylophone.mp3", "nhac/c-bang.mp3"], "outro_giay": 3.2, "dung": "đầu tập to (mở bài) → nền rất nhỏ dưới thoại → outro = phát lại đúng câu mở đầu (outro_giay giây cuối) dưới logo chào", "nguon": "CassetteAI qua scripts/nhac-kenh-be.mts" },
  "chot": "07/12/2026"
 }

@@ -13,9 +13,12 @@ export const FONT = TH.font.ten, MAU = TH.mau;
 export const font = (co, dam = 700) => `${dam} ${co}px "${FONT}"`;
 
 /** Chữ viền dày kiểu sticker (phụ đề, tiêu đề). */
+// Chữ trên video KHÔNG có dấu ở cuối (quy định Phòng Nội dung, anh nhắc 07/12/2026): bỏ . ! ? … , ; : cuối dòng — kể cả trước ngoặc kép đóng.
+// Mọi chữ trên hình của kênh đi qua chu() nên luật nằm ở đây, cảnh không phải tự nhớ.
+export const boDauCuoi = (s) => s.replace(/[.!?…,;:。！？]+(["”’']?)\s*$/u, '$1').trimEnd();
 export function chu(ctx, s, x, y, co, { mau = MAU.kem, vien = MAU.nau, mo = 1, day = 10, dam = 700 } = {}) {
   ctx.save(); ctx.globalAlpha = mo; ctx.font = font(co, dam); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.lineJoin = 'round'; ctx.lineWidth = day; ctx.strokeStyle = vien; ctx.strokeText(s, x, y); ctx.fillStyle = mau; ctx.fillText(s, x, y); ctx.restore();
+  ctx.lineJoin = 'round'; ctx.lineWidth = day; ctx.strokeStyle = vien; s = boDauCuoi(s); ctx.strokeText(s, x, y); ctx.fillStyle = mau; ctx.fillText(s, x, y); ctx.restore();
 }
 
 /** LOGO CHỮ "Mabel & Tup": Mabel hồng, & mật ong, Tup xanh; mỗi chữ cái nảy lệch nhẹ như cắt giấy; nay = 0..1 nhún theo nhạc. */
@@ -38,10 +41,16 @@ export function veLogo(ctx, cx, cy, co, { mo = 1, nay = 0, t = 0 } = {}) {
   ctx.restore();
 }
 
-/** Trộn nhạc chủ đề với rãnh thoại: to ở các đoạn `to` [[a,b],...], nền nhỏ ở giữa, lướt 0,8 giây giữa hai mức. */
-export function tronNhac(thoai, giay, ra, { to = [], nen = 0.1, muc = 0.75, nhac = TH.nhac.chu_de } = {}) {
+/** Trộn nhạc chủ đề với rãnh thoại: to ở các đoạn `to` [[a,b],...], nền nhỏ ở giữa, lướt 0,8 giây giữa hai mức.
+ *  OUTRO thương hiệu (anh 07/12/2026): `ket` giây cuối phát lại ĐÚNG câu mở đầu của nhạc chủ đề (cùng câu intro) ở mức to,
+ *  nhạc nền tắt dần ngay trước đó → tập nào cũng mở và khép bằng cùng một câu nhạc. ket = 0 thì bỏ. */
+export function tronNhac(thoai, giay, ra, { to = [], nen = 0.1, muc = 0.75, nhac = TH.nhac.chu_de, ket = TH.nhac.outro_giay ?? 3.2 } = {}) {
   const L = 0.8, len = to.length ? to.map(([a, b]) => `min(1,max(0,min((t-${a - L})/${L},(${b + L}-t)/${L})))`).reduce((s, x) => `max(${s},${x})`) : '0';
-  execFileSync('ffmpeg', ['-v', 'error', '-y', '-stream_loop', '-1', '-i', join(GOC, nhac), '-i', thoai, '-filter_complex',
-    `[0]atrim=0:${giay},asetpts=N/SR/TB,volume='${nen}+(${muc}-${nen})*${len}':eval=frame,afade=t=out:st=${giay - 1.2}:d=1.2[m];[m][1]amix=inputs=2:normalize=0:duration=longest,atrim=0:${giay}[o]`,
+  const hetNen = ket ? giay - ket : giay;
+  const loc = [`[0]atrim=0:${giay},asetpts=N/SR/TB,volume='${nen}+(${muc}-${nen})*${len}':eval=frame,afade=t=out:st=${hetNen - 1.2}:d=1.2[m]`];
+  const vao = ['[m]', '[1]'];
+  if (ket) { loc.push(`[2]atrim=0:${ket},asetpts=N/SR/TB,volume=${muc},afade=t=in:d=0.05,afade=t=out:st=${ket - 0.9}:d=0.9,adelay=${Math.round(hetNen * 1000)}:all=1[k]`); vao.push('[k]'); }
+  execFileSync('ffmpeg', ['-v', 'error', '-y', '-stream_loop', '-1', '-i', join(GOC, nhac), '-i', thoai, ...(ket ? ['-i', join(GOC, nhac)] : []), '-filter_complex',
+    `${loc.join(';')};${vao.join('')}amix=inputs=${vao.length}:normalize=0:duration=longest,atrim=0:${giay}[o]`,
     '-map', '[o]', '-ac', '2', '-ar', '48000', ra]);
 }

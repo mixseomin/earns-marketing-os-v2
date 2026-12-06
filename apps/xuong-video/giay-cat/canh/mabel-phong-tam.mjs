@@ -13,6 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { W, H, xuat, bongDat, doan, em, lerp } from '../dung.mjs';
 import { napNV, veNV } from '../con-roi.mjs';
 import { camXucTai, tuDong, apDung, khauHinh } from '../mat.mjs';
+import { chu } from '../thuong-hieu/thuong-hieu.mjs';
 
 const GOC = join(dirname(fileURLToPath(import.meta.url)), '..');
 const TAI = join(GOC, 'tai/mabel'), RA = join(GOC, 'ra');
@@ -51,9 +52,7 @@ function phuDe(ctx, t) {
   if (!d) return;
   const mo = Math.min(doan(t, d[0] - 0.1, d[0] + 0.05), 1 - doan(t, d[1] + 0.05, d[1] + 0.25));
   ctx.save(); ctx.globalAlpha = mo;
-  ctx.font = 'bold 44px Helvetica, Arial, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.lineJoin = 'round'; ctx.lineWidth = 10; ctx.strokeStyle = '#5a3418'; ctx.strokeText(d[2], W / 2, 70);
-  ctx.fillStyle = '#fff8ec'; ctx.fillText(d[2], W / 2, 70);
+  chu(ctx, d[2], W / 2, 70, 44);
   ctx.restore();
 }
 

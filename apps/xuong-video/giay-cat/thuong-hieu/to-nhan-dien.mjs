@@ -11,7 +11,7 @@ x.fillStyle = MAU.kem; x.fillRect(0, 0, 1600, 1000);
 veLogo(x, 800, 170, 150);
 x.fillStyle = MAU.nau; x.textAlign = 'left'; x.textBaseline = 'alphabetic';
 x.font = font(30, 600); x.fillText(`Font: ${FONT} — SIL Open Font License`, 100, 360);
-[[700, 64, 'Brush Your Teeth!  Up and down.'], [600, 48, 'Spit it out. All clean! Good job!'], [500, 36, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ  abcdefghijklmnopqrstuvwxyz  0123456789']].forEach(([d, co, s], i) => { x.font = font(co, d); x.fillText(s, 100, 440 + i * 80); });
+[[700, 64, 'Brush Your Teeth  Up and down'], [600, 48, 'Spit it out  All clean  Good job'], [500, 36, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ  abcdefghijklmnopqrstuvwxyz  0123456789']].forEach(([d, co, s], i) => { x.font = font(co, d); x.fillText(s, 100, 440 + i * 80); });
 chu(x, 'Your turn!', 1300, 520, 60, { mau: '#ffd75e' });
 Object.entries(MAU).forEach(([ten, m], i) => { const X = 100 + i * 235; x.fillStyle = m; x.beginPath(); x.roundRect(X, 720, 200, 150, 24); x.fill(); x.strokeStyle = MAU.nau; x.lineWidth = 3; x.stroke(); x.fillStyle = MAU.nau; x.font = font(26, 600); x.fillText(ten, X + 8, 905); x.font = font(22, 500); x.fillText(m, X + 8, 935); });
 writeFileSync(join(GOC, 'to-nhan-dien.png'), c.toBuffer('image/png')); console.log('ok');

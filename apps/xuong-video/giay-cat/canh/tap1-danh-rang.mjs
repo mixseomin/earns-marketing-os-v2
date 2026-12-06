@@ -20,7 +20,7 @@ import { dungKho, tronLop, soatCam } from '../tieng-dong.mjs';
 const GOC = join(dirname(fileURLToPath(import.meta.url)), '..');
 const TAI = join(GOC, 'tai/mabel'), AM = join(TAI, 'tap1'), RA = join(GOC, 'ra');
 mkdirSync(RA, { recursive: true });
-const GIAY = 53.5;
+const GIAY = 54.5;   // 51.3 → hết: outro thương hiệu 3,2 s dưới logo chào
 
 // NỀN phòng tắm 1376×768 → phủ 1280×720; vá dấu lấp lánh góc phải dưới
 const goc = await loadImage(join(TAI, '3/nen-phong-tam.jpg'));
@@ -240,7 +240,7 @@ if (moc) {
   const am = join(RA, 'tap1-thoai.wav');
   tronLop({ loi: LOI.map((l) => ({ tep: join(AM, `${l.tep}.mp3`), a: l.a })), tieng: TIENG, giay: GIAY, ra: am });
   const tron = join(RA, 'tap1-am.wav');
-  tronNhac(am, GIAY, tron, { to: [[0, 3.4], [51.8, GIAY]] });   // nhạc chủ đề: to lúc mở tựa + chào cuối, nền nhỏ dưới thoại
+  tronNhac(am, GIAY, tron, { to: [[0, 3.4]] });   // nhạc chủ đề: to lúc mở tựa, nền nhỏ dưới thoại, outro = câu mở đầu dưới logo chào
   const cam = join(RA, 'tap1-danh-rang.cam.mp4'), ra = join(RA, 'tap1-danh-rang.mp4');
   await xuat(ve, GIAY, cam);
   execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', cam, '-i', tron, '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', '-shortest', ra]);

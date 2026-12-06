@@ -1,0 +1,484 @@
+{
+ "ban_chai_hong": {
+  "tep": "ban_chai_hong.png",
+  "to": "dovat1",
+  "url": "https://img.on.tc/xuong-video/giay-cat/8863-dovat1-a8006728.png",
+  "w": 70,
+  "h": 457,
+  "cam": [
+   0.5,
+   0.8
+  ],
+  "cao": 150,
+  "duyet": null
+ },
+ "ban_chai_xanh": {
+  "tep": "ban_chai_xanh.png",
+  "to": "dovat1",
+  "url": "https://img.on.tc/xuong-video/giay-cat/8863-dovat1-a8006728.png",
+  "w": 71,
+  "h": 458,
+  "cam": [
+   0.5,
+   0.8
+  ],
+  "cao": 150,
+  "duyet": null
+ },
+ "ban_chai_la": {
+  "tep": "ban_chai_la.png",
+  "to": "dovat1",
+  "url": "https://img.on.tc/xuong-video/giay-cat/8863-dovat1-a8006728.png",
+  "w": 64,
+  "h": 457,
+  "cam": [
+   0.5,
+   0.8
+  ],
+  "cao": 150,
+  "duyet": null
+ },
+ "luoc": {
+  "tep": "luoc.png",
+  "to": "dovat1",
+  "url": "https://img.on.tc/xuong-video/giay-cat/8863-dovat1-a8006728.png",
+  "w": 127,
+  "h": 360,
+  "cam": [
+   0.5,
+   0.8
+  ],
+  "cao": 120,
+  "duyet": null
+ },
+ "kem": {
+  "tep": "kem.png",
+  "to": "dovat1",
+  "url": "https://img.on.tc/xuong-video/giay-cat/8863-dovat1-a8006728.png",
+  "w": 141,
+  "h": 270,
+  "cam": [
+   0.5,
+   0.8
+  ],
+  "cao": 110,
+  "duyet": null
+ },
+ "khan": {
+  "tep": "khan.png",
+  "to": "dovat1",
+  "url": "https://img.on.tc/xuong-video/giay-cat/8863-dovat1-a8006728.png",
+  "w": 342,
+  "h": 226,
+  "cam": [
+   0.5,
+   1
+  ],
+  "cao": 120,
+  "duyet": null
+ },
+ "bat_ngu_coc": {
+  "tep": "bat_ngu_coc.png",
+  "to": "dovat1",
+  "url": "https://img.on.tc/xuong-video/giay-cat/8863-dovat1-a8006728.png",
+  "w": 253,
+  "h": 165,
+  "cam": [
+   0.5,
+   1
+  ],
+  "cao": 120,
+  "duyet": null
+ },
+ "thia": {
+  "tep": "thia.png",
+  "to": "dovat1",
+  "url": "https://img.on.tc/xuong-video/giay-cat/8863-dovat1-a8006728.png",
+  "w": 66,
+  "h": 257,
+  "cam": [
+   0.5,
+   0.8
+  ],
+  "cao": 90,
+  "duyet": null
+ },
+ "coc_danh_rang": {
+  "tep": "coc_danh_rang.png",
+  "to": "dovat1",
+  "url": "https://img.on.tc/xuong-video/giay-cat/8863-dovat1-a8006728.png",
+  "w": 177,
+  "h": 241,
+  "cam": [
+   0.5,
+   1
+  ],
+  "cao": 120,
+  "duyet": null
+ },
+ "coc_sua": {
+  "tep": "coc_sua.png",
+  "to": "dovat1",
+  "url": "https://img.on.tc/xuong-video/giay-cat/8863-dovat1-a8006728.png",
+  "w": 137,
+  "h": 212,
+  "cam": [
+   0.5,
+   1
+  ],
+  "cao": 120,
+  "duyet": null
+ },
+ "tao": {
+  "tep": "tao.png",
+  "to": "dovat1",
+  "url": "https://img.on.tc/xuong-video/giay-cat/8863-dovat1-a8006728.png",
+  "w": 152,
+  "h": 186,
+  "cam": [
+   0.5,
+   1
+  ],
+  "cao": 120,
+  "duyet": null
+ },
+ "kem_danh_rang": {
+  "tep": "kem_danh_rang.png",
+  "to": "dovat1",
+  "url": "https://img.on.tc/xuong-video/giay-cat/8863-dovat1-a8006728.png",
+  "w": 104,
+  "h": 272,
+  "cam": [
+   0.5,
+   1
+  ],
+  "cao": 120,
+  "duyet": null
+ },
+ "hop_do_choi": {
+  "tep": "hop_do_choi.png",
+  "to": "dovat2",
+  "url": "https://img.on.tc/xuong-video/giay-cat/8863-dovat2-bd69b555.png",
+  "w": 282,
+  "h": 250,
+  "cam": [
+   0.5,
+   1
+  ],
+  "cao": 220,
+  "duyet": null
+ },
+ "giay_trai": {
+  "tep": "giay_trai.png",
+  "to": "dovat2",
+  "url": "https://img.on.tc/xuong-video/giay-cat/8863-dovat2-bd69b555.png",
+  "w": 97,
+  "h": 152,
+  "cam": [
+   0.5,
+   1
+  ],
+  "cao": 120,
+  "duyet": null
+ },
+ "giay_phai": {
+  "tep": "giay_phai.png",
+  "to": "dovat2",
+  "url": "https://img.on.tc/xuong-video/giay-cat/8863-dovat2-bd69b555.png",
+  "w": 97,
+  "h": 152,
+  "cam": [
+   0.5,
+   1
+  ],
+  "cao": 120,
+  "duyet": null
+ },
+ "quan": {
+  "tep": "quan.png",
+  "to": "dovat2",
+  "url": "https://img.on.tc/xuong-video/giay-cat/8863-dovat2-bd69b555.png",
+  "w": 192,
+  "h": 229,
+  "cam": [
+   0.5,
+   1
+  ],
+  "cao": 120,
+  "duyet": null
+ },
+ "bong": {
+  "tep": "bong.png",
+  "to": "dovat2",
+  "url": "https://img.on.tc/xuong-video/giay-cat/8863-dovat2-bd69b555.png",
+  "w": 175,
+  "h": 174,
+  "cam": [
+   0.5,
+   1
+  ],
+  "cao": 120,
+  "duyet": null
+ },
+ "vit_cao_su": {
+  "tep": "vit_cao_su.png",
+  "to": "dovat2",
+  "url": "https://img.on.tc/xuong-video/giay-cat/8863-dovat2-bd69b555.png",
+  "w": 207,
+  "h": 209,
+  "cam": [
+   0.5,
+   1
+  ],
+  "cao": 120,
+  "duyet": null
+ },
+ "gau_bong": {
+  "tep": "gau_bong.png",
+  "to": "dovat2",
+  "url": "https://img.on.tc/xuong-video/giay-cat/8863-dovat2-bd69b555.png",
+  "w": 209,
+  "h": 288,
+  "cam": [
+   0.5,
+   1
+  ],
+  "cao": 120,
+  "duyet": null
+ },
+ "dau_goi": {
+  "tep": "dau_goi.png",
+  "to": "dovat2",
+  "url": "https://img.on.tc/xuong-video/giay-cat/8863-dovat2-bd69b555.png",
+  "w": 124,
+  "h": 238,
+  "cam": [
+   0.5,
+   1
+  ],
+  "cao": 120,
+  "duyet": null
+ },
+ "khoi_xep": {
+  "tep": "khoi_xep.png",
+  "to": "dovat2",
+  "url": "https://img.on.tc/xuong-video/giay-cat/8863-dovat2-bd69b555.png",
+  "w": 95,
+  "h": 240,
+  "cam": [
+   0.5,
+   1
+  ],
+  "cao": 120,
+  "duyet": null
+ },
+ "ca_voi_bong": {
+  "tep": "ca_voi_bong.png",
+  "to": "dovat2",
+  "url": "https://img.on.tc/xuong-video/giay-cat/8863-dovat2-bd69b555.png",
+  "w": 238,
+  "h": 150,
+  "cam": [
+   0.5,
+   1
+  ],
+  "cao": 120,
+  "duyet": null
+ },
+ "bot_xa_phong": {
+  "tep": "bot_xa_phong.png",
+  "to": "dovat2",
+  "url": "https://img.on.tc/xuong-video/giay-cat/8863-dovat2-bd69b555.png",
+  "w": 190,
+  "h": 194,
+  "cam": [
+   0.5,
+   1
+  ],
+  "cao": 120,
+  "duyet": null
+ },
+ "ao": {
+  "tep": "ao.png",
+  "to": "dovat2",
+  "url": "https://img.on.tc/xuong-video/giay-cat/8863-dovat2-bd69b555.png",
+  "w": 210,
+  "h": 180,
+  "cam": [
+   0.5,
+   1
+  ],
+  "cao": 120,
+  "duyet": null
+ },
+ "sach": {
+  "tep": "sach.png",
+  "to": "dovat2",
+  "url": "https://img.on.tc/xuong-video/giay-cat/8863-dovat2-bd69b555.png",
+  "w": 183,
+  "h": 220,
+  "cam": [
+   0.5,
+   1
+  ],
+  "cao": 120,
+  "duyet": null
+ },
+ "goi": {
+  "tep": "goi.png",
+  "to": "dovat3",
+  "url": "https://img.on.tc/xuong-video/giay-cat/8863-dovat3-e18e0946.png",
+  "w": 247,
+  "h": 205,
+  "cam": [
+   0.5,
+   1
+  ],
+  "cao": 140,
+  "duyet": null
+ },
+ "den_pin": {
+  "tep": "den_pin.png",
+  "to": "dovat3",
+  "url": "https://img.on.tc/xuong-video/giay-cat/8863-dovat3-e18e0946.png",
+  "w": 111,
+  "h": 278,
+  "cam": [
+   0.5,
+   0.8
+  ],
+  "cao": 120,
+  "duyet": null
+ },
+ "ung_mua": {
+  "tep": "ung_mua.png",
+  "to": "dovat3",
+  "url": "https://img.on.tc/xuong-video/giay-cat/8863-dovat3-e18e0946.png",
+  "w": 230,
+  "h": 223,
+  "cam": [
+   0.5,
+   1
+  ],
+  "cao": 120,
+  "duyet": null
+ },
+ "chan": {
+  "tep": "chan.png",
+  "to": "dovat3",
+  "url": "https://img.on.tc/xuong-video/giay-cat/8863-dovat3-e18e0946.png",
+  "w": 260,
+  "h": 195,
+  "cam": [
+   0.5,
+   1
+  ],
+  "cao": 160,
+  "duyet": null
+ },
+ "binh_tuoi": {
+  "tep": "binh_tuoi.png",
+  "to": "dovat3",
+  "url": "https://img.on.tc/xuong-video/giay-cat/8863-dovat3-e18e0946.png",
+  "w": 251,
+  "h": 215,
+  "cam": [
+   0.5,
+   1
+  ],
+  "cao": 120,
+  "duyet": null
+ },
+ "noi": {
+  "tep": "noi.png",
+  "to": "dovat3",
+  "url": "https://img.on.tc/xuong-video/giay-cat/8863-dovat3-e18e0946.png",
+  "w": 245,
+  "h": 191,
+  "cam": [
+   0.5,
+   1
+  ],
+  "cao": 120,
+  "duyet": null
+ },
+ "chau_hoa": {
+  "tep": "chau_hoa.png",
+  "to": "dovat3",
+  "url": "https://img.on.tc/xuong-video/giay-cat/8863-dovat3-e18e0946.png",
+  "w": 125,
+  "h": 264,
+  "cam": [
+   0.5,
+   1
+  ],
+  "cao": 120,
+  "duyet": null
+ },
+ "muoi_canh": {
+  "tep": "muoi_canh.png",
+  "to": "dovat3",
+  "url": "https://img.on.tc/xuong-video/giay-cat/8863-dovat3-e18e0946.png",
+  "w": 126,
+  "h": 269,
+  "cam": [
+   0.5,
+   0.8
+  ],
+  "cao": 130,
+  "duyet": null
+ },
+ "o_to": {
+  "tep": "o_to.png",
+  "to": "dovat3",
+  "url": "https://img.on.tc/xuong-video/giay-cat/8863-dovat3-e18e0946.png",
+  "w": 254,
+  "h": 178,
+  "cam": [
+   0.5,
+   1
+  ],
+  "cao": 120,
+  "duyet": null
+ },
+ "ca_rot": {
+  "tep": "ca_rot.png",
+  "to": "dovat3",
+  "url": "https://img.on.tc/xuong-video/giay-cat/8863-dovat3-e18e0946.png",
+  "w": 119,
+  "h": 298,
+  "cam": [
+   0.5,
+   1
+  ],
+  "cao": 120,
+  "duyet": null
+ },
+ "o": {
+  "tep": "o.png",
+  "to": "dovat3",
+  "url": "https://img.on.tc/xuong-video/giay-cat/8863-dovat3-e18e0946.png",
+  "w": 249,
+  "h": 275,
+  "cam": [
+   0.5,
+   0.8
+  ],
+  "cao": 260,
+  "duyet": null
+ },
+ "hop_but_sap": {
+  "tep": "hop_but_sap.png",
+  "to": "dovat3",
+  "url": "https://img.on.tc/xuong-video/giay-cat/8863-dovat3-e18e0946.png",
+  "w": 131,
+  "h": 210,
+  "cam": [
+   0.5,
+   1
+  ],
+  "cao": 120,
+  "duyet": null
+ },
+ "_duyet_tg": 17705
+}

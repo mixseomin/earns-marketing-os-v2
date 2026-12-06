@@ -60,7 +60,21 @@ export async function dungTap(tap) {
   });
   const CUES = Object.fromEntries(Object.keys(CHO).map((n) => [n, LOI.filter((l) => l.nv === n).flatMap((l) => l.cues)]));
   const mieng = (n, p, ben = -1) => ({ x: p.x + ben * CHO[n].cao * 0.1, y: p.y - (p.nhun ?? 0) * 14 - CHO[n].cao * CHO[n].mieng });
-  const h = { CHO, trong, lac, mieng, giay: GIAY, LOI };
+  // KHO ĐẠO CỤ (do-vat/kho.json, dựng bằng do-vat/dung-kho.mjs): vẽ theo TÊN — veDoVat(ctx, ten, x, y, goc°, co) đặt điểm cầm tại (x,y);
+  // tap.dao = [{ ten, a, b, x, y, goc?, co? }] (x/y/goc là số hoặc hàm (t, P, h)) — máy viết tập chỉ ghi dữ liệu, không vẽ mã
+  const KHO = JSON.parse(readFileSync(join(GOC, 'do-vat', 'kho.json'), 'utf8'));
+  const canTen = new Set([...(tap.dao ?? []).map((d) => d.ten), ...(tap.doVatDung ?? [])]);
+  for (const ten of canTen) if (!KHO[ten]) throw new Error(`đạo cụ "${ten}" chưa có trong do-vat/kho.json`);
+  const ANH_DV = Object.fromEntries(await Promise.all([...canTen].map(async (ten) => [ten, await loadImage(join(GOC, 'do-vat', KHO[ten].tep))])));
+  function veDoVat(ctx, ten, x, y, goc = 0, co = 1) {
+    const k = KHO[ten], a = ANH_DV[ten]; if (!a) throw new Error(`đạo cụ "${ten}" chưa nạp (khai trong tap.dao hoặc tap.doVatDung)`);
+    const s = (k.cao * co) / a.height, w = a.width * s, hh = a.height * s;
+    ctx.save(); ctx.translate(x, y); ctx.rotate((goc * Math.PI) / 180);
+    ctx.shadowColor = 'rgba(40,25,10,0.3)'; ctx.shadowBlur = 8; ctx.shadowOffsetY = 4;
+    ctx.drawImage(a, -w * k.cam[0], -hh * k.cam[1], w, hh); ctx.restore();
+  }
+  const h = { CHO, trong, lac, mieng, giay: GIAY, LOI, veDoVat };
+  const gt = (v, t, P) => (typeof v === 'function' ? v(t, P, h) : v);
 
   function the(ctx, x, y, w, hh, mo) {
     ctx.save(); ctx.globalAlpha = mo; ctx.shadowColor = 'rgba(40,25,10,0.35)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 5;
@@ -113,6 +127,7 @@ export async function dungTap(tap) {
       if (m && m !== 'X') s.mieng = m;
       veNV(ctx, NV[n], { ...p, s, t: t + c.hat });
     }
+    for (const d of tap.dao ?? []) if (trong(t, d.a, d.b)) veDoVat(ctx, d.ten, gt(d.x, t, P), gt(d.y, t, P), gt(d.goc ?? 0, t, P), gt(d.co ?? 1, t, P));
     tap.doVat?.(ctx, t, P, h);
     lopChu(ctx, t);
     const ra = doan(t, GIAY - 0.7, GIAY); if (ra > 0) { ctx.fillStyle = `rgba(0,0,0,${ra})`; ctx.fillRect(0, 0, W, H); }

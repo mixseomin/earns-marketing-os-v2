@@ -4,7 +4,7 @@ export type DapCty<T> = { ok: true; admin: boolean; luc: string; du: T } | { ok:
 export type Lich = { kieu: 'moi'; phut: number } | { kieu: 'luc'; gio: string[]; thu: number[] };
 export type TT = { kieu: 'lam' | 'ranh' | 'tat' | 'chua'; viec?: string; tu?: string; phut?: number; them?: number; xong?: string; vua?: { luc: string; ket: string } | null; ket: string[] };
 export type Agent = {
-  id: string; ten: string; phong: string; phongTen: string; chucDanh: string; vai: string; vaiMa: string; baoCaoCho: string | null;
+  id: string; ten: string; phong: string; phongTen: string; chucDanh: string; vai: string; vaiMa: string; baoCaoCho: string | null; viecChung: string | null;   // nhóm agent làm chung một việc (SOUL viec_chung)
   loai: 'cli' | 'cong' | 'api' | 'nguoi'; quaCong: boolean; model: string; modelSoul: string; modelTen: string;
   tt: TT; nhip: { bat: boolean; coNut: boolean; muc: string; chu: string; ca?: string; diemDanh?: string; kiemMoi?: number; tanSuat?: string; box?: boolean; soViecMay: number; soChay: number };
   chi: number | null; luot: number | null; tran: number | null;

@@ -22,12 +22,13 @@ const thu = (a: Agent, giu: Map<string, string[]>) => (ketCua(a, giu).length ? 0
 export function BangAgents({ ds, admin, thang, cardKet = [] }: { ds: Agent[]; admin: boolean; thang: number; cardKet?: CardKet[] }) {
   const giu = useMemo(() => cardKetTheoAgent(ds, cardKet), [ds, cardKet]);
   const rong = useKhungO();
-  const [tt, datTt] = useShallowParam('agtt', ''), [loai, datLoai] = useShallowParam('agl', ''), [phong, datPhong] = useShallowParam('agp', '');
+  const [tt, datTt] = useShallowParam('agtt', ''), [loai, datLoai] = useShallowParam('agl', ''), [phong, datPhong] = useShallowParam('agp', ''), [viecC, datViecC] = useShallowParam('agv', '');
   const [tim, setTim] = useState('');
   const dem = (f: (a: Agent) => boolean) => ds.filter(f).length;
-  const hien = useMemo(() => ds.filter((a) => (!tt || khopTt(a, tt, giu)) && (!loai || (loai === 'cli' ? a.loai === 'cli' || a.loai === 'cong' : a.loai === loai)) && (!phong || a.phong === phong)
-    && (!tim || khongDau(`${a.ten} ${a.id} ${a.chucDanh} ${a.phongTen}`).includes(khongDau(tim)))).sort((a, b) => thu(a, giu) - thu(b, giu)), [ds, tt, loai, phong, tim, giu]);
+  const hien = useMemo(() => ds.filter((a) => (!tt || khopTt(a, tt, giu)) && (!loai || (loai === 'cli' ? a.loai === 'cli' || a.loai === 'cong' : a.loai === loai)) && (!phong || a.phong === phong) && (!viecC || a.viecChung === viecC)
+    && (!tim || khongDau(`${a.ten} ${a.id} ${a.chucDanh} ${a.phongTen} ${a.viecChung ?? ''}`).includes(khongDau(tim)))).sort((a, b) => thu(a, giu) - thu(b, giu)), [ds, tt, loai, phong, viecC, tim, giu]);
   const phongs = [...new Map(ds.map((a) => [a.phong, a.phongTen])).entries()].sort((a, b) => a[1].localeCompare(b[1], 'vi'));
+  const viecs = [...new Set(ds.map((a) => a.viecChung).filter((v): v is string => !!v))].sort((a, b) => a.localeCompare(b, 'vi'));   // nhóm agent làm chung một việc
   const goiModel = [...new Set(ds.flatMap((a) => [a.model, a.modelSoul]))];   // mọi mô hình đang dùng trong công ty → danh sách chọn (góp ý #1787)
   type C = DataColumn<Agent> & { uu?: 1 | 2 | 3 };
   const cot: C[] = [
@@ -57,7 +58,8 @@ export function BangAgents({ ds, admin, thang, cardKet = [] }: { ds: Agent[]; ad
       chinh={{ nhan: 'Trạng thái', v: tt, doi: datTt, ds: [{ v: '', nhan: 'Tất cả' }, { v: 'lam', nhan: 'Làm', so: dem((a) => khopTt(a, 'lam', giu)) },
         { v: 'ket', nhan: 'Kẹt', so: dem((a) => khopTt(a, 'ket', giu)), xau: true }, { v: 'ranh', nhan: 'Rảnh', so: dem((a) => khopTt(a, 'ranh', giu)) }, { v: 'tat', nhan: 'Tắt', so: dem((a) => khopTt(a, 'tat', giu)) }] }}
       phu={[{ nhan: 'Loại', v: loai, doi: datLoai, ds: [{ v: '', nhan: 'Mọi loại' }, { v: 'cli', nhan: 'CLI', so: dem((a) => a.loai === 'cli' || a.loai === 'cong') }, { v: 'api', nhan: 'API', so: dem((a) => a.loai === 'api') }, { v: 'nguoi', nhan: 'Người', so: dem((a) => a.loai === 'nguoi') }] },
-        { nhan: 'Phòng', v: phong, doi: datPhong, ds: [{ v: '', nhan: 'Mọi phòng' }, ...phongs.map(([v, t]) => ({ v, nhan: t, so: dem((a) => a.phong === v) }))] }]} />
+        { nhan: 'Phòng', v: phong, doi: datPhong, ds: [{ v: '', nhan: 'Mọi phòng' }, ...phongs.map(([v, t]) => ({ v, nhan: t, so: dem((a) => a.phong === v) }))] },
+        { nhan: 'Việc chung', v: viecC, doi: datViecC, ds: [{ v: '', nhan: 'Mọi việc' }, ...viecs.map((v) => ({ v, nhan: v, so: dem((a) => a.viecChung === v) }))] }]} />
     {hien.length ? <DataTable rows={hien} columns={cotTheoRong(cot, rong)} getRowKey={(a) => a.id} persistKey="ag-bang" minWidth={0} locTuDong={false} timNgoai giuCot fixedLayout pageSize={60}
       rowStyle={(a) => (ketCua(a, giu).length ? { boxShadow: 'inset 3px 0 0 #f87171' } : undefined)} />
       : <div className="ag-mo ag-trong">Không ai khớp bộ lọc.</div>}

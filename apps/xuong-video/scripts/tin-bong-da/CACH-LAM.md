@@ -15,15 +15,18 @@ United this Season" của Body Animation (597K lượt xem).
    khung hình. Bối cảnh chỉ làm nền. Cảm xúc nằm ở con người.
 4. **Theme đất sét stop-motion**, khác hẳn YNT (YNT là giấy cắt hoặc báo lá cải). Hai bản
    anh đã chê: hình vector tự vẽ và giấy cắt kiểu YNT.
-5. Kịch bản không được tự bịa luật hài. Chuẩn hài là `luat_hai` trong
-   `scripts/lich-su/kenh.json` (mục parody) và tài liệu hài sâu của kênh.
+5. Kịch bản không được tự bịa luật hài. Chuẩn hài là skill humor (bản gốc
+   BaesTheorem/exobrain-harness) cộng phần video không lời của nhà ở iMac
+   `/Users/htuan/.claude/skills/writing/humor/references/video-hai-hanh-dong.md`:
+   một game, leo thang, một cận mặt, lật cuối, cổng soát 8 mục. Mỗi tin điền phiếu gag
+   trước khi vẽ dáng.
 6. Mọi chi tiết phải là sự thật (tỉ số, người ghi bàn, hạng). Gag được phóng đại, sự thật thì không.
 
 ## Quy trình một tin
 
 1. **Tin:** lấy kết quả hoặc sự kiện MU mới nhất, kiểm qua 2 nguồn (ESPN, NBC, Sky…).
-2. **Gag:** tìm MỘT chi tiết lạ của tin (vd xe bị chặn 3 giờ), phóng đại nó thành một hình
-   ảnh vật lý (râu mọc dài), rồi cho nó leo thang và trả lại ở cảnh cuối.
+2. **Gag:** điền phiếu gag (mục 5 của tài liệu video-hai-hanh-dong.md) và qua cổng soát 8/8.
+   Bản 05/12 đầu tiên trượt mục 1 và 3: bảy trò rời nhau, không có game chung.
 3. **Dáng:** liệt kê các dáng hành động cần dùng, rồi vẽ bằng `ve-dang.mts`:
    - Mỗi dáng được sửa từ ảnh gốc của vai, giá 111₫ một ảnh.
    - Vai mới chưa có ảnh gốc thì vẽ ảnh gốc theo phong cách

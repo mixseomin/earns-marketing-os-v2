@@ -18,6 +18,9 @@ const BLENDER = '/Applications/Blender.app/Contents/MacOS/Blender';
 const arg = process.argv.slice(2), N = Number(arg[0]);
 const co = (k) => { const i = arg.indexOf(k); return i >= 0 ? arg[i + 1] : null; };
 const VUNG = co('--vung') || 'toan-xe', NHAC = co('--nhac') || '', CHI_CHAM = arg.includes('--chi-cham');
+// VAI (anh 06/12/2026): Claude CHỈ phân việc — chọn vùng, viết lời giao (--nhac), chọn model hợp độ khó; KHÔNG tự sửa tham số / tự làm thay hai máy.
+//   Việc khó → đổi model qua cổng AI: --may-cham <model> (mặc định donk Opus) · --may-sua <model> (mặc định donk GPT).
+const MAY_CHAM = co('--may-cham') || 'claude-opus-5-5', MAY_SUA = co('--may-sua') || 'gpt-5.4';
 if (!N) throw new Error('thiếu số vòng');
 const TS = join(B2, 'tham-so.json'), BUOC_MAX = 0.25, SO_DOI_MAX = 6;   // mỗi vòng: bước ≤ 25% khoảng, ≤ 6 tham số
 // KHOÁ: máy ảnh khớp trên bánh (khop_pc) → bánh là mốc chuẩn, không cho máy sửa đụng (vòng 2 máy chấm đọc bánh "to 58 px" từ nét moay-ơ → máy sửa thu Ø).
@@ -65,7 +68,7 @@ const chi = [];
 const goi = async (o) => { const r = await goiAi({ chi_donk: true, ...o }); chi.push({ viec: o.viec, model: r.model, usd: r.chi_usd, vao: r.vao, ra: r.ra }); return r.kq; };
 
 const truoc = dung(`v${N}-truoc`);
-const cham = await goi({ viec: 'xr30-vong-cham', model: 'claude-opus-5-5', max_tokens: 3000, schema: SCHEMA_CHAM,
+const cham = await goi({ viec: 'xr30-vong-cham', model: MAY_CHAM, max_tokens: 3000, schema: SCHEMA_CHAM,
   system: LOI_CHAM + (NHAC ? `\nLời người giữa: ${NHAC}` : ''),
   messages: [{ role: 'user', content: [anh(truoc.chong), anh(truoc.cap), { type: 'text', text: 'Chấm theo hướng dẫn, trả JSON.' }] }] });
 console.log(`vòng ${N} · điểm khớp ${cham.diem_khop}/10`); for (const l of cham.loi) console.log(`  [${l.muc_do}] ${l.vung}: ${l.mo_ta} — ${l.huong} ~${l.lech_px}px`);
@@ -73,7 +76,7 @@ console.log(`vòng ${N} · điểm khớp ${cham.diem_khop}/10`); for (const l o
 let sua = null, ap = {}, kep = [];
 if (!CHI_CHAM) {
   const b = bang();
-  sua = await goi({ viec: 'xr30-vong-sua', model: 'gpt-5.4', max_tokens: 3000, schema: SCHEMA_SUA,
+  sua = await goi({ viec: 'xr30-vong-sua', model: MAY_SUA, max_tokens: 3000, schema: SCHEMA_SUA,
     system: loiSua(b) + (NHAC ? `\nLời người giữa: ${NHAC}` : ''),
     messages: [{ role: 'user', content: `Lời thợ kiểm (vùng ${VUNG_MO[VUNG]}):\n${JSON.stringify(cham.loi)}\nTrả JSON các tham số cần đổi.` }] });
   const cu = existsSync(TS) ? JSON.parse(readFileSync(TS, 'utf8')) : {};
@@ -92,6 +95,6 @@ if (!CHI_CHAM) {
   dung(`v${N}-sau`);
 }
 const usd = chi.reduce((a, c) => a + (c.usd || 0), 0);
-writeFileSync(join(V, `vong-${N}.json`), JSON.stringify({ vong: N, vung: VUNG, nhac: NHAC, cham, sua, da_ap: ap, kep, chi, chi_usd: usd,
+writeFileSync(join(V, `vong-${N}.json`), JSON.stringify({ vong: N, vung: VUNG, nhac: NHAC, may_cham: MAY_CHAM, may_sua: MAY_SUA, cham, sua, da_ap: ap, kep, chi, chi_usd: usd,
   chi_vnd: Math.round(usd * 26500), anh: { truoc, sau: CHI_CHAM ? null : { chong: join(V, `v${N}-sau-chong.png`), cap: join(V, `v${N}-sau-cap.png`) } } }, null, 1));
 console.log(`tiền vòng ${N}: $${usd.toFixed(5)} ≈ ${Math.round(usd * 26500)}₫ · nhật ký b2/vong/vong-${N}.json`);

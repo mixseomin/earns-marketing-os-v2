@@ -1,34 +1,10 @@
-// TẬP 1 — "Brush Your Teeth" (kênh tiếng Anh cho bé, gia đình gấu Mabel · Tup · Mama · Papa), con rối giấy + mặt vẽ bằng mã.
-// Kịch bản: scripts/dung-kenh-be.mts (TAP1, Momo → Mabel, Pip → Tup). Giọng: giọng Anh bản xứ đã chốt ở nhan-vat/<nv>/giong.json, đọc bằng doc-loi.mjs vào tai/mabel/tap1/NN.mp3,
-// câu 1 đọc lại thành "Tup! Time to brush!" (doc-cau.mts). Khẩu hình: Rhubarb từng câu (NN.json).
-//   0–4      mở đầu: tựa + cả nhà vẫy
-//   4–32     năm cảnh: gọi đánh răng · Papa đánh bằng lược · "Up and down" · "Spit it out" (Tup phun trúng kính Papa) · "All clean!"
-//   32–49    ôn: "Let's say it together!" — mỗi câu chữ to + 2 giây cho bé nói theo
-//   49–53.5  Tup "All clean! Bye-bye, see you!", cả nhà vẫy
-// Chạy: node canh/tap1-danh-rang.mjs [--moc=5,9,15,25,36]   (có --moc chỉ xuất ảnh mốc)
-import { createCanvas, loadImage } from '@napi-rs/canvas';
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
-import { execFileSync } from 'node:child_process';
-import { join, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { W, H, xuat, bongDat, doan, em } from '../dung.mjs';
-import { napNV, veNV } from '../con-roi.mjs';
-import { camXucTai, tuDong, apDung, khauHinh } from '../mat.mjs';
-import { chu, veLogo, tronNhac, outroGiay } from '../thuong-hieu/thuong-hieu.mjs';
-import { dungKho, tronLop, soatCam } from '../tieng-dong.mjs';
+// TẬP 1 — "Brush Your Teeth" (kênh Mabel & Tup). Kịch bản trên KHUÔN TẬP (../khuon-tap.mjs): tệp này chỉ khai lời, chỗ đứng, tư thế, cảm xúc, tiếng động, đồ vật.
+// Giọng: tai/mabel/tap1/NN.mp3 + NN.json (doc-loi.mjs). Câu 1 đọc lại thành "Tup! Time to brush!" (doc-cau.mts).
+//   0–4 tựa · 4–32 năm cảnh · 32–49 ôn · 49–51.3 Tup chào · 51.3→ logo + outro bài chủ đề
+// Chạy: node canh/tap1-danh-rang.mjs [--moc=5,9,15,25,36]
+import { doan, em } from '../dung.mjs';
+import { dungTap, trong, lac } from '../khuon-tap.mjs';
 
-const GOC = join(dirname(fileURLToPath(import.meta.url)), '..');
-const TAI = join(GOC, 'tai/mabel'), AM = join(TAI, 'tap1'), RA = join(GOC, 'ra');
-mkdirSync(RA, { recursive: true });
-const GIAY = 51.3 + outroGiay();   // 51.3 → hết: outro = câu cuối bài chủ đề tới khi tự kết, dưới logo chào
-
-// NỀN phòng tắm 1376×768 → phủ 1280×720; vá dấu lấp lánh góc phải dưới
-const goc = await loadImage(join(TAI, '3/nen-phong-tam.jpg'));
-const nen = createCanvas(goc.width, goc.height), nx = nen.getContext('2d');
-nx.drawImage(goc, 0, 0); nx.drawImage(goc, 1264, 606, 36, 66, 1230, 606, 36, 66);
-const CO_NEN = H / goc.height, LECH_NEN = (W - goc.width * CO_NEN) / 2;
-
-const NV = Object.fromEntries(await Promise.all(['mabel', 'tup', 'mama', 'papa'].map(async (n) => [n, await napNV(n)])));
 // vị trí: chân (x, y mặt đất), chiều cao, tỉ lệ miệng / mắt tính từ chân (đo trên bảng tư thế)
 const CHO = {
   mama: { x: 215, y: 702, cao: 500, mieng: 0.68, mat: 0.76, hat: 1 },
@@ -46,15 +22,8 @@ const LOI = [
   [12, 'tup', 29.2, 'All clean!'], [13, 'mama', 30.5, 'All clean! Good job!'],
   [14, 'mama', 34.4, 'Time to brush!', 'on'], [15, 'mabel', 37.9, 'Up and down.', 'on'], [16, 'papa', 42.1, 'Spit it out.', 'on'],
   [12, 'tup', 45.4, 'All clean!', 'on'], [17, 'tup', 48.8, 'All clean! Bye-bye, see you!'],
-].map(([so, nv, a, chu, on]) => {
-  const tep = String(so).padStart(2, '0'), rh = JSON.parse(readFileSync(join(AM, `${tep}.json`), 'utf8'));
-  return { tep, nv, a, b: a + rh.metadata.duration, chu, on: !!on, cues: rh.mouthCues.map((c) => ({ ...c, start: c.start + a, end: c.end + a })) };
-});
-const CUES = Object.fromEntries(Object.keys(CHO).map((n) => [n, LOI.filter((l) => l.nv === n).flatMap((l) => l.cues)]));
-const trong = (t, a, b) => t >= a && t < b;
-const noi = (n, t) => LOI.find((l) => l.nv === n && trong(t, l.a, l.b));
+];
 const VAY_DAU = (t) => trong(t, 0.5, 3.6), VAY_CUOI = (t) => t >= 50.2;
-const lac = (t, f = 2.4) => Math.sin(t * Math.PI * 2 * f);
 
 // TIẾNG ĐỘNG: [giây, tiếng, giây kết nếu lặp] — tiếng ở kho chung (tieng-dong.mjs), cười = giọng của chính nhân vật.
 // Khớp đồ vật ở doVat(): lược 7.9–10.2 · ném bàn chải 13.0 → Tup bắt 13.7 · chải răng · phun 24.6 trúng kính 24.85 · cả nhà cười 25.5–27.
@@ -132,14 +101,13 @@ function luoc(ctx, x, y, goc, co = 1) {   // lược chải tóc: đầu bầu d
     ctx.fillStyle = '#3a2416'; for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) if (i * i / 5 + j * j / 5 < 1.2) { ctx.beginPath(); ctx.arc(i * 8, -6 + j * 10, 2.6, 0, Math.PI * 2); ctx.fill(); }
   });
 }
-const mieng = (n, p, ben = -1) => ({ x: p.x + ben * CHO[n].cao * 0.1, y: p.y - (p.nhun ?? 0) * 14 - CHO[n].cao * CHO[n].mieng });
 function giot(ctx, x, y, r, mo = 1) {
   ctx.save(); ctx.globalAlpha = mo; ctx.fillStyle = '#7cc4ef'; ctx.strokeStyle = '#3f8fc4'; ctx.lineWidth = 1.5;
   ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
   ctx.fillStyle = 'rgba(255,255,255,0.8)'; ctx.beginPath(); ctx.arc(x - r * 0.35, y - r * 0.35, r * 0.3, 0, Math.PI * 2); ctx.fill(); ctx.restore();
 }
 
-function doVat(ctx, t, P) {
+function doVat(ctx, t, P, { mieng }) {
   // Papa đánh răng bằng LƯỢC (cảnh 2), bằng bàn chải xanh lá (cảnh 3)
   const bob = (n, f = 2.4) => CHO[n].cao * 0.035 * lac(t, f);
   if (trong(t, 7.9, 10.2)) { const m = mieng('papa', P.papa); luoc(ctx, m.x - 6, m.y + bob('papa'), -35, 0.9); }
@@ -170,79 +138,9 @@ function doVat(ctx, t, P) {
   }
 }
 
-// CHỮ: phụ đề trên cùng (cảnh), thẻ chữ to (ôn), tựa
-function the(ctx, x, y, w, h, mo) {
-  ctx.save(); ctx.globalAlpha = mo; ctx.shadowColor = 'rgba(40,25,10,0.35)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 5;
-  ctx.fillStyle = '#fff6e6'; ctx.strokeStyle = '#e2a54a'; ctx.lineWidth = 6; ctx.beginPath(); ctx.roundRect(x - w / 2, y - h / 2, w, h, 28); ctx.fill(); ctx.stroke(); ctx.restore();
-}
-function lopChu(ctx, t) {
-  if (t < 4.0) {   // tựa
-    const mo = Math.min(doan(t, 0.2, 0.7), 1 - doan(t, 3.4, 4.0)), nay = 1 + 0.06 * Math.sin(Math.PI * doan(t, 0.2, 0.8));
-    ctx.save(); ctx.translate(W / 2, 84); ctx.scale(nay, nay); the(ctx, 0, 0, 620, 150, mo);
-    veLogo(ctx, 0, -30, 50, { mo, nay: 1, t });
-    chu(ctx, 'Brush Your Teeth!', 0, 34, 54, { mau: '#e2603c', vien: '#fff6e6', mo, day: 6 }); ctx.restore();
-    return;
-  }
-  if (t > 51.4) {   // logo chào cuối, nhảy theo nhạc chủ đề
-    const mo = doan(t, 51.4, 51.9), nay = 1 + 0.08 * Math.sin(Math.PI * doan(t, 51.4, 51.9));
-    ctx.save(); ctx.translate(W / 2, 92); ctx.scale(nay, nay); the(ctx, 0, 0, 560, 130, mo); veLogo(ctx, 0, 0, 70, { mo, nay: 1, t }); ctx.restore();
-    return;
-  }
-  if (trong(t, 32.2, 34.4)) {   // vào phần ôn
-    const mo = Math.min(doan(t, 32.2, 32.6), 1 - doan(t, 34.0, 34.4));
-    the(ctx, W / 2, 120, 760, 120, mo); chu(ctx, 'Let’s say it together!', W / 2, 120, 62, { mau: '#e2603c', vien: '#fff6e6', mo, day: 6 });
-    return;
-  }
-  const l = LOI.find((x) => x.on && trong(t, x.a - 0.2, x.b + 2.4));
-  if (l) {   // thẻ chữ to + "Your turn!" với 2 chấm đếm ngược
-    const mo = Math.min(doan(t, l.a - 0.2, l.a), 1 - doan(t, l.b + 2.1, l.b + 2.4)), nay = 1 + 0.05 * Math.sin(Math.PI * doan(t, l.a, l.a + 0.35));
-    ctx.save(); ctx.translate(W / 2, 115); ctx.scale(nay, nay); the(ctx, 0, 0, 700, 140, mo);
-    chu(ctx, l.chu, 0, 0, 80, { mau: '#3b6fb6', vien: '#fff6e6', mo, day: 6 }); ctx.restore();
-    if (t > l.b + 0.1) {
-      const u = doan(t, l.b + 0.1, l.b + 2.1), nhip = 1 + 0.08 * Math.sin(t * 9);
-      chu(ctx, 'Your turn!', W / 2, 232, 44 * nhip, { mau: '#ffd75e', mo });
-      for (let i = 0; i < 2; i++) { ctx.save(); ctx.globalAlpha = mo * (u < (i + 1) / 2 ? 1 : 0.25); ctx.fillStyle = '#e2603c'; ctx.beginPath(); ctx.arc(W / 2 - 18 + i * 36, 278, 10, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
-    }
-    return;
-  }
-  const d = LOI.find((x) => !x.on && trong(t, x.a - 0.1, x.b + 0.3));
-  if (!d) return;
-  chu(ctx, d.chu, W / 2, 62, 44, { mo: Math.min(doan(t, d.a - 0.1, d.a + 0.05), 1 - doan(t, d.b + 0.1, d.b + 0.3)) });
-}
 
-const THU_TU = ['mama', 'papa', 'tup', 'mabel'];
-function ve(ctx, t) {
-  ctx.drawImage(nen, LECH_NEN, 0, goc.width * CO_NEN, H);
-  const P = {};
-  for (const n of THU_TU) {
-    const p = (P[n] = tuThe(n, t)), c = CHO[n];
-    bongDat(ctx, p.x, p.y + 4, c.cao * 0.27, 0.22);
-    const s = apDung(camXucTai(CAM[n], t), tuDong(t, c.hat));
-    const m = khauHinh(CUES[n], t);
-    if (m && m !== 'X') s.mieng = m;
-    veNV(ctx, NV[n], { ...p, s, t: t + c.hat });
-  }
-  doVat(ctx, t, P);
-  lopChu(ctx, t);
-  const ra = doan(t, GIAY - 0.7, GIAY); if (ra > 0) { ctx.fillStyle = `rgba(0,0,0,${ra})`; ctx.fillRect(0, 0, W, H); }
-}
-
-const moc = process.argv.find((a) => a.startsWith('--moc='));
-if (moc) {
-  const c = createCanvas(W, H), x = c.getContext('2d');
-  for (const g of moc.slice(6).split(',').map(Number)) { x.clearRect(0, 0, W, H); ve(x, g); writeFileSync(join(RA, `tap1-moc-${g}.png`), c.toBuffer('image/png')); }
-  console.log('mốc xong');
-} else {
-  // tiếng: lời (mỗi câu đúng giây bắt đầu) + tiếng động, rồi nhạc chủ đề. Đoạn cười câm → dừng, không xuất bản thiếu tiếng.
-  const doanCam = soatCam(CAM, LOI, TIENG);
-  if (doanCam.length) { console.error('ĐOẠN CÂM:\n' + doanCam.join('\n')); process.exit(1); }
-  const moi = await dungKho(TIENG); if (moi) console.log(`sinh ${moi} tiếng mới vào kho`);
-  const am = join(RA, 'tap1-thoai.wav');
-  tronLop({ loi: LOI.map((l) => ({ tep: join(AM, `${l.tep}.mp3`), a: l.a })), tieng: TIENG, giay: GIAY, ra: am });
-  const tron = join(RA, 'tap1-am.wav');
-  tronNhac(am, GIAY, tron, { to: [[0, 3.4]] });   // mở = câu đầu bài chủ đề, nền không lời dưới thoại, outro = câu cuối bài
-  const cam = join(RA, 'tap1-danh-rang.cam.mp4'), ra = join(RA, 'tap1-danh-rang.mp4');
-  await xuat(ve, GIAY, cam);
-  execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', cam, '-i', tron, '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', '-shortest', ra]);
-  console.log(ra);
-}
+await dungTap({
+  ma: 'tap1-danh-rang', ten: 'Brush Your Teeth!', nen: 'mabel/3/nen-phong-tam.jpg', am: 'mabel/tap1',
+  sauNen: (nx, goc) => nx.drawImage(goc, 1264, 606, 36, 66, 1230, 606, 36, 66),   // vá dấu lấp lánh góc phải dưới
+  CHO, LOI, TIENG, CAM, tuThe, doVat, on: [32.2, 34.4], ket: 51.3,
+});

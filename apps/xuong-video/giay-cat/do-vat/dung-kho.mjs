@@ -19,7 +19,8 @@ for (const [to, { url, manh }] of Object.entries(TO)) {
   const m = JSON.parse(readFileSync(join(G, 'to', `t${to.slice(-1)}`, 'manh.json'), 'utf8')).manh;
   if (m.length !== manh.length) throw new Error(`${to}: tách ra ${m.length} mảnh, sổ khai ${manh.length} — xem lại tờ`);
   manh.forEach((ten, i) => {
-    copyFileSync(join(G, 'to', `t${to.slice(-1)}`, m[i].ten), join(G, `${ten}.png`));
+    // do-vat/sua/<ten>.png = bản đã vá tay (vd táo: xoá dấu ✦ của mô hình) — dựng lại kho không đè mất
+    copyFileSync(existsSync(join(G, 'sua', `${ten}.png`)) ? join(G, 'sua', `${ten}.png`) : join(G, 'to', `t${to.slice(-1)}`, m[i].ten), join(G, `${ten}.png`));
     kho[ten] = { tep: `${ten}.png`, to, url, w: m[i].w, h: m[i].h, cam: CAN.has(ten) ? [0.5, 0.8] : [0.5, 1], cao: CAO[ten] ?? 120, duyet: null };
   });
 }

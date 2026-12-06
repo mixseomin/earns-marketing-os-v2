@@ -1,0 +1,42 @@
+[
+ {
+  "ten": "mabel-dau-tron-a",
+  "ti_le": "1:1",
+  "prompt": "Same character and exact same paper-cutout style, colours and proportions as the reference image (Mabel, the bear cub girl in the tangerine pinafore). ONLY her HEAD, front view, large and centred: round honey-caramel head, both round ears with peach inner ear, the big cream oval muzzle patch and the dark brown nose. The face is BLANK: absolutely NO eyes, NO eyebrows, NO mouth, NO blush cheeks, NO smile line - smooth empty fur where the eyes would be, empty cream muzzle below the nose. Like a paper puppet head before the face pieces are glued on. Background: flat solid pure chroma-key green (#00B140), perfectly uniform, no shadow on the background, no texture on the background. No text.",
+  "tham_chieu": [
+   "/var/tmp/mabel/to-thiet-ke.jpg"
+  ]
+ },
+ {
+  "ten": "mabel-than-manh-a",
+  "ti_le": "16:9",
+  "prompt": "Same character and exact same paper-cutout style, colours and proportions as the reference image (Mabel, the bear cub girl in the tangerine pinafore). Her body split into SEPARATE paper cutout puppet pieces laid out flat with wide gaps between them, none touching or overlapping: 1) torso with the tangerine pinafore, white blouse and Peter Pan collar, no head, no arms, no legs; 2) left arm with paw (short white sleeve at the top); 3) right arm with paw (short white sleeve at the top); 4) left leg with foot; 5) right leg with foot; 6) small round fluffy tail. Front view, all pieces at the same scale as each other. Background: flat solid pure chroma-key green (#00B140), perfectly uniform, no shadow on the background, no texture on the background. No text.",
+  "tham_chieu": [
+   "/var/tmp/mabel/to-thiet-ke.jpg"
+  ]
+ },
+ {
+  "ten": "mabel-dau-tron-b",
+  "ti_le": "1:1",
+  "prompt": "Same character and exact same paper-cutout style, colours and proportions as the reference image (Mabel, the bear cub girl in the tangerine pinafore). ONLY her HEAD, front view, large and centred: round honey-caramel head, both round ears with peach inner ear, the big cream oval muzzle patch and the dark brown nose. The face is BLANK: absolutely NO eyes, NO eyebrows, NO mouth, NO blush cheeks, NO smile line - smooth empty fur where the eyes would be, empty cream muzzle below the nose. Like a paper puppet head before the face pieces are glued on. Background: flat solid pure chroma-key green (#00B140), perfectly uniform, no shadow on the background, no texture on the background. No text.",
+  "tham_chieu": [
+   "/var/tmp/mabel/to-thiet-ke.jpg"
+  ]
+ },
+ {
+  "ten": "mabel-than-manh-b",
+  "ti_le": "16:9",
+  "prompt": "Same character and exact same paper-cutout style, colours and proportions as the reference image (Mabel, the bear cub girl in the tangerine pinafore). Her body split into SEPARATE paper cutout puppet pieces laid out flat with wide gaps between them, none touching or overlapping: 1) torso with the tangerine pinafore, white blouse and Peter Pan collar, no head, no arms, no legs; 2) left arm with paw (short white sleeve at the top); 3) right arm with paw (short white sleeve at the top); 4) left leg with foot; 5) right leg with foot; 6) small round fluffy tail. Front view, all pieces at the same scale as each other. Background: flat solid pure chroma-key green (#00B140), perfectly uniform, no shadow on the background, no texture on the background. No text.",
+  "tham_chieu": [
+   "/var/tmp/mabel/to-thiet-ke.jpg"
+  ]
+ },
+ {
+  "ten": "mabel-dau-tron-34",
+  "ti_le": "1:1",
+  "prompt": "Same character and exact same paper-cutout style, colours and proportions as the reference image (Mabel, the bear cub girl in the tangerine pinafore). ONLY her HEAD, three-quarter view turned slightly to the right, large and centred: round honey-caramel head, both round ears with peach inner ear, the big cream oval muzzle patch and the dark brown nose. The face is BLANK: absolutely NO eyes, NO eyebrows, NO mouth, NO blush cheeks, NO smile line - smooth empty fur where the eyes would be, empty cream muzzle below the nose. Like a paper puppet head before the face pieces are glued on. Background: flat solid pure chroma-key green (#00B140), perfectly uniform, no shadow on the background, no texture on the background. No text.",
+  "tham_chieu": [
+   "/var/tmp/mabel/to-thiet-ke.jpg"
+  ]
+ }
+]

@@ -90,7 +90,8 @@ const ngayVN = () => new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10
 const soNgay = () => `${THU_SO}/gui-${ngayVN()}.log`;
 export function daGuiHomNay(): number { try { return readFileSync(soNgay(), 'utf8').split('\n').filter(Boolean).length; } catch { return 0; } }
 /** chờ tới khi VideoExpress còn khe (việc đang render < KHE_SONG_SONG) rồi gửi. Khoá thư mục để nhiều tiến trình không cùng thấy "còn khe" rồi cùng gửi. */
-export async function guiCoKhe(mediaId: number, prompt: string, enhance = true, hanGiay = 3600): Promise<{ uuid: string | null; loi?: string }> {
+// audioMediaId (06/12/2026): tệp âm đã nạp thư mục audio → clip khớp miệng theo tệp đó (nhân vật cười / nói đúng tiếng của kênh), 0 = không.
+export async function guiCoKhe(mediaId: number, prompt: string, enhance = true, hanGiay = 3600, audioMediaId = 0): Promise<{ uuid: string | null; loi?: string }> {
   mkdirSync(THU_SO, { recursive: true });
   const khoa = `${THU_SO}/gui.khoa`, t0 = Date.now();
   for (;;) {   // khoá: mkdir là thao tác nguyên tử; khoá bỏ quên > 3 phút (tiến trình chết) thì gỡ
@@ -110,7 +111,7 @@ export async function guiCoKhe(mediaId: number, prompt: string, enhance = true, 
       if (Date.now() - t0 > hanGiay * 1000) return { uuid: null, loi: `VideoExpress kín ${KHE_SONG_SONG} khe quá ${Math.round(hanGiay / 60)} phút` };
       await ngu(15_000);
     }
-    const uuid = guiShot(mediaId, prompt, enhance);
+    const uuid = guiShot(mediaId, prompt, enhance, 0, 0, '9:16', audioMediaId);
     if (!uuid) return { uuid: null, loi: 'VideoExpress từ chối image2video' };
     for (let i = 0; i < 6; i++) {   // giữ khoá tới khi việc mới hiện trong danh sách (đếm khe lần sau mới đúng)
       try { if (getMedia(cat, 60).results.some((x) => x.uuid === uuid)) break; } catch {}

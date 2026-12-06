@@ -1,7 +1,8 @@
 // MỘT CLIP VIDEOEXPRESS từ MỘT ảnh khung đầu (0₫, tài khoản đã mua) — cho máy dựng creative Ethopex (dung-mau.py › chuyen_dong, mẫu AD dt_anh_dong_logo).
 // Anh 27/11/2026: "AD chỉ lên qua ckey hoặc VideoExpress · Dùng videoexpress để làm video" — ckey không bán video, cổng AI chung rơi xuống Kie 4.550₫/bản.
 // Chạy trên iMac (br, profile riêng VideoExpress — videoexpress.mjs). Gửi → chờ render (~4 phút) → tải mp4 về --ra. In dòng `VX: {json}` cho nơi gọi.
-//   ../../node_modules/.bin/tsx scripts/vx-mot.mts --anh khung.jpg --ra clip.mp4 --prompt-tep lenh.txt [--uuid <uuid đã gửi>] [--han 1200]
+//   ../../node_modules/.bin/tsx scripts/vx-mot.mts --anh khung.jpg --ra clip.mp4 --prompt-tep lenh.txt [--am tieng.mp3] [--uuid <uuid đã gửi>] [--han 1200]
+// --am: tệp âm (mp3/wav) cho nhân vật khớp miệng — VideoExpress dựng clip miệng theo đúng tệp đó (06/12/2026 tin bóng đá: Bruno cười đúng điệu cười kênh).
 // --uuid: lượt trước đã gửi (nơi gọi giữ sổ) → không gửi lại, chỉ chờ + tải.
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, statSync } from 'node:fs';
@@ -10,7 +11,7 @@ import { napKhung, guiCoKhe, getMedia, catId, trenApp, ngu } from './vx-br.mts';
 
 const a = process.argv.slice(2);
 const gia = (k: string) => { const i = a.indexOf(`--${k}`); return i >= 0 ? a[i + 1] : undefined; };
-const anh = gia('anh'), ra = gia('ra'), tepLenh = gia('prompt-tep'), han = Number(gia('han')) || 1200;
+const anh = gia('anh'), ra = gia('ra'), tepLenh = gia('prompt-tep'), tepAm = gia('am'), han = Number(gia('han')) || 1200;
 let uuid = gia('uuid') || '';
 const UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36';
 const bao = (o: Record<string, unknown>) => console.log(`VX: ${JSON.stringify(o)}`);
@@ -30,7 +31,9 @@ if (!uuid) {
   if (!mediaId) { bao({ ok: false, loi: 'nạp ảnh khung đầu lên VideoExpress hỏng' }); process.exit(4); }
   // enhance tắt: giữ nguyên câu chuyển động của mẫu (không để máy họ viết lại thêm người / chữ)
   // chờ khe (VideoExpress render tối đa 5 việc cùng lúc) + giữ trần 300/ngày — nhiều phim dựng song song chỉ xếp hàng ở đây
-  const g = await guiCoKhe(mediaId, readFileSync(tepLenh!, 'utf8').trim(), false);
+  let amId = 0;
+  if (tepAm) { amId = (await napKhung(tepAm, catId('audio'))) ?? 0; if (!amId) { bao({ ok: false, loi: `nạp tệp âm ${tepAm} lên VideoExpress hỏng` }); process.exit(4); } }
+  const g = await guiCoKhe(mediaId, readFileSync(tepLenh!, 'utf8').trim(), false, 3600, amId);
   uuid = g.uuid || '';
   if (!uuid) { bao({ ok: false, loi: g.loi || 'VideoExpress từ chối image2video' }); process.exit(5); }
   bao({ gui: true, uuid });

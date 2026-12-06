@@ -139,11 +139,13 @@ export function TieuDeCay<G extends { ma: string; ten: string }>({ nhan, cay, kh
   const toi = (id: string) => { if (!g || !khung.current) return; const kh = `${g.ma}:${id}`; if (cay.gap.has(kh)) cay.doiGap(kh);
     const cuon = () => { const k = khung.current; if (!k) return;
       const tr = k.querySelector<HTMLElement>(`tr[data-cay-goc="${CSS.escape(g.ma)}"][data-cay-khoi="${CSS.escape(id)}"]`); if (!tr) return;
-      const td = Array.from(k.querySelectorAll<HTMLElement>('[data-cay-tieu-de]')).map((e) => e.getBoundingClientRect().bottom).filter((x) => x > 0);
-      const lech = tr.getBoundingClientRect().top - (td.length ? Math.max(...td) : 0) - 2;
       let cha: HTMLElement | null = tr.parentElement;
       while (cha && !(/(auto|scroll)/.test(getComputedStyle(cha).overflowY) && cha.scrollHeight > cha.clientHeight + 1)) cha = cha.parentElement;
-      if (cha) cha.scrollBy({ top: lech, behavior: 'smooth' }); else window.scrollBy({ top: lech, behavior: 'smooth' }); };
+      // mép trên vùng nhìn = đỉnh khung cuộn (hoặc 0 nếu là cửa sổ), cộng tiêu đề dính nào đang nằm trong vùng đó
+      const dinh = cha ? cha.getBoundingClientRect().top : 0;
+      const td = Array.from(k.querySelectorAll<HTMLElement>('[data-cay-tieu-de]')).map((e) => e.getBoundingClientRect()).filter((r) => r.bottom > dinh && r.top >= dinh - 1).map((r) => r.bottom);
+      const lech = tr.getBoundingClientRect().top - (td.length ? Math.max(...td) : dinh) - 2;
+      (cha ?? window).scrollBy({ top: lech, behavior: 'smooth' }); };
     requestAnimationFrame(() => requestAnimationFrame(cuon)); };
   return <span data-cay-tieu-de style={{ display: 'flex', flexDirection: 'column', gap: 3, minWidth: 0 }}>
     <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>{nhan}

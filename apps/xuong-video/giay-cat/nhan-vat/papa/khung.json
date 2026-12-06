@@ -1,0 +1,180 @@
+{
+ "tyThay": 0.78,
+ "truoc": {
+  "minh": "than-truoc/manh-5.png",
+  "dau": {
+   "o": [
+    134,
+    14
+   ],
+   "rong": 320
+  },
+  "chan": [
+   {
+    "f": "than-truoc/manh-4.png",
+    "neo": [
+     0.5,
+     0.15
+    ],
+    "o": [
+     82,
+     396
+    ]
+   },
+   {
+    "f": "than-truoc/manh-6.png",
+    "neo": [
+     0.5,
+     0.15
+    ],
+    "o": [
+     186,
+     396
+    ]
+   }
+  ],
+  "tay": [
+   {
+    "f": "than-truoc/manh-2.png",
+    "neo": [
+     0.66,
+     0.06
+    ],
+    "o": [
+     34,
+     40
+    ]
+   },
+   {
+    "f": "than-truoc/manh-8.png",
+    "neo": [
+     0.34,
+     0.06
+    ],
+    "o": [
+     234,
+     40
+    ]
+   }
+  ],
+  "duoi": {
+   "f": "than-truoc/manh-7.png",
+   "o": [
+    134,
+    250
+   ]
+  }
+ },
+ "nghieng": {
+  "minh": "than-nghieng/manh-1.png",
+  "dau": {
+   "o": [
+    150,
+    16
+   ],
+   "rong": 330
+  },
+  "chan": [
+   {
+    "f": "than-nghieng/manh-3.png",
+    "neo": [
+     0.5,
+     0.06
+    ],
+    "o": [
+     140,
+     300
+    ]
+   },
+   {
+    "f": "than-nghieng/manh-4.png",
+    "neo": [
+     0.5,
+     0.06
+    ],
+    "o": [
+     170,
+     300
+    ]
+   }
+  ],
+  "tay": [
+   {
+    "f": "than-nghieng/manh-2.png",
+    "neo": [
+     0.5,
+     0.05
+    ],
+    "o": [
+     160,
+     50
+    ]
+   }
+  ],
+  "duoi": {
+   "f": "than-nghieng/manh-5.png",
+   "o": [
+    290,
+    280
+   ]
+  }
+ },
+ "thay": {
+  "danh": {
+   "f": "manh-thay/manh-3.png",
+   "ben": 0,
+   "neo": [
+    0.2,
+    0.15
+   ]
+  },
+  "nam": {
+   "f": "manh-thay/manh-4.png",
+   "ben": 1,
+   "neo": [
+    0.1,
+    0.2
+   ]
+  },
+  "chi": {
+   "f": "manh-thay/manh-5.png",
+   "ben": 1,
+   "neo": [
+    0.05,
+    0.45
+   ]
+  },
+  "khoanh": {
+   "f": "manh-thay/manh-6.png",
+   "ca": true,
+   "neo": [
+    0.5,
+    0.4
+   ],
+   "o": [
+    134,
+    130
+   ]
+  },
+  "vay": {
+   "f": "manh-thay/manh-7.png",
+   "ben": 1,
+   "neo": [
+    0.18,
+    0.85
+   ]
+  },
+  "ngoi": {
+   "f": "manh-thay/manh-1.png",
+   "neo": [
+    0.5,
+    0.05
+   ],
+   "o": [
+    134,
+    250
+   ]
+  }
+ },
+ "cao": 540
+}

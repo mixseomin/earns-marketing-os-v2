@@ -1,0 +1,20 @@
+{
+ "to": "tai/mabel/4/mabel-dau-nghieng.jpg",
+ "W": 1024,
+ "H": 1024,
+ "manh": [
+  {
+   "so": 1,
+   "ten": "manh-1.png",
+   "khung": [
+    145,
+    102,
+    878,
+    921
+   ],
+   "w": 738,
+   "h": 824,
+   "diem": 389843
+  }
+ ]
+}

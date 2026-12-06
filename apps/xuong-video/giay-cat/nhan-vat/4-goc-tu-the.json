@@ -1,0 +1,202 @@
+[
+ {
+  "ten": "mabel-dau-nghieng",
+  "ti_le": "1:1",
+  "tham_chieu": [
+   "/var/tmp/mabel/to-thiet-ke.jpg"
+  ],
+  "prompt": "Same character and exact same cut-paper collage style, colours and proportions as the reference image. Character: Mabel, the 6-year-old bear cub girl: honey-caramel fur, cream oval muzzle, dark nose, peach inner ears, tangerine-orange pinafore over a white blouse with Peter Pan collar. ONLY the HEAD, pure side profile facing the LEFT of the image, muzzle and nose pointing left, only one ear visible, large and centred, ears included. The face is BLANK: absolutely NO eyes, NO eyebrows, NO mouth, NO blush cheeks, NO glasses - smooth empty fur where the eyes would be, empty cream muzzle below the nose. Like a paper puppet head before the face pieces are glued on. Background: flat solid pure chroma-key green (#00B140), perfectly uniform, no shadow on the background, no texture on the background. No text."
+ },
+ {
+  "ten": "mabel-dau-sau",
+  "ti_le": "1:1",
+  "tham_chieu": [
+   "/var/tmp/mabel/to-thiet-ke.jpg"
+  ],
+  "prompt": "Same character and exact same cut-paper collage style, colours and proportions as the reference image. Character: Mabel, the 6-year-old bear cub girl: honey-caramel fur, cream oval muzzle, dark nose, peach inner ears, tangerine-orange pinafore over a white blouse with Peter Pan collar. ONLY the HEAD seen from directly BEHIND: back of the head, both round ears from behind, no face, no muzzle, no nose visible. Background: flat solid pure chroma-key green (#00B140), perfectly uniform, no shadow on the background, no texture on the background. No text."
+ },
+ {
+  "ten": "mabel-than-nghieng",
+  "ti_le": "16:9",
+  "tham_chieu": [
+   "/var/tmp/mabel/to-thiet-ke.jpg"
+  ],
+  "prompt": "Same character and exact same cut-paper collage style, colours and proportions as the reference image. Character: Mabel, the 6-year-old bear cub girl: honey-caramel fur, cream oval muzzle, dark nose, peach inner ears, tangerine-orange pinafore over a white blouse with Peter Pan collar. SIDE VIEW body (profile facing the LEFT) split into SEPARATE flat paper cutout puppet pieces with wide gaps, none touching: 1) torso with the clothes in side view, no head, no arms, no legs; 2) one arm with paw in side view, sleeve at top; 3) front leg with foot pointing left; 4) back leg with foot pointing left; 5) small round fluffy tail. All pieces at the same scale. Background: flat solid pure chroma-key green (#00B140), perfectly uniform, no shadow on the background, no texture on the background. No text."
+ },
+ {
+  "ten": "mabel-manh-thay",
+  "ti_le": "16:9",
+  "tham_chieu": [
+   "/var/tmp/mabel/to-thiet-ke.jpg"
+  ],
+  "prompt": "Same character and exact same cut-paper collage style, colours and proportions as the reference image. Character: Mabel, the 6-year-old bear cub girl: honey-caramel fur, cream oval muzzle, dark nose, peach inner ears, tangerine-orange pinafore over a white blouse with Peter Pan collar. Extra replacement puppet pieces for different poses, SEPARATE flat paper cutouts with wide gaps, none touching: 1) lower body SITTING pose seen from the front (hips and both legs bent forward, feet toward the viewer, clothes hem on top); 2) arm bent at the elbow (sleeve at top, paw near the shoulder); 3) arm stretched with paw POINTING one finger; 4) arm raised with paw OPEN WAVING; 5) arm holding a paw in a loose fist (to hold a toothbrush or spoon); 6) both arms together crossed over the chest as one piece. All pieces at the same scale as each other. Background: flat solid pure chroma-key green (#00B140), perfectly uniform, no shadow on the background, no texture on the background. No text."
+ },
+ {
+  "ten": "tup-dau-truoc",
+  "ti_le": "1:1",
+  "tham_chieu": [
+   "/var/tmp/mabel/gia-dinh.jpg"
+  ],
+  "prompt": "Same character and exact same cut-paper collage style, colours and proportions as the reference image. Character: Tup, the 3-year-old toddler bear boy (the smallest, very round bear on the right of the reference): light golden fur, cream oval muzzle, dark nose, mint-green striped onesie. ONLY the HEAD, front view, large and centred, ears included. The face is BLANK: absolutely NO eyes, NO eyebrows, NO mouth, NO blush cheeks, NO glasses - smooth empty fur where the eyes would be, empty cream muzzle below the nose. Like a paper puppet head before the face pieces are glued on. Background: flat solid pure chroma-key green (#00B140), perfectly uniform, no shadow on the background, no texture on the background. No text."
+ },
+ {
+  "ten": "tup-dau-34",
+  "ti_le": "1:1",
+  "tham_chieu": [
+   "/var/tmp/mabel/gia-dinh.jpg"
+  ],
+  "prompt": "Same character and exact same cut-paper collage style, colours and proportions as the reference image. Character: Tup, the 3-year-old toddler bear boy (the smallest, very round bear on the right of the reference): light golden fur, cream oval muzzle, dark nose, mint-green striped onesie. ONLY the HEAD, three-quarter view turned toward the left of the image, large and centred, ears included. The face is BLANK: absolutely NO eyes, NO eyebrows, NO mouth, NO blush cheeks, NO glasses - smooth empty fur where the eyes would be, empty cream muzzle below the nose. Like a paper puppet head before the face pieces are glued on. Background: flat solid pure chroma-key green (#00B140), perfectly uniform, no shadow on the background, no texture on the background. No text."
+ },
+ {
+  "ten": "tup-than-truoc",
+  "ti_le": "16:9",
+  "tham_chieu": [
+   "/var/tmp/mabel/gia-dinh.jpg"
+  ],
+  "prompt": "Same character and exact same cut-paper collage style, colours and proportions as the reference image. Character: Tup, the 3-year-old toddler bear boy (the smallest, very round bear on the right of the reference): light golden fur, cream oval muzzle, dark nose, mint-green striped onesie. Body split into SEPARATE flat paper cutout puppet pieces with wide gaps between them, none touching or overlapping: 1) torso with the clothes, no head, no arms, no legs; 2) left arm with paw, sleeve at the top; 3) right arm with paw, sleeve at the top; 4) left leg with foot; 5) right leg with foot; 6) small round fluffy tail. Front view, all pieces at the same scale. Background: flat solid pure chroma-key green (#00B140), perfectly uniform, no shadow on the background, no texture on the background. No text."
+ },
+ {
+  "ten": "tup-dau-nghieng",
+  "ti_le": "1:1",
+  "tham_chieu": [
+   "/var/tmp/mabel/gia-dinh.jpg"
+  ],
+  "prompt": "Same character and exact same cut-paper collage style, colours and proportions as the reference image. Character: Tup, the 3-year-old toddler bear boy (the smallest, very round bear on the right of the reference): light golden fur, cream oval muzzle, dark nose, mint-green striped onesie. ONLY the HEAD, pure side profile facing the LEFT of the image, muzzle and nose pointing left, only one ear visible, large and centred, ears included. The face is BLANK: absolutely NO eyes, NO eyebrows, NO mouth, NO blush cheeks, NO glasses - smooth empty fur where the eyes would be, empty cream muzzle below the nose. Like a paper puppet head before the face pieces are glued on. Background: flat solid pure chroma-key green (#00B140), perfectly uniform, no shadow on the background, no texture on the background. No text."
+ },
+ {
+  "ten": "tup-dau-sau",
+  "ti_le": "1:1",
+  "tham_chieu": [
+   "/var/tmp/mabel/gia-dinh.jpg"
+  ],
+  "prompt": "Same character and exact same cut-paper collage style, colours and proportions as the reference image. Character: Tup, the 3-year-old toddler bear boy (the smallest, very round bear on the right of the reference): light golden fur, cream oval muzzle, dark nose, mint-green striped onesie. ONLY the HEAD seen from directly BEHIND: back of the head, both round ears from behind, no face, no muzzle, no nose visible. Background: flat solid pure chroma-key green (#00B140), perfectly uniform, no shadow on the background, no texture on the background. No text."
+ },
+ {
+  "ten": "tup-than-nghieng",
+  "ti_le": "16:9",
+  "tham_chieu": [
+   "/var/tmp/mabel/gia-dinh.jpg"
+  ],
+  "prompt": "Same character and exact same cut-paper collage style, colours and proportions as the reference image. Character: Tup, the 3-year-old toddler bear boy (the smallest, very round bear on the right of the reference): light golden fur, cream oval muzzle, dark nose, mint-green striped onesie. SIDE VIEW body (profile facing the LEFT) split into SEPARATE flat paper cutout puppet pieces with wide gaps, none touching: 1) torso with the clothes in side view, no head, no arms, no legs; 2) one arm with paw in side view, sleeve at top; 3) front leg with foot pointing left; 4) back leg with foot pointing left; 5) small round fluffy tail. All pieces at the same scale. Background: flat solid pure chroma-key green (#00B140), perfectly uniform, no shadow on the background, no texture on the background. No text."
+ },
+ {
+  "ten": "tup-manh-thay",
+  "ti_le": "16:9",
+  "tham_chieu": [
+   "/var/tmp/mabel/gia-dinh.jpg"
+  ],
+  "prompt": "Same character and exact same cut-paper collage style, colours and proportions as the reference image. Character: Tup, the 3-year-old toddler bear boy (the smallest, very round bear on the right of the reference): light golden fur, cream oval muzzle, dark nose, mint-green striped onesie. Extra replacement puppet pieces for different poses, SEPARATE flat paper cutouts with wide gaps, none touching: 1) lower body SITTING pose seen from the front (hips and both legs bent forward, feet toward the viewer, clothes hem on top); 2) arm bent at the elbow (sleeve at top, paw near the shoulder); 3) arm stretched with paw POINTING one finger; 4) arm raised with paw OPEN WAVING; 5) arm holding a paw in a loose fist (to hold a toothbrush or spoon); 6) both arms together crossed over the chest as one piece. All pieces at the same scale as each other. Background: flat solid pure chroma-key green (#00B140), perfectly uniform, no shadow on the background, no texture on the background. No text."
+ },
+ {
+  "ten": "mama-dau-truoc",
+  "ti_le": "1:1",
+  "tham_chieu": [
+   "/var/tmp/mabel/gia-dinh.jpg"
+  ],
+  "prompt": "Same character and exact same cut-paper collage style, colours and proportions as the reference image. Character: Mama bear (second from left in the reference): warm cinnamon fur, cream oval muzzle, dark nose, sage-green cardigan over a cream dress. ONLY the HEAD, front view, large and centred, ears included. The face is BLANK: absolutely NO eyes, NO eyebrows, NO mouth, NO blush cheeks, NO glasses - smooth empty fur where the eyes would be, empty cream muzzle below the nose. Like a paper puppet head before the face pieces are glued on. Background: flat solid pure chroma-key green (#00B140), perfectly uniform, no shadow on the background, no texture on the background. No text."
+ },
+ {
+  "ten": "mama-dau-34",
+  "ti_le": "1:1",
+  "tham_chieu": [
+   "/var/tmp/mabel/gia-dinh.jpg"
+  ],
+  "prompt": "Same character and exact same cut-paper collage style, colours and proportions as the reference image. Character: Mama bear (second from left in the reference): warm cinnamon fur, cream oval muzzle, dark nose, sage-green cardigan over a cream dress. ONLY the HEAD, three-quarter view turned toward the left of the image, large and centred, ears included. The face is BLANK: absolutely NO eyes, NO eyebrows, NO mouth, NO blush cheeks, NO glasses - smooth empty fur where the eyes would be, empty cream muzzle below the nose. Like a paper puppet head before the face pieces are glued on. Background: flat solid pure chroma-key green (#00B140), perfectly uniform, no shadow on the background, no texture on the background. No text."
+ },
+ {
+  "ten": "mama-than-truoc",
+  "ti_le": "16:9",
+  "tham_chieu": [
+   "/var/tmp/mabel/gia-dinh.jpg"
+  ],
+  "prompt": "Same character and exact same cut-paper collage style, colours and proportions as the reference image. Character: Mama bear (second from left in the reference): warm cinnamon fur, cream oval muzzle, dark nose, sage-green cardigan over a cream dress. Body split into SEPARATE flat paper cutout puppet pieces with wide gaps between them, none touching or overlapping: 1) torso with the clothes, no head, no arms, no legs; 2) left arm with paw, sleeve at the top; 3) right arm with paw, sleeve at the top; 4) left leg with foot; 5) right leg with foot; 6) small round fluffy tail. Front view, all pieces at the same scale. Background: flat solid pure chroma-key green (#00B140), perfectly uniform, no shadow on the background, no texture on the background. No text."
+ },
+ {
+  "ten": "mama-dau-nghieng",
+  "ti_le": "1:1",
+  "tham_chieu": [
+   "/var/tmp/mabel/gia-dinh.jpg"
+  ],
+  "prompt": "Same character and exact same cut-paper collage style, colours and proportions as the reference image. Character: Mama bear (second from left in the reference): warm cinnamon fur, cream oval muzzle, dark nose, sage-green cardigan over a cream dress. ONLY the HEAD, pure side profile facing the LEFT of the image, muzzle and nose pointing left, only one ear visible, large and centred, ears included. The face is BLANK: absolutely NO eyes, NO eyebrows, NO mouth, NO blush cheeks, NO glasses - smooth empty fur where the eyes would be, empty cream muzzle below the nose. Like a paper puppet head before the face pieces are glued on. Background: flat solid pure chroma-key green (#00B140), perfectly uniform, no shadow on the background, no texture on the background. No text."
+ },
+ {
+  "ten": "mama-dau-sau",
+  "ti_le": "1:1",
+  "tham_chieu": [
+   "/var/tmp/mabel/gia-dinh.jpg"
+  ],
+  "prompt": "Same character and exact same cut-paper collage style, colours and proportions as the reference image. Character: Mama bear (second from left in the reference): warm cinnamon fur, cream oval muzzle, dark nose, sage-green cardigan over a cream dress. ONLY the HEAD seen from directly BEHIND: back of the head, both round ears from behind, no face, no muzzle, no nose visible. Background: flat solid pure chroma-key green (#00B140), perfectly uniform, no shadow on the background, no texture on the background. No text."
+ },
+ {
+  "ten": "mama-than-nghieng",
+  "ti_le": "16:9",
+  "tham_chieu": [
+   "/var/tmp/mabel/gia-dinh.jpg"
+  ],
+  "prompt": "Same character and exact same cut-paper collage style, colours and proportions as the reference image. Character: Mama bear (second from left in the reference): warm cinnamon fur, cream oval muzzle, dark nose, sage-green cardigan over a cream dress. SIDE VIEW body (profile facing the LEFT) split into SEPARATE flat paper cutout puppet pieces with wide gaps, none touching: 1) torso with the clothes in side view, no head, no arms, no legs; 2) one arm with paw in side view, sleeve at top; 3) front leg with foot pointing left; 4) back leg with foot pointing left; 5) small round fluffy tail. All pieces at the same scale. Background: flat solid pure chroma-key green (#00B140), perfectly uniform, no shadow on the background, no texture on the background. No text."
+ },
+ {
+  "ten": "mama-manh-thay",
+  "ti_le": "16:9",
+  "tham_chieu": [
+   "/var/tmp/mabel/gia-dinh.jpg"
+  ],
+  "prompt": "Same character and exact same cut-paper collage style, colours and proportions as the reference image. Character: Mama bear (second from left in the reference): warm cinnamon fur, cream oval muzzle, dark nose, sage-green cardigan over a cream dress. Extra replacement puppet pieces for different poses, SEPARATE flat paper cutouts with wide gaps, none touching: 1) lower body SITTING pose seen from the front (hips and both legs bent forward, feet toward the viewer, clothes hem on top); 2) arm bent at the elbow (sleeve at top, paw near the shoulder); 3) arm stretched with paw POINTING one finger; 4) arm raised with paw OPEN WAVING; 5) arm holding a paw in a loose fist (to hold a toothbrush or spoon); 6) both arms together crossed over the chest as one piece. All pieces at the same scale as each other. Background: flat solid pure chroma-key green (#00B140), perfectly uniform, no shadow on the background, no texture on the background. No text."
+ },
+ {
+  "ten": "papa-dau-truoc",
+  "ti_le": "1:1",
+  "tham_chieu": [
+   "/var/tmp/mabel/gia-dinh.jpg"
+  ],
+  "prompt": "Same character and exact same cut-paper collage style, colours and proportions as the reference image. Character: Papa bear (the tallest, on the left in the reference): dark chestnut fur, cream oval muzzle, dark nose, cream-and-navy striped knitted sweater, brown trousers. ONLY the HEAD, front view, large and centred, ears included. The face is BLANK: absolutely NO eyes, NO eyebrows, NO mouth, NO blush cheeks, NO glasses - smooth empty fur where the eyes would be, empty cream muzzle below the nose. Like a paper puppet head before the face pieces are glued on. Background: flat solid pure chroma-key green (#00B140), perfectly uniform, no shadow on the background, no texture on the background. No text."
+ },
+ {
+  "ten": "papa-dau-34",
+  "ti_le": "1:1",
+  "tham_chieu": [
+   "/var/tmp/mabel/gia-dinh.jpg"
+  ],
+  "prompt": "Same character and exact same cut-paper collage style, colours and proportions as the reference image. Character: Papa bear (the tallest, on the left in the reference): dark chestnut fur, cream oval muzzle, dark nose, cream-and-navy striped knitted sweater, brown trousers. ONLY the HEAD, three-quarter view turned toward the left of the image, large and centred, ears included. The face is BLANK: absolutely NO eyes, NO eyebrows, NO mouth, NO blush cheeks, NO glasses - smooth empty fur where the eyes would be, empty cream muzzle below the nose. Like a paper puppet head before the face pieces are glued on. Background: flat solid pure chroma-key green (#00B140), perfectly uniform, no shadow on the background, no texture on the background. No text."
+ },
+ {
+  "ten": "papa-than-truoc",
+  "ti_le": "16:9",
+  "tham_chieu": [
+   "/var/tmp/mabel/gia-dinh.jpg"
+  ],
+  "prompt": "Same character and exact same cut-paper collage style, colours and proportions as the reference image. Character: Papa bear (the tallest, on the left in the reference): dark chestnut fur, cream oval muzzle, dark nose, cream-and-navy striped knitted sweater, brown trousers. Body split into SEPARATE flat paper cutout puppet pieces with wide gaps between them, none touching or overlapping: 1) torso with the clothes, no head, no arms, no legs; 2) left arm with paw, sleeve at the top; 3) right arm with paw, sleeve at the top; 4) left leg with foot; 5) right leg with foot; 6) small round fluffy tail. Front view, all pieces at the same scale. Background: flat solid pure chroma-key green (#00B140), perfectly uniform, no shadow on the background, no texture on the background. No text."
+ },
+ {
+  "ten": "papa-dau-nghieng",
+  "ti_le": "1:1",
+  "tham_chieu": [
+   "/var/tmp/mabel/gia-dinh.jpg"
+  ],
+  "prompt": "Same character and exact same cut-paper collage style, colours and proportions as the reference image. Character: Papa bear (the tallest, on the left in the reference): dark chestnut fur, cream oval muzzle, dark nose, cream-and-navy striped knitted sweater, brown trousers. ONLY the HEAD, pure side profile facing the LEFT of the image, muzzle and nose pointing left, only one ear visible, large and centred, ears included. The face is BLANK: absolutely NO eyes, NO eyebrows, NO mouth, NO blush cheeks, NO glasses - smooth empty fur where the eyes would be, empty cream muzzle below the nose. Like a paper puppet head before the face pieces are glued on. Background: flat solid pure chroma-key green (#00B140), perfectly uniform, no shadow on the background, no texture on the background. No text."
+ },
+ {
+  "ten": "papa-dau-sau",
+  "ti_le": "1:1",
+  "tham_chieu": [
+   "/var/tmp/mabel/gia-dinh.jpg"
+  ],
+  "prompt": "Same character and exact same cut-paper collage style, colours and proportions as the reference image. Character: Papa bear (the tallest, on the left in the reference): dark chestnut fur, cream oval muzzle, dark nose, cream-and-navy striped knitted sweater, brown trousers. ONLY the HEAD seen from directly BEHIND: back of the head, both round ears from behind, no face, no muzzle, no nose visible. Background: flat solid pure chroma-key green (#00B140), perfectly uniform, no shadow on the background, no texture on the background. No text."
+ },
+ {
+  "ten": "papa-than-nghieng",
+  "ti_le": "16:9",
+  "tham_chieu": [
+   "/var/tmp/mabel/gia-dinh.jpg"
+  ],
+  "prompt": "Same character and exact same cut-paper collage style, colours and proportions as the reference image. Character: Papa bear (the tallest, on the left in the reference): dark chestnut fur, cream oval muzzle, dark nose, cream-and-navy striped knitted sweater, brown trousers. SIDE VIEW body (profile facing the LEFT) split into SEPARATE flat paper cutout puppet pieces with wide gaps, none touching: 1) torso with the clothes in side view, no head, no arms, no legs; 2) one arm with paw in side view, sleeve at top; 3) front leg with foot pointing left; 4) back leg with foot pointing left; 5) small round fluffy tail. All pieces at the same scale. Background: flat solid pure chroma-key green (#00B140), perfectly uniform, no shadow on the background, no texture on the background. No text."
+ },
+ {
+  "ten": "papa-manh-thay",
+  "ti_le": "16:9",
+  "tham_chieu": [
+   "/var/tmp/mabel/gia-dinh.jpg"
+  ],
+  "prompt": "Same character and exact same cut-paper collage style, colours and proportions as the reference image. Character: Papa bear (the tallest, on the left in the reference): dark chestnut fur, cream oval muzzle, dark nose, cream-and-navy striped knitted sweater, brown trousers. Extra replacement puppet pieces for different poses, SEPARATE flat paper cutouts with wide gaps, none touching: 1) lower body SITTING pose seen from the front (hips and both legs bent forward, feet toward the viewer, clothes hem on top); 2) arm bent at the elbow (sleeve at top, paw near the shoulder); 3) arm stretched with paw POINTING one finger; 4) arm raised with paw OPEN WAVING; 5) arm holding a paw in a loose fist (to hold a toothbrush or spoon); 6) both arms together crossed over the chest as one piece. All pieces at the same scale as each other. Background: flat solid pure chroma-key green (#00B140), perfectly uniform, no shadow on the background, no texture on the background. No text."
+ }
+]

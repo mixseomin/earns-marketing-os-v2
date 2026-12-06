@@ -1,0 +1,180 @@
+{
+ "tyThay": 0.92,
+ "truoc": {
+  "minh": "than/manh-3.png",
+  "dau": {
+   "o": [
+    138,
+    14
+   ],
+   "rong": 330
+  },
+  "chan": [
+   {
+    "f": "than/manh-2.png",
+    "neo": [
+     0.5,
+     0.06
+    ],
+    "o": [
+     100,
+     236
+    ]
+   },
+   {
+    "f": "than/manh-4.png",
+    "neo": [
+     0.5,
+     0.06
+    ],
+    "o": [
+     176,
+     236
+    ]
+   }
+  ],
+  "tay": [
+   {
+    "f": "than/manh-1.png",
+    "neo": [
+     0.66,
+     0.07
+    ],
+    "o": [
+     66,
+     34
+    ]
+   },
+   {
+    "f": "than/manh-5.png",
+    "neo": [
+     0.36,
+     0.07
+    ],
+    "o": [
+     210,
+     34
+    ]
+   }
+  ],
+  "duoi": {
+   "f": "than/manh-6.png",
+   "o": [
+    138,
+    220
+   ]
+  }
+ },
+ "nghieng": {
+  "minh": "than-nghieng/manh-2.png",
+  "dau": {
+   "o": [
+    128,
+    16
+   ],
+   "rong": 300
+  },
+  "chan": [
+   {
+    "f": "than-nghieng/manh-1.png",
+    "neo": [
+     0.5,
+     0.06
+    ],
+    "o": [
+     118,
+     262
+    ]
+   },
+   {
+    "f": "than-nghieng/manh-3.png",
+    "neo": [
+     0.5,
+     0.06
+    ],
+    "o": [
+     138,
+     262
+    ]
+   }
+  ],
+  "tay": [
+   {
+    "f": "than-nghieng/manh-4.png",
+    "neo": [
+     0.5,
+     0.07
+    ],
+    "o": [
+     140,
+     40
+    ]
+   }
+  ],
+  "duoi": {
+   "f": "than-nghieng/manh-5.png",
+   "o": [
+    236,
+    228
+   ]
+  }
+ },
+ "thay": {
+  "danh": {
+   "f": "manh-thay/manh-2.png",
+   "ben": 0,
+   "neo": [
+    0.22,
+    0.16
+   ]
+  },
+  "nam": {
+   "f": "manh-thay/manh-3.png",
+   "ben": 1,
+   "neo": [
+    0.12,
+    0.16
+   ]
+  },
+  "chi": {
+   "f": "manh-thay/manh-4.png",
+   "ben": 1,
+   "neo": [
+    0.07,
+    0.38
+   ]
+  },
+  "khoanh": {
+   "f": "manh-thay/manh-5.png",
+   "ca": true,
+   "neo": [
+    0.5,
+    0.42
+   ],
+   "o": [
+    138,
+    120
+   ]
+  },
+  "vay": {
+   "f": "manh-thay/manh-6.png",
+   "ben": 1,
+   "neo": [
+    0.16,
+    0.84
+   ]
+  },
+  "ngoi": {
+   "f": "manh-thay/manh-1.png",
+   "neo": [
+    0.5,
+    0.08
+   ],
+   "o": [
+    138,
+    150
+   ]
+  }
+ },
+ "cao": 380
+}

@@ -1,0 +1,20 @@
+{
+ "to": "tai/mabel/4/papa-dau-nghieng.jpg",
+ "W": 1024,
+ "H": 1024,
+ "manh": [
+  {
+   "so": 1,
+   "ten": "manh-1.png",
+   "khung": [
+    132,
+    140,
+    888,
+    883
+   ],
+   "w": 761,
+   "h": 748,
+   "diem": 421140
+  }
+ ]
+}

@@ -1,0 +1,105 @@
+{
+ "ten": "Mabel",
+ "mau": {
+  "mat": "#2e1c12",
+  "may": "#6b4428",
+  "vien": "#4a2a1c",
+  "ma": "#f5a08c"
+ },
+ "goc": {
+  "34": {
+   "dau": "dau-34/manh-1.png",
+   "matT": [
+    131,
+    330
+   ],
+   "matP": [
+    361,
+    340
+   ],
+   "coMatXT": 0.62,
+   "rMat": 40,
+   "mieng": [
+    198,
+    617
+   ],
+   "rongMieng": 58,
+   "ma": [
+    [
+     78,
+     475,
+     0.55
+    ],
+    [
+     448,
+     485,
+     1
+    ]
+   ],
+   "rMa": 46,
+   "tay": true
+  },
+  "truoc": {
+   "dau": "dau/manh-1.png",
+   "matT": [
+    306,
+    330
+   ],
+   "matP": [
+    552,
+    330
+   ],
+   "rMat": 40,
+   "mieng": [
+    429,
+    590
+   ],
+   "rongMieng": 72,
+   "ma": [
+    [
+     205,
+     450,
+     1
+    ],
+    [
+     653,
+     450,
+     1
+    ]
+   ],
+   "rMa": 46,
+   "tay": true
+  },
+  "nghieng": {
+   "dau": "dau-nghieng/manh-1.png",
+   "mom": [
+    19,
+    392,
+    182,
+    647
+   ],
+   "matP": [
+    239,
+    341
+   ],
+   "coMatXP": 0.7,
+   "rMat": 33,
+   "mieng": [
+    97,
+    581
+   ],
+   "rongMieng": 42,
+   "ma": [
+    [
+     304,
+     469,
+     0.9
+    ]
+   ],
+   "rMa": 39
+  },
+  "sau": {
+   "dau": "dau-sau/manh-1.png"
+  }
+ }
+}

@@ -1,0 +1,146 @@
+[
+ {
+  "ten": "mabel-do-ngu",
+  "ti_le": "16:9",
+  "tham_chieu": [
+   "/var/tmp/mabel/gia-dinh.jpg",
+   "/var/tmp/mabel/mabel-than-manh-b.jpg"
+  ],
+  "prompt": "Same character and exact same cut-paper collage style, fur colour, body proportions and piece sizes as the reference images. Character: Mabel, the 6-year-old bear cub girl (honey-caramel fur, cream oval muzzle, dark nose). The second reference shows this character's body puppet pieces in the normal outfit: draw EXACTLY the same set of pieces at the same shapes and scale, but now the character wears PYJAMAS: soft pale-blue cotton pyjamas with small white stars, long sleeves and long trousers, bare fluffy feet. Body split into SEPARATE flat paper cutout puppet pieces with wide gaps between them, none touching or overlapping: 1) torso with the outfit, no head, no arms, no legs, no tail; 2) left arm (long pyjama sleeve) with paw; 3) right arm (long pyjama sleeve) with paw; 4) left pyjama trouser leg with bare foot; 5) right pyjama trouser leg with bare foot. No hat, no head. Front view, all pieces at the same scale. Background: flat solid pure chroma-key green (#00B140), perfectly uniform, no shadow on the background, no texture on the background. No text."
+ },
+ {
+  "ten": "mabel-do-mua",
+  "ti_le": "16:9",
+  "tham_chieu": [
+   "/var/tmp/mabel/gia-dinh.jpg",
+   "/var/tmp/mabel/mabel-than-manh-b.jpg"
+  ],
+  "prompt": "Same character and exact same cut-paper collage style, fur colour, body proportions and piece sizes as the reference images. Character: Mabel, the 6-year-old bear cub girl (honey-caramel fur, cream oval muzzle, dark nose). The second reference shows this character's body puppet pieces in the normal outfit: draw EXACTLY the same set of pieces at the same shapes and scale, but now the character wears RAINCOAT AND RAIN BOOTS: shiny bright yellow raincoat with big toggle buttons (no hood), knee-high red rubber rain boots. Body split into SEPARATE flat paper cutout puppet pieces with wide gaps between them, none touching or overlapping: 1) torso with the outfit, no head, no arms, no legs, no tail; 2) left arm (yellow raincoat sleeve) with paw; 3) right arm (yellow raincoat sleeve) with paw; 4) left leg in a red rubber rain boot; 5) right leg in a red rubber rain boot. No hat, no head. Front view, all pieces at the same scale. Background: flat solid pure chroma-key green (#00B140), perfectly uniform, no shadow on the background, no texture on the background. No text."
+ },
+ {
+  "ten": "mabel-do-boi",
+  "ti_le": "16:9",
+  "tham_chieu": [
+   "/var/tmp/mabel/gia-dinh.jpg",
+   "/var/tmp/mabel/mabel-than-manh-b.jpg"
+  ],
+  "prompt": "Same character and exact same cut-paper collage style, fur colour, body proportions and piece sizes as the reference images. Character: Mabel, the 6-year-old bear cub girl (honey-caramel fur, cream oval muzzle, dark nose). The second reference shows this character's body puppet pieces in the normal outfit: draw EXACTLY the same set of pieces at the same shapes and scale, but now the character wears SWIMWEAR: summer swimsuit (coral-red with white polka dots for a girl or mama, navy-and-white striped swim shorts with bare chest fur for a boy or papa), bare fur arms and bare legs. Body split into SEPARATE flat paper cutout puppet pieces with wide gaps between them, none touching or overlapping: 1) torso with the outfit, no head, no arms, no legs, no tail; 2) left arm (bare fur arm) with paw; 3) right arm (bare fur arm) with paw; 4) left bare fur leg with foot; 5) right bare fur leg with foot. No hat, no head. Front view, all pieces at the same scale. Background: flat solid pure chroma-key green (#00B140), perfectly uniform, no shadow on the background, no texture on the background. No text."
+ },
+ {
+  "ten": "mabel-do-dong",
+  "ti_le": "16:9",
+  "tham_chieu": [
+   "/var/tmp/mabel/gia-dinh.jpg",
+   "/var/tmp/mabel/mabel-than-manh-b.jpg"
+  ],
+  "prompt": "Same character and exact same cut-paper collage style, fur colour, body proportions and piece sizes as the reference images. Character: Mabel, the 6-year-old bear cub girl (honey-caramel fur, cream oval muzzle, dark nose). The second reference shows this character's body puppet pieces in the normal outfit: draw EXACTLY the same set of pieces at the same shapes and scale, but now the character wears WINTER COAT: thick padded NAVY-BLUE winter coat (no green anywhere) with a red knitted scarf wrapped at the neck, brown trousers, brown fur-lined snow boots. Body split into SEPARATE flat paper cutout puppet pieces with wide gaps between them, none touching or overlapping: 1) torso with the outfit, no head, no arms, no legs, no tail; 2) left arm (padded coat sleeve with a red mitten) with paw; 3) right arm (padded coat sleeve with a red mitten) with paw; 4) left leg: one FULL-LENGTH piece from hip to foot (brown trouser leg ending in a brown snow boot); 5) right leg: one FULL-LENGTH piece from hip to foot (brown trouser leg ending in a brown snow boot). No hat, no head. Front view, all pieces at the same scale. Background: flat solid pure chroma-key green (#00B140), perfectly uniform, no shadow on the background, no texture on the background. No text."
+ },
+ {
+  "ten": "tup-do-ngu",
+  "ti_le": "16:9",
+  "tham_chieu": [
+   "/var/tmp/mabel/gia-dinh.jpg",
+   "/var/tmp/mabel/tup-than-truoc.jpg"
+  ],
+  "prompt": "Same character and exact same cut-paper collage style, fur colour, body proportions and piece sizes as the reference images. Character: Tup, the 3-year-old toddler bear boy, the smallest and roundest (light golden fur, cream oval muzzle, dark nose). The second reference shows this character's body puppet pieces in the normal outfit: draw EXACTLY the same set of pieces at the same shapes and scale, but now the character wears PYJAMAS: soft pale-blue cotton pyjamas with small white stars, long sleeves and long trousers, bare fluffy feet. Body split into SEPARATE flat paper cutout puppet pieces with wide gaps between them, none touching or overlapping: 1) torso with the outfit, no head, no arms, no legs, no tail; 2) left arm (long pyjama sleeve) with paw; 3) right arm (long pyjama sleeve) with paw; 4) left pyjama trouser leg with bare foot; 5) right pyjama trouser leg with bare foot. No hat, no head. Front view, all pieces at the same scale. Background: flat solid pure chroma-key green (#00B140), perfectly uniform, no shadow on the background, no texture on the background. No text."
+ },
+ {
+  "ten": "tup-do-mua",
+  "ti_le": "16:9",
+  "tham_chieu": [
+   "/var/tmp/mabel/gia-dinh.jpg",
+   "/var/tmp/mabel/tup-than-truoc.jpg"
+  ],
+  "prompt": "Same character and exact same cut-paper collage style, fur colour, body proportions and piece sizes as the reference images. Character: Tup, the 3-year-old toddler bear boy, the smallest and roundest (light golden fur, cream oval muzzle, dark nose). The second reference shows this character's body puppet pieces in the normal outfit: draw EXACTLY the same set of pieces at the same shapes and scale, but now the character wears RAINCOAT AND RAIN BOOTS: shiny bright yellow raincoat with big toggle buttons (no hood), knee-high red rubber rain boots. Body split into SEPARATE flat paper cutout puppet pieces with wide gaps between them, none touching or overlapping: 1) torso with the outfit, no head, no arms, no legs, no tail; 2) left arm (yellow raincoat sleeve) with paw; 3) right arm (yellow raincoat sleeve) with paw; 4) left leg in a red rubber rain boot; 5) right leg in a red rubber rain boot. No hat, no head. Front view, all pieces at the same scale. Background: flat solid pure chroma-key green (#00B140), perfectly uniform, no shadow on the background, no texture on the background. No text."
+ },
+ {
+  "ten": "tup-do-boi",
+  "ti_le": "16:9",
+  "tham_chieu": [
+   "/var/tmp/mabel/gia-dinh.jpg",
+   "/var/tmp/mabel/tup-than-truoc.jpg"
+  ],
+  "prompt": "Same character and exact same cut-paper collage style, fur colour, body proportions and piece sizes as the reference images. Character: Tup, the 3-year-old toddler bear boy, the smallest and roundest (light golden fur, cream oval muzzle, dark nose). The second reference shows this character's body puppet pieces in the normal outfit: draw EXACTLY the same set of pieces at the same shapes and scale, but now the character wears SWIMWEAR: summer swimsuit (coral-red with white polka dots for a girl or mama, navy-and-white striped swim shorts with bare chest fur for a boy or papa), bare fur arms and bare legs. Body split into SEPARATE flat paper cutout puppet pieces with wide gaps between them, none touching or overlapping: 1) torso with the outfit, no head, no arms, no legs, no tail; 2) left arm (bare fur arm) with paw; 3) right arm (bare fur arm) with paw; 4) left bare fur leg with foot; 5) right bare fur leg with foot. No hat, no head. Front view, all pieces at the same scale. Background: flat solid pure chroma-key green (#00B140), perfectly uniform, no shadow on the background, no texture on the background. No text."
+ },
+ {
+  "ten": "tup-do-dong",
+  "ti_le": "16:9",
+  "tham_chieu": [
+   "/var/tmp/mabel/gia-dinh.jpg",
+   "/var/tmp/mabel/tup-than-truoc.jpg"
+  ],
+  "prompt": "Same character and exact same cut-paper collage style, fur colour, body proportions and piece sizes as the reference images. Character: Tup, the 3-year-old toddler bear boy, the smallest and roundest (light golden fur, cream oval muzzle, dark nose). The second reference shows this character's body puppet pieces in the normal outfit: draw EXACTLY the same set of pieces at the same shapes and scale, but now the character wears WINTER COAT: thick padded NAVY-BLUE winter coat (no green anywhere) with a red knitted scarf wrapped at the neck, brown trousers, brown fur-lined snow boots. Body split into SEPARATE flat paper cutout puppet pieces with wide gaps between them, none touching or overlapping: 1) torso with the outfit, no head, no arms, no legs, no tail; 2) left arm (padded coat sleeve with a red mitten) with paw; 3) right arm (padded coat sleeve with a red mitten) with paw; 4) left leg: one FULL-LENGTH piece from hip to foot (brown trouser leg ending in a brown snow boot); 5) right leg: one FULL-LENGTH piece from hip to foot (brown trouser leg ending in a brown snow boot). No hat, no head. Front view, all pieces at the same scale. Background: flat solid pure chroma-key green (#00B140), perfectly uniform, no shadow on the background, no texture on the background. No text."
+ },
+ {
+  "ten": "mama-do-ngu",
+  "ti_le": "16:9",
+  "tham_chieu": [
+   "/var/tmp/mabel/gia-dinh.jpg",
+   "/var/tmp/mabel/mama-than-truoc.jpg"
+  ],
+  "prompt": "Same character and exact same cut-paper collage style, fur colour, body proportions and piece sizes as the reference images. Character: Mama bear (warm cinnamon fur, cream oval muzzle, dark nose). The second reference shows this character's body puppet pieces in the normal outfit: draw EXACTLY the same set of pieces at the same shapes and scale, but now the character wears PYJAMAS: soft pale-blue cotton pyjamas with small white stars, long sleeves and long trousers, bare fluffy feet. Body split into SEPARATE flat paper cutout puppet pieces with wide gaps between them, none touching or overlapping: 1) torso with the outfit, no head, no arms, no legs, no tail; 2) left arm (long pyjama sleeve) with paw; 3) right arm (long pyjama sleeve) with paw; 4) left pyjama trouser leg with bare foot; 5) right pyjama trouser leg with bare foot. No hat, no head. Front view, all pieces at the same scale. Background: flat solid pure chroma-key green (#00B140), perfectly uniform, no shadow on the background, no texture on the background. No text."
+ },
+ {
+  "ten": "mama-do-mua",
+  "ti_le": "16:9",
+  "tham_chieu": [
+   "/var/tmp/mabel/gia-dinh.jpg",
+   "/var/tmp/mabel/mama-than-truoc.jpg"
+  ],
+  "prompt": "Same character and exact same cut-paper collage style, fur colour, body proportions and piece sizes as the reference images. Character: Mama bear (warm cinnamon fur, cream oval muzzle, dark nose). The second reference shows this character's body puppet pieces in the normal outfit: draw EXACTLY the same set of pieces at the same shapes and scale, but now the character wears RAINCOAT AND RAIN BOOTS: shiny bright yellow raincoat with big toggle buttons (no hood), knee-high red rubber rain boots. Body split into SEPARATE flat paper cutout puppet pieces with wide gaps between them, none touching or overlapping: 1) torso with the outfit, no head, no arms, no legs, no tail; 2) left arm (yellow raincoat sleeve) with paw; 3) right arm (yellow raincoat sleeve) with paw; 4) left leg in a red rubber rain boot; 5) right leg in a red rubber rain boot. No hat, no head. Front view, all pieces at the same scale. Background: flat solid pure chroma-key green (#00B140), perfectly uniform, no shadow on the background, no texture on the background. No text."
+ },
+ {
+  "ten": "mama-do-boi",
+  "ti_le": "16:9",
+  "tham_chieu": [
+   "/var/tmp/mabel/gia-dinh.jpg",
+   "/var/tmp/mabel/mama-than-truoc.jpg"
+  ],
+  "prompt": "Same character and exact same cut-paper collage style, fur colour, body proportions and piece sizes as the reference images. Character: Mama bear (warm cinnamon fur, cream oval muzzle, dark nose). The second reference shows this character's body puppet pieces in the normal outfit: draw EXACTLY the same set of pieces at the same shapes and scale, but now the character wears SWIMWEAR: summer swimsuit (coral-red with white polka dots for a girl or mama, navy-and-white striped swim shorts with bare chest fur for a boy or papa), bare fur arms and bare legs. Body split into SEPARATE flat paper cutout puppet pieces with wide gaps between them, none touching or overlapping: 1) torso with the outfit, no head, no arms, no legs, no tail; 2) left arm (bare fur arm) with paw; 3) right arm (bare fur arm) with paw; 4) left bare fur leg with foot; 5) right bare fur leg with foot. No hat, no head. Front view, all pieces at the same scale. Background: flat solid pure chroma-key green (#00B140), perfectly uniform, no shadow on the background, no texture on the background. No text."
+ },
+ {
+  "ten": "mama-do-dong",
+  "ti_le": "16:9",
+  "tham_chieu": [
+   "/var/tmp/mabel/gia-dinh.jpg",
+   "/var/tmp/mabel/mama-than-truoc.jpg"
+  ],
+  "prompt": "Same character and exact same cut-paper collage style, fur colour, body proportions and piece sizes as the reference images. Character: Mama bear (warm cinnamon fur, cream oval muzzle, dark nose). The second reference shows this character's body puppet pieces in the normal outfit: draw EXACTLY the same set of pieces at the same shapes and scale, but now the character wears WINTER COAT: thick padded NAVY-BLUE winter coat (no green anywhere) with a red knitted scarf wrapped at the neck, brown trousers, brown fur-lined snow boots. Body split into SEPARATE flat paper cutout puppet pieces with wide gaps between them, none touching or overlapping: 1) torso with the outfit, no head, no arms, no legs, no tail; 2) left arm (padded coat sleeve with a red mitten) with paw; 3) right arm (padded coat sleeve with a red mitten) with paw; 4) left leg: one FULL-LENGTH piece from hip to foot (brown trouser leg ending in a brown snow boot); 5) right leg: one FULL-LENGTH piece from hip to foot (brown trouser leg ending in a brown snow boot). No hat, no head. Front view, all pieces at the same scale. Background: flat solid pure chroma-key green (#00B140), perfectly uniform, no shadow on the background, no texture on the background. No text."
+ },
+ {
+  "ten": "papa-do-ngu",
+  "ti_le": "16:9",
+  "tham_chieu": [
+   "/var/tmp/mabel/gia-dinh.jpg",
+   "/var/tmp/mabel/papa-than-truoc.jpg"
+  ],
+  "prompt": "Same character and exact same cut-paper collage style, fur colour, body proportions and piece sizes as the reference images. Character: Papa bear, the tallest (dark chestnut fur, cream oval muzzle, dark nose). The second reference shows this character's body puppet pieces in the normal outfit: draw EXACTLY the same set of pieces at the same shapes and scale, but now the character wears PYJAMAS: soft pale-blue cotton pyjamas with small white stars, long sleeves and long trousers, bare fluffy feet. Body split into SEPARATE flat paper cutout puppet pieces with wide gaps between them, none touching or overlapping: 1) torso with the outfit, no head, no arms, no legs, no tail; 2) left arm (long pyjama sleeve) with paw; 3) right arm (long pyjama sleeve) with paw; 4) left pyjama trouser leg with bare foot; 5) right pyjama trouser leg with bare foot. No hat, no head. Front view, all pieces at the same scale. Background: flat solid pure chroma-key green (#00B140), perfectly uniform, no shadow on the background, no texture on the background. No text."
+ },
+ {
+  "ten": "papa-do-mua",
+  "ti_le": "16:9",
+  "tham_chieu": [
+   "/var/tmp/mabel/gia-dinh.jpg",
+   "/var/tmp/mabel/papa-than-truoc.jpg"
+  ],
+  "prompt": "Same character and exact same cut-paper collage style, fur colour, body proportions and piece sizes as the reference images. Character: Papa bear, the tallest (dark chestnut fur, cream oval muzzle, dark nose). The second reference shows this character's body puppet pieces in the normal outfit: draw EXACTLY the same set of pieces at the same shapes and scale, but now the character wears RAINCOAT AND RAIN BOOTS: shiny bright yellow raincoat with big toggle buttons (no hood), knee-high red rubber rain boots. Body split into SEPARATE flat paper cutout puppet pieces with wide gaps between them, none touching or overlapping: 1) torso with the outfit, no head, no arms, no legs, no tail; 2) left arm (yellow raincoat sleeve) with paw; 3) right arm (yellow raincoat sleeve) with paw; 4) left leg in a red rubber rain boot; 5) right leg in a red rubber rain boot. No hat, no head. Front view, all pieces at the same scale. Background: flat solid pure chroma-key green (#00B140), perfectly uniform, no shadow on the background, no texture on the background. No text."
+ },
+ {
+  "ten": "papa-do-boi",
+  "ti_le": "16:9",
+  "tham_chieu": [
+   "/var/tmp/mabel/gia-dinh.jpg",
+   "/var/tmp/mabel/papa-than-truoc.jpg"
+  ],
+  "prompt": "Same character and exact same cut-paper collage style, fur colour, body proportions and piece sizes as the reference images. Character: Papa bear, the tallest (dark chestnut fur, cream oval muzzle, dark nose). The second reference shows this character's body puppet pieces in the normal outfit: draw EXACTLY the same set of pieces at the same shapes and scale, but now the character wears SWIMWEAR: summer swimsuit (coral-red with white polka dots for a girl or mama, navy-and-white striped swim shorts with bare chest fur for a boy or papa), bare fur arms and bare legs. Body split into SEPARATE flat paper cutout puppet pieces with wide gaps between them, none touching or overlapping: 1) torso with the outfit, no head, no arms, no legs, no tail; 2) left arm (bare fur arm) with paw; 3) right arm (bare fur arm) with paw; 4) left bare fur leg with foot; 5) right bare fur leg with foot. No hat, no head. Front view, all pieces at the same scale. Background: flat solid pure chroma-key green (#00B140), perfectly uniform, no shadow on the background, no texture on the background. No text."
+ },
+ {
+  "ten": "papa-do-dong",
+  "ti_le": "16:9",
+  "tham_chieu": [
+   "/var/tmp/mabel/gia-dinh.jpg",
+   "/var/tmp/mabel/papa-than-truoc.jpg"
+  ],
+  "prompt": "Same character and exact same cut-paper collage style, fur colour, body proportions and piece sizes as the reference images. Character: Papa bear, the tallest (dark chestnut fur, cream oval muzzle, dark nose). The second reference shows this character's body puppet pieces in the normal outfit: draw EXACTLY the same set of pieces at the same shapes and scale, but now the character wears WINTER COAT: thick padded NAVY-BLUE winter coat (no green anywhere) with a red knitted scarf wrapped at the neck, brown trousers, brown fur-lined snow boots. Body split into SEPARATE flat paper cutout puppet pieces with wide gaps between them, none touching or overlapping: 1) torso with the outfit, no head, no arms, no legs, no tail; 2) left arm (padded coat sleeve with a red mitten) with paw; 3) right arm (padded coat sleeve with a red mitten) with paw; 4) left leg: one FULL-LENGTH piece from hip to foot (brown trouser leg ending in a brown snow boot); 5) right leg: one FULL-LENGTH piece from hip to foot (brown trouser leg ending in a brown snow boot). No hat, no head. Front view, all pieces at the same scale. Background: flat solid pure chroma-key green (#00B140), perfectly uniform, no shadow on the background, no texture on the background. No text."
+ }
+]

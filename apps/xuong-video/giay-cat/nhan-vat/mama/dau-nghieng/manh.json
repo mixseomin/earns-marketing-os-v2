@@ -1,0 +1,20 @@
+{
+ "to": "tai/mabel/4/mama-dau-nghieng.jpg",
+ "W": 1024,
+ "H": 1024,
+ "manh": [
+  {
+   "so": 1,
+   "ten": "manh-1.png",
+   "khung": [
+    148,
+    171,
+    876,
+    854
+   ],
+   "w": 733,
+   "h": 688,
+   "diem": 356876
+  }
+ ]
+}

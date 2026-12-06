@@ -95,7 +95,7 @@ def ve_song(env, t0, t1, rong, cao, moc):
     im = Image.new('RGB', (rong, cao), (15, 15, 15))
     d = ImageDraw.Draw(im)
     a, b = int(t0 * 50), int(t1 * 50)
-    doan = env[max(a, 0):b] or [0]
+    doan = [env[i] if 0 <= i < len(env) else 0 for i in range(a, b)] or [0]  # trước đầu / sau cuối phim = im, giữ đúng trục giờ
     m = max(doan) or 1
     for i, v in enumerate(doan):
         x = int(i / len(doan) * rong)

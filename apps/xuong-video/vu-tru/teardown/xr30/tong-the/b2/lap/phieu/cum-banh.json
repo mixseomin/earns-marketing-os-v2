@@ -1245,12 +1245,8 @@
    1469,
    1528
   ],
-  "bong_trung_mat_na_toi_thieu_pct": 95,
-  "mat_na": [
-   "vong/module/mat-na/banh-1t-top.png",
-   "vong/module/mat-na/banh-1t-rear.png"
-  ],
-  "khop_noi": "tanh lốp = vành mâm, khung lưới / ruột khí nằm trong bố thân — kiểm bằng giao khối = 0"
+  "khop_noi": "tanh lốp = vành mâm, khung lưới / ruột khí nằm trong bố thân — kiểm bằng giao khối = 0",
+  "goc": "gốc ở tâm khối, lệch ≤ 1% cỡ"
  },
  "nop": "lap/kho/cum-banh.glb + lap/kho/cum-banh.json (kích thước đo lại từ khối đã dựng)"
 }

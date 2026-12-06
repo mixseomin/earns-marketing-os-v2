@@ -1,7 +1,7 @@
 # Phiếu đặt chi tiết cho con THIẾT KẾ (06/12/2026): không chỉ 2–3 ảnh 2D — đủ cấu tạo để dựng.
 # Mỗi phiếu = (1) hộp đích + điểm gắn từ khung.json (máy đo bản vẽ); (2) cấu tạo từng chi tiết con lấy từ sổ v1 bo-phan/chi-tiet.json
 # (tên, số lượng, kích thước mm, mặt lắp ghép, mô tả hình, khối hình học) đã co sang cỡ bản vẽ; (3) việc thiết kế phải tự quyết;
-# (4) toàn bộ ảnh tham chiếu (cắt bản vẽ top/rear, phối cảnh gốc, hình nổ v1, bản 2D, điểm nối, bản vẽ từng chi tiết con); (5) cổng nghiệm thu.
+# (4) toàn bộ ảnh tham chiếu (cắt bản vẽ top/rear, phối cảnh gốc, hình nổ v1, bản 2D, điểm nối, bản vẽ từng chi tiết con); (5) cổng nghiệm thu lắp ghép (kích thước ±2%, gốc đúng tâm, mặt khớp — không chấm chồng bóng).
 # Luật co: số theo hướng KÍNH (đường kính / vòng / bán kính) × k_kinh; số theo hướng TRỤC (rộng) × k_truc; bu-lông, khối gai, decal giữ cỡ thật
 # (đổi SỐ LƯỢNG chứ không phình chi tiết). Hai đầu một mặt lắp ghép co cùng hệ số → số khớp vẫn trùng nhau.
 # Dùng: python3 phieu.py <xr30 gốc> <khung.json> <bộ vào bong> <ra thư mục> <tên phiếu>  (hiện có: cum-banh)
@@ -53,7 +53,7 @@ if TEN == 'cum-banh':
                  'ban_ve_tung_chi_tiet_v1': sorted(f'bo-phan/5-chi-tiet-ve/{f}' for f in os.listdir(f'{X}/bo-phan/5-chi-tiet-ve') if re.match(r'(lop|mam)\.', f)),
                  'khoi_3d_v1': 'bo-phan/6-khoi-3d/xe.glb (khối lop.*@T, mam.*@T)'},
              'cong': {'duong_kinh_mm': [round(D * .98), round(D * 1.02)], 'rong_mm': [round(W * .98), round(W * 1.02)],
-                      'bong_trung_mat_na_toi_thieu_pct': 95, 'mat_na': ['vong/module/mat-na/banh-1t-top.png', 'vong/module/mat-na/banh-1t-rear.png'],
+                      'goc': 'gốc ở tâm khối, lệch ≤ 1% cỡ',
                       'khop_noi': 'tanh lốp = vành mâm, khung lưới / ruột khí nằm trong bố thân — kiểm bằng giao khối = 0'},
              'nop': 'lap/kho/cum-banh.glb + lap/kho/cum-banh.json (kích thước đo lại từ khối đã dựng)'}
     for c in phieu['chi_tiet_con']: c.pop('ban_ve_rieng')

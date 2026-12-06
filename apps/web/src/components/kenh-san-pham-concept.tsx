@@ -25,9 +25,9 @@ function TheMuc({ m, co, onXem }: { m: MucStore; co: number; onXem: (it: MediaVi
   const doi = (tt: TrangThaiConcept) => chay(async () => { const r = await doiTrangThaiConcept(m.concept!.id, tt); if (r.ok) { datLoi(''); router.refresh(); } else datLoi(r.loi); });
   const tt = m.concept?.trang_thai;
   const nut = (nhan: string, gt: TrangThaiConcept, mau: string) => <button type="button" disabled={dang} onClick={() => doi(tt === gt ? 'moi' : gt)}
-    title={tt === gt ? 'bấm lần nữa để về "mới"' : undefined}
+    title={tt === gt ? 'bấm lần nữa để rút khỏi hàng (về "mới")' : gt === 'chon' ? 'máy iMac tự sản xuất mẫu này theo khuôn 9 bước rồi đăng lên các chợ — lượt kế, mỗi 30 phút một mẫu' : undefined}
     style={{ flex: 1, fontSize: 11, padding: '3px 0', borderRadius: 5, cursor: 'pointer', border: `1px solid ${tt === gt ? mau : 'var(--line)'}`, background: tt === gt ? mau : 'var(--bg-2)', color: tt === gt ? '#fff' : 'var(--fg-2)' }}>{nhan}</button>;
-  return <div style={{ width: co, flex: 'none', scrollSnapAlign: 'start', border: `1px solid ${tt === 'chon' ? 'var(--ok)' : 'var(--line)'}`, borderRadius: 8, overflow: 'hidden', background: 'var(--bg-1)', opacity: tt === 'bo' ? 0.5 : 1, display: 'flex', flexDirection: 'column' }}>
+  return <div style={{ width: co, flex: 'none', scrollSnapAlign: 'start', border: `1px solid ${tt === 'loi' ? 'var(--err)' : tt === 'chon' || tt === 'dang_lam' || tt === 'xong' ? 'var(--ok)' : 'var(--line)'}`, borderRadius: 8, overflow: 'hidden', background: 'var(--bg-1)', opacity: tt === 'bo' ? 0.5 : 1, display: 'flex', flexDirection: 'column' }}>
     {m.anh ? <MediaOpen item={{ url: m.anh, label: m.ten }} onOpen={onXem} title={`${m.ten} — bấm xem lớn`}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={m.anh} alt={m.ten} loading="lazy" style={{ display: 'block', width: co, height: co, objectFit: m.nen ? 'contain' : 'cover', background: m.nen ?? 'var(--bg-3)' }} /></MediaOpen>
@@ -36,7 +36,11 @@ function TheMuc({ m, co, onXem }: { m: MucStore; co: number; onXem: (it: MediaVi
       {m.link ? <a {...extLinkProps(m.link)} title={m.ten} style={{ fontSize: 12, fontWeight: 600, color: 'var(--fg-1)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{m.ten} ↗</a>
         : <span title={m.ten} style={{ fontSize: 12, fontWeight: 600, color: 'var(--fg-1)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{m.ten}</span>}
       {m.phu && <span title={m.phu} style={{ fontSize: 11, color: 'var(--fg-3)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{m.phu}</span>}
-      {m.concept && <span style={{ display: 'flex', gap: 4, marginTop: 2 }}>{nut('✓ Chọn làm', 'chon', 'var(--ok)')}{nut('✕ Bỏ', 'bo', 'var(--fg-3)')}</span>}
+      {/* chọn = xếp hàng cho máy iMac (xuong-3d/tu-lam.mjs) tự SX + đăng chợ; đang làm / xong thì khoá nút, lỗi thì cho xếp lại */}
+      {m.concept && (tt === 'dang_lam' || tt === 'xong'
+        ? <span style={{ fontSize: 11, marginTop: 2, color: tt === 'xong' ? 'var(--ok)' : 'var(--accent)' }}>{tt === 'xong' ? '✓ máy đã làm + đăng chợ' : '⚙ máy iMac đang sản xuất…'}</span>
+        : <span style={{ display: 'flex', gap: 4, marginTop: 2 }}>{tt === 'loi' ? nut('↻ Làm lại', 'chon', 'var(--ok)') : nut(tt === 'chon' ? '⏳ Chờ máy' : '✓ Chọn làm', 'chon', 'var(--ok)')}{nut('✕ Bỏ', 'bo', 'var(--fg-3)')}</span>)}
+      {tt === 'loi' && m.concept?.ket_qua && <span title={m.concept.ket_qua} style={{ fontSize: 11, color: 'var(--err)', whiteSpace: 'normal' }}>{m.concept.ket_qua.slice(0, 200)}</span>}
       {loi && <span style={{ fontSize: 11, color: 'var(--err)' }}>{loi}</span>}
     </div>
   </div>;

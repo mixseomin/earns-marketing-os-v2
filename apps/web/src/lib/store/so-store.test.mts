@@ -1,7 +1,7 @@
 import assert from 'node:assert';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { KHUON_NHOM, STORES, lechChuan, nhomStore, shopChuaVaoSo, spCuaStore, nhomSx, QUY_TRINH, mauSx, mucChiSo } from './so-store';
+import { KHUON_NHOM, STORES, lechChuan, nhomStore, shopChuaVaoSo, spCuaStore, nhomSx, QUY_TRINH, mauSx, mucChiSo, nhomConcept } from './so-store';
 
 const jali = STORES.find((s) => s.ma === 'jali-studio');
 assert.ok(jali, 'có store jali-studio');
@@ -43,7 +43,7 @@ const ds = [sp('gumroad:jalistudio', 'https://x.com/a'), sp('gumroad:makalyn', '
 assert.equal(spCuaStore(jali!, ds).length, 2, 'khớp theo khoá shop hoặc link dưới url store, không khớp tiền tố tên');
 assert.equal(nhomStore(jali!, ds)[0]!.ma, 'san-pham');
 const rong = nhomStore(jali!, []);
-assert.deepEqual(rong.slice(0, 3).map((n) => n.ma), ['san-pham', 'day-chuyen', 'social'], 'nhóm sản phẩm + dây chuyền + social luôn có');
+assert.deepEqual(rong.slice(0, 4).map((n) => n.ma), ['san-pham', 'day-chuyen', 'concept', 'social'], 'nhóm sản phẩm + dây chuyền + concept + social luôn có');
 assert.match(rong[1]!.muc[0]!.ten, /Chưa có/, 'dây chuyền rỗng nói rõ');
 // dây chuyền: món chưa bán tách khỏi 🛒, xếp theo chặng
 const sx = (t: string, u: string) => { const d = sp('gumroad:jalistudio', u) as { x: Record<string, unknown> }; d.x.trangThai = t; d.x.ten = t; return d as never; };
@@ -83,7 +83,7 @@ assert.match(nk!.muc[0]!.ten, /^Khuôn 9 bước$/);
 assert.match(nk!.muc[1]!.phu!, /1\/9 bước · kế: Brief/);
 assert.match(nk!.muc[1]!.chu!, /✅ 1\. Phân tích \(01\/12\): g\n⏳ 2\. Brief/);
 assert.deepEqual(nhomSx('khong-co-so'), [], 'store không có sổ SX thì không hiện khối');
-assert.deepEqual(nhomStore(jali!, []).map((n) => n.ma).slice(0, 4), ['san-pham', 'day-chuyen', 'social', 'nhat-ky-sx']);
+assert.deepEqual(nhomStore(jali!, []).map((n) => n.ma).slice(0, 5), ['san-pham', 'day-chuyen', 'concept', 'social', 'nhat-ky-sx']);
 const cs = { cap_nhat: '2026-12-05T10:00:00Z', so_mau: 2, da_dang: 1, tb_gio_lich_mo_toi_dang: 7.5, tb_gio_lich_moi_buoc: { dung: 1.2 },
   tong_chi_vnd: 4000, tb_chi_vnd_moi_mau: 2000, tong_loi: 3, tb_loi_moi_mau: 1.5, loi_theo_buoc: { kiem: 2, dang: 1 }, chua_do: ['cu'] };
 const mc = mucChiSo(cs);
@@ -95,3 +95,13 @@ assert.equal(nk2!.muc[1]!.ten, '📊 Chỉ số SX', 'chỉ số ngay sau khuôn
 assert.match(nk2!.muc[2]!.phu!, /1 lỗi$/);
 assert.match(nk2!.muc[2]!.chu!, /✗ kiem \(máy kiểm\): vách 0,6/);
 console.log('nhật ký SX: đạt');
+
+// 💡 Concept → máy tự làm: lỗi / đang làm lên đầu, xong + bỏ xuống cuối; câu lỗi đi theo mục để thẻ hiện được
+{
+  const c = (id: number, trang_thai: import('./so-store').TrangThaiConcept, ket_qua: string | null = null) =>
+    ({ id, store_ma: 's', ten: `c${id}`, anh: 'a', nguon: 'nano' as const, nguon_url: null, ma: null, prompt: null, ghi: null, trang_thai, ngay: '06/12/2026', ket_qua, doi_luc: null });
+  const n = nhomConcept([c(1, 'xong', 'cgtrader ok'), c(2, 'moi'), c(3, 'loi', 'quá 600s'), c(4, 'bo'), c(5, 'dang_lam'), c(6, 'chon')]);
+  assert.deepEqual(n.muc.map((m) => m.concept!.id), [5, 3, 6, 2, 1, 4], 'thứ tự trạng thái concept');
+  assert.equal(n.muc[1]!.concept!.ket_qua, 'quá 600s', 'câu lỗi đi theo concept');
+  assert.ok(!n.muc[1]!.phu!.includes('quá 600s'), 'câu lỗi không lặp ở dòng phụ');
+}

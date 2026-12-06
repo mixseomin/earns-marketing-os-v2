@@ -12,7 +12,7 @@ export type MucStore = {
   /** nền đặt sau ảnh trong suốt (logo bản gốc) */ nen?: string;
   /** bảng màu: [tên, hex] */ mau?: [string, string][];
   /** link ngoài (trang bán…) */ link?: string;
-  /** mục 💡 Concept: id dòng store_concept + trạng thái (nút Chọn / Bỏ) */ concept?: { id: number; trang_thai: TrangThaiConcept };
+  /** mục 💡 Concept: id dòng store_concept + trạng thái (nút Chọn / Bỏ) */ concept?: { id: number; trang_thai: TrangThaiConcept; ket_qua?: string | null };
 };
 export type NhomStore = { ma: string; ten: string; mo_ta?: string; muc: MucStore[] };
 /** Kênh social chính thức của store — chỉ ghi kênh CÓ THẬT (đã lập, đã kiểm link). */
@@ -93,18 +93,20 @@ export function shopChuaVaoSo(stores: Pick<Store, 'shop' | 'url'>[], dong: DongS
 
 /** 💡 CONCEPT (anh 06/12/2026) — bảng store_concept, đọc/ghi ở lib/store/concept.ts. */
 export type NguonConcept = 'nano' | 'anh' | 'url' | 'spy';
-export type TrangThaiConcept = 'moi' | 'chon' | 'bo';
-export type Concept = { id: number; store_ma: string; ten: string; anh: string; nguon: NguonConcept; nguon_url: string | null; ma: string | null; prompt: string | null; ghi: string | null; trang_thai: TrangThaiConcept; ngay: string };
+/** moi → (anh bấm Chọn làm) chon = xếp hàng → máy iMac nhận: dang_lam → xong (đã SX + đăng chợ) | loi (ket_qua = câu lỗi); bo = anh bỏ. */
+export type TrangThaiConcept = 'moi' | 'chon' | 'dang_lam' | 'xong' | 'loi' | 'bo';
+export type Concept = { id: number; store_ma: string; ten: string; anh: string; nguon: NguonConcept; nguon_url: string | null; ma: string | null; prompt: string | null; ghi: string | null; trang_thai: TrangThaiConcept; ngay: string; ket_qua: string | null; doi_luc: string | null };
 export const NHAN_NGUON: Record<NguonConcept, string> = { nano: 'Nano Banana', anh: 'ảnh tải lên', url: 'từ URL', spy: 'từ spy' };
-export const NHAN_TT: Record<TrangThaiConcept, string> = { moi: 'mới', chon: '✓ đã chọn làm', bo: '✕ bỏ' };
+export const NHAN_TT: Record<TrangThaiConcept, string> = { moi: 'mới', chon: '⏳ chờ máy làm', dang_lam: '⚙ máy đang làm', xong: '✓ đã làm + đăng', loi: '✗ máy làm lỗi', bo: '✕ bỏ' };
 
-/** Nhóm 💡 Concept: đã chọn lên đầu, bỏ xuống cuối; trong cùng trạng thái giữ thứ tự mới → cũ. */
+const HANG_TT: Record<TrangThaiConcept, number> = { dang_lam: 0, loi: 1, chon: 2, moi: 3, xong: 4, bo: 5 };
+/** Nhóm 💡 Concept: máy đang làm / lỗi / chờ lên đầu, xong + bỏ xuống cuối; trong cùng trạng thái giữ thứ tự mới → cũ. */
 export function nhomConcept(ds: Concept[]): NhomStore {
-  const hang = (t: TrangThaiConcept) => (t === 'chon' ? 0 : t === 'moi' ? 1 : 2);
+  const hang = (t: TrangThaiConcept) => HANG_TT[t] ?? 3;
   const xep = [...ds].sort((a, b) => hang(a.trang_thai) - hang(b.trang_thai));
-  return { ma: 'concept', ten: '💡 Concept', mo_ta: 'ảnh ý tưởng mẫu mới: Nano Banana (sinh.mjs) hoặc thêm tay (ảnh / URL / spy)',
-    muc: xep.length ? xep.map((c) => ({ ten: c.ten, anh: c.anh, link: c.nguon_url ?? undefined, concept: { id: c.id, trang_thai: c.trang_thai },
-      phu: [NHAN_TT[c.trang_thai], NHAN_NGUON[c.nguon], c.ngay, c.ghi].filter(Boolean).join(' · '), chu: c.prompt ?? undefined }))
+  return { ma: 'concept', ten: '💡 Concept', mo_ta: 'ảnh ý tưởng mẫu mới: Nano Banana (sinh.mjs) hoặc thêm tay (ảnh / URL / spy). Bấm ✓ Chọn làm → máy iMac tự sản xuất + đăng lên các chợ (một mẫu / lượt, lượt 30 phút)',
+    muc: xep.length ? xep.map((c) => ({ ten: c.ten, anh: c.anh, link: c.nguon_url ?? undefined, concept: { id: c.id, trang_thai: c.trang_thai, ket_qua: c.ket_qua },
+      phu: [NHAN_TT[c.trang_thai] + (c.doi_luc && c.trang_thai !== 'moi' ? ` ${c.doi_luc}` : ''), c.trang_thai === 'loi' ? null : c.ket_qua, NHAN_NGUON[c.nguon], c.ngay, c.ghi].filter(Boolean).join(' · '), chu: c.prompt ?? undefined }))
       : [{ ten: 'Chưa có concept nào', chu: 'Bấm "+ Thêm" trên dòng 💡 Concept (tải ảnh / dán URL / chọn từ spy), hoặc sinh bằng Nano Banana: cd /Users/htuan/Me/earns/xuong-3d/_y-tuong && node sinh.mjs (iMac).' }] };
 }
 

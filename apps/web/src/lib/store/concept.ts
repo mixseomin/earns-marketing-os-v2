@@ -13,7 +13,8 @@ type Hang = Record<string, unknown>;
 
 export async function listConcept(): Promise<Concept[]> {
   try {
-    const r = await db().execute(sql`SELECT id, store_ma, ten, anh, nguon, nguon_url, ma, prompt, ghi, trang_thai, to_char(tao_luc AT TIME ZONE 'Asia/Ho_Chi_Minh', 'DD/MM/YYYY') AS ngay
+    const r = await db().execute(sql`SELECT id, store_ma, ten, anh, nguon, nguon_url, ma, prompt, ghi, trang_thai, to_char(tao_luc AT TIME ZONE 'Asia/Ho_Chi_Minh', 'DD/MM/YYYY') AS ngay,
+      ket_qua, to_char(doi_luc AT TIME ZONE 'Asia/Ho_Chi_Minh', 'HH24:MI DD/MM') AS doi_luc
       FROM store_concept ORDER BY tao_luc DESC, id DESC`);
     return [...r] as unknown as Concept[];
   } catch (e) {
@@ -63,6 +64,22 @@ export async function maConceptDaCo(store_ma: string, ma: string): Promise<boole
   return r.length > 0;
 }
 
-export async function doiTrangThai(id: number, tt: TrangThaiConcept): Promise<void> {
-  await db().execute(sql`UPDATE store_concept SET trang_thai = ${tt} WHERE id = ${id}`);
+/** Đổi trạng thái (+ câu kết quả của máy). Anh bấm lại Chọn làm sau lỗi thì xoá câu lỗi cũ. */
+export async function doiTrangThai(id: number, tt: TrangThaiConcept, ket_qua?: string | null): Promise<void> {
+  await db().execute(sql`UPDATE store_concept SET trang_thai = ${tt}, doi_luc = now(),
+    ket_qua = ${ket_qua === undefined ? (tt === 'chon' || tt === 'moi' ? null : sql`ket_qua`) : (ket_qua ?? null)} WHERE id = ${id}`);
+}
+
+/** Máy iMac nhận MỘT concept đang chờ (chon → dang_lam), cũ nhất trước; hai máy cùng hỏi không nhận trùng (SKIP LOCKED). */
+export async function nhanConcept(store_ma?: string | null): Promise<Concept | null> {
+  const r = await db().execute(sql`UPDATE store_concept SET trang_thai = 'dang_lam', doi_luc = now(), ket_qua = NULL
+    WHERE id = (SELECT id FROM store_concept WHERE trang_thai = 'chon' ${store_ma ? sql`AND store_ma = ${store_ma}` : sql``}
+      ORDER BY doi_luc NULLS FIRST, id LIMIT 1 FOR UPDATE SKIP LOCKED)
+    RETURNING id, store_ma, ten, anh, nguon, nguon_url, ma, prompt, ghi, trang_thai`);
+  return (r[0] as unknown as Concept | undefined) ?? null;
+}
+
+export async function listConceptTheoTT(tt: TrangThaiConcept): Promise<Concept[]> {
+  const r = await db().execute(sql`SELECT id, store_ma, ten, anh, nguon, ma, prompt, trang_thai, ket_qua, doi_luc FROM store_concept WHERE trang_thai = ${tt} ORDER BY id`);
+  return [...r] as unknown as Concept[];
 }

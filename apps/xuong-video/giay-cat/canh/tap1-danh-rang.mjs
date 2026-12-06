@@ -15,6 +15,7 @@ import { W, H, xuat, bongDat, doan, em } from '../dung.mjs';
 import { napNV, veNV } from '../con-roi.mjs';
 import { camXucTai, tuDong, apDung, khauHinh } from '../mat.mjs';
 import { chu, veLogo, tronNhac } from '../thuong-hieu/thuong-hieu.mjs';
+import { dungKho, tronLop, soatCam } from '../tieng-dong.mjs';
 
 const GOC = join(dirname(fileURLToPath(import.meta.url)), '..');
 const TAI = join(GOC, 'tai/mabel'), AM = join(TAI, 'tap1'), RA = join(GOC, 'ra');
@@ -54,6 +55,18 @@ const trong = (t, a, b) => t >= a && t < b;
 const noi = (n, t) => LOI.find((l) => l.nv === n && trong(t, l.a, l.b));
 const VAY_DAU = (t) => trong(t, 0.5, 3.6), VAY_CUOI = (t) => t >= 50.2;
 const lac = (t, f = 2.4) => Math.sin(t * Math.PI * 2 * f);
+
+// TIẾNG ĐỘNG: [giây, tiếng, giây kết nếu lặp] — tiếng ở kho chung (tieng-dong.mjs), cười = giọng của chính nhân vật.
+// Khớp đồ vật ở doVat(): lược 7.9–10.2 · ném bàn chải 13.0 → Tup bắt 13.7 · chải răng · phun 24.6 trúng kính 24.85 · cả nhà cười 25.5–27.
+const TIENG = [
+  [7.9, 'chai_toc', 10.2],
+  [12.9, 'cuoi:papa'], [13.1, 'cuoi:mama'], [13.0, 'nem'], [13.65, 'bat'],
+  [14.4, 'chai', 18.1], [18.2, 'chai', 19.9], [20.1, 'chai', 21.8],
+  [24.6, 'phun'], [24.85, 'toe'],
+  [25.5, 'cuoi:tup'], [25.65, 'cuoi:mabel'], [25.85, 'cuoi:mama'], [26.1, 'cuoi:papa'],
+  [30.3, 'ting'], [37.9, 'chai', 39.8],
+  [51.3, 'cuoi:mabel'], [51.35, 'cuoi:papa'], [51.4, 'cuoi:mama'],
+];
 
 // CẢM XÚC theo thời gian (mỗi nhân vật)
 const CAM = {
@@ -220,11 +233,12 @@ if (moc) {
   for (const g of moc.slice(6).split(',').map(Number)) { x.clearRect(0, 0, W, H); ve(x, g); writeFileSync(join(RA, `tap1-moc-${g}.png`), c.toBuffer('image/png')); }
   console.log('mốc xong');
 } else {
-  // tiếng: mỗi câu đặt đúng giây bắt đầu, trộn một rãnh
+  // tiếng: lời (mỗi câu đúng giây bắt đầu) + tiếng động, rồi nhạc chủ đề. Đoạn cười câm → dừng, không xuất bản thiếu tiếng.
+  const doanCam = soatCam(CAM, LOI, TIENG);
+  if (doanCam.length) { console.error('ĐOẠN CÂM:\n' + doanCam.join('\n')); process.exit(1); }
+  const moi = await dungKho(TIENG); if (moi) console.log(`sinh ${moi} tiếng mới vào kho`);
   const am = join(RA, 'tap1-thoai.wav');
-  const vao = LOI.flatMap((l) => ['-i', join(AM, `${l.tep}.mp3`)]);
-  const loc = LOI.map((l, i) => `[${i}]adelay=${Math.round(l.a * 1000)}|${Math.round(l.a * 1000)}[a${i}]`).join(';') + ';' + LOI.map((_, i) => `[a${i}]`).join('') + `amix=inputs=${LOI.length}:normalize=0,apad=whole_dur=${GIAY}[o]`;
-  execFileSync('ffmpeg', ['-v', 'error', '-y', ...vao, '-filter_complex', loc, '-map', '[o]', '-ac', '1', '-ar', '48000', am]);
+  tronLop({ loi: LOI.map((l) => ({ tep: join(AM, `${l.tep}.mp3`), a: l.a })), tieng: TIENG, giay: GIAY, ra: am });
   const tron = join(RA, 'tap1-am.wav');
   tronNhac(am, GIAY, tron, { to: [[0, 3.4], [51.8, GIAY]] });   // nhạc chủ đề: to lúc mở tựa + chào cuối, nền nhỏ dưới thoại
   const cam = join(RA, 'tap1-danh-rang.cam.mp4'), ra = join(RA, 'tap1-danh-rang.mp4');

@@ -5,6 +5,7 @@
 // Payload image2video bắt được 27/10: form-urlencoded, trả thẳng {success,uuid}. Upload: POST /library/upload/4 FormData{file,categoryId} → "OK".
 // Tài khoản: vault acct #677 (profile br htuan82). Chạy sau khi `br use 677` + `br goto https://app.videoexpress.ai/` (để có phiên trong tab).
 import { execFileSync } from 'node:child_process';
+import { join } from 'node:path';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, rmSync, statSync } from 'node:fs';
 
 import './videoexpress.mjs';   // gắn BR_PROFILE = profile riêng VideoExpress cho mọi lệnh br (chạy riêng vx-ke-chuyen cũng không phụ thuộc `br use` dùng chung)
@@ -18,11 +19,21 @@ const GAN_CSRF = `(()=>{if(window.__vxCsrf)return;const m=document.documentEleme
 // → "Execution context was destroyed" → vx-mot thoát mã 1, phiếu #182 #194 hỏng). Lỗi đó là tạm: chờ trang nạp xong rồi chạy lại lệnh, tối đa 4 lần.
 const LOI_TAM = /Execution context was destroyed|Cannot find context|Target page, context or browser has been closed|frame was detached/i;
 const nguDb = (ms: number) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+// TAB RƠI VỀ about:blank GIỮA CÁC LỆNH (06/12/2026: vx-mot --am nạp ảnh xong, tới lúc hỏi thư mục 'audio' thì phiên đã tự đóng → fetch đường tương đối
+// "Failed to parse URL from /library/…"). Kiểm trang một lần lúc đầu không đủ → mọi lệnh gặp lỗi này thì mở lại phiên (videoexpress.mjs mo) rồi chạy lại.
+const ROI_TAB = /Failed to parse URL from \//;
+const moLaiPhien = () => { try { execFileSync('node', [join(import.meta.dirname, 'videoexpress.mjs'), 'mo'], { stdio: ['ignore', 'inherit', 'inherit'], timeout: 300e3 }); } catch {} };
 export function brEval<T = unknown>(js: string): T {
   let out = '';
   for (let lan = 1; ; lan++) {
     try { out = execFileSync(BR, ['eval', '--main', `(${GAN_CSRF}, (${js}))`], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }); }
-    catch (e) { const o = String((e as { stdout?: string }).stdout ?? '') + String((e as Error).message); if (lan < 4 && LOI_TAM.test(o)) { nguDb(4000 * lan); continue; } throw e; }
+    catch (e) {
+      const o = String((e as { stdout?: string }).stdout ?? '') + String((e as Error).message);
+      if (lan < 4 && ROI_TAB.test(o)) { console.log(`  ! tab VideoExpress rơi khỏi app — mở lại phiên, chạy lại lệnh (lượt ${lan + 1})`); moLaiPhien(); continue; }
+      if (lan < 4 && LOI_TAM.test(o)) { nguDb(4000 * lan); continue; }
+      throw e;
+    }
+    if (lan < 4 && ROI_TAB.test(out)) { console.log(`  ! tab VideoExpress rơi khỏi app — mở lại phiên, chạy lại lệnh (lượt ${lan + 1})`); moLaiPhien(); continue; }
     if (lan < 4 && LOI_TAM.test(out)) { nguDb(4000 * lan); continue; }
     break;
   }

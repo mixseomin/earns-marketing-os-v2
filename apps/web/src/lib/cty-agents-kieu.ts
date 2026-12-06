@@ -21,7 +21,9 @@ export type DuPhien = { tom: { homNay: Khoang; bayNgay: Khoang; tatCa: Khoang };
 export type SuKien = { ts: string; luot: string | null; loai: string; tu: string | null; toi: string | null; tom: string };
 export type PhongSoDo = { id: string; ten: string; nguoi: { id: string; ten: string; chucDanh: string; vai: string; loai: string; kieu: TT['kieu']; ket: boolean; viec: string | null }[] };
 export type LanChay = { viec: string; tu: string | null; xong: string | null; ma: number | null; dai: string; tom: string; dang: boolean; mat: boolean; giao: boolean };
-export type HoSo = { agent: Agent; heartbeat: string; viecTuLam: { ma: string; ten: string; lich: string; gio: string | null }[]; viecMay: ViecMay[]; lan: LanChay[]; phien: PhienDoi[]; logsLoi: string | null };
+/** Não của agent (anh 06/12/2026): repo git kỹ năng / nguồn học (cty worker/nguon-git.mjs) + tên kỹ năng + tệp agent Claude Code nếu là subagent. */
+export type NaoAgent = { git: { repo: string; url: string; vi: string }[]; kyNang: string[]; agentCc: string | null };
+export type HoSo = { agent: Agent; heartbeat: string; nao?: NaoAgent; viecTuLam: { ma: string; ten: string; lich: string; gio: string | null }[]; viecMay: ViecMay[]; lan: LanChay[]; phien: PhienDoi[]; logsLoi: string | null };
 /** lệnh ghi — cty chạy ĐÚNG server action của bảng nhân sự (src/lib/nhip-chinh.ts) */
 export type LenhAgent =
   | { lenh: 'nhip'; id: string; bat: boolean }

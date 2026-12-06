@@ -15,7 +15,7 @@ const KET: Record<string, string> = { DA_SUA: 'đã sửa', KHONG_SUA: 'không s
 export function NganAgent() {
   const chu = useChuNgan('agent'); const [ag, datAg] = useShallowParam('ag', '');
   const [hs, setHs] = useState<HoSo | null>(null); const [admin, setAdmin] = useState(false); const [loi, setLoi] = useState(''); const [dang, chuyen] = useTransition();
-  const [tab, setTab] = useState<'viec' | 'lan' | 'phien'>('viec'); const [lan, setLan] = useState(0);
+  const [tab, setTab] = useState<'viec' | 'lan' | 'phien' | 'nao'>('viec'); const [lan, setLan] = useState(0);
   useEffect(() => {
     if (!chu || !ag) { setHs(null); return; }
     chuyen(async () => { const r = await hoSoAgent(ag); if (r.ok) { setHs(r.du); setAdmin(r.admin); setLoi(''); } else { setHs(null); setLoi(r.loi); } });
@@ -41,9 +41,10 @@ export function NganAgent() {
         ]} />
         {a.nhip.box && <SuaCa id={a.id} ca={a.nhip.ca ?? ''} diemDanh={a.nhip.diemDanh ?? ''} admin={admin} kiem={a.nhip.kiemMoi ?? 1} />}
         <Segmented size="sm" value={tab} onChange={setTab} options={[
-          { value: 'viec', label: `Việc (${hs!.viecTuLam.length + hs!.viecMay.length})` }, { value: 'lan', label: `Lần chạy (${hs!.lan.length})` }, { value: 'phien', label: `Phiên CLI (${hs!.phien.length})` }]} />
+          { value: 'viec', label: `Việc (${hs!.viecTuLam.length + hs!.viecMay.length})` }, { value: 'lan', label: `Lần chạy (${hs!.lan.length})` }, { value: 'phien', label: `Phiên CLI (${hs!.phien.length})` }, { value: 'nao', label: 'Não · Git nguồn' }]} />
         {tab === 'viec' && <ViecCua hs={hs!} admin={admin} />}
         {tab === 'lan' && <LanCua ds={hs!.lan} />}
+        {tab === 'nao' && <NaoCua hs={hs!} />}
         {tab === 'phien' && (hs!.logsLoi ? <BaoLoi loi={hs!.logsLoi} /> : <PhienCua ds={hs!.phien} />)}
       </div></SauLenh.Provider>}
     </Drawer>
@@ -98,4 +99,21 @@ function PhienCua({ ds }: { ds: PhienDoi[] }) {
   ];
   return ds.length ? <DataTable rows={ds} columns={cot} getRowKey={(p) => p.id} persistKey="ag-hs-phien" minWidth={0} locTuDong={false} timNgoai giuCot fixedLayout />
     : <div className="ag-mo ag-trong">Người này chưa có phiên Claude Code nào.</div>;
+}
+
+// NÃO · GIT NGUỒN (anh 06/12/2026 "agent nào não có git nào thì cũng có 1 mục để liệt kê danh sách đó ra khi xem chi tiết"):
+// repo git mà kỹ năng / luật của agent lấy từ đó (thư viện kỹ năng cty + nguon_git khai trong SOUL.md), tên kỹ năng, tệp agent Claude Code.
+function NaoCua({ hs }: { hs: HoSo }) {
+  const n = hs.nao;
+  if (!n) return <BaoLoi loi="cty.on.tc chưa trả phần não của agent (bản cty cũ) — chờ cty lên bản mới." />;
+  const cot: DataColumn<{ repo: string; url: string; vi: string }>[] = [
+    { key: 'repo', header: 'Repo git', align: 'left', cell: (r) => <a href={`https://href.li/?${r.url}`} target="_blank" rel="noreferrer">{r.repo}</a>, sortValue: (r) => r.repo },
+    { key: 'vi', header: 'Vì sao nằm trong não', align: 'left', cell: (r) => <span className="ag-mo">{r.vi}</span> },
+  ];
+  return <div className="ag-hs-phan">
+    {n.git.length ? <DataTable rows={n.git} columns={cot} getRowKey={(r) => r.repo} persistKey="ag-hs-nao" minWidth={0} locTuDong={false} timNgoai giuCot fixedLayout />
+      : <div className="ag-mo ag-trong">Chưa khai repo git nào cho não của người này (SOUL.md: skills / nguon_git).</div>}
+    {n.kyNang.length > 0 && <div className="ag-mo">Kỹ năng: {n.kyNang.join(' · ')}</div>}
+    {n.agentCc && <div className="ag-mo">Agent Claude Code: earns-marketing-os-v2/{n.agentCc}</div>}
+  </div>;
 }

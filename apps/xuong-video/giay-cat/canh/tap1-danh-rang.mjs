@@ -14,6 +14,7 @@ import { fileURLToPath } from 'node:url';
 import { W, H, xuat, bongDat, doan, em } from '../dung.mjs';
 import { napNV, veNV } from '../con-roi.mjs';
 import { camXucTai, tuDong, apDung, khauHinh } from '../mat.mjs';
+import { chu, veLogo, tronNhac } from '../thuong-hieu/thuong-hieu.mjs';
 
 const GOC = join(dirname(fileURLToPath(import.meta.url)), '..');
 const TAI = join(GOC, 'tai/mabel'), AM = join(TAI, 'tap1'), RA = join(GOC, 'ra');
@@ -157,10 +158,6 @@ function doVat(ctx, t, P) {
 }
 
 // CHỮ: phụ đề trên cùng (cảnh), thẻ chữ to (ôn), tựa
-function chu(ctx, s, x, y, co, { mau = '#fff8ec', vien = '#5a3418', mo = 1, day = 10 } = {}) {
-  ctx.save(); ctx.globalAlpha = mo; ctx.font = `bold ${co}px Helvetica, Arial, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.lineJoin = 'round'; ctx.lineWidth = day; ctx.strokeStyle = vien; ctx.strokeText(s, x, y); ctx.fillStyle = mau; ctx.fillText(s, x, y); ctx.restore();
-}
 function the(ctx, x, y, w, h, mo) {
   ctx.save(); ctx.globalAlpha = mo; ctx.shadowColor = 'rgba(40,25,10,0.35)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 5;
   ctx.fillStyle = '#fff6e6'; ctx.strokeStyle = '#e2a54a'; ctx.lineWidth = 6; ctx.beginPath(); ctx.roundRect(x - w / 2, y - h / 2, w, h, 28); ctx.fill(); ctx.stroke(); ctx.restore();
@@ -168,9 +165,14 @@ function the(ctx, x, y, w, h, mo) {
 function lopChu(ctx, t) {
   if (t < 4.0) {   // tựa
     const mo = Math.min(doan(t, 0.2, 0.7), 1 - doan(t, 3.4, 4.0)), nay = 1 + 0.06 * Math.sin(Math.PI * doan(t, 0.2, 0.8));
-    ctx.save(); ctx.translate(W / 2, 78); ctx.scale(nay, nay); the(ctx, 0, 0, 600, 130, mo);
-    chu(ctx, 'Brush Your Teeth!', 0, -16, 64, { mau: '#e2603c', vien: '#fff6e6', mo, day: 6 });
-    chu(ctx, 'with Mabel & Tup', 0, 36, 28, { mau: '#8a5a2e', vien: '#fff6e6', mo, day: 4 }); ctx.restore();
+    ctx.save(); ctx.translate(W / 2, 84); ctx.scale(nay, nay); the(ctx, 0, 0, 620, 150, mo);
+    veLogo(ctx, 0, -30, 50, { mo, nay: 1, t });
+    chu(ctx, 'Brush Your Teeth!', 0, 34, 54, { mau: '#e2603c', vien: '#fff6e6', mo, day: 6 }); ctx.restore();
+    return;
+  }
+  if (t > 51.4) {   // logo chào cuối, nhảy theo nhạc chủ đề
+    const mo = doan(t, 51.4, 51.9), nay = 1 + 0.08 * Math.sin(Math.PI * doan(t, 51.4, 51.9));
+    ctx.save(); ctx.translate(W / 2, 92); ctx.scale(nay, nay); the(ctx, 0, 0, 560, 130, mo); veLogo(ctx, 0, 0, 70, { mo, nay: 1, t }); ctx.restore();
     return;
   }
   if (trong(t, 32.2, 34.4)) {   // vào phần ôn
@@ -223,8 +225,10 @@ if (moc) {
   const vao = LOI.flatMap((l) => ['-i', join(AM, `${l.tep}.mp3`)]);
   const loc = LOI.map((l, i) => `[${i}]adelay=${Math.round(l.a * 1000)}|${Math.round(l.a * 1000)}[a${i}]`).join(';') + ';' + LOI.map((_, i) => `[a${i}]`).join('') + `amix=inputs=${LOI.length}:normalize=0,apad=whole_dur=${GIAY}[o]`;
   execFileSync('ffmpeg', ['-v', 'error', '-y', ...vao, '-filter_complex', loc, '-map', '[o]', '-ac', '1', '-ar', '48000', am]);
+  const tron = join(RA, 'tap1-am.wav');
+  tronNhac(am, GIAY, tron, { to: [[0, 3.4], [51.8, GIAY]] });   // nhạc chủ đề: to lúc mở tựa + chào cuối, nền nhỏ dưới thoại
   const cam = join(RA, 'tap1-danh-rang.cam.mp4'), ra = join(RA, 'tap1-danh-rang.mp4');
   await xuat(ve, GIAY, cam);
-  execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', cam, '-i', am, '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', '-shortest', ra]);
+  execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', cam, '-i', tron, '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', '-shortest', ra]);
   console.log(ra);
 }

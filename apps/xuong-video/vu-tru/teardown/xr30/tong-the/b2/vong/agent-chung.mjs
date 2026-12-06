@@ -40,7 +40,7 @@ const XOA = ['r', 'm'].join('');
 const CAM = ['WebFetch', 'WebSearch', 'Bash(curl:*)', `Bash(${XOA}:*)`, 'Bash(git push:*)', 'Bash(git reset:*)', 'Bash(git checkout:*)', 'Bash(git revert:*)', 'Bash(git stash:*)', 'Bash(git clean:*)', 'Bash(cat:*)', 'Bash(printenv:*)', 'Bash(env:*)'];
 
 /** Một phiên Claude Code trong repo riêng của agent. ten = mã nhân sự cty (uyen / nhan / truong …), model đọc từ hồ sơ cty. so = sổ { phien: [] } để cộng tiền. */
-export function chayAgent(so, ten, repo, loiGiao, { themQuyen = [], cam = '', phutToiDa = 30 } = {}) {
+export function chayAgent(so, ten, repo, loiGiao, { themQuyen = [], cam = '', phutToiDa = 30, theoDoi = null } = {}) {
   const { model, ten: tenNguoi, fm } = quaCong(ten, { goi: fileURLToPath(import.meta.url), cay: repo });   // ném lỗi = cổng cty từ chối
   const caiDat = `/tmp/xr30-cai-dat-${ten}.json`;
   fs.writeFileSync(caiDat, JSON.stringify({ hooks: { PreToolUse: [{ matcher: 'Write|Edit|MultiEdit|NotebookEdit', hooks: [{ type: 'command', command: path.join(T, 'gac-repo.sh') }] }, { matcher: 'Read', hooks: [{ type: 'command', command: path.join(T, 'gac-anh.sh') }] }, { matcher: 'Bash', hooks: [{ type: 'command', command: path.join(T, 'gac-lenh.sh') }] }] } }));
@@ -51,7 +51,7 @@ export function chayAgent(so, ten, repo, loiGiao, { themQuyen = [], cam = '', ph
   const viecCty = String(fm.viec_chung ?? 'việc ngoài').replace(/\s+#.*$/, '').trim(); baoCty(ten, `▶ bắt đầu: ${viecCty}`);
   return new Promise((ok) => {
     const c = spawn('claude', ['-p', LUAT_LENH + loiGiao, '--model', model, '--output-format', 'stream-json', '--verbose', '--permission-mode', 'dontAsk', '--setting-sources', 'project,local',
-      '--settings', caiDat, '--strict-mcp-config', '--allowedTools', ...CHO, ...themQuyen, '--disallowedTools', ...CAM], { cwd: repo, env });
+      '--settings', caiDat, '--strict-mcp-config', '--allowedTools', ...CHO, ...themQuyen, '--disallowedTools', ...CAM], { cwd: repo, env, stdio: ['ignore', 'pipe', 'pipe'] });   // stdin đóng: phiên chờ stdin 3 giây rồi in cảnh báo, bị tính thành LỖI (Nhân 14:48)
     // TỪNG BƯỚC (anh 06/12/2026 "làm sao thấy chi tiết việc từng con đang làm"): stream-json → mỗi công cụ agent gọi thành một dòng
     // trong T/buoc-<ten>.log + nhật ký điều phối; bước mới nhất đẩy lên cty dạng '◆' (bảng agents hiện thay cho tên việc, ≥30 giây một lần).
     let out = '', err = '', du = '', j = null, baoLuc = 0; const nkBuoc = path.join(T, `buoc-${ten}.log`);
@@ -66,15 +66,24 @@ export function chayAgent(so, ten, repo, loiGiao, { themQuyen = [], cam = '', ph
       else if (e.type === 'assistant') for (const x of e.message?.content ?? []) { if (x.type === 'tool_use') buoc(moTa(x)); else if (x.type === 'text' && x.text?.trim()) buoc(`nghĩ: ${x.text.trim().replace(/\s+/g, ' ').slice(0, 140)}`); } } });
     c.stderr.on('data', (b) => { err += b; });
     const hen = setTimeout(() => c.kill('SIGTERM'), phutToiDa * 60e3);
+    // TIẾN TRIỂN (anh 06/12/2026 "phải show được tiến triển, không tiến được thì dừng tìm giải pháp khác"): theoDoi = { tep, diem(json) → { d, chu }, phutKhongTien }.
+    // Mỗi lần agent ghi lại tệp đo → một dòng 📈 (nhật ký bước + bảng cty); điểm tốt nhất đứng yên quá phutKhongTien phút → giết phiên, kq.khong_tien.
+    let tot = -Infinity, tTot = t0, mt = 0, khongTien = false;
+    const xem = theoDoi && setInterval(() => {
+      try { const m = fs.statSync(theoDoi.tep).mtimeMs; if (m > mt && m > t0) { mt = m; const { d, chu } = theoDoi.diem(JSON.parse(fs.readFileSync(theoDoi.tep, 'utf8')));
+        if (d > tot + 0.5) { tot = d; tTot = Date.now(); } baoLuc = 0; buoc(`📈 đo: ${chu} · tốt nhất ${tot}`); } } catch { /* tệp chưa có / đang ghi dở — lần sau đọc */ }
+      if (!khongTien && Date.now() - tTot > theoDoi.phutKhongTien * 60e3) { khongTien = true; baoLuc = 0;
+        buoc(`⛔ ${theoDoi.phutKhongTien} phút không tiến (tốt nhất ${tot}) — dừng phiên`); c.kill('SIGTERM'); }
+    }, 20e3);
     // Nhịp sống mỗi 2 phút: agent chạy lâu mà điều phối im thì han-chay --im coi là treo và giết cả nhóm (06/12/2026 13:20 lượt dựng 1 chết đúng như vậy).
     const song = setInterval(() => log(`… ${ten} đang chạy ${Math.round((Date.now() - t0) / 60e3)} phút`), 120e3);
     c.on('close', (st) => {
-      clearTimeout(hen); clearInterval(song);
+      clearTimeout(hen); clearInterval(song); if (xem) clearInterval(xem);
       if (!j) j = { result: out.slice(-1500), loi: err.slice(-1500) };
       const u = j.usage ?? {}, cong = tienCong(ten, t0);
       const kq = { ten, model, phut: Math.round((Date.now() - t0) / 6000) / 10, luot_goi: j.num_turns ?? null, loi: j.is_error || st ? (j.loi ?? j.result ?? `thoát ${st}`) : null,
         token: { vao: (u.input_tokens ?? 0) + (u.cache_read_input_tokens ?? 0) + (u.cache_creation_input_tokens ?? 0), ra: u.output_tokens ?? 0 }, cong,
-        tu_choi: (j.permission_denials ?? []).map((d) => `${d.tool_name} ${JSON.stringify(d.tool_input).slice(0, 120)}`), ket: String(j.result ?? '').slice(-800) };
+        tu_choi: (j.permission_denials ?? []).map((d) => `${d.tool_name} ${JSON.stringify(d.tool_input).slice(0, 120)}`), ket: String(j.result ?? '').slice(-800), khong_tien: khongTien, diem_tot: Number.isFinite(tot) ? tot : null };
       log(`■ ${ten}: ${kq.phut} phút · ${kq.luot_goi} lượt · $${cong?.usd ?? '?'}${kq.loi ? ' · LỖI ' + String(kq.loi).slice(0, 160) : ''}`);
       baoCty(ten, `${kq.loi ? `✗ lỗi mã ${st || 1}` : '■ xong'} sau ${Math.max(1, Math.round(kq.phut))} phút · ${viecCty} · ${kq.luot_goi ?? '?'} lượt · $${cong?.usd ?? '?'}`);
       so.phien.push(kq); ok(kq);

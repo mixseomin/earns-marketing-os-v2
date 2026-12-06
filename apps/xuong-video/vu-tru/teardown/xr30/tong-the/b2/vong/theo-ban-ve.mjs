@@ -7,6 +7,7 @@ import path from 'node:path';
 import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { T, KY, PY, BLENDER, log, git, docJ, ghiJ, chayAgent, tienDaTieu, VND_USD } from './agent-chung.mjs';
+import { baoCty } from '/Users/htuan/Me/GitHub/cty/may/cong-agent.mjs';
 
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
 const PHA = process.argv[2] ?? 'doc';
@@ -66,6 +67,16 @@ if (PHA === 'do-bong-2') {
     + 'Dòng cuối: KET top IoU <n>% · rear IoU <n>% · tu_kiem <đạt>/<tổng>.', { phutToiDa: 25 });
   SO.ket = kq; SO.commit = git(R, 'log', '--oneline', '-1'); log(SO.commit);
 }
+if (PHA === 'do-bong-3') {
+  // do-bong-2 làm mặt nạ bản vẽ THỦNG: vệt sáng trắng trong thân xe bị tính là nền → trần IoU top 91,2% < cổng 95%, Trường không bao giờ qua (đo 06/12/2026 14:55).
+  const R = `${KY}/xr30-do`;
+  const kq = await chayAgent(SO, 'nhan', R,
+    'Sửa cong-cu/do_bong.py, phần mặt nạ BẢN VẼ (cả top lẫn rear). Lỗi hiện tại: phân loại theo màu từng điểm nên mọi vệt sáng / mảng trắng BÊN TRONG thân xe (mặt kính, mép tấm, đèn, vùng tô sáng) bị tính là nền → mask-ve-top.png thủng lỗ chỗ; một bản dựng đặc hoàn hảo cũng chỉ đạt IoU 91,2% ở top. '
+    + 'Cách đúng: (1) tách điểm xe như hiện tại, bỏ dải đất cuối như hiện tại; (2) LẤP mọi lỗ kín (vùng nền không nối ra mép ảnh) có diện tích < 3% diện tích hộp xe; lỗ lớn hơn thì giữ là nền (khoảng gầm giữa bánh ở rear nối ra mép dưới sau khi bỏ dải đất nên vẫn là nền); (3) đóng khe nét vẽ 1–2 điểm trước khi lấp để vệt sáng chạm mép thân cũng được lấp. '
+    + 'Kiểm: chạy python3 cong-cu/do_bong.py như so-tay.md ra ra/bong/; chạy python3 /Users/htuan/Me/GitHub/earns-marketing-os-v2/apps/xuong-video/vu-tru/teardown/xr30/tong-the/b2/vong/tran_thuoc.py ra/bong → trần top và rear đều ≥ 99; thu nhỏ mask-ve-top.png / mask-ve-rear.png rồi xem: thân xe đặc, khoảng gầm giữa bánh rear vẫn trắng, không dính thước / chữ. Thêm ca tu_kiem: hình có lỗ nhỏ trong thân → được lấp; hình có vùng trắng lớn nối mép dưới → không lấp. Cập nhật so-tay.md. Commit message MỘT dòng. '
+    + 'Dòng cuối: KET tran top <n>% · tran rear <n>% · tu_kiem <đạt>/<tổng>.', { phutToiDa: 25 });
+  SO.ket = kq; SO.commit = git(R, 'log', '--oneline', '-1'); log(SO.commit);
+}
 if (PHA === 'dung') {
   // Máy dựng (repo xr30-dung): sửa khoi.py tới khi mọi dòng bảng trong dung sai. Bảng + bộ đo chép vào và KHOÁ ghi;
   // điều phối đo lại bằng BẢN GỐC của bộ đo (repo xr30-do) sau mỗi lượt — không tin con số agent tự báo.
@@ -99,21 +110,34 @@ if (PHA === 'dung') {
     log(`CỔNG ${nhan}: ${anh}`); return { anh, bong };
   };
   SO.truoc = doLai('truoc'); { const c = cong('truoc'); SO.anh_truoc = c.anh; SO.truoc.bong = c.bong; } luu();
+  // Tầng 1 — TRẦN THƯỚC: bản dựng đặc tốt nhất cũng chỉ trùng tới mức này; trần < cổng thì không cho dựng, sửa thước trước.
+  SO.tran = JSON.parse(execFileSync(PY, ['-I', path.join(T, 'tran_thuoc.py'), path.dirname(SO.truoc.bong.json)], { encoding: 'utf8' })); luu();
+  log(`trần thước: top ${SO.tran.top}% · rear ${SO.tran.rear}% (cổng ${NGUONG}%)`);
+  const diemMin = (b) => Math.min(b.top, b.rear);
+  if (SO.tran.top < NGUONG || SO.tran.rear < NGUONG) { SO.ket_thuc = 'tran_thuoc'; log(`⛔ THƯỚC KHÔNG CHO ĐẠT ${NGUONG}% — không chạy Trường; sửa mặt nạ bản vẽ trước (pha do-bong-3)`);
+    baoCty('truong', `◆ XR-30 Scorpion 3D: ⛔ thước trần top ${SO.tran.top}% · rear ${SO.tran.rear}% < ${NGUONG}% — chờ sửa thước`); }
   const LUOT = Number(arg('--luot', 1));
-  for (let n = 1; n <= LUOT; n++) {
+  for (let n = 1; n <= LUOT && !SO.ket_thuc; n++) {
+    const truocLuot = SO.sau ?? SO.truoc;
     const kq = await chayAgent(SO, 'truong', R,
       `Lượt ${n}: đọc CLAUDE.md, làm đúng "Mỗi lượt". Hiện bảng ${(SO.sau ?? SO.truoc).dat}/${SO.truoc.tong} dòng đạt · dáng top IoU ${(SO.sau ?? SO.truoc).bong.top}% · rear IoU ${(SO.sau ?? SO.truoc).bong.rear}%. `
       + `CỔNG (anh chốt): top IoU ≥ ${NGUONG}% VÀ rear IoU ≥ ${NGUONG}% VÀ bảng ${SO.truoc.tong}/${SO.truoc.tong}. Đo dáng: chạy Blender rồi python3 -I cong-cu/do_bong.py --ve-top vao/bong/top.png --ve-rear vao/bong/rear.png --dung-top xem-top.png --dung-rear xem-rear.png --thuoc vao/bong/thuoc-top-rear.json --khoi khoi.json --nen-top 206,212,218 --nen-rear 206,212,218 --ra thu/bong `
       + `→ thu/bong/bong-top.png, bong-rear.png (xanh = bản vẽ có mà xe chưa có → thêm / nới khối; đỏ = xe thừa → bớt / thu). Thu nhỏ hai ảnh khác biệt rồi xem, sửa HÌNH khối (bo góc, vát, loe hông, giảm chấn, bệ phóng…) cho bóng khớp, giữ bảng không trượt. Lặp đo–sửa tới khi qua cổng, rồi commit. Dòng cuối: KET DAT <n>/<N> · top <n>% · rear <n>%.`,
-      { phutToiDa: 40, cam: 'vao/:cong-cu/do_bang.py:cong-cu/do_bong.py:camera-pc.json:de/', themQuyen: [`Bash(${BLENDER}:*)`] });
+      { phutToiDa: 40, theoDoi: { tep: `${R}/thu/bong/do-bong.json`, phutKhongTien: 15, diem: (j) => ({ d: Math.min(j.top.iou_pct, j.rear.iou_pct), chu: `top ${j.top.iou_pct}% · rear ${j.rear.iou_pct}%` }) }, cam: 'vao/:cong-cu/do_bang.py:cong-cu/do_bong.py:camera-pc.json:de/', themQuyen: [`Bash(${BLENDER}:*)`] });
     SO.sau = doLai(`sau-${n}`); SO.sau.commit = git(R, 'log', '--oneline', '-1'); SO.sau.agent_bao = kq.ket.split('\n').pop(); { const c = cong(`sau-${n}`); SO.sau.anh = c.anh; SO.sau.bong = c.bong; } luu();
+    // Tầng 2 — TIẾN SAU MỖI LƯỢT (điều phối đo lại bằng bộ đo gốc): điểm = min(top, rear); tăng < 1 điểm hoặc trong lượt đứng yên 15 phút → dừng vòng.
+    const tien = Math.round((diemMin(SO.sau.bong) - diemMin(truocLuot.bong)) * 10) / 10;
+    const dongTien = `lượt ${n}: top ${truocLuot.bong.top}→${SO.sau.bong.top}% · rear ${truocLuot.bong.rear}→${SO.sau.bong.rear}% · bảng ${SO.sau.dat}/${SO.sau.tong} · tiến ${tien >= 0 ? '+' : ''}${tien} điểm`;
+    (SO.tien_trien ??= []).push(dongTien); luu(); log(`📈 ${dongTien}`); baoCty('truong', `◆ XR-30 Scorpion 3D: 📈 ${dongTien}`);
     if (SO.sau.dat === SO.sau.tong && SO.sau.bong.top >= NGUONG && SO.sau.bong.rear >= NGUONG) { log(`✓ QUA CỔNG ${NGUONG}% ở lượt ${n}`); break; }
+    if (kq.khong_tien || tien < 1) { SO.ket_thuc = 'khong_tien'; log(`⛔ KHÔNG TIẾN (${kq.khong_tien ? 'đứng yên 15 phút trong lượt' : `chỉ ${tien} điểm`}) — dừng vòng, cần giải pháp khác`);
+      baoCty('truong', `◆ XR-30 Scorpion 3D: ⛔ không tiến ở lượt ${n} (${tien} điểm) — dừng, cần giải pháp khác`); break; }
   }
 }
 SO.tien = { usd: tienDaTieu(SO), vnd: Math.round(tienDaTieu(SO) * VND_USD) }; luu();
 log(`tiền: $${SO.tien.usd} ≈ ${SO.tien.vnd}₫ · sổ ${SO_F}`);
 // Nhật ký worlds (worlds.on.tc #thu-vien/xe-scorpion-xr30-v2) — mỗi pha một dòng, rồi DỪNG chờ anh duyệt.
-const tom = PHA === 'dung' ? `dựng theo bản vẽ: ĐẠT ${SO.truoc.dat}/${SO.truoc.tong} → ${SO.sau?.dat ?? '?'}/${SO.truoc.tong} · dáng top ${SO.truoc.bong?.top}→${SO.sau?.bong?.top ?? '?'}% rear ${SO.truoc.bong?.rear}→${SO.sau?.bong?.rear ?? '?'}%`
+const tom = PHA === 'dung' ? `${SO.ket_thuc ? `⛔ ${SO.ket_thuc} · ` : ''}dựng theo bản vẽ: ĐẠT ${SO.truoc.dat}/${SO.truoc.tong} → ${SO.sau?.dat ?? '?'}/${SO.truoc.tong} · dáng top ${SO.truoc.bong?.top}→${SO.sau?.bong?.top ?? '?'}% rear ${SO.truoc.bong?.rear}→${SO.sau?.bong?.rear ?? '?'}%`
   : PHA.startsWith('do') ? `máy đo ${PHA === 'do' ? 'bảng' : 'dáng'}: ${String(SO.ket?.ket ?? '').split('\n').pop()}` : `bảng kích thước: ${SO.bang?.so_hang ?? '?'} dòng`;
 try { execFileSync('python3', [path.join(T, '..', '..', 'tien_do.py'), 'ghi', `Theo bản vẽ · ${PHA} — ${tom} · ${SO.tien.vnd}₫ — chờ anh duyệt`], { encoding: 'utf8' }); }
 catch (e) { log('✗ ghi sổ worlds: ' + String(e.message).slice(0, 200)); }

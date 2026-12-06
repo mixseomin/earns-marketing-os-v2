@@ -33,6 +33,14 @@ const LOI_DOC = {
     + 'Việc: (A) đo lại trên TOP rộng tổng (mép ngoài bánh trái–phải) bằng px/51,71; đo REAR rộng tổng px và cao tổng px, px/m REAR = px rộng REAR / rộng tổng TOP. (B) Tính lại MỌI dòng ra/bang.json có trục y (từ TOP hoặc REAR) và trục z (từ REAR) theo thước mới — số đang theo thước riêng trục cũ đều sai. Dòng trục x giữ nguyên (thước dọc không đổi). '
     + '(C) Thêm vào cong-cu/kiem-bang.py luật: tỉ lệ rộng tổng / dài tổng của bảng phải bằng tỉ lệ px của TOP (310/424) sai ≤ 3%, và cao tổng / rộng tổng bằng tỉ lệ px REAR (242/485) sai ≤ 3%; chứng minh luật ĐỎ trên bảng cũ (rộng 3,6) rồi XANH sau sửa. (D) Ghi mâu thuẫn tờ thông số 3,6 / 3,2 vào ra/xung-dot.md. (E) git add -A, commit một dòng. '
     + 'Dòng cuối: KET <số dòng> dòng · rộng tổng <m> · cao tổng <m> · luật tỉ lệ: đỏ trên bảng cũ <có/không> · xanh sau sửa <có/không>.',
+  // Lượt 5 — dựng lượt 3 đứng yên ở top 76 / rear 75 dù bảng ĐẠT 83/87: kiem_bang.py (điều phối) đỏ 48 dòng — giá trị ≠ px / thước ghi ngay bên cạnh
+  // (than-loi-rong 172 px / 51,71 = 3,33 m mà ghi 1,20; banh-duong-kinh 125 / 80,9 = 1,55 mà ghi 1,92), dòng bánh không có số px, 33 dòng kế thừa / phối cảnh.
+  'doc-5': 'Lượt 5: bảng ra/bang.json KHÔNG theo hình vẽ. Điều phối kiểm bằng python3 -I /Users/htuan/Me/GitHub/earns-marketing-os-v2/apps/xuong-video/vu-tru/teardown/xr30/tong-the/b2/vong/kiem_bang.py ra/bang.json <thước> '
+    + '(thước = /Users/htuan/may-ky-su/xr30-do/vao/bong/thuoc-top-rear.json: TOP 51,71 px/m khung [9,5,319,429], REAR 80,9 px/m khung [4,0,489,242]) → đỏ 48 dòng. Chạy nó trước để thấy danh sách. '
+    + 'Luật của cổng: dòng nguồn top/rear ghi cach_do đúng dạng "TOP <N> px / 51,71 px/m" hoặc "REAR <N> px / 80,9 px/m", N đo TRÊN ẢNH bằng script (không ước), từ gốc tọa độ của bảng (x từ mũi xe = mép trên khung TOP; z từ mặt đất = đáy khung REAR; y từ trục giữa), và |gia_tri| = N / px/m. '
+    + 'Việc: (A) đo lại TỪ ẢNH mọi dòng đỏ: ảnh /Users/htuan/may-ky-su/xr30-do/vao/bong/top.png và rear.png; viết script cong-cu/do-px.py in số px cho từng phép đo (cột/hàng mép) để soát lại được. (B) Dòng nguồn ke-thua / phoi-canh mà bộ phận NHÌN THẤY trên TOP (trục x, y) hoặc REAR (trục y, z) → đo lại từ hình, đổi nguồn top/rear; chỉ giữ phối cảnh cho phần không thấy ở hai hình. Đặc biệt bánh: đường kính (REAR cao lốp), bề rộng một lốp (TOP), tâm từng trục (TOP), tâm trái/phải y (TOP) — ba cặp bánh nhìn rõ trên TOP. '
+    + '(C) Chạy lại kiem_bang.py tới khi "dat": true, chạy cả cong-cu/kiem-bang.py của mình. (D) git add -A, commit một dòng. '
+    + 'Dòng cuối: KET <số dòng> dòng · kiem_bang <dat true/false> · nguồn top <n> rear <n> phối cảnh <n> · đường kính bánh <m> · rộng lốp <m> · tâm bánh y ±<m>.',
 };
 if (LOI_DOC[PHA]) {
   const R = `${KY}/xr30-bang`;
@@ -44,6 +52,9 @@ if (LOI_DOC[PHA]) {
   const nguon = b.hang.reduce((m, h) => ((m[h.nguon] = (m[h.nguon] ?? 0) + 1), m), {});
   SO.bang = { so_hang: b.hang.length, sai_mau: thieu.map((h) => h.id), nguon, commit: git(R, 'log', '--oneline', '-1') };
   log(`bảng: ${b.hang.length} dòng · sai mẫu ${thieu.length} · nguồn ${JSON.stringify(nguon)} · ${SO.bang.commit}`);
+  try { SO.kiem_bang = JSON.parse(execFileSync(PY, ['-I', path.join(T, 'kiem_bang.py'), `${R}/ra/bang.json`, `${KY}/xr30-do/vao/bong/thuoc-top-rear.json`], { encoding: 'utf8' })); }
+  catch (e) { SO.kiem_bang = JSON.parse(e.stdout); }
+  luu(); log(`điều phối kiểm bảng theo hình: ${SO.kiem_bang.dat ? 'ĐẠT' : `ĐỎ ${SO.kiem_bang.so_loi} dòng`} · ngoài hình ${SO.kiem_bang.ngoai_hinh}`);
 }
 if (PHA === 'do') {
   // Máy đo (repo xr30-do): viết bộ đo xác định bảng ↔ khoi.json + tự kiểm biết báo sai. Người điều phối phá thử lại sau.
@@ -140,6 +151,10 @@ if (PHA === 'dung') {
   // Máy dựng (repo xr30-dung): sửa khoi.py tới khi mọi dòng bảng trong dung sai. Bảng + bộ đo chép vào và KHOÁ ghi;
   // điều phối đo lại bằng BẢN GỐC của bộ đo (repo xr30-do) sau mỗi lượt — không tin con số agent tự báo.
   const R = `${KY}/xr30-dung`, BANG = `${KY}/xr30-bang/ra/bang.json`, DO = `${KY}/xr30-do/cong-cu/do_bang.py`;
+  // Tầng 0 — BẢNG THEO HÌNH: bảng có giá trị ≠ px / thước thì dựng khớp bảng vẫn lệch hình (lượt 3 đứng yên 76/75 vì thế).
+  try { SO.kiem_bang = JSON.parse(execFileSync(PY, ['-I', path.join(T, 'kiem_bang.py'), BANG, `${KY}/xr30-do/vao/bong/thuoc-top-rear.json`], { encoding: 'utf8' })); }
+  catch (e) { SO.kiem_bang = JSON.parse(e.stdout); }
+  if (!SO.kiem_bang.dat) { SO.ket_thuc = 'bang_lech_hinh'; luu(); log(`⛔ BẢNG KHÔNG THEO HÌNH VẼ (${SO.kiem_bang.so_loi} dòng giá trị ≠ px / thước) — không chạy Trường; chạy pha doc-5`); process.exit(2); }
   fs.copyFileSync(BANG, `${R}/vao/bang.json`); fs.copyFileSync(DO, `${R}/cong-cu/do_bang.py`);
   // Cổng DÁNG (anh 06/12/2026 "95% trùng mới đc"): bộ so bóng của máy đo, chép vào + khoá ghi như bộ đo bảng.
   const DO_BONG = `${KY}/xr30-do/cong-cu/do_bong.py`, VB = `${KY}/xr30-do/vao/bong`, NGUONG = Number(arg('--nguong', 95));

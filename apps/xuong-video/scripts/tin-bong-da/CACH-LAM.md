@@ -10,6 +10,11 @@ United this Season" của Body Animation (597K lượt xem).
    mỗi khoảng 1–1,6 giây đổi một trạng thái hoặc ăn một đòn mới, to dần, rồi lật cuối.
    Dài 12–15 giây. Mẫu đạt: `mau-cho-20261205.html` (COVENTRY WAITING FOR UNITED 😂).
    Hai bản 05/12 trước (chuỗi sự kiện xe → sân → bảng) bị chê là "thiên về kể truyện".
+00. **MU luôn là nhân vật chính** (cầu thủ, HLV hoặc fan MU). Đội khác chỉ là vai phụ.
+   Bản lấy cầu thủ Coventry làm trung tâm bị anh chửi. Mẫu chuẩn: `mau-mu-cho-thang-20261205.html`
+   (UNITED WAITING FOR A LEAGUE WIN 😂). `mau-cho-20261205.html` chỉ giữ để tham khảo khuôn.
+000. Xuất video xong phải **xoá khung PNG ngay trong cùng lệnh**. Ngày 06/12/2026, khung của
+   6 bản (nhân đôi qua scratch-keep) làm đầy ổ iMac, máy không chạy nổi lệnh nào.
 
 1. **Không lồng tiếng.** Người xem không cần nghe vẫn phải hiểu. Chữ trên hình chỉ là thanh
    tiêu đề, tỉ số và vài nhãn ngắn ("+3 HOURS", "STILL 18TH 😂").

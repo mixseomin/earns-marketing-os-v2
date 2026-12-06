@@ -1,0 +1,48 @@
+<!doctype html>
+<!-- MẪU khuôn reel "không kể chuyện" (06/12/2026): COVENTRY WAITING FOR UNITED — một khung, một nhân vật đổi trạng thái mỗi 1,6 giây, lật cuối. Chụp: node chup.mjs mau-cho-20261205.html <thư-mục> video 13 -->
+<html><head><meta charset="utf-8">
+<style>
+html,body{margin:0;background:#000}
+#k{position:relative;width:1080px;height:1920px;overflow:hidden;background:#cdb99a}
+#k *{position:absolute}
+#bg{left:0;top:0;width:1080px;height:1920px;object-fit:cover}
+#lop{left:0;top:0;width:1080px;height:1920px}
+.s{transform-origin:50% 100%;filter:drop-shadow(0 22px 20px rgba(0,0,0,.45))}
+#tit{left:50px;right:50px;top:110px;height:120px;background:#fff;border-radius:22px;box-shadow:0 10px 0 rgba(0,0,0,.25);font:900 48px/120px "Arial Black",Arial;color:#1b1b1b;text-align:center;letter-spacing:-1px;white-space:nowrap}
+.kim{background:#1b1b1b;border-radius:6px;transform-origin:50% 100%}
+.bang{background:#2a1a10;color:#fff;font:900 76px/1 "Arial Black";padding:24px 40px;border-radius:24px;border:6px solid #fff3d6;white-space:nowrap}
+.bui{border-radius:50%;background:#f3ead8}
+.bong{font:900 120px/1 "Arial Black"}
+</style></head><body>
+<div id="k"><img id="bg" src="https://img.on.tc/xuong-video/kenh/tin-bong-da/tai-san/cho/bc-ham.jpg"><div id="lop"></div>
+<div id="tit">COVENTRY WAITING FOR UNITED 😂</div></div>
+<script>
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)), eo=k=>1-Math.pow(1-cl(k),3), pha=(t,a,b)=>cl((t-a)/(b-a));
+const pop=k=>{k=cl(k);return k<.55?eo(k/.55)*1.18:1.18-.18*eo((k-.55)/.45)};
+const lop=document.getElementById('lop'), AR={}; let out='';
+function s(src,x,y,h,o={}){const a=AR[src]||.66,w=h*a;out+=`<img class="s" src="https://img.on.tc/xuong-video/kenh/tin-bong-da/tai-san/cho/${src}.png" style="left:${x-w/2}px;top:${y-h}px;height:${h}px;width:${w}px;transform:translate(${o.dx||0}px,${o.dy||0}px) rotate(${o.r||0}deg) scale(${o.sx||1},${o.sy||1})">`;}
+function bui(x,y,k){if(k<=0||k>=1)return;for(let i=0;i<8;i++){const a=i/8*6.28,d=60+260*eo(k),r=110*(1-k)+30;out+=`<div class="bui" style="left:${x+Math.cos(a)*d-r}px;top:${y+Math.sin(a)*d*.7-r}px;width:${2*r}px;height:${2*r}px;opacity:${1-k}"></div>`;}}
+// nhịp: [từ giây, dáng, cao]
+const NHIP=[[0,'cov-dongho',1000],[1.6,'cov-ngap',1040],[3.2,'cov-rau',1000],[4.8,'cov-gia',900],[6.6,'cov-xuong',900],[10.2,'cov-dong_xuong',620]];
+const SUT=[8.4,9.1,9.8];
+function ve(t){out='';
+  // đồng hồ trên tường quay nhanh dần (thời gian trôi)
+  const vong=t<10.2?(t*t*0.9):(10.2*10.2*0.9);
+  let j=0;for(let i=0;i<NHIP.length;i++) if(t>=NHIP[i][0]) j=i;
+  const [t0,d,h]=NHIP[j], l=t-t0;
+  let o={};
+  if(d==='cov-dongho') o.r=Math.sin(t*9)*1.5;
+  if(d==='cov-ngap') o.sy=1+.03*Math.sin(l*4);
+  if(d==='cov-rau') o.r=Math.sin(t*7)*1;
+  if(d==='cov-gia'||d==='cov-xuong') o.sy=1+.01*Math.sin(l*2.5);
+  // ba quả bóng bay từ cửa sân bên trái trúng bộ xương
+  if(d==='cov-xuong'){const tr=SUT.filter(x=>t>=x+.35).length;const g=SUT.find(x=>t>=x+.35&&t<x+.6);if(g!==undefined){o.dx=(1-pha(t,g+.35,g+.6))*40;o.r=(1-pha(t,g+.35,g+.6))*8;}}
+  s(d,640,1660,h,o);
+  bui(640,1250,pha(l,0,.45));
+  for(const x of SUT){const k=pha(t,x,x+.35);if(k>0&&k<1)out+=`<div class="bong" style="left:${40+k*560}px;top:${1050+ (k*k)*120 - Math.sin(k*3.14)*120}px;transform:rotate(${k*720}deg)">⚽</div>`;}
+  if(t>=10.8){out+=`<div class="bang" style="left:540px;top:520px;transform:translate(-50%,-50%) scale(${pop(pha(t,10.8,11.1))})">MUN 3 - 1 COV</div>`;}
+  lop.innerHTML=out;
+}
+window.ve=ve;
+Promise.all(NHIP.map(n=>new Promise(r=>{const im=new Image();im.onload=()=>{AR[n[1]]=im.naturalWidth/im.naturalHeight;r()};im.onerror=r;im.src=`https://img.on.tc/xuong-video/kenh/tin-bong-da/tai-san/cho/${n[1]}.png`}))).then(()=>{window.san=1;const q=new URLSearchParams(location.search);if(q.has('t'))ve(+q.get('t'));else{const st=performance.now();(function f(){ve(((performance.now()-st)/1000)%13);requestAnimationFrame(f)})();}});
+</script></body></html>

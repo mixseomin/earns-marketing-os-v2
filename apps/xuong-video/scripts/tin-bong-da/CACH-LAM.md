@@ -6,6 +6,11 @@ United this Season" của Body Animation (597K lượt xem).
 
 ## Luật anh chốt (đừng làm lệch)
 
+0. **Không kể chuyện.** Tin bị nén thành MỘT tình huống: một khung cố định, một nhân vật,
+   mỗi khoảng 1–1,6 giây đổi một trạng thái hoặc ăn một đòn mới, to dần, rồi lật cuối.
+   Dài 12–15 giây. Mẫu đạt: `mau-cho-20261205.html` (COVENTRY WAITING FOR UNITED 😂).
+   Hai bản 05/12 trước (chuỗi sự kiện xe → sân → bảng) bị chê là "thiên về kể truyện".
+
 1. **Không lồng tiếng.** Người xem không cần nghe vẫn phải hiểu. Chữ trên hình chỉ là thanh
    tiêu đề, tỉ số và vài nhãn ngắn ("+3 HOURS", "STILL 18TH 😂").
 2. **Tin chỉ là nội dung, cái gây cười là cách thể hiện.** Đừng kể lại tin. Mỗi tin cần một

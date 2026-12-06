@@ -1,0 +1,62 @@
+# Kênh tin bóng đá hoạt hình đất sét (ưu tiên MU)
+
+Kênh riêng, anh chốt 06/12/2026. Mỗi tin bóng đá có thật được kể thành **một video hài
+bằng hành động**, khổ dọc 1080×1920, dài 20–30 giây. Kênh mẫu học theo là reel "Manchester
+United this Season" của Body Animation (597K lượt xem).
+
+## Luật anh chốt (đừng làm lệch)
+
+1. **Không lồng tiếng.** Người xem không cần nghe vẫn phải hiểu. Chữ trên hình chỉ là thanh
+   tiêu đề, tỉ số và vài nhãn ngắn ("+3 HOURS", "STILL 18TH 😂").
+2. **Tin chỉ là nội dung, cái gây cười là cách thể hiện.** Đừng kể lại tin. Mỗi tin cần một
+   **gag hành động** chạy suốt video, ví dụ tin 05/12: chờ xe lâu tới mức râu Bruno dài chấm
+   đất, và bộ râu đó đi theo Bruno tới cảnh cuối.
+3. **Nhân vật làm trung tâm.** Mặt và dáng của người thật (cầu thủ, HLV, fan) chiếm phần lớn
+   khung hình. Bối cảnh chỉ làm nền. Cảm xúc nằm ở con người.
+4. **Theme đất sét stop-motion**, khác hẳn YNT (YNT là giấy cắt hoặc báo lá cải). Hai bản
+   anh đã chê: hình vector tự vẽ và giấy cắt kiểu YNT.
+5. Kịch bản không được tự bịa luật hài. Chuẩn hài là `luat_hai` trong
+   `scripts/lich-su/kenh.json` (mục parody) và tài liệu hài sâu của kênh.
+6. Mọi chi tiết phải là sự thật (tỉ số, người ghi bàn, hạng). Gag được phóng đại, sự thật thì không.
+
+## Quy trình một tin
+
+1. **Tin:** lấy kết quả hoặc sự kiện MU mới nhất, kiểm qua 2 nguồn (ESPN, NBC, Sky…).
+2. **Gag:** tìm MỘT chi tiết lạ của tin (vd xe bị chặn 3 giờ), phóng đại nó thành một hình
+   ảnh vật lý (râu mọc dài), rồi cho nó leo thang và trả lại ở cảnh cuối.
+3. **Dáng:** liệt kê các dáng hành động cần dùng, rồi vẽ bằng `ve-dang.mts`:
+   - Mỗi dáng được sửa từ ảnh gốc của vai, giá 111₫ một ảnh.
+   - Vai mới chưa có ảnh gốc thì vẽ ảnh gốc theo phong cách
+     `Handmade claymation stop-motion puppet…`, bám theo ảnh chân dung trên Wikipedia
+     (`scripts/lich-su/kho-sinh.mts`, KHO_TEP = phong cách đất sét).
+4. **Bối cảnh:** vẽ bằng `scripts/lich-su/giay/ve-giay.mts`, prompt mở bằng
+   `Handmade claymation stop-motion miniature set…`, khổ 2:3. Giá khoảng 110₫ một ảnh.
+5. **Tách nền:** chạy `scripts/lich-su/nen-trong.swift` trên iMac.
+6. **Dựng:** chép `mau-mu-20261205.html`, viết lại hàm `ve(t)` theo từng cảnh.
+   - Các hàm có sẵn: `s()` đặt nhân vật, `chip()` hiện nhãn, `bui()` tạo bụi "bụp", `setBg()` đặt nền.
+   - Tài sản dùng chung lấy theo `tai-san.json` (R2).
+7. **Xuất:** `node chup.mjs <trang> <thư-mục> video <giây>` chụp khung, rồi ghép bằng ffmpeg.
+   Soát 12 khung trước khi gửi anh.
+
+## Tài sản đã có (tai-san.json)
+
+- **Vai:**
+  - Bruno: gốc; ngồi; ngồi râu dài; chạy râu dài; sút râu dài; trượt gối râu dài; rơi râu dài.
+  - Poch: gốc, lo, đắc ý, đẩy xe.
+  - Cunha: gốc, giơ nắm đấm, sút.
+  - Fan: gốc, giận, nằm chặn đường.
+  - Cầu thủ Coventry: khởi động, ngủ, mộng du.
+- **Bối cảnh:** cổng Carrington có xe buýt, trong xe buýt (hàng ghế trống), sân vận động lúc chiều tối.
+
+## Tiền thật (06/12/2026)
+
+- Ảnh gốc một vai theo chân dung: khoảng 683₫ (đường kho-sinh).
+- Dáng sửa từ ảnh gốc: 111₫ (đường ve-dang).
+- Tập mẫu 05/12 tốn khoảng 1.100₫ cho dáng, cộng 4.651₫ dựng bộ vai lần đầu.
+
+## Bài học từ các bản anh chê
+
+- Hình vector tự vẽ bằng SVG: "lởm".
+- Kể tin bằng giọng phát thanh viên: "kể truyện thuần, không cười được".
+- Giấy cắt kiểu YNT: "phải theme khác".
+- Bản đạt hướng: đất sét, không lồng tiếng, hài bằng hành động.

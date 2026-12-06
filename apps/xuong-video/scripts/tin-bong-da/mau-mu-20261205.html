@@ -1,0 +1,100 @@
+<!doctype html>
+<!-- MẪU kênh tin bóng đá đất sét: tin MU 05/12/2026 (gag râu chờ xe). Tài sản lấy từ tai-san.json (R2). Chụp: node chup.mjs mau-mu-20261205.html <thư-mục> video 26 -->
+<html><head><meta charset="utf-8">
+<style>
+html,body{margin:0;background:#000}
+#k{position:relative;width:1080px;height:1920px;overflow:hidden;background:#cdb99a}
+#k *{position:absolute}
+#bg{left:0;top:0;width:1080px;height:1920px;object-fit:cover;transform-origin:50% 60%}
+#lop{left:0;top:0;width:1080px;height:1920px}
+.s{transform-origin:50% 100%;filter:drop-shadow(0 24px 22px rgba(0,0,0,.45))}
+#tit{left:60px;right:60px;top:110px;height:120px;background:#fff;border-radius:22px;box-shadow:0 10px 0 rgba(0,0,0,.25);font:900 64px/120px "Arial Black",Arial;color:#1b1b1b;text-align:center;letter-spacing:-1px}
+.chip{background:#1b1b1b;color:#ffcf33;font:900 58px/1 "Arial Black";padding:20px 30px;border-radius:20px;box-shadow:0 8px 0 rgba(0,0,0,.3);white-space:nowrap;transform-origin:50% 50%}
+.bang{background:#2a1a10;color:#fff;font:900 70px/1 "Arial Black";padding:22px 36px;border-radius:24px;border:6px solid #fff3d6;white-space:nowrap}
+.bong{font:900 72px/1 "Arial Black";color:#fff;-webkit-text-stroke:12px #1b1b1b;paint-order:stroke fill;white-space:nowrap}
+.o{border-radius:24px;font:900 96px/1 "Arial Black";text-align:center;color:#fff}
+.bui{border-radius:50%;background:#f3ead8}
+</style></head><body>
+<div id="k"><img id="bg"><div id="lop"></div>
+<div id="tit">UNITED vs COVENTRY 😂</div></div>
+<script>
+const T='clay/', cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)), eo=k=>1-Math.pow(1-cl(k),3), ei=k=>cl(k)*cl(k), pha=(t,a,b)=>cl((t-a)/(b-a));
+const pop=k=>{k=cl(k);return k<.55?eo(k/.55)*1.18:1.18-.18*eo((k-.55)/.45)};
+const lop=document.getElementById('lop'), bg=document.getElementById('bg');
+const AR={};const TS={"dang/bruno-chay_rau.png": "https://img.on.tc/xuong-video/kenh/tin-bong-da/tai-san/dang/bruno-chay_rau.png", "dang/bruno-ngoi.png": "https://img.on.tc/xuong-video/kenh/tin-bong-da/tai-san/dang/bruno-ngoi.png", "dang/bruno-ngoi_rau.png": "https://img.on.tc/xuong-video/kenh/tin-bong-da/tai-san/dang/bruno-ngoi_rau.png", "dang/bruno-roi_rau.png": "https://img.on.tc/xuong-video/kenh/tin-bong-da/tai-san/dang/bruno-roi_rau.png", "dang/bruno-sut_rau.png": "https://img.on.tc/xuong-video/kenh/tin-bong-da/tai-san/dang/bruno-sut_rau.png", "dang/bruno-truot_rau.png": "https://img.on.tc/xuong-video/kenh/tin-bong-da/tai-san/dang/bruno-truot_rau.png", "dang/cov-mong_du.png": "https://img.on.tc/xuong-video/kenh/tin-bong-da/tai-san/dang/cov-mong_du.png", "dang/cov-ngu.png": "https://img.on.tc/xuong-video/kenh/tin-bong-da/tai-san/dang/cov-ngu.png", "dang/cunha-sut.png": "https://img.on.tc/xuong-video/kenh/tin-bong-da/tai-san/dang/cunha-sut.png", "dang/fan-nam.png": "https://img.on.tc/xuong-video/kenh/tin-bong-da/tai-san/dang/fan-nam.png", "dang/poch-day.png": "https://img.on.tc/xuong-video/kenh/tin-bong-da/tai-san/dang/poch-day.png", "nen/bc-cong.jpg": "https://img.on.tc/xuong-video/kenh/tin-bong-da/tai-san/nen/bc-cong.jpg", "nen/bc-ghe-trong.jpg": "https://img.on.tc/xuong-video/kenh/tin-bong-da/tai-san/nen/bc-ghe-trong.jpg", "nen/bc-san.jpg": "https://img.on.tc/xuong-video/kenh/tin-bong-da/tai-san/nen/bc-san.jpg", "vai/bruno-goc.jpg": "https://img.on.tc/xuong-video/kenh/tin-bong-da/tai-san/vai/bruno-goc.jpg", "vai/cunha-goc.png": "https://img.on.tc/xuong-video/kenh/tin-bong-da/tai-san/vai/cunha-goc.png", "vai/cunha-nam_dam.png": "https://img.on.tc/xuong-video/kenh/tin-bong-da/tai-san/vai/cunha-nam_dam.png", "vai/fan-goc.png": "https://img.on.tc/xuong-video/kenh/tin-bong-da/tai-san/vai/fan-goc.png", "vai/fan-mat_gian.png": "https://img.on.tc/xuong-video/kenh/tin-bong-da/tai-san/vai/fan-mat_gian.png", "vai/poch-goc.png": "https://img.on.tc/xuong-video/kenh/tin-bong-da/tai-san/vai/poch-goc.png", "vai/poch-mat_dac.png": "https://img.on.tc/xuong-video/kenh/tin-bong-da/tai-san/vai/poch-mat_dac.png", "vai/poch-mat_lo.png": "https://img.on.tc/xuong-video/kenh/tin-bong-da/tai-san/vai/poch-mat_lo.png"};const anh=s=>TS[s]||T+s;
+let out='';
+// x = tâm, y = đáy, h = cao; o = {r, sx, op}
+function s(src,x,y,h,o={}){const a=AR[src]||.66,w=h*a;out+=`<img class="s" src="${anh(src)}" style="left:${x-w/2}px;top:${y-h}px;height:${h}px;width:${w}px;opacity:${o.op??1};transform:rotate(${o.r||0}deg) scale(${o.sx||1},${o.sy||1});${o.f?'filter:'+o.f:''}">`;}
+function chip(txt,x,y,k,cls='chip',r=0){if(k<=0)return;out+=`<div class="${cls}" style="left:${x}px;top:${y}px;transform:translate(-50%,-50%) rotate(${r}deg) scale(${pop(k)})">${txt}</div>`;}
+function bui(x,y,k){if(k<=0||k>=1)return;for(let i=0;i<7;i++){const a=i/7*6.28,d=40+180*eo(k),r=70*(1-k)+20;out+=`<div class="bui" style="left:${x+Math.cos(a)*d-r}px;top:${y+Math.sin(a)*d*0.6-r}px;width:${2*r}px;height:${2*r}px;opacity:${1-k}"></div>`;}}
+function setBg(src,z,dx=0,dy=0,f=''){const u=anh(src);if(!bg.src.endsWith(u))bg.src=u;bg.style.transform=`translate(${dx}px,${dy}px) scale(${z})`;bg.style.filter=f;}
+const SC=[0,3.6,8.2,10.9,13.4,15.2,18.2,20.2,22.2,26];
+function ve(t){out='';
+  if(t<3.6){ // CẢNH 1: fan nằm chặn xe
+    const l=t, rung=(l>1.0&&l<1.4)||(l>2.0&&l<2.5)?Math.sin(l*90)*8:0;
+    setBg('nen/bc-cong.jpg',1.25+l*.02,rung,-60);
+    s('dang/fan-nam.png',540,1720,520,{r:-2});
+    chip('HONK!',700,880,pha(l,1.0,1.2)*(l<1.5?1:0),'bong',-8);chip('HONK!!',640,840,pha(l,2.0,2.2)*(l<2.6?1:0),'bong',6);
+    chip('12:30',180,330,pha(l,.2,.5));
+    chip('😴',760,1310,pha(l,2.7,3.0),'bong');
+  } else if(t<8.2){ // CẢNH 2: chờ tới mọc râu
+    const l=t-3.6, rau=l>=2.6;
+    setBg('nen/bc-ghe-trong.jpg',1.05+l*.04,0,0);
+    s(rau?'dang/bruno-ngoi_rau.png':'dang/bruno-ngoi.png',540,1780,1250,{sy:1+Math.sin(l*2)*.008});
+    bui(540,1300,pha(l,2.6,3.2));
+    const gio=l<1.2?'+1 HOUR':l<2.4?'+2 HOURS':'+3 HOURS';chip(gio,540,360,1);
+    const kg=l<1.2?pha(l,0,.25):l<2.4?pha(l,1.2,1.45):pha(l,2.4,2.65);out=out.replace(/(class="chip"[^>]*scale\()[\d.]+/,'$1'+pop(kg));
+  } else if(t<10.9){ // CẢNH 3: Poch đẩy xe, xe không nhúc nhích
+    const l=t-8.2, ran=Math.sin(l*60)*6;
+    setBg('nen/bc-cong.jpg',1.25,0,-60);
+    s('dang/fan-nam.png',650,1760,420,{r:-2});
+    s('dang/poch-day.png',300+ran,1650,1050);
+    chip('💦',470,700,pha(l,.6,.8),'bong');chip('0 cm',760,520,pha(l,1.4,1.6),'chip',-6);
+  } else if(t<13.4){ // CẢNH 4: Coventry ngủ trên sân
+    const l=t-10.9;
+    setBg('nen/bc-san.jpg',1.1+l*.02,0,0);
+    s('dang/cov-ngu.png',540,1700,620,{sy:1+Math.sin(l*3)*.02});
+    for(let i=0;i<3;i++){const k=((l*0.8+i/3)%1);out+=`<div class="bong" style="left:${760+k*140}px;top:${1150-k*320}px;opacity:${1-k};font-size:${50+k*40}px">Z</div>`;}
+    chip('KICKOFF +90 MIN',540,360,pha(l,.2,.5));
+  } else if(t<15.2){ // CẢNH 5: Bruno râu dài chạy vào sân
+    const l=t-13.4;
+    setBg('nen/bc-san.jpg',1.12,0,0);
+    s('dang/cov-ngu.png',820,1700,300);
+    s('dang/bruno-chay_rau.png',-300+eo(pha(l,0,1.2))*700,1720-Math.abs(Math.sin(l*14))*30,1100,{r:6});
+  } else if(t<18.2){ // CẢNH 6: ba cú sút, Coventry vẫn ngủ
+    const l=t-15.2, sut=[0,1,2].map(i=>.15+i*.95), j=sut.filter(x=>l>=x).length-1, ai=j===1?'dang/cunha-sut.png':'dang/bruno-sut_rau.png';
+    setBg('nen/bc-san.jpg',1.12+(j>=0?.03*Math.sin(pha(l,sut[j],sut[j]+.3)*3.14):0),0,0);
+    s('dang/cov-ngu.png',840,1720,280);
+    if(j>=0) s(ai,360,1720,1100,{sx:1+.04*(1-pha(l,sut[j],sut[j]+.2))});
+    const kb=j>=0?pha(l,sut[j],sut[j]+.45):0;if(j>=0&&kb<1)out+=`<div class="bong" style="left:${420+kb*560}px;top:${1200-Math.sin(kb*3.14)*500}px;font-size:110px">⚽</div>`;
+    const ts=j<0?'0 - 0':`${Math.min(j+1,3)} - 0`;chip('MUN '+ts+' COV',540,360,1,'bang');
+    if(j>=0)chip('GOAL!',540,620,pha(l,sut[j]+.35,sut[j]+.55)*(l<sut[j]+.85?1:0),'bong',-6);
+  } else if(t<20.2){ // CẢNH 7: Coventry mộng du ghi bàn
+    const l=t-18.2;
+    setBg('nen/bc-san.jpg',1.12,0,0);
+    s('dang/cov-mong_du.png',100+l*300,1720-Math.abs(Math.sin(l*5))*14,1000);
+    const kb=pha(l,.9,1.3);if(kb>0&&kb<1)out+=`<div class="bong" style="left:${500+kb*480}px;top:${1500-Math.sin(kb*3.14)*300}px;font-size:100px">⚽</div>`;
+    chip('MUN '+(l<1.3?'3 - 0':'3 - 1')+' COV',540,360,1,'bang');chip('😴',220+l*300,620,1,'bong');
+  } else if(t<22.2){ // CẢNH 8: trượt gối ăn mừng
+    const l=t-20.2, k=eo(pha(l,0,.8));
+    setBg('nen/bc-san.jpg',1.12+.1*k,0,0);
+    s('dang/bruno-truot_rau.png',540,1500+380*k,700+700*k);
+    chip('FIRST WIN SINCE AUGUST',540,360,pha(l,.6,.9),'chip',-3);
+  } else { // CẢNH 9: lên hạng 18 rồi rơi qua sàn
+    const l=t-22.2, mo=l>=1.6, kr=ei(pha(l,1.6,2.4));
+    setBg('nen/bc-san.jpg',1.0,0,0,'brightness(.75)');
+    const o=(n,y,mau)=>out+=`<div class="o" style="left:240px;top:${y}px;width:600px;height:150px;line-height:150px;background:${mau};box-shadow:0 12px 0 rgba(0,0,0,.35)">${n}</div>`;
+    o('17TH',620,'#5d8a3c');
+    const k18=eo(pha(l,.2,.7));o('18TH',1460+ (1-k18)*200,mo?'#c4251b':'#d98a2b');
+    if(mo){out+=`<div style="left:340px;top:1450px;width:400px;height:70px;border-radius:50%;background:#140b05"></div>`;}
+    if(!mo) s('dang/bruno-truot_rau.png',540,1470,620);
+    else s('dang/bruno-roi_rau.png',540,1460+kr*1100,800,{});
+    chip('RELEGATION ZONE',540,1300,pha(l,1.65,1.9),'chip',-5);
+    chip('STILL 18TH 😂',540,360,pha(l,2.5,2.8),'bang');
+  }
+  lop.innerHTML=out;
+}
+window.ve=ve;
+const DS=['nen/bc-cong.jpg','nen/bc-ghe-trong.jpg','nen/bc-san.jpg',...['fan-nam','bruno-ngoi','bruno-ngoi_rau','poch-day','cov-ngu','bruno-chay_rau','bruno-sut_rau','cunha-sut','cov-mong_du','bruno-truot_rau','bruno-roi_rau'].map(x=>`dang/${x}.png`)];
+Promise.all(DS.map(s=>new Promise(r=>{const im=new Image();im.onload=()=>{AR[s]=im.naturalWidth/im.naturalHeight;r()};im.onerror=r;im.src=anh(s)}))).then(()=>{window.san=1;const q=new URLSearchParams(location.search);if(q.has('t'))ve(+q.get('t'));else{const st=performance.now();(function f(){ve(((performance.now()-st)/1000)%26);requestAnimationFrame(f)})();}});
+</script></body></html>

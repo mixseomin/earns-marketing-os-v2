@@ -28,6 +28,11 @@ const LOI_DOC = {
     + '(A) Mâu thuẫn nội bộ: giam-xoc-cao dz 1,26 nhưng giam-xoc-z1 − giam-xoc-z0 = 1,83 − 0,96 = 0,87. Đo lại từ REAR theo thước trục z, giữ một bộ số nhất quán. '
     + '(B) Thêm vào cong-cu/kiem-bang.py luật nhất quán cùng khối: có đủ x0,x1 thì dx = x1−x0 và cx = (x0+x1)/2 (sai lệch ≤ tổng dung sai), tương tự y, z; dòng nguồn rear không được đo trục x, dòng nguồn top không được đo trục z. Chạy, chứng minh nó đỏ trên bảng hiện tại (ca giam-xoc), rồi sửa bảng cho xanh. Sửa luôn nguồn của giam-xoc-x0/x1 (rear không cho x). '
     + '(C) git add -A rồi git commit. Dòng cuối: KET <số dòng> dòng · kiểm nhất quán: đỏ trước sửa <số dòng đỏ> · xanh sau sửa <có/không>.',
+  // Lượt 4 — anh 06/12/2026 "nhìn chiều rộng đã sai ngay mà vẫn hoàn hảo": bảng lấy rộng 3,6 / cao 3,2 của tờ thông số + thước riêng từng trục → hình vẽ bị ép về bảng, sai rộng không lộ.
+  'doc-4': 'Lượt 4: luật nguồn ĐÃ ĐỔI, đọc lại CLAUDE.md mục 1–2 trước. Hình vẽ thắng; chỉ dài tổng 8,2 m lấy từ tờ thông số; MỘT px/m mỗi hình (TOP 51,71 cả hai trục, REAR neo rộng tổng = rộng tổng TOP). '
+    + 'Việc: (A) đo lại trên TOP rộng tổng (mép ngoài bánh trái–phải) bằng px/51,71; đo REAR rộng tổng px và cao tổng px, px/m REAR = px rộng REAR / rộng tổng TOP. (B) Tính lại MỌI dòng ra/bang.json có trục y (từ TOP hoặc REAR) và trục z (từ REAR) theo thước mới — số đang theo thước riêng trục cũ đều sai. Dòng trục x giữ nguyên (thước dọc không đổi). '
+    + '(C) Thêm vào cong-cu/kiem-bang.py luật: tỉ lệ rộng tổng / dài tổng của bảng phải bằng tỉ lệ px của TOP (310/424) sai ≤ 3%, và cao tổng / rộng tổng bằng tỉ lệ px REAR (242/485) sai ≤ 3%; chứng minh luật ĐỎ trên bảng cũ (rộng 3,6) rồi XANH sau sửa. (D) Ghi mâu thuẫn tờ thông số 3,6 / 3,2 vào ra/xung-dot.md. (E) git add -A, commit một dòng. '
+    + 'Dòng cuối: KET <số dòng> dòng · rộng tổng <m> · cao tổng <m> · luật tỉ lệ: đỏ trên bảng cũ <có/không> · xanh sau sửa <có/không>.',
 };
 if (LOI_DOC[PHA]) {
   const R = `${KY}/xr30-bang`;
@@ -75,6 +80,18 @@ if (PHA === 'do-bong-3') {
     + 'Cách đúng: (1) tách điểm xe như hiện tại, bỏ dải đất cuối như hiện tại; (2) LẤP mọi lỗ kín (vùng nền không nối ra mép ảnh) có diện tích < 3% diện tích hộp xe; lỗ lớn hơn thì giữ là nền (khoảng gầm giữa bánh ở rear nối ra mép dưới sau khi bỏ dải đất nên vẫn là nền); (3) đóng khe nét vẽ 1–2 điểm trước khi lấp để vệt sáng chạm mép thân cũng được lấp. '
     + 'Kiểm: chạy python3 cong-cu/do_bong.py như so-tay.md ra ra/bong/; chạy python3 /Users/htuan/Me/GitHub/earns-marketing-os-v2/apps/xuong-video/vu-tru/teardown/xr30/tong-the/b2/vong/tran_thuoc.py ra/bong → trần top và rear đều ≥ 99; thu nhỏ mask-ve-top.png / mask-ve-rear.png rồi xem: thân xe đặc, khoảng gầm giữa bánh rear vẫn trắng, không dính thước / chữ. Thêm ca tu_kiem: hình có lỗ nhỏ trong thân → được lấp; hình có vùng trắng lớn nối mép dưới → không lấp. Cập nhật so-tay.md. Commit message MỘT dòng. '
     + 'Dòng cuối: KET tran top <n>% · tran rear <n>% · tu_kiem <đạt>/<tổng>.', { phutToiDa: 25 });
+  SO.ket = kq; SO.commit = git(R, 'log', '--oneline', '-1'); log(SO.commit);
+}
+if (PHA === 'thuoc-1') {
+  // Gốc lỗi anh chửi 06/12/2026: compare() quy đổi bản vẽ bằng px/m RIÊNG từng trục (top 51,71 dọc · 86,11 ngang) → hình vẽ bị kéo về đúng hộp của bảng, le_rong_m luôn ≈ 0, bản dựng hẹp 40% vẫn "hoàn hảo".
+  const R = `${KY}/xr30-do`;
+  const kq = await chayAgent(SO, 'nhan', R,
+    'Sửa cong-cu/do_bong.py (và vao/bong/thuoc-top-rear.json) — hai việc, rồi commit. '
+    + '(A) THƯỚC MỘT TRỤC: hiện compare() đổi bản vẽ ra mét bằng px/m riêng từng trục (top_px_m_dai 51,71 khác top_px_m_rong 86,11; rear 134,72 khác 75,62) → hình vẽ bị ép về đúng kích thước bảng nên lệch rộng luôn ≈ 0 dù bản dựng hẹp hơn hình 40%. Đổi: mỗi hình MỘT px/m cho cả hai trục. TOP: px/m = chiều dài px của xe trong top_px / 8,2 m (≈ 51,71). REAR: px/m = chiều rộng px của xe trong rear_px / (rộng tổng TOP tính bằng m vừa đo). Ghi vào thuoc-top-rear.json khoá top_px_m, rear_px_m và ve_m = {dai, rong, cao} đo từ hình; XOÁ các khoá thước riêng trục để không ai dùng lại. Bản dựng vẫn đổi ra mét theo hộp thật của khoi.json như hiện tại (đó là kích thước thật của bản dựng). '
+    + 'do-bong.json thêm cho mỗi hình ve_m và dung_m (rộng/dài hoặc rộng/cao, mét) cạnh le_rong_m để người xem thấy hình rộng bao nhiêu, dựng rộng bao nhiêu. '
+    + '(B) MẶT NẠ THỦNG: phân loại theo màu từng điểm làm vệt sáng / mảng trắng trong thân xe bị tính là nền → mask-ve-top.png thủng, một bản dựng đặc hoàn hảo cũng chỉ đạt 91,2% ở top. Sửa: đóng khe nét 1–2 điểm, rồi lấp mọi lỗ kín (vùng nền không nối ra mép ảnh) nhỏ hơn 3% diện tích hộp xe; lỗ lớn hơn giữ là nền (khoảng gầm giữa bánh rear nối mép dưới sau khi bỏ dải đất nên vẫn là nền). '
+    + 'Kiểm: (1) chạy do_bong.py như so-tay.md ra ra/bong/: lệch rộng top phải ÂM lớn (bản dựng hiện rộng 3,6 m, hình ~6 m) — nếu vẫn ≈ 0 là chưa sửa; (2) chạy python3 /Users/htuan/Me/GitHub/earns-marketing-os-v2/apps/xuong-video/vu-tru/teardown/xr30/tong-the/b2/vong/tran_thuoc.py ra/bong → trần top và rear đều ≥ 99; (3) tu_kiem thêm ca: mặt nạ dựng là mặt nạ vẽ kéo rộng 20% theo trục ngang → IoU phải tụt dưới 90 và le_rong_m dương; mặt nạ đúng bằng mặt nạ vẽ → IoU ≥ 99; lỗ nhỏ trong thân → được lấp; vùng trắng lớn nối mép dưới → không lấp. Chứng minh ca kéo rộng 20% ĐẠT trên mã mới và TRƯỢT trên mã cũ (thước riêng trục). Cập nhật so-tay.md. git add -A, commit một dòng. '
+    + 'Dòng cuối: KET hình top rộng <m> dài <m> · rear rộng <m> cao <m> · lệch rộng top hiện tại <m> · tran top <n>% rear <n>% · tu_kiem <đạt>/<tổng> · ca rộng 20%: mã cũ <đạt/trượt> mã mới <đạt/trượt>.', { phutToiDa: 30 });
   SO.ket = kq; SO.commit = git(R, 'log', '--oneline', '-1'); log(SO.commit);
 }
 if (PHA === 'dung') {
@@ -138,7 +155,7 @@ SO.tien = { usd: tienDaTieu(SO), vnd: Math.round(tienDaTieu(SO) * VND_USD) }; lu
 log(`tiền: $${SO.tien.usd} ≈ ${SO.tien.vnd}₫ · sổ ${SO_F}`);
 // Nhật ký worlds (worlds.on.tc #thu-vien/xe-scorpion-xr30-v2) — mỗi pha một dòng, rồi DỪNG chờ anh duyệt.
 const tom = PHA === 'dung' ? `${SO.ket_thuc ? `⛔ ${SO.ket_thuc} · ` : ''}dựng theo bản vẽ: ĐẠT ${SO.truoc.dat}/${SO.truoc.tong} → ${SO.sau?.dat ?? '?'}/${SO.truoc.tong} · dáng top ${SO.truoc.bong?.top}→${SO.sau?.bong?.top ?? '?'}% rear ${SO.truoc.bong?.rear}→${SO.sau?.bong?.rear ?? '?'}%`
-  : PHA.startsWith('do') ? `máy đo ${PHA === 'do' ? 'bảng' : 'dáng'}: ${String(SO.ket?.ket ?? '').split('\n').pop()}` : `bảng kích thước: ${SO.bang?.so_hang ?? '?'} dòng`;
+  : PHA.startsWith('do') || PHA.startsWith('thuoc') ? `máy đo ${PHA === 'do' ? 'bảng' : 'dáng'}: ${String(SO.ket?.ket ?? '').split('\n').pop()}` : `bảng kích thước: ${SO.bang?.so_hang ?? '?'} dòng`;
 try { execFileSync('python3', [path.join(T, '..', '..', 'tien_do.py'), 'ghi', `Theo bản vẽ · ${PHA} — ${tom} · ${SO.tien.vnd}₫ — chờ anh duyệt`], { encoding: 'utf8' }); }
 catch (e) { log('✗ ghi sổ worlds: ' + String(e.message).slice(0, 200)); }
 log('■ DỪNG ở cổng — chờ anh duyệt rồi mới chạy pha / lượt kế.');

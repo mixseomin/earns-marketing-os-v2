@@ -41,7 +41,19 @@ const LOI_DOC = {
     + 'Việc: (A) đo lại TỪ ẢNH mọi dòng đỏ: ảnh /Users/htuan/may-ky-su/xr30-do/vao/bong/top.png và rear.png; viết script cong-cu/do-px.py in số px cho từng phép đo (cột/hàng mép) để soát lại được. (B) Dòng nguồn ke-thua / phoi-canh mà bộ phận NHÌN THẤY trên TOP (trục x, y) hoặc REAR (trục y, z) → đo lại từ hình, đổi nguồn top/rear; chỉ giữ phối cảnh cho phần không thấy ở hai hình. Đặc biệt bánh: đường kính (REAR cao lốp), bề rộng một lốp (TOP), tâm từng trục (TOP), tâm trái/phải y (TOP) — ba cặp bánh nhìn rõ trên TOP. '
     + '(C) Chạy lại kiem_bang.py tới khi "dat": true, chạy cả cong-cu/kiem-bang.py của mình. (D) git add -A, commit một dòng. '
     + 'Dòng cuối: KET <số dòng> dòng · kiem_bang <dat true/false> · nguồn top <n> rear <n> phối cảnh <n> · đường kính bánh <m> · rộng lốp <m> · tâm bánh y ±<m>.',
+  // Lượt 6 — kiem_bang xanh nhưng số px tự khai sai chỗ (tâm bánh 68,5 px = ±1,32 m, hình ±2,2 m; cửa đuôi z1 3,09 > cao xe 2,99) → Trường dựng theo, rear tụt 74,6 → 67,7.
+  // chieu_bang.py chiếu chính các khối của bảng lên hai hình: bảng hiện tại chỉ trùng top 65,3 / rear 62,0.
+  'doc-6': 'Lượt 6: bảng đã qua kiem_bang nhưng CHIẾU RA KHÔNG TRÙNG HÌNH VẼ. Cổng mới của điều phối: python3 -I /Users/htuan/Me/GitHub/earns-marketing-os-v2/apps/xuong-video/vu-tru/teardown/xr30/tong-the/b2/vong/chieu_bang.py ra/bang.json /Users/htuan/may-ky-su/xr30-do/vao/bong/thuoc-top-rear.json /Users/htuan/may-ky-su/xr30-do/ra/bong/mask-ve-top.png /Users/htuan/may-ky-su/xr30-do/ra/bong/mask-ve-rear.png ra/chieu-bang.jpg '
+    + '— nó dựng hộp từng khối từ chính các dòng bảng (luật suy trục ghi đầu tệp), chiếu xuống TOP và REAR, so IoU với mặt nạ bản vẽ; ảnh ra/chieu-bang.jpg: đen = trùng, xanh nhạt = chỉ hình vẽ có (bảng thiếu), đỏ = chỉ bảng có (bảng thừa). Hiện: top 65,3% rear 62,0% — bánh của bảng nằm lọt trong thân (tâm ±1,32 m) trong khi hình vẽ bánh ở cột ngoài; nhiều khối thiếu trục y. '
+    + 'Đọc ảnh đó trước (Read) rồi làm: (A) đo lại từ mặt nạ bằng script (cong-cu/do-px.py), không ước: tâm bánh trái/phải y và bề rộng lốp trên TOP (ba cặp), đường kính lốp + tâm y lốp trên REAR; mọi z1 không vượt cao xe. '
+    + '(B) Khối nào trên bảng còn thiếu trục (thieu_truc trong kết quả) thì bổ sung trục đó đo từ hình; vùng xanh nhạt lớn mà chưa có khối nào (hông xe, vè bánh, mũi/đuôi bo) thì THÊM khối + dòng mới (id mới, nguồn top/rear, cach_do "TOP <N> px / 51,71 px/m"). '
+    + '(C) Lặp tới khi chieu_bang.py trả "dat": true (top ≥ 95 VÀ rear ≥ 95 VÀ không khối nào > 15% ngoài hình) VÀ kiem_bang.py (cùng thư mục) "dat": true. (D) git add -A, commit một dòng. '
+    + 'Dòng cuối: KET <số dòng> dòng · chieu top <n>% rear <n>% · kiem_bang <true/false> · tâm bánh y ±<m> · rộng lốp <m> · số khối <n>.',
 };
+function chieuBang(bang, anh) {
+  const D = `${KY}/xr30-do`, a = ['-I', path.join(T, 'chieu_bang.py'), bang, `${D}/vao/bong/thuoc-top-rear.json`, `${D}/ra/bong/mask-ve-top.png`, `${D}/ra/bong/mask-ve-rear.png`, anh];
+  try { return JSON.parse(execFileSync(PY, a, { encoding: 'utf8' })); } catch (e) { return JSON.parse(e.stdout); }
+}
 if (LOI_DOC[PHA]) {
   const R = `${KY}/xr30-bang`;
   const kq = await chayAgent(SO, 'uyen', R, LOI_DOC[PHA], { phutToiDa: 40 });
@@ -55,6 +67,8 @@ if (LOI_DOC[PHA]) {
   try { SO.kiem_bang = JSON.parse(execFileSync(PY, ['-I', path.join(T, 'kiem_bang.py'), `${R}/ra/bang.json`, `${KY}/xr30-do/vao/bong/thuoc-top-rear.json`], { encoding: 'utf8' })); }
   catch (e) { SO.kiem_bang = JSON.parse(e.stdout); }
   luu(); log(`điều phối kiểm bảng theo hình: ${SO.kiem_bang.dat ? 'ĐẠT' : `ĐỎ ${SO.kiem_bang.so_loi} dòng`} · ngoài hình ${SO.kiem_bang.ngoai_hinh}`);
+  SO.chieu_bang = chieuBang(`${R}/ra/bang.json`, path.join(T, `chieu-bang-${PHA}.jpg`));
+  luu(); log(`điều phối chiếu bảng lên hình: top ${SO.chieu_bang.top}% · rear ${SO.chieu_bang.rear}% → ${SO.chieu_bang.dat ? 'ĐẠT' : 'ĐỎ'} · ảnh ${path.join(T, `chieu-bang-${PHA}.jpg`)}`);
 }
 if (PHA === 'do') {
   // Máy đo (repo xr30-do): viết bộ đo xác định bảng ↔ khoi.json + tự kiểm biết báo sai. Người điều phối phá thử lại sau.
@@ -155,6 +169,9 @@ if (PHA === 'dung') {
   try { SO.kiem_bang = JSON.parse(execFileSync(PY, ['-I', path.join(T, 'kiem_bang.py'), BANG, `${KY}/xr30-do/vao/bong/thuoc-top-rear.json`], { encoding: 'utf8' })); }
   catch (e) { SO.kiem_bang = JSON.parse(e.stdout); }
   if (!SO.kiem_bang.dat) { SO.ket_thuc = 'bang_lech_hinh'; luu(); log(`⛔ BẢNG KHÔNG THEO HÌNH VẼ (${SO.kiem_bang.so_loi} dòng giá trị ≠ px / thước) — không chạy Trường; chạy pha doc-5`); process.exit(2); }
+  // Tầng 0b — BẢNG CHIẾU RA PHẢI TRÙNG HÌNH: px tự khai đúng phép chia vẫn có thể đo sai chỗ (lượt 4 tụt rear 74,6 → 67,7 vì thế).
+  SO.chieu_bang = chieuBang(BANG, path.join(T, 'chieu-bang-dung.jpg'));
+  if (!SO.chieu_bang.dat) { SO.ket_thuc = 'bang_chieu_lech_hinh'; luu(); log(`⛔ BẢNG CHIẾU RA KHÔNG TRÙNG HÌNH (top ${SO.chieu_bang.top}% · rear ${SO.chieu_bang.rear}%, cần ≥ ${SO.chieu_bang.nguong}) — không chạy Trường; chạy pha doc-6 · ảnh ${path.join(T, 'chieu-bang-dung.jpg')}`); process.exit(2); }
   fs.copyFileSync(BANG, `${R}/vao/bang.json`); fs.copyFileSync(DO, `${R}/cong-cu/do_bang.py`);
   // Cổng DÁNG (anh 06/12/2026 "95% trùng mới đc"): bộ so bóng của máy đo, chép vào + khoá ghi như bộ đo bảng.
   const DO_BONG = `${KY}/xr30-do/cong-cu/do_bong.py`, VB = `${KY}/xr30-do/vao/bong`, NGUONG = Number(arg('--nguong', 95));

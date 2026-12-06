@@ -3,7 +3,7 @@
 # Thêm KHUNG (06/12/2026 16:15): mặt nạ phải phủ đúng khung xe của thước (±3 px mỗi chiều). Mặt nạ đặc nhưng cụt
 # (do_bong cắt dải 1/18 đáy ở cả top → mất đuôi 0,45 m) vẫn cho trần 100% — đo độ đặc không thấy được mặt nạ thiếu.
 # Dùng: python3 tran_thuoc.py <thư mục có mask-ve-top.png / mask-ve-rear.png> [thuoc-top-rear.json]
-#   → JSON {"top": %, "rear": %, "khung": {"top": [lệch rộng px, lệch dài px], ...}, "khung_dat": bool}
+#   → JSON {"top": %, "rear": %, "khe_gam": bool (cột giữa rear, 12 px đáy là nền), "khung": {...}, "khung_dat": bool (khung ±3 px VÀ khe gầm)}
 import json, os, sys
 from PIL import Image, ImageDraw
 kq, khung = {}, {}
@@ -16,6 +16,9 @@ for v in ('top', 'rear'):
     if thuoc:
         x0, y0, x1, y1 = thuoc[f'{v}_px']; b = m.point(lambda p: 255 - p).getbbox() or (0, 0, 0, 0)
         khung[v] = [(b[2] - b[0]) - (x1 - x0), (b[3] - b[1]) - (y1 - y0)]
+        if v == 'rear':  # KHE GẦM (06/12/2026 16:40): rear nhìn thấy đất dưới giữa xe; mặt nạ lấp dải đất giữa hai bánh vẫn đặc + đủ khung
+            cx = (b[0] + b[2]) // 2; gam = [m.getpixel((cx, y)) for y in range(b[3] - 12, b[3])]
+            kq['khe_gam'] = all(p == 255 for p in gam)
 if thuoc:
-    kq['khung'] = khung; kq['khung_dat'] = all(abs(d) <= 3 for l in khung.values() for d in l)
+    kq['khung'] = khung; kq['khung_dat'] = all(abs(d) <= 3 for l in khung.values() for d in l) and kq.get('khe_gam', True)
 print(json.dumps(kq))

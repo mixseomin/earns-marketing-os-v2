@@ -82,6 +82,19 @@ if (PHA === 'do-bong-3') {
     + 'Dòng cuối: KET tran top <n>% · tran rear <n>% · tu_kiem <đạt>/<tổng>.', { phutToiDa: 25 });
   SO.ket = kq; SO.commit = git(R, 'log', '--oneline', '-1'); log(SO.commit);
 }
+if (PHA === 'mat-na-2') {
+  // Soát mat-na-so.jpg sau mat-na-1 (06/12/2026 16:40): rear lấp cả dải đất giữa hai bánh (đá xám dính vào lốp nên cùng thành phần) — ~8% diện tích sai,
+  // xe dựng đúng cũng không qua 95%. tran_thuoc.py thêm chốt KHE GẦM: cột giữa rear, 12 px đáy khung phải là nền.
+  const R = `${KY}/xr30-do`;
+  const kq = await chayAgent(SO, 'nhan', R,
+    'Sửa cong-cu/do_bong.py hàm drawing_mask, CHỈ phần rear (top đang đúng, đừng đổi kết quả top). Lỗi: bản vẽ rear có khe trắng dưới gầm (khoảng hàng 200–225 của ảnh gốc, giữa hai bánh) và DƯỚI khe là dải đất đá xám tới đáy ảnh; dải đất chạm lốp nên đang bị tính là thân xe. '
+    + 'Cách: theo từng CỘT, nếu cột có một đoạn nền (khe gầm) nằm trong 1/3 dưới của khung xe thì mọi điểm phía DƯỚI đoạn nền đó trong cột ấy là đất → nền. Cột bánh không có khe nên giữ nguyên đáy lốp. Sau đó giữ thành phần liên thông lớn nhất như cũ. '
+    + 'Kiểm: chạy do_bong.py như so-tay.md ra ra/bong/; chạy python3 -I /Users/htuan/Me/GitHub/earns-marketing-os-v2/apps/xuong-video/vu-tru/teardown/xr30/tong-the/b2/vong/tran_thuoc.py ra/bong vao/bong/thuoc-top-rear.json → phải "khe_gam": true, "khung_dat": true, trần top và rear ≥ 95; mask-ve-top.png phải giống hệt trước khi sửa (so từng điểm). Ghép lại ra/bong/mat-na-so.jpg rồi Read: dưới gầm rear giữa hai bánh là trắng tới đáy, đáy hai lốp còn. '
+    + 'tu_kiem.py thêm ca: hình có khe nền dưới gầm và dải đất dưới khe → dải đất thành nền, cột bánh giữ đáy. Chạy tu_kiem. Cập nhật so-tay.md, git add -A, git commit -m một dòng. Lệnh nào bị từ chối thì ghi nguyên văn vào dòng cuối. '
+    + 'Dòng cuối: KET khe_gam <true/false> · khung top <px> rear <px> · tran top <n>% rear <n>% · top đổi <số điểm> · tu_kiem <đạt>/<tổng> · commit <mã>.', { phutToiDa: 20 });
+  SO.ket = kq; SO.commit = git(R, 'log', '--oneline', '-1'); log(SO.commit);
+  SO.kiem = execFileSync(PY, ['-I', path.join(T, 'tran_thuoc.py'), `${R}/ra/bong`, `${R}/vao/bong/thuoc-top-rear.json`], { encoding: 'utf8' }).trim(); log(`điều phối đo lại mặt nạ: ${SO.kiem}`);
+}
 if (PHA === 'mat-na-1') {
   // Gốc lượt dựng 2 không tiến (06/12/2026 16:12): drawing_mask cắt dải 1/18 đáy ở CẢ top lẫn rear → top mất đuôi 23 px (0,45 m), rear mất đáy bánh 13 px;
   // bảng (dài 8,2) và mặt nạ (7,75) kéo Trường về hai phía. tran_thuoc.py giờ có chốt KHUNG: mặt nạ phải phủ đúng khung xe ±3 px.
@@ -160,7 +173,7 @@ if (PHA === 'dung') {
   SO.tran = JSON.parse(execFileSync(PY, ['-I', path.join(T, 'tran_thuoc.py'), path.dirname(SO.truoc.bong.json), `${VB}/thuoc-top-rear.json`], { encoding: 'utf8' })); luu();
   log(`trần thước: top ${SO.tran.top}% · rear ${SO.tran.rear}% (cổng ${NGUONG}%)`);
   const diemMin = (b) => Math.min(b.top, b.rear);
-  if (!SO.tran.khung_dat) { SO.ket_thuc = 'khung_mat_na'; log(`⛔ MẶT NẠ BẢN VẼ CỤT so khung xe (px rộng/dài: top ${SO.tran.khung.top} · rear ${SO.tran.khung.rear}) — không chạy Trường; chạy pha mat-na-1`);
+  if (!SO.tran.khung_dat) { SO.ket_thuc = 'khung_mat_na'; log(`⛔ MẶT NẠ BẢN VẼ SAI (khung px rộng/dài: top ${SO.tran.khung.top} · rear ${SO.tran.khung.rear} · khe gầm ${SO.tran.khe_gam}) — không chạy Trường; sửa mặt nạ (pha mat-na-N)`);
     baoCty('truong', `◆ XR-30 Scorpion 3D: ⛔ mặt nạ bản vẽ cụt (top ${SO.tran.khung.top} px) — chờ sửa mặt nạ`); }
   else if (SO.tran.top < NGUONG || SO.tran.rear < NGUONG) { SO.ket_thuc = 'tran_thuoc'; log(`⛔ THƯỚC KHÔNG CHO ĐẠT ${NGUONG}% — không chạy Trường; sửa mặt nạ bản vẽ trước (pha do-bong-3)`);
     baoCty('truong', `◆ XR-30 Scorpion 3D: ⛔ thước trần top ${SO.tran.top}% · rear ${SO.tran.rear}% < ${NGUONG}% — chờ sửa thước`); }

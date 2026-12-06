@@ -1,0 +1,56 @@
+/* LƯỚI WIDGET DÙNG CHUNG (mos2 /home, worlds…) — tách từ apps/web/src/app/home/home.css 07/12/2026.
+   Mã đi kèm: luoi.ts (bố cục thuần) + keo-luoi.ts (kéo / đổi cỡ / gộp tab). Biến màu: --line --line-2 --bg-1/2/3 --fg-0/2/3 --accent --warn — app dùng tự khai. */
+/* lưới + ô */
+.hm-luoi { height: 100%; position: relative; }
+.hm-co-luoi { background-image: linear-gradient(to right, var(--line-2) 1px, transparent 1px), linear-gradient(to bottom, var(--line-2) 1px, transparent 1px); background-size: var(--ox) var(--oy); }
+.hm-o { position: absolute; left: calc(var(--x) / 48 * 100% + 3px); top: calc(var(--y) / 72 * 100% + 3px); width: calc(var(--w) / 48 * 100% - 6px); height: calc(var(--h) / 72 * 100% - 6px);
+  background: var(--bg-1); border: 1px solid var(--line-2); border-radius: 6px; min-width: 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+.hm-od { display: flex; align-items: center; gap: 6px; padding: 3px 8px; border-bottom: 1px solid var(--line); flex: none; min-width: 0; min-height: 26px; }
+.hm-od b { font-weight: 600; color: var(--fg-0); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hm-od em { font-style: normal; font-size: 10px; color: var(--warn); margin-right: 3px; }
+.hm-on { margin-left: auto; display: flex; gap: 1px; flex: none; align-items: center; }
+.hm-ic { border: 0; background: none; padding: 0 5px; color: var(--fg-3); font-size: 11px; line-height: 1.6; border-radius: 4px; }
+.hm-ic:hover { color: var(--fg-0); background: var(--bg-3); }
+.hm-tb { border: 0; background: none; border-radius: 4px; padding: 1px 7px; color: var(--fg-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 0 1 auto; }
+.hm-tb[aria-pressed="true"] { background: var(--bg-3); color: var(--fg-0); font-weight: 600; }
+.hm-nam { font-style: normal; font-size: 10px; letter-spacing: -2px; color: var(--fg-3); cursor: grab; flex: none; }
+.hm-ob { flex: 1; min-height: 0; overflow: auto; scrollbar-width: thin; padding: 8px; }
+/* ô không có thanh tiêu đề (ruột đã có tiêu đề riêng): nút phóng to chỉ hiện khi rê chuột */
+.hm-noi-to { position: absolute; top: 4px; right: 4px; z-index: 2; opacity: 0; display: flex; gap: 2px; align-items: center; background: var(--bg-2); border-radius: 4px; }
+.hm-noi-to:focus-within { opacity: 1; }
+.hm-o:hover > .hm-noi-to, .hm-noi-to:focus-visible { opacity: 1; }
+.hm-to { left: 3px !important; top: 3px !important; width: calc(100% - 6px) !important; height: calc(100% - 6px) !important; z-index: 90 !important; }
+
+/* đang sửa */
+.hm-sua .hm-o { border-style: dashed; border-color: var(--accent-line, var(--accent)); }
+/* bật sửa KHÔNG được đổi chỗ ruột widget (góp ý #1722): thanh tiêu đề giữ nguyên lề, tay nắm nằm trong lề trái (không đẩy chữ); ô tự có tiêu đề không mọc thêm thanh
+   mà có thanh NỔI nhỏ góc phải (kéo / khoá / bỏ) đè lên ruột, ruột vẫn đúng chỗ như lúc xem */
+.hm-sua .hm-od { cursor: grab; background: var(--bg-2); touch-action: none; }
+.hm-sua .hm-od:not(.hm-od-noi) { position: relative; }   /* góp ý #1722: thanh nổi (.hm-od-noi) phải giữ absolute, không bị kéo về dòng chảy đẩy ruột ô xuống */
+.hm-sua .hm-od:not(.hm-od-noi) > .hm-nam { position: absolute; left: 1px; top: 50%; transform: translateY(-50%); }
+.hm-od-noi { position: absolute; top: 4px; right: 4px; z-index: 4; min-height: 0; border: 1px solid var(--line-2); border-radius: 5px; padding: 1px 4px; max-width: calc(100% - 8px); box-shadow: 0 2px 8px rgba(0, 0, 0, .3); }
+.hm-od-noi > b { font-size: 11px; }
+.hm-sua .hm-khoa .hm-od { cursor: default; }
+.hm-keo { opacity: .92; z-index: 95 !important; box-shadow: 0 8px 24px rgba(0, 0, 0, .35); }
+.hm-nhan { border-style: solid !important; box-shadow: 0 0 0 2px var(--accent); }
+.hm-nhan > .hm-od { background: var(--accent); }
+.hm-nhan > .hm-od * { color: var(--bg-0); }
+.hm-tay { position: absolute; z-index: 5; touch-action: none; }   /* góp ý #1731: trên thanh nổi .hm-od-noi (z 4) — góc trên phải từng bị thanh che, không kéo được */
+.hm-tay[data-h="n"], .hm-tay[data-h="s"] { left: 12px; right: 12px; height: 7px; cursor: ns-resize; }
+.hm-tay[data-h="e"], .hm-tay[data-h="w"] { top: 12px; bottom: 12px; width: 7px; cursor: ew-resize; }
+.hm-tay[data-h="n"] { top: 0; } .hm-tay[data-h="s"] { bottom: 0; } .hm-tay[data-h="e"] { right: 0; } .hm-tay[data-h="w"] { left: 0; }
+.hm-tay[data-h="ne"], .hm-tay[data-h="nw"], .hm-tay[data-h="se"], .hm-tay[data-h="sw"] { width: 12px; height: 12px; background: var(--accent); opacity: .75; }
+.hm-tay[data-h="ne"] { top: 0; right: 0; cursor: nesw-resize; border-radius: 0 5px 0 5px; }
+.hm-tay[data-h="nw"] { top: 0; left: 0; cursor: nwse-resize; border-radius: 5px 0 5px 0; }
+.hm-tay[data-h="se"] { bottom: 0; right: 0; cursor: nwse-resize; border-radius: 5px 0 5px 0; }
+.hm-tay[data-h="sw"] { bottom: 0; left: 0; cursor: nesw-resize; border-radius: 0 5px 0 5px; }
+.hm-tay:hover { background: var(--accent); opacity: .6; }
+
+@media (max-width: 768px) {
+  .hm-luoi { height: auto; display: flex; flex-direction: column; gap: 8px; background-image: none; }
+  .hm-o { position: static; width: auto; height: auto; z-index: auto !important; }
+  .hm-ob { max-height: 72vh; }
+  .hm-noi-to { display: none; }
+  .hm-to { position: fixed; inset: 0; z-index: 108 !important; border-radius: 0; }
+  .hm-to .hm-ob { max-height: none; }
+}

@@ -1,7 +1,7 @@
 {
   "name": "@mos2/bang",
   "version": "0.0.1",
-  "description": "Bảng dùng chung cho các app (mos2, studio…): DataTable + sắp xếp, lọc cột, phân trang, lưu tuỳ chọn bảng.",
+  "description": "Bảng dùng chung cho các app (mos2, studio…): DataTable + sắp xếp, lọc cột, phân trang, lưu tuỳ chọn bảng; lưới widget kéo thả (luoi, keo-luoi, luoi.css — mos2 /home + worlds).",
   "private": true,
   "type": "module",
   "exports": {
@@ -14,7 +14,10 @@
     "./url-shallow": "./src/url-shallow.ts",
     "./phan-trang": "./src/phan-trang.tsx",
     "./khung-o": "./src/khung-o.tsx",
-    "./bang.css": "./src/bang.css"
+    "./bang.css": "./src/bang.css",
+    "./luoi": "./src/luoi.ts",
+    "./keo-luoi": "./src/keo-luoi.ts",
+    "./luoi.css": "./src/luoi.css"
   },
   "peerDependencies": {
     "next": "*",

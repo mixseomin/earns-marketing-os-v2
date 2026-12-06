@@ -1,10 +1,12 @@
 'use client';
 // LƯỚI WIDGET của /home — vẽ các ô theo bố cục (lib/home/luoi.ts) và cho kéo, đổi cỡ từ mọi cạnh / góc, gộp tab, khoá, phóng to.
-// Lúc đang kéo chỉ đổi biến CSS của đúng một ô (không vẽ lại cây React) → mượt và nhẹ; thả tay mới báo bố cục mới lên khung (trang.tsx) để lưu.
+// Kéo thả + CSS lưới nằm ở gói chung @mos2/bang (keo-luoi.ts, luoi.css) — worlds dùng cùng mã. Lúc đang kéo chỉ đổi biến CSS của đúng một ô (không vẽ lại cây React) → mượt và nhẹ; thả tay mới báo bố cục mới lên khung (trang.tsx) để lưu.
 // Ruột từng widget do máy chủ vẽ sẵn (prop `noi`), lưới không biết và không đụng tới dữ liệu.
 // tra-repo-ok: đã tra react-grid-layout, gridstack, dockview, FlexLayout (20/11/2026) — tự viết vì cần thả tự do + tab trong ô + không thêm thư viện.
 import { Component, useMemo, useRef, type CSSProperties, type ReactNode } from 'react';
-import { CAC_TAY, CX, CY, boTab, buocCua, datKy, gop, keo, khoa, khoaNoi, khoaO, kyTab, moTab, tabsCua, tha as thaO, type CheDoCham, type O, type Tay } from '@/lib/home/luoi';
+import { CAC_TAY, boTab, datKy, khoa, khoaNoi, khoaO, kyTab, moTab, tabsCua, type CheDoCham, type O } from '@/lib/home/luoi';
+import { batDauKeo } from '@mos2/bang/keo-luoi';
+import '@mos2/bang/luoi.css';
 import { BO_SO, kieuKy, macCuaBo, widgetCuaBo, type BoSoId } from '@/lib/luoi-trang/bo-so';
 import { KhungO } from './khung-o';
 import { ChonKyO } from './chon-ky-o';
@@ -40,43 +42,8 @@ export function Bang({ so = 'home', ds, noi, sua, luoi, cham, to, kyChung = 30, 
   const thuTu = useMemo(() => ds.map((_, i) => i).sort((a, b) => ds[a]!.y - ds[b]!.y || ds[a]!.x - ds[b]!.x), [ds]);
   const cot = luoi ? Math.min(24, luoi) : 0;
 
-  const batDau = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!sua || e.button !== 0 || !ref.current) return;
-    const t = e.target as HTMLElement;
-    if (t.closest('button, a, input, select, textarea')) return;
-    const tay = t.closest<HTMLElement>('.hm-tay'), dau = t.closest('.hm-od'); if (!tay && !dau) return;
-    const el = t.closest<HTMLElement>('.hm-o'); if (!el) return;
-    const i = Number(el.dataset.i), goc = ds[i]; if (!goc) return;
-    if (goc.k) { onBao('Widget đang khoá. Bấm "mở" trên tiêu đề rồi mới dời được.'); return; }
-    if (window.matchMedia('(max-width: 768px)').matches) return;
-    e.preventDefault();
-    const r = ref.current.getBoundingClientRect(), ux = r.width / CX, uy = r.height / CY, x0 = e.clientX, y0 = e.clientY;
-    const h = (tay?.dataset.h ?? '') as Tay | '', buoc = buocCua(luoi);
-    let moi = goc, nhan: HTMLElement | null = null;
-    const dat = (c: O) => { for (const k of ['x', 'y', 'w', 'h'] as const) el.style.setProperty(`--${k}`, String(c[k])); };
-    // ô khác đang nằm dưới con trỏ ở đúng thanh tiêu đề → thả vào đó là gộp thành tab
-    const duoi = (ev: PointerEvent): HTMLElement | null => {
-      if (h) return null;
-      const d = document.elementsFromPoint(ev.clientX, ev.clientY).map((x) => (x as HTMLElement).closest?.('.hm-od')).find((x) => x && x.parentElement !== el);
-      return (d?.parentElement as HTMLElement | undefined) ?? null;
-    };
-    el.classList.add('hm-keo');
-    const di = (ev: PointerEvent) => {
-      moi = keo(goc, h, (ev.clientX - x0) / ux, (ev.clientY - y0) / uy, buoc); dat(moi);
-      const n = duoi(ev);
-      if (n !== nhan) { nhan?.classList.remove('hm-nhan'); nhan = n; nhan?.classList.add('hm-nhan'); }
-    };
-    const tha = () => {
-      window.removeEventListener('pointermove', di); window.removeEventListener('pointerup', tha); window.removeEventListener('pointercancel', tha);
-      el.classList.remove('hm-keo'); nhan?.classList.remove('hm-nhan');
-      if (nhan) { dat(goc); const g = gop(ds, i, Number(nhan.dataset.i)); if (g === ds) { onBao('Ô đó đã có widget này — một ô không giữ hai bản cùng widget (để hai bản ở hai ô riêng, mỗi ô một kỳ).'); return; } onDoi(g); onBao('Đã gộp thành tab trong một ô. Ctrl+Z để hoàn tác, nút "tách" để tách ra.'); return; }
-      if (moi.x === goc.x && moi.y === goc.y && moi.w === goc.w && moi.h === goc.h) { dat(goc); return; }   // chỉ bấm, không kéo
-      const kq = thaO(ds, i, moi, cham);
-      if ('loi' in kq) { dat(goc); onBao(kq.loi); return; }
-      onDoi(kq);
-    };
-    window.addEventListener('pointermove', di); window.addEventListener('pointerup', tha); window.addEventListener('pointercancel', tha);
-  };
+  // kéo / đổi cỡ / gộp tab: mã chung @mos2/bang/keo-luoi (worlds dùng cùng hàm)
+  const batDau = (e: React.PointerEvent<HTMLDivElement>) => { if (sua && ref.current) batDauKeo(e.nativeEvent, { khung: ref.current, ds, luoi, cham, onDoi, onBao }); };
 
   return (
     <div ref={ref} className={`hm-luoi${sua ? ' hm-sua' : ''}${sua && cot ? ' hm-co-luoi' : ''}`} onPointerDown={batDau}
@@ -94,8 +61,8 @@ export function Bang({ so = 'home', ds, noi, sua, luoi, cham, to, kyChung = 30, 
               <div className={`hm-od${coDau ? '' : ' hm-od-noi'}`}>
                 {sua && <i className="hm-nam" aria-hidden="true">⋮⋮</i>}
                 {ts.length > 1
-                  ? ts.map((t) => <button key={t} type="button" className="hm-tb" aria-pressed={t === c.ma} title={`${widgetCua(t)?.ten ?? t}${widgetCua(t)?.moTa ? ' — ' + widgetCua(t)!.moTa : ''}`} onClick={() => { if (t !== c.ma) { const m = moTab(ds, i, t); if (laTo) onTo(khoaO(m, i)); onDoi(m, false); } }}>{widgetCua(t)?.ten ?? t}</button>)
-                  : <b title={`${ten}${w?.moTa ? ' — ' + w.moTa : ''}`}>{ten}</b>}
+                  ? ts.map((t) => <button key={t} type="button" className="hm-tb" aria-pressed={t === c.ma} title={widgetCua(t)?.moTa} onClick={() => { if (t !== c.ma) { const m = moTab(ds, i, t); if (laTo) onTo(khoaO(m, i)); onDoi(m, false); } }}>{widgetCua(t)?.ten ?? t}</button>)
+                  : <b title={w?.moTa}>{ten}</b>}
                 <span className="hm-on">
                   {chonKy}
                   {c.k ? <em>khoá</em> : null}

@@ -56,18 +56,25 @@ export function catNhac(tep = TH.nhac.chu_de, sau = 3.4) {
   const ketTu = [...ngat].reverse().find((x) => x <= g(lanCuoi) - 2.5) ?? Math.max(0, het - 4);
   return (_cat[k] = { moHet, ketTu, het });
 }
-/** Giây outro (câu cuối bài tới khi tắt hẳn) — tập đặt GIAY = lúc logo chào + outroGiay(). */
-export const outroGiay = () => { const c = catNhac(); return +(c.het - c.ketTu).toFixed(2); };
+/** Hết bài thì LẶNG một nhịp dưới logo rồi mới tối hình (anh 07/12/2026: "hết bài phải dừng 1 chút chứ"). */
+export const NGHI_CUOI = TH.nhac.nghi_cuoi ?? 1.5;
+/** Giây outro = câu cuối bài tới khi tắt hẳn + nhịp lặng — tập đặt GIAY = lúc logo chào + outroGiay(). */
+export const outroGiay = () => { const c = catNhac(); return +(c.het - c.ketTu + NGHI_CUOI).toFixed(2); };
 
 /** Trộn nhạc với rãnh thoại. Bài chủ đề (có lời) chỉ phát NGUYÊN CÂU: mở đầu 0 → hết câu đầu (catNhac), outro = câu cuối tới khi bài tự kết.
  *  Giữa tập là nhạc nền KHÔNG LỜI (TH.nhac.nen) để tiếng hát không chồng lời thoại; `to` [[a,b],...] nâng nền ở đoạn khác nếu cần. */
-export function tronNhac(thoai, giay, ra, { to = [], nen = 0.1, muc = 0.75, nhac = TH.nhac.chu_de, nenNhac = TH.nhac.nen ?? nhac } = {}) {
-  const c = catNhac(nhac, to[0]?.[1] ?? 3.4), ket = c.het - c.ketTu, batKet = giay - ket, L = 0.8;
+export function tronNhac(thoai, giay, ra, { to = [], nen = 0.18, muc = 0.75, nhac = TH.nhac.chu_de, nenNhac = TH.nhac.nen ?? nhac } = {}) {
+  const c = catNhac(nhac, to[0]?.[1] ?? 3.4), ket = c.het - c.ketTu, batKet = giay - NGHI_CUOI - ket, L = 0.8;
   const len = to.slice(1).length ? to.slice(1).map(([a, b]) => `min(1,max(0,min((t-${a - L})/${L},(${b + L}-t)/${L})))`).reduce((s, x) => `max(${s},${x})`) : '0';
-  const bed = batKet - c.moHet;
-  execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', join(GOC, nhac), '-stream_loop', '-1', '-i', join(GOC, nenNhac), '-i', thoai, '-i', join(GOC, nhac), '-filter_complex', [
-    `[0]atrim=0:${c.moHet},asetpts=N/SR/TB,volume=${muc},afade=t=out:st=${c.moHet - 0.15}:d=0.15[mo]`,
-    `[1]atrim=0:${bed},asetpts=N/SR/TB,volume='${nen}+(${muc}-${nen})*${len}':eval=frame,afade=t=in:d=1.2,afade=t=out:st=${bed - 1}:d=1,adelay=${Math.round(c.moHet * 1000)}:all=1[n]`,
+  // nền không lời vào CHỒNG đuôi câu đầu (0,6 s) — không để lỗ lặng giữa câu hát và thoại (anh 07/12: "không bị hẫng hụt")
+  const vaoNen = Math.max(0, c.moHet - 0.6), bed = batKet - vaoNen;
+  // nền lặp LIỀN: chỉ lặp đoạn đều của bản không lời (TH.nhac.nen_vong, bỏ đoạn thưa + đuôi kết lặng), nối các vòng bằng acrossfade 0,4 s — không lỗ ở mối nối
+  const [v0, v1] = TH.nhac.nen_vong ?? [0, 0], dv = v1 - v0, X = 0.4, soVong = v1 > v0 ? Math.ceil((bed + 0.5) / (dv - X)) + 1 : 0;
+  const vong = soVong ? [`[1]atrim=${v0}:${v1},asetpts=N/SR/TB,asplit=${soVong}${Array.from({ length: soVong }, (_, i) => `[v${i}]`).join('')}`,
+    ...Array.from({ length: soVong - 1 }, (_, i) => `${i ? `[c${i - 1}]` : '[v0]'}[v${i + 1}]acrossfade=d=${X}${i === soVong - 2 ? '[nv]' : `[c${i}]`}`)] : [];
+  execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', join(GOC, nhac), ...(soVong ? [] : ['-stream_loop', '-1']), '-i', join(GOC, nenNhac), '-i', thoai, '-i', join(GOC, nhac), '-filter_complex', [
+    `[0]atrim=0:${c.moHet},asetpts=N/SR/TB,volume=${muc},afade=t=out:st=${c.moHet - 0.15}:d=0.15[mo]`, ...vong,
+    `${soVong ? '[nv]' : '[1]'}atrim=0:${bed + 0.5},asetpts=N/SR/TB,volume='${nen}+(${muc}-${nen})*max(${len},max(0,1-t/2.2)*0.6)':eval=frame,afade=t=in:d=0.6,afade=t=out:st=${bed - 0.5}:d=1,adelay=${Math.round(vaoNen * 1000)}:all=1[n]`,
     `[3]atrim=${c.ketTu}:${c.het},asetpts=N/SR/TB,volume=${muc},adelay=${Math.round(batKet * 1000)}:all=1[k]`,
     `[mo][n][2][k]amix=inputs=4:normalize=0:duration=longest,atrim=0:${giay}[o]`].join(';'),
     '-map', '[o]', '-ac', '2', '-ar', '48000', ra]);

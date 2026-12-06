@@ -1,0 +1,234 @@
+{
+ "vong": 1,
+ "vung": "toan-xe",
+ "nhac": "",
+ "cham": {
+  "diem_khop": 7.1,
+  "loi": [
+   {
+    "huong": "nhỏ hơn",
+    "lech_px": 35,
+    "mo_ta": "Bánh giữa/gần: đường kính bản dựng nhỏ rõ rệt; mép trên của bánh tụt xuống trong khi mép dưới gần trùng tờ, làm bánh thiếu chiều cao.",
+    "muc_do": 4,
+    "px_dung": [
+     515,
+     265
+    ],
+    "px_to": [
+     515,
+     300
+    ],
+    "vung": "bánh giữa"
+   },
+   {
+    "huong": "sau hơn",
+    "lech_px": 30,
+    "mo_ta": "Cabin kính bắt đầu quá muộn về phía sau; trụ/mép trước vùng kính của bản dựng lùi so với nét trên tờ, khiến khoang kính ngắn hơn.",
+    "muc_do": 3,
+    "px_dung": [
+     270,
+     120
+    ],
+    "px_to": [
+     240,
+     120
+    ],
+    "vung": "cabin kính"
+   },
+   {
+    "huong": "thấp hơn",
+    "lech_px": 25,
+    "mo_ta": "Mặt nóc và sống nóc cabin của bản dựng thấp hơn nét tờ ở phần trước cabin; độ dốc chuyển từ mũi lên nóc cũng bẹt hơn.",
+    "muc_do": 3,
+    "px_dung": [
+     300,
+     90
+    ],
+    "px_to": [
+     300,
+     65
+    ],
+    "vung": "nóc cabin"
+   },
+   {
+    "huong": "ngắn hơn",
+    "lech_px": 22,
+    "mo_ta": "Thân hông nửa trước của bản dựng kết thúc sớm ở vùng chuyển sang bánh giữa; mảng sườn phía trước ngắn hơn so với tờ.",
+    "muc_do": 3,
+    "px_dung": [
+     385,
+     205
+    ],
+    "px_to": [
+     407,
+     205
+    ],
+    "vung": "thân hông nửa trước"
+   },
+   {
+    "huong": "thấp hơn",
+    "lech_px": 20,
+    "mo_ta": "Mép trên thân hông nửa sau của bản dựng nằm thấp hơn nét tờ, đặc biệt từ sau cabin đến trước cụm đuôi.",
+    "muc_do": 2,
+    "px_dung": [
+     820,
+     160
+    ],
+    "px_to": [
+     820,
+     140
+    ],
+    "vung": "thân hông nửa sau"
+   },
+   {
+    "huong": "cao hơn",
+    "lech_px": 18,
+    "mo_ta": "Khối gầm/bệ giữa bản dựng nhô cao hơn biên dưới thân trên tờ, làm khoảng hở phía trên bánh giữa bị thu hẹp.",
+    "muc_do": 2,
+    "px_dung": [
+     650,
+     270
+    ],
+    "px_to": [
+     650,
+     288
+    ],
+    "vung": "gầm"
+   },
+   {
+    "huong": "ngắn hơn",
+    "lech_px": 16,
+    "mo_ta": "Đuôi bản dựng cụt vào sớm hơn ở đầu phải; mặt sau và phần nhô đuôi không vươn tới nét ngoài của tờ.",
+    "muc_do": 2,
+    "px_dung": [
+     995,
+     175
+    ],
+    "px_to": [
+     1011,
+     175
+    ],
+    "vung": "đuôi"
+   },
+   {
+    "huong": "nhỏ hơn",
+    "lech_px": 12,
+    "mo_ta": "Bánh trước bản dựng hơi nhỏ hơn tờ, chủ yếu thấy ở mép trên và mép dưới; tâm trục gần đúng vị trí.",
+    "muc_do": 1,
+    "px_dung": [
+     150,
+     395
+    ],
+    "px_to": [
+     150,
+     395
+    ],
+    "vung": "bánh trước"
+   }
+  ]
+ },
+ "sua": {
+  "bo_qua": [
+   "Bánh giữa: lời mô tả nói mép trên bản dựng thấp hơn, nhưng px_dung y=265 lại cao hơn px_to y=300; không xác định được chiều sửa đáng tin cậy.",
+   "Bánh trước: px_dung và px_to đều [150,395], không thể hiện độ lệch 12 px."
+  ],
+  "doi": [
+   {
+    "gia_tri": 0.7,
+    "k": "CABIN_X0",
+    "ly_do": "Mép trước cabin quá lùi: dịch về mũi khoảng 30/120,4 = 0,25 m; 0,95 − 0,25 = 0,70 m."
+   },
+   {
+    "gia_tri": 2.6,
+    "k": "NOC0",
+    "ly_do": "Nóc trước thấp 25 px: nâng xấp xỉ 25/145,6 = 0,17 m; 2,43 + 0,17 = 2,60 m. Giữ nguyên độ dốc vì thiếu mốc thứ hai để tách riêng độ dốc."
+   },
+   {
+    "gia_tri": 5.94,
+    "k": "X_SAU",
+    "ly_do": "Nửa trước thân kết thúc sớm 22 px: kéo điểm nối về đuôi khoảng 22/65 = 0,34 m; 5,60 + 0,34 = 5,94 m."
+   },
+   {
+    "gia_tri": 2.78,
+    "k": "Z1S",
+    "ly_do": "Vai hông sau thấp 20 px: nâng khoảng 20/114,1 = 0,175 m; 2,60 + 0,175 ≈ 2,78 m."
+   },
+   {
+    "gia_tri": 1.23,
+    "k": "Z0",
+    "ly_do": "Biên gầm giữa xe cao 18 px: hạ khoảng 18/145,6 = 0,124 m; 1,35 − 0,124 ≈ 1,23 m."
+   },
+   {
+    "gia_tri": 9.4,
+    "k": "X_DUOI",
+    "ly_do": "Đuôi cụt 16 px: cần kéo dài khoảng 16/40,6 = 0,394 m, từ 9,06 lên 9,454 m; giới hạn tại 9,40 m, còn thiếu khoảng 2,2 px."
+   }
+  ]
+ },
+ "da_ap": {
+  "CABIN_X0": {
+   "tu": 0.95,
+   "thanh": 0.725,
+   "ly_do": "Mép trước cabin quá lùi: dịch về mũi khoảng 30/120,4 = 0,25 m; 0,95 − 0,25 = 0,70 m."
+  },
+  "NOC0": {
+   "tu": 2.43,
+   "thanh": 2.58,
+   "ly_do": "Nóc trước thấp 25 px: nâng xấp xỉ 25/145,6 = 0,17 m; 2,43 + 0,17 = 2,60 m. Giữ nguyên độ dốc vì thiếu mốc thứ hai để tách riêng độ dốc."
+  },
+  "X_SAU": {
+   "tu": 5.6,
+   "thanh": 5.94,
+   "ly_do": "Nửa trước thân kết thúc sớm 22 px: kéo điểm nối về đuôi khoảng 22/65 = 0,34 m; 5,60 + 0,34 = 5,94 m."
+  },
+  "Z1S": {
+   "tu": 2.6,
+   "thanh": 2.75,
+   "ly_do": "Vai hông sau thấp 20 px: nâng khoảng 20/114,1 = 0,175 m; 2,60 + 0,175 ≈ 2,78 m."
+  },
+  "Z0": {
+   "tu": 1.35,
+   "thanh": 1.23,
+   "ly_do": "Biên gầm giữa xe cao 18 px: hạ khoảng 18/145,6 = 0,124 m; 1,35 − 0,124 ≈ 1,23 m."
+  },
+  "X_DUOI": {
+   "tu": 9.06,
+   "thanh": 9.26,
+   "ly_do": "Đuôi cụt 16 px: cần kéo dài khoảng 16/40,6 = 0,394 m, từ 9,06 lên 9,454 m; giới hạn tại 9,40 m, còn thiếu khoảng 2,2 px."
+  }
+ },
+ "kep": [
+  "CABIN_X0: đề xuất 0.7 → kẹp 0.725",
+  "NOC0: đề xuất 2.6 → kẹp 2.58",
+  "Z1S: đề xuất 2.78 → kẹp 2.75",
+  "X_DUOI: đề xuất 9.4 → kẹp 9.26"
+ ],
+ "chi": [
+  {
+   "viec": "xr30-vong-cham",
+   "model": "donk:claude-opus-5-5",
+   "usd": 0.000056815384615384616,
+   "vao": 2441,
+   "ra": 1252
+  },
+  {
+   "viec": "xr30-vong-sua",
+   "model": "donkg:gpt-6.2-sol",
+   "usd": 0.00037425826760257615,
+   "vao": 2408,
+   "ra": 702
+  }
+ ],
+ "chi_usd": 0.00043107365221796076,
+ "chi_vnd": 11,
+ "anh": {
+  "truoc": {
+   "chong": "/Users/htuan/Me/GitHub/earns-marketing-os-v2/apps/xuong-video/vu-tru/teardown/xr30/tong-the/b2/vong/v1-truoc-chong.png",
+   "cap": "/Users/htuan/Me/GitHub/earns-marketing-os-v2/apps/xuong-video/vu-tru/teardown/xr30/tong-the/b2/vong/v1-truoc-cap.png"
+  },
+  "sau": {
+   "chong": "/Users/htuan/Me/GitHub/earns-marketing-os-v2/apps/xuong-video/vu-tru/teardown/xr30/tong-the/b2/vong/v1-sau-chong.png",
+   "cap": "/Users/htuan/Me/GitHub/earns-marketing-os-v2/apps/xuong-video/vu-tru/teardown/xr30/tong-the/b2/vong/v1-sau-cap.png"
+  }
+ }
+}

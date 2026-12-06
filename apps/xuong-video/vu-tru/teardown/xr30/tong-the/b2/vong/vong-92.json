@@ -1,0 +1,151 @@
+{
+ "vong": 92,
+ "vung": "toan-xe",
+ "nhac": "",
+ "cham": {
+  "diem_khop": 7.2,
+  "loi": [
+   {
+    "huong": "thấp hơn và dài hơn",
+    "lech_px": 28,
+    "mo_ta": "Đai kính (mép dưới cabin kính) của bản dựng nằm thấp hơn rõ ở phần giữa–sau và kéo dài thêm về phía sau so với nét tương ứng trên tờ.",
+    "muc_do": 3,
+    "px_dung": [
+     650,
+     205
+    ],
+    "px_to": [
+     650,
+     177
+    ],
+    "vung": "đai kính"
+   },
+   {
+    "huong": "thấp hơn",
+    "lech_px": 24,
+    "mo_ta": "Khối thân hông nửa trước của bản dựng có mép trên hạ xuống, làm dải thân dưới cabin dày hơn so với tờ.",
+    "muc_do": 3,
+    "px_dung": [
+     470,
+     248
+    ],
+    "px_to": [
+     470,
+     224
+    ],
+    "vung": "thân hông nửa trước"
+   },
+   {
+    "huong": "thấp hơn và dài hơn",
+    "lech_px": 22,
+    "mo_ta": "Khối thân hông nửa sau của bản dựng thấp hơn ở mép trên; đầu sau cũng vươn thêm một đoạn nhỏ so với đường bao trên tờ.",
+    "muc_do": 3,
+    "px_dung": [
+     900,
+     225
+    ],
+    "px_to": [
+     900,
+     203
+    ],
+    "vung": "thân hông nửa sau"
+   },
+   {
+    "huong": "cao hơn và dài hơn",
+    "lech_px": 20,
+    "mo_ta": "Nóc cabin bản dựng kéo dài hơn về phía sau và cạnh nóc gần như phẳng hơn; tại đầu sau nóc, bản dựng cao hơn tờ.",
+    "muc_do": 2,
+    "px_dung": [
+     680,
+     88
+    ],
+    "px_to": [
+     650,
+     102
+    ],
+    "vung": "nóc cabin"
+   },
+   {
+    "huong": "thấp hơn",
+    "lech_px": 18,
+    "mo_ta": "Khối cabin kính bản dựng xuống thấp hơn ở mép dưới phía trước–giữa, làm phần cabin thô cao/dày hơn theo phương đứng.",
+    "muc_do": 2,
+    "px_dung": [
+     380,
+     215
+    ],
+    "px_to": [
+     380,
+     197
+    ],
+    "vung": "cabin kính"
+   },
+   {
+    "huong": "thấp hơn",
+    "lech_px": 17,
+    "mo_ta": "Khối gầm của bản dựng nằm thấp hơn ở vùng giữa xe, đặc biệt tại khoảng giữa bánh trước và bánh giữa.",
+    "muc_do": 2,
+    "px_dung": [
+     520,
+     405
+    ],
+    "px_to": [
+     520,
+     388
+    ],
+    "vung": "gầm"
+   },
+   {
+    "huong": "rộng hơn",
+    "lech_px": 16,
+    "mo_ta": "Khối mũi bản dựng bè ra ở phần dưới và mép ngoài bên trái nằm xa hơn so với mũi minh hoạ trên tờ.",
+    "muc_do": 1,
+    "px_dung": [
+     45,
+     375
+    ],
+    "px_to": [
+     61,
+     375
+    ],
+    "vung": "mũi"
+   },
+   {
+    "huong": "thấp hơn",
+    "lech_px": 14,
+    "mo_ta": "Khối đuôi phía sau của bản dựng có mép dưới hạ thấp nhẹ so với đường bao tương ứng trên tờ.",
+    "muc_do": 1,
+    "px_dung": [
+     1015,
+     274
+    ],
+    "px_to": [
+     1015,
+     260
+    ],
+    "vung": "đuôi"
+   }
+  ]
+ },
+ "sua": null,
+ "da_ap": {},
+ "kep": [],
+ "chi": [
+  {
+   "viec": "xr30-vong-cham",
+   "model": "donk:claude-opus-5-5",
+   "usd": 0.00005532307692307692,
+   "vao": 1899,
+   "ra": 1697
+  }
+ ],
+ "chi_usd": 0.00005532307692307692,
+ "chi_vnd": 1,
+ "anh": {
+  "truoc": {
+   "chong": "/Users/htuan/Me/GitHub/earns-marketing-os-v2/apps/xuong-video/vu-tru/teardown/xr30/tong-the/b2/vong/v92-truoc-chong.png",
+   "cap": "/Users/htuan/Me/GitHub/earns-marketing-os-v2/apps/xuong-video/vu-tru/teardown/xr30/tong-the/b2/vong/v92-truoc-cap.png"
+  },
+  "sau": null
+ }
+}

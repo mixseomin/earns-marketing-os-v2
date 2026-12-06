@@ -1,0 +1,183 @@
+{
+ "vong": 93,
+ "vung": "toan-xe",
+ "nhac": "",
+ "cham": {
+  "diem_khop": 6.8,
+  "loi": [
+   {
+    "huong": "cao và dài về trước",
+    "lech_px": 22,
+    "mo_ta": "Khối cabin kính/nóc cabin của bản dựng bắt đầu sớm hơn và nằm cao hơn tờ; cạnh nóc trước của bản dựng ở khoảng (180,105) so với cạnh tương ứng trên tờ khoảng (202,127).",
+    "muc_do": 3,
+    "px_dung": [
+     180,
+     105,
+     330,
+     112
+    ],
+    "px_to": [
+     202,
+     127,
+     345,
+     132
+    ],
+    "vung": "cabin kính và nóc cabin"
+   },
+   {
+    "huong": "cao hơn",
+    "lech_px": 18,
+    "mo_ta": "Đai kính, đặc biệt đoạn giữa cabin, nằm cao hơn tờ; mép dưới kính bản dựng khoảng y=158 so với y=176 trên tờ.",
+    "muc_do": 3,
+    "px_dung": [
+     285,
+     158,
+     610,
+     151
+    ],
+    "px_to": [
+     292,
+     176,
+     615,
+     169
+    ],
+    "vung": "đai kính"
+   },
+   {
+    "huong": "cao và dốc ít hơn",
+    "lech_px": 20,
+    "mo_ta": "Mặt trên thân hông nửa trước của bản dựng gần như nằm ngang và cao hơn; tờ có đường vai hạ dần về phía trước. So tại đầu trước: bản dựng (245,166), tờ (250,186); tại đầu sau: bản dựng (560,157), tờ (560,174).",
+    "muc_do": 3,
+    "px_dung": [
+     245,
+     166,
+     560,
+     157
+    ],
+    "px_to": [
+     250,
+     186,
+     560,
+     174
+    ],
+    "vung": "thân hông nửa trước"
+   },
+   {
+    "huong": "cao hơn",
+    "lech_px": 25,
+    "mo_ta": "Đáy khối thân/gầm của bản dựng nằm cao hơn tờ, làm khoảng hở phía trên bánh lớn hơn; cạnh đáy giữa xe khoảng (390,285) so với (395,310) trên tờ.",
+    "muc_do": 3,
+    "px_dung": [
+     390,
+     285,
+     700,
+     300
+    ],
+    "px_to": [
+     395,
+     310,
+     700,
+     325
+    ],
+    "vung": "gầm"
+   },
+   {
+    "huong": "cao và dài hơn về sau",
+    "lech_px": 18,
+    "mo_ta": "Khối thân hông nửa sau của bản dựng kéo lên cao và kéo dài tới đuôi hơn tờ; mép trên bản dựng khoảng (700,142)-(980,158), tờ khoảng (700,160)-(960,176).",
+    "muc_do": 3,
+    "px_dung": [
+     700,
+     142,
+     980,
+     158
+    ],
+    "px_to": [
+     700,
+     160,
+     960,
+     176
+    ],
+    "vung": "thân hông nửa sau"
+   },
+   {
+    "huong": "cao và dài hơn",
+    "lech_px": 20,
+    "mo_ta": "Khối đuôi bản dựng có mặt trên và mặt đứng sau cao hơn, đồng thời nhô ra sau hơn tờ; góc sau bản dựng khoảng (1010,151)-(1018,275), tờ khoảng (1000,171)-(1008,259).",
+    "muc_do": 3,
+    "px_dung": [
+     1010,
+     151,
+     1018,
+     275
+    ],
+    "px_to": [
+     1000,
+     171,
+     1008,
+     259
+    ],
+    "vung": "đuôi"
+   },
+   {
+    "huong": "thấp hơn và ngắn hơn",
+    "lech_px": 16,
+    "mo_ta": "Bệ phóng tên lửa gần của bản dựng thấp hơn và ngắn hơn theo chiều dọc so với bệ trên tờ; cạnh trên bản dựng khoảng (705,18)-(900,48), tờ khoảng (710,5)-(925,34).",
+    "muc_do": 2,
+    "px_dung": [
+     705,
+     18,
+     900,
+     48
+    ],
+    "px_to": [
+     710,
+     5,
+     925,
+     34
+    ],
+    "vung": "bệ phóng tên lửa gần"
+   },
+   {
+    "huong": "cao hơn và to hơn",
+    "lech_px": 14,
+    "mo_ta": "Cụm đèn nóc và giá đèn của bản dựng nhô cao hơn tờ; đỉnh cụm bản dựng khoảng y=15, còn tờ khoảng y=29, và bản dựng bè ngang hơn một chút.",
+    "muc_do": 2,
+    "px_dung": [
+     470,
+     15,
+     590,
+     48
+    ],
+    "px_to": [
+     480,
+     29,
+     580,
+     56
+    ],
+    "vung": "đèn nóc + giá đèn"
+   }
+  ]
+ },
+ "sua": null,
+ "da_ap": {},
+ "kep": [],
+ "chi": [
+  {
+   "viec": "xr30-vong-cham",
+   "model": "donk:claude-opus-5-5",
+   "usd": 0.00008589230769230769,
+   "vao": 3585,
+   "ra": 1998
+  }
+ ],
+ "chi_usd": 0.00008589230769230769,
+ "chi_vnd": 2,
+ "anh": {
+  "truoc": {
+   "chong": "/Users/htuan/Me/GitHub/earns-marketing-os-v2/apps/xuong-video/vu-tru/teardown/xr30/tong-the/b2/vong/v93-truoc-chong.png",
+   "cap": "/Users/htuan/Me/GitHub/earns-marketing-os-v2/apps/xuong-video/vu-tru/teardown/xr30/tong-the/b2/vong/v93-truoc-cap.png"
+  },
+  "sau": null
+ }
+}

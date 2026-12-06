@@ -1,0 +1,151 @@
+{
+ "vong": 90,
+ "vung": "toan-xe",
+ "nhac": "",
+ "cham": {
+  "diem_khop": 7.4,
+  "loi": [
+   {
+    "huong": "cao hơn và dài về phía trước",
+    "lech_px": 18,
+    "mo_ta": "Cabin kính của bản dựng có mép mái/cột trước nằm cao hơn và kéo dài về phía mũi so với tờ; hình khối cabin hơi lớn theo chiều dọc xe.",
+    "muc_do": 3,
+    "px_dung": [
+     255,
+     101
+    ],
+    "px_to": [
+     272,
+     119
+    ],
+    "vung": "cabin kính"
+   },
+   {
+    "huong": "thấp hơn",
+    "lech_px": 12,
+    "mo_ta": "Đai kính (mép dưới dải kính) của bản dựng nằm thấp hơn tờ, làm phần hông ngay dưới cửa kính dày hơn.",
+    "muc_do": 3,
+    "px_dung": [
+     430,
+     190
+    ],
+    "px_to": [
+     430,
+     178
+    ],
+    "vung": "đai kính"
+   },
+   {
+    "huong": "thấp hơn",
+    "lech_px": 17,
+    "mo_ta": "Khối thân hông nửa trước của bản dựng rơi xuống thấp hơn ở mép dưới, đặc biệt vùng giữa mũi và bánh giữa; thân thô dày hơn tờ.",
+    "muc_do": 3,
+    "px_dung": [
+     330,
+     286
+    ],
+    "px_to": [
+     330,
+     269
+    ],
+    "vung": "thân hông nửa trước"
+   },
+   {
+    "huong": "thấp hơn",
+    "lech_px": 14,
+    "mo_ta": "Mép dưới thân hông nửa sau của bản dựng thấp hơn tờ, khiến dải thân phía trên các bánh sau dày hơn.",
+    "muc_do": 2,
+    "px_dung": [
+     790,
+     291
+    ],
+    "px_to": [
+     790,
+     277
+    ],
+    "vung": "thân hông nửa sau"
+   },
+   {
+    "huong": "thấp hơn",
+    "lech_px": 20,
+    "mo_ta": "Khối gầm/bụng giữa các bánh của bản dựng thấp hơn rõ rệt; đáy khối tối ở giữa xe xuống dưới đường bao tương ứng trên tờ.",
+    "muc_do": 3,
+    "px_dung": [
+     675,
+     382
+    ],
+    "px_to": [
+     675,
+     362
+    ],
+    "vung": "gầm"
+   },
+   {
+    "huong": "cao hơn và dài hơn",
+    "lech_px": 22,
+    "mo_ta": "Bệ phóng tên lửa gần ở bản dựng nằm cao hơn và kéo dài hơn về phía sau; đầu/đuôi khối phóng vượt ra ngoài kích thước trên tờ.",
+    "muc_do": 3,
+    "px_dung": [
+     700,
+     4
+    ],
+    "px_to": [
+     720,
+     25
+    ],
+    "vung": "bệ phóng tên lửa gần"
+   },
+   {
+    "huong": "cao hơn và lớn hơn",
+    "lech_px": 16,
+    "mo_ta": "Cụm bệ phóng tên lửa xa phía sau của bản dựng có đỉnh cao hơn và khối hộp lớn hơn theo chiều dọc so với tờ.",
+    "muc_do": 2,
+    "px_dung": [
+     485,
+     3
+    ],
+    "px_to": [
+     500,
+     19
+    ],
+    "vung": "bệ phóng tên lửa xa"
+   },
+   {
+    "huong": "cao hơn",
+    "lech_px": 10,
+    "mo_ta": "Khối nóc cabin phía trước cụm phóng của bản dựng nhô cao hơn tờ một khoảng nhỏ, làm đường nóc tổng thể hơi gồ lên.",
+    "muc_do": 1,
+    "px_dung": [
+     515,
+     91
+    ],
+    "px_to": [
+     515,
+     101
+    ],
+    "vung": "nóc cabin"
+   }
+  ]
+ },
+ "sua": null,
+ "da_ap": {},
+ "kep": [],
+ "chi": [
+  {
+   "viec": "xr30-vong-cham",
+   "model": "donk:claude-opus-5-5",
+   "usd": 0.00005695384615384615,
+   "vao": 1899,
+   "ra": 1803
+  }
+ ],
+ "chi_usd": 0.00005695384615384615,
+ "chi_vnd": 2,
+ "anh": {
+  "truoc": {
+   "chong": "/Users/htuan/Me/GitHub/earns-marketing-os-v2/apps/xuong-video/vu-tru/teardown/xr30/tong-the/b2/vong/v90-truoc-chong.png",
+   "cap": "/Users/htuan/Me/GitHub/earns-marketing-os-v2/apps/xuong-video/vu-tru/teardown/xr30/tong-the/b2/vong/v90-truoc-cap.png"
+  },
+  "sau": null
+ }
+}

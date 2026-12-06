@@ -1,0 +1,235 @@
+{
+ "vong": 2,
+ "vung": "toan-xe",
+ "nhac": "Vòng 1 máy chấm đọc nhầm nóc cabin là THẤP hơn tờ nên NOC0 đã bị nâng 2,43→2,58; nhìn ảnh mới (nét cạnh rõ) để chấm lại nóc + giá đèn, nếu bản dựng cao hơn tờ thì phải hạ lại.",
+ "cham": {
+  "diem_khop": 6.8,
+  "loi": [
+   {
+    "huong": "cao hơn tờ",
+    "lech_px": 38,
+    "mo_ta": "Nóc cabin của bản dựng nằm cao rõ rệt so với nét nóc cabin trên tờ; cần chấm lại NOC0 theo ảnh mới, không giữ mức nâng trước đó.",
+    "muc_do": 4,
+    "px_dung": [
+     300,
+     62
+    ],
+    "px_to": [
+     300,
+     100
+    ],
+    "vung": "nóc cabin"
+   },
+   {
+    "huong": "to hơn / thấp hơn ở mép dưới",
+    "lech_px": 58,
+    "mo_ta": "Bánh lớn giữa bản dựng có đường kính lớn hơn đáng kể: mép trên cao hơn nhưng mép dưới thấp hơn so với bánh tương ứng trên tờ.",
+    "muc_do": 4,
+    "px_dung": [
+     590,
+     242
+    ],
+    "px_to": [
+     590,
+     290
+    ],
+    "vung": "bánh giữa gần, Ø"
+   },
+   {
+    "huong": "thấp hơn",
+    "lech_px": 32,
+    "mo_ta": "Đỉnh mũi và mặt nóc mũi của bản dựng thấp hơn tờ; khối mũi bị bẹt xuống ở phần trên.",
+    "muc_do": 3,
+    "px_dung": [
+     110,
+     182
+    ],
+    "px_to": [
+     110,
+     150
+    ],
+    "vung": "mũi"
+   },
+   {
+    "huong": "thấp hơn",
+    "lech_px": 28,
+    "mo_ta": "Đỉnh bệ phóng xa phía sau trên bản dựng cao hơn theo hệ ảnh? Đối chiếu lưới: nét đỉnh bản dựng ở y=0, tờ ở y=28, nên bản dựng thực tế cao hơn tờ 28 px.",
+    "muc_do": 3,
+    "px_dung": [
+     520,
+     0
+    ],
+    "px_to": [
+     520,
+     28
+    ],
+    "vung": "bệ phóng tên lửa xa"
+   },
+   {
+    "huong": "thấp hơn",
+    "lech_px": 27,
+    "mo_ta": "Cụm bánh sau trên bản dựng có tâm trục thấp hơn tờ; tâm bánh tương ứng nằm ở y=415 so với y=388 trên tờ.",
+    "muc_do": 3,
+    "px_dung": [
+     900,
+     415
+    ],
+    "px_to": [
+     900,
+     388
+    ],
+    "vung": "bánh sau, vị trí trục"
+   },
+   {
+    "huong": "thấp hơn",
+    "lech_px": 25,
+    "mo_ta": "Đường bao trên thân hông nửa trước của bản dựng thấp hơn đường bao tương ứng của tờ.",
+    "muc_do": 2,
+    "px_dung": [
+     380,
+     150
+    ],
+    "px_to": [
+     380,
+     125
+    ],
+    "vung": "thân hông nửa trước"
+   },
+   {
+    "huong": "ngắn hơn",
+    "lech_px": 18,
+    "mo_ta": "Đuôi bản dựng kết thúc sớm hơn một chút theo phương ngang; mép sau ở x=1000 so với khoảng x=1018 trên tờ.",
+    "muc_do": 2,
+    "px_dung": [
+     1000,
+     180
+    ],
+    "px_to": [
+     1018,
+     180
+    ],
+    "vung": "đuôi"
+   },
+   {
+    "huong": "thấp hơn",
+    "lech_px": 20,
+    "mo_ta": "Giá đèn và cụm đèn nóc trên bản dựng nằm thấp hơn tờ ở điểm đỉnh giá, dù nóc cabin lại cao hơn; độ dốc/cao độ cụm chưa khớp.",
+    "muc_do": 2,
+    "px_dung": [
+     610,
+     0
+    ],
+    "px_to": [
+     610,
+     20
+    ],
+    "vung": "đèn nóc + giá đèn"
+   }
+  ]
+ },
+ "sua": {
+  "bo_qua": [
+   "Bánh sau: lời kiểm nêu tâm dựng y=415, nhưng mốc tâm bánh 2 và 3 hiện tại lần lượt y=377 và y=365; không đủ căn cứ nâng tâm trục.",
+   "Giá đèn: lời kiểm nói thấp hơn nhưng px_dung y=0 và px_to y=20 cho thấy cao hơn; mốc đỉnh hiện tại y=-2 cũng phù hợp chiều cao hơn. Chưa đủ căn cứ tách sai lệch giá đèn khỏi sai lệch nóc cabin."
+  ],
+  "doi": [
+   {
+    "gia_tri": 2.32,
+    "k": "NOC0",
+    "ly_do": "Nóc cao hơn 38 px; hạ khoảng 38/145,6=0,261 m: 2,58−0,261≈2,32 m."
+   },
+   {
+    "gia_tri": 1.5,
+    "k": "D_BANH",
+    "ly_do": "Bánh giữa quá lớn; tạm dùng độ lệch đường kính 58 px: giảm 58/145,6≈0,40 m; 1,79−0,40≈1,39 m, giới hạn dưới 1,50 m. Tuy nhiên cặp tọa độ cho lệch 48 px, và mốc tâm không xác minh được đường kính."
+   },
+   {
+    "gia_tri": 2.11,
+    "k": "MUI_Z1",
+    "ly_do": "Mép trên mũi thấp hơn 32 px; nâng 32/198,7≈0,16 m: 1,95+0,16≈2,11 m."
+   },
+   {
+    "gia_tri": 3.01,
+    "k": "BP_Z",
+    "ly_do": "Đỉnh bệ phóng thực tế cao hơn 28 px theo tọa độ, trái nhãn hướng; hạ tâm khoảng 28/132≈0,21 m: 3,22−0,21≈3,01 m, giả sử giữ bán kính."
+   },
+   {
+    "gia_tri": 2.29,
+    "k": "DAI0",
+    "ly_do": "Đường bao trên hông trước thấp hơn 25 px; nâng đai kính khoảng 25/145,6≈0,17 m: 2,12+0,17≈2,29 m."
+   },
+   {
+    "gia_tri": 9.4,
+    "k": "X_DUOI",
+    "ly_do": "Đuôi thiếu khoảng 18 px theo ngang; cần tăng x khoảng 18/40,6≈0,44 m: 9,26+0,44≈9,70 m, nhưng chặn ở giới hạn 9,40 m."
+   }
+  ]
+ },
+ "da_ap": {
+  "NOC0": {
+   "tu": 2.58,
+   "thanh": 2.43,
+   "ly_do": "Nóc cao hơn 38 px; hạ khoảng 38/145,6=0,261 m: 2,58−0,261≈2,32 m."
+  },
+  "D_BANH": {
+   "tu": 1.79,
+   "thanh": 1.665,
+   "ly_do": "Bánh giữa quá lớn; tạm dùng độ lệch đường kính 58 px: giảm 58/145,6≈0,40 m; 1,79−0,40≈1,39 m, giới hạn dưới 1,50 m. Tuy nhiên cặp tọa độ cho lệch 48 px, và mốc tâm không xác minh được đường kính."
+  },
+  "MUI_Z1": {
+   "tu": 1.95,
+   "thanh": 2.075,
+   "ly_do": "Mép trên mũi thấp hơn 32 px; nâng 32/198,7≈0,16 m: 1,95+0,16≈2,11 m."
+  },
+  "BP_Z": {
+   "tu": 3.22,
+   "thanh": 3.0575,
+   "ly_do": "Đỉnh bệ phóng thực tế cao hơn 28 px theo tọa độ, trái nhãn hướng; hạ tâm khoảng 28/132≈0,21 m: 3,22−0,21≈3,01 m, giả sử giữ bán kính."
+  },
+  "DAI0": {
+   "tu": 2.12,
+   "thanh": 2.27,
+   "ly_do": "Đường bao trên hông trước thấp hơn 25 px; nâng đai kính khoảng 25/145,6≈0,17 m: 2,12+0,17≈2,29 m."
+  },
+  "X_DUOI": {
+   "tu": 9.26,
+   "thanh": 9.4,
+   "ly_do": "Đuôi thiếu khoảng 18 px theo ngang; cần tăng x khoảng 18/40,6≈0,44 m: 9,26+0,44≈9,70 m, nhưng chặn ở giới hạn 9,40 m."
+  }
+ },
+ "kep": [
+  "NOC0: đề xuất 2.32 → kẹp 2.43",
+  "D_BANH: đề xuất 1.5 → kẹp 1.665",
+  "MUI_Z1: đề xuất 2.11 → kẹp 2.075",
+  "BP_Z: đề xuất 3.01 → kẹp 3.0575",
+  "DAI0: đề xuất 2.29 → kẹp 2.27"
+ ],
+ "chi": [
+  {
+   "viec": "xr30-vong-cham",
+   "model": "donk:claude-opus-5-5",
+   "usd": 0.00007967692307692309,
+   "vao": 3713,
+   "ra": 1466
+  },
+  {
+   "viec": "xr30-vong-sua",
+   "model": "donkg:gpt-6.2-sol",
+   "usd": 0.0003902575258701787,
+   "vao": 2505,
+   "ra": 733
+  }
+ ],
+ "chi_usd": 0.0004699344489471018,
+ "chi_vnd": 12,
+ "anh": {
+  "truoc": {
+   "chong": "/Users/htuan/Me/GitHub/earns-marketing-os-v2/apps/xuong-video/vu-tru/teardown/xr30/tong-the/b2/vong/v2-truoc-chong.png",
+   "cap": "/Users/htuan/Me/GitHub/earns-marketing-os-v2/apps/xuong-video/vu-tru/teardown/xr30/tong-the/b2/vong/v2-truoc-cap.png"
+  },
+  "sau": {
+   "chong": "/Users/htuan/Me/GitHub/earns-marketing-os-v2/apps/xuong-video/vu-tru/teardown/xr30/tong-the/b2/vong/v2-sau-chong.png",
+   "cap": "/Users/htuan/Me/GitHub/earns-marketing-os-v2/apps/xuong-video/vu-tru/teardown/xr30/tong-the/b2/vong/v2-sau-cap.png"
+  }
+ }
+}

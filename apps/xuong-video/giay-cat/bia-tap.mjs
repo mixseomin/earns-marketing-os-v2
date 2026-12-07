@@ -27,14 +27,14 @@ function rutMau(m) {
   if (!anh || !chuS.length || dt(chuS[0]) < 0.03) return null;
   if (Math.abs(anh.xoay ?? 0) > 3) return null; // ô ảnh chính xoay (180° = phim lộn ngược, tap6 07/12/2026)
   const anhPhu = m.phan_tu.filter((p) => (p.loai === 'anh' || p.loai === 'mat-na') && p !== anh && dt(p) >= 0.03).slice(0, 3);
-  const hinh = m.phan_tu.filter((p) => p.loai === 'svg' && dt(p) >= 0.04 && dt(p) < 0.9);
-  // mẫu phải PHỦ KÍN khung bằng ảnh + chữ + hình (≥ 70% lưới 32×18) — không thì bìa còn mảng trống to
-  let phu_ = 0; const ve = [anh, ...anhPhu, ...hinh, ...chuS];
-  for (let i = 0; i < 32; i++) for (let j = 0; j < 18; j++) { const cx = (i + 0.5) / 32, cy = (j + 0.5) / 18; if (ve.some((p) => cx >= p.x && cx <= p.x + p.w && cy >= p.y && cy <= p.y + p.h)) phu_++; }
-  if (phu_ / 576 < 0.7) return null;
+  // hình SVG của mẫu (icon, mảng màu) KHÔNG vẽ: tái dựng thành chữ nhật màu đặc chỉ ra khối xanh/lục trơn che nửa bìa + ô vuông vô nghĩa
+  // (tap4, tap9 — anh "Fix ngay" 07/12/2026). 
+  // ô ảnh chính phải GẦN KÍN KHUNG (≥ 90% rộng × 85% cao trong khung): ô hẹp/cao thì cắt phóng vào thân, mất đầu nhân vật (tap8, tap9) và để dải nền trơn cạnh ảnh
+  const rongA = Math.min(1, anh.x + anh.w) - Math.max(0, anh.x), caoA = Math.min(1, anh.y + anh.h) - Math.max(0, anh.y);
+  if (rongA < 0.9 || caoA < 0.85) return null;
   const giao = (a, b) => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
   const phu = chuS.slice(1).find((p) => giao(p, chuS[0]) === 0) ?? null;
-  return { id: m.id, ten: m.ten, anh, anhPhu, tieu: chuS[0], phu, nen: [...m.phan_tu.filter((p) => p.loai === 'nen'), ...hinh] };
+  return { id: m.id, ten: m.ten, anh, anhPhu, tieu: chuS[0], phu, nen: m.phan_tu.filter((p) => p.loai === 'nen') };
 }
 const MAU_BIA = KHO.map(rutMau).filter(Boolean);
 const SO = join(G, 'so-bia.json'), so = existsSync(SO) ? JSON.parse(readFileSync(SO, 'utf8')) : {};
@@ -43,10 +43,11 @@ const cu = Object.entries(so).filter(([s]) => s !== slug).map(([, v]) => v), daD
 const phia = (b) => (b.anh.x + b.anh.w / 2 < 0.4 ? 'trai' : b.anh.x + b.anh.w / 2 > 0.6 ? 'phai' : 'giua');
 const bam = (s) => createHash('md5').update(s).digest().readUInt32BE(0);
 const truoc = MAU_BIA.find((b) => b.id === cu.at(-1)?.mau_id);
+// chạy lại tập đã có bìa → giữ mẫu cũ nếu còn hợp luật (bìa đổi tối thiểu), mẫu bị loại thì chọn mẫu mới
 const B = arg('mau-id') ? MAU_BIA.find((b) => b.id === arg('mau-id'))
-  : MAU_BIA.filter((b) => !daDung.has(b.id) && (!truoc || phia(b) !== phia(truoc))).sort((a, b) => bam(slug + a.id) - bam(slug + b.id))[0];
+  : MAU_BIA.find((b) => b.id === so[slug]?.mau_id) ?? MAU_BIA.filter((b) => !daDung.has(b.id) && (!truoc || phia(b) !== phia(truoc))).sort((a, b) => bam(slug + a.id) - bam(slug + b.id))[0];
 if (!B) { console.error(`✗ không có mẫu hợp (kho ${MAU_BIA.length} mẫu dùng được / ${KHO.length})`); process.exit(1); }
-const mauI = ((cu.at(-1)?.mau ?? -1) + 1) % MAU.length, M = MAU[mauI];
+const mauI = so[slug]?.mau ?? ((cu.at(-1)?.mau ?? -1) + 1) % MAU.length, M = MAU[mauI];
 const cat = (arg('cat') ?? '160,140,960,520').split(',').map(Number);
 
 // khung phim có phụ đề ở dải trên cùng (≈ 14% cao) — bìa luôn cắt bỏ dải đó, đầu nhân vật bắt đầu từ ~20%
@@ -55,7 +56,7 @@ const W = 1280, H = 720, c = createCanvas(W, H), x = c.getContext('2d'), anh = a
 const hop = (p) => ({ X: p.x * W, Y: p.y * H, R: p.w * W, C: p.h * H });
 const xoay = (p, ve) => { const { X, Y, R, C } = hop(p); x.save(); x.translate(X + R / 2, Y + C / 2); x.rotate((p.xoay ?? 0) * Math.PI / 180); ve(-R / 2, -C / 2, R, C); x.restore(); };
 
-// 1. nền + mảng hình → màu thương hiệu (giữ vị trí / độ mờ của mẫu)
+// 1. nền → màu thương hiệu (giữ vị trí / độ mờ của mẫu)
 x.fillStyle = M.nen; x.fillRect(0, 0, W, H);
 B.nen.forEach((p, i) => xoay(p, (a, b, r, h) => { x.globalAlpha = p.mo ?? 1; x.fillStyle = p.loai === 'nen' ? M.nen : [M.nhan, M.vien, M.chu][i % 3];
   x.beginPath(); x.roundRect(a, b, r, h, Math.min(r, h) * (p.loai === 'nen' ? 0 : 0.12)); x.fill(); x.globalAlpha = 1; }));

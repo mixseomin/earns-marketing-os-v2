@@ -10,7 +10,12 @@
   "tap": {
     "tap1-danh-rang": "Morning Routine",
     "tap2-bua-sang": "Morning Routine",
-    "tap3-don-do-choi": "Mealtime & Manners"
+    "tap3-don-do-choi": "Mealtime & Manners",
+    "tap4-xin-loi": "Feelings & Sharing",
+    "tap5-chia-se": "Feelings & Sharing",
+    "tap6-mac-do": "Going Out",
+    "tap7-tam": "Bedtime",
+    "tap8-di-ngu": "Bedtime"
   },
   "chung": "All Episodes"
 }

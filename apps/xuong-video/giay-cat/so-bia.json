@@ -8,5 +8,35 @@
   "mau_id": "5d6903b8abc8ea6d1c0305fd",
   "mau": 2,
   "chu": "CAN I HAVE ICE CREAM?"
+ },
+ "tap3-don-do-choi": {
+  "mau_id": "5ca7294623c829c82149f1a4",
+  "mau": 3,
+  "chu": "Tidy Up Toys!"
+ },
+ "tap5-chia-se": {
+  "mau_id": "5ad0bbf84b568b8eec886f92",
+  "mau": 0,
+  "chu": "Let's Share!"
+ },
+ "tap4-xin-loi": {
+  "mau_id": "5ca7291c23c829c8214978f9",
+  "mau": 1,
+  "chu": "I'm Sorry!"
+ },
+ "tap6-mac-do": {
+  "mau_id": "595275f195a7a863ddcdf105",
+  "mau": 1,
+  "chu": "Getting Dressed!"
+ },
+ "tap7-tam": {
+  "mau_id": "5a329e1cd8141396fe9b8785",
+  "mau": 3,
+  "chu": "Bath Time!"
+ },
+ "tap8-di-ngu": {
+  "mau_id": "5d6f9cfaabc8ea6d1c03e9d7",
+  "mau": 0,
+  "chu": "Bedtime!"
  }
 }

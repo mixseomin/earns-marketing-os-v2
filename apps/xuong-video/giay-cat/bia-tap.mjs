@@ -25,6 +25,7 @@ function rutMau(m) {
   const anh = m.phan_tu.filter((p) => (p.loai === 'anh' || p.loai === 'mat-na') && dt(p) >= 0.18).sort((a, b) => dt(b) - dt(a))[0];
   const chuS = m.phan_tu.filter((p) => p.loai === 'chu' && p.chu?.trim() && dt(p) >= 0.012).sort((a, b) => b.co * dt(b) - a.co * dt(a));
   if (!anh || !chuS.length || dt(chuS[0]) < 0.03) return null;
+  if (Math.abs(anh.xoay ?? 0) > 3) return null; // ô ảnh chính xoay (180° = phim lộn ngược, tap6 07/12/2026)
   const anhPhu = m.phan_tu.filter((p) => (p.loai === 'anh' || p.loai === 'mat-na') && p !== anh && dt(p) >= 0.03).slice(0, 3);
   const hinh = m.phan_tu.filter((p) => p.loai === 'svg' && dt(p) >= 0.04 && dt(p) < 0.9);
   // mẫu phải PHỦ KÍN khung bằng ảnh + chữ + hình (≥ 70% lưới 32×18) — không thì bìa còn mảng trống to
@@ -63,15 +64,15 @@ xoay(B.anh, (a, b, r, h) => { const [cx, cy, cw, ch] = cat, k = Math.max(r / cw,
   x.save(); x.beginPath(); x.roundRect(a, b, r, h, Math.min(r, h) * 0.04); x.clip();
   const y0 = Math.min(Math.max(H * DAI_CHU, cy - (hh - ch) * 0.2), H - hh), y1 = Math.max(y0, H * DAI_CHU);
   x.drawImage(anh, Math.min(Math.max(0, cx + (cw - w) / 2), W - w) * sx, y1 * sx, w * sx, Math.min(hh, H - y1) * sx, a, b, r, h); x.restore(); });
-// 2b. ô ảnh phụ ← khung khác của cùng tập (ra/<slug>-bia-*.png từ khuon-tap --bia=, thiếu thì -moc-), không có thì tô màu nhấn
+// 2b. ô ảnh phụ ← khung khác của cùng tập (ra/<slug>-bia-*.png từ khuon-tap --bia=, thiếu thì -moc-), không có thì cắt vùng khác của khung chính
 const { readdirSync } = await import('node:fs');
 const khac = readdirSync(dirname(khung)).filter((f) => f.startsWith(`${slug}-${DAI_CHU ? 'moc' : 'bia'}-`) && f.endsWith('.png') && join(dirname(khung), f) !== khung).sort();
 for (const [i, p] of B.anhPhu.entries()) {
   const f = khac[Math.floor((i + 1) * khac.length / (B.anhPhu.length + 1))];
-  const a2 = f ? await loadImage(join(dirname(khung), f)) : null;
+  const a2 = f ? await loadImage(join(dirname(khung), f)) : anh; // thiếu khung khác → cắt vùng khác của khung chính, cấm tô mảng màu đặc (che kín bìa tap6)
   xoay(p, (a, b, r, h) => { x.save(); x.beginPath(); x.roundRect(a, b, r, h, Math.min(r, h) * 0.06); x.clip();
     if (a2) { const y0 = a2.height * DAI_CHU, sw = a2.width, sh = a2.height - y0, k = Math.max(r / sw, h / sh), cw2 = r / k, ch2 = h / k;
-      x.drawImage(a2, (sw - cw2) / 2, y0, cw2, ch2, a, b, r, h); } else { x.fillStyle = M.nhan; x.fill(); }
+      x.drawImage(a2, f ? (sw - cw2) / 2 : Math.max(0, Math.min(sw - cw2, sw * [0.2, 0.75, 0.5][i % 3] - cw2 / 2)), y0, cw2, ch2, a, b, r, h); }
     x.restore(); x.lineWidth = 6; x.strokeStyle = M.nen; x.beginPath(); x.roundRect(a, b, r, h, Math.min(r, h) * 0.06); x.stroke(); });
 }
 // 3. chữ: to nhất vừa khối của mẫu, tự xuống dòng ≤ 3 dòng, viền dày màu thương hiệu

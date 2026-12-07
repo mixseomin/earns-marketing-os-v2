@@ -15,7 +15,7 @@ const so = arg('so', (ma.match(/tap(\d+)/) ?? [])[1]), goiY = () => { try { retu
 console.log(`▶ render ${ma}`); chay('node', [`canh/${ma}.mjs`]);
 const giay = arg('bia-giay') ?? goiY();   // khung bìa: lúc trao đồ / cười do tap-du-lieu gợi ý theo từng tập
 chay('node', [`canh/${ma}.mjs`, `--bia=${giay}`]);
-const khung = `ra/${readdirSync(`${DIR}/ra`).find((f) => f.startsWith(`${ma}-bia-${giay}`))}`, bia = `ra/${ma}-bia-crello.jpg`;
+const khung = `ra/${readdirSync(`${DIR}/ra`).find((f) => f.startsWith(`${ma}-bia-${giay}`) && /\.(png|jpe?g)$/.test(f))}`, bia = `ra/${ma}-bia-crello.jpg`;  // khung: chỉ lấy ảnh — cạnh nó có tệp .json cùng tên đứng trước theo bảng chữ
 console.log(chay('node', ['bia-tap.mjs', khung, arg('chu-bia'), bia, '--slug', ma, '--phu', `Episode ${so}`]).trim().split('\n').pop());
 console.log(chay('node', ['nap-tap.mjs', '--video', `ra/${ma}.mp4`, '--slug', ma, '--tieu-de', arg('tieu-de'), '--mo-ta', arg('mo-ta', ''), '--bia-anh', bia, '--may', 'momo-pip']).trim().split('\n').pop());
 const cham = chay('ssh', ['root@167.233.241.16', `cd /opt/cty; set -a; . /opt/earns-marketing-os-v2/.env.production; set +a; timeout 600 node worker/cham-dang.mjs --chay 2>&1 | tail -1; psql "$DATABASE_URL" -tAc "select cham->>'ket', cham->'chan_cung' from xv_may_video where slug='${ma}'"`]);

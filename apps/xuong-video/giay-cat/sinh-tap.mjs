@@ -13,15 +13,28 @@ import { homedir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 
 const DIR = dirname(fileURLToPath(import.meta.url));
+// Máy SX (sx-may.mjs, bản sao may-sx) gọi từ một clone không có tai/ (137M, gitignore) → chạy lại ở repo chính, chuyển nguyên đầu ra + mã thoát
+const CHINH = `${homedir()}/Me/GitHub/earns-marketing-os-v2/apps/xuong-video/giay-cat`;
+if (!existsSync(join(DIR, 'tai')) && existsSync(join(CHINH, 'tai'))) {
+  try { execFileSync('node', [join(CHINH, 'sinh-tap.mjs'), ...process.argv.slice(2)], { cwd: CHINH, stdio: 'inherit' }); process.exit(0); } catch (e) { process.exit(e.status ?? 1); }
+}
 const arg = (k) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : null; }, co = (k) => process.argv.includes(`--${k}`);
 const doc = (p) => JSON.parse(readFileSync(join(DIR, p), 'utf8'));
 const KHO = doc('do-vat/kho.json'), CD = doc('chu-de.json').ds, PL = doc('playlist.json');
 const NEN = { 'phong-khach': 'mabel/7/nen-phong-khach.jpg', bep: 'mabel/6/nen-bep.jpg', 'phong-tam': 'mabel/3/nen-phong-tam.jpg', 'phong-ngu': 'mabel/7/nen-phong-ngu.jpg' };
+// kho đã đủ tập DUYỆT chưa đăng → ⏸ (sx-may dừng gọi tiếp). Trần 3 như YNT.
+const TRAN_SAN = 3;
 const NV = ['mama', 'papa', 'mabel', 'tup'], KIEU = ['hoi', 'dua', 'tuChoi', 'vui', 'buon', 'ngac', 'chi', 'xinLoi'];
 
 if (arg('lam-lai')) { const m = arg('lam-lai'), a = `mabel/${m.match(/^tap\d+/)[0]}`, d = doc(`tai/${a}/dang.json`);
   if (arg('chu-bia')) { d.chu_bia = arg('chu-bia'); writeFileSync(join(DIR, 'tai', a, 'dang.json'), JSON.stringify(d, null, 1)); }
   await lamTiep(m, a, d); process.exit(0); }
+
+// ── kho làm sẵn: đếm tập DUYỆT chưa đăng của momo-pip (box3) — lỗi đo thì cứ soạn tiếp ──
+if (!co('xem') && !co('chu-de')) { try {
+  const n = +execFileSync('ssh', ['-o', 'ConnectTimeout=8', 'root@167.233.241.16', `cd /opt/earns-marketing-os-v2 && set -a && . ./.env.production && set +a && psql "$DATABASE_URL" -tAc "SELECT count(*) FROM xv_may_video v JOIN xv_may m ON m.id=v.may_id WHERE m.ma='momo-pip' AND v.cham->>'ket'='DUYET' AND NOT coalesce(v.luu_tru,false) AND coalesce(v.da_dang,'{}'::jsonb)='{}'::jsonb"`], { encoding: 'utf8' }).trim();
+  if (n >= TRAN_SAN) { console.log(`⏸ đã có ${n} tập DUYỆT chưa đăng (trần ${TRAN_SAN}) — chờ máy đăng rải bớt`); process.exit(0); }
+} catch { /* không đo được → soạn tiếp */ } }
 
 // ── chọn chủ đề + số tập ──
 const daDung = new Set(Object.keys(PL.tap).map((s) => s.replace(/^tap\d+-/, '')));
@@ -129,6 +142,8 @@ console.log(`✓ ghi tai/${am}/loi.json · canh/${ma}.mjs · playlist "${cd.pl}"
 if (co('khong-lam')) process.exit(0);
 
 await lamTiep(ma, am, k);
+// giao kèo Máy SX (sx-may docTap): ✓ tập mới + ~₫ — chữ AI theo $ cổng (×26.000₫) + giọng ~156₫ / 1.000 ký tự
+console.log(`✓ tập mới ${ma} · ~${Math.round(chi * 26000 + loi.reduce((t, l) => t + l.loi.length, 0) * 0.156)}₫`);
 
 // ── giọng → render + bìa + nạp + chấm (không đăng: máy đăng tự rải). Mỗi khâu hỏng được thử lại MỘT lần theo cách khác, hỏng lần 2 → bỏ tập (exit 1). ──
 async function lamTiep(ma, am, k) {
@@ -150,7 +165,7 @@ async function lamTiep(ma, am, k) {
       console.log(`· giọng bị chặn ${doi.map(([n, a, b]) => `${n} "${a}" → "${b}"`).join(' · ')} — thử lại`);
     }
   }
-  const lam = (them = []) => { try { chay(['lam-tap.mjs', ma, '--tieu-de', k.tieu_de, '--mo-ta', k.mo_ta, '--chu-bia', k.chu_bia, '--khong-dang', ...them]); return true; } catch { return false; } };
+  const lam = (them = []) => { try { chay(['lam-tap.mjs', ma, '--tieu-de', k.tieu_de, '--mo-ta', k.mo_ta, '--chu-bia', k.chu_bia, '--khong-dang', ...them]); return true; } catch (e) { process.stderr.write(String(e.stderr ?? e.message).split('\n').filter((l) => !/^\s+at /.test(l)).slice(-8).join('\n') + '\n'); return false; } };  // lỗi phải kêu, không nuốt
   // bìa bị trả SỬA LẠI → lần 2 lấy khung cảnh rộng nhất (máy s≈1) đứng lâu nhất, khác khoảnh khắc gợi ý
   if (!lam()) {
     const KM = JSON.parse(readFileSync(join(DIR, 'ra', `${ma}-khung-may.json`), 'utf8')), goi = +readFileSync(join(DIR, 'ra', `${ma}-bia-goi-y.txt`), 'utf8');

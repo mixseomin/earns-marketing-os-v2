@@ -43,9 +43,19 @@
       "front-porch-only-one",
       "giochap-van-khan",
       "yesterdays-news-tonight",
-      "mia-calloway"
+      "mia-calloway",
+      "momo-pip"
     ],
     "rieng": {
+      "momo-pip": {
+        "chay": "imac",
+        "lenh": [
+          "apps/xuong-video/giay-cat/sinh-tap.mjs"
+        ],
+        "vnd_de": 300,
+        "mot_lan": true,
+        "ve": "Mabel & Tup (YouTube trẻ em): mỗi lần MỘT tập — chủ đề chưa dùng trong giay-cat/chu-de.json → lời qua cổng AI → giọng → dựng → bìa → nạp → chấm (~50–300₫); ⏸ khi đã có 3 tập DUYỆT chưa đăng; chạy ở repo chính vì tai/ không có trong bản sao may-sx"
+      },
       "front-porch-only-one": {
         "lenh": "--sinh-game",
         "vnd_de": 0,

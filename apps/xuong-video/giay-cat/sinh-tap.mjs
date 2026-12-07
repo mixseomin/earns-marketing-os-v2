@@ -1,0 +1,128 @@
+#!/usr/bin/env node
+// MÁY TỰ SOẠN TẬP Mabel & Tup (anh 07/12/2026 "sx luôn rồi lên lịch đăng dần"): chủ đề chưa dùng trong chu-de.json → mô hình rẻ qua cổng AI nhà viết lời
+// đúng khuôn tap-du-lieu (loi.json) → máy kiểm khuôn → viết canh/tapN-<ma>.mjs + dòng playlist.json → doc-loi (giọng) → lam-tap --khong-dang (render, bìa, nạp, chấm).
+// Đăng KHÔNG ở đây: tập nằm hàng đợi máy đăng momo-pip, dang-may tự rải theo trần kênh (3 bài/ngày, cách ≥ 3 giờ).
+//   node sinh-tap.mjs [--chu-de <ma>] [--xem]          --xem: chỉ in kịch bản, không ghi gì, không tốn giọng
+//   node sinh-tap.mjs [--chu-de <ma>] [--khong-lam]    ghi loi.json + canh + playlist, dừng trước giọng / render
+// tra-repo-ok: dán keo nội bộ — gọi cổng AI nhà + tap-du-lieu / doc-loi / lam-tap có sẵn.
+import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { join, dirname } from 'node:path';
+import { homedir } from 'node:os';
+import { fileURLToPath } from 'node:url';
+
+const DIR = dirname(fileURLToPath(import.meta.url));
+const arg = (k) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : null; }, co = (k) => process.argv.includes(`--${k}`);
+const doc = (p) => JSON.parse(readFileSync(join(DIR, p), 'utf8'));
+const KHO = doc('do-vat/kho.json'), CD = doc('chu-de.json').ds, PL = doc('playlist.json');
+const NEN = { 'phong-khach': 'mabel/7/nen-phong-khach.jpg', bep: 'mabel/6/nen-bep.jpg', 'phong-tam': 'mabel/3/nen-phong-tam.jpg', 'phong-ngu': 'mabel/7/nen-phong-ngu.jpg' };
+const NV = ['mama', 'papa', 'mabel', 'tup'], KIEU = ['hoi', 'dua', 'tuChoi', 'vui', 'buon', 'ngac', 'chi', 'xinLoi'];
+
+// ── chọn chủ đề + số tập ──
+const daDung = new Set(Object.keys(PL.tap).map((s) => s.replace(/^tap\d+-/, '')));
+const cd = arg('chu-de') ? CD.find((c) => c.ma === arg('chu-de')) : CD.find((c) => !daDung.has(c.ma));
+if (!cd) { console.error(arg('chu-de') ? `✗ không có chủ đề ${arg('chu-de')} trong chu-de.json` : '✗ hết chủ đề chưa dùng — thêm vào chu-de.json'); process.exit(2); }
+const so = Math.max(0, ...Object.keys(PL.tap).map((s) => +(s.match(/^tap(\d+)/) ?? [0, 0])[1]), ...readdirSync(join(DIR, 'canh')).map((f) => +(f.match(/^tap(\d+)-/) ?? [0, 0])[1])) + 1;
+const ma = `tap${so}-${cd.ma}`, am = `mabel/tap${so}`;
+
+// tập trước: đổi dàn vai / thứ tự đứng cho khác (docs/kenh-tieng-anh-be.md › đa dạng)
+const truoc = (() => { const s = Object.keys(PL.tap).sort((a, b) => +b.match(/\d+/)[0] - +a.match(/\d+/)[0])[0]; try { return doc(`tai/mabel/${s.match(/^tap\d+/)[0]}/loi.json`); } catch { return []; } })();
+const vaiTruoc = [...new Set(truoc.map((l) => l.nv))];
+
+// ── gọi cổng AI nhà ──
+const docKhoa = (t) => { try { return readFileSync(t, 'utf8').match(/^CONG_AI_KEY=(.*)$/m)?.[1]?.replace(/["']/g, '').trim() || null; } catch { return null; } };
+const KHOA = process.env.CONG_AI_KEY || docKhoa('/root/.secrets/spy.env') || docKhoa(`${homedir()}/.secrets/cong-ai.env`);
+const URL_CONG = process.env.CONG_AI_URL || (existsSync('/root/.secrets/spy.env') ? 'http://127.0.0.1:3850/api/ai' : 'https://spy.on.tc/api/ai');
+const mau = (t) => JSON.stringify(doc(`tai/mabel/${t}/loi.json`).filter((l) => !l.on && !l.ket).map(({ giong, url, so: _s, ...r }) => r));
+const SCHEMA = { type: 'object', required: ['vai', 'cau', 'on', 'tieu_de', 'mo_ta', 'chu_bia'], properties: {
+  vai: { type: 'array', items: { enum: NV } },
+  cau: { type: 'array', items: { type: 'object', required: ['nv', 'loi'], properties: { nv: { enum: NV }, loi: { type: 'string' }, kieu: { enum: KIEU }, dua: { type: 'object', properties: { do: { type: 'string' }, den: { enum: NV } } } } } },
+  on: { type: 'array', items: { type: 'object', required: ['nv', 'loi'], properties: { nv: { enum: NV }, loi: { type: 'string' } } } },
+  tieu_de: { type: 'string' }, mo_ta: { type: 'string' }, chu_bia: { type: 'string' } } };
+const deBai = `Write one episode of "Mabel & Tup", a paper-cutout cartoon that teaches simple everyday English to toddlers (2-4 years old).
+Family: mama, papa, mabel (big sister, 5), tup (little brother, 3). Situation: ${cd.y}.
+Target phrases the child should learn: ${cd.cau.map((c) => `"${c}"`).join(', ')}.
+Props available for handing over (use only these names): ${cd.dao.join(', ')}.
+Last episode's cast was ${vaiTruoc.join(', ') || 'none'} — pick a DIFFERENT mix: tup and mabel always, plus one or both parents.
+
+Rules:
+- "cau": 10 to 13 spoken lines. Each line 2-7 words, very simple, natural, present tense. Use the target phrases word for word at least once each.
+- A clear mini story: a small problem in the first 3 lines, a turn in the middle, a happy ending.
+- Every line's "nv" must be in "vai". Every cast member speaks at least twice.
+- "kieu" (optional): hoi = question, dua = handing a prop over (then also set "dua": {"do": <prop>, "den": <cast member receiving>}), tuChoi = saying no, vui = happy/laughing, buon = sad, ngac = surprised, chi = instructing/pointing, xinLoi = apologizing.
+- 1 to 3 "dua" lines, each with a prop from the list; the giver says the line (e.g. "Here you are, Tup.").
+- "on": exactly 4 short review lines (2-5 words) repeating the target phrases, spread over different speakers.
+- Do NOT write the goodbye line; it is added automatically.
+- "tieu_de": YouTube title, 40-80 characters, curiosity + names, e.g. "No Park Today? Tup's Rainy Day Puddle Jump". Must not start with the cover text.
+- "mo_ta": 2-3 sentences: what happens, which phrases toddlers practice, "then repeat after me at the end."
+- "chu_bia": cover text, 2-4 words, ends with "!" or "?", e.g. "Wash Your Hands!".
+
+Two finished episodes for style (lines only):
+${mau('tap9')}
+${mau('tap10')}`;
+
+async function viet(boTuyen = []) {
+  const r = await fetch(URL_CONG, { method: 'POST', headers: { authorization: `Bearer ${KHOA}`, 'content-type': 'application/json' },
+    body: JSON.stringify({ viec: 'giay-cat:sinh-tap', ma, model: 'claude-sonnet-5-5', max_tokens: 2000, chi_re: true, schema: SCHEMA, bo_tuyen: boTuyen, noi_dung: [{ type: 'text', text: deBai }] }) });
+  const j = await r.json(); if (j.loi || !j.kq) throw new Error(`cổng AI: ${j.loi ?? r.status}`);
+  return j;
+}
+
+// ── kiểm khuôn: sai thì đi tuyến khác một lần ──
+function kiem(k) {
+  for (const c of k.cau) if (c.dua && !c.dua.do) delete c.dua;   // mô hình hay để dua rỗng {den} ở câu thường
+  const loi = [], vai = new Set(k.vai);
+  if (!vai.has('tup') || !vai.has('mabel') || vai.size < 3) loi.push(`vai ${k.vai} (cần tup + mabel + ít nhất 1 bố/mẹ)`);
+  if (k.cau.length < 10 || k.cau.length > 13) loi.push(`${k.cau.length} câu (cần 10-13)`);
+  if (k.on.length !== 4) loi.push(`${k.on.length} câu ôn (cần 4)`);
+  for (const c of [...k.cau, ...k.on]) {
+    if (!vai.has(c.nv)) loi.push(`"${c.loi}" của ${c.nv} ngoài vai`);
+    const tu = c.loi.trim().split(/\s+/).length; if (tu > 8) loi.push(`"${c.loi}" dài ${tu} chữ`);
+  }
+  for (const n of vai) if (k.cau.filter((c) => c.nv === n).length < 2) loi.push(`${n} nói < 2 câu`);
+  for (const c of k.cau) {
+    if (c.kieu === 'dua' && !c.dua) loi.push(`"${c.loi}" kieu dua thiếu dua`);
+    if (c.dua && (!KHO[c.dua.do] || !cd.dao.includes(c.dua.do))) loi.push(`đồ ${c.dua.do} không có`);
+    if (c.dua && (!vai.has(c.dua.den) || c.dua.den === c.nv)) loi.push(`"${c.loi}" đưa cho ${c.dua.den}`);
+  }
+  if (!k.cau.some((c) => c.dua)) loi.push('không có câu đưa đồ');
+  if (k.tieu_de.length > 100 || k.tieu_de.toLowerCase().startsWith(k.chu_bia.toLowerCase().replace(/[!?]$/, ''))) loi.push(`tiêu đề "${k.tieu_de}"`);
+  if (k.chu_bia.split(/\s+/).length > 5) loi.push(`chữ bìa "${k.chu_bia}" dài`);
+  return loi;
+}
+
+let r = await viet(), sai = kiem(r.kq), chi = r.chi_usd ?? 0;
+if (sai.length) { console.log(`· tuyến ${r.model} sai khuôn: ${sai.join('; ')} — viết lại tuyến khác`); r = await viet([r.model]); sai = kiem(r.kq); chi += r.chi_usd ?? 0; }
+if (sai.length) { console.error(`✗ ${ma}: kịch bản sai khuôn sau 2 lượt — ${sai.join('; ')}`); process.exit(1); }
+const k = r.kq;
+for (const c of k.cau) { if (c.dua) c.kieu = 'dua'; else delete c.dua; if (!c.kieu) delete c.kieu; }
+const loi = [...k.cau, ...k.on.map((c) => ({ nv: c.nv, loi: c.loi, on: true })), { nv: 'tup', loi: 'Yay! Bye-bye, see you!', ket: true }].map((c, i) => ({ so: i + 1, ...c }));
+console.log(`▶ ${ma} · ${cd.y}\n  vai ${k.vai.join(', ')} · tuyến ${r.model} · $${chi.toFixed(4)}\n  "${k.tieu_de}" · bìa "${k.chu_bia}"\n${loi.map((l) => `  ${String(l.so).padStart(2)} ${l.nv.padEnd(5)} ${l.loi}${l.kieu ? ` [${l.kieu}${l.dua ? ` ${l.dua.do}→${l.dua.den}` : ''}]` : ''}${l.on ? ' [ôn]' : ''}`).join('\n')}`);
+if (co('xem')) process.exit(0);
+
+// ── ghi loi.json + canh + playlist ──
+mkdirSync(join(DIR, 'tai', am), { recursive: true });
+writeFileSync(join(DIR, 'tai', am, 'loi.json'), JSON.stringify(loi, null, 1));
+// đứng: rải đều, đảo thứ tự so với tập trước để bố cục khác; đồ không trao tay đặt trên sàn giữa hai người
+const vai = [...k.vai].sort((a, b) => (vaiTruoc.indexOf(a) - vaiTruoc.indexOf(b)) * (so % 2 ? -1 : 1));
+const X = { 3: [300, 640, 980], 4: [230, 500, 760, 1050] }[vai.length];
+const tinh = cd.dao.filter((d) => !loi.some((l) => l.dua?.do === d)).slice(0, 2).map((d, i) => `{ ten: '${d}', o: [${Math.round((X[i] + X[i + 1]) / 2)}, 690], co: 0.85 }`);
+const ten = k.chu_bia.replace(/'/g, "\\'");
+writeFileSync(join(DIR, 'canh', `${ma}.mjs`), `// TẬP ${so} — "${k.chu_bia}" (Mabel & Tup). MÁY SOẠN (sinh-tap.mjs, chủ đề ${cd.ma}): lời + nhãn ở tai/${am}/loi.json; mốc / tư thế / cảm xúc / tiếng động / đồ bay do ../tap-du-lieu.mjs tự tính.
+// Chạy: node canh/${ma}.mjs [--moc=…]   · trọn tập: node lam-tap.mjs ${ma}
+import { dungTuDuLieu } from '../tap-du-lieu.mjs';
+const mama={ y: 690, cao: 520, mieng: 0.68, mat: 0.76, hat: 1 }, papa={ y: 696, cao: 540, mieng: 0.69, mat: 0.87, hat: 2 }, tup={ y: 712, cao: 300, mieng: 0.73, mat: 0.8, hat: 3 }, mabel={ y: 702, cao: 380, mieng: 0.67, mat: 0.75, hat: 4 };
+await dungTuDuLieu({ ma: '${ma}', ten: '${ten}', nen: '${NEN[cd.nen]}', am: '${am}',
+  CHO: { ${vai.map((n, i) => `${n}: { ...${n}, x: ${X[i]} }`).join(', ')} },
+  dao: [${tinh.join(', ')}] });
+`);
+PL.tap[ma] = cd.pl; writeFileSync(join(DIR, 'playlist.json'), JSON.stringify(PL, null, 2) + '\n');
+writeFileSync(join(DIR, 'tai', am, 'dang.json'), JSON.stringify({ tieu_de: k.tieu_de, mo_ta: k.mo_ta, chu_bia: k.chu_bia, chu_de: cd.ma, tuyen: r.model, chi_usd: chi }, null, 1));
+console.log(`✓ ghi tai/${am}/loi.json · canh/${ma}.mjs · playlist "${cd.pl}"`);
+if (co('khong-lam')) process.exit(0);
+
+// ── giọng → render + bìa + nạp + chấm (không đăng: máy đăng tự rải) ──
+const chay = (a) => execFileSync('node', a, { cwd: DIR, stdio: 'inherit' });
+chay(['doc-loi.mjs', `tai/${am}`]);
+chay(['lam-tap.mjs', ma, '--tieu-de', k.tieu_de, '--mo-ta', k.mo_ta, '--chu-bia', k.chu_bia, '--khong-dang']);
+console.log(`✓ ${ma} đã nạp + DUYỆT — chờ máy đăng momo-pip rải lịch`);

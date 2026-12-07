@@ -32,6 +32,7 @@ if '--models' in a or ',' in ID:
     HAN_CON = 60 * (int(a[a.index('--han-con') + 1]) if '--han-con' in a else 25)   # tiến trình con kẹt (cổng 524 liên tục) quá hạn → giết, chấm phần đã có
     os.makedirs(os.path.join(D0, 'hinh-donk', 'log'), exist_ok=True)
     GK = a[a.index('--cham') + 1] if '--cham' in a else None
+    if GK == 'sonnet': GK = 'sol'   # sonnet chấm dễ: 07/12/2026 chấm lại 129 bản chọn bằng sol, đạt 29 → 14, 73 bản đường bao lệch (cham-lai-sol.md) → giám khảo luôn là sol
     OUT0 = os.path.join(D0, 'hinh-donk'); dong = []; cum = []; rot = []; tien_cham = 0.0; tong_luot = 0.0
     def _so_ban(i):   # chi tiết nhiều cái (so_luong > 1, vd 96 khối gai xếp vòng): ảnh mẫu vẽ MỘT cái, bản dựng có thể là cả bộ theo sổ → chấm hình từng cái, không trừ vì số bản sao
         try:

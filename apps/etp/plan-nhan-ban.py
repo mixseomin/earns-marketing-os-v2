@@ -131,6 +131,9 @@ def tu_kiem():
         assert dang_sx(t, time.time() + 13 * 3600) == []                                       # log im quá 12 giờ = lượt chết, không giữ chỗ mãi
         p = xep(goc, 6, {0.9: 1, 1.0: 1, 1.1: 1}, {"1": 0, "2": 0, "3": 0}, g["cap"], tran=1)
         assert not {(x["goc"], x["roas"]) for x in p} & g["cap"]                               # plan mới không trùng cặp đang sx
+    # hàng đợi lên camp mới (anh 07/12/2026): phiếu trừ camp đã tạo, plan Tạo mới chỉ dòng 'cho'
+    g = gop_cho([(5, "2", 3, 1), (5, "", 1, 0), (6, "3", 2, 2)], [dict(cid=7, tt="cho", camp=2), dict(cid=8, tt="xong", camp=3)])
+    assert g == dict(phim={5: 3, 7: 2}, bo={"2": 2}, phieu=3, moi=2), g
     print("tự kiểm: đạt")
 
 
@@ -174,6 +177,22 @@ def gop_sx(sx, trong_so, bo_ma=None):
             cap.add((int(d["goc"]), float(d["roas"]))); n += 1
             phim[int(d["phim"])] = phim.get(int(d["phim"]), 0) + 1; bo[d["bo"]] = bo.get(d["bo"], 0) + 1
     return dict(cap=cap, phim=phim, bo=bo, n=n)
+
+
+def gop_cho(phieu, moi):
+    """hàm thuần: hàng đợi lên camp MỚI chưa thành camp (anh 07/12/2026 "phải dựa vào cả danh sách camp đang chờ lên, chuẩn bị lên, đang sx … để
+    đến giờ lên thì ko bị thừa, trùng"). phieu = [(phim, bộ|'', số mức ROAS, số camp đã tạo)] (etp.phieu_len đang xep/dung/cho_duyet/len);
+    moi = ds phim của plan Tạo mới chưa gửi phiếu [{cid, tt, camp}] (tt 'cho' — 'dang'/'xong' đã thành phiếu, tính ở phieu) → giỏ phim / bộ"""
+    phim, bo, n_p, n_m = {}, {}, 0, 0
+    for ph, b, so, da in phieu:
+        k = max(int(so or 1) - int(da or 0), 0)
+        if not k: continue
+        n_p += k; phim[int(ph)] = phim.get(int(ph), 0) + k
+        if b: bo[b] = bo.get(b, 0) + k
+    for d in moi:
+        if d.get("tt") != "cho": continue
+        k = int(d.get("camp") or 1); n_m += k; phim[int(d["cid"])] = phim.get(int(d["cid"]), 0) + k
+    return dict(phim=phim, bo=bo, phieu=n_p, moi=n_m)
 
 
 def tom_sx(sx):
@@ -245,7 +264,16 @@ def doc_du_lieu(so, muc=None):
     for ph, n in g["phim"].items(): dang_chay[ph] = dang_chay.get(ph, 0) + n
     for b, n in g["bo"].items():
         if b in bo_dem: bo_dem[b] += n
-    return goc, muc7, muc_w, BO, bo_dem, da, dang_chay, bo_doi, dict(tom_sx(sx), giu=g["n"])
+    # hàng đợi lên camp MỚI chưa thành camp: phiếu lên (ngăn 🚀 Lên / Chờ lên) + plan Tạo mới chưa gửi phiếu → giỏ phim / bộ tính cả chúng (anh 07/12/2026)
+    phieu = q("""select content_id, coalesce(bo,''), coalesce(array_length(roas_ds,1),1), coalesce(array_length(camp_ids,1),0) from etp.phieu_len
+            where trang_thai in ('xep','dung','cho_duyet','len') and tao > now() - interval '3 days'""")
+    pm = json.loads(CG._q("select gia_tri::text from etp.cau_hinh where khoa = 'plan_moi'") or "{}")
+    gc = gop_cho(phieu, [] if pm.get("xong") else pm.get("ds") or [])
+    for ph, n in gc["phim"].items(): dang_chay[ph] = dang_chay.get(ph, 0) + n
+    for b, n in gc["bo"].items():
+        if b in bo_dem: bo_dem[b] += n
+    hen = int(CG._q("select count(*) from etp.camp where trang_thai='ACTIVE' and lich > now()") or 0)   # camp đã tạo, hẹn giờ chưa chạy (đã nằm trong số ACTIVE)
+    return goc, muc7, muc_w, BO, bo_dem, da, dang_chay, bo_doi, dict(tom_sx(sx), giu=g["n"], hen=hen, phieu=gc["phieu"], moi=gc["moi"])
 
 
 def lap(so, ns, muc=None, tran=None):
@@ -308,6 +336,7 @@ def in_plan(so, ns, muc=None, tran=None):
           f" ({kq['tran_n']} camp; nới khi ít phim) — phim đang lãi vẫn lên, phim ít camp nhà nhận nhiều hơn")
     print("- Mức ROAS (7 ngày đã khép, camp ★ ROAS): " + " · ".join(f"{m['muc']:g}: chi ${m['chi']} ROI {m['roi']:+d}%" + ("" if m["nhan"] else " (lỗ → không nhận)") for m in kq["muc7"]))
     print("- Bộ tk (camp ACTIVE hiện có → + plan): " + " · ".join(f"{b['ten']}: {b['dang']} → +{b['them']}" for b in kq["bo"]))
+    g = kq["dang_sx"]; print(f"- Giữ chỗ (giỏ phim / bộ đã tính cả): {g['hen']} camp hẹn giờ chưa chạy · {g['giu']} camp đang sx · {g['phieu']} camp phiếu lên chờ · {g['moi']} camp Tạo mới chờ gửi phiếu")
     print(f"- Gốc đủ điều kiện: {kq['goc_n']} camp ({kq['goc_doi']} của Đội, {kq['phim_doi']} phim Đội) · cặp (gốc, mức) đã nhân bản trước đó bỏ qua: {kq['da_nb']}")
     if kq["bo_doi"]: print("- Phim Đội có camp lãi nhưng KHÔNG qua cổng lên camp (bỏ): " + " · ".join(f"{x['phim']} ({x['ly']})" for x in kq["bo_doi"]))
     print("\n### Luật plan đang áp (sổ apps/etp/plan-nhan-ban-luat.json — yêu cầu mới thêm một mục ở đó)")

@@ -199,5 +199,32 @@ export function nhomStore(st: Store, dong: DongSp[], trang: SpTrang[] = [], conc
   const social: NhomStore = { ma: 'social', ten: '📣 Kênh social', mo_ta: 'kênh chính thức của store',
     muc: ks.length ? ks.map((k) => ({ ten: `${k.nen} · ${k.ten}`, link: k.url, chu: k.url, phu: k.tk ? `vault #${k.tk}` : undefined }))
       : [{ ten: 'Chưa có kênh social chính thức', chu: 'Store chưa có trang Pinterest / Instagram / TikTok / YouTube / Facebook nào. Lập kênh xong thì ghi vào "social" của store trong apps/web/src/lib/store/so-store.json.' }] };
-  return [sanPham, dayChuyen, nhomConcept(concept.filter((c) => c.store_ma === st.ma)), social, ...nhomSx(st.ma), ...st.nhom];
+  return [sanPham, dayChuyen, nhomConcept(concept.filter((c) => c.store_ma === st.ma)), social, ...nhomSx(st.ma), ...st.nhom].map(soNhomTay);
 }
+
+/** góp ý #2083 (anh 07/12: "phải làm ở cả mọi nơi"): MỌI khối đều có bảng số riêng. Khối máy gom đã tự ghi `so`; khối sổ tay (so-store.json)
+ *  và mục lẻ chưa có `so` thì máy rút cột từ chính dữ liệu mục — không bắt ai chép số tay. */
+const chuDem = (s?: string) => (s ? s.trim().split(/\s+/).filter(Boolean).length : null);
+const dang = (m: MucStore) => (m.mau?.length ? 'bảng màu' : m.anh ? ((m.anh.split('?')[0] ?? '').split('.').pop() ?? '').toUpperCase() || 'ảnh' : m.chu ? 'chữ' : null);
+const tachPhu = (phu?: string) => {
+  const o: Record<string, string | null> = { 'Trạng thái': null, 'Ngày': null, 'Giá': null, 'Tài khoản': null }; const con: string[] = [];
+  for (const p of (phu ?? '').split(' · ').map((x) => x.trim()).filter(Boolean)) {
+    const ngay = p.match(/\b\d{1,2}\/\d{1,2}\b/);
+    if (/^([$€£]\s?\d|\d[\d.,]*\s?[$€£])/.test(p)) o['Giá'] = p;
+    else if (/\b(tk|vault)\b.*#\d+/.test(p)) o['Tài khoản'] = p;
+    else if (!o['Trạng thái'] && con.length === 0) { o['Trạng thái'] = ngay ? p.replace(ngay[0], '').trim() : p; if (ngay) o['Ngày'] = ngay[0]; }
+    else con.push(p);
+  }
+  return { so: o, phu: con.join(' · ') || undefined };
+};
+export function soMucTay(ma: string, m: MucStore): MucStore {
+  if (m.so) return m;
+  if (ma === 'noi-dang') { const t = tachPhu(m.phu); return { ...m, phu: t.phu, so: t.so }; }
+  if (ma === 'social') { const [nen] = m.ten.split(' · '); return { ...m, phu: undefined, so: { 'Nền': nen ?? null, 'Tài khoản': m.phu ?? null } }; }
+  if (ma === 'quy-trinh') return { ...m, phu: undefined, so: { 'Ai làm': m.phu ?? null, 'Số chữ': chuDem(m.chu) } };
+  if (ma === 'nhan-dien') return { ...m, so: { 'Dạng': dang(m), 'Số màu': m.mau?.length ?? null, 'Nền riêng': m.nen ?? null } };
+  if (ma === 'mau-sx') return { ...m, so: { 'Dạng': dang(m), 'Link bán': m.link ? 'có' : null, 'Số chữ': chuDem(m.chu) } };
+  return { ...m, so: { 'Dạng': dang(m), 'Số chữ': chuDem(m.chu) } };
+}
+/** khối máy gom đã có cột thì giữ nguyên (mục lẻ để trống ô), không trộn thêm cột rút */
+const soNhomTay = (n: NhomStore): NhomStore => (n.muc.some((m) => m.so) ? n : { ...n, muc: n.muc.map((m) => soMucTay(n.ma, m)) });

@@ -105,3 +105,13 @@ console.log('nhật ký SX: đạt');
   assert.equal(n.muc[1]!.concept!.ket_qua, 'quá 600s', 'câu lỗi đi theo concept');
   assert.ok(!n.muc[1]!.phu!.includes('quá 600s'), 'câu lỗi không lặp ở dòng phụ');
 }
+
+// góp ý #2083: MỌI khối của mọi store đều có cột số; Nơi đăng tách trạng thái / ngày / giá / tài khoản
+{
+  for (const st of STORES) for (const n of nhomStore(st, [], [], [])) assert.ok(n.muc.some((m) => m.so && Object.keys(m.so).length), 'khối ' + st.ma + '/' + n.ma + ' có cột số');
+  const nd = nhomStore(jali!, [], [], []).find((n) => n.ma === 'noi-dang')!;
+  const cg = nd.muc.find((m) => m.ten === 'CGTrader')!;
+  console.log(JSON.stringify(cg.so), cg.phu);
+  assert.equal(cg.so!['Ngày'], '05/12'); assert.equal(cg.so!['Giá'], '$19'); assert.equal(cg.so!['Trạng thái'], 'đã đăng');
+  console.log('mọi khối có cột: đạt');
+}

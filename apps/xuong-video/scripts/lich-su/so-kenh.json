@@ -2529,9 +2529,9 @@
     ]
   },
   "momo-pip": {
-    "ten": "Hoạt hình bé · Momo & Pip",
+    "ten": "Hoạt hình bé · Mabel & Tup",
     "plan": "apps/xuong-video/docs/kenh-tieng-anh-be.md",
-    "cap_nhat": "2026-12-06",
+    "cap_nhat": "2026-12-07",
     "muc_tieu": "kênh YouTube hoạt hình 2D dạy tiếng Anh qua tình huống gia đình cho bé 3–10 tuổi (khuôn kiểu Bluey, nhân vật riêng của nhà): gia đình gấu trúc đỏ Momo, Pip, Mama, Papa; tập 3–5 phút + Shorts cắt từ tập",
     "tham_khao": [
       {
@@ -2562,12 +2562,51 @@
     ],
     "playlist": [
       {
-        "ma": "gia-dinh",
-        "ten": "English at Home",
-        "trang_thai": "de_xuat",
-        "ngay": "chưa xếp lịch, chờ tập thử 1 phút đạt",
-        "noi_dung": "10 tập đầu: Brush Your Teeth, Breakfast Time, Tidy Up Toys, I'm Sorry, Sharing, Getting Dressed, Bath Time, Bedtime, Helping Mama, Rainy Day",
-        "vi_du": []
+        "ma": "morning-routine",
+        "ten": "Morning Routine",
+        "trang_thai": "mo",
+        "mo_dau": true,
+        "noi_dung": "Tập 1 Brush Your Teeth [đã đăng youtu.be/bWayWoG26KA] · phòng tắm · cả nhà | Tập 2 Breakfast Time [đã đăng youtu.be/O0McSvM687g] · bếp · cả nhà",
+        "vi_du": [
+          {
+            "mau": "tap",
+            "url": "https://youtu.be/bWayWoG26KA"
+          },
+          {
+            "mau": "tap",
+            "url": "https://youtu.be/O0McSvM687g"
+          }
+        ]
+      },
+      {
+        "ma": "mealtime",
+        "ten": "Mealtime & Manners",
+        "trang_thai": "mo",
+        "noi_dung": "Tập 3 Tidy Up Toys [chuẩn bị] · phòng khách (nền mới) · Mama + Tup + Mabel | Tập 9 Helping Mama [chuẩn bị] · bếp · Mama + Tup + Mabel"
+      },
+      {
+        "ma": "feelings",
+        "ten": "Feelings & Sharing",
+        "trang_thai": "mo",
+        "noi_dung": "Tập 4 I'm Sorry [chuẩn bị] · phòng khách · Tup + Mabel + Papa | Tập 5 Sharing [chuẩn bị] · phòng khách · Tup + Mabel + Mama"
+      },
+      {
+        "ma": "bedtime",
+        "ten": "Bedtime",
+        "trang_thai": "mo",
+        "noi_dung": "Tập 7 Bath Time [chuẩn bị] · phòng tắm · Papa + Tup | Tập 8 Bedtime [chuẩn bị] · phòng ngủ (nền mới) · Mama + Mabel + Tup"
+      },
+      {
+        "ma": "going-out",
+        "ten": "Going Out",
+        "trang_thai": "mo",
+        "noi_dung": "Tập 6 Getting Dressed [chuẩn bị] · phòng ngủ · Papa + Mabel + Tup | Tập 10 Rainy Day [chuẩn bị] · phòng khách · cả nhà"
+      },
+      {
+        "ma": "all",
+        "ten": "All Episodes",
+        "trang_thai": "chot",
+        "noi_dung": "playlist chung gom mọi tập · máy đăng chưa tạo được, đang sửa dang-br.mjs"
       }
     ],
     "giai_doan": [
@@ -2581,16 +2620,16 @@
       {
         "ma": "G1",
         "ten": "Tập thử 1 phút",
-        "viec": "tập 1 Brush Your Teeth (#8890): 15 shot keyframe + clip VideoExpress 0₫, lồng giọng, xuất 1 phút, đo giá thật/phút",
-        "anh": "duyệt tập thử",
-        "trang_thai": "dang"
+        "viec": "tập 1 + 2 giấy cắt đã đăng YouTube (playlist Morning Routine)",
+        "anh": "không",
+        "trang_thai": "xong"
       },
       {
         "ma": "G2",
-        "ten": "5 tập đầu + dựng kênh",
-        "viec": "5 tập đầu; tạo kênh YouTube, ảnh đại diện + banner ảnh thật",
-        "anh": "bảo tạo kênh",
-        "trang_thai": "chua"
+        "ten": "Tập 3–10 theo playlist",
+        "viec": "mỗi playlist 2 tập: kịch bản → giọng → dựng → bìa Crello → đăng ngay. Nền mới phòng khách + phòng ngủ (221₫)",
+        "anh": "không",
+        "trang_thai": "dang"
       },
       {
         "ma": "G3",

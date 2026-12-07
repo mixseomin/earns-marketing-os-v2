@@ -2566,7 +2566,7 @@
         "ten": "Morning Routine",
         "trang_thai": "mo",
         "mo_dau": true,
-        "noi_dung": "Tập 1 Brush Your Teeth [đã đăng youtu.be/bWayWoG26KA] · phòng tắm · cả nhà | Tập 2 Breakfast Time [đã đăng youtu.be/O0McSvM687g] · bếp · cả nhà",
+        "noi_dung": "2 tập · 2 đã đăng · 0 chuẩn bị",
         "vi_du": [
           {
             "mau": "tap",
@@ -2576,31 +2576,113 @@
             "mau": "tap",
             "url": "https://youtu.be/O0McSvM687g"
           }
+        ],
+        "tap": [
+          {
+            "so": 1,
+            "ten": "Brush Your Teeth",
+            "trang_thai": "đã đăng",
+            "canh": "phòng tắm",
+            "ai": "cả nhà",
+            "url": "https://youtu.be/bWayWoG26KA"
+          },
+          {
+            "so": 2,
+            "ten": "Breakfast Time",
+            "trang_thai": "đã đăng",
+            "canh": "bếp",
+            "ai": "cả nhà",
+            "url": "https://youtu.be/O0McSvM687g"
+          }
         ]
       },
       {
         "ma": "mealtime",
         "ten": "Mealtime & Manners",
         "trang_thai": "mo",
-        "noi_dung": "Tập 3 Tidy Up Toys [chuẩn bị] · phòng khách (nền mới) · Mama + Tup + Mabel | Tập 9 Helping Mama [chuẩn bị] · bếp · Mama + Tup + Mabel"
+        "noi_dung": "2 tập · 0 đã đăng · 2 chuẩn bị",
+        "tap": [
+          {
+            "so": 3,
+            "ten": "Tidy Up Toys",
+            "trang_thai": "chuẩn bị · chưa có giọng",
+            "canh": "phòng khách (nền mới)",
+            "ai": "Mama · Tup · Mabel"
+          },
+          {
+            "so": 9,
+            "ten": "Helping Mama",
+            "trang_thai": "chuẩn bị · chưa có giọng",
+            "canh": "bếp",
+            "ai": "Mama · Tup · Mabel"
+          }
+        ]
       },
       {
         "ma": "feelings",
         "ten": "Feelings & Sharing",
         "trang_thai": "mo",
-        "noi_dung": "Tập 4 I'm Sorry [chuẩn bị] · phòng khách · Tup + Mabel + Papa | Tập 5 Sharing [chuẩn bị] · phòng khách · Tup + Mabel + Mama"
+        "noi_dung": "2 tập · 0 đã đăng · 2 chuẩn bị",
+        "tap": [
+          {
+            "so": 4,
+            "ten": "I'm Sorry",
+            "trang_thai": "chuẩn bị · chưa có giọng",
+            "canh": "phòng khách",
+            "ai": "Tup · Mabel · Papa"
+          },
+          {
+            "so": 5,
+            "ten": "Sharing",
+            "trang_thai": "chuẩn bị · chưa có giọng",
+            "canh": "phòng khách",
+            "ai": "Tup · Mabel · Mama"
+          }
+        ]
       },
       {
         "ma": "bedtime",
         "ten": "Bedtime",
         "trang_thai": "mo",
-        "noi_dung": "Tập 7 Bath Time [chuẩn bị] · phòng tắm · Papa + Tup | Tập 8 Bedtime [chuẩn bị] · phòng ngủ (nền mới) · Mama + Mabel + Tup"
+        "noi_dung": "2 tập · 0 đã đăng · 2 chuẩn bị",
+        "tap": [
+          {
+            "so": 7,
+            "ten": "Bath Time",
+            "trang_thai": "chuẩn bị · chưa có giọng",
+            "canh": "phòng tắm",
+            "ai": "Papa · Tup"
+          },
+          {
+            "so": 8,
+            "ten": "Bedtime",
+            "trang_thai": "chuẩn bị · chưa có giọng",
+            "canh": "phòng ngủ (nền mới)",
+            "ai": "Mama · Mabel · Tup"
+          }
+        ]
       },
       {
         "ma": "going-out",
         "ten": "Going Out",
         "trang_thai": "mo",
-        "noi_dung": "Tập 6 Getting Dressed [chuẩn bị] · phòng ngủ · Papa + Mabel + Tup | Tập 10 Rainy Day [chuẩn bị] · phòng khách · cả nhà"
+        "noi_dung": "2 tập · 0 đã đăng · 2 chuẩn bị",
+        "tap": [
+          {
+            "so": 6,
+            "ten": "Getting Dressed",
+            "trang_thai": "chuẩn bị · chưa có giọng",
+            "canh": "phòng ngủ",
+            "ai": "Papa · Mabel · Tup"
+          },
+          {
+            "so": 10,
+            "ten": "Rainy Day",
+            "trang_thai": "chuẩn bị · chưa có giọng",
+            "canh": "phòng khách",
+            "ai": "cả nhà"
+          }
+        ]
       },
       {
         "ma": "all",

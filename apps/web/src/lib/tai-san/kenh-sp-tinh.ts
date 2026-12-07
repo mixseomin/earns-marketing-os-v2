@@ -159,7 +159,9 @@ export type GiaiDoan = { ma: string; ten: string; viec: string; anh: string; tra
 /** PLAYLIST theo kế hoạch (so-kenh.json › playlist; G1 chuyển sang kenh.json khi máy làm tập theo playlist). */
 export type TrangThaiPl = 'de_xuat' | 'chot' | 'mo' | 'sau' | 'tam_dung';
 export type PlaylistKh = { ma: string; ten: string; tien_to?: string; noi_dung?: string; ho_hinh?: string; ngay?: string; trang_dich?: string; mo_dau?: boolean; trang_thai: TrangThaiPl; khi?: string;
-  /** PLAYLIST = SERIES dùng nhiều MẪU (khuôn video) — anh 05/11/2026 */ mau?: string[]; goc_spy?: { id: number; loai: string; ten: string }[]; mo_ta?: string; /** video ví dụ của series theo từng mẫu */ vi_du?: { mau: string; url: string }[] };
+  /** PLAYLIST = SERIES dùng nhiều MẪU (khuôn video) — anh 05/11/2026 */ mau?: string[]; goc_spy?: { id: number; loai: string; ten: string }[]; mo_ta?: string; /** video ví dụ của series theo từng mẫu */ vi_du?: { mau: string; url: string }[];
+  /** TẬP KẾ HOẠCH của playlist (anh 07/12/2026 "các tập chuẩn bị, plan… phải show hết vào đây"): mỗi tập một dòng con dưới playlist */ tap?: TapKh[] };
+export type TapKh = { so: number; ten: string; trang_thai: string; canh?: string; ai?: string; url?: string };
 /** MẪU đã duyệt (so-kenh.json › mau): mỗi tập kênh phải thuộc một mẫu (máy gác lich-su/kiem-so-kenh.mjs). */
 export type MauKenh = { ma: string; ten: string; loai: 'short' | 'dai'; /** MẪU LÀ GÌ — cấu trúc + ví dụ cụ thể (anh 05/11/2026) */ mo_ta?: string; /** góc nhu cầu spy mẫu này phục vụ (goc.id của nhóm spy của máy) */ goc_spy?: { id: number; loai: string; ten: string }[]; /** khổ video — thiếu thì Short 9:16, dài 16:9 (kênh YNT dài cũng dọc 9:16) */ khung?: '9:16' | '16:9'; playlist?: string; nhip?: string; kho?: string; trang?: string; sinh?: string; demo?: string; tu_sinh?: string; /** mẫu mới chưa duyệt: chỉ làm demo, máy gác chặn tập thật */ cho_duyet?: boolean };
 /** KHỔ VIDEO của mẫu — MỘT nơi tính (nhãn dòng mẫu, nhãn ngăn mẫu, khung phát demo cùng đọc): mau.khung, thiếu thì Short 9:16 / dài 16:9 (YNT dài vẫn dọc 9:16 — 05/11/2026 khung phát vẽ ngang theo loai) */
@@ -218,7 +220,9 @@ export function cayPlaylist(lt: SoKenh): DongKe[] {
       return { id: `pl/${p.ma}`, chu: `${s.ic} ${p.ten} · ${s.chu}${p.mo_dau ? ' · mở đầu' : p.khi ? ` · ${p.khi}` : ''}`, mau: s.mau,
         // playlist = SERIES theo góc truyền thông (spy) dùng nhiều mẫu — ghi mẫu + góc ngay trên dòng
         phu: [p.mo_ta ?? p.noi_dung, p.mau?.length && `mẫu: ${p.mau.map((x) => tenMau.get(x) ?? x).join(' + ')}`, p.goc_spy?.length && `góc spy: ${p.goc_spy.map((g) => g.ten).join(' · ')}`,
-          p.ho_hinh && `hình ${p.ho_hinh}`, p.ngay && p.ngay !== '—' && `ngày ${p.ngay}`, p.trang_dich && `→ ${p.trang_dich}`, p.tien_to && `tiêu đề "${p.tien_to}"`].filter(Boolean).join(' · ') }; })];
+          p.ho_hinh && `hình ${p.ho_hinh}`, p.ngay && p.ngay !== '—' && `ngày ${p.ngay}`, p.trang_dich && `→ ${p.trang_dich}`, p.tien_to && `tiêu đề "${p.tien_to}"`].filter(Boolean).join(' · ') }; })
+      .flatMap((d, i) => [d, ...(ds[i]?.tap ?? []).map((t): DongKe => ({ id: `${d.id}/t${t.so}`, chu: `\u2003↳ Tập ${t.so} · ${t.ten}`, ...(t.url ? { ra: t.url } : {}),
+        mau: t.url ? 'var(--ok)' : 'var(--fg-2)', phu: [t.trang_thai, t.canh, t.ai].filter(Boolean).join(' · ') }))])];
 }
 /** Khối 📘 SỔ KÊNH: cho ai · đích · câu kết · từng luật. Thuần. */
 export function caySoKenh(so: SoKenh): DongKe[] {

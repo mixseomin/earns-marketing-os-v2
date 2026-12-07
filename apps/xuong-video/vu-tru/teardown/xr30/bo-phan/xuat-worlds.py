@@ -107,6 +107,9 @@ if os.path.exists(glb) and os.path.exists(kiem):
     os.makedirs(f'{WORLDS}/3d', exist_ok=True); shutil.copyfile(glb, f'{WORLDS}/3d/xr30-khoi-xe.glb')
     cay['khoi_3d'] = {'glb': '3d/xr30-khoi-xe.glb', **json.load(open(kiem))}
 
+from glb_cay import gan_glb
+_lech = gan_glb(cay, WORLDS)
+if _lech: print('id đạt không có nút trên cây:', ', '.join(_lech))
 json.dump({'id': ID, 'cap': ['Hệ thống', 'Tổng thành', 'Bộ phận', 'Chi tiết'], 'cay': cay, 'cap_nhat': '2026-12-05'},
           open(f'{WORLDS}/cay/{ID}.json' if os.makedirs(f'{WORLDS}/cay', exist_ok=True) is None else '', 'w'), ensure_ascii=False, indent=1)
 print('xong', f'{WORLDS}/cay/{ID}.json')

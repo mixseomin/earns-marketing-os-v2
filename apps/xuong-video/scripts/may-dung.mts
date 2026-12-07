@@ -38,6 +38,8 @@ import { BO_DUNG } from '../src/lib/xuong-video/mau-dung';
 import { CHU_VIET, tachTieuDe, tieuDeGame, vietBinhLuan } from '../src/lib/xuong-video/may-de';
 import { sachHook, cauHook, TRAN_HOOK } from '../src/lib/xuong-video/hook-qc.mjs';
 import { ctyTep, nhapCty } from '../src/lib/xuong-video/cty.mjs';
+/** Mọi góc spy của máy chỉ là thị trường VN (một luật, ba chỗ dùng: chọn ngôn ngữ hook, chặn --sinh-kho, chặn --lam-lai-sua — anh 07/12/2026 dừng tiếng Việt mọi nền). */
+const chiVN = (tt: string[]) => tt.length > 0 && tt.every((t) => /^VN/i.test(t));
 
 const TRAN_XET = 900;   // trần số QC được đưa qua Ngọc một lượt sinh (xét từng lô 100, đã xét đọc sổ không tốn)
 const a = process.argv.slice(2), lay = (k: string) => { const i = a.indexOf(k); return i >= 0 ? a[i + 1] ?? '' : null; };
@@ -106,7 +108,7 @@ async function khoGocHook(ma: string, mayId: number, sp: Awaited<ReturnType<type
   const tt = ((await spy`select thi_truong from goc_sp where id = any(${nhom})`) as unknown as { thi_truong: string[] | null }[]).flatMap((x) => x.thi_truong ?? []);
   // HOOK GỐC TỪ QC THẬT (anh 31/10/2026, "rule quan trọng"): dòng đầu của QC chạy LÂU NHẤT khớp nhóm góc (biểu thức liên quan của spy, \b → \y cho Postgres),
   // đúng ngôn ngữ thị trường, 20–140 ký tự, bỏ trùng chữ. Góc có QC gắn sẵn (goc.qc_ids) thì QC của góc đứng trước. AI chọn một, sửa nhẹ (may-de.ts › kiemDe).
-  const vi = tt.length > 0 && tt.every((t) => /^VN/i.test(t));
+  const vi = chiVN(tt);
   // QC phải NÓI VỀ ngách ngay phần đầu (280 ký tự đầu khớp biểu thức liên quan) — khớp ở cuối thân QC = QC chủ đề khác (#875 xe đưa đón du thuyền lọt vào máy khách sạn)
   type HookDong = { id: string; chu: string; ngay: number; page: string };
   // thị trường KHÔNG phải VN → hook phải là tiếng Anh: trước chỉ loại chữ có dấu Việt nên QC tiếng Ý/Tây Ban Nha/Pháp/Đức lọt kho,
@@ -390,7 +392,7 @@ if (a.includes('--nap')) {
   if (!DANG_VIDEO.length) { console.error(`--dang ${lay('--dang')} không phải dạng video (${DANG_TAT_CA.join(', ')})`); process.exit(1); }
   const { tt, gocs, hooksCho, hookDaDung, hookCho } = await khoGocHook(ma, Number(m.id), sp), xetHook = await xetHookNhuCham(ma);
   // DỪNG BÀI TIẾNG VIỆT MỌI NỀN (anh 07/12/2026): máy có góc chỉ thị trường VN không sinh bài nữa — đổi góc sang người Việt ở nước ngoài (tiếng Anh) rồi chạy lại.
-  if (tt.length && tt.every((t) => /^VN/i.test(t))) { console.error(`✗ máy ${ma}: mọi góc spy là thị trường VN — bài tiếng Việt đã dừng ở mọi nền (anh 07/12/2026). Gắn góc tiếng Anh (US/CA/AU/UK) trước khi --sinh-kho.`); process.exit(1); }
+  if (chiVN(tt)) { console.error(`✗ máy ${ma}: mọi góc spy là thị trường VN — bài tiếng Việt đã dừng ở mọi nền (anh 07/12/2026). Gắn góc tiếng Anh (US/CA/AU/UK) trước khi --sinh-kho.`); process.exit(1); }
   const daCo = (await db.execute(sql`SELECT v.dang->'goc'->>'id' AS goc, v.dang->>'title' AS title FROM xv_may_video v WHERE v.may_id = ${m.id} AND NOT coalesce(v.luu_tru, false) ORDER BY v.id DESC`)) as unknown as { goc: string | null; title: string | null }[];
   const dem = new Map<number, number>(); for (const x of daCo) if (x.goc) dem.set(Number(x.goc), (dem.get(Number(x.goc)) ?? 0) + 1);
   const thuTu = [...gocs].sort((g1, g2) => (dem.get(g1.id) ?? 0) - (dem.get(g2.id) ?? 0));   // góc chưa dùng trước, rồi góc dùng ít
@@ -503,7 +505,7 @@ if (a.includes('--nap')) {
   if (!ds.length) { console.log(`làm lại ${ma}: không có bài SỬA LẠI sửa được bằng đề mới${ds0Con.length ? ` — ${ds0Con.length} bài là dạng dài / trả lời, đi đường puzzle-books: ${ds0Con.map((v) => `${v.slug} (${String(v.dang?.dang_bai ?? v.mau ?? '?')})`).join(', ')}` : ''}`); process.exit(0); }
   const { sinhDe } = await import('../src/lib/xuong-video/may-de');
   const sp = await spCua(ma), { tt, gocs, hooksCho, hookDaDung, hookCho } = await khoGocHook(ma, Number(m.id), sp), xetHook = await xetHookNhuCham(ma);
-  if (tt.length && tt.every((t) => /^VN/i.test(t))) { console.error(`✗ máy ${ma}: thị trường VN — bài tiếng Việt đã dừng ở mọi nền (anh 07/12/2026), không làm lại bằng tiếng Việt.`); process.exit(1); }
+  if (chiVN(tt)) { console.error(`✗ máy ${ma}: thị trường VN — bài tiếng Việt đã dừng ở mọi nền (anh 07/12/2026), không làm lại bằng tiếng Việt.`); process.exit(1); }
   const daDung = ((await db.execute(sql`SELECT dang->>'title' AS t FROM xv_may_video WHERE may_id = ${m.id} ORDER BY id DESC`)) as unknown as { t: string | null }[]).map((x) => x.t ?? '').filter(Boolean);
   let vnd = 0, n = 0; const ra: string[] = []; const hookChan = new Set<string>();
   for (const v of ds) {

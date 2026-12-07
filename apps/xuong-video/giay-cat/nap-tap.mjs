@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // NẠP TẬP GIẤY CẮT VÀO MÁY ĐĂNG (kênh Mabel & Tup, máy momo-pip) — chỉ NẠP, không đăng. Cùng đường với lich-su/nap-tap.mjs:
 // đẩy MP4 + khung + bìa lên R2 (day-demo.mts nhánh tap) → may-dung.mts --nap (mẫu video-ngoai) → --xuat. Phòng Nội dung chấm, máy đăng chung (dang-may.mjs) tự đăng.
-//   node nap-tap.mjs --video ra/tap1-danh-rang.mp4 --slug tap1-danh-rang --tieu-de "…" --mo-ta "…" [--bia <giây> | --bia-anh <bia.jpg> (bia-tap.mjs)] [--phim <mã phim Studio>] [--may momo-pip]
+//   node nap-tap.mjs --video ra/tap1-danh-rang.mp4 --slug tap1-danh-rang --tieu-de "…" --mo-ta "…" [--bia <giây> | --bia-anh <bia.jpg> (bia-tap.mjs)] [--phim <mã phim Studio>] [--playlist "<tên>" (mặc định playlist.json)] [--may momo-pip]
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync, copyFileSync } from 'node:fs';
@@ -25,6 +25,9 @@ const deu = (n) => Array.from({ length: n }, (_, i) => +(giay * (i + 0.5) / n).t
 const tenK = deu(3).map((g, i) => anh(g, `k${i}`, 540)), tenS = deu(8).map((g, i) => anh(g, `s${i}`, 540)), tenB = arg('bia-anh') ? (() => { const b = readFileSync(resolve(arg('bia-anh'))), t = `${slug}-bia-${dau(b)}`; writeFileSync(join(TAM, `${t}.jpg`), b); return t; })() : anh(Number(arg('bia') ?? giay / 2), 'bia', 1280);
 // cảnh phim hoạt hình nhà dựng (không phải ảnh kho): nen_url bỏ trống + dang.phim = mã phim Studio → Phòng Nội dung nhận là cảnh phim thật (cham-dang canhPhim)
 const phim = Number(arg('phim')) || null;
+// PLAYLIST (playlist.json): mỗi tập một playlist theo tình huống; --playlist đè. Thiếu thì dừng: tập không playlist là lỗi, không phải mặc định.
+const PL = JSON.parse(readFileSync(new URL('./playlist.json', import.meta.url), 'utf8')), plTen = arg('playlist') ?? PL.tap[slug] ?? null;
+if (!plTen || !PL.ds.includes(plTen)) { console.error(`✗ ${slug}: chưa có playlist hợp lệ (playlist.json › tap, hoặc --playlist một tên trong: ${PL.ds.join(' | ')})`); process.exit(2); }
 
 const bt = `/var/tmp/nap-gc-${slug}`, tsx = (lenh) => execFileSync('ssh', [BOX, `cd ${GOC_BOX} && set -a && . ../../.env.production && set +a && NODE_OPTIONS=--conditions=react-server timeout 300s ../../node_modules/.bin/tsx ${lenh}`], { encoding: 'utf8', maxBuffer: 16 << 20 });
 try {
@@ -32,7 +35,7 @@ try {
   const u = JSON.parse(tsx(`scripts/lich-su/day-demo.mts ${may} ${bt}/f tap`).trim().split('\n').pop());
   const nap = [{ slug, chu_de: tieuDe, mau: 'video-ngoai', nen_url: phim ? null : u[tenB],
     de: { loai: 'video-ngoai', video_url: u[ten], giay: Math.round(giay * 100) / 100, khung: tenK.map((x) => u[x]), soat: tenS.map((x) => u[x]), tom_tat: tieuDe, thumb: { url: u[tenB], chu: arg('chu-bia'), nguon: null } },
-    dang: { title: tieuDe, description: moTa, link: null, loai: 'thuong', goc: null, hook: null, playlist: null, playlist_ten: null, mau: null, y_tuong: slug, ...(phim ? { phim } : {}) } }];
+    dang: { title: tieuDe, description: moTa, link: null, loai: 'thuong', goc: null, hook: null, playlist: plTen, playlist_ten: plTen, mau: null, y_tuong: slug, ...(phim ? { phim } : {}) } }];
   writeFileSync(join(TAM, 'nap.json'), JSON.stringify(nap)); execFileSync('scp', ['-q', join(TAM, 'nap.json'), `${BOX}:${bt}/nap.json`]);
   console.log(tsx(`scripts/may-dung.mts --may ${may} --nap < ${bt}/nap.json`).trim().split('\n').pop());
   console.log(tsx(`scripts/may-dung.mts --may ${may} --xuat ${slug}`).trim().split('\n').pop());

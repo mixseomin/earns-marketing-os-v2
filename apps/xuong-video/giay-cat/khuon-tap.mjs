@@ -122,6 +122,9 @@ export async function dungTap(tap) {
 
   let sach = false;
   function ve(ctx, t) {
+    // MÁY QUAY (tap.may(t) → { cx, cy, s }): khung theo luật thư viện Studio, chữ / thẻ vẽ ngoài khung máy
+    const M = tap.may?.(t); ctx.save();
+    if (M && M.s > 1.001) { ctx.translate(W / 2, H / 2); ctx.scale(M.s, M.s); ctx.translate(-M.cx, -M.cy); }
     ctx.drawImage(nen, LECH_NEN, 0, goc.width * CO_NEN, H);
     const P = {};
     for (const n of Object.keys(CHO)) {
@@ -134,6 +137,7 @@ export async function dungTap(tap) {
     }
     for (const d of tap.dao ?? []) if (trong(t, d.a, d.b)) veDoVat(ctx, d.ten, gt(d.x, t, P), gt(d.y, t, P), gt(d.goc ?? 0, t, P), gt(d.co ?? 1, t, P));
     tap.doVat?.(ctx, t, P, h);
+    ctx.restore();
     if (!sach) lopChu(ctx, t);
     const ra = doan(t, GIAY - 0.7, GIAY); if (ra > 0) { ctx.fillStyle = `rgba(0,0,0,${ra})`; ctx.fillRect(0, 0, W, H); }
   }

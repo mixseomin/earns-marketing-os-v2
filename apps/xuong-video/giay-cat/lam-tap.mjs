@@ -3,7 +3,7 @@
 //   node lam-tap.mjs <ma tệp canh> --tieu-de "…" --mo-ta "…" --chu-bia "…" [--bia-giay 14] [--so N] [--khong-dang]
 // Điều kiện: tai/mabel/<tapN>/loi.json đã có giọng (doc-loi.mjs), playlist.json › tap có dòng của tập. Tiêu đề phải KHÁC chữ bìa (Phòng Nội dung chặn).
 import { execFileSync } from 'node:child_process';
-import { readdirSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 const DIR = dirname(fileURLToPath(import.meta.url)), ma = process.argv[2];
@@ -11,8 +11,9 @@ const arg = (k, d) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ?
 const chay = (cmd, a, cwd = DIR, env = process.env) => execFileSync(cmd, a, { cwd, env, stdio: ['ignore', 'pipe', 'inherit'] }).toString();
 if (!ma || !arg('tieu-de') || !arg('chu-bia')) { console.error('dùng: node lam-tap.mjs <ma> --tieu-de "…" --mo-ta "…" --chu-bia "…"'); process.exit(2); }
 if (arg('tieu-de').toLowerCase().startsWith(arg('chu-bia').toLowerCase().replace(/!$/, ''))) { console.error('✗ tiêu đề lặp chữ bìa — Phòng Nội dung sẽ trả SỬA LẠI'); process.exit(2); }
-const so = arg('so', (ma.match(/tap(\d+)/) ?? [])[1]), giay = arg('bia-giay', '14');
+const so = arg('so', (ma.match(/tap(\d+)/) ?? [])[1]), goiY = () => { try { return readFileSync(`${DIR}/ra/${ma}-bia-goi-y.txt`, 'utf8').trim(); } catch { return '14'; } };
 console.log(`▶ render ${ma}`); chay('node', [`canh/${ma}.mjs`]);
+const giay = arg('bia-giay') ?? goiY();   // khung bìa: lúc trao đồ / cười do tap-du-lieu gợi ý theo từng tập
 chay('node', [`canh/${ma}.mjs`, `--bia=${giay}`]);
 const khung = `ra/${readdirSync(`${DIR}/ra`).find((f) => f.startsWith(`${ma}-bia-${giay}`))}`, bia = `ra/${ma}-bia-crello.jpg`;
 console.log(chay('node', ['bia-tap.mjs', khung, arg('chu-bia'), bia, '--slug', ma, '--phu', `Episode ${so}`]).trim().split('\n').pop());

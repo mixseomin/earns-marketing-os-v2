@@ -1,8 +1,16 @@
 {
-  "_ve": "PLAYLIST KÊNH MABEL & TUP (anh 07/12/2026). Mỗi tập thuộc MỘT playlist theo tình huống sinh hoạt. nap-tap.mjs đọc tệp này để điền dang.playlist_ten. Máy đăng (puzzle-books dang-may.mjs) chọn playlist lúc đăng, tự tạo khi kênh chưa có, và gắn bù cho video đã đăng. Tập mới phải có dòng trong `tap`, thiếu thì nap-tap dừng.",
-  "ds": ["Morning Routine", "Mealtime & Manners", "Bedtime", "Going Out", "Feelings & Sharing"],
+  "_ve": "PLAYLIST KÊNH MABEL & TUP (anh 07/12/2026). Mỗi tập thuộc MỘT playlist theo tình huống sinh hoạt, cộng playlist chung `chung` (mọi tập). nap-tap.mjs đọc tệp này để điền dang.playlist_ten. Máy đăng (puzzle-books dang-may.mjs) chọn playlist lúc đăng, tự tạo khi kênh chưa có, và gắn bù cho video đã đăng. Tập mới phải có dòng trong `tap`, thiếu thì nap-tap dừng.",
+  "ds": [
+    "Morning Routine",
+    "Mealtime & Manners",
+    "Bedtime",
+    "Going Out",
+    "Feelings & Sharing"
+  ],
   "tap": {
     "tap1-danh-rang": "Morning Routine",
-    "tap2-bua-sang": "Morning Routine"
-  }
+    "tap2-bua-sang": "Morning Routine",
+    "tap3-don-do-choi": "Mealtime & Manners"
+  },
+  "chung": "All Episodes"
 }

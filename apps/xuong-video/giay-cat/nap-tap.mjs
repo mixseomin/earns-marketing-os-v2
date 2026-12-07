@@ -35,7 +35,7 @@ try {
   const u = JSON.parse(tsx(`scripts/lich-su/day-demo.mts ${may} ${bt}/f tap`).trim().split('\n').pop());
   const nap = [{ slug, chu_de: tieuDe, mau: 'video-ngoai', nen_url: phim ? null : u[tenB],
     de: { loai: 'video-ngoai', video_url: u[ten], giay: Math.round(giay * 100) / 100, khung: tenK.map((x) => u[x]), soat: tenS.map((x) => u[x]), tom_tat: tieuDe, thumb: { url: u[tenB], chu: arg('chu-bia'), nguon: null } },
-    dang: { title: tieuDe, description: moTa, link: null, loai: 'thuong', goc: null, hook: null, playlist: plTen, playlist_ten: plTen, mau: null, y_tuong: slug, ...(phim ? { phim } : {}) } }];
+    dang: { title: tieuDe, description: moTa, link: null, loai: 'thuong', goc: null, hook: null, playlist: plTen, playlist_ten: [plTen, PL.chung].filter(Boolean).join(' | '), mau: null, y_tuong: slug, ...(phim ? { phim } : {}) } }];
   writeFileSync(join(TAM, 'nap.json'), JSON.stringify(nap)); execFileSync('scp', ['-q', join(TAM, 'nap.json'), `${BOX}:${bt}/nap.json`]);
   console.log(tsx(`scripts/may-dung.mts --may ${may} --nap < ${bt}/nap.json`).trim().split('\n').pop());
   console.log(tsx(`scripts/may-dung.mts --may ${may} --xuat ${slug}`).trim().split('\n').pop());

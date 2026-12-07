@@ -39,8 +39,13 @@ if '--models' in a or ',' in ID:
             c_, n_ = i.rsplit('.', 1); n = int(json.load(open(os.path.join(D0, '..', 'chi-tiet.json')))[c_][int(n_) - 1].get('so_luong') or 1)
         except Exception: n = 1
         return (f"CHI TIẾT NÀY CÓ {n} CÁI GIỐNG NHAU: ảnh 1 vẽ MỘT cái; bản dựng có thể là một cái hoặc cả {n} cái xếp theo sổ (vòng/hàng). Chấm hình dáng TỪNG cái so với ảnh 1; KHÔNG trừ điểm vì nhiều bản sao hay vì chỉ có một cái. ") if n > 1 else ''
+    def _3d():   # 3d.on.tc xem trực tiếp: đẩy trạng thái tách rời (xr30.py tự gom lần gọi dồn, lỗi không ảnh hưởng lượt dựng)
+        f = '/Users/htuan/Me/GitHub/3d/scripts/xr30.py'
+        if os.path.exists(f):
+            try: subprocess.Popen([sys.executable, f], start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            except Exception: pass
     def cham_id(i):   # bọc: một chi tiết lỗi chỉ ghi LỖI cho nó, không làm chết cả cụm
-        try: _cham_id(i)
+        try: _cham_id(i); _3d()
         except Exception as e:
             import traceback; traceback.print_exc(); rot.append(i); print(f'chấm {i} LỖI: {e} — bỏ qua, chấm tiếp', flush=True)
             open(os.path.join(OUT0, 'so-model.md'), 'a').write(f'| {i} | – | LỖI CHẤM: {e} | – | – | – | – | – | – | – | – | |\n')
@@ -108,7 +113,7 @@ if '--models' in a or ',' in ID:
         while viec and len(chay) < song:
             i, m = viec.pop(0); lg = os.path.join(D0, 'hinh-donk', 'log', f'{i}-{m}.log')
             chay[(i, m)] = subprocess.Popen([sys.executable, '-u', __file__, i, '--model', m, *con], stdout=open(lg, 'w'), stderr=subprocess.STDOUT, cwd=D0); bd[(i, m)] = time.time()
-            print(f'chạy {i} × {m}', flush=True)
+            print(f'chạy {i} × {m}', flush=True); _3d()
         time.sleep(5)
         if time.time() - nhip > 60: nhip = time.time(); print(f'  … đang chạy {len(chay)}, chờ {len(viec)}, xong {len(xong)}', flush=True)
         for k, p in list(chay.items()):

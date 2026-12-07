@@ -247,16 +247,26 @@ def ke_hoach(ten, mo_ta, anh, co_ref, tam=None, sau_kh=0):
     m = re.search(r'```json\s*(.*?)```', r['kq'], re.S) or re.search(r'(\{.*\})', r['kq'], re.S)
     return json.loads(m.group(1))
 def cat_anh(png, vung, ra):
+    """Ảnh mẫu cho MỘT phần con. Không cắt rời nữa (07/12/2026: model đoán "vung" hay lệch — cắt vào khay trống, nhiều phần
+    nhận cùng một mảnh → mẫu sai thì dựng sai). Giờ: TOÀN bản vẽ gốc + KHUNG ĐỎ quanh vùng của phần, ghép cạnh ảnh phóng vùng đó.
+    Vùng sai thì model vẫn còn cả bản vẽ để tự nhìn; anh mở .mau.png thấy ngay khung đặt đúng chỗ chưa."""
     import subprocess
     w, h = (int(x) for x in subprocess.run(['magick', 'identify', '-format', '%w %h', png], capture_output=True, text=True).stdout.split()[:2])
-    l, t, r_, b = vung; x, y = int(l * w), int(t * h); cw, ch = max(16, int((r_ - l) * w)), max(16, int((b - t) * h))
-    subprocess.run(['magick', png, '-crop', f'{cw}x{ch}+{x}+{y}', '+repage', ra], check=True); return ra
+    v = [min(1, max(0, float(x))) for x in vung]; l, t, r_, b = min(v[0], v[2]), min(v[1], v[3]), max(v[0], v[2]), max(v[1], v[3])
+    x0, y0, x1, y1 = int(l * w), int(t * h), max(int(l * w) + 16, int(r_ * w)), max(int(t * h) + 16, int(b * h))
+    nen = ['magick', png, '-fill', 'none', '-stroke', 'red', '-strokewidth', str(max(4, w // 200)), '-draw', f'rectangle {x0},{y0},{x1},{y1}']
+    subprocess.run(nen + [ra[:-8] + '.khung.png'], check=True)   # bản chỉ có khung (toạ độ = bản vẽ gốc): tầng tách kế tiếp đọc "vung" trên ảnh này
+    if (r_ - l) * (b - t) > 0.8:   # khung gần cả ảnh: phóng vô nghĩa, chỉ cần ảnh có khung
+        subprocess.run(nen + [ra], check=True); return ra
+    pho = ['(', png, '-crop', f'{x1 - x0}x{y1 - y0}+{x0}+{y0}', '+repage', '-resize', f'x{h}', ')']
+    subprocess.run(nen + pho + ['-background', 'white', '-gravity', 'center', '+append', '+repage', ra], check=True); return ra
 def xu(ten, mo_ta, anh_png, tam, co_ref, sau=0):
     """Dựng một chi tiết: tự tách nếu phức tạp (đệ quy ≤2 tầng), không thì dựng thẳng. Trả đường dẫn tệp .py."""
     ra = os.path.join(OUT, f'{ten}{HAU}.py'); anh = b64(anh_png) if anh_png else None
     if DOI_DE and sau == 0: mo_ta = ("CÁCH ĐỀ MỚI: bản trước sai hình khối. Trước khi viết mã, liệt kê hình khối chính + số đo mm từng khối đọc từ ảnh; dựng đúng các khối đó (vỏ tròn ra vỏ tròn, lồng vòm ra ống uốn), không thay bằng tấm/hộp.\n") + mo_ta
     if '--khong-tach' not in a and sau < 2:
-        try: kh = ke_hoach(ten, mo_ta, anh, co_ref, tam, sau)
+        kf = anh_png[:-8] + '.khung.png' if anh_png and anh_png.endswith('.mau.png') else None   # tầng con: kế hoạch nhìn bản vẽ gốc + khung (không có ảnh phóng) để "vung" mới cùng hệ toạ độ bản vẽ gốc
+        try: kh = ke_hoach(ten, mo_ta, b64(kf) if kf and os.path.exists(kf) else anh, co_ref, tam, sau)
         except Exception as e: print(f'[{ten}] kế hoạch lỗi {e} → dựng thẳng'); kh = {'tach': False}
         print(f'[{ten}] tách={kh.get("tach")} · {kh.get("ly_do", "")[:120]}')
         if kh.get('tach') and len(kh.get('phan') or []) >= 2:
@@ -280,8 +290,10 @@ def xu(ten, mo_ta, anh_png, tam, co_ref, sau=0):
                 if sau == 0 and isinstance(ph.get('guong'), int) and ph['guong'] != j and ph['guong'] < len(kh['phan']) and not isinstance(kh['phan'][ph['guong']].get('guong'), int):
                     con.append(('guong', ph['guong'])); print(f'  [{ten}.{chr(97 + j)}] = gương của .{chr(97 + ph["guong"])}'); continue
                 h = ph['hop']; tc = [goc0[i] + (h[i] + h[i + 3]) / 2 * co[i] for i in range(3)]; cc = [max(10, 0.03 * co[i], (h[i + 3] - h[i]) * co[i]) for i in range(3)]
-                anh_con = cat_anh(anh_png, ph['vung'], os.path.join(OUT, f'{ten}.{chr(97 + j)}{HAU}.mau.png')) if anh_png and ph.get('vung') else None
-                mt = f"Đây là PHẦN '{ph['ten']}' của chi tiết '{ten}' (chi tiết tổng: {mo_ta[:1500]}). Chỉ dựng đúng phần này:\n{ph['mo_ta']}" + (f"\nChi tiết nổi của phần (phải đủ): {ph['noi']}" if ph.get('noi') else '')
+                trung = [chr(97 + k) for k in range(j) if kh['phan'][k].get('vung') == ph.get('vung')] if ph.get('vung') else []
+                anh_con = cat_anh(MAU, ph['vung'], os.path.join(OUT, f'{ten}.{chr(97 + j)}{HAU}.mau.png')) if anh_png and ph.get('vung') else anh_png
+                mt = ("ẢNH: bên trái là TOÀN bản vẽ, phần cần dựng nằm trong KHUNG ĐỎ (khung chỉ gần đúng — tự đối chiếu với tên + mô tả phần để tìm đúng chỗ trên bản vẽ); bên phải là ảnh phóng vùng khung.\n"
+                      + (f"Khung này trùng khung phần .{', .'.join(trung)} — phần này là MỘT cái khác trong cụm đó, theo mô tả.\n" if trung else '') if anh_con and anh_con != anh_png else '') + f"Đây là PHẦN '{ph['ten']}' của chi tiết '{ten}' (chi tiết tổng: {mo_ta[:1500]}). Chỉ dựng đúng phần này:\n{ph['mo_ta']}" + (f"\nChi tiết nổi của phần (phải đủ): {ph['noi']}" if ph.get('noi') else '')
                 con.append(xu(f'{ten}.{chr(97 + j)}', mt, anh_con, tc, cc, sau + 1))
             con = [os.path.basename(c) if isinstance(c, str) else c for c in con]
             con = [(c if isinstance(c, str) else ('guong', con[c[1]])) for c in con]

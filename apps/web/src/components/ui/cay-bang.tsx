@@ -16,6 +16,8 @@ export const THUT_NHOM = 22, THUT_MUC = 44;
 export const O_TEN_CAY = 180;
 /** số dòng con mỗi trang của một khối */
 export const CO_TRANG_CAY = 10;
+/** bề rộng ô tên + số của dòng khối; COT_DIEU_KHIEN = mép trái cột điều khiển (nút mở 14 + 2 khoảng 8) */
+export const RONG_TEN_NHOM = 190, COT_DIEU_KHIEN = THUT_NHOM + 14 + 8 + RONG_TEN_NHOM + 8;
 
 const nutTron: CSSProperties = { border: 'none', background: 'none', padding: 0, cursor: 'pointer', color: 'var(--fg-2)' };
 const nutTd: CSSProperties = { border: '1px solid var(--line)', borderRadius: 4, background: 'var(--bg-1)', color: 'var(--fg-2)', cursor: 'pointer', padding: '0 5px', fontSize: 10, textTransform: 'none', letterSpacing: 0, flex: 'none', whiteSpace: 'nowrap' };
@@ -76,10 +78,12 @@ export function ONhomCay({ gap: dong_, onDoi, ten, so, phu, them }: { gap: boole
   /** điều khiển riêng của khối (chọn cách xem, nút thêm…) — nằm cuối dòng, sau phu */ them?: ReactNode }) {
   return <span style={{ display: 'flex', alignItems: 'baseline', gap: 8, paddingLeft: THUT_NHOM, fontFamily: 'var(--font-sans)', minWidth: 0, whiteSpace: 'nowrap' }}>
     <NutMoCay mo={!dong_} onDoi={onDoi} title={dong_ ? 'mở khối' : 'gập khối'} rong={14} />
-    <span style={{ fontWeight: 700, color: 'var(--fg-1)' }}>{ten}</span>
-    {so != null && <span style={{ color: 'var(--fg-3)', fontSize: 11, fontVariantNumeric: 'tabular-nums' }}>{so}</span>}
+    {/* góp ý #2086: tên + số trong ô rộng cố định → điều khiển (cách xem…) của mọi khối thẳng một cột */}
+    <span style={{ display: 'inline-flex', alignItems: 'baseline', gap: 8, width: RONG_TEN_NHOM, flex: 'none', overflow: 'hidden' }}>
+      <span style={{ fontWeight: 700, color: 'var(--fg-1)', overflow: 'hidden', textOverflow: 'ellipsis' }}>{ten}</span>
+      {so != null && <span style={{ color: 'var(--fg-3)', fontSize: 11, fontVariantNumeric: 'tabular-nums' }}>{so}</span>}</span>
     {phu && <span style={{ color: 'var(--fg-3)', fontSize: 11, overflow: 'hidden', textOverflow: 'ellipsis', flex: '1 1 0', minWidth: 0 }} title={phu}>{phu}</span>}
-    {them && <span onClick={(e) => e.stopPropagation()} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, marginLeft: phu ? 0 : 4 }}>{them}</span>}</span>;
+    {them && <span onClick={(e) => e.stopPropagation()} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, marginLeft: 0 }}>{them}</span>}</span>;
 }
 
 /** DÒNG MỤC: └ rồi nội dung (một dòng, co + "…") */
@@ -94,9 +98,11 @@ export function OChuCay({ children }: { children: ReactNode }) {
 }
 
 /** THANH TRANG của khối dài — Pager chung, kéo lên nằm gọn trong dòng, canh dưới chữ của khối */
-export function OTrangCay({ cay, khoa, trang, soTrang, tong, co = CO_TRANG_CAY }: { cay: CayBang; khoa: string; trang: number; soTrang: number; tong: number; co?: number }) {
-  return <span style={{ display: 'inline-block', marginLeft: THUT_MUC, marginTop: -12 }}>
-    <Pager page={trang} pageCount={soTrang} total={tong} pageSize={co} onPage={(t) => cay.datTrang(khoa, t)} /></span>;
+export function OTrangCay({ cay, khoa, trang, soTrang, tong, co = CO_TRANG_CAY, them }: { cay: CayBang; khoa: string; trang: number; soTrang: number; tong: number; co?: number;
+  /** điều khiển của khối (cách xem…) đứng cạnh thanh trang, đúng cột với điều khiển trên dòng khối khác — góp ý #2086 */ them?: ReactNode }) {
+  return <span style={{ display: 'flex', alignItems: 'center', marginLeft: THUT_MUC, marginTop: -12 }}>
+    <span style={{ width: COT_DIEU_KHIEN - THUT_MUC, flex: 'none' }}><Pager page={trang} pageCount={soTrang} total={tong} pageSize={co} onPage={(t) => cay.datTrang(khoa, t)} /></span>
+    {them && <span onClick={(e) => e.stopPropagation()} style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>{them}</span>}</span>;
 }
 
 /** rowData chuẩn cho DataTable: gốc của dòng + khối (dòng khối) — TieuDeCay dò theo hai thuộc tính này */

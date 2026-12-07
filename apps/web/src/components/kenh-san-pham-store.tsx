@@ -63,6 +63,10 @@ export function KenhSanPhamStore({ stores, dong, trang = {}, concept = [] }: { s
     // góp ý #2083: khối có số liệu (Sản phẩm, Dây chuyền, Concept, Nhật ký SX) → dòng tiêu đề cột ngay dưới tên khối
     if (d.loai === 'nhom') { const c = cotSo(d.n); return c.length && !cay.gap.has(`${s.ma}:${d.n.ma}`) && !kieuCua(s, d.n) ? [d, { loai: 'dau', s, n: d.n, cot: c }] : [d]; }
     return d.loai === 'muc' && d.m.chu && cay.gap.has(khoaChu(s, d.n, d.i)) ? [d, { ...d, loai: 'chu' }] : [d]; }))]);
+  // góp ý #2086: khối dài có thanh trang → nút cách xem dời xuống cạnh thanh trang (điều khiển xem nằm chung một chỗ)
+  const coTrang = new Set(dongDs.flatMap((d) => (d.loai === 'trang' ? [d.khoa] : [])));
+  const nutXem = (khoa: string) => { const d = dongDs.find((x): x is Extract<Dong, { loai: 'nhom' }> => x.loai === 'nhom' && `${x.s.ma}:${x.n.ma}` === khoa);
+    return d && coAnh(d.n) ? <ChonCachXem value={kieuCua(d.s, d.n)} onChange={(x) => cay.datXem(khoa, x)} /> : null; };
   const laS = (d: Dong): d is Extract<Dong, { loai: 'store' }> => d.loai === 'store';
   const chiS = (f: (s: TomStore) => number | null) => (d: Dong) => (laS(d) ? f(d.s) : null);
 
@@ -99,12 +103,12 @@ export function KenhSanPhamStore({ stores, dong, trang = {}, concept = [] }: { s
   const cot: DataColumn<Dong>[] = [
     { key: 'store', align: 'left', width: 440, sortValue: (d) => d.s.ten,
       header: <TieuDeCay nhan="Store" cay={cay} khung={khung} goc={tomDs} khoi={(s) => s.nhom.map((n) => ({ id: n.ma, chu: n.ten }))} />,
-      cell: (d) => d.loai === 'trang' ? <OTrangCay cay={cay} khoa={d.khoa} trang={d.trang} soTrang={d.soTrang} tong={d.tong} />
+      cell: (d) => d.loai === 'trang' ? <OTrangCay cay={cay} khoa={d.khoa} trang={d.trang} soTrang={d.soTrang} tong={d.tong} them={nutXem(d.khoa)} />
         : d.loai === 'chu' ? <OChuCay>{d.m.chu}</OChuCay>
         : d.loai === 'dau' ? <OMucCay><span style={{ flex: '1 1 0' }} />{oSo(d.cot, (k) => <span style={{ color: 'var(--fg-3)', fontSize: 10, textTransform: 'uppercase', letterSpacing: 0.4 }}>{k}</span>)}</OMucCay>
         : d.loai === 'luoi' ? <KhoiLuoi muc={d.n.muc} kieu={d.kieu} onXem={v.open} />
         : d.loai === 'nhom' ? <ONhomCay gap={cay.gap.has(`${d.s.ma}:${d.n.ma}`)} onDoi={() => cay.doiGap(`${d.s.ma}:${d.n.ma}`)} ten={d.n.ten} so={laTrong(d.n) ? 0 : d.n.muc.length}
-          them={<>{coAnh(d.n) && <ChonCachXem value={kieuCua(d.s, d.n)} onChange={(x) => cay.datXem(`${d.s.ma}:${d.n.ma}`, x)} />}
+          them={<>{coAnh(d.n) && !coTrang.has(`${d.s.ma}:${d.n.ma}`) && <ChonCachXem value={kieuCua(d.s, d.n)} onChange={(x) => cay.datXem(`${d.s.ma}:${d.n.ma}`, x)} />}
             {d.n.ma === 'concept' && <button type="button" onClick={() => datThemO(d.s)} style={{ border: '1px solid var(--line)', borderRadius: 5, background: 'var(--bg-2)', color: 'var(--accent)', fontSize: 11, padding: '1px 8px', cursor: 'pointer' }}>+ Thêm</button>}</>} />
         : d.loai === 'muc' ? oMuc(d) : oStore(d.s) },
     { key: 'sp', header: 'Đang bán', width: 80, sortValue: chiS((s) => s.sp), cellTitle: (d) => (laS(d) ? 'món đang bán (sổ bán + trang công khai)' : undefined),

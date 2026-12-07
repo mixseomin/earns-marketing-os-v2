@@ -19,11 +19,15 @@ def bc(body):
     body = {"filters": {}, "metric_conditions": [], "limit": 1000, "page": 1, "page_size": 1000, **body}
     return EA.api("/api/v1/report", body, 60)["rows"]   # cổng chung: đủ mọi trang + lọc tài khoản nhà (29/10/2026)
 
-def theo_ngay():
+def theo_ngay(doi=False, tu=BAT_DAU):
+    """doi=False: chỉ tài khoản nhà (cổng EA.api lọc). doi=True: CẢ ĐỘI = mọi tài khoản token nhà được xem (nhà + Sơn / Kiên / Lựu…, etp.tai_khoan) —
+    anh 07/12/2026 trả lời tin 📊: "Thay đổi để báo cáo tháng của cả đội". Đọc thẳng EA.doc_het (đủ mọi trang, KHÔNG lọc tài khoản), chỉ đọc."""
     ra = []
     # nhóm thêm theo camp để lọc tài khoản nhà (dòng report theo ngày không mang tài khoản — 28/10/2026 htuan82 được xem thêm 3 tài khoản ngoài) rồi cộng lại theo ngày
     g = {}
-    for x in bc({"columns": ["campaign_name", "date", "cost", "revenue"], "group_by": ["campaign_name", "date"], "limit": 50000, "page_size": 50000, "date_from": BAT_DAU, "date_to": vn.date().isoformat()}):
+    body = {"columns": ["campaign_name", "date", "cost", "revenue"], "group_by": ["campaign_name", "date"], "limit": 50000, "page_size": 50000, "date_from": tu, "date_to": vn.date().isoformat()}
+    rows = EA.doc_het("/api/v1/report", {"filters": {}, "metric_conditions": [], **body}, 120)["rows"] if doi else bc(body)
+    for x in rows:
         e = g.setdefault(str(x.get("report_date"))[:10], [0.0, 0.0]); e[0] += float(x.get("cost") or 0); e[1] += float(x.get("revenue") or 0)
     for d, (chi, thu) in g.items():
         ra.append({"ngay": d, "chi": round(chi, 2), "thu": round(thu, 2), "lai": round(thu - chi, 2), "roi": round((thu - chi) / chi * 100, 1) if chi else None})
@@ -58,6 +62,11 @@ def tien_moi():
 
 if __name__ == "__main__":
     if "--chup" in sys.argv: print(json.dumps(chup())); sys.exit(0)
-    tn = theo_ngay(); tm = tien_moi()
-    print(json.dumps({"luc": f"{vn:%H:%M %d/%m}", "theo_ngay": tn, "tien_moi": tm,
-                      "thang": {"chi": round(sum(r["chi"] for r in tn if r["ngay"][:7] == vn.date().isoformat()[:7]), 2), "thu": round(sum(r["thu"] for r in tn if r["ngay"][:7] == vn.date().isoformat()[:7]), 2)}}, ensure_ascii=False))
+    tn = theo_ngay(); tm = tien_moi(); thang = lambda ds: {k: round(sum(r[k] for r in ds if r["ngay"][:7] == vn.date().isoformat()[:7]), 2) for k in ("chi", "thu")}
+    # CẢ ĐỘI (anh 07/12/2026): bảng ngày + tổng tháng của mọi tài khoản đội — đọc 40 ngày gần nhất (đủ bảng 7 ngày + trọn tháng); lỗi đọc thì tin vẫn gửi bản nhà
+    try:
+        dn = theo_ngay(doi=True, tu=(vn.date() - dt.timedelta(days=40)).isoformat())
+        doi = {"theo_ngay": dn, "thang": thang(dn)}
+    except Exception as e:
+        doi = {"loi": str(e)[:200]}
+    print(json.dumps({"luc": f"{vn:%H:%M %d/%m}", "theo_ngay": tn, "tien_moi": tm, "thang": thang(tn), "doi": doi}, ensure_ascii=False))

@@ -48,5 +48,55 @@
   "mau_id": "58b85c0595a7a863ddccb21c",
   "mau": 0,
   "chu": "Rainy Day!"
+ },
+ "tap11-rua-tay": {
+  "mau_id": "5a4baaad8c32ec6f8b6182cc",
+  "mau": 1,
+  "chu": "Wash Your Hands!"
+ },
+ "tap13-di-giay": {
+  "mau_id": "5a22883ed8141396fe9a4e73",
+  "mau": 2,
+  "chu": "Right Shoes!"
+ },
+ "tap14-uong-sua": {
+  "mau_id": "5e0216ee9fea0cc3742096c2",
+  "mau": 3,
+  "chu": "Drink Your Milk!"
+ },
+ "tap15-an-rau": {
+  "mau_id": "5de0eeb09fea0cc374a9071f",
+  "mau": 0,
+  "chu": "One Crunchy Bite!"
+ },
+ "tap16-cam-on": {
+  "mau_id": "5d69068eabc8ea6d1c077938",
+  "mau": 1,
+  "chu": "Say Thank You!"
+ },
+ "tap17-doi-luot": {
+  "mau_id": "58ca6bed95a7a863ddccbcff",
+  "mau": 2,
+  "chu": "Let's Take Turns!"
+ },
+ "tap18-noi-gian": {
+  "mau_id": "5d4a9458cf657b21ef4fcbaf",
+  "mau": 3,
+  "chu": "Try Again, Tup!"
+ },
+ "tap19-so-toi": {
+  "mau_id": "5f4ca160a637ee11e3510cf5",
+  "mau": 0,
+  "chu": "I'm Brave in the Dark!"
+ },
+ "tap20-doc-sach": {
+  "mau_id": "5fa157eba637ee11e309840c",
+  "mau": 1,
+  "chu": "Where's My Book?"
+ },
+ "tap12-chai-toc": {
+  "mau_id": "5d690611abc8ea6d1c06a8cd",
+  "mau": 2,
+  "chu": "Comb Your Hair!"
  }
 }

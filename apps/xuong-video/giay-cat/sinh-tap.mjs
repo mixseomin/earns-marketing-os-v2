@@ -135,10 +135,12 @@ async function lamTiep(ma, am, k) {
   const chay = (a) => execFileSync('node', a, { cwd: DIR, stdio: ['ignore', 'inherit', 'pipe'] });
   const tepLoi = join(DIR, 'tai', am, 'loi.json');
   // giọng: máy kiểm nội dung bên sinh tiếng chặn cố định vài câu (tap12 "Ouch, gently please, Papa.") → bỏ tên gọi cuối câu + tiếng kêu đau đầu câu rồi thử lại
-  for (let lan = 1; ; lan++) {
+  // giọng đã đủ (mọi câu có url) → không đọc lại: --lam-lai chỉ để dựng lại bìa thì không tốn tiền giọng
+  const duGiong = JSON.parse(readFileSync(tepLoi, 'utf8')).every((l) => l.url);
+  for (let lan = 1; !duGiong; lan++) {
     try { chay(['doc-loi.mjs', `tai/${am}`]); break; } catch (e) {
       const tin = String(e.stderr ?? e.message); process.stderr.write(tin);
-      const so = (tin.match(/Sinh tiếng lỗi: (.*)/)?.[1] ?? '').split(' · ').map((x) => +x.slice(0, 2)).filter(Boolean);
+      const so = (tin.match(/Error: Sinh tiếng lỗi: (.*)/)?.[1] ?? '').split(' · ').map((x) => +x.slice(0, 2)).filter(Boolean);
       const L = JSON.parse(readFileSync(tepLoi, 'utf8'));
       const doi = L.filter((l) => so.includes(l.so)).map((l) => { const cu = l.loi;
         l.loi = l.loi.replace(/,\s*(Mama|Papa|Mabel|Tup)\s*([.!?]*)$/i, '$2').replace(/^(Ouch|Ow)[,!]\s*/i, '').trim() || cu;

@@ -120,13 +120,14 @@ export async function dungTap(tap) {
       chu(ctx, d.chu, W / 2, 62, 44, { mo }); }
   }
 
-  let sach = false;
+  let sach = false, viTri = {};
   function ve(ctx, t) {
     // MÁY QUAY (tap.may(t) → { cx, cy, s }): khung theo luật thư viện Studio, chữ / thẻ vẽ ngoài khung máy
-    const M = tap.may?.(t); ctx.save();
+    // khung bìa (--bia=) luôn cảnh RỘNG: bia-tap.mjs tự cắt một lần; áp thêm máy quay = cắt hai lần, mất đầu người lớn (tap16/20 07/12/2026)
+    const M = sach ? null : tap.may?.(t); ctx.save();
     if (M && M.s > 1.001) { ctx.translate(W / 2, H / 2); ctx.scale(M.s, M.s); ctx.translate(-M.cx, -M.cy); }
     ctx.drawImage(nen, LECH_NEN, 0, goc.width * CO_NEN, H);
-    const P = {};
+    const P = (viTri = {});
     for (const n of Object.keys(CHO)) {
       const p = (P[n] = tap.tuThe(n, t, h)), c = CHO[n];
       bongDat(ctx, p.x, p.y + 4, c.cao * 0.27, 0.22);
@@ -146,7 +147,9 @@ export async function dungTap(tap) {
   const moc = process.argv.find((a) => a.startsWith('--moc=') || a.startsWith('--bia='));
   if (moc) {
     const c = createCanvas(W, H), x = c.getContext('2d'), loai = moc.slice(2, 5); sach = loai === 'bia';
-    for (const g of moc.slice(6).split(',').map(Number)) { x.clearRect(0, 0, W, H); ve(x, g); writeFileSync(join(RA, `${tap.ma}-${loai}-${g}.png`), c.toBuffer('image/png')); }
+    for (const g of moc.slice(6).split(',').map(Number)) { x.clearRect(0, 0, W, H); ve(x, g); writeFileSync(join(RA, `${tap.ma}-${loai}-${g}.png`), c.toBuffer('image/png'));
+      // bìa: hộp ĐẦU từng nhân vật (px khung 1280×720) → bia-tap.mjs đặt nhóm nhân vật tránh khối chữ, không cắt mất đầu
+      if (sach) writeFileSync(join(RA, `${tap.ma}-bia-${g}.json`), JSON.stringify(Object.entries(viTri).map(([n, p]) => { const k = CHO[n].cao; return { n, x0: p.x - k * 0.3, x1: p.x + k * 0.3, y0: p.y - k * 1.02, y1: p.y - k * 0.55 }; }))); }
     console.log('mốc xong');
     return;
   }

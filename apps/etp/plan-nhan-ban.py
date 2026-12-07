@@ -181,7 +181,7 @@ def gop_sx(sx, trong_so, bo_ma=None):
 
 def gop_cho(phieu, moi):
     """hàm thuần: hàng đợi lên camp MỚI chưa thành camp (anh 07/12/2026 "phải dựa vào cả danh sách camp đang chờ lên, chuẩn bị lên, đang sx … để
-    đến giờ lên thì ko bị thừa, trùng"). phieu = [(phim, bộ|'', số mức ROAS, số camp đã tạo)] (etp.phieu_len đang xep/dung/cho_duyet/len);
+    đến giờ lên thì ko bị thừa, trùng"). phieu = [(phim, bộ|'', số mức ROAS, số camp đã tạo + creative anh ✕ Bỏ)] (etp.phieu_len đang xep/dung/cho_duyet/len);
     moi = ds phim của plan Tạo mới chưa gửi phiếu [{cid, tt, camp}] (tt 'cho' — 'dang'/'xong' đã thành phiếu, tính ở phieu) → giỏ phim / bộ"""
     phim, bo, n_p, n_m = {}, {}, 0, 0
     for ph, b, so, da in phieu:
@@ -265,7 +265,8 @@ def doc_du_lieu(so, muc=None):
     for b, n in g["bo"].items():
         if b in bo_dem: bo_dem[b] += n
     # hàng đợi lên camp MỚI chưa thành camp: phiếu lên (ngăn 🚀 Lên / Chờ lên) + plan Tạo mới chưa gửi phiếu → giỏ phim / bộ tính cả chúng (anh 07/12/2026)
-    phieu = q("""select content_id, coalesce(bo,''), coalesce(array_length(roas_ds,1),1), coalesce(array_length(camp_ids,1),0) from etp.phieu_len
+    phieu = q("""select content_id, coalesce(bo,''), coalesce(array_length(roas_ds,1),1), coalesce(array_length(camp_ids,1),0)
+            + (select count(*) from etp.cho_len c where c.phieu_id = p.id and c.trang_thai = 'bo') from etp.phieu_len p
             where trang_thai in ('xep','dung','cho_duyet','len') and tao > now() - interval '3 days'""")
     pm = json.loads(CG._q("select gia_tri::text from etp.cau_hinh where khoa = 'plan_moi'") or "{}")
     gc = gop_cho(phieu, [] if pm.get("xong") else pm.get("ds") or [])

@@ -107,5 +107,21 @@
     {"ma": "mo-ta", "ten": "📝 Mô tả store", "muc": [{"ten": "Store bán gì", "chu": "MilitaryCalc BAH Map: bản đồ BAH 2026 theo bang, nhúng được. Nguồn: /Users/htuan/Me/Earns/militarycalc/wordpress-plugin/militarycalc-bah-map (iMac)."}, {"ten": "Nền tảng", "chu": "Thư mục plugin WordPress.org; đang chờ đội duyệt (kiểm 05/12/2026)."}]},
     {"ma": "quy-trinh", "ten": "🛠 Quy trình", "mo_ta": "làm ra bằng gì, lên chợ bằng đường nào, ai bấm", "muc": [{"ten": "Sản xuất", "phu": "máy", "chu": "iMac /Users/htuan/Me/Earns/militarycalc/wordpress-plugin/militarycalc-bah-map/, đóng gói `zip -rq`."}, {"ten": "Đăng bán", "phu": "tay", "chu": "Nộp zip ở wordpress.org/plugins/developers/add, duyệt xong `svn commit` lên plugins.svn.wordpress.org/<slug> (skill wordpress). Nộp lần đầu đang là việc tay."}]},
     {"ma": "noi-dang", "ten": "🌐 Nơi đăng", "muc": [{"ten": "WordPress.org", "chu": "Thư mục plugin.", "phu": "chờ duyệt", "link": "https://wordpress.org/plugins"}]}
-  ] }
+  ] },
+  "peek-books": {
+    "ten": "Peek Books",
+    "nen": "kdp",
+    "khau_hieu": "Sách tranh lỗ khoét: đoán qua lỗ, lật trang là bật cười",
+    "logo": "/store/peek-books/logo.svg",
+    "nhom": [
+      { "ma": "triet-ly", "ten": "🧭 Triết lý", "mo_ta": "mọi cuốn của store phải theo", "muc": [
+        {"ten": "Một cú lật, một tràng cười", "chu": "Trang hỏi chỉ lộ một mảng qua lỗ khoét, gợi tới một thứ quen và dễ thương (quả đào, bóng bay, cái gối). Lật trang thì lộ ra cái mông con vật, câu trả lời cụt lủn \"No — it's a BUM!\". Ý tưởng tự nghĩ, không chép sách có sẵn."}
+      ] },
+      { "ma": "mo-ta", "ten": "📘 Mô tả", "mo_ta": "store bán gì, ở đâu", "muc": [
+        {"ten": "Store bán gì", "chu": "Sách tranh cho trẻ 2–6 tuổi, 24–32 trang, nét màu nước. Cuốn đầu: \"Whose Bottom?\" (khỉ, cá voi, gấu trúc…, chốt bằng ông nội trong bồn tắm)."},
+        {"ten": "Nền tảng", "chu": "Amazon KDP in theo đơn: lỗ khoét được vẽ giả trên trang hỏi (KDP không khoét lỗ thật). Bản khoét thật cần nhà in offset, tối thiểu 500–1.000 cuốn, phải anh duyệt tiền. Chưa đăng nơi nào."},
+        {"ten": "Máy sinh mẫu", "chu": "/Users/htuan/Me/earns/sach-lo/sinh.mjs (iMac): mỗi cặp trang một ảnh nano banana, trang hỏi dựng bằng ImageMagick; --nap đưa lên 💡 Concept."}
+      ] }
+    ]
+  }
 }

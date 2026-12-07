@@ -389,7 +389,8 @@ if (a.includes('--nap')) {
   const DANG_VIDEO = lay('--dang') ? [...DANG_TAT_CA, ...(coLink ? ['bai-link'] : []), ...(coPoll ? ['binh-chon'] : [])].filter((d) => d === lay('--dang')) : DANG_TAT_CA;
   if (!DANG_VIDEO.length) { console.error(`--dang ${lay('--dang')} không phải dạng video (${DANG_TAT_CA.join(', ')})`); process.exit(1); }
   const { tt, gocs, hooksCho, hookDaDung, hookCho } = await khoGocHook(ma, Number(m.id), sp), xetHook = await xetHookNhuCham(ma);
-  if (tt.length && tt.every((t) => /^VN/i.test(t))) { (sp as { ngon_ngu?: 'vi' }).ngon_ngu = 'vi'; DANG_VIDEO.splice(0, DANG_VIDEO.length, ...DANG_VIDEO.filter((d) => d !== 'giai-thich-giong' && d !== 'cau-noi-theo-nuoc')); console.log('· máy thị trường VN: viết tiếng Việt'); }
+  // DỪNG BÀI TIẾNG VIỆT MỌI NỀN (anh 07/12/2026): máy có góc chỉ thị trường VN không sinh bài nữa — đổi góc sang người Việt ở nước ngoài (tiếng Anh) rồi chạy lại.
+  if (tt.length && tt.every((t) => /^VN/i.test(t))) { console.error(`✗ máy ${ma}: mọi góc spy là thị trường VN — bài tiếng Việt đã dừng ở mọi nền (anh 07/12/2026). Gắn góc tiếng Anh (US/CA/AU/UK) trước khi --sinh-kho.`); process.exit(1); }
   const daCo = (await db.execute(sql`SELECT v.dang->'goc'->>'id' AS goc, v.dang->>'title' AS title FROM xv_may_video v WHERE v.may_id = ${m.id} AND NOT coalesce(v.luu_tru, false) ORDER BY v.id DESC`)) as unknown as { goc: string | null; title: string | null }[];
   const dem = new Map<number, number>(); for (const x of daCo) if (x.goc) dem.set(Number(x.goc), (dem.get(Number(x.goc)) ?? 0) + 1);
   const thuTu = [...gocs].sort((g1, g2) => (dem.get(g1.id) ?? 0) - (dem.get(g2.id) ?? 0));   // góc chưa dùng trước, rồi góc dùng ít
@@ -502,7 +503,7 @@ if (a.includes('--nap')) {
   if (!ds.length) { console.log(`làm lại ${ma}: không có bài SỬA LẠI sửa được bằng đề mới${ds0Con.length ? ` — ${ds0Con.length} bài là dạng dài / trả lời, đi đường puzzle-books: ${ds0Con.map((v) => `${v.slug} (${String(v.dang?.dang_bai ?? v.mau ?? '?')})`).join(', ')}` : ''}`); process.exit(0); }
   const { sinhDe } = await import('../src/lib/xuong-video/may-de');
   const sp = await spCua(ma), { tt, gocs, hooksCho, hookDaDung, hookCho } = await khoGocHook(ma, Number(m.id), sp), xetHook = await xetHookNhuCham(ma);
-  if (tt.length && tt.every((t) => /^VN/i.test(t))) (sp as { ngon_ngu?: 'vi' }).ngon_ngu = 'vi';
+  if (tt.length && tt.every((t) => /^VN/i.test(t))) { console.error(`✗ máy ${ma}: thị trường VN — bài tiếng Việt đã dừng ở mọi nền (anh 07/12/2026), không làm lại bằng tiếng Việt.`); process.exit(1); }
   const daDung = ((await db.execute(sql`SELECT dang->>'title' AS t FROM xv_may_video WHERE may_id = ${m.id} ORDER BY id DESC`)) as unknown as { t: string | null }[]).map((x) => x.t ?? '').filter(Boolean);
   let vnd = 0, n = 0; const ra: string[] = []; const hookChan = new Set<string>();
   for (const v of ds) {

@@ -535,11 +535,6 @@ def main():
     try:
         import dem_chup as DC; kq["dem_chup"] = DC.chay(q)
     except Exception as e: loi.append(f"dem_chup: {e}")
-    # ── CHỤP SỐ LẬP PLAN (anh 07/12/2026, chỉ ghi sổ): 07:00–11:59 VN ghi số 3 ngày đã khép từng camp ACTIVE (nhà + Đội) = đúng số plan nhân bản chọn gốc,
-    # để đo từ mấy giờ sáng bấm Lập plan là đủ số (apps/etp/plan_chup.py --xem [ngày])
-    try:
-        import plan_chup as PC; kq["plan_chup"] = PC.chay(q)
-    except Exception as e: loi.append(f"plan_chup: {e}")
     moc('LUẬT TỪ CẤM / CTA cho Worker chấm creati')
     # ── LUẬT TỪ CẤM / CTA cho Worker chấm creative (anh 25/10/2026: một nguồn — danh sách gốc ở kiem-thoai.py / cta_qc.py) → xv_khoa_ngoai['ethopex_mau_cam']
     try:

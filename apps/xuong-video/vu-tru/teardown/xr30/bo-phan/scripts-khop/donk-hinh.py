@@ -360,4 +360,9 @@ try:
                ti_co=round((co_d[0]*co_d[1]*co_d[2] / max(1, co_g[0]*co_g[1]*co_g[2])) ** (1/3), 3), so_phan=len(s_.solids()), tach=os.path.exists(kq[:-3] + '.tach.json'))
 except Exception as e: kqj['loi'] = str(e)[:200]
 json.dump(kqj, open(kq[:-3] + '.kq.json', 'w'), ensure_ascii=False, indent=1)
+# xong một lượt → đẩy ngay dữ liệu lên 3d.on.tc (một lần ~9 s, theo sự kiện; trước chỉ đẩy khi lắp cụm nên trang đứng yên hàng giờ)
+try:
+    import subprocess as _sp
+    _sp.Popen(['python3', '/Users/htuan/Me/GitHub/3d/scripts/xr30.py'], start_new_session=True, stdout=_sp.DEVNULL, stderr=_sp.DEVNULL)
+except Exception as _e: print('⚠ không đẩy được 3d.on.tc:', _e)
 print(f'TỔNG ${tong:.4f} ≈ {tong*26000:,.0f}₫')

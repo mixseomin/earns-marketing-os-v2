@@ -116,6 +116,7 @@ export async function dungTap(tap) {
     if (d) chu(ctx, d.chu, W / 2, 62, 44, { mo: Math.min(doan(t, d.a - 0.1, d.a + 0.05), 1 - doan(t, d.b + 0.1, d.b + 0.3)) });
   }
 
+  let sach = false;
   function ve(ctx, t) {
     ctx.drawImage(nen, LECH_NEN, 0, goc.width * CO_NEN, H);
     const P = {};
@@ -129,14 +130,15 @@ export async function dungTap(tap) {
     }
     for (const d of tap.dao ?? []) if (trong(t, d.a, d.b)) veDoVat(ctx, d.ten, gt(d.x, t, P), gt(d.y, t, P), gt(d.goc ?? 0, t, P), gt(d.co ?? 1, t, P));
     tap.doVat?.(ctx, t, P, h);
-    lopChu(ctx, t);
+    if (!sach) lopChu(ctx, t);
     const ra = doan(t, GIAY - 0.7, GIAY); if (ra > 0) { ctx.fillStyle = `rgba(0,0,0,${ra})`; ctx.fillRect(0, 0, W, H); }
   }
 
-  const moc = process.argv.find((a) => a.startsWith('--moc='));
+  // --moc=  ảnh mốc để soát (có chữ) · --bia=  khung SẠCH không phụ đề / thẻ chữ, nguyên liệu cho bia-tap.mjs (ra/<ma>-bia-<giây>.png)
+  const moc = process.argv.find((a) => a.startsWith('--moc=') || a.startsWith('--bia='));
   if (moc) {
-    const c = createCanvas(W, H), x = c.getContext('2d');
-    for (const g of moc.slice(6).split(',').map(Number)) { x.clearRect(0, 0, W, H); ve(x, g); writeFileSync(join(RA, `${tap.ma}-moc-${g}.png`), c.toBuffer('image/png')); }
+    const c = createCanvas(W, H), x = c.getContext('2d'), loai = moc.slice(2, 5); sach = loai === 'bia';
+    for (const g of moc.slice(6).split(',').map(Number)) { x.clearRect(0, 0, W, H); ve(x, g); writeFileSync(join(RA, `${tap.ma}-${loai}-${g}.png`), c.toBuffer('image/png')); }
     console.log('mốc xong');
     return;
   }

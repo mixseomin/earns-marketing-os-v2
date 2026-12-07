@@ -38,5 +38,15 @@
   "mau_id": "5d6f9cfaabc8ea6d1c03e9d7",
   "mau": 0,
   "chu": "Bedtime!"
+ },
+ "tap9-giup-me": {
+  "mau_id": "5ea97afb499b85dcc7e25995",
+  "mau": 3,
+  "chu": "Can I Help?"
+ },
+ "tap10-ngay-mua": {
+  "mau_id": "58b85c0595a7a863ddccb21c",
+  "mau": 0,
+  "chu": "Rainy Day!"
  }
 }

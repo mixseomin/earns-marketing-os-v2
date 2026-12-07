@@ -4,7 +4,7 @@
 //   node nap-tap.mjs --video ra/tap1-danh-rang.mp4 --slug tap1-danh-rang --tieu-de "…" --mo-ta "…" [--bia <giây> | --bia-anh <bia.jpg> (bia-tap.mjs)] [--phim <mã phim Studio>] [--playlist "<tên>" (mặc định playlist.json)] [--may momo-pip]
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync, copyFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync, copyFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
@@ -21,7 +21,10 @@ const giay = Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'fo
 const anh = (g, dat, rong) => { const t = join(TAM, `tam-${dat}.jpg`);
   execFileSync('ffmpeg', ['-v', 'error', '-y', '-ss', String(g), '-i', resolve(video), '-frames:v', '1', '-vf', `scale=${rong}:-2`, '-q:v', '3', t]);
   const moi = `${slug}-${dat}-${dau(readFileSync(t))}`; renameSync(t, join(TAM, `${moi}.jpg`)); return moi; };
-const deu = (n) => Array.from({ length: n }, (_, i) => +(giay * (i + 0.5) / n).toFixed(2));
+// né khoảng chữ đang hiện/tắt dần (khuôn tập ghi ra/<ma>-chuyen.json): khung soát rơi vào chữ mờ = Phòng Nội dung trả "chữ khó đọc"
+const tepChuyen = resolve(video).replace(/\.mp4$/, '-chuyen.json'), CHUYEN = existsSync(tepChuyen) ? JSON.parse(readFileSync(tepChuyen, 'utf8')) : [];
+const ne = (g) => { for (let k = 0; k < 5; k++) { const c = CHUYEN.find(([u, v]) => g >= u && g <= v); if (!c) break; g = c[1] + 0.05; } return +Math.min(g, giay - 0.1).toFixed(2); };
+const deu = (n) => Array.from({ length: n }, (_, i) => ne(giay * (i + 0.5) / n));
 const tenK = deu(3).map((g, i) => anh(g, `k${i}`, 540)), tenS = deu(8).map((g, i) => anh(g, `s${i}`, 540)), tenB = arg('bia-anh') ? (() => { const b = readFileSync(resolve(arg('bia-anh'))), t = `${slug}-bia-${dau(b)}`; writeFileSync(join(TAM, `${t}.jpg`), b); return t; })() : anh(Number(arg('bia') ?? giay / 2), 'bia', 1280);
 // cảnh phim hoạt hình nhà dựng (không phải ảnh kho): nen_url bỏ trống + dang.phim = mã phim Studio → Phòng Nội dung nhận là cảnh phim thật (cham-dang canhPhim)
 const phim = Number(arg('phim')) || null;

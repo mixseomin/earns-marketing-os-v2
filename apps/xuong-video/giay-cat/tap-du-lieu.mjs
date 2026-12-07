@@ -53,7 +53,7 @@ export async function dungTuDuLieu(tap) {
     if (l.kieu === 'vui') ten.filter((n) => n !== l.nv).slice(0, 2).forEach((n, i) => TIENG.push([l.b + 0.1 + i * 0.1, `cuoi:${n}`]));
     if (/all done|good job|yay/i.test(l.loi) && !l.on) TIENG.push([l.a + 0.1, 'ting']);
   }
-  ten.slice(0, 3).forEach((n, i) => TIENG.push([ketA + 0.3 + i * 0.05, `cuoi:${n}`]));
+  ten.forEach((n, i) => TIENG.push([ketA + 0.3 + i * 0.05, `cuoi:${n}`]));
   TIENG.sort((a, b) => a[0] - b[0]);
 
   // TƯ THẾ: người nói theo nhãn, người nghe quay 3/4 nhún nhẹ khi có tiếng cười

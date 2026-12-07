@@ -20,7 +20,7 @@ import { fileURLToPath } from 'node:url';
 import { W, H, xuat, bongDat, doan } from './dung.mjs';
 import { napNV, veNV } from './con-roi.mjs';
 import { camXucTai, tuDong, apDung, khauHinh } from './mat.mjs';
-import { chu, veLogo, tronNhac, outroGiay } from './thuong-hieu/thuong-hieu.mjs';
+import { chu, veLogo, tronNhac, outroGiay, font, MAU } from './thuong-hieu/thuong-hieu.mjs';
 import { dungKho, tronLop, soatCam } from './tieng-dong.mjs';
 
 const GOC = dirname(fileURLToPath(import.meta.url)), TAI = join(GOC, 'tai'), RA = join(GOC, 'ra');
@@ -82,7 +82,7 @@ export async function dungTap(tap) {
   }
   function lopChu(ctx, t) {
     if (t < 4.0) {   // tựa
-      const mo = Math.min(doan(t, 0.2, 0.7), 1 - doan(t, 3.4, 4.0)), nay = 1 + 0.06 * Math.sin(Math.PI * doan(t, 0.2, 0.8));
+      const mo = Math.min(doan(t, 0.2, 0.7), 1 - doan(t, 3.5, 3.75)), nay = 1 + 0.06 * Math.sin(Math.PI * doan(t, 0.2, 0.8));
       ctx.save(); ctx.translate(W / 2, 84); ctx.scale(nay, nay); the(ctx, 0, 0, 620, 150, mo);
       veLogo(ctx, 0, -30, 50, { mo, nay: 1, t });
       chu(ctx, tap.ten, 0, 34, 54, { mau: '#e2603c', vien: '#fff6e6', mo, day: 6 }); ctx.restore();
@@ -103,17 +103,21 @@ export async function dungTap(tap) {
     const l = LOI.find((x) => x.on && trong(t, x.a - 0.2, x.b + 2.4));
     if (l) {   // thẻ chữ to + "Your turn!" với 2 chấm đếm ngược
       const mo = Math.min(doan(t, l.a - 0.2, l.a), 1 - doan(t, l.b + 2.1, l.b + 2.4)), nay = 1 + 0.05 * Math.sin(Math.PI * doan(t, l.a, l.a + 0.35));
-      ctx.save(); ctx.translate(W / 2, 115); ctx.scale(nay, nay); the(ctx, 0, 0, 700, 140, mo);
-      chu(ctx, l.chu, 0, 0, 80, { mau: '#3b6fb6', vien: '#fff6e6', mo, day: 6 }); ctx.restore();
+      ctx.save(); ctx.translate(W / 2, 130); ctx.scale(nay, nay); the(ctx, 0, 0, 760, 200, mo);
+      chu(ctx, l.chu, 0, -32, 80, { mau: '#3b6fb6', vien: '#fff6e6', mo, day: 6 }); ctx.restore();
       if (t > l.b + 0.1) {
         const u = doan(t, l.b + 0.1, l.b + 2.1), nhip = 1 + 0.08 * Math.sin(t * 9);
-        chu(ctx, 'Your turn!', W / 2, 232, 44 * nhip, { mau: '#ffd75e', mo });
-        for (let i = 0; i < 2; i++) { ctx.save(); ctx.globalAlpha = mo * (u < (i + 1) / 2 ? 1 : 0.25); ctx.fillStyle = '#e2603c'; ctx.beginPath(); ctx.arc(W / 2 - 18 + i * 36, 278, 10, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
+        chu(ctx, 'Your turn!', W / 2, 172, 40 * nhip, { mau: '#e2603c', vien: '#fff6e6', mo, day: 5 });   // nằm TRONG thẻ: không đè đầu nhân vật (tập 9 bị trả vì đè đầu Mama)
+        for (let i = 0; i < 2; i++) { ctx.save(); ctx.globalAlpha = mo * (u < (i + 1) / 2 ? 1 : 0.25); ctx.fillStyle = '#e2603c'; ctx.beginPath(); ctx.arc(W / 2 - 18 + i * 36, 210, 9, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
       }
       return;
     }
     const d = LOI.find((x) => !x.on && trong(t, x.a - 0.1, x.b + 0.3));
-    if (d) chu(ctx, d.chu, W / 2, 62, 44, { mo: Math.min(doan(t, d.a - 0.1, d.a + 0.05), 1 - doan(t, d.b + 0.1, d.b + 0.3)) });
+    // phụ đề nằm trên dải nâu mờ: nền tường sáng (bếp, phòng tắm) làm chữ kem viền nâu chìm (Phòng Nội dung 07/12/2026)
+    if (d) { const mo = Math.min(doan(t, d.a - 0.1, d.a + 0.05), 1 - doan(t, d.b + 0.1, d.b + 0.3));
+      ctx.save(); ctx.font = font(44); const r = ctx.measureText(d.chu).width + 64; ctx.globalAlpha = mo * 0.78; ctx.fillStyle = MAU.nau;
+      ctx.beginPath(); ctx.roundRect(W / 2 - r / 2, 62 - 36, r, 72, 36); ctx.fill(); ctx.restore();
+      chu(ctx, d.chu, W / 2, 62, 44, { mo }); }
   }
 
   let sach = false;
@@ -151,6 +155,11 @@ export async function dungTap(tap) {
   const tron = join(RA, `${tap.ma}-am.wav`);
   tronNhac(am, GIAY, tron, { to: [[0, 3.4]] });   // mở = câu đầu bài chủ đề, nền không lời dưới thoại, outro = câu cuối bài
   const cam = join(RA, `${tap.ma}.cam.mp4`), ra = join(RA, `${tap.ma}.mp4`);
+  // KHOẢNG CHUYỂN (chữ đang hiện / tắt dần): nap-tap né khi cắt khung soát — Phòng Nội dung từng trả tập 9 vì khung rơi đúng lúc thẻ ôn mờ dần
+  const [oa2, ob2] = tap.on, L2 = KET + 0.1;
+  const chuyen = [[0.2, 0.7], [3.5, 3.75], [oa2, oa2 + 0.4], [ob2 - 0.4, ob2], [L2, L2 + 0.5],
+    ...LOI.filter((x) => x.on).flatMap((x) => [[x.a - 0.2, x.a + 0.35], [x.b, x.b + 0.3], [x.b + 2.1, x.b + 2.4]])];
+  writeFileSync(join(RA, `${tap.ma}-chuyen.json`), JSON.stringify(chuyen.map(([u, v]) => [+(u - 0.15).toFixed(2), +(v + 0.15).toFixed(2)])));
   await xuat(ve, GIAY, cam);
   execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', cam, '-i', tron, '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', '-shortest', ra]);
   console.log(ra);

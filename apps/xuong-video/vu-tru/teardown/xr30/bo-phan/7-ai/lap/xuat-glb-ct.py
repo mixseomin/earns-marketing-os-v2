@@ -49,5 +49,9 @@ if __name__ == '__main__':
             if loi: ghi[i]['loi'] = loi; ghi[i]['glb'] = None
     for i, v in ghi.items():
         if v.get('glb') and not os.path.exists(v['glb']): v['glb'] = None
+    # build123d xuất GLB không vật liệu → worlds "Ảnh thật" trắng bệch; tô màu thật theo mau.py cho bản vừa dựng
+    sp2 = importlib.util.spec_from_file_location('to_mau_glb', os.path.join(L, 'to-mau-glb.py')); tm = importlib.util.module_from_spec(sp2); sp2.loader.exec_module(tm)
+    for i, _, ra in ds:
+        if ghi[i].get('glb'): tm.to(ra)
     json.dump(ghi, open(os.path.join(RA, 'danh-sach.json'), 'w'), ensure_ascii=False, indent=1)
     print(f"đạt {len(D)} · có GLB {sum(1 for v in ghi.values() if v.get('glb'))} · dựng lại {len(ds)}")

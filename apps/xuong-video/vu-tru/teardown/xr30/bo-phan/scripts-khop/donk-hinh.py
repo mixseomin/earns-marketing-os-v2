@@ -33,6 +33,11 @@ if '--models' in a or ',' in ID:
     os.makedirs(os.path.join(D0, 'hinh-donk', 'log'), exist_ok=True)
     GK = a[a.index('--cham') + 1] if '--cham' in a else None
     OUT0 = os.path.join(D0, 'hinh-donk'); dong = []; cum = []; rot = []; tien_cham = 0.0; tong_luot = 0.0
+    def _so_ban(i):   # chi tiết nhiều cái (so_luong > 1, vd 96 khối gai xếp vòng): ảnh mẫu vẽ MỘT cái, bản dựng có thể là cả bộ theo sổ → chấm hình từng cái, không trừ vì số bản sao
+        try:
+            c_, n_ = i.rsplit('.', 1); n = int(json.load(open(os.path.join(D0, '..', 'chi-tiet.json')))[c_][int(n_) - 1].get('so_luong') or 1)
+        except Exception: n = 1
+        return (f"CHI TIẾT NÀY CÓ {n} CÁI GIỐNG NHAU: ảnh 1 vẽ MỘT cái; bản dựng có thể là một cái hoặc cả {n} cái xếp theo sổ (vòng/hàng). Chấm hình dáng TỪNG cái so với ảnh 1; KHÔNG trừ điểm vì nhiều bản sao hay vì chỉ có một cái. ") if n > 1 else ''
     def cham_id(i):   # bọc: một chi tiết lỗi chỉ ghi LỖI cho nó, không làm chết cả cụm
         try: _cham_id(i)
         except Exception as e:
@@ -52,11 +57,11 @@ if '--models' in a or ',' in ID:
             def _b(f):
                 t = tempfile.mktemp(suffix='.jpg'); subprocess.run(['sips', '-Z', '1000', '-s', 'format', 'jpeg', f, '--out', t], capture_output=True); d = base64.b64encode(open(t, 'rb').read()).decode(); os.unlink(t); return d
             KEY0 = dict(l.strip().split('=', 1) for l in open(os.path.expanduser('~/.secrets/cong-ai.env')) if '=' in l)['CONG_AI_KEY'].strip().strip('"')
-            nd = (f"Ảnh 1 = bản vẽ mẫu chi tiết '{i}' (CHUẨN). Ảnh 2..{len(tot)+1} = các bản dựng 3D (mỗi ảnh: trái nhìn thẳng mặt mỏng, phải chéo 3/4, chưa màu) theo thứ tự: "
+            nd = (f"Ảnh 1 = bản vẽ mẫu chi tiết '{i}' (CHUẨN). Ảnh 2..{len(tot)+1} = các bản dựng 3D (mỗi ảnh: trái nhìn thẳng mặt mỏng, phải chéo 3/4, chưa màu; chi tiết mảnh dài có thêm ô thứ ba chụp cận đoạn nhiều chi tiết nhất; chi tiết nhiều mảnh rời được xếp sát nhau chỉ để chụp; bản dựng đặt theo hướng lắp trên xe nên có thể bị XOAY 90°/180° hoặc LẬT GƯƠNG so với bản vẽ — chỉ so hình dạng, KHÔNG trừ điểm vì hướng đặt) theo thứ tự: "
                   + ', '.join(f'ảnh {n+2}={k["model"]}' for n, k in enumerate(tot)) + ".\nCHẤM NGHIÊM 0..10: trước hết liệt kê các chi tiết nổi của ảnh 1 (lỗ/lưới lỗ, chữ nổi, đèn/ô, khung ống, gân, tai, móc, viền, độ khối 3D/chiều sâu), rồi soát từng bản có đủ từng mục không. "
                   "LUẬT TRẦN: một tấm phẳng / hộp trơn / thanh trơn thay cho vật có cấu trúc → TỐI ĐA 2. Thiếu bất kỳ chi tiết CHÍNH nào (vd lưới lỗ, chữ, ô đèn, khung ống, khối đầu) → TỐI ĐA 3. Vật 3D bị dựng thành 2D phẳng → TỐI ĐA 2. HÌNH CHIẾU SAI HÌNH HỌC (bình hành/thang dựng thành chữ nhật, vòm/cong dựng thành phẳng, mũ tròn vồng dựng thành trụ phẳng, tam giác thành vuông) → TỐI ĐA 3. "
                   "Thiếu một tấm/khối phụ có trên ảnh (vd tấm kính tam giác bên dưới) → trừ ít nhất 2. "
-                  "7+ chỉ khi đủ mọi chi tiết chính, đúng đường bao và tỉ lệ. Danh sách chi tiết nổi đã đọc trước (tham khảo): " + (open(os.path.join(OUT0, f'{i}.noi.txt')).read()[:1500] if os.path.exists(os.path.join(OUT0, f'{i}.noi.txt')) else 'không có') + ". "
+                  "7+ chỉ khi đủ mọi chi tiết chính, đúng đường bao và tỉ lệ. " + _so_ban(i) + "Danh sách chi tiết nổi đã đọc trước (tham khảo): " + (open(os.path.join(OUT0, f'{i}.noi.txt')).read()[:1500] if os.path.exists(os.path.join(OUT0, f'{i}.noi.txt')) else 'không có') + ". "
                   "Trả DUY NHẤT ```json``` {\"<model>\": {\"diem\": n, \"ly_do\": \"≤25 từ, nêu chi tiết thiếu\"}}.")
             body = {'messages': [{'role': 'user', 'content': [{'type': 'image', 'source': {'type': 'base64', 'media_type': 'image/jpeg', 'data': _b(f)}} for f in [mau] + [k['png'] for k in tot]] + [{'type': 'text', 'text': nd}]}]}
             try:
@@ -130,7 +135,8 @@ if '--models' in a or ',' in ID:
 goc = open(os.path.join(H, f'{ID}.py')).read()
 dau = '\n'.join(l for l in goc.splitlines() if l.startswith('#') or l.startswith('DAC_DIEM') or l.startswith('from') or l.startswith('import'))
 ct = json.load(open(os.path.join(D, '..', 'chi-tiet.json')))
-muc = next((v for k, v in ct.items() if isinstance(v, dict) and ID in json.dumps(v, ensure_ascii=False)[:20000]), {})
+_m = re.fullmatch(r'([a-z-]+)\.(\d+)', ID)   # sổ là {cụm: [mục…]} — trước đây dò isinstance(v, dict) nên muc luôn rỗng, model không nhận số đo / so_luong / khớp
+muc = ct[_m[1]][int(_m[2]) - 1] if _m and isinstance(ct.get(_m[1]), list) and int(_m[2]) <= len(ct[_m[1]]) else {}
 api = open(os.path.join(H, '_chung.py')).read() + '\n# ---- _ong_phong.py\n' + open(os.path.join(H, '_ong_phong.py')).read()
 KEY = dict(l.strip().split('=', 1) for l in open(os.path.expanduser('~/.secrets/cong-ai.env')) if '=' in l)['CONG_AI_KEY'].strip().strip('"')
 tong = 0.0
@@ -169,18 +175,25 @@ def nap(p):
     s = importlib.util.spec_from_file_location(f'm{abs(hash(p))}', p); m = importlib.util.module_from_spec(s); s.loader.exec_module(m); r = m.hinh() if hasattr(m, 'hinh') else m.mau() if hasattr(m, 'mau') else tu_so(m, p)   # tệp gốc kiểu hinh_khoi(h) (sổ nhiều bản) chỉ có mau()
     if isinstance(r, (tuple, list)):   # mau() trả nhiều khối (vd thân, đỏ) → gộp một Compound
         from build123d import Compound; r = Compound(children=[x for x in r if x is not None])
-    return r
+    from khoi_chung import lam_sach; return lam_sach(r)   # bỏ solid rỗng / hộp bao vô hạn (07/12/2026); rỗng hết → lỗi → vòng dựng gửi lại model
 if ANH: ANH = b64(MAU)
 def hop(s): b = s.bounding_box(); return [round(v) for v in (*b.min, *b.max)], round(s.volume / 1e3)
 g = nap(os.path.join(H, f'{ID}.py')); HB = hop(g)[0]
 TAM = [(HB[i]+HB[i+3])/2 for i in range(3)]
+# CHI TIẾT VỎ (vo-bao.json, 07/12/2026): sổ khai tấm phẳng dày 30 nhưng bản vẽ là vỏ 3D gập / vát → khối sổ chỉ là CỠ BAO NGOÀI, không phải hình.
+# Bỏ ép: tâm + cỡ tham khảo lấy từ 'bao', bỏ dòng "Sổ: tấm phẳng" + danh sách khối khỏi đề, thêm lời dặn dựng vỏ theo ảnh.
+VO = json.load(open(os.path.join(D, 'vo-bao.json'))).get(ID)
+if VO: HB = list(VO['bao']); TAM = [(HB[i]+HB[i+3])/2 for i in range(3)]; print('VỎ: bỏ ép tấm phẳng, bao', HB)
 
 SOAT = int(a[a.index('--soat') + 1]) if '--soat' in a else 0
 OUT = os.path.join(D, 'hinh-donk'); HAU = f'{"-" + MODEL if MODEL != "sonnet" else ""}{"-anh" if ANH else ""}'
 def chup(p):
     import subprocess; from build123d import export_stl
     stl = p[:-3] + '.stl'; png = p[:-3] + '.png'; export_stl(nap(p), stl)
-    subprocess.run(['/Applications/Blender.app/Contents/MacOS/Blender', '-b', '-P', os.path.join(D, 'chup-stl.py'), '--', stl, png], capture_output=True); os.unlink(stl); return png
+    from khoi_chung import xuat_son; son = xuat_son(p)   # vùng đỏ / kính / đèn → chup-stl tô đúng màu trên ảnh chấm
+    subprocess.run(['/Applications/Blender.app/Contents/MacOS/Blender', '-b', '-P', os.path.join(D, 'chup-stl.py'), '--', stl, png], capture_output=True, env={**os.environ, 'CHUP_SON': son}); os.unlink(stl)
+    for x in filter(None, son.split(';')): os.unlink(x.split('=', 1)[1])
+    return png
 def lech_ve(s, tam, co_ref):
     b = hop(s)[0]; co = max(co_ref + [b[3]-b[0], b[4]-b[1], b[5]-b[2]])
     return max(abs((b[i]+b[i+3])/2 - tam[i]) for i in range(3)) / co > 0.05, b
@@ -190,6 +203,8 @@ def dung(ten, mo_ta, anh, tam, co_ref, ra):
     ANH = anh
     de = (f"Viết tệp Python build123d cho chi tiết '{ten}' của xe XR-30. Đơn vị mm. Tệp phải có hàm hinh() trả về một khối (Part/Compound).\n"
           f"Được import 'from _chung import *' và 'from _ong_phong import *' (mã bên dưới). Chỉ trả MỘT khối ```python```.\n"
+          f"build123d 0.14: đùn mặt phẳng dùng HÀM extrude(mat, amount=..., dir=...), KHÔNG dùng phương thức .extrude() của Face/Sketch (đòi direction → lỗi).\n"
+          f"MÀU: chỗ trên ảnh có sơn ĐỎ / đèn đỏ-vàng / ô kính (khác màu thân) thì thêm hàm son() trả dict {{'do' | 'vang' | 'kinh' | 'den': khối}} — khối bao đúng vùng đó (sẽ cắt với thân để tô màu ảnh chấm). Không có thì bỏ qua.\n"
           f"ĐẶC TẢ (ảnh kèm theo là bản vẽ mẫu. ẢNH LÀ CHUẨN: chỗ nào chữ khác ảnh thì theo ẢNH; đếm kỹ từng lỗ, hàng trên ảnh trước khi viết):\n{mo_ta}\n"
           f"THƯ VIỆN:\n```python\n{api}\n```\nVỊ TRÍ BẮT BUỘC: tâm hộp bao của khối ở toạ độ tuyệt đối {[round(t,1) for t in tam]} mm trên xe (không dựng quanh gốc). "
           f"KÍCH THƯỚC: theo số ghi trên ảnh (mm) nếu có; cỡ tham khảo theo trục x,y,z của xe ≈ {[round(c) for c in co_ref]} mm.")
@@ -304,6 +319,13 @@ def xu(ten, mo_ta, anh_png, tam, co_ref, sau=0):
     return dung(ten, mo_ta, anh, tam, co_ref, ra)
 sys.path.insert(0, OUT)
 mo_ta0 = f"{dau}\nMỤC chi-tiet.json:\n{json.dumps(muc, ensure_ascii=False)[:3000]}"
+if VO:
+    dau_vo = '\n'.join(l for l in dau.splitlines() if not re.search(r'Sổ:|tấm phẳng|dày 30|nới khối', l))
+    muc_vo = {k: v for k, v in muc.items() if k not in ('khoi', 'kich_thuoc')}
+    mo_ta0 = (f"{dau_vo}\nMỤC chi-tiet.json (bỏ khối/độ dày — sổ chỉ ghi tấm phẳng, SAI hình):\n{json.dumps(muc_vo, ensure_ascii=False)[:2000]}\n"
+              f"CHI TIẾT VỎ — HÌNH THEO ẢNH MẪU, KHÔNG phải tấm phẳng: {VO['hinh']}. Hộp bao ngoài cho phép {VO['bao']} mm (chỉ là cỡ bao, không phải hình). "
+              "Dựng vỏ dày 25–40 mm theo đúng các mặt gãy / vát của ảnh (dùng loft/đùn đa giác rồi khoét rỗng, hoặc ghép nhiều tấm nghiêng), "
+              "ô kính / đèn là đa giác có khung, mọi cạnh ngoài vát. Cấm một tấm phẳng hay hộp trơn thay vỏ.")
 # CHI TIẾT NỔI: đọc từ ảnh mẫu một lần (gpt-6-luna, rẻ), lưu hinh-donk/<id>.noi.txt, dùng chung mọi model + giám khảo — model dựng hay bỏ lưới lỗ / chữ nổi / ô đèn / khung ống, còn dựng tấm phẳng thay vật 3D
 fn = os.path.join(OUT, f'{ID}.noi.txt')
 if ANH and not os.path.exists(fn):

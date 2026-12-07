@@ -1,5 +1,5 @@
 {
- "_ghi": "SỔ CHI TIẾT CON XR-30 — một nguồn cho xuat-worlds.py (cây + ảnh cắt) và ve-lai.mjs bước ct (vẽ riêng có số đo). Đơn vị mm. khung = [x, y, rộng, cao] trên hình nổ 2b-thanh-phan/<bộ phận>.png. khop = mặt lắp ghép: số ở đây PHẢI trùng số của chi tiết nhận lắp (vd tanh lốp Ø760 = vành Ø760) để dựng 3D khớp nhau. Gốc toạ độ bánh: tâm trục, trục X = trục quay, mặt ngoài mâm hướng +X. Lốp ngoài Ø1400 × rộng 520.",
+ "_ghi": "SỔ CHI TIẾT CON XR-30 — một nguồn cho xuat-worlds.py (cây + ảnh cắt) và ve-lai.mjs bước ct (vẽ riêng có số đo). Đơn vị mm. khung = [x, y, rộng, cao] trên hình nổ 2b-thanh-phan/<bộ phận>.png. khop = mặt lắp ghép: số ở đây PHẢI trùng số của chi tiết nhận lắp (vd tanh lốp Ø760 = vành Ø760) để dựng 3D khớp nhau. Gốc toạ độ bánh: tâm trục, trục X = trục quay, mặt ngoài mâm hướng +X. Lốp ngoài Ø1850 × rộng 520.",
  "lop": [
   {
    "ten": "Khối gai lục giác",
@@ -12,28 +12,28 @@
    ],
    "so_luong": 96,
    "kich_thuoc": {
-    "rộng qua cạnh lục giác": 120,
-    "cao khối": 60,
-    "đáy cong theo bán kính": 640
+    "rộng qua cạnh lục giác": 159,
+    "cao khối": 79,
+    "đáy cong theo bán kính": 846
    },
-   "khop": "đáy khối dán / bắt lên mặt ngoài bố thân Ø1280 — 96 khối = 4 hàng × 24 khối quanh chu vi",
+   "khop": "đáy khối dán / bắt lên mặt ngoài bố thân Ø1691 — 96 khối = 4 hàng × 24 khối quanh chu vi",
    "hinh": "one rubber tread block: hexagonal prism, slightly domed top with a shallow groove, base curved to fit the tyre crown",
    "khoi": [
     {
      "ong": {
       "a": [
-       2700,
-       1080,
-       700
+       2700.0,
+       1080.0,
+       700.0
       ],
       "b": [
-       2700,
-       1600,
-       700
+       2700.0,
+       1767.1,
+       700.0
       ],
       "r": [
-       640,
-       700
+       845.7,
+       925.0
       ]
      }
     }
@@ -53,29 +53,29 @@
     465
    ],
    "kich_thuoc": {
-    "đường kính ngoài": 1280,
-    "đường kính trong": 780,
-    "dày": 40
+    "đường kính ngoài": 1691,
+    "đường kính trong": 1031,
+    "dày": 53
    },
-   "khop": "ốp lên hông ngoài bố thân; mép trong Ø780 tì lên vòng khoá tanh Ø840",
+   "khop": "ốp lên hông ngoài bố thân; mép trong Ø1031 tì lên vòng khoá tanh Ø1110",
    "hinh": "a FLAT annular plate like a giant washer, only 40 thick, NOT a tyre: no tread, no rounded shoulder, the outer edge is a plain flat cylinder face; its front face carries raised hexagonal armour facets and bolt-head bosses",
    "nhan": "6goc",
    "khoi": [
     {
      "ong": {
       "a": [
-       2700,
-       1560,
-       700
+       2700.0,
+       1714.3,
+       700.0
       ],
       "b": [
-       2700,
-       1600,
-       700
+       2700.0,
+       1767.1,
+       700.0
       ],
       "r": [
-       390,
-       640
+       515.4,
+       845.7
       ]
      }
     }
@@ -98,9 +98,9 @@
     345
    ],
    "kich_thuoc": {
-    "đường kính ngoài": 1280,
-    "đường kính trong": 780,
-    "dày": 40
+    "đường kính ngoài": 1691,
+    "đường kính trong": 1031,
+    "dày": 53
    },
    "khop": "ốp hông phía xe của bố thân, đối xứng giáp hông ngoài qua mặt giữa lốp",
    "hinh": "a FLAT annular plate like a giant washer, only 40 thick, NOT a tyre: no tread, no rounded shoulder, the outer edge is a plain flat cylinder face; its front face is smooth with shallow radial ribs",
@@ -109,18 +109,18 @@
     {
      "ong": {
       "a": [
-       2700,
-       1080,
-       700
+       2700.0,
+       1080.0,
+       700.0
       ],
       "b": [
-       2700,
-       1120,
-       700
+       2700.0,
+       1132.9,
+       700.0
       ],
       "r": [
-       390,
-       640
+       515.4,
+       845.7
       ]
      }
     }
@@ -141,30 +141,30 @@
     335
    ],
    "kich_thuoc": {
-    "đường kính ngoài": 840,
-    "đường kính trong": 760,
-    "dày": 25,
-    "lỗ bu-lông": "24 × Ø13 trên vòng Ø800"
+    "đường kính ngoài": 1110,
+    "đường kính trong": 1004,
+    "dày": 33,
+    "lỗ bu-lông": "24 × Ø17 trên vòng Ø1057"
    },
-   "khop": "kẹp tanh lốp vào vành ngoài mâm Ø760–840 bằng 24 bu-lông M12 trên vòng Ø800",
+   "khop": "kẹp tanh lốp vào vành ngoài mâm Ø1004–840 bằng 24 bu-lông M12 trên vòng Ø1057",
    "hinh": "thin flat metal ring (like a big washer) with 24 evenly spaced bolt holes around its face, no tread, no lugs",
    "nhan": "6goc",
    "khoi": [
     {
      "ong": {
       "a": [
-       2700,
-       1600,
-       700
+       2700.0,
+       1767.1,
+       700.0
       ],
       "b": [
-       2700,
-       1625,
-       700
+       2700.0,
+       1800.2,
+       700.0
       ],
       "r": [
-       380,
-       420
+       502.1,
+       555.0
       ]
      }
     }
@@ -185,28 +185,28 @@
     455
    ],
    "kich_thuoc": {
-    "đường kính ngoài": 1280,
-    "đường kính tanh": 760,
-    "rộng": 520
+    "đường kính ngoài": 1691,
+    "đường kính tanh": 1004,
+    "rộng": 687
    },
-   "khop": "tanh Ø760 ngồi trên vành mâm Ø760; mặt ngoài Ø1280 nhận khối gai cao 60 → lốp Ø1400",
+   "khop": "tanh Ø1004 ngồi trên vành mâm Ø1004; mặt ngoài Ø1691 nhận khối gai cao 60 → lốp Ø1850",
    "hinh": "tyre casing without tread: toroidal shell with layered fabric/steel belt lines on the crown, open bead hole",
    "khoi": [
     {
      "ong": {
       "a": [
-       2700,
-       1080,
-       700
+       2700.0,
+       1080.0,
+       700.0
       ],
       "b": [
-       2700,
-       1600,
-       700
+       2700.0,
+       1767.1,
+       700.0
       ],
       "r": [
-       380,
-       640
+       502.1,
+       845.7
       ]
      }
     }
@@ -228,29 +228,29 @@
     310
    ],
    "kich_thuoc": {
-    "đường kính ngoài": 1100,
-    "đường kính trong": 800,
-    "rộng": 400
+    "đường kính ngoài": 1454,
+    "đường kính trong": 1057,
+    "rộng": 529
    },
-   "khop": "lồng trên vành mâm, nằm trong ruột khí; khi xẹp đỡ bố thân ở Ø1100",
+   "khop": "lồng trên vành mâm, nằm trong ruột khí; khi xẹp đỡ bố thân ở Ø1454",
    "hinh": "open honeycomb/lattice cylinder ring (run-flat insert), rectangular cross-section, many cells",
    "nhan": "6goc",
    "khoi": [
     {
      "ong": {
       "a": [
-       2700,
-       1140,
-       700
+       2700.0,
+       1159.3,
+       700.0
       ],
       "b": [
-       2700,
-       1540,
-       700
+       2700.0,
+       1687.9,
+       700.0
       ],
       "r": [
-       400,
-       550
+       528.6,
+       726.8
       ]
      }
     }
@@ -271,29 +271,29 @@
     315
    ],
    "kich_thuoc": {
-    "đường kính ngoài": 1240,
-    "đường kính trong": 1100,
-    "rộng": 480
+    "đường kính ngoài": 1639,
+    "đường kính trong": 1454,
+    "rộng": 634
    },
-   "khop": "nằm giữa khung lưới Ø1100 và lòng bố thân Ø1240 (bố thân Ø1280 dày 20); van ra qua vành mâm",
+   "khop": "nằm giữa khung lưới Ø1454 và lòng bố thân Ø1639 (bố thân Ø1691 dày 20); van ra qua vành mâm",
    "hinh": "a WIDE FLAT rubber band ring, NOT a fat donut: a short wide cylinder sleeve whose wall is only 70 thick radially (outer Ø1240, inner Ø1100) and 480 wide along the axle, so the big centre opening is almost the full diameter; the four edges of its rectangular cross-section are fully rounded; one short valve stem with a cap sticks out of the INNER face toward the centre",
    "nhan": "6goc",
    "khoi": [
     {
      "ong": {
       "a": [
-       2700,
-       1100,
-       700
+       2700.0,
+       1106.4,
+       700.0
       ],
       "b": [
-       2700,
-       1580,
-       700
+       2700.0,
+       1740.7,
+       700.0
       ],
       "r": [
-       550,
-       620
+       726.8,
+       819.3
       ]
      }
     }
@@ -314,48 +314,48 @@
    ],
    "so_luong": 2,
    "kich_thuoc": {
-    "đường kính ngoài": 820,
-    "đường kính trong": 760,
-    "dày": 15,
-    "rộng": 30
+    "đường kính ngoài": 1084,
+    "đường kính trong": 1004,
+    "dày": 20,
+    "rộng": 40
    },
-   "khop": "hai vòng ép tanh hai bên lên vành Ø760",
+   "khop": "hai vòng ép tanh hai bên lên vành Ø1004",
    "hinh": "thin flat metal band ring, rectangular section, plain",
    "nhan": "6goc",
    "khoi": [
     {
      "ong": {
       "a": [
-       2700,
-       1080,
-       700
+       2700.0,
+       1080.0,
+       700.0
       ],
       "b": [
-       2700,
-       1110,
-       700
+       2700.0,
+       1119.6,
+       700.0
       ],
       "r": [
-       380,
-       410
+       502.1,
+       541.8
       ]
      }
     },
     {
      "ong": {
       "a": [
-       2700,
-       1570,
-       700
+       2700.0,
+       1727.5,
+       700.0
       ],
       "b": [
-       2700,
-       1600,
-       700
+       2700.0,
+       1767.1,
+       700.0
       ],
       "r": [
-       380,
-       410
+       502.1,
+       541.8
       ]
      }
     }
@@ -380,82 +380,82 @@
    "so_luong": 24,
    "kich_thuoc": {
     "ren": "M12",
-    "dài": 40,
-    "đầu lục giác": 18
+    "dài": 53,
+    "đầu lục giác": 24
    },
-   "khop": "24 con qua vòng khoá tanh vào vành mâm trên vòng Ø800",
+   "khop": "24 con qua vòng khoá tanh vào vành mâm trên vòng Ø1057",
    "hinh": "one hex-head bolt with a flat washer",
    "nhan": "6goc",
    "khoi": [
     {
      "ong": {
       "a": [
-       3046.4101615137756,
-       1600,
-       900.0
+       3157.8,
+       1767.1,
+       964.3
       ],
       "b": [
-       3046.4101615137756,
-       1645,
-       900.0
+       3157.8,
+       1826.6,
+       964.3
       ],
       "r": [
-       0,
-       6
+       0.0,
+       14.5
       ]
      }
     },
     {
      "ong": {
       "a": [
-       2500.0,
-       1600,
-       1046.4101615137756
+       2435.7,
+       1767.1,
+       1157.8
       ],
       "b": [
-       2500.0,
-       1645,
-       1046.4101615137756
+       2435.7,
+       1826.6,
+       1157.8
       ],
       "r": [
-       0,
-       6
+       0.0,
+       14.5
       ]
      }
     },
     {
      "ong": {
       "a": [
-       2353.5898384862244,
-       1600,
-       499.99999999999994
+       2242.2,
+       1767.1,
+       435.7
       ],
       "b": [
-       2353.5898384862244,
-       1645,
-       499.99999999999994
+       2242.2,
+       1826.6,
+       435.7
       ],
       "r": [
-       0,
-       6
+       0.0,
+       14.5
       ]
      }
     },
     {
      "ong": {
       "a": [
-       2900.0,
-       1600,
-       353.58983848622455
+       2964.3,
+       1767.1,
+       242.2
       ],
       "b": [
-       2900.0,
-       1645,
-       353.58983848622455
+       2964.3,
+       1826.6,
+       242.2
       ],
       "r": [
-       0,
-       6
+       0.0,
+       14.5
       ]
      }
     }
@@ -486,16 +486,32 @@
     {
      "hop": {
       "x": [
-       2670,
-       2730
+       2645.8,
+       2754.2
       ],
       "y": [
-       1300,
-       1340
+       1370.7,
+       1423.6
       ],
       "z": [
-       1080,
-       1100
+       1202.1,
+       1228.6
+      ]
+     }
+    },
+    {
+     "hop": {
+      "x": [
+       3327.7,
+       3433.4
+      ],
+      "y": [
+       1767.1,
+       1768.5
+      ],
+      "z": [
+       600.9,
+       799.1
       ]
      }
     }
@@ -517,29 +533,29 @@
     285
    ],
    "kich_thuoc": {
-    "đường kính bích": 380,
-    "lỗ tâm": 120,
-    "dày": 70,
-    "bu-lông bích": "10 × M16 trên vòng Ø335"
+    "đường kính bích": 502,
+    "lỗ tâm": 159,
+    "dày": 92,
+    "bu-lông bích": "10 × M16 trên vòng Ø443"
    },
-   "khop": "lỗ Ø120 then hoa trên trục ra; bích Ø380 Y 1475–1545 mang 10 × M16 trên vòng Ø335 vào khung trong",
+   "khop": "lỗ Ø159 then hoa trên trục ra; bích Ø502 Y 1475–1545 mang 10 × M16 trên vòng Ø443 vào khung trong",
    "hinh": "short thick cylindrical hub: round flange with 10 bolt holes, central bore, bearing visible inside",
    "khoi": [
     {
      "ong": {
       "a": [
-       2700,
-       1475,
-       700
+       2700.0,
+       1602.0,
+       700.0
       ],
       "b": [
-       2700,
-       1545,
-       700
+       2700.0,
+       1694.5,
+       700.0
       ],
       "r": [
-       60,
-       190
+       79.3,
+       251.1
       ]
      }
     }
@@ -560,30 +576,30 @@
     345
    ],
    "kich_thuoc": {
-    "đường kính ngoài": 720,
-    "lỗ tâm": 120,
-    "dày": 90,
+    "đường kính ngoài": 951,
+    "lỗ tâm": 159,
+    "dày": 119,
     "số nan": 10,
-    "lỗ bắt moay-ơ": "10 × Ø17 trên vòng Ø335"
+    "lỗ bắt moay-ơ": "10 × Ø22 trên vòng Ø443"
    },
-   "khop": "10 lỗ Ø17 trên vòng Ø335 bắt bích moay-ơ; vành ngoài Ø720 hàn vào mép ngoài lòng vành (tang trống)",
+   "khop": "10 lỗ Ø22 trên vòng Ø443 bắt bích moay-ơ; vành ngoài Ø951 hàn vào mép ngoài lòng vành (tang trống)",
    "hinh": "spoked wheel disc frame: outer rim ring joined to central boss by 10 straight spokes, bore in the centre",
    "khoi": [
     {
      "ong": {
       "a": [
-       2700,
-       1545,
-       700
+       2700.0,
+       1694.5,
+       700.0
       ],
       "b": [
-       2700,
-       1635,
-       700
+       2700.0,
+       1813.4,
+       700.0
       ],
       "r": [
-       60,
-       360
+       79.3,
+       475.7
       ]
      }
     }
@@ -606,29 +622,29 @@
     285
    ],
    "kich_thuoc": {
-    "đường kính vòng dây": 520,
+    "đường kính vòng dây": 687,
     "số giắc": 8,
-    "tiết diện bó": 25
+    "tiết diện bó": 33
    },
-   "khop": "nằm trong khung trong Ø700; giắc chính cắm động cơ trong bánh",
+   "khop": "nằm trong khung trong Ø925; giắc chính cắm động cơ trong bánh",
    "hinh": "circular loop of bundled cables with 8 small connector plugs on short tails",
    "nhan": "6goc",
    "khoi": [
     {
      "ong": {
       "a": [
-       2700,
-       1500,
-       700
+       2700.0,
+       1635.0,
+       700.0
       ],
       "b": [
-       2700,
-       1525,
-       700
+       2700.0,
+       1668.0,
+       700.0
       ],
       "r": [
-       247,
-       273
+       326.4,
+       360.8
       ]
      }
     }
@@ -644,28 +660,28 @@
     550
    ],
    "kich_thuoc": {
-    "đường kính ngoài": 760,
-    "lỗ giữa": 300,
-    "độ lồi": 120
+    "đường kính ngoài": 1004,
+    "lỗ giữa": 396,
+    "độ lồi": 159
    },
-   "khop": "mép Ø760 ngồi trong vành phân đoạn; lỗ giữa Ø300 nhận viền khoá Ø320",
+   "khop": "mép Ø1004 ngồi trong vành phân đoạn; lỗ giữa Ø396 nhận viền khoá Ø423",
    "hinh": "shallow domed armour cap (spherical segment) with a round hole at the apex, plated surface with panel lines",
    "khoi": [
     {
      "ong": {
       "a": [
-       2700,
-       1635,
-       700
+       2700.0,
+       1813.4,
+       700.0
       ],
       "b": [
-       2700,
-       1755,
-       700
+       2700.0,
+       1972.0,
+       700.0
       ],
       "r": [
-       150,
-       380
+       198.2,
+       502.1
       ]
      }
     }
@@ -687,29 +703,29 @@
    ],
    "so_luong": 2,
    "kich_thuoc": {
-    "đường kính ngoài": 840,
-    "đường kính trong": 760,
-    "rộng": 80,
+    "đường kính ngoài": 1110,
+    "đường kính trong": 1004,
+    "rộng": 106,
     "mỗi đoạn": "180°"
    },
-   "khop": "hai nửa vòng ôm mép vỏ giáp Ø760; mặt Ø760–840 nhận tanh lốp + vòng khoá tanh (24 lỗ ren M12 trên Ø800)",
+   "khop": "hai nửa vòng ôm mép vỏ giáp Ø1004; mặt Ø1004–840 nhận tanh lốp + vòng khoá tanh (24 lỗ ren M12 trên Ø1057)",
    "hinh": "one half-ring rim segment (180 degrees), rectangular section, threaded holes on its face",
    "khoi": [
     {
      "ong": {
       "a": [
-       2700,
-       1560,
-       700
+       2700.0,
+       1714.3,
+       700.0
       ],
       "b": [
-       2700,
-       1640,
-       700
+       2700.0,
+       1820.0,
+       700.0
       ],
       "r": [
-       380,
-       420
+       502.1,
+       555.0
       ]
      }
     }
@@ -742,64 +758,64 @@
     {
      "hop": {
       "x": [
-       2655,
-       2745
+       2640.5,
+       2759.5
       ],
       "y": [
-       1640,
-       1680
+       1820.0,
+       1872.9
       ],
       "z": [
-       1080,
-       1140
+       1202.1,
+       1281.4
       ]
      }
     },
     {
      "hop": {
       "x": [
-       2655,
-       2745
+       2640.5,
+       2759.5
       ],
       "y": [
-       1640,
-       1680
+       1820.0,
+       1872.9
       ],
       "z": [
-       260,
-       320
+       118.6,
+       197.9
       ]
      }
     },
     {
      "hop": {
       "x": [
-       3080,
-       3140
+       3202.1,
+       3281.4
       ],
       "y": [
-       1640,
-       1680
+       1820.0,
+       1872.9
       ],
       "z": [
-       655,
-       745
+       640.5,
+       759.5
       ]
      }
     },
     {
      "hop": {
       "x": [
-       2260,
-       2320
+       2118.6,
+       2197.9
       ],
       "y": [
-       1640,
-       1680
+       1820.0,
+       1872.9
       ],
       "z": [
-       655,
-       745
+       640.5,
+       759.5
       ]
      }
     }
@@ -819,28 +835,28 @@
     195
    ],
    "kich_thuoc": {
-    "đường kính": 280,
-    "dày": 12
+    "đường kính": 370,
+    "dày": 16
    },
-   "khop": "nằm trong viền khoá Ø280, che lỗ giữa vỏ giáp",
+   "khop": "nằm trong viền khoá Ø370, che lỗ giữa vỏ giáp",
    "hinh": "flat round emblem plate, thin disc with an embossed star/glyph",
    "nhan": "6goc",
    "khoi": [
     {
      "ong": {
       "a": [
-       2700,
-       1743,
-       700
+       2700.0,
+       1956.1,
+       700.0
       ],
       "b": [
-       2700,
-       1755,
-       700
+       2700.0,
+       1972.0,
+       700.0
       ],
       "r": [
-       0,
-       140
+       0.0,
+       185.0
       ]
      }
     }
@@ -859,29 +875,29 @@
     265
    ],
    "kich_thuoc": {
-    "đường kính ngoài": 320,
-    "đường kính trong": 280,
-    "dày": 15
+    "đường kính ngoài": 423,
+    "đường kính trong": 370,
+    "dày": 20
    },
-   "khop": "lồng vào lỗ giữa vỏ giáp Ø300, giữ tấm biểu tượng Ø280",
+   "khop": "lồng vào lỗ giữa vỏ giáp Ø396, giữ tấm biểu tượng Ø370",
    "hinh": "thin round bezel ring with small screw holes",
    "nhan": "6goc",
    "khoi": [
     {
      "ong": {
       "a": [
-       2700,
-       1740,
-       700
+       2700.0,
+       1952.1,
+       700.0
       ],
       "b": [
-       2700,
-       1755,
-       700
+       2700.0,
+       1972.0,
+       700.0
       ],
       "r": [
-       140,
-       160
+       185.0,
+       211.4
       ]
      }
     }
@@ -911,48 +927,48 @@
     {
      "hop": {
       "x": [
-       2645.0,
-       2755.0
+       2627.3,
+       2772.7
       ],
       "y": [
-       1755,
-       1760
+       1972.0,
+       1978.6
       ],
       "z": [
-       920.0,
-       1010.0
+       990.7,
+       1109.6
       ]
      }
     },
     {
      "hop": {
       "x": [
-       2415.5032679971237,
-       2525.5032679971237
+       2324.1,
+       2469.4
       ],
       "y": [
-       1755,
-       1760
+       1972.0,
+       1978.6
       ],
       "z": [
-       522.5,
-       612.5
+       465.4,
+       584.4
       ]
      }
     },
     {
      "hop": {
       "x": [
-       2874.4967320028763,
-       2984.4967320028763
+       2930.6,
+       3075.9
       ],
       "y": [
-       1755,
-       1760
+       1972.0,
+       1978.6
       ],
       "z": [
-       522.4999999999999,
-       612.4999999999999
+       465.4,
+       584.4
       ]
      }
     }
@@ -973,8 +989,8 @@
    "so_luong": 32,
    "kich_thuoc": {
     "ren": "M10",
-    "dài": 30,
-    "đầu lục giác": 16
+    "dài": 40,
+    "đầu lục giác": 21
    },
    "khop": "bắt vỏ giáp, kẹp vành và viền khoá vào khung trong",
    "hinh": "one hex-head bolt with a flat washer",
@@ -983,72 +999,72 @@
     {
      "ong": {
       "a": [
-       2982.842712474619,
-       1640,
-       982.842712474619
+       3073.8,
+       1820.0,
+       1073.8
       ],
       "b": [
-       2982.842712474619,
-       1670,
-       982.842712474619
+       3073.8,
+       1871.5,
+       1073.8
       ],
       "r": [
-       0,
-       5
+       0.0,
+       16.5
       ]
      }
     },
     {
      "ong": {
       "a": [
-       2417.157287525381,
-       1640,
-       982.842712474619
+       2326.2,
+       1820.0,
+       1073.8
       ],
       "b": [
-       2417.157287525381,
-       1670,
-       982.842712474619
+       2326.2,
+       1871.5,
+       1073.8
       ],
       "r": [
-       0,
-       5
+       0.0,
+       16.5
       ]
      }
     },
     {
      "ong": {
       "a": [
-       2417.157287525381,
-       1640,
-       417.15728752538104
+       2326.2,
+       1820.0,
+       326.2
       ],
       "b": [
-       2417.157287525381,
-       1670,
-       417.15728752538104
+       2326.2,
+       1871.5,
+       326.2
       ],
       "r": [
-       0,
-       5
+       0.0,
+       16.5
       ]
      }
     },
     {
      "ong": {
       "a": [
-       2982.842712474619,
-       1640,
-       417.1572875253809
+       3073.8,
+       1820.0,
+       326.2
       ],
       "b": [
-       2982.842712474619,
-       1670,
-       417.1572875253809
+       3073.8,
+       1871.5,
+       326.2
       ],
       "r": [
-       0,
-       5
+       0.0,
+       16.5
       ]
      }
     }
@@ -1062,28 +1078,28 @@
    "en": "Rim barrel",
    "so_luong": 1,
    "kich_thuoc": {
-    "đường kính ngoài": 760,
-    "đường kính trong": 720,
-    "rộng": 520
+    "đường kính ngoài": 1004,
+    "đường kính trong": 951,
+    "rộng": 687
    },
-   "khop": "ống thép Ø760 rộng 520 (Y 1080–1600) — chỗ ngồi tanh lốp cả hai bên; mép ngoài hàn khung trong Ø720 và mang vành ghép đoạn; lòng ống chứa trụ đứng, động cơ, phanh",
+   "khop": "ống thép Ø1004 rộng 520 (Y 1080–1600) — chỗ ngồi tanh lốp cả hai bên; mép ngoài hàn khung trong Ø951 và mang vành ghép đoạn; lòng ống chứa trụ đứng, động cơ, phanh",
    "hinh": "one wide steel cylindrical rim barrel Ø760 × 520 wide with bead seat humps on both edges",
    "khoi": [
     {
      "ong": {
       "a": [
-       2700,
-       1080,
-       700
+       2700.0,
+       1080.0,
+       700.0
       ],
       "b": [
-       2700,
-       1600,
-       700
+       2700.0,
+       1767.1,
+       700.0
       ],
       "r": [
-       360,
-       380
+       475.7,
+       502.1
       ]
      }
     }
@@ -1096,7 +1112,7 @@
    "nhan": "6goc"
   }
  ],
- "_xe": "TOẠ ĐỘ XE (mm): gốc = mặt đất dưới tâm cầu giữa; X tiến (+ mũi), Y trái, Z lên. Dài thân 8200 (mũi X=+4100, đuôi X=-4100), 8300 tính cả móc kéo; rộng 3520 tính cả nắp moay-ơ (thân 3000); cao 2440 tới nóc ca-bin, 3650 tới đỉnh trống ống phóng, 4260 tới đỉnh ăng-ten. Ba cầu ở X = +2700 / 0 / -2700, tâm bánh Z=700, tâm bánh Y=±1340 (lốp Ø1400 rộng 520). Hai dầm dọc tâm Y=±500. Động cơ trong bánh — không có cầu cứng, không bán trục. Số bao cả xe lấy từ dung-khoi.py (build123d).",
+ "_xe": "TOẠ ĐỘ XE (mm): gốc = mặt đất dưới tâm cầu giữa; X tiến (+ mũi), Y trái, Z lên. Dài thân 8200 (mũi X=+4100, đuôi X=-4100), 8300 tính cả móc kéo; rộng 3520 tính cả nắp moay-ơ (thân 3000); cao 2440 tới nóc ca-bin, 3650 tới đỉnh trống ống phóng, 4260 tới đỉnh ăng-ten. Ba cầu ở X = +2700 / 0 / -2700, tâm bánh Z=700, tâm bánh Y=±1340 (lốp sau Ø1850, lốp trước Ø2050 — khoá _banh_truoc; đáy lốp nằm dưới z=0 vì tâm bánh giữ Z=700 từ thời lốp Ø1400). Hai dầm dọc tâm Y=±500. Động cơ trong bánh — không có cầu cứng, không bán trục. Số bao cả xe lấy từ dung-khoi.py (build123d).",
  "khung-xuong": [
   {
    "ten": "Dầm dọc chính",
@@ -2687,38 +2703,34 @@
    "hinh": "heavy knuckle hinge with a Ø40 pin",
    "khoi": [
     {
-     "ong": {
-      "a": [
-       990,
-       180,
-       2610
+     "hop": {
+      "x": [
+       940,
+       1028
       ],
-      "b": [
-       990,
-       400,
-       2610
+      "y": [
+       170,
+       410
       ],
-      "r": [
-       0,
-       20
+      "z": [
+       2560,
+       2645
       ]
      }
     },
     {
-     "ong": {
-      "a": [
-       990,
-       -400,
-       2610
+     "hop": {
+      "x": [
+       940,
+       1028
       ],
-      "b": [
-       990,
-       -180,
-       2610
+      "y": [
+       -410,
+       -170
       ],
-      "r": [
-       0,
-       20
+      "z": [
+       2560,
+       2645
       ]
      }
     }
@@ -2900,8 +2912,8 @@
     {
      "hop": {
       "x": [
-       1600,
-       1640
+       1560,
+       1740
       ],
       "y": [
        -175,
@@ -5812,7 +5824,8 @@
    "kich_thuoc": {
     "rộng": 3000,
     "cao": 1400,
-    "dày": 40
+    "sâu cánh gập": 350,
+    "dày tấm": 40
    },
    "khop": "bắt khung đỡ mũi",
    "hinh": "faceted octagonal armour panel with an opening for the grille",
@@ -5820,7 +5833,7 @@
     {
      "hop": {
       "x": [
-       4010,
+       3700,
        4050
       ],
       "y": [
@@ -7381,26 +7394,26 @@
    "ten": "Bó dây đèn",
    "en": "Lamp harness",
    "kich_thuoc": {
-    "đường kính": 20
+    "rộng": 120,
+    "cao": 135,
+    "dày": 30
    },
    "khop": "nối 12 đèn về bó dây chính",
    "hinh": "branched thin cable with small plugs",
    "khoi": [
     {
-     "ong": {
-      "a": [
-       2100,
-       0,
-       2380
+     "hop": {
+      "x": [
+       2085,
+       2115
       ],
-      "b": [
-       2100,
-       0,
-       2460
+      "y": [
+       -60,
+       60
       ],
-      "r": [
-       0,
-       10
+      "z": [
+       2380,
+       2515
       ]
      }
     }
@@ -8407,5 +8420,9 @@
    ]
   }
  ],
- "_khoi": "KHỐI CHIẾM CHỖ CẢ XE (scripts-khop/ghi-khoi.py + ghi-khoi-xe.py → dung-khoi.py, build123d), toạ độ xe mm. hop = hộp x/y/z; ong = ống thẳng a→b, bán kính [trong, ngoài]; cang_a = càng chữ A (chân ở y[0], khớp cầu ở y[1], rộng giữa hai chân, bản chân). nhan = máy nhân khối: 6goc (6 bánh), 4goc (cầu trước + sau, hai bên), 3cau / 2cau (theo cầu, khối đã đủ hai bên), doi_y (soi gương trái → phải); khối của chi tiết có nhan khai ở góc / cầu TRƯỚC, bên TRÁI. lap = chi tiết được phép chồng (lồng / bắt / xuyên có chủ ý), chỉ trong cùng góc. Mọi cặp chồng khác = lỗi số đo."
+ "_khoi": "KHỐI CHIẾM CHỖ CẢ XE (scripts-khop/ghi-khoi.py + ghi-khoi-xe.py → dung-khoi.py, build123d), toạ độ xe mm. hop = hộp x/y/z; ong = ống thẳng a→b, bán kính [trong, ngoài]; cang_a = càng chữ A (chân ở y[0], khớp cầu ở y[1], rộng giữa hai chân, bản chân). nhan = máy nhân khối: 6goc (6 bánh), 4goc (cầu trước + sau, hai bên), 3cau / 2cau (theo cầu, khối đã đủ hai bên), doi_y (soi gương trái → phải); khối của chi tiết có nhan khai ở góc / cầu TRƯỚC, bên TRÁI. lap = chi tiết được phép chồng (lồng / bắt / xuyên có chủ ý), chỉ trong cùng góc. Mọi cặp chồng khác = lỗi số đo.",
+ "_banh_truoc": {
+  "ti": 1.1081,
+  "ghi": "Anh 07/12/2026: 'Phóng thêm 2 bánh trước to hơn 4 bánh sau'. Sổ lop/mam khai MỘT bánh (nhân 6goc) Ø1850; hai bánh cầu TRƯỚC (x=+2700) phóng thêm ×ti → Ø2050, co đều quanh tâm trục (Z=700, mặt trong lốp |Y|=1080). Áp ở 7-ai/lap/ghep-xe.py khi ghép xe; tâm trục giữ nguyên nên đáy lốp trước thấp hơn sau 100 mm."
+ }
 }

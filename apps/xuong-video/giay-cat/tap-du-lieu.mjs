@@ -165,8 +165,11 @@ export async function dungTuDuLieu(tap) {
   // KHUNG BÌA GỢI Ý: lúc đang trao đồ / cười (có hành động, mặt nhìn nhau), chọn theo băm mã tập → mỗi tập một khoảnh khắc khác
   // (bìa cũ luôn lấy giây 14 = đoạn mở, cả nhà đứng nghe nhìn một phía). lam-tap.mjs đọc ra/<ma>-bia-goi-y.txt khi không có --bia-giay.
   const ung = LOI.filter((l) => !l.on && !l.ket && (l.dua || l.kieu === 'vui' || l.kieu === 'hoi'));
-  if (ung.length) { const bam = [...tap.ma].reduce((s, ch) => (s * 31 + ch.charCodeAt(0)) >>> 0, 7), l = ung[bam % ung.length];
-    writeFileSync(join(dirname(fileURLToPath(import.meta.url)), 'ra', `${tap.ma}-bia-goi-y.txt`), String(+(l.dua ? l.b - 0.35 : (l.a + l.b) / 2).toFixed(2))); }
+  // chỉ lấy khoảnh khắc máy đang ở cảnh RỘNG (s ≤ 1.25): khung cận s 1.7 rồi bia-tap cắt thêm một lần = mất đầu (tap14/16/20 bị Phòng Nội dung trả 07/12/2026)
+  const tBia = (l) => +(l.dua ? l.b - 0.35 : (l.a + l.b) / 2).toFixed(2), rong = ung.filter((l) => may(tBia(l)).s <= 1.25);
+  const chon = rong.length ? rong : [...ung].sort((a, b) => may(tBia(a)).s - may(tBia(b)).s).slice(0, 1);
+  if (chon.length) { const bam = [...tap.ma].reduce((s, ch) => (s * 31 + ch.charCodeAt(0)) >>> 0, 7), l = chon[bam % chon.length];
+    writeFileSync(join(dirname(fileURLToPath(import.meta.url)), 'ra', `${tap.ma}-bia-goi-y.txt`), String(tBia(l))); }
   // đồ đặt cố định cả tập (hộp đồ chơi, kệ…): { ten, o: [x,y] } hoặc theo tay { ten, o: 'nv', a?, b? }
   for (const d of tap.dao ?? []) dao.push({ ten: d.ten, a: d.a ?? 0, b: d.b ?? ket, ...(Array.isArray(d.o) ? { x: d.o[0], y: d.o[1] } : { x: (t, P) => tay(d.o)(t, P).x, y: (t, P) => tay(d.o)(t, P).y }), co: d.co ?? 1 });
 

@@ -4,6 +4,7 @@
 // Đăng KHÔNG ở đây: tập nằm hàng đợi máy đăng momo-pip, dang-may tự rải theo trần kênh (3 bài/ngày, cách ≥ 3 giờ).
 //   node sinh-tap.mjs [--chu-de <ma>] [--xem]          --xem: chỉ in kịch bản, không ghi gì, không tốn giọng
 //   node sinh-tap.mjs [--chu-de <ma>] [--khong-lam]    ghi loi.json + canh + playlist, dừng trước giọng / render
+//   node sinh-tap.mjs --lam-lai <tapN-ma> [--chu-bia "…"]  tập đã soạn mà hỏng giọng / bị trả SỬA LẠI: chạy lại giọng → render → bìa → nạp → chấm
 // tra-repo-ok: dán keo nội bộ — gọi cổng AI nhà + tap-du-lieu / doc-loi / lam-tap có sẵn.
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -17,6 +18,10 @@ const doc = (p) => JSON.parse(readFileSync(join(DIR, p), 'utf8'));
 const KHO = doc('do-vat/kho.json'), CD = doc('chu-de.json').ds, PL = doc('playlist.json');
 const NEN = { 'phong-khach': 'mabel/7/nen-phong-khach.jpg', bep: 'mabel/6/nen-bep.jpg', 'phong-tam': 'mabel/3/nen-phong-tam.jpg', 'phong-ngu': 'mabel/7/nen-phong-ngu.jpg' };
 const NV = ['mama', 'papa', 'mabel', 'tup'], KIEU = ['hoi', 'dua', 'tuChoi', 'vui', 'buon', 'ngac', 'chi', 'xinLoi'];
+
+if (arg('lam-lai')) { const m = arg('lam-lai'), a = `mabel/${m.match(/^tap\d+/)[0]}`, d = doc(`tai/${a}/dang.json`);
+  if (arg('chu-bia')) { d.chu_bia = arg('chu-bia'); writeFileSync(join(DIR, 'tai', a, 'dang.json'), JSON.stringify(d, null, 1)); }
+  await lamTiep(m, a, d); process.exit(0); }
 
 // ── chọn chủ đề + số tập ──
 const daDung = new Set(Object.keys(PL.tap).map((s) => s.replace(/^tap\d+-/, '')));
@@ -53,9 +58,10 @@ Rules:
 - 1 to 3 "dua" lines, each with a prop from the list; the giver says the line (e.g. "Here you are, Tup.").
 - "on": exactly 4 short review lines (2-5 words) repeating the target phrases, spread over different speakers.
 - Do NOT write the goodbye line; it is added automatically.
-- "tieu_de": YouTube title, 40-80 characters, curiosity + names, e.g. "No Park Today? Tup's Rainy Day Puddle Jump". Must not start with the cover text.
+- Stay on THIS situation. Do not invent a different problem (no lost items, no extra plot) unless the situation says so.
+- "tieu_de": YouTube title, 40-80 characters, curiosity + names, e.g. "No Park Today? Tup's Rainy Day Puddle Jump". It names the same central problem as the situation. Must not start with the cover text.
 - "mo_ta": 2-3 sentences: what happens, which phrases toddlers practice, "then repeat after me at the end."
-- "chu_bia": cover text, 2-4 words, ends with "!" or "?", e.g. "Wash Your Hands!".
+- "chu_bia": cover text, 2-3 words ONLY, ends with "!" or "?", e.g. "Wash Your Hands!". It is one of the target phrases (or its core), about the same moment the title describes.
 
 Two finished episodes for style (lines only):
 ${mau('tap9')}
@@ -87,7 +93,8 @@ function kiem(k) {
   }
   if (!k.cau.some((c) => c.dua)) loi.push('không có câu đưa đồ');
   if (k.tieu_de.length > 100 || k.tieu_de.toLowerCase().startsWith(k.chu_bia.toLowerCase().replace(/[!?]$/, ''))) loi.push(`tiêu đề "${k.tieu_de}"`);
-  if (k.chu_bia.split(/\s+/).length > 5) loi.push(`chữ bìa "${k.chu_bia}" dài`);
+  // bìa còn thêm dòng "Episode N" → Phòng Nội dung đếm > 5 từ chữ to là trả (tap14 07/12/2026): chữ bìa tối đa 3 từ
+  if (k.chu_bia.trim().split(/\s+/).length > 3) loi.push(`chữ bìa "${k.chu_bia}" quá 3 từ`);
   return loi;
 }
 
@@ -121,8 +128,32 @@ writeFileSync(join(DIR, 'tai', am, 'dang.json'), JSON.stringify({ tieu_de: k.tie
 console.log(`✓ ghi tai/${am}/loi.json · canh/${ma}.mjs · playlist "${cd.pl}"`);
 if (co('khong-lam')) process.exit(0);
 
-// ── giọng → render + bìa + nạp + chấm (không đăng: máy đăng tự rải) ──
-const chay = (a) => execFileSync('node', a, { cwd: DIR, stdio: 'inherit' });
-chay(['doc-loi.mjs', `tai/${am}`]);
-chay(['lam-tap.mjs', ma, '--tieu-de', k.tieu_de, '--mo-ta', k.mo_ta, '--chu-bia', k.chu_bia, '--khong-dang']);
-console.log(`✓ ${ma} đã nạp + DUYỆT — chờ máy đăng momo-pip rải lịch`);
+await lamTiep(ma, am, k);
+
+// ── giọng → render + bìa + nạp + chấm (không đăng: máy đăng tự rải). Mỗi khâu hỏng được thử lại MỘT lần theo cách khác, hỏng lần 2 → bỏ tập (exit 1). ──
+async function lamTiep(ma, am, k) {
+  const chay = (a) => execFileSync('node', a, { cwd: DIR, stdio: ['ignore', 'inherit', 'pipe'] });
+  const tepLoi = join(DIR, 'tai', am, 'loi.json');
+  // giọng: máy kiểm nội dung bên sinh tiếng chặn cố định vài câu (tap12 "Ouch, gently please, Papa.") → bỏ tên gọi cuối câu + tiếng kêu đau đầu câu rồi thử lại
+  for (let lan = 1; ; lan++) {
+    try { chay(['doc-loi.mjs', `tai/${am}`]); break; } catch (e) {
+      const tin = String(e.stderr ?? e.message); process.stderr.write(tin);
+      const so = (tin.match(/Sinh tiếng lỗi: (.*)/)?.[1] ?? '').split(' · ').map((x) => +x.slice(0, 2)).filter(Boolean);
+      const L = JSON.parse(readFileSync(tepLoi, 'utf8'));
+      const doi = L.filter((l) => so.includes(l.so)).map((l) => { const cu = l.loi;
+        l.loi = l.loi.replace(/,\s*(Mama|Papa|Mabel|Tup)\s*([.!?]*)$/i, '$2').replace(/^(Ouch|Ow)[,!]\s*/i, '').trim() || cu;
+        l.loi = l.loi[0].toUpperCase() + l.loi.slice(1); return [l.so, cu, l.loi]; });
+      if (lan >= 2 || !so.length || doi.every(([, a, b]) => a === b)) { console.error(`✗ ${ma}: giọng hỏng ${lan} lần (${so.join(', ') || 'không rõ câu'}) — bỏ tập`); process.exit(1); }
+      writeFileSync(tepLoi, JSON.stringify(L, null, 1));
+      console.log(`· giọng bị chặn ${doi.map(([n, a, b]) => `${n} "${a}" → "${b}"`).join(' · ')} — thử lại`);
+    }
+  }
+  const lam = (them = []) => { try { chay(['lam-tap.mjs', ma, '--tieu-de', k.tieu_de, '--mo-ta', k.mo_ta, '--chu-bia', k.chu_bia, '--khong-dang', ...them]); return true; } catch { return false; } };
+  // bìa bị trả SỬA LẠI → lần 2 lấy khung cảnh rộng nhất (máy s≈1) đứng lâu nhất, khác khoảnh khắc gợi ý
+  if (!lam()) {
+    const KM = JSON.parse(readFileSync(join(DIR, 'ra', `${ma}-khung-may.json`), 'utf8')), goi = +readFileSync(join(DIR, 'ra', `${ma}-bia-goi-y.txt`), 'utf8');
+    const ung = KM.map((q, i) => ({ ...q, dai: (KM[i + 1]?.t ?? q.t + 3) - q.t })).filter((q) => q.s <= 1.1 && q.t > 2 && q.dai > 1.5 && Math.abs(q.t - goi) > 2).sort((a, b) => b.dai - a.dai);
+    if (!ung.length || !lam(['--bia-giay', String(+(ung[0].t + Math.min(1.5, ung[0].dai / 2)).toFixed(2))])) { console.error(`✗ ${ma}: chưa DUYỆT sau 2 lượt — bỏ tập`); process.exit(1); }
+  }
+  console.log(`✓ ${ma} đã nạp + DUYỆT — chờ máy đăng momo-pip rải lịch`);
+}

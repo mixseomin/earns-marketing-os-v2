@@ -256,12 +256,26 @@ def doi_at(d, ly, loai=("CC", CC2, None)):
                on conflict do nothing returning id""")
     return f" · đã xếp dòng {DG.DONG[ma]} #{r}" if r else ""
 
+def nap_chu_phieu(d, cid):
+    """CC2 của PHIẾU: chữ K đã sinh lúc gửi phiếu nằm ở etp.phieu_len.chu (pt/hl/de) — đưa vào sổ máy etp.chu_kieu để b_cat / b_creative_khoi đọc chung
+    một nguồn (08/12/2026: 7 phiếu CC2 chết "sổ kien chưa có phim" dù phiếu mang sẵn chữ). Phiếu kiểu dol / thiếu chữ thì không nạp gì."""
+    if not d.get("phieu_id"): return
+    try:
+        sql(f"""insert into etp.chu_kieu (content_id, kieu, pt, hl, de, mo_hinh, tao)
+                select {int(cid)}, 'kien', chu->'pt', chu->'hl', chu->'de', 'phieu #' || id, now() from etp.phieu_len
+                where id = {int(d['phieu_id'])} and kieu = 'kien' and jsonb_typeof(chu->'pt') = 'array' and jsonb_array_length(chu->'pt') > 0
+                  and jsonb_typeof(chu->'hl') = 'array' and jsonb_typeof(chu->'de') = 'array'
+                on conflict (content_id, kieu) do nothing""")
+        SK.bang(moi=True)
+    except Exception as e: print(f"nap_chu_phieu {cid}: {e}", file=sys.stderr)
+
 def b_cat(d):
     cid, lo = d["content_id"], f"dp{d['id']}"
     # DẠNG TRƯỢT CỔNG CHẤM (anh 07/11/2026, việc 3 — Vengeance of the Dragon Princess 25/29 cảnh thật trượt meta.bao_luc): phần lớn bản dạng này của phim trượt cùng
     # một tiêu chí → không cắt thêm (chắc chắn trượt, tốn giờ máy + tiền chấm), dừng dòng và chuyển ảnh tĩnh. Luật một chỗ: apps/etp/cuu_cham.py dang_truot
     tr = CU.dang_truot(sql, cid, d.get("loai"))
     if tr: return "dung", tr + doi_at(d, "dạng trượt cổng chấm", ("CC", CC2, "LT", None)), None
+    if d.get("loai") == CC2 and not chu_kien(cid): nap_chu_phieu(d, cid)
     if d.get("loai") == CC2 and not chu_kien(cid): return "dung", f"CC2 lên bằng chữ kiểu Kiên — sổ apps/etp/chu-kieu.json \"kien\" chưa có phim {cid}, không cắt", None
     r = sql(f"select ten, url, locale, nguon from ethopex_content where id = {cid}", spy=True).split("\t")
     if len(r) < 2 or not r[1]:   # kho spy thiếu link (693 phim, 20/11/2026: American Sniper 49428) → link tập 1 của trang phim Nhà (etp.phim.url — cùng nguồn các dòng ảnh tĩnh dùng, tai-tap tự mở link rút gọn)

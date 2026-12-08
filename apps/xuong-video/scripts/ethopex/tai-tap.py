@@ -10,7 +10,14 @@ def lay(url, ref=None):
     if ref: h["Referer"] = ref
     # link phim ES có dấu (domé, niña…) — mã hoá phần ngoài ASCII, giữ nguyên ký tự đã mã hoá (anh 24/10/2026: 12 phim lô 26/10 hỏng vì 'ascii' codec)
     url = urllib.parse.quote(url, safe=":/?#[]@!$&'()*+,;=%~")
-    return urllib.request.urlopen(urllib.request.Request(url, headers=h), timeout=40).read()
+    # mạng chập chờn (SSL read timeout, 5xx) → thử lại 3 lần, giãn 5/15 giây (08/12/2026: 9 phiếu AD chết "không tải được tập miễn phí", chạy lại tay thì tải được)
+    for lan in range(3):
+        try: return urllib.request.urlopen(urllib.request.Request(url, headers=h), timeout=40).read()
+        except urllib.error.HTTPError as e:
+            if e.code < 500 or lan == 2: raise
+        except (TimeoutError, OSError):
+            if lan == 2: raise
+        import time; time.sleep(5 if lan == 0 else 15)
 def la_anh(b):
     """bytes có THẬT là ảnh không — đọc chữ ký tệp (JPEG / PNG / WEBP / GIF / AVIF), không đọc cỡ. Máy chủ ảnh phim (Tencent EO) trả trang chặn HTML
     "<!DOCTYPE html>… TEOJsChallengeSdk" cho nơi gọi không mang Referer → 28/11/2026 phim 88090 nằm poster.jpg là HTML 7 KB, qua mọi cổng "> 2000 byte" → dòng KT 7125 chết ở bước CTA."""
@@ -266,7 +273,11 @@ def main(goc, ra, so=3):
         if not v: print(f"tap {n}: khong co video (khoa / het tap mien phi)", file=sys.stderr); het = True; break
         # tải vào .part, kiểm đọc được rồi mới đổi tên: tải bị giết giữa chừng không bao giờ để lại tapNN.mp4 dở cho lượt sau dùng lại
         tam = ra_tap + ".part"
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-headers", f"User-Agent: {UA}\r\nReferer: {goc}\r\n", "-i", v, "-c", "copy", "-f", "mp4", tam], check=True, timeout=900)
+        for lan in range(3):   # mạng chập chờn giữa chừng tải → thử lại (08/12/2026), lần cuối vẫn kêu lỗi như cũ
+            try: subprocess.run(["ffmpeg", "-v", "error", "-y", "-headers", f"User-Agent: {UA}\r\nReferer: {goc}\r\n", "-i", v, "-c", "copy", "-f", "mp4", tam], check=True, timeout=900); break
+            except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
+                if lan == 2: raise
+                print(f"tap {n}: tai loi lan {lan + 1}, thu lai", file=sys.stderr); import time; time.sleep(10)
         giay = giay_tap(tam)
         if not giay: raise RuntimeError(f"tap {n}: tai xong nhung tep khong doc duoc (Invalid data)")
         os.replace(tam, ra_tap)

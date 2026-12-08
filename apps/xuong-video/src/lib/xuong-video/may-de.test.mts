@@ -1,7 +1,7 @@
 // node_modules/.bin/tsx apps/xuong-video/src/lib/xuong-video/may-de.test.mts — phần thuần của máy sinh đề (không gọi mô hình)
 import assert from 'node:assert';
-import { kiemDe, kiemBaiViet, vietBinhLuan, coCamBinhLuan, tieuDeBinhLuan, boGachDai, rapDe, slugDe, MAU_CUA_DANG, vanHeThong, vanNguoiDung, giuHook, GIU_HOOK_TOI_THIEU, timHook, maHookKhop, ghepHook, ghepTieuDe, tachTieuDe, tieuDeGame, loiTruyHinh } from './may-de';
-import { khuonTrung, loiHook } from './hook-qc.mjs';
+import { kiemDe, kiemBaiViet, vietBinhLuan, coCamBinhLuan, tieuDeBinhLuan, boGachDai, rapDe, slugDe, MAU_CUA_DANG, vanHeThong, vanNguoiDung, giuHook, GIU_HOOK_TOI_THIEU, timHook, maHookKhop, ghepHook, ghepTieuDe, tachTieuDe, tieuDeGame, loiTruyHinh, catLung } from './may-de';
+import { khuonTrung, loiHook, CHU_VIET } from './hook-qc.mjs';
 
 // Bình luận tự nhiên có chứa "visit" không phải lời mời; lời kêu gọi thăm trang vẫn bị chặn.
 assert.strictEqual(coCamBinhLuan('Visitors can check the lobby before they visit the room.'), false);
@@ -9,6 +9,10 @@ assert.strictEqual(coCamBinhLuan('Visit my page for the full guide.'), true);
 assert.strictEqual(coCamBinhLuan('You can check https://example.com for details.'), true);
 assert.strictEqual(coCamBinhLuan('That detail matters #travel'), true);
 assert.strictEqual(coCamBinhLuan('Thanks @hotelteam for clarifying.'), true);
+
+// Phòng Nội dung chặn bình luận trên kênh tiếng Anh nếu chữ đăng lẫn tiếng Việt.
+assert.ok(CHU_VIET.test('Bình luận nêu quan điểm thú vị về cách xưng hô.'), 'phát hiện tiếng Việt trong bình luận');
+assert.ok(!CHU_VIET.test('That detail matters to many travelers.'), 'bình luận tiếng Anh không bị nhận nhầm');
 
 assert.strictEqual(tieuDeBinhLuan('Comment: Prague visitors often miss this useful bakery tip. The local bakery has fresh pastries near the station.', ['Comment: Prague visitors often miss this useful metro tip. The metro entrance is beside the station.']), 'Comment: The local bakery has fresh pastries near the station.', 'bỏ câu đầu có cùng khuôn và chọn chi tiết khác');
 assert.strictEqual(tieuDeBinhLuan('Free entry at Museumplein makes the Christmas Village an easy stop. What would you try?', ['Comment: Free entry at Museumplein makes the Christmas Village an easy stop.']), 'Comment: What would you try?', 'khi câu có chi tiết trùng, chọn câu tiếp theo hợp lệ');
@@ -183,4 +187,8 @@ assert.deepStrictEqual(loiTruyHinh({ trai: { truy: 'military family paperwork' }
     // thước của Phòng Nội dung: hook GỐC nguyên chữ (CARDBOARD giữ nguyên), không phải khung đã thay từ (front-porch #2304 CUPCAKES 25% < 35%)
     assert.deepStrictEqual(loiHook([t], khung), [], `bài ${i} lệch hook: ${t}`);
     assert.ok(t.includes(d) && t.length <= 100, `bài ${i} thiếu từ / quá dài: ${t}`); ten.unshift(t); } }
+// GỐC esimfares-before-you-land 08/12/2026 (lam-tuong-19254): tachTieuDe cắt "down" khỏi "touches down" — catLung phải chặn cụt lửng
+{ const hk = 'Landing in Italy? Do this before your plane touches down';
+  assert.strictEqual(catLung('The part nobody mentions: Do this before your plane touches', hk), true, 'tiêu đề cụt giữa cụm của hook phải bị chặn');
+  assert.strictEqual(catLung('The part nobody mentions: Do this before your plane touches down', hk), false, 'đủ đuôi hook thì qua'); }
 console.log('may-de: phần thuần đạt');

@@ -147,9 +147,27 @@ export const ghepHook = (title: string, hook: string): string[] => {
 };
 /** Ghép tiêu đề MỚI từ hook đã là tiêu đề bài cũ + chữ mô hình vừa viết, giữ đủ ≥35% chữ hook (Phòng Nội dung chấm).
  *  Hook MỘT câu thì ghepHook trả [] — lấy đoạn đầu hook dài dần + vế đầu câu mô hình. Trả null khi không có bản hợp lệ (thuần, không gọi mô hình). */
+/** TIÊU ĐỀ CỤT GIỮA CỤM (esimfares 08/12/2026, bài lam-tuong-19254): mô hình chép nửa câu hook làm đuôi tiêu đề
+ *  ("The part nobody mentions: Do this before your plane touches" — hook còn chữ "down") nên lọt cổng 25–110 ký tự + ≥35% chữ hook,
+ *  vào thẳng bài rồi Phòng Nội dung chấm "hook nhạt"; vòng làm lại cũng ra đúng câu cụt đó. Chặn hai kiểu cụt:
+ *  (1) đuôi là hư từ ("…before your", "…the"); (2) đuôi khớp một đoạn GIỮA câu hook mà hook còn chữ phía sau.
+ *  Đuôi chạm đúng chữ cuối của hook, hoặc hư từ mà chính hook cũng kết bằng nó, thì KHÔNG tính là cụt. */
+const TU_LUNG = new Set('a an the to of in on at and or for but with by from as is are was were be been your their our its his her this that these those it you we they what how why if when so than about into over under per not no my me us them him'.split(' '));
+export const catLung = (tieuDe: string, hook: string): boolean => {
+  const tu = (v: string) => v.toLowerCase().replace(/[^\p{L}\p{N}\s]+/gu, ' ').split(/\s+/).filter(Boolean);
+  const td = tu(tieuDe), hk = tu(hook);
+  if (td.length < 3 || hk.length < 4) return false;
+  const cuoiTd = td[td.length - 1]!, cuoiHk = hk[hk.length - 1]!;
+  if (TU_LUNG.has(cuoiTd) && cuoiTd !== cuoiHk) return true;
+  for (let k = Math.min(6, td.length); k >= 3; k--) {
+    const duoi = td.slice(-k).join(' ');
+    for (let i = 0; i + k < hk.length; i++) if (hk.slice(i, i + k).join(' ') === duoi) return true;
+  }
+  return false;
+};
 export function ghepTieuDe(hook: string, chuMoHinh: string[], daDung: string[]): string | null {
   const chuan = (v: string) => v.toLowerCase().replace(/#\w+/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim(), co = new Set(daDung.map(chuan));
-  const dat = (t: string) => t.length >= 25 && t.length <= 110 && !co.has(chuan(t)) && !loiHook([t], hook).length && !CHU_VIET.test(t) && !/[—–]/.test(t);
+  const dat = (t: string) => t.length >= 25 && t.length <= 110 && !co.has(chuan(t)) && !loiHook([t], hook).length && !CHU_VIET.test(t) && !/[—–]/.test(t) && !catLung(t, hook);
   const ve = chuMoHinh.map((v) => String(v ?? '').replace(/\s+/g, ' ').trim()).filter((v) => v.length >= 12);
   const tu = hook.split(/\s+/).filter(Boolean), ung: string[] = [];
   // 1. hai vế: vế đầu hook + vế sau mô hình (và ngược lại) — đường đã chạy được cho hook nhiều vế (esimfares 19/11/2026)
@@ -208,7 +226,7 @@ export function tachTieuDe(hook: string, daDung: string[]): string | null {
   const themHoi = (t: string) => `${t.replace(/[.\s]+$/, '')}?`;
   const ung2 = coDauCau ? ung : ung.flatMap((t) => /[?!]|\d/.test(t) ? [t] : [themHoi(t), t]);
   const dat = (t: string) => t.length >= 25 && t.length <= 110 && !co.has(chuan(t)) && !loiHook([t], sach).length
-    && !CHU_VIET.test(t) && !/[—–]/.test(t) && !khuonTrung(t, daDung);
+    && !CHU_VIET.test(t) && !/[—–]/.test(t) && !khuonTrung(t, daDung) && !catLung(t, sach);
   return ung2.find(dat) ?? null;
 }
 /** TIÊU ĐỀ VIDEO ĐỐ CHỮ "Only ONE says ___" từ khung video thắng của kênh: thay TỪ của khung bằng từ của đề; khung đã bão hoà thì đổi câu mở
@@ -572,7 +590,7 @@ export async function sinhDe(o: ThamSinhDe): Promise<KetSinhDe> {
     // giữ 22% chữ so với hook "More is more. 💰 Every month a claim goes unfiled…").
     if (hookCu) {
       const khoaCuoi = epLan ? null : tachTieuDe(hookCu.chu, o.daDung ?? []) ?? (cauHook(hookCu.chu) || null);
-      const lechCuoi = r.data.chu.title.length > 110 || r.data.chu.title.length < 25 || loiHook([r.data.chu.title], hookCu.chu).length > 0 || !!khuonTrung(r.data.chu.title, (o.daDung ?? []).slice(0, 80));
+      const lechCuoi = r.data.chu.title.length > 110 || r.data.chu.title.length < 25 || loiHook([r.data.chu.title], hookCu.chu).length > 0 || !!khuonTrung(r.data.chu.title, (o.daDung ?? []).slice(0, 80)) || catLung(r.data.chu.title, hookCu.chu);
       if (khoaCuoi && lechCuoi && !daCo.has(tdChuan(khoaCuoi))) {
         r.data.chu.title = khoaCuoi; r.data.hook_qc = hookCu.id;
         // Hook khoá từ lượt TRƯỚC có thể không còn trong kho lượt này (kho đổi theo boHook) → kiemDe báo "chưa chọn hook QC gốc" dù tiêu đề bám đúng hook.
@@ -680,15 +698,16 @@ export function coCamBinhLuan(chu: string): boolean {
 /** Viết lại bình luận xã hội text-only. Không phải mẫu video: giữ đúng bài gốc, không link / hashtag / mention / quảng cáo. */
 export async function vietBinhLuan(o: { sp: SanPhamDe; bai: string; baiCu: string; gopY?: string | null }): Promise<{ ok: true; chu: string; vnd: number; model: string } | { ok: false; loi: string; vnd: number }> {
   const { sinhJson } = await import('./claude');
-  const system = `You write ONE Facebook comment as a genuine reader of a post about ${o.sp.mo_ta}. Write in English, 1-2 short sentences, 40-220 characters. React to one SPECIFIC claim, tip, or detail in the post and add a useful point, a friendly question, or a light disagreement. Use only facts stated in the post. Do not invent numbers, prices, dates or results. No links, hashtags, @mentions, calls to follow or visit, generic praise, ads, or emojis beyond one. Return JSON {"chu":"...","ly":"..."}.`;
+  const system = `You write ONE Facebook comment as a genuine reader of a post about ${o.sp.mo_ta}. Write in English, 1-2 short sentences, 40-200 characters. Open by naming ONE specific thing from the post (a detail, fact, or moment) — never start with a vague pronoun like "It". React to it and add a useful point, a friendly question, or a light disagreement. Use only facts stated in the post. Do not invent numbers, prices, dates or results. Short clear sentences joined by periods or commas only: no hyphens or dashes used to join clauses, no links, hashtags, @mentions, calls to follow or visit, generic praise, ads, or emojis beyond one. Return JSON {"chu":"...","ly":"..."}.`;
   const r = await sinhJson({ schema: BinhLuanSchema, ten: 'viet_binh_luan', max_tokens: 250, system,
     user: `Post text:\n${o.bai.slice(0, 1800)}\n\nRejected comment (write a different angle, do not copy it):\n${o.baiCu.slice(0, 400)}${o.gopY ? `\n\nEditor feedback to fix: ${o.gopY}` : ''}` });
   if (!r.ok) return { ok: false, loi: r.loi, vnd: 0 };
   const chu = boGachDai(r.data.chu.trim());
   const loi = [
-    ...(chu.length < 40 || chu.length > 220 ? [`độ dài bình luận ${chu.length} (cần 40-220)`] : []),
+    ...(CHU_VIET.test(chu) ? ['comment contains Vietnamese — write entirely in English'] : []),
+    ...(chu.length < 40 || chu.length > 200 ? [`độ dài bình luận ${chu.length} (cần 40-200)`] : []),
     ...(coCamBinhLuan(chu) ? ['bình luận có link, hashtag, mention hoặc lời mời'] : []),
-    ...(/[—–]/.test(chu) ? ['có gạch ngang dài'] : []),
+    ...(/[—–]|\s-\s/.test(chu) ? ['có gạch nối hoặc gạch ngang dài giữa câu'] : []),
     ...(chu === o.baiCu.trim() ? ['bình luận mới trùng bản cũ'] : []),
   ];
   const vnd = r.tokens.vnd ?? giaChuCents(r.model, r.tokens.in, r.tokens.out) * 260;

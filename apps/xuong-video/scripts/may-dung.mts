@@ -452,8 +452,13 @@ if (a.includes('--nap')) {
   // "tiêu đề cùng khung" (cham-dang 6b, 28/11/2026) là lỗi ĐỀ như "tiêu đề trùng" nhưng câu chặn không có chữ "trùng" → 15 bài 5 máy (militarycalc 8, front-porch 3,
   // ratesbyroom 3, astrolas 1, examweight 1) nằm kẹt quá 1 giờ vì vòng tự làm lại KHÔNG nhận bài (examweight lam-tuong-60913). Thêm vào đây.
   const SUA_DUOC = /hook|câu móc|tiêu đề trùng|tiêu đề cùng khung|chưa gắn góc|sửa quá xa|đuôi nhãn|^hình:|^hình lệch chủ đề tiêu đề|đã \d+\/\d+ lượt chấm chưa DUYỆT/;
-  // Kết quả kiem-bai (SUA_LAI / KHONG_DUYET) giữ ở luồng duyệt bài dài; không được hiểu thành lỗi đề social để tự sinh bản thay thế.
+  // Bình luận ngắn chỉ viết lại khi lỗi nằm ở chính chữ bình luận; kết quả kiem-bai dành cho bài dài, không được dùng làm lý do sinh lại.
   const LOI_KIEM_BAI = /^Phòng Nội dung \(kiem-bai\) chưa DUYỆT bản này: (?:SUA_LAI|KHONG_DUYET)$/;
+  // Gốc 08/12/2026 (x-2126908163551338775, esimfares-before-you-land): bản chấm chỉ trả câu chung "Phòng Nội dung (kiem-bai) chưa DUYỆT bản này: KHONG_DUYET"
+  // mà thước chấm lại chấm theo bài dài (đòi bối cảnh video YouTube cho một bình luận trên bài X) → nhánh bình luận chỉ nhận đúng một câu lỗi tiếng Việt
+  // nên bài KHÔNG BAO GIỜ được nhận để viết lại. Thước nay chấm theo nền (chuan-binh-luan.md); câu chung của phòng chấm cũng là lỗi làm lại được,
+  // vì đó là tín hiệu duy nhất phòng chấm trả cho bài ngắn — lỗi còn lại phải nằm ở CHÍNH CHỮ bình luận, không phải thiếu ảnh / FAQ / bối cảnh video.
+  const LOI_CHU_BL = /^(?:chữ đăng có tiếng Việt|hook nhạt|hook hứa điều thương hiệu không có|hook mượn từ QC khác ngách|câu móc|sửa quá xa)|^Phòng Nội dung \(kiem-bai\) chưa DUYỆT bản này: (?:SUA_LAI|KHONG_DUYET)$/;
   // GAME "Only ONE says X" (front-porch, 05/12/2026): đề do --sinh-game dựng từ DANH SÁCH TỪ, không phải sinhDe AI. Lỗi tiêu đề cùng khung / trùng
   // chỉ cần đặt lại tiêu đề bằng tieuDeGame (giữ từ, đổi khung); lỗi "hình:" thì xuatVideo tự bỏ nền bị chặn (nen_bo) + xếp lại lớp hình cho iMac.
   // Trước đây nhánh này rơi vào đường sinhDe → bài game kẹt SUA_LAI mãi (2087–2091).
@@ -488,7 +493,11 @@ if (a.includes('--nap')) {
   }
   const ds0 = ((await db.execute(sql`SELECT v.id, v.slug, v.mau, v.dang, v.cham->'chan_cung' AS chan, v.cham->'canh_bao' AS canh FROM xv_may_video v WHERE v.may_id = ${m.id} AND NOT coalesce(v.luu_tru, false)
     AND v.cham->>'ket' = 'SUA_LAI' AND coalesce(v.da_dang, '{}'::jsonb) = '{}'::jsonb ORDER BY v.id`)) as unknown as { id: number; slug: string; mau: string | null; dang: Record<string, unknown> | null; chan: string[] | null; canh: string[] | null }[])
-    .filter((v) => [...(v.chan ?? []), ...(v.canh ?? [])].filter((c) => !LOI_KIEM_BAI.test(c)).length > 0 && [...(v.chan ?? []), ...(v.canh ?? [])].filter((c) => !LOI_KIEM_BAI.test(c)).every((c) => SUA_DUOC.test(c)));
+    .filter((v) => {
+      const binhLuan = v.dang?.loai === 'bai' && (v.dang?.dang_bai === 'binh-luan' || v.dang?.nen_bl);
+      const loi = [...(v.chan ?? []), ...(v.canh ?? [])].filter((c) => binhLuan || !LOI_KIEM_BAI.test(c));
+      return binhLuan ? loi.length > 0 && loi.every((c) => LOI_CHU_BL.test(c)) : loi.length > 0 && loi.every((c) => SUA_DUOC.test(c));
+    });
   // Chỉ xét các bài đã tồn tại khi bắt đầu lượt. Bài thay thế mới tạo có thể lập tức bị chấm lại,
   // nhưng không được quay vào cùng vòng làm lại lần nữa; lượt chấm kế tiếp sẽ quyết định bước sau.
   const idsLucDau = new Set(ds0.map((v) => Number(v.id)).filter((id) => !gameIds.has(id)));

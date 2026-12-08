@@ -658,7 +658,7 @@ export async function sinhDe(o: ThamSinhDe): Promise<KetSinhDe> {
 }
 
 export const BinhLuanSchema = z.object({
-  chu: z.string().describe('Facebook comment, English, 1-2 short sentences, 40-220 characters, reacting to one specific fact or detail in the post'),
+  chu: z.string().describe('Facebook comment, English, 1-2 short sentences, 40-200 characters (hard limit: never over 200), reacting to one specific fact or detail in the post'),
   ly: z.string().describe('the specific post detail this comment responds to, short Vietnamese note'),
 });
 /** Tiêu đề bình luận: không trả tiêu đề đã biết là trùng; nếu mọi câu trùng thì báo hết phương án. */
@@ -698,16 +698,23 @@ export function coCamBinhLuan(chu: string): boolean {
 /** Viết lại bình luận xã hội text-only. Không phải mẫu video: giữ đúng bài gốc, không link / hashtag / mention / quảng cáo. */
 export async function vietBinhLuan(o: { sp: SanPhamDe; bai: string; baiCu: string; gopY?: string | null }): Promise<{ ok: true; chu: string; vnd: number; model: string } | { ok: false; loi: string; vnd: number }> {
   const { sinhJson } = await import('./claude');
-  const system = `You write ONE Facebook comment as a genuine reader of a post about ${o.sp.mo_ta}. Write in English, 1-2 short sentences, 40-200 characters. Open by naming ONE specific thing from the post (a detail, fact, or moment) — never start with a vague pronoun like "It". React to it and add a useful point, a friendly question, or a light disagreement. Use only facts stated in the post. Do not invent numbers, prices, dates or results. Short clear sentences joined by periods or commas only: no hyphens or dashes used to join clauses, no links, hashtags, @mentions, calls to follow or visit, generic praise, ads, or emojis beyond one. Return JSON {"chu":"...","ly":"..."}.`;
+  const system = `You write ONE Facebook comment as a genuine reader of a post about ${o.sp.mo_ta}. Write in English, 1-2 short sentences, 40-200 characters.
+
+Sentence 1 must do BOTH: (a) name ONE concrete thing from the post — the actual place, carrier, price, phone setting or moment, so a reader knows exactly which post you are on — and (b) show your own reaction to it in first person (surprise, a memory, relief, doubt, a firm opinion). Not a summary of the post, not neutral paraphrasing.
+
+Sentence 2 must END inside the character limit with a real question that another traveler could answer from their own trip, or a short opinion someone would want to argue with. The question or the opinion is REQUIRED on every comment — a comment that just states a point and stops is rejected.
+
+Use only facts stated in the post. Do not invent numbers, prices, dates or results. Never leave a placeholder like [0] or NAME in the text. Short clear sentences joined by periods or commas only: no hyphens or dashes used to join clauses, no links, hashtags, @mentions, calls to follow or visit, generic praise, ads, or emojis beyond one. Return JSON {"chu":"...","ly":"..."}.`;
   const r = await sinhJson({ schema: BinhLuanSchema, ten: 'viet_binh_luan', max_tokens: 250, system,
     user: `Post text:\n${o.bai.slice(0, 1800)}\n\nRejected comment (write a different angle, do not copy it):\n${o.baiCu.slice(0, 400)}${o.gopY ? `\n\nEditor feedback to fix: ${o.gopY}` : ''}` });
   if (!r.ok) return { ok: false, loi: r.loi, vnd: 0 };
-  const chu = boGachDai(r.data.chu.trim());
+  const chu = boGachDai(r.data.chu.trim()).replace(/\s+-+\s+/g, ', '); // gạch nối ASCII " - " cũng nối mệnh đề: đổi thành phẩy TRƯỚC khi kiểm, đừng đốt lượt gọi đã trả tiền vì một cái gạch
   const loi = [
     ...(CHU_VIET.test(chu) ? ['comment contains Vietnamese — write entirely in English'] : []),
     ...(chu.length < 40 || chu.length > 200 ? [`độ dài bình luận ${chu.length} (cần 40-200)`] : []),
     ...(coCamBinhLuan(chu) ? ['bình luận có link, hashtag, mention hoặc lời mời'] : []),
     ...(/[—–]|\s-\s/.test(chu) ? ['có gạch nối hoặc gạch ngang dài giữa câu'] : []),
+    ...(/\[\d+\]|\{\d+\}/.test(chu) ? ['còn placeholder trong bình luận'] : []),
     ...(chu === o.baiCu.trim() ? ['bình luận mới trùng bản cũ'] : []),
   ];
   const vnd = r.tokens.vnd ?? giaChuCents(r.model, r.tokens.in, r.tokens.out) * 260;

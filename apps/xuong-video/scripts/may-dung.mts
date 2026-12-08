@@ -539,7 +539,7 @@ if (a.includes('--nap')) {
       if (!baiGoc.trim()) { ra.push(`✗ ${v.slug}: không có nội dung bài Facebook gốc`); continue; }
       const kq = await vietBinhLuan({ sp, bai: baiGoc, baiCu: bai, gopY: (v.chan ?? []).join('; ') });
       vnd += kq.vnd;
-      if (!kq.ok) { ra.push(`✗ ${v.slug}: ${kq.loi}`); if (kq.vnd > 0) break; continue; }
+      if (!kq.ok) { ra.push(`✗ ${v.slug}: ${kq.loi}`); if (/TỐN TIỀN/.test(kq.loi)) break; continue; }
       const slug = `${v.slug}-lam-lai-${lan + 1}`;
       const { tieuDeBinhLuan } = await import('../src/lib/xuong-video/may-de');
       const { khuonTrung } = await import('../src/lib/xuong-video/hook-qc.mjs');

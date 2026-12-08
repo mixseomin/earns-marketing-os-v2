@@ -85,6 +85,8 @@ export function loiTen(title, hook, khac, cam = []) {
   // 29/11/2026: "Barcelona Chase a Sixth Straight Win" khi sự thật chỉ có 5 trận gần nhất — đếm chuỗi bằng chữ là số bịa (luật cấm chữ số không bắt được).
   { const m = t.match(/\b(second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth)\s+(straight|consecutive|successive)\b|\b(two|three|four|five|six|seven|eight|nine|ten)\s+(straight|in a row|consecutive)\b/i);
     if (m) loi.push(`"${m[0]}" counts a streak the facts do not prove (only the last 5 results are known): drop the count`); }
+  // 08/12/2026: Phong Noi dung tra "Why Man Utd vs RB Leipzig Will Blow Your Mind..." vi ten khong noi la tran BI, doc nhu phan tich tran that.
+  if (!/\bmarbles?\b/i.test(t)) loi.push('must contain the word "Marble" so viewers know it is a marble physics simulation, not real match analysis');
   if (/\bbottom\b/i.test(t)) loi.push('"bottom" is not allowed: describe the table position instead');
   if (!cumHook(t, hook.goc).du) loi.push(`the hook "${hook.goc}" must appear as ONE intact phrase (at least ${CUM_CAN(hook.goc)} of its key words inside at most two unbroken runs of its own words, e.g. "${hook.goc.replace(/[!?.]+$/, '')}") — do not split or bend it into broken English`);
   if (t.length < 25 || t.length > 100) loi.push(`length ${t.length} chars, must be 25-100`);
@@ -121,6 +123,7 @@ Every title must be built on ONE proven hook from the hook list (real high-view 
 The title must read as a natural, grammatical English sentence a native YouTuber would write. Never bend an idiom ("blow the title race mind" is broken).
 Make it timely and specific to THIS fixture using only the facts given: the rivalry or derby, table situation (title race, top-four, relegation fight), recent form streaks, venue, weekday, competition stage.
 Hard rules: English only. 35-90 characters. Include "?" or "!". NO digits at all (no scores, dates, positions as numbers) unless the digits appear in the chosen hook. No placeholders, no hashtags, no emoji. Never invent facts, and never use relative time words (tonight, today, tomorrow) because the video is posted days before kick-off, never count a streak in words ("sixth straight win") — only the last 5 results are known.
+Every title MUST contain the word "Marble" (e.g. "Marble Match", "Marble Race") so nobody mistakes it for real match analysis or a prediction.
 Every claim must be literally true from the facts: "flying / in form / on fire" only if the team won at least 3 of its last 5 with at most 1 loss; "winless / crisis / struggling" only if the last 5 show it; "bottom" only if last in the table (19th of 20 is "relegation zone", not bottom); "streak" only if the results show consecutive same outcomes; "derby" only for a real local derby. If unsure, describe the table or venue instead.
 Prefer a hook that is NOT marked "ALREADY USED". Each match should open differently from the other recent titles.
 Never copy 5 or more words in a row from any channel recent title, and never reuse a recent title's sentence pattern with only the team names swapped.

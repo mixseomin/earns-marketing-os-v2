@@ -546,9 +546,13 @@ if (a.includes('--nap')) {
       const title = tieuDeBinhLuan(kq.chu, daDung);
       if (!title || khuonTrung(title, daDung.slice(0, 80))) { ra.push(`✗ ${v.slug}: tiêu đề vẫn trùng hoặc cùng khuôn với bài đã dùng — giữ bài cũ`); continue; }
       const dangMoi = { ...dangGoc, description: kq.chu, title, dang_bai: 'binh-luan', loai: 'bai', nen_bl: dangGoc.nen_bl ?? 'fb_binh_luan', lam_lai: lan + 1, lam_lai_tu: v.slug };
-      const nap = await napVideo(db, ma, [{ slug, chu_de: title.slice(0, 200), de: { loai: 'bai-viet' } as never, dang: dangMoi }]);
+      // napVideo có thể ĐỔI slug (trùng bài đã cất → -2, -3…, ghi lại vào chính phần tử mảng — may.ts:111-115):
+      // tra cứu theo slug gốc sẽ không thấy dòng vừa nạp → không đóng dấu xuat_luc → bài nằm ngoài tầm chấm mãi (esimfares 2558, 08/12/2026).
+      const deNap = [{ slug, chu_de: title.slice(0, 200), de: { loai: 'bai-viet' } as never, dang: dangMoi }];
+      const nap = await napVideo(db, ma, deNap);
+      const slugThuc = deNap[0].slug;
       daDung.push(title);
-      const moiRow = ((await db.execute(sql`SELECT id, slug FROM xv_may_video WHERE may_id = ${m.id} AND slug = ${slug}`)) as unknown as { id: number; slug: string }[])[0];
+      const moiRow = ((await db.execute(sql`SELECT id, slug FROM xv_may_video WHERE may_id = ${m.id} AND slug = ${slugThuc}`)) as unknown as { id: number; slug: string }[])[0];
       if (!moiRow || nap.moi + nap.doi + nap.giu < 1) { ra.push(`✗ ${v.slug}: không thấy dòng bình luận mới`); continue; }
       await db.execute(sql`UPDATE xv_may_video SET video_url = NULL, khung = '[]'::jsonb, anh = '[]'::jsonb, giay = NULL, xuat_luc = now(), updated_at = now() WHERE id = ${Number(moiRow.id)}`);
       await db.execute(sql`UPDATE xv_may_video SET luu_tru = true, dang = coalesce(dang, '{}'::jsonb) || jsonb_build_object('thay_bang', ${slug}::text), updated_at = now() WHERE id = ${v.id}`);

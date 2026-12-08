@@ -3,7 +3,7 @@
 # Chạy (iMac): ~/.venvs/build123d/bin/python donk-hinh.py <id> [--model sonnet|opus] [--anh] [--soat N]  (--soat: chụp khối dựng ra, gửi kèm ảnh mẫu cho model tự soát + sửa N vòng; --anh: gửi kèm 5-chi-tiet-ve/<id>.png)
 # TỰ TÁCH (mặc định bật, --khong-tach để tắt): trước khi viết, model xem ảnh + đặc tả → chi tiết có ≥4 cụm hình riêng thì chia thành <id>.a/.b/… (mỗi phần: mô tả, hộp con trong hộp tổng, vùng cắt ảnh), mỗi phần dựng riêng bằng đúng vòng dựng/soát dưới đây (phần con lại tự tách được, sâu tối đa 2 tầng), rồi tệp <id>.py ghép các phần thành Compound — mỗi phần giữ là một khối riêng (để lắp ghép / rig sau).
 # Vào AI: chú thích đầu tệp gốc (đặc tả) + mục chi-tiet.json + mã _chung.py/_ong_phong.py. Ra: hinh-donk/<id>.py. Lỗi dựng → gửi lại lỗi, tối đa 3 vòng.
-import json, os, sys, re, math, importlib.util, traceback, urllib.request, urllib.error
+import json, glob, os, sys, re, math, importlib.util, traceback, urllib.request, urllib.error
 D = os.path.dirname(os.path.abspath(__file__)); H = os.path.join(D, 'hinh'); sys.path.insert(0, H); sys.path.insert(0, D)
 a = sys.argv[1:]; ID = a[0]; MODEL = a[a.index('--model') + 1] if '--model' in a else 'sonnet'
 # Tên ngắn → tên cổng /api/ai (thử 07/12/2026: cổng nhận opus, sonnet, haiku, gpt-6-luna, gpt-5.4 → donkg:gpt-6.2-sol; KHÔNG nhận gemini/gpt-5/codex)
@@ -13,6 +13,52 @@ SO_TIEN = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'hinh-donk', 
 def ghi_tien(viec, mo_hinh, usd):   # sổ tiền chỉ ghi thêm: MỖI lượt gọi AI ghi ngay khi trả về (trần cả phiên đọc sổ này)
     import datetime; open(SO_TIEN, 'a').write(f"{datetime.datetime.now():%H:%M:%S %d/%m}\t{viec}\t{mo_hinh}\t{usd:.6f}\t{usd * 26000:.2f}\n")
 TRAN = 50000   # trần tự chi cộng dồn so-tien.tsv (anh duyệt 07/12/2026)
+def doc_tran():   # trần chỉnh trên 3d.on.tc (Agents › Ngân sách) → hinh-donk/ngan-sach.json; không có tệp = 50.000₫
+    try: return int(json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'hinh-donk', 'ngan-sach.json')))['tran'])
+    except Exception: return TRAN
+def bi_dung(i, sau):   # 3d.on.tc bấm Dừng/Reset chi tiết i → cờ hinh-donk/dieu-phoi/khong-lai/<i>; chỉ tính cờ đặt SAU mốc `sau`
+    f = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'hinh-donk', 'dieu-phoi', 'khong-lai', i)
+    return os.path.exists(f) and os.path.getmtime(f) > sau
+T0 = __import__('time').time()   # giờ bắt đầu lượt (ghi hinh-donk/thoi-gian.tsv khi xong)
+_CONG = []
+def cong():
+    """Gọi thẳng cổng AI trên box3 qua đường hầm ssh RIÊNG của tiến trình này (chết theo nó), né Cloudflare cắt 524 ở mốc 100 s.
+    Đo 08/12/2026: 133 lần 524 trong một đêm, mỗi lần mất ~100 s + chờ thử lại. Hầm hỏng → lùi về https://spy.on.tc/api/ai (kêu trong log)."""
+    if _CONG: return _CONG[0]
+    import socket, subprocess, atexit, time as _t
+    try:
+        s_ = socket.socket(); s_.bind(('127.0.0.1', 0)); cg = s_.getsockname()[1]; s_.close()
+        p_ = subprocess.Popen(['ssh', '-N', '-o', 'ExitOnForwardFailure=yes', '-o', 'ServerAliveInterval=30', '-o', 'ConnectTimeout=8', '-L', f'{cg}:127.0.0.1:3850', 'root@167.233.241.16'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        atexit.register(p_.terminate)
+        for _ in range(40):
+            if p_.poll() is not None: raise OSError('ssh thoát')
+            try: socket.create_connection(('127.0.0.1', cg), 0.5).close(); break
+            except OSError: _t.sleep(0.25)
+        else: raise OSError('hầm không mở sau 10 s')
+        _CONG.append(f'http://127.0.0.1:{cg}/api/ai')
+    except Exception as e:
+        print('  hầm cổng AI hỏng:', e, '→ đi qua spy.on.tc', flush=True); _CONG.append('https://spy.on.tc/api/ai')
+    return _CONG[0]
+HAN_CONG = int(os.environ.get('HAN_CONG', 180))   # giây chờ MỘT lần gọi cổng; dùng chung mọi lượt gọi (dựng/tách/chấm/chấm con)
+_MA_THU_LAI = (429, 500, 502, 503, 504, 520, 521, 522, 523, 524, 529)
+def goi_cong(viec, model, max_tok, body, key=None, so_lan=4):
+    """MỘT cửa gọi cổng AI: thử lại khi mạng rớt / cổng quá tải, in số giây mỗi lần. Trả dict của cổng."""
+    import time
+    key = key or dict(l.strip().split('=', 1) for l in open(os.path.expanduser('~/.secrets/cong-ai.env')) if '=' in l)['CONG_AI_KEY'].strip().strip('"')
+    for th in range(so_lan):
+        t0 = time.time()
+        print(f"  cổng {viec}: đang chờ AI {model} trả lời (gửi lúc {time.strftime('%H:%M:%S')}, lần {th+1}/{so_lan})", flush=True)   # bảng Đang dựng đọc dòng này
+        try:
+            r = json.load(urllib.request.urlopen(urllib.request.Request(cong(), method='POST',
+                headers={'authorization': f'Bearer {key}', 'content-type': 'application/json', 'user-agent': 'Mozilla/5.0 donk-hinh'},
+                data=json.dumps({'viec': viec, 'model': model, 'max_tokens': max_tok, **body, 'bo_chinh_hang': True}).encode()), timeout=HAN_CONG))
+            print(f"  cổng {viec}: model={r.get('model')} chi=${r.get('chi_usd')} giây={time.time()-t0:.0f}", flush=True)
+            return r
+        except (TimeoutError, ConnectionError, urllib.error.URLError) as e:
+            ma = e.code if isinstance(e, urllib.error.HTTPError) else None
+            print(f'  cổng {viec}: lỗi {ma or e} sau {time.time()-t0:.0f} giây (lần {th+1}/{so_lan})', flush=True)
+            if (ma is not None and ma not in _MA_THU_LAI) or th == so_lan - 1: raise
+            time.sleep((30 if ma in (429, 529) else 10 if ma else 15) * (th + 1))
 def da_tieu():   # dòng hỏng trong sổ bỏ qua, không bao giờ làm chết lượt
     t = 0.0
     if os.path.exists(SO_TIEN):
@@ -22,10 +68,25 @@ def da_tieu():   # dòng hỏng trong sổ bỏ qua, không bao giờ làm chế
     return t
 # CHẠY SONG SONG: donk-hinh.py <id1,id2,…> --models opus,sonnet,luna [--song N] [các cờ khác]
 #   → mỗi cặp (chi tiết × model) một tiến trình con (tối đa N=4 cùng lúc), rồi chấm (hop-cu so bản gốc, số phần, tiền, + giám khảo ảnh nếu --cham <model>) và ghi hinh-donk/so-model.md
+def kho_ids():
+    """DỪNG SỚM (08/12/2026): chi tiết có ≥3 lượt chấm mà 2 lượt gần nhất không vượt điểm ảnh cao nhất trước đó → 'khó', thôi lặp (tốn tiền mà không lên).
+    Đọc hinh-donk/so-model.md (mỗi '## Lượt' một lượt), ghi danh sách vào hinh-donk/kho.txt cho tien-do-donk.py + 3d.on.tc. Chạy cả chi tiết khó: --ca-kho."""
+    f = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'hinh-donk', 'so-model.md'); ls = {}; luot = 0
+    if not os.path.exists(f): return set()
+    for l in open(f):
+        if l.startswith('## Lượt'): luot += 1; continue
+        m = re.match(r'\| ([a-z-]+\.\d+) \| \w+ \|[^|]*\| (\d+) ', l)
+        if m: d = ls.setdefault(m[1], {}); d[luot] = max(d.get(luot, -1), int(m[2]))
+    kho = {i for i, d in ls.items() if len(d) >= 3 and max(list(d.values())[-2:]) <= max(list(d.values())[:-2])}
+    open(f[:-len('so-model.md')] + 'kho.txt', 'w').write('\n'.join(sorted(kho)) + '\n'); return kho
 if '--models' in a or ',' in ID:
     import subprocess, time
     D0 = os.path.dirname(os.path.abspath(__file__))
     ids = ID.split(','); mods = (a[a.index('--models') + 1] if '--models' in a else MODEL).split(',')
+    if '--ca-kho' not in a:
+        _kho = kho_ids(); _bo = [i for i in ids if i in _kho]
+        if _bo: print(f'bỏ {len(_bo)} chi tiết KHÓ (2 lượt liền không lên điểm, xem hinh-donk/kho.txt): {",".join(_bo)}', flush=True); ids = [i for i in ids if i not in _kho]
+        if not ids: print('không còn chi tiết nào để chạy'); sys.exit(0)
     song = int(a[a.index('--song') + 1]) if '--song' in a else 4
     bo = {'--models', '--song', '--cham', '--model', '--han-con', '--lap', '--models-lap'}; a_ = [x for x in a if x != '--chi-cham']; con = [x for i, x in enumerate(a_[1:], 1) if x not in bo and a_[i - 1] not in bo]
     da_cham = set(); viec = [] if '--chi-cham' in a else [(i, m) for i in ids for m in mods]; chay = {}; xong = []; bd = {}; nhip = time.time()
@@ -33,7 +94,7 @@ if '--models' in a or ',' in ID:
     os.makedirs(os.path.join(D0, 'hinh-donk', 'log'), exist_ok=True)
     GK = a[a.index('--cham') + 1] if '--cham' in a else None
     if GK == 'sonnet': GK = 'sol'   # sonnet chấm dễ: 07/12/2026 chấm lại 129 bản chọn bằng sol, đạt 29 → 14, 73 bản đường bao lệch (cham-lai-sol.md) → giám khảo luôn là sol
-    OUT0 = os.path.join(D0, 'hinh-donk'); dong = []; cum = []; rot = []; tien_cham = 0.0; tong_luot = 0.0
+    OUT0 = os.path.join(D0, 'hinh-donk'); dong = []; cum = []; rot = []; BV_SAI = {}; VE_LAI = []; tien_cham = 0.0; tong_luot = 0.0
     def _so_ban(i):   # chi tiết nhiều cái (so_luong > 1, vd 96 khối gai xếp vòng): ảnh mẫu vẽ MỘT cái, bản dựng có thể là cả bộ theo sổ → chấm hình từng cái, không trừ vì số bản sao
         try:
             c_, n_ = i.rsplit('.', 1); n = int(json.load(open(os.path.join(D0, '..', 'chi-tiet.json')))[c_][int(n_) - 1].get('so_luong') or 1)
@@ -44,15 +105,15 @@ if '--models' in a or ',' in ID:
         if os.path.exists(f):
             try: subprocess.Popen([sys.executable, f], start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             except Exception: pass
-    def cham_id(i):   # bọc: một chi tiết lỗi chỉ ghi LỖI cho nó, không làm chết cả cụm
-        try: _cham_id(i); _3d()
+    def cham_id(i, ms=None):   # bọc: một chi tiết lỗi chỉ ghi LỖI cho nó, không làm chết cả cụm
+        try: _cham_id(i, ms); _3d()
         except Exception as e:
             import traceback; traceback.print_exc(); rot.append(i); print(f'chấm {i} LỖI: {e} — bỏ qua, chấm tiếp', flush=True)
             open(os.path.join(OUT0, 'so-model.md'), 'a').write(f'| {i} | – | LỖI CHẤM: {e} | – | – | – | – | – | – | – | – | |\n')
-    def _cham_id(i):   # chấm + ghi bảng MỘT chi tiết ngay khi mọi model của nó xong
+    def _cham_id(i, ms=None):   # chấm + ghi bảng MỘT chi tiết ngay khi mọi model của nó xong
         global tien_cham, tong_luot
         kqs = []
-        for m in mods:
+        for m in (ms or mods):
             f = os.path.join(OUT0, f"{i}{'-' + m if m != 'sonnet' else ''}{'-anh' if '--anh' in a else ''}.kq.json")
             k = json.load(open(f)) if os.path.exists(f) else {'loi': 'không có kq (xem log)'}
             k['model'] = m; kqs.append(k); tong_luot += k.get('tong_usd', 0)
@@ -68,23 +129,32 @@ if '--models' in a or ',' in ID:
                   "LUẬT TRẦN: một tấm phẳng / hộp trơn / thanh trơn thay cho vật có cấu trúc → TỐI ĐA 2. Thiếu bất kỳ chi tiết CHÍNH nào (vd lưới lỗ, chữ, ô đèn, khung ống, khối đầu) → TỐI ĐA 3. Vật 3D bị dựng thành 2D phẳng → TỐI ĐA 2. HÌNH CHIẾU SAI HÌNH HỌC (bình hành/thang dựng thành chữ nhật, vòm/cong dựng thành phẳng, mũ tròn vồng dựng thành trụ phẳng, tam giác thành vuông) → TỐI ĐA 3. "
                   "Thiếu một tấm/khối phụ có trên ảnh (vd tấm kính tam giác bên dưới) → trừ ít nhất 2. "
                   "7+ chỉ khi đủ mọi chi tiết chính, đúng đường bao và tỉ lệ. " + _so_ban(i) + "Danh sách chi tiết nổi đã đọc trước (tham khảo): " + (open(os.path.join(OUT0, f'{i}.noi.txt')).read()[:1500] if os.path.exists(os.path.join(OUT0, f'{i}.noi.txt')) else 'không có') + ". "
-                  "Trả DUY NHẤT ```json``` {\"<model>\": {\"diem\": n, \"ly_do\": \"≤25 từ, nêu chi tiết thiếu\"}}.")
+                  "Trả DUY NHẤT ```json``` {\"<model>\": {\"diem\": n, \"ly_do\": \"≤25 từ tóm tắt\", \"van_de\": [{\"chi_tiet\": \"tên chi tiết\", \"vi_tri\": \"ở đâu trên ảnh mẫu\", \"sai\": \"thiếu / sai hình / sai vị trí / sai cỡ: cụ thể\", \"nang\": true|false}]}}. van_de liệt kê HẾT mọi chỗ khác ảnh mẫu (không giới hạn số), nặng trước — lượt sửa sau dùng nguyên danh sách này. "
+                  "Thêm khoá \"_ban_ve\": {\"sai\": true|false, \"ly_do\": \"...\"} — sai=true CHỈ khi chính ảnh 1 có lỗi khiến không thể dựng đúng (các hình chiếu mâu thuẫn nhau, hình bị cắt mất, vẽ lẫn chi tiết khác / nhiều vật, không rõ hình khối); bản dựng kém mà bản vẽ rõ thì sai=false.")
             body = {'messages': [{'role': 'user', 'content': [{'type': 'image', 'source': {'type': 'base64', 'media_type': 'image/jpeg', 'data': _b(f)}} for f in [mau] + [k['png'] for k in tot]] + [{'type': 'text', 'text': nd}]}]}
             try:
-                r = json.load(urllib.request.urlopen(urllib.request.Request('https://spy.on.tc/api/ai', method='POST', headers={'authorization': f'Bearer {KEY0}', 'content-type': 'application/json', 'user-agent': 'Mozilla/5.0 donk-hinh'},
-                    data=json.dumps({'viec': 'xr30:donk-cham', 'model': BI_DANH.get(GK, GK), 'max_tokens': 3000, **body, 'bo_chinh_hang': True}).encode()), timeout=400))
+                r = goi_cong('xr30:donk-cham', BI_DANH.get(GK, GK), 6000, body, KEY0)
                 tien_cham += float(r.get('chi_usd') or 0); ghi_tien(i + ':cham', GK, float(r.get('chi_usd') or 0))
                 d = json.loads((re.search(r'```json\s*(.*?)```', r['kq'], re.S) or re.search(r'(\{.*\})', r['kq'], re.S)).group(1))
-                for k in tot: k['diem'] = (d.get(k['model']) or {}).get('diem'); k['ly_do'] = (d.get(k['model']) or {}).get('ly_do', '')
+                bv = d.pop('_ban_ve', None) or {}
+                if bv.get('sai'): BV_SAI[i] = str(bv.get('ly_do', ''))[:300]
+                for k in tot: k['diem'] = (d.get(k['model']) or {}).get('diem'); k['ly_do'] = (d.get(k['model']) or {}).get('ly_do', ''); k['van_de'] = (d.get(k['model']) or {}).get('van_de') or []
             except Exception as e: print('giám khảo lỗi', e)
         for k in kqs:   # điểm tổng: ảnh (0..10) trừ lệch tâm/cỡ; không dựng được = 0
             hinh = k.get('diem') if k.get('diem') is not None else 5
             k['tong_diem'] = 0 if k.get('loi') else round(hinh - 20 * k.get('lech_tam', 1) - 5 * abs(math.log(max(1e-3, k.get('ti_co', 1)))), 2)
-        tot_nhat = max(kqs, key=lambda k: k['tong_diem'])
+        tot_nhat = max(kqs, key=lambda k: (not k.get('loi'), k['tong_diem']))   # bản LỖI (không dựng được, điểm 0) không bao giờ thắng bản dựng được điểm âm — trước đây thắng nên tot/ không được ghi, chi tiết kẹt 'chờ chấm' mãi
         dat = not tot_nhat.get('loi') and (tot_nhat.get('diem') or 0) >= 7 and tot_nhat.get('lech_tam', 1) <= 0.05 and 0.8 <= tot_nhat.get('ti_co', 0) <= 1.25
         if not dat: rot.append(i)
+        if not dat and i in BV_SAI and not os.path.exists(os.path.join(OUT0, 've-lai', i)) and '--khong-ve-lai' not in a:   # anh 08/12/2026: chấm không được vì BẢN VẼ sai → vẽ lại bản vẽ (một lần mỗi chi tiết, ~111₫), dựng lại
+            os.makedirs(os.path.join(OUT0, 've-lai'), exist_ok=True); print(f'{i}: bản vẽ sai ({BV_SAI[i]}) → vẽ lại', flush=True)
+            r_ = subprocess.run(['node', os.path.join(D0, '..', 've-lai.mjs'), 'ct', i], env={**os.environ, 'SUA_VE': BV_SAI[i], 'TUYEN_ANH': os.environ.get('TUYEN_ANH', 'ckey:wowztools/Nano-Banana-2')}, capture_output=True, text=True, timeout=900)
+            open(os.path.join(OUT0, 've-lai', i), 'w').write(f"{time.strftime('%H:%M %d/%m')} · {BV_SAI[i]}\n{r_.stdout[-400:]}{r_.stderr[-400:]}")
+            m_ = re.search(r'~(\d+)₫', r_.stdout); ghi_tien(i + ':ve-lai', 'anh', int(m_[1]) / 26000 if m_ else 0)
+            if r_.returncode == 0: VE_LAI.append(i); print(f'{i}: đã vẽ lại → dựng lại cuối lượt', flush=True)
+            else: print(f'{i}: vẽ lại lỗi {r_.stderr[-200:]}', flush=True)
         _tf = os.path.join(OUT0, f'{i}.thieu.txt'); _anh = [l for l in open(_tf) if 'GHI CHÚ ANH' in l] if os.path.exists(_tf) else []   # ghi chú của anh giữ qua mọi lượt
-        open(_tf, 'w').write(''.join(_anh) + '\n'.join(f"- bản {k['model']} ({k.get('diem', '–')}/10): {k.get('ly_do', k.get('loi', ''))}" for k in kqs))   # lượt dựng sau đọc để sửa đúng chỗ thiếu
+        open(_tf, 'w').write(''.join(_anh) + '\n'.join(f"- bản {k['model']} ({k.get('diem', '–')}/10): {k.get('ly_do', k.get('loi', ''))}" + ''.join(f"\n    · {'[NẶNG] ' if v.get('nang') else ''}{v.get('chi_tiet', '')} @ {v.get('vi_tri', '')}: {v.get('sai', '')}" for v in k.get('van_de') or [] if isinstance(v, dict)) for k in kqs))   # lượt dựng sau đọc để sửa đúng chỗ thiếu
         # giữ BẢN TỐT NHẤT từng có ở hinh-donk/tot/<id>/ (lượt chạy lại ghi đè tệp cùng model)
         import glob, shutil
         thu = os.path.join(OUT0, 'tot', i); cu_d = float(open(os.path.join(thu, 'diem.txt')).read()) if os.path.exists(os.path.join(thu, 'diem.txt')) else -99
@@ -107,19 +177,33 @@ if '--models' in a or ',' in ID:
         for k in kqs:
             open(f, 'a').write(f"| {i} | {k['model']} | {'LỖI: ' + k['loi'] if k.get('loi') else 'dựng được'} | {k.get('diem', '–')} | {round(100 * k.get('lech_tam', 0), 1)}% | {k.get('ti_co', '–')} | {k.get('so_phan', '–')} | {k.get('tach', '–')} | {round(k.get('tong_usd', 0) * 26000):,}₫ | {k['tong_diem']}{' ★' if k is tot_nhat else ''} | {k.get('ly_do', '')} | {k.get('png', '')} |\n")
             dong.append(f"| {i} | {k['model']} | {'LỖI: ' + k['loi'] if k.get('loi') else 'dựng được'} | {k.get('diem', '–')} | {round(100 * k.get('lech_tam', 0), 1)}% | {k.get('ti_co', '–')} | {k.get('so_phan', '–')} | {k.get('tach', '–')} | {round(k.get('tong_usd', 0) * 26000):,}₫ | {k['tong_diem']}{' ★' if k is tot_nhat else ''} | {k.get('ly_do', '')} | {k.get('png', '')} |")
+    # TỰ SỬA khi lượt trước chết giữa chừng (bị dừng / sập): bản đã dựng (có .kq.json) mà chưa từng chấm (không có tot/<id>/model.txt) → chấm ngay đầu lượt, không chờ ai nhắc
+    def quet_mo_coi():   # bản dựng xong mà chưa chấm (luồng trước chết / agent mồ côi) → chấm; chạy lúc đầu + mỗi 60 giây
+        _ps = subprocess.run(['ps', '-axo', 'command='], capture_output=True, text=True).stdout
+        _dang_dung = {x[0] for x in viec} | {k[0] for k in chay} | set(re.findall(r'donk-hinh\.py ([a-z-]+\.\d+) --model', _ps)); _mo_coi = {}
+        for f in glob.glob(os.path.join(OUT0, '*-anh.kq.json')):
+            mm = re.fullmatch(r'([a-z-]+\.\d+)(?:-(\w+))?-anh\.kq\.json', os.path.basename(f))
+            if mm and mm[1] not in _dang_dung and 'điểm ảnh' not in (open(os.path.join(OUT0, 'tot', mm[1], 'model.txt')).read() if os.path.exists(os.path.join(OUT0, 'tot', mm[1], 'model.txt')) else ''): _mo_coi.setdefault(mm[1], []).append(mm[2] or 'sonnet')
+        for i, ms in sorted(_mo_coi.items()): print(f'tự chấm bản mồ côi {i} ({",".join(ms)})', flush=True); cham_id(i, ms); da_cham.add(i)
+    quet_mo_coi()
+    lai = {}   # tiến trình con sập (mã ≠ 0, không ra kq) → tự chạy lại MỘT lần
     while viec or chay:
         dt = da_tieu()
+        TRAN = doc_tran(); viec = [x for x in viec if not bi_dung(x[0], T0) or print(f'bỏ {x[0]} × {x[1]} (dừng trên 3d.on.tc)', flush=True)]
         if viec and dt >= TRAN: print(f"DỪNG: sổ tiền {dt:,.0f}₫ ≥ {TRAN:,}₫ — bỏ {len(viec)} lượt chờ", flush=True); viec = []   # trần anh duyệt 50.000₫ (07/12/2026)
         while viec and len(chay) < song:
             i, m = viec.pop(0); lg = os.path.join(D0, 'hinh-donk', 'log', f'{i}-{m}.log')
             chay[(i, m)] = subprocess.Popen([sys.executable, '-u', __file__, i, '--model', m, *con], stdout=open(lg, 'w'), stderr=subprocess.STDOUT, cwd=D0); bd[(i, m)] = time.time()
             print(f'chạy {i} × {m}', flush=True); _3d()
         time.sleep(5)
-        if time.time() - nhip > 60: nhip = time.time(); print(f'  … đang chạy {len(chay)}, chờ {len(viec)}, xong {len(xong)}', flush=True)
+        if time.time() - nhip > 60: nhip = time.time(); print(f'  … đang chạy {len(chay)}, chờ {len(viec)}, xong {len(xong)}', flush=True); quet_mo_coi()
         for k, p in list(chay.items()):
             if p.poll() is None and time.time() - bd[k] > HAN_CON: p.kill(); p.wait(); print(f'quá hạn {k[0]} × {k[1]} → bỏ', flush=True)
             if p.poll() is not None:
                 print(f'xong {k[0]} × {k[1]} (mã {p.returncode})', flush=True); xong.append(k); del chay[k]
+                _kq = os.path.join(OUT0, f"{k[0]}{'-' + k[1] if k[1] != 'sonnet' else ''}{'-anh' if '--anh' in a else ''}.kq.json")
+                if p.returncode != 0 and not lai.get(k) and not bi_dung(k[0], bd[k]) and (not os.path.exists(_kq) or os.path.getmtime(_kq) < bd[k]):
+                    lai[k] = 1; viec.insert(0, k); print(f'tự chạy lại {k[0]} × {k[1]} (sập mã {p.returncode})', flush=True); continue
                 try: _lg = open(os.path.join(D0, 'hinh-donk', 'log', f'{k[0]}-{k[1]}.log')).read()
                 except Exception: _lg = ''
                 if ('QUÁ TẢI' in _lg or 'Error 429' in _lg) and song > 1:
@@ -131,7 +215,14 @@ if '--models' in a or ',' in ID:
         if i not in da_cham: cham_id(i)
     print('\n'.join(dong))
     print(f"TỔNG cả lượt (dựng + chấm) ${tong_luot + tien_cham:.4f} ≈ {(tong_luot + tien_cham) * 26000:,.0f}₫")
+    if VE_LAI:   # chi tiết vừa vẽ lại bản vẽ → dựng lại một lượt (bỏ qua danh sách khó: bản vẽ mới)
+        ng = [x for i_, x in enumerate(a_[1:], 1) if x not in ('--lap', '--models', '--ca-kho') and a_[i_ - 1] not in ('--lap', '--models')]
+        print(f'DỰNG LẠI sau khi vẽ lại bản vẽ: {VE_LAI}', flush=True)
+        os.execv(sys.executable, [sys.executable, '-u', __file__, ','.join(VE_LAI), '--models', ','.join(mods), '--ca-kho', *ng])
     lap = int(a[a.index('--lap') + 1]) if '--lap' in a else 0
+    if lap > 0 and rot and '--ca-kho' not in a:
+        _kho = kho_ids(); _bo = [i for i in rot if i in _kho]
+        if _bo: print(f'dừng sớm {len(_bo)} chi tiết KHÓ: {",".join(_bo)}', flush=True); rot = [i for i in rot if i not in _kho]
     if lap > 0 and rot:   # LẶP: dựng lại chi tiết chưa đạt (đọc <id>.thieu.txt), model lượt lặp theo --models-lap
         ml = a[a.index('--models-lap') + 1] if '--models-lap' in a else ','.join(mods)
         print(f'LẶP còn {lap}: dựng lại {rot} bằng {ml}', flush=True)
@@ -155,24 +246,52 @@ for th in (('5-chi-tiet-cat', '5-chi-tiet-ve') if DOI_DE else ('5-chi-tiet-ve', 
 def b64(f, z=1280):
     import subprocess, base64, tempfile; t = tempfile.mktemp(suffix='.jpg'); subprocess.run(['sips', '-Z', str(z), '-s', 'format', 'jpeg', f, '--out', t], capture_output=True)
     d = base64.b64encode(open(t, 'rb').read()).decode(); os.unlink(t); return d
+# CHỐNG LẶP LỖI MÃ (08/12/2026, thống kê 5.276 vòng: ~110 lần gọi tên không có, 10 SyntaxError, 9 sai tham số — mỗi lần tốn một vòng opus ~130 giây):
+# kiểm mã NGAY trên iMac (cú pháp + tên chưa khai) trước khi chạy; hỏng thì model nhanh rẻ sửa đúng chỗ đó (~10 giây), không gửi lại opus.
+import ast, builtins
+_TEN_CO = None
+def ten_co():
+    global _TEN_CO
+    if _TEN_CO is None:
+        import _chung, _ong_phong; _TEN_CO = set(dir(builtins)) | set(dir(_chung)) | set(dir(_ong_phong))
+    return _TEN_CO
+def kiem_ma(ma):   # → '' nếu sạch, không thì câu lỗi
+    try: cay = ast.parse(ma)
+    except SyntaxError as e: return f'SyntaxError dòng {e.lineno}: {e.msg}: {(e.text or "").strip()[:120]}'
+    khai = set()
+    for n in ast.walk(cay):
+        if isinstance(n, ast.Name) and isinstance(n.ctx, (ast.Store, ast.Del)): khai.add(n.id)
+        elif isinstance(n, (ast.FunctionDef, ast.ClassDef, ast.AsyncFunctionDef)): khai.add(n.name)
+        elif isinstance(n, ast.arg): khai.add(n.arg)
+        elif isinstance(n, (ast.Import, ast.ImportFrom)): khai |= {(x.asname or x.name).split('.')[0] for x in n.names}
+        if isinstance(n, ast.ImportFrom) and n.module and any(x.name == '*' for x in n.names):
+            try: khai |= set(dir(__import__(n.module)))
+            except Exception: return ''   # không nạp được mô-đun → không đoán, để chạy thật báo
+
+        elif isinstance(n, ast.ExceptHandler) and n.name: khai.add(n.name)
+    thieu = sorted({n.id for n in ast.walk(cay) if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Load)} - khai - ten_co())
+    return f'tên chưa có: {", ".join(thieu)} (không có trong _chung/_ong_phong/build123d và tệp không tự định nghĩa)' if thieu else ''
+def sua_nhanh(ma):
+    global tong
+    for lan in range(2):
+        loi = kiem_ma(ma)
+        if not loi: return ma
+        print(f'  kiểm mã: {loi} → sửa nhanh (lần {lan+1}/2)', flush=True)
+        r = goi_cong('xr30:donk-sua-nhanh', 'gpt-5.4', 8000, {'noi_dung': f"Sửa ĐÚNG lỗi sau trong tệp Python build123d, không đổi hình dạng/kích thước/vị trí. Tên không có thì tự định nghĩa trong tệp hoặc thay bằng hàm build123d tương đương. Chỉ trả MỘT khối ```python``` chứa TOÀN tệp.\nLỗi: {loi}\n```python\n{ma}\n```"}, KEY, so_lan=2)
+        tong += float(r.get('chi_usd') or 0); ghi_tien(ID, MODEL, float(r.get('chi_usd') or 0))
+        k = re.findall(r'```[a-zA-Z]*\n(.*?)```', r['kq'], re.S); ma = max(k, key=len) if k else ma
+    if kiem_ma(ma): print(f'  kiểm mã: vẫn lỗi ({kiem_ma(ma)}) → để vòng dựng xử như cũ', flush=True)
+    return ma
+
 def hoi(nd, them=()):
     global tong
     body={'noi_dung': nd}
     anh = ([ANH] if ANH else []) + list(them)
     if anh: body={'messages':[{'role':'user','content':[*({'type':'image','source':{'type':'base64','media_type':'image/jpeg','data':x}} for x in anh),{'type':'text','text':nd}]}]}
-    import time
-    for th in range(4):
-      try:
-        r = json.load(urllib.request.urlopen(urllib.request.Request('https://spy.on.tc/api/ai', method='POST',
-        headers={'authorization': f'Bearer {KEY}', 'content-type': 'application/json', 'user-agent': 'Mozilla/5.0 donk-hinh'},
-        data=json.dumps({'viec': 'xr30:donk-hinh', 'model': MODEL_CONG, 'max_tokens': 8000, **body, 'bo_chinh_hang': True}).encode()), timeout=400)); break
-      except urllib.error.HTTPError as e:
-        if e.code not in (429, 500, 502, 503, 504, 520, 521, 522, 523, 524, 529) or th == 3: raise
-        if e.code in (429, 529): print('  QUÁ TẢI cổng', e.code, flush=True); time.sleep(30 * (th + 1)); continue
-        print(f'  cổng {e.code}, thử lại'); time.sleep(10 * (th + 1))
-    tong += float(r.get('chi_usd') or 0); ghi_tien(ID, MODEL, float(r.get('chi_usd') or 0)); print(f"  model={r.get('model')} chi=${r.get('chi_usd')}")
+    r = goi_cong('xr30:donk-hinh', MODEL_CONG, 8000, body, KEY)
+    tong += float(r.get('chi_usd') or 0); ghi_tien(ID, MODEL, float(r.get('chi_usd') or 0)); 
     k = [b for b in re.findall(r'```[a-zA-Z]*\n(.*?)```', r['kq'], re.S) if 'def hinh' in b]
-    return max(k, key=len) if k else r['kq']
+    return sua_nhanh(max(k, key=len) if k else r['kq'])
 def tu_so(m, p):   # tệp chỉ có hinh_khoi(h) (dựng theo khối của sổ chi-tiet.json): lấy mọi khối của chi tiết đó ở tư thế gốc
     from khoi_chung import nap_goc
     t = nap_goc()[1][os.path.basename(p)[:-3]]
@@ -190,6 +309,25 @@ TAM = [(HB[i]+HB[i+3])/2 for i in range(3)]
 # Bỏ ép: tâm + cỡ tham khảo lấy từ 'bao', bỏ dòng "Sổ: tấm phẳng" + danh sách khối khỏi đề, thêm lời dặn dựng vỏ theo ảnh.
 VO = json.load(open(os.path.join(D, 'vo-bao.json'))).get(ID)
 if VO: HB = list(VO['bao']); TAM = [(HB[i]+HB[i+3])/2 for i in range(3)]; print('VỎ: bỏ ép tấm phẳng, bao', HB)
+# BẢN SAO (anh 08/12/2026: "chi tiết đối xứng là đối tượng riêng, mirror lại bản gốc là xong; bánh xe 4 cái cũng thế"):
+# mọi khối sổ của chi tiết cùng cỡ với khối đầu → AI chỉ dựng MỘT bản (khối đầu), máy nhân các bản còn lại thành khối riêng
+# (bên kia xe = gương qua mặt giữa y=0, cùng bên = dời). Bánh xe / chi tiết có 'nhan' (6goc…) sổ đã khai một góc, ghép xe tự nhân.
+def ban_sao(i):
+    from khoi_chung import nap_goc, khoi1
+    t = nap_goc()[1].get(i)
+    if not t or len(t['khoi']) < 2: return None, []
+    bb = [khoi1(h).bounding_box() for h in t['khoi']]
+    s0, c0 = tuple(bb[0].size), bb[0].center(); out = []
+    for b in bb[1:]:
+        if max(abs(x - y) for x, y in zip(tuple(b.size), s0)) > 1: return None, []   # có khối khác cỡ → không phải bản sao, dựng cả cụm như cũ
+        c = b.center(); g = abs(c0.Y) > 1 and c.Y * c0.Y < 0   # khác bên xe → gương
+        out.append((g, round(c.X - c0.X, 3), round(c.Y - (-c0.Y if g else c0.Y), 3), round(c.Z - c0.Z, 3)))
+    if any(dx and dz and not dy for _, dx, dy, dz in out): return None, []   # xếp vòng quanh trục (vấu lốp…) → bản sao phải XOAY, dời thẳng sai hướng → dựng cả bộ như cũ
+    return [round(v) for v in (*bb[0].min, *bb[0].max)], out
+BAN = []
+if not VO and '--ca-bo' not in a:
+    HB1, BAN = ban_sao(ID)
+    if BAN: HB = HB1; TAM = [(HB[i]+HB[i+3])/2 for i in range(3)]; print(f'BẢN SAO: dựng 1 bản (bao {HB}), máy nhân {len(BAN)} bản còn lại ({sum(b[0] for b in BAN)} gương)')
 
 SOAT = int(a[a.index('--soat') + 1]) if '--soat' in a else 0
 OUT = os.path.join(D, 'hinh-donk'); HAU = f'{"-" + MODEL if MODEL != "sonnet" else ""}{"-anh" if ANH else ""}'
@@ -197,7 +335,7 @@ def chup(p):
     import subprocess; from build123d import export_stl
     stl = p[:-3] + '.stl'; png = p[:-3] + '.png'; export_stl(nap(p), stl)
     from khoi_chung import xuat_son; son = xuat_son(p)   # vùng đỏ / kính / đèn → chup-stl tô đúng màu trên ảnh chấm
-    subprocess.run(['/Applications/Blender.app/Contents/MacOS/Blender', '-b', '-P', os.path.join(D, 'chup-stl.py'), '--', stl, png], capture_output=True, env={**os.environ, 'CHUP_SON': son}); os.unlink(stl)
+    subprocess.run(['/Applications/Blender.app/Contents/MacOS/Blender', '-b', '-P', os.path.join(D, 'chup-stl.py'), '--', stl, png], capture_output=True, env={**os.environ, 'CHUP_SON': son}, timeout=180); os.unlink(stl)   # Blender từng treo 4 giờ (dien-tu.1.a, 08/12/2026) → hạn 3 phút, quá thì TimeoutExpired: lượt đó coi như lỗi, không treo cả luồng
     for x in filter(None, son.split(';')): os.unlink(x.split('=', 1)[1])
     return png
 def lech_ve(s, tam, co_ref):
@@ -209,6 +347,7 @@ def dung(ten, mo_ta, anh, tam, co_ref, ra):
     ANH = anh
     de = (f"Viết tệp Python build123d cho chi tiết '{ten}' của xe XR-30. Đơn vị mm. Tệp phải có hàm hinh() trả về một khối (Part/Compound).\n"
           f"Được import 'from _chung import *' và 'from _ong_phong import *' (mã bên dưới). Chỉ trả MỘT khối ```python```.\n"
+          f"MÃ: chỉ dùng tên có trong THƯ VIỆN dưới đây, build123d, hoặc tự định nghĩa ngay trong tệp; không dùng ký tự × ÷ – trong biểu thức; gọi hàm thư viện đúng tham số như mã của nó.\n"
           f"build123d 0.14: đùn mặt phẳng dùng HÀM extrude(mat, amount=..., dir=...), KHÔNG dùng phương thức .extrude() của Face/Sketch (đòi direction → lỗi).\n"
           f"MÀU: chỗ trên ảnh có sơn ĐỎ / đèn đỏ-vàng / ô kính (khác màu thân) thì thêm hàm son() trả dict {{'do' | 'vang' | 'kinh' | 'den': khối}} — khối bao đúng vùng đó (sẽ cắt với thân để tô màu ảnh chấm). Không có thì bỏ qua.\n"
           f"ĐẶC TẢ (ảnh kèm theo là bản vẽ mẫu. ẢNH LÀ CHUẨN: chỗ nào chữ khác ảnh thì theo ẢNH; đếm kỹ từng lỗ, hàng trên ảnh trước khi viết):\n{mo_ta}\n"
@@ -221,7 +360,7 @@ def dung(ten, mo_ta, anh, tam, co_ref, ra):
             if not l: break
             de += f"\n\nBản trước:\n```python\n{ma}\n```\nSAI VỊ TRÍ: hộp bao ra {b}, tâm phải ở {tam}. Dời khối, giữ cỡ theo ảnh."
         except Exception: e = traceback.format_exc()[-1500:]; print(f'  [{ten}] vòng {v+1}: lỗi', e.splitlines()[-1]); de += f"\n\nBản trước:\n```python\n{ma}\n```\nLỗi:\n{e}\nSửa lại."
-    for v in range(SOAT if anh else 0):
+    for v in range((0 if '--cham-con' in a and ten != ID else SOAT) if anh else 0):   # chấm con thay cho soát ở phần con
         try: nap(ra)
         except Exception: break
         png = chup(ra)
@@ -255,15 +394,7 @@ def ke_hoach(ten, mo_ta, anh, co_ref, tam=None, sau_kh=0):
           "\"phan\": [{\"ten\": \"khung\", \"guong\": null (hoặc số thứ tự 0-based của phần mà phần này là ẢNH GƯƠNG qua mặt giữa xe — cặp trái/phải PHẢI khai guong, phần gương không cần mo_ta/vung), \"mo_ta\": \"mô tả hình học chi tiết của phần, kèm số đo\", \"noi\": \"các chi tiết nổi phần này phải có (lỗ, chữ, đèn, ống…)\", \"mm\": [x0,y0,z0,x1,y1,z1] (hộp của phần theo TOẠ ĐỘ TUYỆT ĐỐI mm của xe như trên, mỗi chiều dày tối thiểu đúng như bản vẽ — cùng hệ với số ghi trong mo_ta), \"vung\": [l,t,r,b] (tỉ lệ 0..1 trên ẢNH, khung chứa phần này ở hình chiếu rõ nhất)}]}")
     import time
     body = {'messages': [{'role': 'user', 'content': ([{'type': 'image', 'source': {'type': 'base64', 'media_type': 'image/jpeg', 'data': anh}}] if anh else []) + [{'type': 'text', 'text': nd}]}]}
-    for th in range(4):
-        try:
-            r = json.load(urllib.request.urlopen(urllib.request.Request('https://spy.on.tc/api/ai', method='POST',
-                headers={'authorization': f'Bearer {KEY}', 'content-type': 'application/json', 'user-agent': 'Mozilla/5.0 donk-hinh'},
-                data=json.dumps({'viec': 'xr30:donk-tach', 'model': MODEL_CONG, 'max_tokens': 3000, **body, 'bo_chinh_hang': True}).encode()), timeout=400)); break
-        except urllib.error.HTTPError as e:
-            if e.code not in (429, 500, 502, 503, 504, 520, 521, 522, 523, 524, 529) or th == 3: raise
-            if e.code in (429, 529): print('  QUÁ TẢI cổng', e.code, flush=True); time.sleep(30 * (th + 1)); continue
-            time.sleep(10 * (th + 1))
+    r = goi_cong('xr30:donk-tach', MODEL_CONG, 3000, body, KEY)
     global tong; tong += float(r.get('chi_usd') or 0); ghi_tien(ID + ':tach', MODEL, float(r.get('chi_usd') or 0))
     m = re.search(r'```json\s*(.*?)```', r['kq'], re.S) or re.search(r'(\{.*\})', r['kq'], re.S)
     return json.loads(m.group(1))
@@ -281,6 +412,24 @@ def cat_anh(png, vung, ra):
         subprocess.run(nen + [ra], check=True); return ra
     pho = ['(', png, '-crop', f'{x1 - x0}x{y1 - y0}+{x0}+{y0}', '+repage', '-resize', f'x{h}', ')']
     subprocess.run(nen + pho + ['-background', 'white', '-gravity', 'center', '+append', '+repage', ra], check=True); return ra
+def cham_con(ten, mau_png, py):
+    """Chấm MỘT phần con với ảnh mẫu khung đỏ của chính nó (sol). Trả (điểm, lý do, png). Ghi <ten>.cham.json."""
+    import shutil
+    try: png = chup(py)
+    except Exception as e: return 0, f'không chụp được: {e}', None
+    nd = (f"Ảnh 1 = bản vẽ mẫu (trái: toàn bản vẽ, phần cần xét nằm trong KHUNG ĐỎ; phải: phóng vùng khung). Ảnh 2 = bản dựng 3D CHỈ của phần '{ten}' (trái nhìn thẳng, phải chéo 3/4, chưa màu). "
+          "Chấm 0..10 bản dựng có khớp đúng PHẦN trong khung đỏ không: hình khối, chi tiết nổi (lỗ, gân, ống, tai), tỉ lệ. Tấm phẳng / hộp trơn thay vật có cấu trúc → tối đa 2; thiếu chi tiết chính → tối đa 4; 7+ khi đủ chi tiết chính, đúng đường bao. "
+          'Trả DUY NHẤT ```json``` {"diem": n, "ly_do": "≤25 từ", "sua": "các chỗ phải sửa, cụ thể, có số đo mm nếu đọc được"}')
+    body = {'messages': [{'role': 'user', 'content': [{'type': 'image', 'source': {'type': 'base64', 'media_type': 'image/jpeg', 'data': b64(f, 1000)}} for f in (mau_png, png)] + [{'type': 'text', 'text': nd}]}]}
+    try:
+        r = goi_cong('xr30:donk-cham-con', 'gpt-5.4', 2000, body, KEY, so_lan=2)
+        global tong; tong += float(r.get('chi_usd') or 0); ghi_tien(ten + ':cham-con', 'sol', float(r.get('chi_usd') or 0))
+        d = json.loads((re.search(r'```json\s*(.*?)```', r['kq'], re.S) or re.search(r'(\{.*\})', r['kq'], re.S)).group(1))
+    except Exception as e: return None, f'giám khảo lỗi {e}', png
+    return d.get('diem') or 0, (d.get('ly_do', '') + ' | SỬA: ' + d.get('sua', '')).strip(), png
+_VIEC = None
+def _chay_phan(j, ph): return _VIEC(j, ph)   # tiến trình fork kế thừa _VIEC (hàm lồng không pickle được)
+LUOT_CON = int(a[a.index('--luot-con') + 1]) if '--luot-con' in a else 2
 def xu(ten, mo_ta, anh_png, tam, co_ref, sau=0):
     """Dựng một chi tiết: tự tách nếu phức tạp (đệ quy ≤2 tầng), không thì dựng thẳng. Trả đường dẫn tệp .py."""
     ra = os.path.join(OUT, f'{ten}{HAU}.py'); anh = b64(anh_png) if anh_png else None
@@ -306,16 +455,33 @@ def xu(ten, mo_ta, anh_png, tam, co_ref, sau=0):
                     hj, hk = ph.get('hop') or [], P[k].get('hop') or []
                     if len(hj) == 6 == len(hk) and not isinstance(P[k].get('guong'), int) and all(abs(x - y) < 0.06 for x, y in ((hj[0], hk[0]), (hj[3], hk[3]), (hj[2], hk[2]), (hj[5], hk[5]), (hj[1], 1 - hk[4]), (hj[4], 1 - hk[1]))):
                         ph['guong'] = k; break
-            con = []
-            for j, ph in enumerate(kh['phan']):
+            def _phan(j, ph):
                 if sau == 0 and isinstance(ph.get('guong'), int) and ph['guong'] != j and ph['guong'] < len(kh['phan']) and not isinstance(kh['phan'][ph['guong']].get('guong'), int):
-                    con.append(('guong', ph['guong'])); print(f'  [{ten}.{chr(97 + j)}] = gương của .{chr(97 + ph["guong"])}'); continue
+                    print(f'  [{ten}.{chr(97 + j)}] = gương của .{chr(97 + ph["guong"])}'); return ('guong', ph['guong'])
                 h = ph['hop']; tc = [goc0[i] + (h[i] + h[i + 3]) / 2 * co[i] for i in range(3)]; cc = [max(10, 0.03 * co[i], (h[i + 3] - h[i]) * co[i]) for i in range(3)]
                 trung = [chr(97 + k) for k in range(j) if kh['phan'][k].get('vung') == ph.get('vung')] if ph.get('vung') else []
                 anh_con = cat_anh(MAU, ph['vung'], os.path.join(OUT, f'{ten}.{chr(97 + j)}{HAU}.mau.png')) if anh_png and ph.get('vung') else anh_png
                 mt = ("ẢNH: bên trái là TOÀN bản vẽ, phần cần dựng nằm trong KHUNG ĐỎ (khung chỉ gần đúng — tự đối chiếu với tên + mô tả phần để tìm đúng chỗ trên bản vẽ); bên phải là ảnh phóng vùng khung.\n"
-                      + (f"Khung này trùng khung phần .{', .'.join(trung)} — phần này là MỘT cái khác trong cụm đó, theo mô tả.\n" if trung else '') if anh_con and anh_con != anh_png else '') + f"Đây là PHẦN '{ph['ten']}' của chi tiết '{ten}' (chi tiết tổng: {mo_ta[:1500]}). Chỉ dựng đúng phần này:\n{ph['mo_ta']}" + (f"\nChi tiết nổi của phần (phải đủ): {ph['noi']}" if ph.get('noi') else '')
-                con.append(xu(f'{ten}.{chr(97 + j)}', mt, anh_con, tc, cc, sau + 1))
+                      + (f"Khung này trùng khung phần .{', .'.join(trung)} — phần này là MỘT cái khác trong cụm đó, theo mô tả.\n" if trung else '') if anh_con and anh_con != anh_png else '') + f"Đây là PHẦN '{ph['ten']}' của chi tiết '{ten}' (chi tiết tổng: {mo_ta[:1500]}). Chỉ dựng đúng phần này:\n{ph.get('mo_ta') or ph.get('ten', '')}" + (f"\nChi tiết nổi của phần (phải đủ): {ph['noi']}" if ph.get('noi') else '')
+                con = [xu(f'{ten}.{chr(97 + j)}', mt, anh_con, tc, cc, sau + 1)]
+                if '--cham-con' in a and anh_con and anh_con.endswith('.mau.png') and isinstance(con[-1], str):   # chấm riêng phần con; dưới 7 → dựng lại RIÊNG phần đó, giữ bản điểm cao nhất
+                    import shutil; tc_ = f'{ten}.{chr(97 + j)}'; pyc = con[-1]; lich = []
+                    for lv in range(LUOT_CON + 1):
+                        dm, ld, pg = cham_con(tc_, anh_con, pyc); lich.append({'luot': lv, 'diem': dm, 'ly_do': ld, 'png': pg}); print(f'  [{tc_}] chấm con lượt {lv}: {dm} · {ld[:150]}', flush=True)
+                        if pg: shutil.copy(pg, pyc[:-3] + f'.l{lv}.png'); shutil.copy(pyc, pyc[:-3] + f'.l{lv}.py')
+                        if dm is None or dm >= 7 or lv == LUOT_CON: break
+                        dung(tc_, mt + f"\nBẢN TRƯỚC BỊ CHẤM {dm}/10: {ld}\nMã bản trước:\n```python\n{open(pyc).read()[:6000]}\n```\nDựng lại cho khớp ảnh, sửa đúng các chỗ trên.", b64(anh_con), tc, cc, pyc)
+                    tot_ = max((x for x in lich if x['diem'] is not None), key=lambda x: x['diem'], default=None)
+                    if tot_ and os.path.exists(pyc[:-3] + f".l{tot_['luot']}.py"): shutil.copy(pyc[:-3] + f".l{tot_['luot']}.py", pyc)
+                    json.dump({'chon': tot_ and tot_['luot'], 'lich': lich}, open(pyc[:-3] + '.cham.json', 'w'), ensure_ascii=False, indent=1)
+                return con[-1]
+            import multiprocessing as _mp, concurrent.futures as _cf   # phần con chạy SONG SONG, mỗi phần một tiến trình fork (biến toàn cục ANH/tong không đè nhau)
+            SONG_CON = int(a[a.index('--song-con') + 1]) if '--song-con' in a else 4
+            if SONG_CON > 1 and len(kh['phan']) > 1:
+                global _VIEC; _VIEC = _phan
+                with _cf.ProcessPoolExecutor(min(SONG_CON, len(kh['phan'])), mp_context=_mp.get_context('fork')) as _ex:
+                    con = list(_ex.map(_chay_phan, range(len(kh['phan'])), kh['phan']))
+            else: con = [_phan(j, ph) for j, ph in enumerate(kh['phan'])]
             con = [os.path.basename(c) if isinstance(c, str) else c for c in con]
             con = [(c if isinstance(c, str) else ('guong', con[c[1]])) for c in con]
             open(ra, 'w').write("# GHÉP tự sinh bởi donk-hinh.py (tự tách) — mỗi phần con là một khối riêng để lắp ghép / rig.\nimport importlib.util, os\nfrom build123d import Compound, Plane, mirror\nY0 = " + repr(round(tam[1], 3)) + "  # mặt gương (giữa xe theo y)\nD = os.path.dirname(os.path.abspath(__file__))\nPHAN = "
@@ -348,18 +514,31 @@ if os.path.exists(ft): mo_ta0 += f"\nCÁC BẢN DỰNG TRƯỚC BỊ GIÁM KHẢ
 if os.path.exists(fn):
     mo_ta0 += f"\nDANH SÁCH CHI TIẾT NỔI ĐỌC TỪ ẢNH (PHẢI dựng đủ từng mục; vật 3D thì dựng đủ chiều sâu, không dựng tấm phẳng thay):\n{open(fn).read()[:2500]}"
 print('gốc', *hop(g))
+if BAN: mo_ta0 += (f"\nCHỈ DỰNG MỘT CÁI: chi tiết này có {len(BAN) + 1} cái giống nhau (ảnh có thể vẽ cả bộ). Chỉ dựng ĐÚNG MỘT cái, ở vị trí tâm {[round(t) for t in TAM]} "
+                    f"(cỡ ≈ {[HB[3]-HB[0], HB[4]-HB[1], HB[5]-HB[2]]} mm); máy tự nhân / soi gương các cái còn lại. Cấm dựng thêm bản sao.")
 kq = xu(ID, mo_ta0, MAU if ANH else None, TAM, [HB[3]-HB[0], HB[4]-HB[1], HB[5]-HB[2]])
+KQ1 = kq
+if BAN:   # bản AI dựng → <id>.mot.py; tệp chính = khung nhân bản (mỗi bản một khối riêng để lắp / rig)
+    KQ1 = kq[:-3] + '.mot.py'; os.replace(kq, KQ1)
+    open(kq, 'w').write("# BẢN SAO tự sinh bởi donk-hinh.py: .mot.py là MỘT cái AI dựng; các cái còn lại = gương qua y=0 (g) hoặc dời (dx,dy,dz).\n"
+                        "import importlib.util, os\nfrom build123d import Compound, Plane, Pos, mirror\nD = os.path.dirname(os.path.abspath(__file__))\n"
+                        f"MOT = {os.path.basename(KQ1)!r}\nBAN = {BAN!r}\n"
+                        "def _mot():\n    s = importlib.util.spec_from_file_location('mot_' + str(abs(hash(MOT))), os.path.join(D, MOT)); m = importlib.util.module_from_spec(s); s.loader.exec_module(m); return m\n"
+                        "def hinh():\n    g = _mot().hinh(); k = [g]\n    for gu, dx, dy, dz in BAN: k.append(Pos(dx, dy, dz) * (mirror(g, Plane.XZ) if gu else g))\n    return Compound(children=k)\n"
+                        "def son():\n    m = _mot()\n    if not hasattr(m, 'son'): return {}\n    r = {}\n    for kk, v in m.son().items():\n        r[kk] = Compound(children=[v] + [Pos(dx, dy, dz) * (mirror(v, Plane.XZ) if gu else v) for gu, dx, dy, dz in BAN])\n    return r\n")
+    print('nhân bản', len(BAN) + 1, 'cái:', *hop(nap(kq)))
 png = None
 try: png = chup(kq); print('ảnh cuối', png)
 except Exception as e: print('chụp lỗi', e)
 # Kết quả máy đọc (cho chế độ --models chấm): lệch tâm/cỡ so bản gốc, số khối, có tách không, tiền
 kqj = {'id': ID, 'model': MODEL, 'py': kq, 'png': png, 'tong_usd': tong}
 try:
-    s_ = nap(kq); b_ = hop(s_)[0]; co_g = [HB[3]-HB[0], HB[4]-HB[1], HB[5]-HB[2]]; co_d = [b_[3]-b_[0], b_[4]-b_[1], b_[5]-b_[2]]
+    s_ = nap(KQ1); b_ = hop(s_)[0]; co_g = [HB[3]-HB[0], HB[4]-HB[1], HB[5]-HB[2]]; co_d = [b_[3]-b_[0], b_[4]-b_[1], b_[5]-b_[2]]
     kqj.update(hop=b_, lech_tam=round(max(abs((b_[i]+b_[i+3])/2 - TAM[i]) for i in range(3)) / max(co_g), 4),
-               ti_co=round((co_d[0]*co_d[1]*co_d[2] / max(1, co_g[0]*co_g[1]*co_g[2])) ** (1/3), 3), so_phan=len(s_.solids()), tach=os.path.exists(kq[:-3] + '.tach.json'))
+               ti_co=round((co_d[0]*co_d[1]*co_d[2] / max(1, co_g[0]*co_g[1]*co_g[2])) ** (1/3), 3), so_phan=len(s_.solids()), tach=os.path.exists(KQ1[:-3] + '.tach.json') or os.path.exists(kq[:-3] + '.tach.json'), ban_sao=len(BAN))
 except Exception as e: kqj['loi'] = str(e)[:200]
 json.dump(kqj, open(kq[:-3] + '.kq.json', 'w'), ensure_ascii=False, indent=1)
+open(os.path.join(D, 'hinh-donk', 'thoi-gian.tsv'), 'a').write(f"{ID}\t{MODEL}\t{T0:.0f}\t{__import__('time').time():.0f}\n")   # thời gian mỗi lượt (bắt đầu, xong) → 3d.on.tc
 # xong một lượt → đẩy ngay dữ liệu lên 3d.on.tc (một lần ~9 s, theo sự kiện; trước chỉ đẩy khi lắp cụm nên trang đứng yên hàng giờ)
 try:
     import subprocess as _sp

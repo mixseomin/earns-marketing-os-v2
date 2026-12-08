@@ -28,6 +28,9 @@ const STUDIO = 'https://studio.on.tc';
 // THỤT CÂY (anh 02/11/2026 #1513 "trình bày ngu"): ▾ của khối con đứng thẳng dưới ẢNH kênh (nút 16 + khe 6), không cùng cột với ▾ của kênh;
 // mục trong khối thụt sâu thêm một nấc (└ dưới chữ của khối) — nhìn là ra ba tầng kênh → khối → mục.
 const THUT_NHOM = 22, THUT_MUC = 44;
+// tương tác bung dưới một mục (bình luận / trả lời của kênh seed) + thanh trang của chúng: └ đứng dưới CHỮ của mục cha
+// (qua └ 14 + ảnh 16 + khe), không đứng dưới ảnh — nhìn là ra nhóm con của mục đó (góp ý #2099)
+const THUT_TT = THUT_MUC + 40;
 const REPO = 'https://github.com/mixseomin/earns-marketing-os-v2/blob/main';
 
 type Dong = { loai: 'kenh'; k: KenhSp } | { loai: 'video'; k: KenhSp; v: VideoKenh }
@@ -144,12 +147,12 @@ export function TaiSanKenhSp({ kenh, kySocial = 7 }: { kenh: KenhSp[]; kySocial?
     { key: 'kenh', header: tieuDeKenh, align: 'left', width: 440, sortValue: (d) => d.k.ten,
       cell: (d) => {
         // Pager chung tự canh phải + lề trên 12 — bọc khung co theo nội dung, kéo lên lại để thanh trang nằm gọn trong dòng, canh dưới chữ của khối
-        if (d.loai === 'trang') return <span style={{ display: 'inline-block', marginLeft: THUT_MUC, marginTop: -12 }}>
+        if (d.loai === 'trang') return <span style={{ display: 'inline-block', marginLeft: d.khoa.startsWith('tt|') ? THUT_TT : THUT_MUC, marginTop: -12 }}>
           <Pager page={d.trang} pageCount={d.soTrang} total={d.tong} pageSize={d.co ?? CO_TRANG} onPage={(t) => datTrang(d.khoa, t)} /></span>;
         if (d.loai === 'tt') { const t = d.t;
-          return <span style={{ display: 'flex', alignItems: 'baseline', gap: 8, paddingLeft: THUT_MUC + 18, fontFamily: 'var(--font-sans)', minWidth: 0, whiteSpace: 'nowrap', fontSize: 11 }}>
+          return <span style={{ display: 'flex', alignItems: 'baseline', gap: 8, paddingLeft: THUT_TT, fontFamily: 'var(--font-sans)', minWidth: 0, whiteSpace: 'nowrap', fontSize: 11 }}>
             {/* góp ý #1990: phần chữ cùng bề rộng cố định như dòng kênh (O_CHU) để ô số đứng đúng cột */}
-            <span style={{ display: 'flex', alignItems: 'baseline', gap: 8, minWidth: 0, ...(t.o ? { width: O_CHU - THUT_MUC - 18, flex: 'none', overflow: 'hidden' } : { flex: 1 }) }}>
+            <span style={{ display: 'flex', alignItems: 'baseline', gap: 8, minWidth: 0, ...(t.o ? { width: O_CHU - THUT_TT, flex: 'none', overflow: 'hidden' } : { flex: 1 }) }}>
             <span style={{ color: 'var(--fg-4)' }}>└</span>
             <span style={{ color: 'var(--fg-3)', flex: 'none' }}>{t.ngay ? new Date(t.ngay).toLocaleString('en-GB', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' }) : '–'}</span>
             <span style={{ flex: 'none', color: t.traLoi ? 'var(--accent)' : 'var(--fg-2)' }}>{t.traLoi ? '↩ trả lời' : '💬 bình luận'}</span>

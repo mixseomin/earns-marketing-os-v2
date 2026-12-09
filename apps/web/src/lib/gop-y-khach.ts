@@ -8,6 +8,10 @@
 /** Trang công khai được góp ý không cần đăng nhập (người vào từ VN). */
 // mbt.on.tc (10/12/2026): ADMIN của công ty MBT không có tài khoản mos2 → gửi như khách; Dev đã đăng nhập mos2 vẫn gửi bằng tên thật (phiên mos2 đi trước).
 export const TRANG_KHACH = ['dantranh.on.tc', 'dantranh2.on.tc', 'mbt.on.tc'];
+/** Trang công khai mà NGOÀI VN phải GIẤU nút (luật riêng dantranh, anh 21/11/2026). KHÔNG gộp vào TRANG_KHACH: mbt.on.tc là hệ nội bộ, nút đã chỉ
+ *  hiện với Dev + ADMIN — giấu theo nước làm nút biến mất ngay sau khi hiện với người vào qua VPN / ngoài VN (anh 10/12/2026 "Nút gopy biến mất ngay sau khi hiện").
+ *  Ngoài VN mà không có phiên mos2 thì hòm tự hiện thẻ "cần đăng nhập" (có chữ, không im lặng). */
+export const TRANG_AN_NGOAI_VN = ['dantranh.on.tc', 'dantranh2.on.tc'];
 /** Nước được thấy nút / góp ý trên trang công khai. */
 export const NUOC_KHACH = ['VN'];
 export const COOKIE_KHACH = 'mos2-gop-y-khach';

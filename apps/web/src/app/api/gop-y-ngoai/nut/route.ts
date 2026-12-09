@@ -3,7 +3,7 @@
 // NẠP SẴN (anh 21/11/2026 "nút góp ý bấm vào mãi mới load"): iframe dựng ẩn lúc trang rảnh — bấm chỉ còn hiện hòm, không tải nguội
 // cả trang mos2 (~880 KB JS + dựng React) mỗi lần bấm; hòm đóng thì ẨN iframe, lần sau mở lại tức thì. Trang hiện tại gửi kèm mỗi lần mở
 // (trang một-trang đổi URL sau khi iframe đã nạp).
-// Trang khai window.__nguCanhTrang = () => string (chỗ đứng, chế độ…), window.__chupTrang = () => dataURL (khung hình canvas) và
+// Trang khai window.__nguCanhTrang = () => string (chỗ đứng, chế độ…) và (KHÔNG còn chụp khung hình trang — anh 10/12/2026 xoá lựa chọn kèm ảnh màn hình)
 // window.__anhNgoaiTrang = () => [dataURL] (ảnh thật đã chọn — castle 📷, trang tự tải sẵn) — đọc lúc bấm mở; hiện thành ảnh đính kèm trong hòm (tải lên R2 như ảnh chụp trang).
 // Không đuôi .js + no-store: zone Cloudflare on.tc giữ .js 30 ngày.
 import { nuocDuocKhach, TRANG_KHACH } from '@/lib/gop-y-khach';
@@ -25,7 +25,7 @@ const JS = `(() => {
     document.body.appendChild(khung);
   }
   function hien(co) { if (!khung) return; khung.style.visibility = co ? 'visible' : 'hidden'; khung.style.pointerEvents = co ? 'auto' : 'none'; }
-  function guiMo() { if (!cho || !sanSang || !khung) return; khung.contentWindow.postMessage({ loai: 'gop-y:mo', trang: location.href, nguCanh: cho.nguCanh, anh: cho.anh, anhThem: cho.anhThem, coKhung: typeof window.__chupKhungTrang === 'function' }, GOC); }   // GIỮ cho tới khi đóng: iframe nạp lại (thẻ "cần đăng nhập" → hòm thật sau khi đăng nhập) báo san-sang lần nữa thì gửi lại
+  function guiMo() { if (!cho || !sanSang || !khung) return; khung.contentWindow.postMessage({ loai: 'gop-y:mo', trang: location.href, nguCanh: cho.nguCanh, anh: cho.anh, anhThem: cho.anhThem }, GOC); }   // GIỮ cho tới khi đóng: iframe nạp lại (thẻ "cần đăng nhập" → hòm thật sau khi đăng nhập) báo san-sang lần nữa thì gửi lại
   // BÁO CHỜ Ở TRANG NGOÀI (dantranh 28/11/2026, laptop "bấm Góp ý đơ cả trang"): iframe chỉ HIỆN + nhận chuột khi hòm báo 'gop-y:da-mo'.
   // Trước đó bấm là hiện ngay khung trong suốt phủ màn: hòm còn đang nạp (máy chậm) hoặc không dựng được (phiên hết hạn) → trang đứng hình,
   // không một dòng báo. Giờ: dải báo nhỏ có ✕ trong lúc chờ, quá 20 giây thì báo lỗi; Esc luôn đóng.
@@ -48,7 +48,6 @@ const JS = `(() => {
     dangMo = true;
     cho = { nguCanh: '', anh: null, anhThem: [] };
     try { cho.nguCanh = String(window.__nguCanhTrang ? window.__nguCanhTrang() : '').slice(0, 1000); } catch (e) { console.warn('[gop-y] ngữ cảnh trang lỗi', e); }
-    try { cho.anh = window.__chupTrang ? window.__chupTrang() : null; } catch (e) { console.warn('[gop-y] chụp trang lỗi', e); }
     try { cho.anhThem = window.__anhNgoaiTrang ? [].concat(window.__anhNgoaiTrang() || []).filter((u) => typeof u === 'string' && u.startsWith('data:image/')).slice(0, 5) : []; } catch (e) { console.warn('[gop-y] ảnh ngoài lỗi', e); }
     tao(); guiMo();   // chưa nạp xong thì gửi lúc iframe báo 'gop-y:san-sang'; iframe hiện khi hòm báo 'gop-y:da-mo'
     baoTrang('⏳ Đang mở hòm góp ý…');
@@ -65,30 +64,9 @@ const JS = `(() => {
     if (d.loai === 'gop-y:da-mo') daMo();
     if (d.loai === 'gop-y:dong') dong();
     if (d.loai === 'gop-y:dem') { dem = d; to(); }
-    if (d.loai === 'gop-y:chup') chup();
   });
-  // 📷 CHỤP TRANG TRONG LUỒNG GÓP Ý (anh 25/11/2026): nút 💬 mở thẳng hòm, không hỏi chụp; muốn kèm ảnh thì bấm 📷 Chụp trang trong hòm →
-  // trang tự vẽ được khung hình (__chupKhungTrang, canvas) → ẩn hòm, vẽ khung, hiện lại hòm kèm ảnh. Trang không có khung thì hòm trong
-  // iframe TỰ xin quyền chụp tab ngay lúc bấm 📷 (nhung/gop-y/page.tsx) — xin ở trang cha này sau tin postMessage thì Chrome báo
-  // «Invalid state» vì cú bấm nằm trong iframe (worlds 25/11/2026), nên ở đây KHÔNG gọi getDisplayMedia nữa.
-  let dangChup = false;
-  const veXong = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-  async function chup() {
-    if (dangChup || !khung) return;
-    dangChup = true;
-    let anh = null, loi = '';
-    try {
-      if (!window.__chupKhungTrang) throw new Error('trang không tự chụp được');
-      hien(false); await veXong();
-      anh = window.__chupKhungTrang();
-      if (!(typeof anh === 'string' && anh.startsWith('data:image/'))) throw new Error('trang trả khung rỗng');
-    } catch (e) { loi = (e && e.message) || 'đã huỷ'; anh = null; }
-    dangChup = false;
-    if (dangMo) { hien(true); try { khung.focus(); } catch (e) {} }
-    khung.contentWindow.postMessage({ loai: 'gop-y:anh-chup', anh, loi }, GOC);
-  }
   // NÚT CHUẨN (packages/gop-y/src/nut.ts, anh 25/11/2026): AI đang làm → sáng nhấp nhô · có việc kẹt → chấm tròn đỏ góc · chờ ý kiến → số đỏ.
-  // Số do hòm trong iframe đếm (60 giây một lần) rồi gửi 'gop-y:dem'; tô mọi nút [data-gop-y-mo] / [data-gop-y-nut] (nút tự gắn bằng moGopYMos2 thì khai data-gop-y-nut).
+  // Số do hòm trong iframe đếm (60 giây một lần) rồi gửi 'gop-y:dem'; tô mọi nút [data-gop-y-mo] / [data-gop-y-nut] (castle·worlds bỏ data-gop-y-mo để mở qua menu).
   let dem = null;
   const css = document.createElement('style'); css.textContent = __GY_NUT_CSS__; document.head.appendChild(css);
   function to() {

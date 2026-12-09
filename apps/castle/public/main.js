@@ -16,7 +16,7 @@ import { taoBanDo } from './bando.js';
 import { dungNgua, dungXe } from './phuongtien.js';
 import { napNguoi3d, taoNguoi3d } from './nguoi3d.js';
 import { taoDiBo } from './dibo.js';
-import { ganGopY, chupCanvas } from './gopy.js';
+import { ganGopY } from './gopy.js';
 
 const $ = (id) => document.getElementById(id);
 const thamSo = new URLSearchParams(location.search);
@@ -732,7 +732,7 @@ function veBanDo(now) {
 }
 
 // góp ý: hộp gopy.js, kèm ảnh khung hình + ngữ cảnh chỗ đứng
-const gopY = ganGopY({ nut: $('b-gy'), tieuDe: 'Góp ý cho lâu đài', chupAnh: () => chupCanvas(renderer.domElement, () => composer.render()), nguCanh: () => {
+const gopY = ganGopY({ nut: $('b-gy'), tieuDe: 'Góp ý cho lâu đài', nguCanh: () => {
   const p = than.translation();
   return `Lâu đài h=${HAT} · ${cheDo === 'di' ? `đi bộ tại (${p.x.toFixed(1)}, ${p.y.toFixed(1)}, ${p.z.toFixed(1)}) hướng ${(di.yaw * 180 / Math.PI).toFixed(0)}° · góc nhìn ${di.gocNhin === 3 ? 'sau lưng' : 'mắt'}` : 'toàn cảnh'} · giờ game ${gioGame.chu()} · ${quan.trong(p.x, p.z) ? 'trong quán · ' : ''}${innerWidth}×${innerHeight}${CHAM ? ' cảm ứng' : ''}`;
 } });

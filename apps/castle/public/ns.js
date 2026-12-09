@@ -1396,7 +1396,7 @@ function viTriThat() {
   ds.push(`điểm giữa màn ${ll(g.x, g.z)} (${g.ten})`);
   return 'VỊ TRÍ: ' + ds.join(' · ');
 }
-const hopGopY = ganGopY({ nut: $('b-gy'), tieuDe: 'Góp ý cho Neuschwanstein', anhNgoai: () => aq.daChonAnh(), chupAnh: () => chupCanvas(renderer.domElement, () => renderer.render(scene, camera)), nguCanh: () => {
+const hopGopY = ganGopY({ nut: $('b-gy'), tieuDe: 'Góp ý cho Neuschwanstein', anhNgoai: () => aq.daChonAnh(), nguCanh: () => {
   const p = di?.dang ? di.viTri() : null, ph = p && noiThat ? noiThat.phongTai(p.x, p.y - 0.9, p.z) : null;
   const vt = viTriThat(), nen = `Neuschwanstein · ${p ? `đi bộ, mô hình x ${p.x.toFixed(1)} y ${p.y.toFixed(1)} z ${p.z.toFixed(1)} · khu ${ph ? ph.ten : khuTai(p.x, p.z)}` : dangSo ? 'so ảnh thật' : 'toàn cảnh'} · ${innerWidth}×${innerHeight}`;
   return [vt, nen, (aq?.nguCanh(400 - vt.length - nen.length - 8) || '').trim()].filter(Boolean).join(' · '); // hòm chuẩn cắt ngữ cảnh trang ở 400 ký tự: vị trí trước, mã ảnh thật lấy phần còn lại (ảnh vẫn đính đủ)
@@ -1874,6 +1874,6 @@ ve();
 if (NHUNG) parent.postMessage({ loai: 'c3:san-sang' }, location.origin); // khung cách 3 dựng xong hẳn mới báo trang chính
 { // 🧭 KIỂM: dữ liệu đánh giá (trạng thái khối + kết quả kiểm kê từng mặt) — có ở cả hai cách; cách 3 tự bật
   const [TT, KQ] = await Promise.all([`${ten}-cach3-trang-thai`, `${ten}-kiem-ke-kq`].map((f) => fetch(`./du-lieu/${f}.json`, { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : {})).catch(() => ({}))));
-  const dg = ganDanhGia({ THREE, scene, camera, dom: renderer.domElement, nut: $('b-kiem'), dsKhoi, CUA, KIEM_KE, CUA_SO, TT, KQ: KQ.mat || {}, trongDa, datThat, diemTaiAnh, lau: ten });
+  const dg = ganDanhGia({ THREE, scene, camera, dom: renderer.domElement, nut: $('b-kiem'), dsKhoi, CUA, KIEM_KE, CUA_SO, TT, KQ: KQ.mat || {}, trongDa, datThat, diemTaiAnh });
   if (CACH === '3' || dg.nho) dg.batTat(true); window.__ns.danhGia = dg;
 }

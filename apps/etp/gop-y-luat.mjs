@@ -2220,4 +2220,7 @@ export const LUAT = [
   { card: 'bao-ngay-doi-0712', tep: 'apps/xuong-video/scripts/ethopex/so-ngay.py', co: 'doi = {"theo_ngay": dn, "thang": thang(dn)}', vi: 'tin 📊 báo cáo ngày: bảng + tháng của CẢ ĐỘI (anh 07/12/2026 "Thay đổi để báo cáo tháng của cả đội")' },
   { card: 'bao-ngay-doi-0712', tep: 'apps/xuong-video/scripts/ethopex/so-ngay.py', co: 'EA.doc_het("/api/v1/report", {"filters": {}, "metric_conditions": [], **body}, 120)["rows"] if doi else bc(body)', vi: 'số đội đọc report KHÔNG lọc tài khoản nhà; số nhà vẫn qua cổng lọc' },
   { card: 'plan-bu-0512', tep: 'apps/etp/hang_phieu.py', co: '"plan_bu": bu_plan()', vi: 'nhịp đồng bộ 10 phút gọi vòng bù plan Tạo mới của etp2 — phiếu chết lúc dựng thì plan gửi phim kế tiếp cho đủ số camp (anh 05/12/2026)' },
+  { card: 'nc-camp-moi-0912', tep: 'apps/etp/lich-gio.py', co: "nc_giu = {int(c) for c in q(\"select camp_id from etp.lich_tat where khung = 'nc'\").split() if c.isdigit()}", vi: 'camp nghỉ NC KHÔNG bật lại (anh 09/12/2026 "thay đổi việc bật lại camp cũ")' },
+  { card: 'nc-camp-moi-0912', tep: 'apps/etp/lich-gio.py', cam: '07:00 mai máy tự bật lại', vi: 'tin NC không còn hứa bật lại' },
+  { card: 'nc-camp-moi-0912', tep: 'apps/etp/luot2.py', mot: 'SQL_UV_NC = ', vi: 'creative camp NC lên camp ★ ROAS mới qua lượt 2 (nguồn nc, khung 07:00)' },
 ];

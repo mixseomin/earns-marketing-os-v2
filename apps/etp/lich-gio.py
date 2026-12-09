@@ -111,6 +111,11 @@ def main():
     try: giu = {int(c) for c in q("select camp_id from etp.lich_tat where giu_toi > now()").split() if c.isdigit()}
     except Exception: giu = set()
     dang_tat = {c: t for c, t in dang_tat.items() if c not in giu}
+    # NC KHÔNG BẬT LẠI (anh 09/12/2026 23:18 VN "thay đổi việc bật lại camp cũ mà sẽ dùng creative camp đó để lên vào camp mới"): camp nghỉ NC nằm sổ tới khi
+    # luật 24 giờ bỏ ra; creative của nó lên camp ★ ROAS mới qua apps/etp/luot2.py (nguồn 'nc', khung 07:00)
+    try: nc_giu = {int(c) for c in q("select camp_id from etp.lich_tat where khung = 'nc'").split() if c.isdigit()}
+    except Exception: nc_giu = set(dang_tat)   # đọc sổ lỗi → không bật gì lượt này
+    dang_tat = {c: t for c, t in dang_tat.items() if c not in nc_giu}
     can_bat = [c for c, t in dang_tat.items() if (not bat_lich or (on(t, k_nay) and on(t, k_toi))) and not dung_khan]
     # BÁO TRƯỚC: lượt này không đổi gì nhưng lượt KẾ (sau CHU_KY phút) sẽ tạm dừng / bật lại hàng loạt → báo một lần cho mỗi lần chuyển khung
     vn2 = vn + dt.timedelta(minutes=CHU_KY); k2_nay, k2_toi = khung(vn2), khung(vn2 + dt.timedelta(minutes=TRUOC_PHUT))
@@ -167,7 +172,7 @@ def main():
 # Hôm tiếp sẽ bật lại và theo dõi. Nếu vẫn ko mua thì off hẳn"). Mọi camp, kể cả ★ ROAS. Sổ etp.cau_hinh 'nc' = {camp: {tt, ngay[], ns_truoc, luc, bat?, ket?}}.
 #   1. NGHỈ (15–21h VN, lúc hôm nay đã chạy ≥ 8 giờ): camp ACTIVE, lãi các ngày đã khép TRƯỚC hôm qua > $0, hôm qua (ngày khép) chi < NC_CHI × NS
 #      và hôm nay tới giờ chi < NC_CHI × NS → hạ về $NC_NS nếu NS > $NC_NS, tạm dừng, vào etp.lich_tat (khung 'nc', giu_toi = 07:00 VN hôm sau)
-#      → lượt lịch giờ hôm sau tự bật lại như camp tạm dừng vì lịch.
+#      → KHÔNG bật lại (anh 09/12/2026): creative lên camp ★ ROAS mới khung 07:00 qua apps/etp/luot2.py nguồn 'nc'.
 #   2. THEO DÕI: thấy camp đã bật lại → ghi ngày bật (UTC); ngày đó khép mà chi vẫn < NC_CHI × NS → tắt hẳn (lam-ethopex tat-loat, luật 'NC (…)');
 #      chi lại → xong, camp chạy tiếp ở NS mới. Ngày nghỉ NC miễn D24 (luat-ethopex.py đọc sổ này) — không thì D24 tắt hẳn trước khi kịp bật lại.
 NC_CHI, NC_NS, NC_GIO = 0.10, 10, (15, 21)
@@ -187,7 +192,7 @@ def luat_nc(vn, dung_khan=False):
             if not e.get("bat"):
                 if lich == "t": continue
                 if t == "ACTIVE": e["bat"] = hn.isoformat(); doi = True
-                else: e.update(tt="xong", ket=f"không được bật lại ({t})"); doi = True
+                else: e.update(tt="xong", ket=f"không bật lại ({t}) — creative lên camp mới (luot2 nguồn NC)"); doi = True
                 continue
             if hn <= dt.date.fromisoformat(e["bat"]): continue   # ngày bật lại chưa khép
             chi = float(q(f"select coalesce((select chi from etp.so_ngay where camp_id = {c} and ngay = '{e['bat']}'), 0)") or 0)
@@ -245,7 +250,7 @@ def luat_nc(vn, dung_khan=False):
         ghi("nc_nghi", [int(x[0]) for x in ok_ds], f"NC · ngừng chi: về ${NC_NS} (nếu cao hơn) + tạm dừng tới 07:00 hôm sau, bật lại theo dõi 1 ngày")
         bao_tg(f"⏸ <b>LUẬT NC — NGHỈ {len(ok_ds)} camp ngừng chi</b> (trước có lãi, hôm qua + hôm nay chi &lt; {NC_CHI:.0%} ngân sách)\n"
                + "\n".join(f"#{c} · lãi trước ${lai} · hôm qua ${qua} · nay ${nay}{ha} · {ten[:40]}" for c, ten, ns, lai, qua, nay, ha in ok_ds[:20])
-               + "\n<i>07:00 mai máy tự bật lại; ngày đó vẫn không chi thì tắt hẳn.</i>")
+               + "\n<i>Không bật lại camp này: creative của nó lên camp ★ ROAS mới khung 07:00 (lượt 2 nguồn NC).</i>")
 
 def luu_nc(so):
     q(f"""insert into etp.cau_hinh (khoa, gia_tri, ghi, ai) values ('nc', $J${json.dumps(so, ensure_ascii=False)}$J$::jsonb, 'sổ luật NC (ngừng chi) — máy lich-gio ghi', 'lich-gio.py')

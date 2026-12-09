@@ -187,7 +187,15 @@ submit)
         worlds) dir=/opt/worlds ;;
         dantranh) dir=/opt/dantranh ;;
         etp2) dir=/opt/etp2 ;;   # repo riêng từ 27/11/2026 (#1913 nộp bị chặn)
-        *) echo "submit #$id bị chặn: chưa biết thư mục deploy của repo $repo trên box3 để kiểm commit (thêm vào scripts/gop-y.sh)." >&2; exit 1 ;;
+        3d) dir=/opt/3d ;;
+        *)
+          # Repo mới không cần thêm tay: tên hợp lệ + /opt/<repo> có .git hoặc .ban-dung là đủ.
+          if [[ "$repo" =~ ^[A-Za-z0-9._-]+$ ]] && [ "$repo" != . ] && [ "$repo" != .. ] \
+             && { [ -e "/opt/$repo/.git" ] || [ -e "/opt/$repo/.ban-dung" ]; }; then
+            dir="/opt/$repo"
+          else
+            echo "submit #$id bị chặn: chưa biết thư mục deploy của repo $repo trên box3 để kiểm commit (thêm vào scripts/gop-y.sh)." >&2; exit 1
+          fi ;;
       esac
       if [ ! -e "$dir/.git" ] && [ -f "$dir/.ban-dung" ]; then
         # Lên bản bằng rsync, không có git: commit đang chạy = chữ đầu dòng đầu .ban-dung

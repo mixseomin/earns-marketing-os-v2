@@ -101,7 +101,7 @@ async function proxyAmazon() {
   if (!key) return null;
   let r = null;
   for (let i = 0; i < 4 && !r?.success; i++) {   // vừa đổi IP thì SuiProxy khoá đổi ~60 giây ("thử lại sau N giây") → chờ đúng chừng đó
-    r = await (await fetch(`https://api.suiproxy.com/api/proxy/get-new-proxy?api_key=${key}`, { signal: AbortSignal.timeout(20_000) })).json().catch(() => null);
+    try { r = await (await fetch(`https://api.suiproxy.com/api/proxy/get-new-proxy?api_key=${key}`, { signal: AbortSignal.timeout(20_000) })).json(); } catch { r = null; }
     const cho = Number(String(r?.message ?? '').match(/(\d+)\s*giây/)?.[1] ?? 0);
     if (!r?.success && cho > 0 && cho <= 90) await new Promise((ok) => setTimeout(ok, (cho + 2) * 1000)); else if (!r?.success) break;
   }

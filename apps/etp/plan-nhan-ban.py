@@ -218,10 +218,11 @@ def doc_du_lieu(so, muc=None):
     # Cùng điều kiện phim_cam (khoá có trong object sổ KHOA_PHIM_CAM); đọc lỗi → dừng plan, không coi là không cấm.
     cam = {int(r[0]) for r in q(f"select k from xv_khoa_ngoai, jsonb_object_keys(gia_tri) k where ten = '{CG.KHOA_PHIM_CAM}' and jsonb_typeof(gia_tri) = 'object'") if r[0].strip().isdigit()}
     thang = {int(x) for x in CG.phim_doi_thang()} if L["nguon_doi"] == "doi_thang" else set()
-    def qua_cong(p):   # cùng điều kiện cổng lên camp cong.kiem: sổ phim cấm + chỉ Âu-Mỹ (trừ miễn) — không gọi ly_au_my vì nó chấm AI phim chưa chấm
-        if L["nguon_doi"] == "doi_thang" and p not in thang: return "không phải phim Đội thắng"
+    def qua_cong(p, la_doi=True):   # cùng điều kiện cổng lên camp cong.kiem: sổ phim cấm + chỉ Âu-Mỹ (trừ miễn) — không gọi ly_au_my vì nó chấm AI phim chưa chấm
+        # áp cho CẢ camp nhà (góp ý #2112: phim 73388 hoat_hinh có camp nhà lãi lọt plan 06–08/12 → dòng "lỗi 1" mỗi ngày); camp nhà chưa chấm nhóm giữ lại — cổng tự chấm lúc lên
+        if la_doi and L["nguon_doi"] == "doi_thang" and p not in thang: return "không phải phim Đội thắng"
         if p in cam: return "sổ phim cấm"
-        if p in mien or nhom.get(p) in CG.NHOM_DUOC: return None
+        if p in mien or nhom.get(p) in CG.NHOM_DUOC or (not la_doi and not nhom.get(p)): return None
         return f"nhóm gốc {nhom.get(p) or 'chưa chấm'}"
     S3 = "select camp_id, sum(chi) chi, sum(thu) thu from etp.{t} where ngay >= current_date-3 and ngay < current_date group by 1"
     SN = "select camp_id, sum(chi) chi, sum(thu) thu from etp.{t} where ngay = current_date group by 1"
@@ -235,9 +236,9 @@ def doc_du_lieu(so, muc=None):
             from etp.{t} c join s using(camp_id) left join h using(camp_id) left join etp.thu_vien_phim p on p.content_id = c.content_id
             left join etp.bai_cr b on b.creative_id = etp.creative_cua(c.creative_id, c.ten)
             where s.chi >= {float(L["goc_chi_min"])} and s.thu > s.chi and c.trang_thai = 'ACTIVE' and c.content_id is not null{loc}"""):
-            if la_doi:
-                ly = bo_doi.get(int(r[0])) if int(r[0]) in bo_doi else qua_cong(int(r[0]))
-                if ly: bo_doi[int(r[0])] = ly; continue
+            k = (int(r[0]), la_doi)
+            ly = bo_doi.get(k) if k in bo_doi else qua_cong(int(r[0]), la_doi)
+            if ly: bo_doi[k] = ly; continue
             goc.append(dict(phim=int(r[0]), camp=int(r[1]), bo=r[2], chi=float(r[3]), thu=float(r[4]), chi_h=float(r[5]), thu_h=float(r[6]),
                             kd=kl.get(bp.mien(r[7]), "?"), ten=r[8], doi=la_doi, lai=float(r[4]) - float(r[3])))
     muc7 = {float(r[0]): (float(r[1]), float(r[2])) for r in q("""with s as (select camp_id, sum(chi) chi, sum(thu) thu from etp.so_ngay
@@ -306,7 +307,7 @@ def lap(so, ns, muc=None, tran=None):
         muc7=[dict(muc=m, chi=round(muc7[m][0]), roi=roi(*muc7[m]), nhan=m in muc_w) for m in muc if m in muc7],
         bo=[dict(bo=b, ten=ten_bo(b), dang=bo_dem[b], them=sum(p["bo"] == b for p in plan)) for b in sorted(bo_dem)],
         goc_n=len(goc), goc_doi=sum(x["doi"] for x in goc), phim_doi=len({x["phim"] for x in goc if x["doi"]}), da_nb=len(da),
-        bo_doi=[dict(phim=p, ly=ly) for p, ly in sorted(bo_doi.items())],
+        bo_doi=[dict(phim=p, ly=("" if d else "camp nhà · ") + ly) for (p, d), ly in sorted(bo_doi.items())],
         luat=[dict(khoa=x["khoa"], gia_tri=x["gia_tri"], mo_ta=x["mo_ta"], anh=x["anh"], ngay=x["ngay"]) for x in SO_LUAT],
         tran_n=max(-(-int(so * tran * 100) // 100), 1), khung=f"{k:%H:%M %d/%m}", phut=phut, dang_sx=sx,
         bat_dau_truoc=f"{c - dt.timedelta(minutes=phut + L['chot_truoc_phut']):%H:%M}")
@@ -339,7 +340,7 @@ def in_plan(so, ns, muc=None, tran=None):
     print("- Bộ tk (camp ACTIVE hiện có → + plan): " + " · ".join(f"{b['ten']}: {b['dang']} → +{b['them']}" for b in kq["bo"]))
     g = kq["dang_sx"]; print(f"- Giữ chỗ (giỏ phim / bộ đã tính cả): {g['hen']} camp hẹn giờ chưa chạy · {g['giu']} camp đang sx · {g['phieu']} camp phiếu lên chờ · {g['moi']} camp Tạo mới chờ gửi phiếu")
     print(f"- Gốc đủ điều kiện: {kq['goc_n']} camp ({kq['goc_doi']} của Đội, {kq['phim_doi']} phim Đội) · cặp (gốc, mức) đã nhân bản trước đó bỏ qua: {kq['da_nb']}")
-    if kq["bo_doi"]: print("- Phim Đội có camp lãi nhưng KHÔNG qua cổng lên camp (bỏ): " + " · ".join(f"{x['phim']} ({x['ly']})" for x in kq["bo_doi"]))
+    if kq["bo_doi"]: print("- Phim có camp lãi nhưng KHÔNG qua cổng lên camp (bỏ): " + " · ".join(f"{x['phim']} ({x['ly']})" for x in kq["bo_doi"]))
     print("\n### Luật plan đang áp (sổ apps/etp/plan-nhan-ban-luat.json — yêu cầu mới thêm một mục ở đó)")
     for x in kq["luat"]: print(f"- **{x['khoa']}** = {x['gia_tri']} · {x['mo_ta']} — anh {x['ngay']}: \"{x['anh']}\"")
     print(f"- Giờ chạy: camp hẹn khung {kq['khung']}; {len(plan)} camp · {LUONG} luồng ≈ {kq['phut']} phút → bắt đầu trước {kq['bat_dau_truoc']}")

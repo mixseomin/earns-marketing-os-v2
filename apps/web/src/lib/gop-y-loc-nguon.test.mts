@@ -65,4 +65,11 @@ assert.equal(noiNhungGopY('mos2.on.tc:443', refS2, 'empty'), 'studio2.on.tc');
 assert.equal(noiNhungGopY('mos2.on.tc', 'https://mos2.on.tc/p/x/board?trang=' + encodeURIComponent(S2), 'empty'), null);
 assert.equal(noiNhungGopY('mos2.on.tc', null, 'iframe'), null);
 assert.equal(noiNhungGopY('mos2.on.tc', 'https://mos2.on.tc/nhung/gop-y', 'empty'), null);
+// 3d.on.tc (09/12/2026): trang tĩnh, hòm riêng, kỹ sư riêng; tên giả không lọt
+assert.equal(trangRieng('3d.on.tc')?.khoa, '3d');
+assert.equal(laTrangTinh('3d.on.tc'), true);
+assert.equal(trangRieng('3d.on.tc')?.kySu, 'khai');
+assert.equal(trangRieng('x3d.on.tc'), null);
+assert.equal(hien('3d.on.tc', null, 'https://3d.on.tc/#xr30/khoang-lai.4'), true);
+assert.equal(hien('mos2.on.tc', null, 'https://3d.on.tc/#xr30'), false);
 console.log('gop-y-loc-nguon: đạt');

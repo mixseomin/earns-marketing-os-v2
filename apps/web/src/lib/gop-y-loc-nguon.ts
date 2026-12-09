@@ -15,6 +15,7 @@ export const TRANG_RIENG: { khoa: string; ten: string; host: string; tinh?: bool
   { khoa: 'dantranh', ten: 'Đàn Tranh', host: 'dantranh2?\\.on\\.tc', kySu: 'nguyet' },
   { khoa: 'sprawl', ten: 'Sprawl', host: 'sprawl\\.on\\.tc', tinh: true },
   { khoa: 'worlds', ten: 'Sổ Thế Giới', host: 'worlds\\.on\\.tc', tinh: true, kySu: 'giang' },
+  { khoa: '3d', ten: 'Xưởng 3D', host: '3d\\.on\\.tc', tinh: true, kySu: 'khai' },
 ];
 
 const mauNguon = (host: string) => `^https?://(${host})(/|$)`;

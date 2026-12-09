@@ -73,3 +73,5 @@ assert.equal(trangRieng('x3d.on.tc'), null);
 assert.equal(hien('3d.on.tc', null, 'https://3d.on.tc/#xr30/khoang-lai.4'), true);
 assert.equal(hien('mos2.on.tc', null, 'https://3d.on.tc/#xr30'), false);
 console.log('gop-y-loc-nguon: đạt');
+assert.equal(trangRieng('mbt.on.tc')?.kySu, 'duc');   // hòm MBT, kỹ sư Đức (10/12/2026)
+assert.equal(laTrangTinh('mbt.on.tc'), false);   // MBT là trang Next, nhúng hòm qua script nút, không POST /api/gop-y

@@ -16,6 +16,7 @@ export const TRANG_RIENG: { khoa: string; ten: string; host: string; tinh?: bool
   { khoa: 'sprawl', ten: 'Sprawl', host: 'sprawl\\.on\\.tc', tinh: true },
   { khoa: 'worlds', ten: 'Sổ Thế Giới', host: 'worlds\\.on\\.tc', tinh: true, kySu: 'giang' },
   { khoa: '3d', ten: 'Xưởng 3D', host: '3d\\.on\\.tc', tinh: true, kySu: 'khai' },
+  { khoa: 'mbt', ten: 'MBT', host: 'mbt\\.on\\.tc', kySu: 'duc' },   // mbt.on.tc (repo riêng mixseomin/mbt, 10/12/2026): nút 💬 cho Dev + ADMIN, kỹ sư Đức
 ];
 
 const mauNguon = (host: string) => `^https?://(${host})(/|$)`;

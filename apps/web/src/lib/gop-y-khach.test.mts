@@ -2,6 +2,7 @@ import assert from 'node:assert';
 import { hostTrangNhung, laTrangKhach, maKhachHopLe, nguoiKhach, nuocDuocKhach } from './gop-y-khach';
 const MA = '0f8fad5b-d9cb-469f-a165-70867728950e';
 assert.equal(laTrangKhach('dantranh.on.tc'), true);
+assert.equal(laTrangKhach('mbt.on.tc'), true);   // ADMIN MBT không có tài khoản mos2
 assert.equal(laTrangKhach('DanTranh2.on.tc:443'), true);
 assert.equal(laTrangKhach('castle.on.tc'), false);
 assert.equal(laTrangKhach(''), false);

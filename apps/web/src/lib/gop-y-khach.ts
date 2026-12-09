@@ -6,7 +6,8 @@
 // Thêm trang công khai = thêm một host vào TRANG_KHACH. Tự kiểm: gop-y-khach.test.mts. File này không 'use server' và không import node: (middleware chạy edge).
 
 /** Trang công khai được góp ý không cần đăng nhập (người vào từ VN). */
-export const TRANG_KHACH = ['dantranh.on.tc', 'dantranh2.on.tc'];
+// mbt.on.tc (10/12/2026): ADMIN của công ty MBT không có tài khoản mos2 → gửi như khách; Dev đã đăng nhập mos2 vẫn gửi bằng tên thật (phiên mos2 đi trước).
+export const TRANG_KHACH = ['dantranh.on.tc', 'dantranh2.on.tc', 'mbt.on.tc'];
 /** Nước được thấy nút / góp ý trên trang công khai. */
 export const NUOC_KHACH = ['VN'];
 export const COOKIE_KHACH = 'mos2-gop-y-khach';

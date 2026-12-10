@@ -452,8 +452,8 @@ if (a.includes('--nap')) {
   // "tiêu đề cùng khung" (cham-dang 6b, 28/11/2026) là lỗi ĐỀ như "tiêu đề trùng" nhưng câu chặn không có chữ "trùng" → 15 bài 5 máy (militarycalc 8, front-porch 3,
   // ratesbyroom 3, astrolas 1, examweight 1) nằm kẹt quá 1 giờ vì vòng tự làm lại KHÔNG nhận bài (examweight lam-tuong-60913). Thêm vào đây.
   const SUA_DUOC = /hook|câu móc|tiêu đề trùng|tiêu đề cùng khung|chưa gắn góc|sửa quá xa|đuôi nhãn|^hình:|^hình lệch chủ đề tiêu đề|đã \d+\/\d+ lượt chấm chưa DUYỆT/;
-  // Bình luận ngắn chỉ viết lại khi lỗi nằm ở chính chữ bình luận; kết quả kiem-bai dành cho bài dài, không được dùng làm lý do sinh lại.
-  const LOI_KIEM_BAI = /^Phòng Nội dung \(kiem-bai\) chưa DUYỆT bản này: (?:SUA_LAI|KHONG_DUYET)$/;
+  // Bình luận ngắn chỉ viết lại khi lỗi nằm ở chính chữ bình luận; bài dài / Quora hết lượt chấm cũng được viết lại vì đó vẫn là lỗi ở chữ bài.
+  const LOI_KIEM_BAI = /^Phòng Nội dung \(kiem-bai\) chưa DUYỆT bản này: (?:SUA_LAI|KHONG_DUYET|không nộp được: bai:\/\/.*đã \d+\/\d+ lượt chấm chưa DUYỆT)$/;
   // Gốc 08/12/2026 (x-2126908163551338775, esimfares-before-you-land): bản chấm chỉ trả câu chung "Phòng Nội dung (kiem-bai) chưa DUYỆT bản này: KHONG_DUYET"
   // mà thước chấm lại chấm theo bài dài (đòi bối cảnh video YouTube cho một bình luận trên bài X) → nhánh bình luận chỉ nhận đúng một câu lỗi tiếng Việt
   // nên bài KHÔNG BAO GIỜ được nhận để viết lại. Thước nay chấm theo nền (chuan-binh-luan.md); câu chung của phòng chấm cũng là lỗi làm lại được,

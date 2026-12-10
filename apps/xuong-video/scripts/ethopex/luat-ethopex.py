@@ -1133,17 +1133,21 @@ _rl = {int(x[0] or 0) for x in tat_roas + tat_r0}; tang30 = [x for x in tang30 i
 #   2 ngày khép mỗi ngày chi < 40% ngân sách, cộng lỗ → −12% (723 lượt, 338 camp, lỗ $272; 16% lượt về lãi, 7% về tiêu ≥ 40% ngân sách)
 #   3 ngày như thế → −16% (641 lượt) · đối chứng: nhỏ giọt mà lãi 2 ngày +4% · tiêu bình thường +21%.
 # Luật: camp ★ ROAS đang bật, lên ≥ RG_TUOI ngày; xét 2 rồi 3 ngày đã khép gần nhất KHÔNG XẤU (cùng cách RL bỏ ngày thị trường xấu): MỌI ngày chi < RG_PHAN × ngân sách,
-# cộng chi > 0 và thu < chi → báo trước một nhịp rồi máy tắt (đường RL / R0). Camp RL / R0 đã bắt thì thôi. rg_xet là MỘT chỗ giữ luật — vòng tắt + thẻ xét luật đọc chung.
-RG_PHAN, RG_TUOI, RG_NGAY = 0.4, 3, (2, 3)
+# cộng chi > 0 và thu < chi, HOẶC 2 ngày gần như không tiêu mà CẢ CHẶNG lỗ (camp đứng mà cả chặng lãi để R0 lo) → báo trước một nhịp rồi máy tắt (đường RL / R0). Camp RL / R0 đã bắt thì thôi. rg_xet là MỘT chỗ giữ luật — vòng tắt + thẻ xét luật đọc chung.
+RG_PHAN, RG_TUOI, RG_NGAY, RG_DUNG = 0.4, 3, (2, 3), 0.1   # RG_DUNG: cộng 2 ngày dưới mức này = coi như không tiêu (cùng mốc RS_CHI anh chốt 26/11)
+_rg_tr = lambda cid: tron.get(cid) or tron.get(str(cid)) or {}
 _rg_ngay = [x for x in (d(i) for i in range(1, 12)) if dt.date.fromisoformat(x) not in NGAY_XAU][:max(RG_NGAY)]
-def rg_xet(so, ns):
-    """so = [(ngày, chi, thu)] mới → cũ · ns = ngân sách ngày → None (không chạm) | (số ngày, chi, thu)"""
+def rg_xet(so, ns, tr=None):
+    """so = [(ngày, chi, thu)] mới → cũ · ns = ngân sách ngày · tr = {chi, thu} cả chặng → None (không chạm) | (số ngày, chi, thu, cả_chặng?)"""
     if not ns or float(ns) <= 0: return None
     for n in RG_NGAY:
         x = so[:n]
-        if len(x) < n or any(v[1] >= RG_PHAN * float(ns) for v in x): return None   # có ngày tiêu bình thường → không phải nhỏ giọt (cửa sổ dài hơn cũng chứa ngày đó)
+        if len(x) < n or any(v[1] >= RG_PHAN * float(ns) for v in x): break   # có ngày tiêu bình thường → không phải nhỏ giọt (cửa sổ dài hơn cũng chứa ngày đó)
         c, t = sum(v[1] for v in x), sum(v[2] for v in x)
-        if c > 0 and t < c: return (n, c, t)
+        if c > 0 and t < c: return (n, c, t, False)
+    # ĐÃ LỖ RỒI ĐỨNG (anh 10/12/2026 #122666: 04–05/12 lỗ −92% / −90% rồi 4 ngày $0 — ngày lỗ trôi khỏi cửa sổ, R0 đòi 7 ngày): RG_NGAY[0] ngày gần nhất coi như không tiêu → xét lỗ CẢ CHẶNG
+    x = so[:RG_NGAY[0]]; c, t = float((tr or {}).get("chi") or 0), float((tr or {}).get("thu") or 0)
+    if len(x) == RG_NGAY[0] and sum(v[1] for v in x) < RG_DUNG and c > 0 and t < c: return (RG_NGAY[0], c, t, True)
     return None
 tat_rg, _rg_so = [], {}
 try:
@@ -1156,11 +1160,11 @@ try:
             if int(cid) in _rl: continue
             t = _tao.get(cid)
             if not t or (dt.datetime.now(dt.timezone.utc) - t).days < RG_TUOI: continue
-            ns = float(c.get("budget_daily") or 0); k = rg_xet(_rg_so[int(cid)], ns)
+            ns = float(c.get("budget_daily") or 0); k = rg_xet(_rg_so[int(cid)], ns, _rg_tr(cid))
             if not k: continue
-            n, ch, th = k
+            n, ch, th, ca = k
             _ct = " · ".join(f"{x[8:10]}/{x[5:7]} ${a:.2f}/${b:.2f}" for x, a, b in _rg_so[int(cid)][:n])
-            tat_rg.append((cid, f"#{(c.get('name') or '')[:80]} · {n} ngày đã khép không xấu (chi/thu {_ct}) mỗi ngày chi < {RG_PHAN:.0%} ngân sách ${ns:g} · cộng chi ${ch:.2f} · thu ${th:.2f} · lãi ${th - ch:+.2f} → TẮT (luật RG: ★ ROAS nhỏ giọt lỗ)"))
+            tat_rg.append((cid, f"#{(c.get('name') or '')[:80]} · {n} ngày đã khép không xấu (chi/thu {_ct}) mỗi ngày chi < {RG_PHAN:.0%} ngân sách ${ns:g} · {'gần như không tiêu, CẢ CHẶNG' if ca else 'cộng'} chi ${ch:.2f} · thu ${th:.2f} · lãi ${th - ch:+.2f} → TẮT (luật RG: ★ ROAS {'đã lỗ rồi đứng' if ca else 'nhỏ giọt lỗ'})"))
 except Exception as e:
     loi_may.append((0, f"luật RG (ROAS nhỏ giọt lỗ) lỗi: {str(e)[:80]}"))
 tat_rg = _hoan_rl(tat_rg)
@@ -1767,11 +1771,12 @@ def _xet_luat():
                 ls.append(L("r0", "R0 · ROAS không tiêu", f"Camp ★ ROAS đã lên > {R0_NGAY + 1} ngày, {R0_NGAY} ngày đã khép gần nhất cộng chi < max(${R0_CHI:g}, {R0_PHAN:.0%} ngân sách {R0_NGAY} ngày) (thầu ROAS không thắng) → báo trước một nhịp rồi máy tắt, trả ngân sách cho việc khác (anh 02/11/2026).",
                     [["Tuổi camp", "—" if _tu0 is None else f"{_tu0} ngày", f"> {R0_NGAY} ngày", _tu0 is not None and _tu0 >= R0_NGAY + 1], [f"Chi {R0_NGAY} ngày đã khép", f((_a0 or {}).get("chi", 0.0), "$"), f"< ${r0_chi(ns):g}", (_a0 or {}).get("chi", 0.0) < r0_chi(ns)]],
                     "tat_r0" if int(cid) in vao["tat_r0"] else None, tien=1))
-                _sg = (globals().get("_rg_so") or {}).get(int(cid)) or []; _ns_g = float(ns or 0); _kg = rg_xet(_sg, _ns_g) if _sg else None; _n_g = _kg[0] if _kg else RG_NGAY[0]
-                _cg, _tg = sum(x[1] for x in _sg[:_n_g]), sum(x[2] for x in _sg[:_n_g])
-                ls.append(L("rg", "RG · ROAS nhỏ giọt lỗ", f"Camp ★ ROAS lên ≥ {RG_TUOI} ngày: {RG_NGAY[0]} (hoặc {RG_NGAY[-1]}) ngày đã khép gần nhất không xấu MỖI ngày chi < {RG_PHAN:.0%} ngân sách, cộng có chi mà thu < chi → báo trước một nhịp rồi máy tắt (anh 10/12/2026; đo 01/11–08/12: 3 ngày sau ROI −12%, chỉ 16% lượt về lãi).",
+                _sg = (globals().get("_rg_so") or {}).get(int(cid)) or []; _ns_g = float(ns or 0); _kg = rg_xet(_sg, _ns_g, _rg_tr(int(cid))) if _sg else None; _n_g = _kg[0] if _kg else RG_NGAY[0]
+                _cg, _tg = sum(x[1] for x in _sg[:_n_g]), sum(x[2] for x in _sg[:_n_g]); _dg = len(_sg) >= RG_NGAY[0] and _cg < RG_DUNG   # _dg: gần như không tiêu → xét lãi cả chặng
+                if _dg: _trg = _rg_tr(int(cid)); _cg, _tg = float(_trg.get("chi") or 0), float(_trg.get("thu") or 0)
+                ls.append(L("rg", "RG · ROAS nhỏ giọt lỗ", f"Camp ★ ROAS lên ≥ {RG_TUOI} ngày: {RG_NGAY[0]} (hoặc {RG_NGAY[-1]}) ngày đã khép gần nhất không xấu MỖI ngày chi < {RG_PHAN:.0%} ngân sách, cộng có chi mà thu < chi; hoặc {RG_NGAY[0]} ngày gần như không tiêu (< ${RG_DUNG:g}) mà cả chặng đang lỗ → báo trước một nhịp rồi máy tắt (anh 10/12/2026; đo 01/11–08/12: 3 ngày sau ROI −12%, chỉ 16% lượt về lãi).",
                     [[f"Chi ngày {x[0][8:10]}/{x[0][5:7]}", f(x[1], "$"), f"< ${RG_PHAN * _ns_g:.2f}", x[1] < RG_PHAN * _ns_g] for x in _sg[:_n_g]]
-                    + [[f"Lãi {_n_g} ngày", f(_tg - _cg, "$"), "< $0 (có chi)", _cg > 0 and _tg < _cg]],
+                    + [["Lãi cả chặng (không tiêu)" if _dg else f"Lãi {_n_g} ngày", f(_tg - _cg, "$"), "< $0 (có chi)", _cg > 0 and _tg < _cg]],
                     "tat_rg" if int(cid) in vao["tat_rg"] else None, lo=_cg > 0 and _tg < _cg))
                 if int(cid) in globals().get("_rs_camp", set()):
                     _as = (globals().get("_rs_so") or {}).get(cid) or (globals().get("_rs_so") or {}).get(str(cid)) or {"chi": 0.0, "thu": 0.0}
@@ -2058,7 +2063,7 @@ in_ = lambda tieu, ds, rong="(không)": (print(tieu), print("\n".join("  " + s f
 print(f"Giờ VN {vn:%H:%M %d/%m} · khung tăng ngân sách ~21h / ~24h / 8h: " + ("ĐANG TRONG KHUNG" if trong else f"mốc kế ~{int(moc) % 24}h") + " (ngân sách còn thấp $1–3 thì chưa cần canh giờ; không thu lại sau khung)")
 in_("CẦN TẮT — OFF (camp ≥ 7 ngày, tiêu > $10 từ trước tới nay, ROI < −50%) — MÁY TẮT (báo trước một nhịp):", tat_l)
 in_(f"LUẬT RL (camp ★ ROAS, 2 ngày đã khép đều lỗ, cộng chi > min(${ROAS_CHI}, 1 ngày ngân sách) mà ROI < {ROAS_ROI}%) — BÁO TRƯỚC MỘT NHỊP RỒI MÁY TỰ TẮT:", tat_roas, "(không)")
-in_(f"LUẬT RG (camp ★ ROAS {RG_NGAY[0]}–{RG_NGAY[-1]} ngày đã khép mỗi ngày chi < {RG_PHAN:.0%} ngân sách mà cộng lỗ) — BÁO TRƯỚC MỘT NHỊP RỒI MÁY TỰ TẮT:", tat_rg, "(không)")
+in_(f"LUẬT RG (camp ★ ROAS {RG_NGAY[0]}–{RG_NGAY[-1]} ngày đã khép mỗi ngày chi < {RG_PHAN:.0%} ngân sách mà cộng lỗ, hoặc {RG_NGAY[0]} ngày không tiêu mà cả chặng lỗ) — BÁO TRƯỚC MỘT NHỊP RỒI MÁY TỰ TẮT:", tat_rg, "(không)")
 in_(f"LUẬT RS (camp ★ ROAS hẹn chạy khung 22h VN, tới 07:00 sáng {RS_NGUONG}) — MÁY TẮT LUÔN, mọi khung giờ:", tat_rs, "(không)")
 in_(f"LUẬT R15 (camp ★ ROAS lên khung 07h VN, từ 15h VN số hôm nay {R15_NGUONG}) — MÁY TẮT LUÔN:", tat_r15, "(không)")
 in_(f"LUẬT C85 (giai đoạn chợ ≤ 85%{'' if C85_TI is None else f' — đang {C85_TI * 100:.0f}%'}: ngày đã khép chi ≥ ${C85_CHI:g} mà âm; ≤ ${C85_THAP:g} và > ${C85_CAO:g} tắt, giữa thì ROI < {C85_NANG:g}%; cả ★ ROAS) — MÁY TẮT LUÔN, mọi khung giờ:", tat_c85, "(giai đoạn không bật)" if C85_TI is None else "(không)")

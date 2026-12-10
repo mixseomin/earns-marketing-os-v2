@@ -60,7 +60,15 @@ for (const [i, [commons, anh]] of ungVien.entries()) { for (const gon of [false,
   await b.close();
   console.log(`✓ ${ra} · ảnh ${i + 1}/${ungVien.length} ${commons}${gon ? ' · bản gọn' : ''} · chữ ${do_.co}px ${do_.dong} dòng · ${(statSync(ra).size / 1e6).toFixed(2)} MB`);
   const den = `/var/tmp/xet-thumb-${id}.jpg`; len(ra, den);
-  kq = JSON.parse(box(`scripts/lich-su/xet-thumb.mts ${q(id)} ${q(tap.tieu_de)} ${den} ${q(tap.chu_de ?? '')} ${q(commons ?? '')}`).split('\n').pop());
+  try {
+    kq = JSON.parse(box(`scripts/lich-su/xet-thumb.mts ${q(id)} ${q(tap.tieu_de)} ${den} ${q(tap.chu_de ?? '')} ${q(commons ?? '')}`).split('\n').pop());
+  } catch (e) {
+    // Cổng Ngọc (cty) / box3 KHÔNG chấm được thumbnail — LỖI MÁY, không phải thumbnail xấu (10/12/2026, Dogger Bank: cổng cty trả rỗng
+    // "Unexpected end of JSON input" ×4 → xet-thumb.mts exit 1 → box() ném → trước đây sập Node (stack dump) giết cả tập mã 1 dù video + Studio đã xong).
+    // KHÔNG nới review (thumb phải đúng chuẩn): thoát SẠCH mã 5, giữ tập chưa đăng để việc nền dựng lại lượt sau khi cổng hồi — thay vì crash bẩn + gọi người.
+    console.error(`✗ chưa chấm được thumbnail — cổng Ngọc (cty) / box3 không trả lời: ${String(e.message).split('\n')[0].slice(0, 160)}\n  tập giữ nguyên, chưa đăng — thử lại lượt sau khi cổng hồi`);
+    process.exit(5);
+  }
   tap.thumb = { ...tap.thumb, anh, commons, gon, url: kq.url, xet: { chan: kq.chan, canh: kq.canh, luc: new Date().toISOString() } }; ghiTap();
   for (const c of kq.canh) console.log(`⚠ Ngọc (thumbnail): ${c}`);
   if (!kq.chan.length) break;

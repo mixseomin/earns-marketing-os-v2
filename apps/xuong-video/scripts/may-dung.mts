@@ -648,7 +648,7 @@ if (a.includes('--nap')) {
   if (!thang.length) { console.error(`✗ máy ${ma}: chưa có video thắng (≥ ${THANG_LUOT_XEM} lượt sau ${THANG_SAU_NGAY} ngày) làm hook — dừng`); process.exit(1); }
   // từ trộn ngẫu nhiên (lấy theo ABC thì một lượt toàn ACROBAT, ACTIVITY, AIRPORT… — đơn điệu)
   const tu = (await db.execute(sql`SELECT de, dang FROM (SELECT DISTINCT ON (v.de->>'dich') v.de, v.dang FROM xv_may_video v WHERE v.may_id = ${m.id} AND v.de ? 'dich' AND v.da_dang = '{}'::jsonb
-    AND v.de->>'dich' NOT IN (SELECT w.de->>'dich' FROM xv_may_video w WHERE w.may_id = ${m.id} AND w.de ? 'dich' AND (w.da_dang <> '{}'::jsonb OR NOT coalesce(w.luu_tru, false)))
+    AND v.de->>'dich' NOT IN (SELECT w.de->>'dich' FROM xv_may_video w WHERE w.may_id = ${m.id} AND w.de ? 'dich' AND w.da_dang <> '{}'::jsonb)
     ORDER BY v.de->>'dich', v.id) x ORDER BY random() LIMIT ${N}`)) as unknown as { de: { dich: string; o: string[]; cho: number; goi: string; mau: unknown }; dang: { description?: string; link?: string; book?: string } }[];
   if (!thuTu.length) { console.error(`máy ${ma} chưa có góc spy (goc_sp)`); process.exit(1); }
   const ra: string[] = [];

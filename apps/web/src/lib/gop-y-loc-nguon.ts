@@ -7,8 +7,10 @@
 export type LocNguon = { mau: string; khop: boolean };
 
 /** khoa · ten = tên hòm hiện trên khung · host = mẫu tên máy (regex, không neo) · tinh = trang tĩnh gửi qua /api/gop-y-ngoai
+ *  · rieng = HÒM RIÊNG TỪNG NGƯỜI GỬI (MBT: 3 ADMIN + Dev, anh 10/12/2026): mỗi người chỉ thấy danh sách, nút sáng, chấm đỏ của card MÌNH gửi;
+ *    thayCaHom = email được thấy card của mọi người gửi ở trang đó (gop-y server.ts TuyChon.rieng). Hàm riengCua dưới đây là chỗ xét duy nhất.
  *  · kySu = id kỹ sư cty xử hòm này (dải "X đang làm" trên khung; thiếu = kỹ sư mặc định của hòm). 23/11/2026: worlds hiện "Đạt đang làm" vì kỹ sư gán tay theo host ở actions/gop-y-mos2.ts. */
-export const TRANG_RIENG: { khoa: string; ten: string; host: string; tinh?: boolean; kySu?: string }[] = [
+export const TRANG_RIENG: { khoa: string; ten: string; host: string; tinh?: boolean; kySu?: string; rieng?: { thayCaHom: string[] } }[] = [
   { khoa: 'etp', ten: 'Ethopex', host: 'etp2?\\.on\\.tc' },
   { khoa: 'castle', ten: 'Lâu đài', host: 'castle\\.on\\.tc', tinh: true, kySu: 'thang' },
   { khoa: 'studio2', ten: 'Studio 2', host: 'studio2\\.on\\.tc', kySu: 'vinh' },
@@ -16,7 +18,7 @@ export const TRANG_RIENG: { khoa: string; ten: string; host: string; tinh?: bool
   { khoa: 'sprawl', ten: 'Sprawl', host: 'sprawl\\.on\\.tc', tinh: true },
   { khoa: 'worlds', ten: 'Sổ Thế Giới', host: 'worlds\\.on\\.tc', tinh: true, kySu: 'giang' },
   { khoa: '3d', ten: 'Xưởng 3D', host: '3d\\.on\\.tc', tinh: true, kySu: 'khai' },
-  { khoa: 'mbt', ten: 'MBT', host: 'mbt\\.on\\.tc', kySu: 'duc' },   // mbt.on.tc (repo riêng mixseomin/mbt, 10/12/2026): nút 💬 cho Dev + ADMIN, kỹ sư Đức
+  { khoa: 'mbt', ten: 'MBT', host: 'mbt\\.on\\.tc', kySu: 'duc', rieng: { thayCaHom: ['admin@earns.local'] } },   // mbt.on.tc (repo riêng mixseomin/mbt, 10/12/2026): nút 💬 cho Dev + ADMIN, kỹ sư Đức
 ];
 
 const mauNguon = (host: string) => `^https?://(${host})(/|$)`;
@@ -28,6 +30,13 @@ function hostCua(x: string | null | undefined) { return String(x ?? '').split(':
 export function trangRieng(host: string | null | undefined) {
   const h = hostCua(host);
   return TRANG_RIENG.find((t) => new RegExp(`^(${t.host})$`).test(h)) ?? null;
+}
+
+/** Chế độ hòm riêng của người `email` ở nơi đang xem: undefined = hòm thường · 'cua-toi' = chỉ card mình gửi · 'ca-hom' = người được thấy cả hòm. */
+export function riengCua(host: string | null | undefined, email: string | null | undefined): 'cua-toi' | 'ca-hom' | undefined {
+  const r = trangRieng(host)?.rieng;
+  if (!r) return undefined;
+  return r.thayCaHom.includes(String(email ?? '').trim().toLowerCase()) ? 'ca-hom' : 'cua-toi';
 }
 
 /** Trang tĩnh được gửi góp ý qua /api/gop-y-ngoai. */

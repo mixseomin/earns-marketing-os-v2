@@ -1,5 +1,5 @@
 import assert from 'node:assert';
-import { boLocNguon, laTrangTinh, trangRieng, noiNhungGopY } from './gop-y-loc-nguon';
+import { boLocNguon, laTrangTinh, trangRieng, noiNhungGopY, riengCua } from './gop-y-loc-nguon';
 
 const hien = (host: string, ref: string | null, src: string) => { const l = boLocNguon(host, ref); return new RegExp(l.mau).test(src) === l.khop; };
 const C = 'https://castle.on.tc/neuschwanstein.html', E = 'https://etp.on.tc/x', E2 = 'https://etp2.on.tc/', M = 'https://mos2.on.tc/?tab=taisan';
@@ -73,5 +73,12 @@ assert.equal(trangRieng('x3d.on.tc'), null);
 assert.equal(hien('3d.on.tc', null, 'https://3d.on.tc/#xr30/khoang-lai.4'), true);
 assert.equal(hien('mos2.on.tc', null, 'https://3d.on.tc/#xr30'), false);
 console.log('gop-y-loc-nguon: đạt');
+// hòm riêng từng người (MBT, anh 10/12/2026): ai cũng chỉ thấy card mình gửi, trừ admin@earns.local thấy cả hòm; trang khác không đổi
+assert.equal(riengCua('mbt.on.tc', 'khach:1234'), 'cua-toi');
+assert.equal(riengCua('mbt.on.tc', 'tudm@mbt.vn'), 'cua-toi');
+assert.equal(riengCua('mbt.on.tc', 'Admin@Earns.Local'), 'ca-hom');
+assert.equal(riengCua('mbt.on.tc', null), 'cua-toi');
+assert.equal(riengCua('castle.on.tc', 'admin@earns.local'), undefined);
+assert.equal(riengCua('mos2.on.tc', 'admin@earns.local'), undefined);
 assert.equal(trangRieng('mbt.on.tc')?.kySu, 'duc');   // hòm MBT, kỹ sư Đức (10/12/2026)
 assert.equal(laTrangTinh('mbt.on.tc'), false);   // MBT là trang Next, nhúng hòm qua script nút, không POST /api/gop-y

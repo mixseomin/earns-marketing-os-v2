@@ -32,6 +32,10 @@ export type TuyChon = {
   kySu?: string;
   /** admin thấy thêm card có người gửi là máy (vd 'may-quet', 'claude') */
   nguoiMay?: string[];
+  /** HÒM RIÊNG TỪNG NGƯỜI GỬI (MBT: 3 ADMIN + Dev cùng gửi, anh 10/12/2026 "ko xem của người khác"):
+   *  'cua-toi' = nút sáng / chấm đỏ / dải đầu hòm chỉ đếm card do CHÍNH người xem gửi, lượt kỹ sư không gắn card của họ thì không tính;
+   *  'ca-hom'  = người được thấy cả hòm (app chỉ định): tab Của tôi liệt kê card của MỌI người gửi (vẫn trong locNguon), đếm cả hòm như thường. */
+  rieng?: 'cua-toi' | 'ca-hom';
   /** ghi trạng thái theo đường của app (thay datTrangThai/henHomNay mặc định) */
   datTrangThai?: (id: number, hom: string, st: string, url: string) => Promise<unknown>;
   henHomNay?: (id: number, hom: string) => Promise<unknown>;
@@ -113,7 +117,7 @@ export async function dsGopYCuaToi(duAn: string, me: Nguoi | null, o?: TuyChon):
            COALESCE(prep_payload->'trao_doi', '[]'::jsonb) AS td
     FROM human_tasks
     WHERE project_id = ${duAn} AND prep_payload->>'source_platform' = 'feedback'
-      AND (lower(prep_payload->'trao_doi'->0->>'nguoi') = lower(${me.email})
+      AND (${o?.rieng === 'ca-hom' ? sql`true` : sql`false`} OR lower(prep_payload->'trao_doi'->0->>'nguoi') = lower(${me.email})
            ${me.role === 'admin' && o?.nguoiMay?.length ? sql`OR lower(prep_payload->'trao_doi'->0->>'nguoi') IN (${sql.join(o.nguoiMay.map((n) => sql`${n}`), sql`, `)})` : sql``})
       ${o?.locNguon ? sql`AND (COALESCE(prep_payload->>'source_url', '') ~ ${o.locNguon.mau}) = ${o.locNguon.khop}` : sql``}
       AND (COALESCE(prep_payload->'site_status'->>${duAn}, status) IN ('pending','claimed','submitted','review','broken') OR updated_at >= now() - interval '7 days')
@@ -198,6 +202,7 @@ export async function hangGiao(duAn: string, me: Nguoi | null): Promise<HangGiao
 export function hangGiaoNguoi(nguoi: string): HangGiao { return docHangGiao(nguoi, nhipDangChay(nguoi)); }
 
 /** SỐ CHO NÚT 💬 (CHUAN.md): working = card claimed của hòm (mọi người gửi, còn trong trần phiên) + lượt kỹ sư CLI đang chạy;
+ *  o.rieng = 'cua-toi' → mọi số (working, ket, treo) chỉ đếm card do CHÍNH người xem gửi;
  *  ket = card kẹt của hòm (broken + claimed quá trần) → chấm đỏ góc nút;
  *  can_y_kien = card CỦA CHÍNH người xem đang chờ họ. Nút nạp 60 giây một lần khi tab đang hiện. */
 export async function demGopY(duAn: string, me: Nguoi | null, o?: TuyChon): Promise<DemGopY> {
@@ -209,6 +214,7 @@ export async function demGopY(duAn: string, me: Nguoi | null, o?: TuyChon): Prom
     WHERE project_id = ${duAn} AND prep_payload->>'source_platform' = 'feedback'
       AND COALESCE(prep_payload->'site_status'->>${duAn}, status) IN ('claimed', 'broken')
       ${o?.locNguon ? sql`AND (COALESCE(prep_payload->>'source_url', '') ~ ${o.locNguon.mau}) = ${o.locNguon.khop}` : sql``}
+      ${o?.rieng === 'cua-toi' ? sql`AND lower(prep_payload->'trao_doi'->0->>'nguoi') = lower(${me.email})` : sql``}
     ORDER BY updated_at DESC LIMIT 50`);
   const tatCa = (r as unknown as Array<{ id: number; title: string; updated_at: string | Date; tt: string; ai_cuoi: string | null }>).map((x) => ({ ...x, cn: new Date(x.updated_at).toISOString() }));
   const hang = tatCa.filter((x) => x.tt === 'claimed');
@@ -218,7 +224,8 @@ export async function demGopY(duAn: string, me: Nguoi | null, o?: TuyChon): Prom
   const lam = [...hang.filter((x) => conTrongTran(x.cn)).map((x) => `#${x.id} ${String(x.title ?? '').slice(0, 60)}`),
     ...hongDs.filter((h) => h.ai).map(({ x, ai }) => `#${x.id} ${String(x.title ?? '').slice(0, 60)} · ${ai} đang làm`)];
   const treo = hang.filter((x) => !conTrongTran(x.cn)).map((x) => nhanTreo(x.id, String(x.title ?? ''), x.cn));
-  const luot = kySuDangChay(duAn, o);
+  // hòm riêng từng người: lượt kỹ sư không gắn card (việc giao, card của người khác) không phải việc của người xem → không cộng
+  const luot = o?.rieng === 'cua-toi' ? null : kySuDangChay(duAn, o);
   // lượt kỹ sư thường là chính card claimed → chỉ cộng thêm khi không có card, hoặc là việc giao thẳng (ngoài hòm)
   const dangLam = luot && (!lam.length || /^việc giao/.test(luot)) ? [...lam, luot] : lam;
   const cho = (await dsGopYCuaToi(duAn, me, o)).filter((b) => b.choYKien);

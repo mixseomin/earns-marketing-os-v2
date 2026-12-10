@@ -11,7 +11,7 @@ import { getDb } from '@mos2/db';
 import { getCurrentUser } from '@/lib/auth';
 import { quyenEtp } from '@/lib/etp-quyen';
 import { quyenGopYS2, tuStudio2 } from '@/lib/gop-y-quyen-s2';
-import { boLocNguon, noiDangXem, trangRieng } from '@/lib/gop-y-loc-nguon';
+import { boLocNguon, noiDangXem, riengCua, trangRieng } from '@/lib/gop-y-loc-nguon';
 import { HEADER_KHACH, laTrangKhach, nguoiKhach } from '@/lib/gop-y-khach';
 import { setBacklinkSite, setBacklinkSchedule } from '@/lib/actions/architecture';
 
@@ -48,11 +48,11 @@ const ghiTrangThai: hom.TuyChon = {
   datTrangThai: (id, h, st, url) => setBacklinkSite(id, h, st, url),
   henHomNay: (id, h) => setBacklinkSchedule(id, h, homNayVN()),
 };
-async function tuyChonDoc(): Promise<hom.TuyChon> {
+async function tuyChonDoc(me?: hom.Nguoi | null): Promise<hom.TuyChon> {
   const h = await headers(); // nguồn theo nơi đang xem: mos2 / etp / castle (lib/gop-y-loc-nguon.ts)
   // Kỹ sư theo nơi đang xem = cột kySu của sổ TRANG_RIENG (castle Thắng #1673, dantranh Nguyệt, studio2 Vinh, worlds Giang); trang khách khác → Nguyệt
   const noi = noiDangXem(h.get('host'), h.get('referer')), kySu = trangRieng(noi)?.kySu ?? (laTrangKhach(noi) ? 'nguyet' : undefined);
-  return { ...ghiTrangThai, nguoiMay: NGUOI_MAY, locNguon: boLocNguon(h.get('host'), h.get('referer')), kySu };
+  return { ...ghiTrangThai, nguoiMay: NGUOI_MAY, locNguon: boLocNguon(h.get('host'), h.get('referer')), kySu, rieng: riengCua(noi, me?.email) };
 }
 
 export async function guiGopYMos2(input: { loai: string; noiDung: string; trang: string; anhUrls: string[]; nguCanh?: string; hom?: string }) {
@@ -67,9 +67,9 @@ export async function guiGopYMos2(input: { loai: string; noiDung: string; trang:
     || (h === 'xuong-video' && tuStudio2(hd.get('host'), hd.get('referer'), hd.get('sec-fetch-dest')) && (await quyenGopYS2(me.id))));
   return hom.guiGopY(h, me, input, { ...ghiTrangThai, choPhepGui });
 }
-export async function dsGopYCuaToi(homVao?: string) { return hom.dsGopYCuaToi(await homCua(homVao), await nguoiGui(), await tuyChonDoc()); }
+export async function dsGopYCuaToi(homVao?: string) { const me = await nguoiGui(); return hom.dsGopYCuaToi(await homCua(homVao), me, await tuyChonDoc(me)); }
 /** Số cho nút 💬 (CHUAN.md): rung khi Đạt đang làm + số đỏ góp ý đang chờ ý kiến của chính người xem. */
-export async function demGopY(homVao?: string) { return hom.demGopY(await homCua(homVao), await nguoiGui(), await tuyChonDoc()); }
+export async function demGopY(homVao?: string) { const me = await nguoiGui(); return hom.demGopY(await homCua(homVao), me, await tuyChonDoc(me)); }
 /** Luồng trao đổi — card có thể ở hòm mos2 hoặc city (drawer card trên plays gọi theo id). */
 export async function docTraoDoiCard(taskId: number) { return hom.docTraoDoi(HOM_GOP_Y, await nguoiGui(), taskId); }
 export async function guiTraoDoiCard(input: { taskId: number; noiDung: string; anhUrls: string[]; xuLy: string }) {

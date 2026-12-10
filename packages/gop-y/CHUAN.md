@@ -43,6 +43,10 @@ Gói (`@mos2/gop-y/server`):
   - `dangLam` = tiêu đề các việc đó: tooltip nút + **dải đầu hòm** (trên nội dung mọi tab, luôn hiện) "🔧 AI đang làm: …" / "AI đang rảnh", nạp cùng nhịp 60 giây.
   - `treo` = card còn claimed mà quá trần (không phiên nào chạy): có thì dải ghi "⚠ N việc ghi Đang làm nhưng không phiên nào chạy: #id … (2 giờ)" — **cấm nói "rảnh" khi tab Đang làm còn card** (#1746).
   - `can_y_kien` = số card của chính `me` có `choYKien`; `choYKien` = id các card đó.
+  - **Hòm riêng từng người gửi** (`TuyChon.rieng`, anh 10/12/2026 — hòm MBT có 3 ADMIN + Dev cùng gửi, "ko xem của người khác"):
+    `'cua-toi'` → `working` / `dangLam` / `ket` / `treo` chỉ đếm card **do chính `me` gửi** (nút chỉ sáng, chấm đỏ chỉ hiện vì việc của mình; lượt kỹ sư
+    không gắn card của họ không tính); `'ca-hom'` → người được chỉ định thấy card của mọi người gửi trong tab Của tôi, đếm cả hòm như thường.
+    Bật cho một trang = cột `rieng: { thayCaHom: [email] }` trong sổ `apps/web/src/lib/gop-y-loc-nguon.ts TRANG_RIENG` (xét ở `riengCua`).
 
 Bản ngoài (spy / Astrolas) trả cùng tên khoá trong `counts`: `counts.working`, `counts.ket`, `counts.can_y_kien`.
 

@@ -19,7 +19,8 @@ set -euo pipefail
 U="${1:?thiếu user}"; LAM="${2:-}"; TU=$(cd "$(dirname "$0")" && pwd)
 [[ "$U" =~ ^[a-z][a-z0-9_]*$ ]] || { echo "tên user chỉ a-z0-9_"; exit 1; }
 . "$TU/bi-mat-chung.sh"   # giai · tim_noi · thay_het · khoi_dong_lai · con_cu (dùng chung với thay-bi-mat.sh)
-TAM=$(mktemp -d "$RAM/.doi-mk.XXXXXX"); chmod 700 "$TAM"; trap 'rm -rf "$TAM"' EXIT; THEM=()
+TAM=$(mktemp -d "$RAM/.doi-mk.XXXXXX"); chmod 700 "$TAM"; trap 'rm -rf "$TAM"' EXIT
+THEM=(/root/.*_dburl)   # địa chỉ DB cho cron gõ tay (psql "$(cat …)") — nằm ngoài kho khoá nên 04/12/2026 bị sót, cron hỏng im một tuần
 # 1. mật khẩu cũ
 { for f in "$RAM"/*; do [ -f "$f" ] && cat "$f"; done; for c in "$KHO"/*.cred; do giai "$c" || true; done; } 2>/dev/null \
   | grep -oE "postgres(ql)?://$U:[^@[:space:]\"']+@[^/[:space:]\"']+/[A-Za-z0-9_]+" > "$TAM/url" || true

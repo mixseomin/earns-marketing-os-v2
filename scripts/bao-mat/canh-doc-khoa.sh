@@ -7,11 +7,16 @@
 #   canh-doc-khoa.sh cai        cài luật auditd + timer soi-doc-khoa (5 phút)
 #   canh-doc-khoa.sh soi        soi các lần đọc từ lần soi trước, báo cái đáng ngờ
 #   canh-doc-khoa.sh xem [giờ]  in các lần đọc khoá N giờ qua (mặc định 24), để tra cứu
+#   canh-doc-khoa.sh --kiem-loc   phá thử bộ lọc bằng dòng giả (không báo)
 #   canh-doc-khoa.sh --tu-kiem  phá thử: tiến trình từ /dev/shm đọc khoá → phải bị bắt
 #
 # ĐÁNG NGỜ = (a) tiến trình chạy từ /tmp, /var/tmp, /dev/shm, memfd hoặc tệp đã xoá — đúng kiểu mã
 # độc 03/12; hoặc (b) tiến trình của user web-* / examweight (web không bao giờ được đọc kho khoá
 # chung — khoá của nó systemd đã nạp sẵn). Đọc bởi root từ cron/ssh là việc thường, chỉ ghi nhật ký.
+# KHÔNG đáng ngờ (anh 11/12/2026 "báo lung tung quá"): /usr/bin/node của web-X đọc tệp .env do CHÍNH web-X làm chủ —
+# Next.js tự đọc nó mỗi lần khởi động. Tiến trình khác, tệp của app khác, kho khoá chung: vẫn báo.
+# Đầu tin phải mang phần PHÂN BIỆT (ai, cái gì): sổ platform_alerts gộp 12 giờ theo 60 ký tự đầu — đầu tin
+# giống nhau thì một tin nhầm nuốt luôn tin thật tới sau.
 set -euo pipefail
 KHOA=(/root/.secrets /etc/khoa /run/khoa /run/khoa-may /etc/credstore.encrypted /var/lib/systemd/credential.secret
       /etc/letsencrypt/cloudflare.ini /etc/letsencrypt/cloudflare.ini.global-20261203 /etc/examweight.mail.env /etc/examweight.dkim.pem /opt/earns-io-secret
@@ -33,6 +38,46 @@ bao() {
   ( set -a; . /opt/earns-marketing-os-v2/.env.production; set +a; cd /opt/cty
     printf '%s' "{\"loai\":\"canh_bao\",\"platform\":\"$(hostname)\",\"may\":\"$(hostname)\",\"noi_dung\":$(printf '%s' "$1" | python3 -c 'import json,sys;print(json.dumps(sys.stdin.read()))'),\"nguon\":\"soi-doc-khoa\"}" \
       | node worker/canh-bao.mjs ghi ) || echo "KHÔNG ghi được sổ cảnh báo — xem lỗi ở trên"
+}
+
+# Lọc csv ausearch (stdin) → các lần đọc đáng ngờ. Chủ tệp lấy bằng stat, không liệt kê tay: web mới tự đúng.
+loc_ngo() {
+  python3 -c '
+import sys, csv, os, pwd, re
+def chu(p):
+    try: return pwd.getpwuid(os.stat(p).st_uid).pw_name
+    except Exception: return None
+for d in sys.stdin:
+    c = next(csv.reader([d]), [])
+    if len(c) < 14 or c[1] == "EVENT": continue
+    user, tep, exe = c[8], c[12], c[-1].strip()
+    la = re.search(r"/(tmp|var/tmp|dev/shm)/|memfd|\(deleted\)", d)
+    web = re.match(r"(web-[a-z0-9-]+|examweight)$", user)
+    if not la and not web: continue
+    if not la and exe == "/usr/bin/node" and re.match(r"/opt/[^/]+/\.env[^/]*$", tep) and chu(tep) == user: continue
+    sys.stdout.write(d)
+'
+}
+
+# Đọc phần nhật ký Postgres (stdin) → mỗi dòng "số lần|user@db|loại|lỗi", gom theo ai + lỗi gì (bỏ giờ, pid).
+gom_pg() {
+  python3 -c '
+import sys, re, collections
+n = collections.Counter()
+for d in sys.stdin:
+    m = re.search(r"\] (\S+@\S+) .*?(?:FATAL|ERROR): +(permission denied for (?:database|table|schema|relation) \S+|password authentication failed)", d)
+    if m: n[(m[1], "mk" if m[2].startswith("password") else "quyen", m[2])] += 1
+for (ai, loai, loi), k in n.most_common(10): print(k, ai, loai, loi, sep="|")
+'
+}
+
+# Tệp địa chỉ DB ngoài kho khoá còn giữ mật khẩu cũ của <user> (thử đăng nhập thật) → tên tệp.
+tep_mk_cu() {
+  local f u
+  for f in /root/.*_dburl; do
+    [ -f "$f" ] || continue; u=$(cat "$f"); case "$u" in *"://$1:"*) ;; *) continue;; esac
+    psql -X "$u" -tAc 'select 1' >/dev/null 2>&1 || echo "$f"
+  done
 }
 
 case "${1:-}" in
@@ -74,10 +119,27 @@ Gỡ rào nếu chặn oan: $TU/rao-root.sh --go <unit>"
   PGLOG=$(ls -t /var/log/postgresql/postgresql-*-main.log 2>/dev/null | head -1)
   if [ -n "$PGLOG" ]; then
     PGMOC=/var/lib/canh-pg.moc; co=$(stat -c %s "$PGLOG"); cu=$(cat "$PGMOC" 2>/dev/null || echo "$co")
-    [ "$cu" -le "$co" ] || cu=0; echo "$co" > "$PGMOC"
-    PG=$(tail -c +$((cu+1)) "$PGLOG" | head -c $((co-cu)) | grep -E 'permission denied for (database|table|schema|relation)|password authentication failed' | sort | uniq -c | head -5 | cut -c1-220 || true)
-    [ -z "$PG" ] || bao "Postgres trên $(hostname) từ chối truy cập (khoá một app mò sang DB khác, hoặc việc thật cần cấp quyền):
-$PG"
+    [ "$cu" -le "$co" ] || cu=0
+    PG=$(tail -c +$((cu+1)) "$PGLOG" | head -c $((co-cu)) | gom_pg || true)
+    while IFS='|' read -r so ai loai loi; do
+      [ -n "$so" ] || continue
+      if [ "$loai" = mk ]; then
+        # Sai mật khẩu lặp lại = gần như luôn là việc của nhà còn cầm mật khẩu cũ: báo MỘT lần mỗi ngày cho mỗi user, kèm tệp phải sửa.
+        M="/var/lib/canh-pg-mk.${ai//[^a-zA-Z0-9@_-]/_}"
+        [ -z "$(find "$M" -mmin -1440 2>/dev/null)" ] || continue
+        T=$(tep_mk_cu "${ai%%@*}" | paste -sd' ' -)
+        if [ -n "$T" ]; then GY="Tệp còn giữ mật khẩu cũ: $T — sửa tệp đó."
+        else GY="Chưa thấy tệp nào trên box giữ mật khẩu cũ: việc của nhà nối từ máy khác, hoặc ai đó đang dò mật khẩu."; fi
+        bao "$ai sai mật khẩu Postgres trên $(hostname): $so lần trong 5 phút qua.
+$GY
+Báo một lần mỗi ngày tới khi hết."
+        touch "$M"
+      else
+        bao "$ai bị từ chối quyền Postgres trên $(hostname): $loi ($so lần).
+Khoá một app mò sang dữ liệu app khác, hoặc việc thật cần cấp quyền — xem ngay."
+      fi
+    done <<< "$PG"
+    stat -c %s "$PGLOG" > "$PGMOC"   # ghi SAU khi thử đăng nhập: lần thử của chính máy canh không bị đếm ở lượt sau
   fi
   TU_LUC=$(cat "$MOC" 2>/dev/null || date -d '-10 min' '+%m/%d/%y %H:%M:%S')
   BAY_GIO=$(date '+%m/%d/%y %H:%M:%S')
@@ -85,19 +147,38 @@ $PG"
   DS=$(LC_ALL=C ausearch --input-logs -k khoa -ts $TU_LUC -te $BAY_GIO --format csv 2>/dev/null || true)
   echo "$BAY_GIO" > "$MOC"
   [ -n "$DS" ] || exit 0
-  NGO=$(printf '%s\n' "$DS" | awk -F, 'NR>1 && ($0 ~ /\/(tmp|var\/tmp|dev\/shm)\/|memfd|\(deleted\)/ || $0 ~ /,(web-[a-z0-9-]+|examweight),/)' | head -20)
+  NGO=$(printf '%s\n' "$DS" | loc_ngo)
   [ -n "$NGO" ] || exit 0
   # Dòng csv của ausearch: ,SYSCALL,ngày,giờ(UTC),số,…,user(9),…,tệp(13),…,tiến trình(cuối) → câu đọc được, giờ VN.
-  DONG=$(printf '%s\n' "$NGO" | head -5 | awk -F, '{ cmd="TZ=Asia/Ho_Chi_Minh date -d \"" $3 " " $4 " UTC\" +\"%H:%M %d/%m\""; cmd | getline g; close(cmd)
-    printf "· %s — %s đọc %s (user %s)\n", g, $NF, $13, $9 }')
-  TIN="${SOI_THU:+[TỰ KIỂM, bỏ qua] }Có tiến trình lạ đọc tệp khoá trên $(hostname): $(printf '%s\n' "$NGO" | wc -l) lần.
-$DONG
-Tra đủ: $TU/canh-doc-khoa.sh xem 24"
-  bao "$TIN"
+  # Mỗi cặp (ai, tiến trình, tệp) một tin, số lần gộp lại.
+  printf '%s\n' "$NGO" | awk -F, '{ k=$9 "|" $NF "|" $13; if (!(k in n)) { cmd="TZ=Asia/Ho_Chi_Minh date -d \"" $3 " " $4 " UTC\" +\"%H:%M %d/%m\""; cmd | getline g[k]; close(cmd) } n[k]++ }
+    END { for (k in n) print n[k] "|" g[k] "|" k }' | sort -t'|' -k1,1nr | head -5 | while IFS='|' read -r so gio ai exe tep; do
+    bao "${SOI_THU:+[TỰ KIỂM, bỏ qua] }$ai đọc $tep bằng $exe trên $(hostname): $so lần, lần đầu $gio.
+Tệp khoá này $ai không có việc gì phải đọc, hoặc tiến trình chạy từ chỗ lạ — xem ngay.
+Tra đủ: $TU/canh-doc-khoa.sh xem 24" </dev/null
+  done
   ;;
 xem)
-  LC_ALL=C ausearch --input-logs -k khoa -ts "$(date -d "-${2:-24} hour" '+%m/%d/%y %H:%M:%S')" --format csv 2>/dev/null \
-    | awk -F, 'NR>1{print}' | cut -c1-240 | tail -50
+  # -ts nhận ngày và giờ là HAI tham số (gộp một chuỗi thì ausearch báo lỗi, lệnh in rỗng — 11/12/2026).
+  LC_ALL=C ausearch --input-logs -k khoa -ts $(date -d "-${2:-24} hour" '+%m/%d/%y %H:%M:%S') --format csv \
+    | awk -F, 'NR>1 { print $3, $4, "UTC", $9, $12, $13, $NF; n++ } END { if (!n) print "không có lần đọc nào" }' | tail -50
+  ;;
+--kiem-loc)
+  # Phá thử bộ lọc, không đụng nhật ký thật và không báo. Chạy trên box (cần chủ tệp thật).
+  E=/opt/earns-io/.env.production; U=$(stat -c %U "$E")
+  d() { echo ",SYSCALL,12/11/26,06:43:05,1,audit-rule,unset,system,$1,service-acct,opened-file,success,$2,1,file,$3"; }
+  k() { local r; r=$(d "$2" "$3" "$4" | loc_ngo | wc -l); [ "$r" = "$1" ] && echo "đạt: $5" || { echo "HỎNG: $5 (ra $r, cần $1)"; exit 1; }; }
+  k 0 "$U" "$E" /usr/bin/node "web đọc .env của chính nó → im"
+  k 1 "$U" "$E" /usr/bin/cat "đọc .env của chính nó bằng lệnh khác node → báo"
+  k 1 "$U" /opt/yieldboard-web/.env /usr/bin/node "web đọc .env của app khác → báo"
+  k 1 "$U" /run/khoa/spy.env /usr/bin/node "web đọc kho khoá chung → báo"
+  k 1 root /etc/letsencrypt/cloudflare.ini /dev/shm/x "root chạy từ /dev/shm → báo"
+  k 1 "$U" "$E" "/dev/shm/node" "node giả ở /dev/shm → báo"
+  k 0 root /root/.secrets/x /usr/bin/cat "root đọc việc thường → im"
+  R=$(printf '%s\n' '2026-12-11 07:00:01.1 UTC [1] mos2@mos2_prod [unknown] FATAL:  password authentication failed for user "mos2"' \
+    '2026-12-11 07:00:02.1 UTC [2] mos2@mos2_prod [unknown] FATAL:  password authentication failed for user "mos2"' \
+    '2026-12-11 07:00:03.1 UTC [3] spy@mos2_prod [unknown] FATAL:  permission denied for database "mos2_prod"' | gom_pg | cut -d'|' -f1-3 | paste -sd' ' -)
+  [ "$R" = "2|mos2@mos2_prod|mk 1|spy@mos2_prod|quyen" ] && echo "đạt: gom lỗi Postgres theo user" || { echo "HỎNG gom_pg: $R"; exit 1; }
   ;;
 --tu-kiem)
   # Phá thử thật: chép cat vào /dev/shm (đúng chỗ mã độc 03/12 nằm), đọc một tệp khoá, rồi soi.
@@ -108,5 +189,5 @@ xem)
   OUT=$(LC_ALL=C ausearch --input-logs -k khoa -ts recent --format csv 2>/dev/null | grep -c '/dev/shm/' || true)
   [ "$OUT" -ge 1 ] && echo "TỰ KIỂM ĐẠT: lần đọc từ /dev/shm đã vào nhật ký ($OUT dòng)" || { echo "TỰ KIỂM HỎNG: không bắt được"; exit 1; }
   ;;
-*) sed -n 2,15p "$0"; exit 2;;
+*) sed -n 2,22p "$0"; exit 2;;
 esac

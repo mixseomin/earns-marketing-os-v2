@@ -898,6 +898,9 @@ def sang_ke_chuyen(d, buoc, ghi):
 # lại). Phim hồi chợ còn thiếu kho dự trữ (du_tru) vẫn chạy các bước sản xuất; bước camp luôn chờ (cổng lên camp chặn máy khi phanh).
 BUOC_SX = tuple(CG.SXC["buoc_cho"])   # sổ luật chung san_xuat_theo_cho.buoc_cho
 SX = [{}]
+def doc_sx():   # khoá san_xuat_cho (lo_trinh_phim.ghi_sx) — quá hạn / đọc hỏng = {} → chạy như cũ
+    try: SX[0] = json.loads(sql(CG.SQL_SX) or "{}")
+    except Exception: SX[0] = {}
 # DÒNG LỆNH TRỰC TIẾP CỦA ANH (anh 21/11/2026 22:00 VN, lúc dừng khẩn đang bật: "Lên camp 2 phim này ở cả 2 ngôn ngữ en và es. Dùng các định dạng cc, ct và at") —
 # dòng có etp.dong_phim.ai bắt đầu DONG_TRUC_TIEP chạy các bước SẢN XUẤT qua mọi phanh (kể cả dừng khẩn); bước CAMP vẫn chờ phanh như mọi dòng: camp chỉ lên bằng
 # vé lệnh trực tiếp (cong.py --ve-truc-tiep, Claude cấp theo câu anh) — chữ ai tự khai giả được (18/11) nên nó không bao giờ mở cổng lên camp, chỉ mở sản xuất.
@@ -1042,8 +1045,7 @@ def vong():
     except Exception as e: print(f"mở lại dòng chạm trần ngày lỗi: {str(e)[:200]}", flush=True)
     try: mo_tran_test()
     except Exception as e: print(f"mở lại dòng chạm trần camp test / phim lỗi: {str(e)[:200]}", flush=True)
-    try: SX[0] = json.loads(sql(CG.SQL_SX) or "{}")   # khoá san_xuat_cho (lo_trinh_phim.ghi_sx) — quá hạn / đọc hỏng = {} → chạy như cũ
-    except Exception: SX[0] = {}
+    doc_sx()
     # PHIM CHỈ SẢN XUẤT (anh 20/11/2026 "chỉ sx", sổ cong.KHOA_CHI_SX): bước sản xuất chạy cả khi phanh, tới bước camp thì khép dòng. Đọc hỏng → {} (cổng chan_cua vẫn chặn tạo camp)
     try: chi_sx = CG.ds_chi_sx(q=sql)
     except Exception: chi_sx = {}
@@ -1204,7 +1206,17 @@ def cho_len_chay():
         except Exception as e: print(f"[{time.strftime('%H:%M:%S')}] cổng chờ lên lỗi: {type(e).__name__}: {str(e)[:300]}", flush=True)
     CL_HANG["th"] = threading.Thread(target=chay, daemon=True); CL_HANG["th"].start()
 
+def cho_nap_lai(buoc, tai):
+    """Mã máy đổi, đang chờ nạp lại. 'tai' = còn bước cắt chạy (tới 70 phút khi chờ máy khác cắt hộ) → vẫn tải bản anh đã duyệt; 'cho' = chỉ còn lượt tải dở →
+    chờ nó xong, không mở lượt mới; 'nap' = rảnh. 11/12/2026: 4 bước cat giữ máy từ 11:25, bản anh duyệt nằm im suốt lúc đó (góp ý #2143)."""
+    song = lambda th: bool(th and th.is_alive())
+    return "tai" if any(song(th) for th in buoc) else "cho" if song(tai) else "nap"
+
 def tu_kiem():
+    class Th:
+        def __init__(s, x): s.x = x
+        def is_alive(s): return s.x
+    assert [cho_nap_lai(b, t) for b, t in (([Th(True), None], None), ([Th(True)], Th(True)), ([Th(False), None], Th(True)), ([Th(False), None], None), ([None], Th(False)))] == ["tai", "tai", "cho", "nap", "nap"], "chờ nạp mã: còn bước → vẫn tải, còn lượt tải → chờ, rảnh → nạp (#2143)"
     p = {"phanh": "chờ phanh nhả: PHANH CHỢ: x", "du_tru": [7]}
     assert cho_phanh(p, {"content_id": 1}, "poster") == p["phanh"] and cho_phanh(p, {"content_id": 1}, "camp") == p["phanh"] and cho_phanh(p, {"content_id": 1}, "chay") is None, "phanh: bước sản xuất + camp chờ, bước chờ camp chạy giữ nguyên"
     assert cho_phanh(p, {"content_id": 7}, "creative") is None and cho_phanh(p, {"content_id": 7}, "camp") == p["phanh"], "phim hồi chợ thiếu kho dự trữ vẫn sản xuất, không lên camp"
@@ -1321,10 +1333,15 @@ def main(a):
         try: bam_main()
         except Exception as e: print(f"kéo main lỗi: {str(e)[:160]}", flush=True)
         if dau() != goc:
-            if not any(th.is_alive() for th, _ in CHAY.values()) and not (CUU["th"] and CUU["th"].is_alive()):
+            viec = cho_nap_lai([th for th, _ in CHAY.values()] + [CUU["th"]], CL_HANG["th"])
+            if viec == "nap":
                 print(f"[{MAY}] mã máy đổi — nạp lại", flush=True); os.execv(sys.executable, [sys.executable, "-u", os.path.abspath(__file__), *a])
             try: sql(f"update etp.dong_may set nhip = now() where may = '{MAY}'")   # còn sống trong lúc chờ — Mạnh không báo máy im
             except Exception: pass
+            if viec == "tai":
+                doc_sx()   # vong() đứng thì SX cũ — đọc lại để dừng khẩn vẫn chặn lượt tải
+                try: cho_len_chay()
+                except Exception as e: print(f"cổng chờ lên lỗi: {str(e)[:160]}", flush=True)
             time.sleep(10); continue
         try: vong()
         except Exception as e: print(f"vòng lỗi: {type(e).__name__}: {str(e)[:300]}", flush=True)

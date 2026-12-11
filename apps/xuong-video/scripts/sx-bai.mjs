@@ -33,7 +33,12 @@ export function taiTap(contentId, urlPhim) {
   if (!HOST_PHIM.some((x) => host === x || host.endsWith(`.${x}`)))
     throw new Error(`${LOI_VINH_VIEN}: phim ${contentId} — nguồn ${host || String(urlPhim).slice(0, 60)} chưa tải được tập (chỉ ReelShort / NetShort / DramaBox), chọn phim khác rồi nạp lại đề`);
   mkdirSync(ra, { recursive: true });
-  chay('python3', [path.join(TOI, 'ethopex', 'tai-tap.py'), urlPhim, ra, '2']);
+  try {
+    chay('python3', [path.join(TOI, 'ethopex', 'tai-tap.py'), urlPhim, ra, '2']);
+  } catch (e) {
+    const detail = String(e.stderr ?? e.message ?? '').trim().split('\n').slice(-8).join('\n');
+    throw new Error(`tai-tap.py lỗi phim ${contentId} (${host}): ${detail || 'không có stderr'}`);
+  }
   if (!existsSync(`${ra}/tap01.mp4`)) throw new Error(`tai-tap.py không lấy được tập nào của phim ${contentId} (${host}) — kiểm trang phim còn mở không`);
   return ra;
 }

@@ -58,6 +58,11 @@ assert.ok(kiemDe({ ...topOk, de: { ...deTop, muc: deTop.muc.slice(0, 2) } }).som
 const t = rapDe({ sp, goc, dang_bai: 'top-n', mau: 'top-n', de: deTop, chu: { title: topOk.title, description: 'Phones die halfway. Three printed pages last the whole trip.' } });
 assert.strictEqual(t.mau, 'top-n'); assert.deepStrictEqual((t.de as { muc: { truy: string }[] }).muc.map((m) => m.truy), ['crossword book car', 'sudoku pad hand', 'word search puzzle page']); assert.strictEqual((t.de as { nhan: string }).nhan, 'Front Porch Puzzles'); assert.ok(!('chu' in (t.de as { muc: object[] }).muc[1]!)); assert.ok(t.slug.startsWith('top-n-37192-3-puzzles'));
 assert.ok(vanHeThong(sp, 'ai-con-nho').includes('no em dashes') && vanNguoiDung(goc, 'ai-con-nho', ['x']).includes('TITLES OF EARLIER POSTS'));
+const promptDaCoKhung = vanNguoiDung(goc, 'bai-link', [
+  "What Hotel Payment Scams DON'T Want You to Know Before You Pay?",
+  'Scam or real? This hotel booking says your room cannot be CANCELLED after 24 hours',
+]);
+assert.ok(promptDaCoKhung.includes('TITLE FRAME DIVERSITY') && promptDaCoKhung.includes('What Hotel Payment Scams') && promptDaCoKhung.includes('Scam or real?'), 'prompt báo cả khung tiêu đề cũ để tránh lặp cấu trúc');
 // hook nguyên câu đã là tiêu đề bài cũ → dấu ngay trên dòng hook, không để lời "WORD FOR WORD" mời chép (astrolas 27/11/2026)
 { const h = [{ id: 'kenh:967', chu: 'This powerful blueprint holds the hidden secrets to your Divine Destiny.', ngay: 13, page: 'video thắng' }];
   assert.ok(vanNguoiDung(goc, 'dung-sai', [h[0]!.chu], 'en', h).includes("[ALREADY USED as this machine"), 'hook trùng tiêu đề cũ: dặn đổi chủ thể ngay trên dòng hook');

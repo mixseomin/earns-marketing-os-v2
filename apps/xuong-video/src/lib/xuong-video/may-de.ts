@@ -406,6 +406,7 @@ export function vanNguoiDung(goc: GocDe, dang_bai: string, daDung: string[], ngo
     (() => { const ds = moDauLaps(daDung, hooks); if (ds.length) return ds.map((md) => `SENTENCE SHAPE: ${md.so} earlier posts of this machine start "${md.tu} …". Do NOT start the title the same way — open with a question, a situation or a number instead (the hook's promise and keywords still come first, the frame may differ).`).join('\n');
       return hooks.some((h) => !daTieuDe.has(td(h.chu))) && daDung.some((t) => /^Only ONE says [A-Z]+\./.test(t)) ? 'SENTENCE SHAPE: earlier posts of this machine all start "Only ONE says ___". Do NOT start the title the same way — open with a question, a situation or a number instead (the hook\'s promise and keywords still come first, the frame may differ).' : ''; })(),
     daDung.length ? `TITLES OF EARLIER POSTS (forbidden, do NOT copy or reuse any of these sentences as your title): ${daDung.slice(0, 12).map((t) => `"${t}"`).join('; ')}` : '',
+    daDung.length ? `TITLE FRAME DIVERSITY: These are prior titles from the same channel. Do not reuse their rhetorical template, not just their exact words. In particular, avoid repeating openers like "What ... DON'T Want You to Know" or "Scam or real?"; make this title structurally distinct while staying faithful to the angle and chosen proven hook.\n${daDung.slice(0, 40).map((t) => `- "${t}"`).join('\n')}` : '',
     'Return the JSON now.'].filter(Boolean).join('\n');
 }
 const MO_TA_DANG: Record<string, string> = {

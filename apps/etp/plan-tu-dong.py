@@ -134,7 +134,7 @@ def main(xem=False):
     for ma in st["luot"]:
         f = f"{P.THU_MUC}/{ma}-ketqua.jsonl"
         if os.path.exists(f): loi += [k.get("loi") or "không rõ" for k in map(json.loads, open(f)) if not k.get("ok")]
-    if tong < muc_tieu and not ly: ly = f"còn {len(loi)} dòng lỗi sau {len(st['luot'])} vòng" + (f": {str(loi[-1])[:160]}" if loi else "")
+    if tong < muc_tieu: ly = (ly or f"hết {VONG} vòng bù") + (f" · lỗi gần nhất: {str(loi[-1])[:160]}" if loi else "")
     ghi(tt="xong", xong=f"{vn():%H:%M}", tong=tong, loi=len(loi), ly=ly if tong < muc_tieu else None)
     import html
     bao(f"🤖 <b>Plan tự động</b>: {tong}/{muc_tieu} camp nhân bản ★ ROAS chạy {kh}\nMới tạo {tong - dau} · ${float(cfg['ns']):g}/camp · {st['luc']}–{st['xong']}" + (f"\n⚠ Thiếu {muc_tieu - tong}: {html.escape(st['ly'])}" if st["ly"] else ""))

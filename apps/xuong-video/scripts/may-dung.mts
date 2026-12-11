@@ -458,7 +458,7 @@ if (a.includes('--nap')) {
   // mà thước chấm lại chấm theo bài dài (đòi bối cảnh video YouTube cho một bình luận trên bài X) → nhánh bình luận chỉ nhận đúng một câu lỗi tiếng Việt
   // nên bài KHÔNG BAO GIỜ được nhận để viết lại. Thước nay chấm theo nền (chuan-binh-luan.md); câu chung của phòng chấm cũng là lỗi làm lại được,
   // vì đó là tín hiệu duy nhất phòng chấm trả cho bài ngắn — lỗi còn lại phải nằm ở CHÍNH CHỮ bình luận, không phải thiếu ảnh / FAQ / bối cảnh video.
-  const LOI_CHU_BL = /^chữ đăng có tiếng Việt\b|^(?:tiêu đề trùng|hook nhạt|hook hứa điều thương hiệu không có|hook mượn từ QC khác ngách|câu móc|sửa quá xa)|^Phòng Nội dung \(kiem-bai\) chưa DUYỆT bản này: (?:SUA_LAI|KHONG_DUYET)$/;
+  const LOI_CHU_BL = /^chữ đăng có tiếng Việt\b|^từ máy:|^(?:tiêu đề trùng|hook nhạt|hook hứa điều thương hiệu không có|hook mượn từ QC khác ngách|câu móc|sửa quá xa)|^Phòng Nội dung \(kiem-bai\) chưa DUYỆT bản này: (?:SUA_LAI|KHONG_DUYET)$/;
   // GAME "Only ONE says X" (front-porch, 05/12/2026): đề do --sinh-game dựng từ DANH SÁCH TỪ, không phải sinhDe AI. Lỗi tiêu đề cùng khung / trùng
   // chỉ cần đặt lại tiêu đề bằng tieuDeGame (giữ từ, đổi khung); lỗi "hình:" thì xuatVideo tự bỏ nền bị chặn (nen_bo) + xếp lại lớp hình cho iMac.
   // Trước đây nhánh này rơi vào đường sinhDe → bài game kẹt SUA_LAI mãi (2087–2091).

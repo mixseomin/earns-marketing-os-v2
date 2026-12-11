@@ -1189,7 +1189,8 @@ def keo_ma():
 def cho_len_chay():
     if SX[0].get("khan") or time.time() - CL_HANG["luot"] < 60 or (CL_HANG["th"] and CL_HANG["th"].is_alive()): return
     CL_HANG["luot"] = time.time()
-    try: n = int(sql("select count(*) from etp.cho_len where trang_thai = 'duyet'") or 0)
+    # đếm cả thẻ kẹt 'dang_len' quá 2 giờ (cho_len.py KET_TREO): không còn thẻ 'duyet' nào thì vẫn phải có lượt chạy để gỡ (góp ý #2143)
+    try: n = int(sql("select count(*) from etp.cho_len where trang_thai = 'duyet' or (trang_thai = 'dang_len' and creative_id is null and cap_nhat < now() - interval '2 hours')") or 0)
     except Exception: return
     if not n: return
     def chay():

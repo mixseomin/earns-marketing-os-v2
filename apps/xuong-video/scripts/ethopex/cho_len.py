@@ -77,13 +77,25 @@ def xet_lai_cong():
             _sql(f"update etp.cho_len set loi = null, cap_nhat = now() where id = {v['id']} and trang_thai = 'duyet' and loi = {s(v['loi'])}")
             print(f"#{v['id']}: luật cổng chữ đã đổi, lỗi cũ hết hiệu lực ({v['loi'][:90]}) → lên lại lượt này", flush=True)
 
+# GỠ THẺ KẸT (góp ý #2143, 11/12/2026: #520 #521 #522 nằm "đang tải lên" 35 giờ). Trước đây chỉ gỡ thẻ có trong LÔ đang chạy, mà chay_len chỉ xếp thẻ 'duyet' vào lô
+# → thẻ kẹt không bao giờ vào lô, không bao giờ được gỡ. Giờ gỡ MỌI thẻ ở đầu mỗi nhịp. Thẻ creative cũ (cr_cu) / dùng lại post (bai) do len-phieu.py tự nhận lại.
+DK_KET = f"trang_thai = 'dang_len' and creative_id is null and cap_nhat < now() - interval '{KET_TREO}' and not (coalesce(muc, '{{}}'::jsonb) ?| array['cr_cu', 'bai'])"
+def go_ket():
+    n = (_sql(f"update etp.cho_len set trang_thai = 'duyet', cap_nhat = now(), loi = 'lượt lên trước bị cắt giữa chừng' where {DK_KET} returning id") or "").split()
+    if n: print(f"gỡ {len(n)} thẻ kẹt 'đang tải lên' quá {KET_TREO}: {' '.join('#' + i for i in n if i.isdigit())} → tải lại", flush=True)
+
 def loc(lo, ma):
+    """nhận thẻ cho lô; đứt giữa vòng nhận (mất kết nối box3, curl lỗi) → trả NGAY các thẻ đã nhận về 'duyet' rồi mới báo lỗi (#2143)"""
+    try: return _loc(lo, ma)
+    except BaseException as e: nha(lo, e); raise
+
+def _loc(lo, ma):
     """→ (lo_di: bản đi tiếp tới bulk-jobs, moi: bản mới cần đẩy kho rồi ghi 'cho', ra: dòng len.json của bản không đi tiếp)"""
     try: xet_lai_cong()
     except Exception as e: print(f"⚠ xét lại lỗi cổng chữ hỏng: {e}", file=sys.stderr)
     for x in lo: x["_khoa"] = khoa(x)
     ks = ",".join(s(x["_khoa"]) for x in lo)
-    _sql(f"update etp.cho_len set trang_thai = 'duyet', cap_nhat = now(), loi = 'lượt lên trước bị cắt giữa chừng' where trang_thai = 'dang_len' and cap_nhat < now() - interval '{KET_TREO}' and khoa in ({ks})")
+    go_ket()
     r = {}
     for l in (_sql(f"select row_to_json(t) from (select c.id, c.khoa, c.trang_thai, c.creative_id, c.ket, c.video, c.loi, coalesce(p.kieu, c.kieu) kieu, p.chu phieu_chu, p.link phieu_link, c.cap_nhat < now() - {NGHI_SQL} cu from etp.cho_len c left join etp.phieu_len p on p.id = c.phieu_id where c.khoa in ({ks})) t") or "").splitlines():
         if l.strip(): v = json.loads(l); r[v["khoa"]] = v
@@ -192,15 +204,18 @@ def cau_do(e):
 def nha(lo, ly):
     """lượt đổ giữa chừng sau khi đã nhận → trả về 'duyet' để lượt sau lên lại (sau LOI_NGHI_KT)"""
     ly = cau_do(ly)
-    for x in lo:
-        if x.get("_cho_len"):
-            try: _sql(f"update etp.cho_len set trang_thai = 'duyet', loi = {s(str(ly)[:400])}, cap_nhat = now() where id = {x['_cho_len']} and trang_thai = 'dang_len'")
-            except Exception: pass
+    ids = ",".join(str(int(x["_cho_len"])) for x in lo if x.get("_cho_len"))
+    if not ids: return
+    for cho in (0, 5, 20):   # lỗi hay là chính đường tới box3 vừa đứt → chờ rồi thử lại; vẫn đứt thì go_ket() gỡ ở nhịp sau
+        time.sleep(cho)
+        try: _sql(f"update etp.cho_len set trang_thai = 'duyet', loi = {s(str(ly)[:400])}, cap_nhat = now() where id in ({ids}) and trang_thai = 'dang_len'"); return
+        except Exception as e: print(f"⚠ chưa trả được thẻ {ids} về đã duyệt: {str(e)[:150]}", file=sys.stderr)
 
 def chay_len():
     """bản đã duyệt chưa ai nhận (người gọi gốc là lệnh một lần: sửa CTA, dựng lại logo…) → chạy len-creative theo từng dạng"""
     try: xet_lai_cong()
     except Exception as e: print(f"⚠ xét lại lỗi cổng chữ hỏng: {e}", file=sys.stderr)
+    go_ket()
     ds = [json.loads(l) for l in (_sql(f"""select row_to_json(t) from (select id, khoa, dang, muc from etp.cho_len c where trang_thai = 'duyet'
             and not (coalesce(muc, '{{}}'::jsonb) ? 'cr_cu')   -- creative CŨ (phiếu CU): len-phieu.py tạo bản cùng video, không tải lại
             and (c.loi is null or c.cap_nhat < now() - {NGHI_SQL}) order by duyet_luc nulls last, id limit 20) t""") or "").splitlines() if l.strip()]
@@ -227,6 +242,26 @@ def tu_kiem():
     for k in ("CL.loc(", "CL.ghi_cho(", "CL.xong("): assert k in src, f"len-creative.py thiếu {k} — cổng chờ anh duyệt bị gỡ"
     assert src.index("CL.loc(") < src.index("bulk-jobs\",json"), "cổng chờ duyệt phải đứng trước bulk-jobs"
     assert "? 'cr_cu'" in open(os.path.abspath(__file__)).read().split("def chay_len")[1].split("def tu_kiem")[0], "chay_len phải bỏ thẻ creative cũ (len-phieu.py lo)"
+    # #2143: đứt kết nối sau khi đã nhận thẻ → thẻ về 'duyet' (kể cả lần trả đầu cũng đứt); thẻ kẹt ngoài lô vẫn được gỡ
+    g, lenh, lan = globals(), [], [0]
+    cu = (g["_sql"], g["xet_lai_cong"], time.sleep)
+    def gia(q):
+        lenh.append(q)
+        if "select row_to_json" in q: return json.dumps({"id": 520, "khoa": "tv1", "trang_thai": "duyet", "video": None, "loi": None})
+        if "returning id" in q and "id = 520" in q: return "520"
+        if "from etp.thu_vien" in q: raise RuntimeError("Connection closed by box3 port 22")
+        if "id in (520)" in q:
+            lan[0] += 1
+            if lan[0] == 1: raise RuntimeError("Connection closed by box3 port 22")
+        return ""
+    try:
+        g["_sql"], g["xet_lai_cong"], time.sleep = gia, lambda: None, lambda _: None
+        try: loc([{"file": "box3:/x.mp4", "tv": 1, "content_id": 1, "lang": "en", "ten": "t"}], "ma"); assert False, "loc phải báo lỗi"
+        except RuntimeError as e: assert "Connection closed" in str(e)
+        assert lan[0] == 2 and "trang_thai = 'duyet'" in lenh[-1] and "lượt lên dừng giữa chừng" in lenh[-1], "#2143: thẻ đã nhận phải được trả lại"
+        lenh.clear(); g["_sql"] = lambda q: (lenh.append(q), "")[1]; chay_len()
+        gk = [q for q in lenh if DK_KET in q]; assert len(gk) == 1 and "khoa in" not in gk[0] and lenh.index(gk[0]) == 0, "#2143: chay_len phải gỡ MỌI thẻ kẹt trước khi lấy thẻ đã duyệt"
+    finally: g["_sql"], g["xet_lai_cong"], time.sleep = cu
     # #2024: lỗi cổng chữ cũ phải được soát lại theo luật hiện hành
     assert con_chan("THOAI CHAN: 1 khung — đoạn 0.0–19.333333s không cắt (cổng chữ nhà chặn từ: FREE)") is False, "#2024: lỗi cũ 'chặn từ: FREE' phải hết hiệu lực"
     assert con_chan("THOAI CHAN: 2 khung — đoạn 0.0–19.3s không cắt (cổng chữ nhà chặn từ: FREE, bitch)") is True

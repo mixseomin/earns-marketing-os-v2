@@ -43,7 +43,7 @@ export const WIDGET = {
   D7: { ten: 'Ý tưởng kênh', moTa: 'mọi ý tưởng kênh / dạng video theo nơi đặt: kênh đang có · kênh mới · không đăng · gác', mac: [48, 40], rong: true, tab: 'kenh', moi: '2026-11-27T10:00:00Z' },
   D6: { ten: 'Kênh nội dung', moTa: 'bảng kênh video, mở ra cây tập', mac: [48, 48], ngu: ['ky'], rong: true, tab: 'kenh' },
   D8: { ten: 'Số sản phẩm theo loại', moTa: 'sách · app · extension · plugin · khoá học · mô hình 3D…, bấm thẻ để lọc bảng', mac: [48, 12], tuDe: true, tab: 'sanpham', moi: '2026-12-04T10:00:00Z' },
-  D9: { ten: 'Bảng sản phẩm theo loại', moTa: 'mọi sản phẩm nhà làm ra: nền tảng · trạng thái · giá · đơn · link', mac: [48, 60], ghi: true, rong: true, tab: 'sanpham', moi: '2026-12-04T10:00:00Z' },
+  D9: { ten: 'Danh sách sản phẩm', moTa: 'mọi sản phẩm nhà làm ra, lọc tên · store · nền tảng · loại · trạng thái · giá · đơn (lọc nằm ở URL)', mac: [48, 60], ghi: true, rong: true, tab: 'sanpham', moi: '2026-12-04T10:00:00Z' },
   D10: { ten: 'Store', moTa: 'mỗi store một cây như kênh nội dung: triết lý · mô tả · nhận diện/logo · phân tích · mẫu sản xuất · khuôn, mỗi nhóm phân trang', mac: [48, 48], rong: true, tab: 'sanpham', moi: '2026-12-04T12:00:00Z' },
   E1: { ten: 'SEO một site', moTa: 'chọn site → GSC / Bing 30 ngày + truy vấn', mac: [28, 36], ghi: true, tab: 'seo' },
   E2: { ten: 'SteamSolo ngôn ngữ', moTa: 'số liệu theo ngôn ngữ + engagement', mac: [20, 36], tuDe: true, tab: 'seo' },

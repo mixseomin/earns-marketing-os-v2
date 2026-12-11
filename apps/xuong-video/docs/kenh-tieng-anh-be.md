@@ -79,3 +79,5 @@ Chi phí tập 1 (≈57s): giọng ~17 câu + tiếng động, dưới 5.000₫;
 
 ## Short từ tập ngang = REMIX trên YouTube (anh 11/12/2026, chuẩn cho MỌI kênh nội dung)
 KHÔNG dựng video short mới. Tập ngang đã lên YouTube → `scripts/short-tu-ngang.mjs` (Máy SX gọi cuối mỗi lượt) chọn đoạn 15–50 giây theo phụ đề + viết tiêu đề, ghi lệnh `dang.remix { tu_dai, tu, den, chi_yt }` → máy đăng bấm Clips & Shorts trong YouTube Studio, YouTube tự cắt và gắn link sang tập gốc. Sổ: `kieu-sx.json › _short_ngang`. Máy đăng xen kẽ: vừa lên tập ngang thì lượt kế là Short.
+
+Remix là DẠNG BÀI RIÊNG (anh 11/12/2026): chấm bằng `cham-dang.mjs › doRemix` (không góc / hook QC / ảnh / thumbnail, không gọi AI), suất đăng riêng 1 bài/ngày/kênh, không tính vào kho bài → Máy SX vẫn làm Short bình thường. Đăng xong máy kiểm trang Short có link sang video gốc.

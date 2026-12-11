@@ -24,7 +24,9 @@ assert.equal(luotDangChay({ luc: truoc(60_000), ket: '■ xong sau 5 phút' }, b
 assert.equal(luotDangChay(null, bay), null);
 const bd = { luc: truoc(60_000), ket: '▶ bắt đầu: cty - Khôi xử hòm góp ý (Claude)' };
 assert.equal(viecTuNhatKy([bd, { luc: truoc(30_000), ket: '◆ nhận việc giao: Dải AI · opus low' }], bay), 'việc giao: Dải AI', '◆ sau ▶ → đúng việc');
-assert.equal(viecTuNhatKy([{ ket: '◆ nhận card #9: cũ' }, bd], bay), 'cty - Khôi xử hòm góp ý (Claude)', '◆ trước ▶ là lượt cũ → tên job');
+assert.equal(viecTuNhatKy([{ ket: '◆ nhận card #9: cũ' }, bd], bay), null, '◆ trước ▶ là lượt cũ → mới quét hòm, chưa nhận việc → rảnh');
+assert.equal(viecTuNhatKy([{ luc: truoc(20_000), ket: '▶ bắt đầu: dung-san-pham - Khải (Claude)' }], bay), null, 'quét hòm rỗng 20 giây → không hiện tên tiến trình');
+assert.equal(viecTuNhatKy([bd, { luc: truoc(30_000), ket: '◆ nhận card #2148: Giữ shift · sonnet medium' }], bay), 'card #2148: Giữ shift', 'đã nhận card → đúng tên góp ý');
 assert.equal(viecTuNhatKy([bd, { ket: '◆ nhận card #9: X' }, { luc: truoc(1000), ket: '■ xong' }], bay), null, 'đã xong → rảnh');
 
 const d = demTuDs([

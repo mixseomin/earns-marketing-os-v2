@@ -61,18 +61,18 @@ export function luotDangChay(dong: { luc?: string; ket?: string } | null | undef
 }
 
 /** Nhật ký nhịp đầy đủ <người>.jsonl → việc đang làm, hoặc null. Lượt = dòng "▶ bắt đầu" mới nhất chưa có "■" sau nó (luật luotDangChay);
- *  nếu sau ▶ có dòng "◆ nhận card #N: …" / "◆ nhận việc giao: …" (kỹ sư tự đẩy) thì lấy dòng ◆ mới nhất — đúng việc, không chỉ tên job. */
+ *  lấy dòng "◆ nhận card #N: …" / "◆ nhận việc giao: …" mới nhất sau ▶. CHƯA có ◆ = mới quét hòm, chưa nhận việc gì → null (rảnh): lượt quét rỗng
+ *  giờ mất 17–22 giây, vượt TOI_THIEU_LUOT_MS nên dải hòm 3d hiện "Khải đang làm: dung-san-pham - Khải (Claude)" dù không có việc (anh 11/12/2026). */
 export function viecTuNhatKy(dong: Array<{ luc?: string; ket?: string }>, bay = Date.now()): string | null {
   let i = dong.length - 1;
   while (i >= 0 && !/^[▶■]/.test(String(dong[i]?.ket ?? ''))) i--;
   if (i < 0) return null;
-  const luot = luotDangChay(dong[i], bay);
-  if (!luot) return null;
+  if (!luotDangChay(dong[i], bay)) return null;
   for (let j = dong.length - 1; j > i; j--) {
     const k = String(dong[j]?.ket ?? '');
-    if (/^◆/.test(k)) return k.replace(/^◆\s*nhận\s*/, '').replace(/\s+·\s+\S+\s+(low|medium|high|xhigh|max)$/, '').trim() || luot;
+    if (/^◆/.test(k)) return k.replace(/^◆\s*nhận\s*/, '').replace(/\s+·\s+\S+\s+(low|medium|high|xhigh|max)$/, '').trim() || null;
   }
-  return luot;
+  return null;
 }
 
 /** Thẻ máy "· chờ kỹ sư a, b]" trong tin AI cuối = việc đã CHUYỂN cho các kỹ sư đó (máy Hà giao bù).

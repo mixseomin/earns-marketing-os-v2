@@ -91,10 +91,13 @@ function kichBan(v) {
   return f && existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')).map((c) => `${c.nv}: ${c.loi}${c.dua ? ` (hands over: ${c.dua.do})` : ''}`).join('\n') : null;
 }
 const nguonChu = (v, cau) => `Video: ${v.dang.title}\n${String(v.dang.description ?? '').replace(/https?:\/\/\S+/g, '').slice(0, 900)}\n${kichBan(v) ? `Original script with speakers:\n${kichBan(v)}\n` : ''}Auto captions of the segment (no speaker names, words may be misheard):\n${cau.map((c) => c.chu).join('\n')}`;
+class CongChet extends Error {}   // cổng AI không trả lời → dừng cả lượt (mọi video sau cũng hỏng), lượt Máy SX kế tự làm lại
 async function hoiAI(chu, boTuyen, schema = SCHEMA) {
-  const r = await fetch(process.env.CONG_AI_URL || 'https://spy.on.tc/api/ai', { method: 'POST', headers: { authorization: `Bearer ${process.env.CONG_AI_KEY || docKhoa(`${homedir()}/.secrets/cong-ai.env`)}`, 'content-type': 'application/json' },
-    body: JSON.stringify({ viec: 'xuong-video:short-tu-ngang', model: 'claude-sonnet-5-5', max_tokens: 1200, chi_re: true, schema, bo_tuyen: boTuyen, noi_dung: [{ type: 'text', text: chu }] }) });
-  const j = await r.json(); if (j.loi || !j.kq) throw new Error(`cổng AI: ${j.loi ?? r.status}`); return j;
+  // cổng chập chờn (đang lên bản mới → trả trang HTML / 5xx, 11/12/2026 hỏng cả lượt 8 video): chờ 10 / 30 / 60 giây rồi gọi lại
+  for (let lan = 0; ; lan++) {
+    let j, ma = 0; try { const r = await fetch(process.env.CONG_AI_URL || 'https://spy.on.tc/api/ai', { method: 'POST', headers: { authorization: `Bearer ${process.env.CONG_AI_KEY || docKhoa(`${homedir()}/.secrets/cong-ai.env`)}`, 'content-type': 'application/json' },
+      body: JSON.stringify({ viec: 'xuong-video:short-tu-ngang', model: 'claude-sonnet-5-5', max_tokens: 1200, chi_re: true, schema, bo_tuyen: boTuyen, noi_dung: [{ type: 'text', text: chu }] }) }); ma = r.status; j = JSON.parse(await r.text()); } catch (e) { if (lan >= 3) throw new CongChet(`cổng AI không trả JSON sau 4 lần gọi (HTTP ${ma || 'không nối được'}): ${e.message.slice(0, 80)}`); await new Promise((o) => setTimeout(o, [10, 30, 60][lan] * 1000)); continue; }
+    if (j.loi || !j.kq) throw new Error(`cổng AI: ${j.loi ?? ma}`); return j; }
 }
 /** Chọn đoạn + viết chữ: tối đa 4 lượt, mỗi lượt sai thì đưa lại lỗi. */
 async function chonDoan(v, cau, gh) {
@@ -118,10 +121,12 @@ ${gh.hooks.map((h) => `  ${h.id}: ${h.chu}`).join('\n')}` : ''}
     const r = await hoiAI(de + ghi, bo); usd += r.chi_usd ?? 0; const k = r.kq, hook = gh ? gh.hooks.find((h) => String(h.id) === String(k.hook_id)) : null;
     loi = gh && !hook ? ['hook_id must be one of the listed ids'] : loiDoan(k, cau, { daCat: v.da_cat.map((x) => [x.tu, x.den]), tieuDeKhac: v.tieu_de_khac, hook }); 
     // SOÁT ĐÚNG SAI (11/12/2026 tập 1 Mabel: Papa cầm nhầm lược mà tiêu đề ghi Tup — phụ đề tự động không có tên người nói): lượt hỏi riêng, chỉ đọc đoạn đã chọn
-    if (!loi.length) { const s = await hoiAI(`Fact-check the text of a short video against its source.
+    if (!loi.length) { const s = await hoiAI(`Fact-check ONLY the new title and new description of a short segment. Everything under SOURCE is background, never report problems in it.
+SOURCE
 ${nguonChu(v, cau.slice(Math.max(0, k.cau_dau - 6), k.cau_cuoi + 1))}
-Title: ${k.tieu_de}\nDescription: ${k.mo_ta}
-List every statement that is wrong or names the wrong person / thing for what happens in the segment ("No, Papa! That's a hairbrush" means PAPA had the wrong brush). Style is not your concern; "full video" phrases are fine. If everything is supported return an empty list.`, [], SCHEMA_SOAT);
+END OF SOURCE
+New title: ${k.tieu_de}\nNew description: ${k.mo_ta}
+List every statement in the new title or new description that is wrong or names the wrong person / thing for what happens in the segment ("No, Papa! That's a hairbrush" means PAPA had the wrong brush). Style is not your concern; "full video" phrases are fine. If everything is supported return an empty list.`, [], SCHEMA_SOAT);
       usd += s.chi_usd ?? 0; loi = (s.kq.sai ?? []).map((x) => `factually wrong: ${x}`); }
     if (!loi.length) return { ...k, hook, vnd: Math.round(usd * 26000) };
     ghi = `\n\nYour previous answer was ${JSON.stringify(k)}. Fix these problems: ${loi.join('; ')}.`; if (i === 1 && r.model) bo = [r.model];
@@ -153,20 +158,20 @@ async function lamMot(v) {
   console.log(`✓ remix ${slug} ← ${v.yt}`); return { slug, vnd: k.vnd, tieu_de: k.tieu_de, hook: k.hook ? String(k.hook.id) : null };
 }
 
-const ds = docSoNgang(), tranSo = Number(arg('so') ?? Infinity); let tong = 0, hong = 0, vnd = 0;
+const ds = docSoNgang(), tranSo = Number(arg('so') ?? Infinity); let tong = 0, hong = 0, vnd = 0, chet = false;
 for (const ma of [...new Set(ds.map((v) => v.ma))]) {
   if (SO.ngoai[ma]) { console.log(`· ${ma}: tắt bước này — ${SO.ngoai[ma]}`); continue; }
   const cua = ds.filter((v) => v.ma === ma && !v.co_cap && (!arg('slug') || v.slug === arg('slug'))), thieu = cua.filter((v) => v.da_cat.length < soShort(v.giay));
   // LÀM LẠI: Short bị Phòng Nội dung trả SỬA LẠI → cắt + viết lại đúng mã cũ, đưa lý do cho máy viết; tối đa 2 lần (--lam-lai <mã Short>: ép một Short chưa đăng)
-  for (const v of cua) for (const x of v.da_cat) { if (!(arg('lam-lai') ? x.slug === arg('lam-lai') : x.sua && x.lan < 2)) continue;
-    try { const r = await lamMot({ ...v, da_cat: v.da_cat.filter((y) => y !== x), lam_lai: x, chan: x.chan, tieu_de_khac: v.tieu_de_khac.filter((t) => t !== x.title), hook_da_dung: v.hook_da_dung }); tong++; vnd += r.vnd; for (const y of cua) { y.tieu_de_khac.push(r.tieu_de); if (r.hook) y.hook_da_dung.push(r.hook); } } catch (e) { hong++; console.log(`✗ short ${ma} · làm lại ${x.slug}: ${String(e.stderr || e.message).trim().split('\n').slice(-2).join(' · ').slice(0, 400)}`); } }
+  for (const v of cua) for (const x of v.da_cat) { if (chet || !(arg('lam-lai') ? x.slug === arg('lam-lai') : x.sua && x.lan < 2)) continue;
+    try { const r = await lamMot({ ...v, da_cat: v.da_cat.filter((y) => y !== x), lam_lai: x, chan: x.chan, tieu_de_khac: v.tieu_de_khac.filter((t) => t !== x.title), hook_da_dung: v.hook_da_dung }); tong++; vnd += r.vnd; for (const y of cua) { y.tieu_de_khac.push(r.tieu_de); if (r.hook) y.hook_da_dung.push(r.hook); } } catch (e) { hong++; chet ||= e instanceof CongChet; console.log(`✗ short ${ma} · làm lại ${x.slug}: ${String(e.stderr || e.message).trim().split('\n').slice(-2).join(' · ').slice(0, 400)}`); } }
   if (arg('lam-lai')) continue;
   let cho = cua[0]?.cho ?? 0; const can = Math.min(tranSo, arg('slug') ? Infinity : SO.tran_cho - cho);
   if (!thieu.length || can <= 0) { if (cua.length) console.log(`· ${ma}: ${cua.length} video ngang đã đăng, ${thieu.length} còn thiếu Short, ${cho} Short đang chờ đăng (trần ${SO.tran_cho}) — không làm thêm`); continue; }
   // video chưa có Short nào trước, rồi video nhiều người xem; một lượt mỗi video một Short. Hỏng (chưa có phụ đề…) thì sang video kế, tối đa 3 lần hỏng một máy
   let lam = 0, hongMay = 0; for (const v of thieu.sort((a, b) => a.da_cat.length - b.da_cat.length || b.xem - a.xem)) {
-    if (lam >= can || hongMay >= 3) break;
-    try { const r = await lamMot(v); lam++; tong++; vnd += r.vnd; for (const x of cua) { x.tieu_de_khac.push(r.tieu_de); if (r.hook) x.hook_da_dung.push(r.hook); } } catch (e) { hong++; hongMay++; console.log(`✗ short ${v.ma} · ${v.slug}: ${String(e.stderr || e.message).trim().split('\n').slice(-2).join(' · ').slice(0, 400)}`); }
+    if (chet || lam >= can || hongMay >= 3) break;
+    try { const r = await lamMot(v); lam++; tong++; vnd += r.vnd; for (const x of cua) { x.tieu_de_khac.push(r.tieu_de); if (r.hook) x.hook_da_dung.push(r.hook); } } catch (e) { hong++; hongMay++; chet ||= e instanceof CongChet; console.log(`✗ short ${v.ma} · ${v.slug}: ${String(e.stderr || e.message).trim().split('\n').slice(-2).join(' · ').slice(0, 400)}`); }
   }
 }
 if (co('cham') && tong && !co('xem')) console.log(execFileSync('ssh', [BOX, 'cd /opt/cty && set -a; . /opt/earns-marketing-os-v2/.env.production; set +a; CTY_DATA_DIR=/var/lib/cty node worker/cham-dang.mjs --chay 2>&1 | tail -1'], { encoding: 'utf8', timeout: 900_000 }).trim());

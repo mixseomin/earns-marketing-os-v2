@@ -51,7 +51,7 @@ for d in sys.stdin:
     c = next(csv.reader([d]), [])
     if len(c) < 14 or c[1] == "EVENT": continue
     user, tep, exe = c[8], c[12], c[-1].strip()
-    la = re.search(r"/(tmp|var/tmp|dev/shm)/|memfd|\(deleted\)", d)
+    la = re.search(r"^/(tmp|var/tmp|dev/shm)/|memfd|\(deleted\)", exe)   # xét TIẾN TRÌNH, không xét tên tệp: grep một bản .env nằm dưới …/tmp/ không phải mã độc
     web = re.match(r"(web-[a-z0-9-]+|examweight)$", user)
     if not la and not web: continue
     if not la and exe == "/usr/bin/node" and re.match(r"/opt/[^/]+/\.env[^/]*$", tep) and chu(tep) == user: continue
@@ -175,6 +175,8 @@ xem)
   k 1 root /etc/letsencrypt/cloudflare.ini /dev/shm/x "root chạy từ /dev/shm → báo"
   k 1 "$U" "$E" "/dev/shm/node" "node giả ở /dev/shm → báo"
   k 0 root /root/.secrets/x /usr/bin/cat "root đọc việc thường → im"
+  k 0 root /tmp/app.env /usr/bin/grep "root grep tệp có tên /tmp/ → im"
+  k 1 root /root/.secrets/x "/memfd:x (deleted)" "mã độc chạy từ bộ nhớ → báo"
   R=$(printf '%s\n' '2026-12-11 07:00:01.1 UTC [1] mos2@mos2_prod [unknown] FATAL:  password authentication failed for user "mos2"' \
     '2026-12-11 07:00:02.1 UTC [2] mos2@mos2_prod [unknown] FATAL:  password authentication failed for user "mos2"' \
     '2026-12-11 07:00:03.1 UTC [3] spy@mos2_prod [unknown] FATAL:  permission denied for database "mos2_prod"' | gom_pg | cut -d'|' -f1-3 | paste -sd' ' -)

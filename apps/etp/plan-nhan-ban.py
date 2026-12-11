@@ -392,9 +392,10 @@ def moc_khung(luc_vn):
     raise ValueError("khung_doi.len_gio rỗng")
 
 
-def chay(lenh, luong, qua_khung=False, ma=None, nut=False, gio=None):
+def chay(lenh, luong, qua_khung=False, ma=None, nut=False, gio=None, tu_dong=False):
     """ma = mã tệp plan (mặc định ngày hôm nay) · nut = NÚT ANH BẤM ✓ Xác nhận trên ngăn Plan etp2 (cái bấm chính là lệnh → vé --ngay như mọi nút etp2)
-    gio: None = khung cố định (nhan-ban.gio_len) · 'ngay' = chạy ngay (--ngay) · 'YYYY-MM-DD HH:MM' giờ VN anh đặt (--gio --gio-tu-do) — hai cách sau không có chốt khung"""
+    gio: None = khung cố định (nhan-ban.gio_len) · 'ngay' = chạy ngay (--ngay) · 'YYYY-MM-DD HH:MM' giờ VN anh đặt (--gio --gio-tu-do) — hai cách sau không có chốt khung
+    tu_dong = plan-tu-dong.py gọi (lệnh đứng của anh 11/12/2026): chỉ đổi chữ ghi sổ để phân biệt với camp anh tự bấm"""
     ma = ma or dt.date.today().isoformat()
     if not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}(-[0-9]{6})?", ma): raise SystemExit(f"mã tệp plan sai: {ma}")
     if gio not in (None, "ngay") and not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}", gio): raise SystemExit(f"--gio-chay sai: {gio} (ngay | YYYY-MM-DD HH:MM)")
@@ -435,7 +436,7 @@ def chay(lenh, luong, qua_khung=False, ma=None, nut=False, gio=None):
             a = ["python3", NB, str(p["goc"]), "--roas", f"{p['roas']:g}", "--ns", str(p["ns"])]
             if p["bo"] != p["goc_bo"]: a += ["--bo", p["bo"], "--ep"]
             a += ["--ngay"] if gio == "ngay" else ["--gio", gio, "--gio-tu-do"] if gio else []
-            a += ["--that", "--luat", "lệnh trực tiếp " + lenh, "--ai", f"anh ({'nút Plan etp2' if nut else 'chat'} {dt.date.today():%d/%m/%Y})"]
+            a += ["--that", "--luat", "lệnh trực tiếp " + lenh, "--ai", f"anh ({'lịch Plan tự động' if tu_dong else 'nút Plan etp2' if nut else 'chat'} {dt.date.today():%d/%m/%Y})"]
             r = subprocess.run(a, capture_output=True, text=True, env={**os.environ, "ETP_VE": v})
             try: j = json.loads([l for l in r.stdout.splitlines() if l.startswith("{")][-1])
             except Exception: j = {"ok": False, "loi": (r.stdout + r.stderr).strip()[-400:]}
@@ -466,7 +467,7 @@ if __name__ == "__main__":
     elif "--dang-sx" in a: print(json.dumps(tom_sx(dang_sx()), ensure_ascii=False))   # chip 🏭 etp2: chỉ đọc tệp, không đụng sổ
     elif "--chay" in a:
         if not o("--lenh"): raise SystemExit('--chay cần --lenh "<nguyên văn câu anh>"')
-        chay(o("--lenh"), int(o("--luong", LUONG)), "--qua-khung" in a, o("--tep"), "--nut" in a, o("--gio-chay"))
+        chay(o("--lenh"), int(o("--luong", LUONG)), "--qua-khung" in a, o("--tep"), "--nut" in a, o("--gio-chay"), "--tu-dong" in a)
     else:
         ap_tuy_chon(o)
         so, ns = int(o("--so", L["so_camp"])), int(o("--ns", L["ns"]))

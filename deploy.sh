@@ -262,6 +262,12 @@ done
 if [ "${MANH_DOI:-false}" = "true" ]; then systemctl daemon-reload; fi
 systemctl is-enabled --quiet etp-manh.timer 2>/dev/null || systemctl enable --now etp-manh.timer >/dev/null 2>&1
 systemctl is-active --quiet etp-manh.timer && echo "✓ etp-manh.timer active" || echo "✗ etp-manh.timer chưa chạy (không chặn deploy)"
+# 5z3. Plan nhân bản tự động (apps/etp/plan-tu-dong.py, anh 11/12/2026 "set lịch … tự duyệt luôn") — giờ bấm / bật tắt đọc từ etp.cau_hinh 'plan_tu_dong'
+for u in etp-plan-tu-dong.service etp-plan-tu-dong.timer; do
+  cmp -s "apps/etp/deploy/$u" "/etc/systemd/system/$u" || { cp "apps/etp/deploy/$u" "/etc/systemd/system/$u" && systemctl daemon-reload; }
+done
+systemctl enable --now etp-plan-tu-dong.timer >/dev/null 2>&1
+systemctl is-active --quiet etp-plan-tu-dong.timer && echo "✓ etp-plan-tu-dong.timer active" || echo "✗ etp-plan-tu-dong.timer chưa chạy (không chặn deploy)"
 
 # 6. Restart mos2-web CHỈ khi web có bản mới / deps đổi (anh chốt 13/10/2026: deploy app con không được kéo mos2 khởi động lại).
 if [ "${WEB_RESTART:-false}" = "true" ] || [ "$DEPS_CHANGED" = "true" ] || ! systemctl is-active --quiet mos2-web; then

@@ -1,0 +1,10 @@
+[Unit]
+Description=ETP Plan nhan ban tu dong (toi gio bam: lap plan + xac nhan + len camp, cai dat o ngan Plan etp2)
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/earns-marketing-os-v2
+EnvironmentFile=/opt/earns-marketing-os-v2/.env.production
+ExecStart=/usr/bin/python3 /opt/earns-marketing-os-v2/apps/etp/plan-tu-dong.py
+TimeoutStartSec=5h

@@ -69,8 +69,8 @@ const The = (d: DongSp) => (
 const tach = (v: string) => (v === 'all' || !v ? [] : v.split(',').filter(Boolean));
 const noi = (ds: string[]) => (ds.length ? ds.join(',') : 'all');
 const boDau = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').toLowerCase();
-const GIA = [{ value: 'all', label: 'Mọi giá' }, { value: 'tra_phi', label: 'Trả phí' }, { value: 'free', label: 'Free' }, { value: 'chua_gia', label: 'Chưa có giá' }] as const;
-const DON = [{ value: 'all', label: 'Mọi đơn' }, { value: 'co', label: 'Có đơn' }, { value: 'khong', label: 'Chưa đơn' }] as const;
+const GIA = [{ value: 'tra_phi', label: 'Trả phí' }, { value: 'free', label: 'Free' }, { value: 'chua_gia', label: 'Chưa có giá' }] as const;
+const DON = [{ value: 'co', label: 'Có đơn' }, { value: 'khong', label: 'Chưa đơn' }] as const;
 type Loc = { q: string; shop: string[]; nen: string[]; loai: string[]; gia: string; don: string };
 function khop(d: DongSp, l: Loc, bo?: keyof Loc) {
   if (bo !== 'q' && l.q && !boDau(`${d.x.ten} ${d.x.phu ?? ''} ${d.s.ten}`).includes(boDau(l.q))) return false;
@@ -121,8 +121,9 @@ export function KenhSanPhamBang({ dong, loi }: { dong: DongSp[]; loi: string[] }
         <MultiSelect variant="chip" label="Store" options={opt.shop} selected={l.shop} onChange={(v) => datShop(noi(v))} />
         <MultiSelect variant="chip" label="Nền tảng" options={opt.nen} selected={l.nen} onChange={(v) => datNen(noi(v))} />
         <MultiSelect variant="chip" label="Loại" options={opt.loai} selected={l.loai} onChange={(v) => datLoai(noi(v))} />
-        <MultiSelect variant="chip" single noClear label="Giá" options={GIA.map((x) => ({ ...x }))} selected={[gia]} onChange={(v) => datGia(v[0] ?? 'all')} />
-        <MultiSelect variant="chip" single noClear label="Đơn" options={DON.map((x) => ({ ...x }))} selected={[don]} onChange={(v) => datDon(v[0] ?? 'all')} />
+        {/* 'all' = chưa lọc → không tính là một lựa chọn (trước hiện "1 đã chọn" khi chưa lọc gì) */}
+        <MultiSelect variant="chip" single label="Giá" options={GIA.map((x) => ({ ...x }))} selected={gia === 'all' ? [] : [gia]} onChange={(v) => datGia(v[0] ?? 'all')} />
+        <MultiSelect variant="chip" single label="Đơn" options={DON.map((x) => ({ ...x }))} selected={don === 'all' ? [] : [don]} onChange={(v) => datDon(v[0] ?? 'all')} />
       </ListToolbar>
       <FilterChips urlKey="tt" value={loc} onChange={datLoc} counts={counts}
         options={[{ value: 'all', label: 'Tất cả' }, ...TT_SP.filter((t) => counts[t.key]).map((t) => ({ value: t.key, label: t.chu }))]} />

@@ -221,3 +221,9 @@ import { tinhTienKenh, cayNguonTien } from './kenh-sp-tinh';
   assert.doesNotMatch(x.phu ?? '', /⛔/);
   console.log('ok tài khoản bị cấm hiện trên dòng nền');
 }
+{ // khổ video = kích thước thật của tệp, không đoán theo tên (Mabel & Tup 1280×720 từng hiện icon dọc, 11/12/2026)
+  const { khoVideo } = await import('./kenh-sp-tinh');
+  assert.equal(khoVideo('tap1-danh-rang', ['tap1-danh-rang'], { rong: 1280, cao: 720 }), 'ngang'); assert.equal(khoVideo('tap1-danh-rang-short1', [], { rong: 1080, cao: 1920 }), 'doc');
+  assert.equal(khoVideo('tran', ['tran', 'tran-reel'], null), 'ngang'); assert.equal(khoVideo('x', ['x'], null), 'doc');
+  console.log('ok khổ video theo kích thước thật');
+}

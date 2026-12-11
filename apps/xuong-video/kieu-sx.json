@@ -26,6 +26,14 @@
     "ve": "Một ảnh sinh AI theo bố cục/địa điểm thật, giọng người thật của persona, KHÔNG link. Đi qua scripts/anh-le.mts (cổng rẻ ckey trước) nên chạy ở box3 có khoá R2.",
     "mac_dinh": true
   },
+  "_short_ngang": {
+    "_ve": "REMIX VIDEO NGANG ĐÃ CÓ TRÊN YOUTUBE THÀNH SHORT — bước chung của MỌI kênh (anh 11/12/2026: 'quy trình remix từ video ngang của Youtube có sẵn để tận dụng tính năng link sang' + 'chuẩn hoá cho các kênh nội dung còn lại chạy tự động'). KHÔNG dựng video mới. Cuối mỗi lượt Máy SX gọi scripts/short-tu-ngang.mjs --het: video ngang đã lên YouTube mà chưa đủ Short → chọn đoạn + viết tiêu đề, ghi lệnh remix, nộp chấm; máy đăng bấm Clips & Shorts nên Short tự có link sang video gốc. Kênh mới có video ngang là tự vào. tran_cho = số lệnh chờ tối đa mỗi kênh · giay_moi_short = video dài cứ ngần này giây được một Short (ngắn hơn vẫn một) · toi_da = trần Short một video · vnd = ước chữ AI một Short · ngoai = kênh tắt bước này { <máy>: <lý do> }.",
+    "tran_cho": 2,
+    "giay_moi_short": 240,
+    "toi_da": 3,
+    "vnd": 60,
+    "ngoai": {}
+  },
   "_kho": {
     "_ve": "LẤP KHO — MỘT MỐI (anh 19/11/2026 'Thiếu thì sx chứ sao nữa' + 'chỉ sx trước vài bài so với ngày lên lịch'; anh 04/12/2026 'tập trung các máy riêng về 1 mối hết'): mỗi lượt --het đọc SỐ THIẾU từng nền của Phòng Nội dung (cty worker/cham-dang.mjs --thieu: đủ 2 ngày đăng theo trần nền) — một nguồn, máy không tự đếm lại. Máy trong `may`: video thiếu → may-dung.mts --sinh-kho (hoặc lệnh `rieng`), link / poll → --sinh-kho --dang bai-link / binh-chon, bài viết Quora → puzzle-books sinh-bai.mjs ở iMac (giá ước `vnd_bai`); n = nền thiếu nhiều nhất trong loại. Nền ảnh, và mọi nền (trừ bài viết) của máy ngoài `may` (vd anglebrief) → ô kế hoạch (may-dung.mts --sinh-de --nen). `rieng`: máy lấp kho bằng LỆNH KHÁC --sinh-kho — `lenh` chuỗi = cờ may-dung.mts trên box3 (Front Porch --sinh-game); `chay: imac` + `lenh` mảng = máy sinh riêng chạy ở iMac cho MỌI nền thiếu của máy đó (YNT tập lịch sử đầy đủ + thumbnail, Mia đề Reel phim thật / ảnh đời thường), xong sx-may dựng ngay bài vừa nạp trong cùng lượt. Trước 04/12 ba máy này nằm `duong_rieng` (Máy SX bỏ qua, chờ người viết tay) nên Tài sản báo Hết bài mãi. Cộng dồn tiền cả lượt dừng trước `tran_vnd_luot` (dưới ngưỡng tự chạy 5.000₫).",
     "vnd_de": 45,

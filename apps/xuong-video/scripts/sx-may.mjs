@@ -146,6 +146,7 @@ function sinhImac(x) {
   for (let i = 0; i < x.n; i++) { const t = docTap(chay(lenhImac(x))); vnd += t.vnd; if (t.ok) so++; if (t.du) { du = true; break; } if (t.loi || !t.ok) { loi = t.loi ?? 'không có dòng ✓ tập mới'; break; } }
   return { so, xin: x.n, vnd, ...(so || du ? {} : { loi }), ...(du ? { du } : {}) };
 }
+const docTongShort = (ra) => { const m = /short từ video ngang: (\d+) làm được, (\d+) hỏng, (\d+)₫/.exec(ra); return m ? { so: Number(m[1]), hong: Number(m[2]), vnd: Number(m[3]) } : { so: 0, hong: 0, vnd: 0, loi: ra.trim().split('\n').slice(-1)[0].slice(0, 250) }; };
 const ngayVN = (them = 0) => new Date(Date.now() + 7 * 3600e3 + them * 864e5).toISOString().slice(0, 10);
 /** Chạy --sinh-kho trên box3 (dựng Cloudflare; sinhJson tự gác ngưỡng tiền), trả số đề + tiền thật đọc từ dòng tổng của lệnh. */
 function sinhKho(may, n, dang = null) {
@@ -275,6 +276,8 @@ const main = async () => {
     a.equal(rieng('g', K2).lenh, '--sinh-game'); a.equal(rieng('b', K2).lenh, '--sinh-kho');
     a.deepEqual(docTongKho('✓ game-1-apple\nsinh game front-porch-only-one: 4/5 video, 0₫'), { so: 4, xin: 5, vnd: 0 });
     a.ok(KHO.may.includes('front-porch-only-one') && rieng('front-porch-only-one').lenh === '--sinh-game', 'sổ: Front Porch lấp kho bằng --sinh-game');
+    a.deepEqual(docTongShort('✓ short x · u\nshort từ video ngang: 2 làm được, 1 hỏng, 7₫'), { so: 2, hong: 1, vnd: 7 }); a.ok(docTongShort('✗ lệnh hỏng (mã 1): y').loi.includes('lệnh hỏng'), 'bước Short hỏng phải kèm lý do');
+    a.ok(SO._short_ngang.tran_cho > 0, 'sổ _short_ngang đủ khoá');
     a.equal(docTongKho('Error: mẫu lạ van-khan-ngoai').so, 0); a.ok(docTongKho('Error: mẫu lạ van-khan-ngoai').loi.includes('mẫu lạ'), 'lệnh hỏng không có dòng tổng → báo lỗi, không coi là xong');
     console.log(`sx-may: ${dang.length} dạng bài, sổ ↔ bảng hàm khớp · ${dang.length * 3 + 24}/${dang.length * 3 + 24} ok`);
     return;
@@ -296,7 +299,9 @@ const main = async () => {
     if (KHO && !slug) console.log(kho.length ? `kho: ước ${kho.reduce((t, k) => t + giaKho(k), 0)}₫ (trần lượt ${KHO.tran_vnd_luot}₫)` : 'kho: mọi nền đủ bài 2 ngày đăng');
     return;
   }
-  if (!ds.length && !kho.length) return;
+  // REMIX VIDEO NGANG TRÊN YOUTUBE → SHORT (11/12/2026, sổ _short_ngang, không dựng video): bước chung của mọi kênh, chạy cả khi kho đủ bài; không chạy ở --slug
+  const coShort = !slug && !!SO._short_ngang;
+  if (!ds.length && !kho.length && !coShort) return;
 
   let tien = 0, hong = 0; const daNapImac = [];
   for (const b of ds) {
@@ -342,7 +347,14 @@ const main = async () => {
     try { const kq = await dungMot(b); tien += kq.vnd ?? 0; dongLuot(id, b, true, kq); console.log(`✓ ${b.slug} (${b.kieu}) ${kq.vnd ?? 0}₫ — ${kq.ghi ?? ''}`); }
     catch (e) { hong++; const l = String(e.message).split('\n')[0].slice(0, 300); dongLuot(id, b, false, {}, l); console.log(`✗ ${b.slug} (${b.kieu}): ${l.slice(0, 200)}`); }
   }
-  if (kho.length) console.log(`cả lượt: ${tien}₫`);
+  if (coShort && tien + SO._short_ngang.vnd < KHO.tran_vnd_luot) {
+    const b = { may: may ?? 'moi-kenh', slug: 'short-tu-ngang', kieu: 'short_ngang', dangTu: null }; let id = null;
+    let ra = ''; try { ra = execFileSync(process.execPath, [path.join(D, 'short-tu-ngang.mjs'), ...(may ? ['--may', may] : ['--het'])], { encoding: 'utf8', timeout: 2_400_000, maxBuffer: 1 << 26, stdio: ['ignore', 'pipe', 'pipe'] }); } catch (e) { ra = `${e.stdout ?? ''}\n✗ lệnh hỏng (${e.signal ?? `mã ${e.status}`}): ${String(e.stderr ?? '').trim().split('\n').slice(-2).join(' · ')}`; }
+    const t = docTongShort(ra); tien += t.vnd; console.log(ra.trim().split('\n').filter((l) => /^[✓✗·] |^short từ/.test(l)).join('\n'));
+    // chỉ ghi sổ lượt khi có việc (làm được / hỏng) — lượt không có gì để cắt thì im
+    if (t.so || t.hong || t.loi) { id = moLuot(b); const ok = !t.loi && !(t.hong && !t.so); if (!ok) hong++; dongLuot(id, b, ok, { vnd: t.vnd, ghi: `+${t.so} lệnh remix video ngang → Short${t.hong ? `, ${t.hong} hỏng` : ''}` }, ok ? null : t.loi ?? ra.split('\n').filter((l) => /^✗ /.test(l)).slice(-2).join(' · ').slice(0, 280)); }
+  }
+  if (kho.length || coShort) console.log(`cả lượt: ${tien}₫`);
   // nộp Phòng Nội dung chấm — máy đăng chỉ lấy bài DUYỆT
   try { execFileSync('ssh', [BOX, 'cd /opt/cty && set -a; . /opt/earns-marketing-os-v2/.env.production; set +a; CTY_DATA_DIR=/var/lib/cty node worker/cham-dang.mjs --chay'], { encoding: 'utf8', timeout: 600_000 }); console.log('đã nộp Phòng Nội dung chấm'); }
   catch (e) { console.log(`⚠ chưa chấm được: ${String(e.message).split('\n')[0].slice(0, 160)}`); }

@@ -76,3 +76,6 @@ Chi phí tập 1 (≈57s): giọng ~17 câu + tiếng động, dưới 5.000₫;
 4. Soát tự động mỗi tập: không lỗ âm, chữ không dấu cuối, chữ không tràn / che mặt, khẩu hình khớp.
 5. Thumbnail + mô tả + Shorts 30–60s cắt từ phần ôn.
 6. Đăng qua máy đăng chung (dang-may.mjs), nhịp 2 tập/tuần.
+
+## Short từ tập ngang = REMIX trên YouTube (anh 11/12/2026, chuẩn cho MỌI kênh nội dung)
+KHÔNG dựng video short mới. Tập ngang đã lên YouTube → `scripts/short-tu-ngang.mjs` (Máy SX gọi cuối mỗi lượt) chọn đoạn 15–50 giây theo phụ đề + viết tiêu đề, ghi lệnh `dang.remix { tu_dai, tu, den, chi_yt }` → máy đăng bấm Clips & Shorts trong YouTube Studio, YouTube tự cắt và gắn link sang tập gốc. Sổ: `kieu-sx.json › _short_ngang`. Máy đăng xen kẽ: vừa lên tập ngang thì lượt kế là Short.

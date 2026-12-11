@@ -108,7 +108,7 @@ function NganMau({ k, ma, onClose, moVideo }: { k: KenhSp; ma: string; onClose: 
 }
 
 function NganVideo({ k, v, onClose }: { k: KenhSp; v: VideoKenh; onClose: () => void }) {
-  const id = ytId(v.url), c = CHANG_VIDEO[v.trangThai], mau: MauKenh | undefined = k.so?.mau?.find((m) => m.ma === v.mau), doc = mau ? khungMau(mau) === '9:16' : true;
+  const id = ytId(v.url), c = CHANG_VIDEO[v.trangThai], mau: MauKenh | undefined = k.so?.mau?.find((m) => m.ma === v.mau), doc = v.kho ? v.kho === 'doc' : mau ? khungMau(mau) === '9:16' : true;
   return <>
     <ModalHeader kind="kenh" action="view" title={v.ten} subtitle={k.ten} onClose={onClose} />
     <div style={{ display: 'grid', gridTemplateColumns: '1fr 280px', gap: 20, marginTop: 14, alignItems: 'start' }}>

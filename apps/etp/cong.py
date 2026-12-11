@@ -531,6 +531,14 @@ def ly_au_my(ct):
         ng, _chi, _ly = NG.cham(int(ct))
         if not ng: return f"phim #{ct} chưa chấm được nhóm gốc ({_ly}) — chỉ lên camp phim Âu-Mỹ đã chấm (anh 29/10/2026 'làm cho kín')"
     return LY_AU_MY.format(ng) if ng not in NHOM_DUOC else None
+def soat_truoc_dung(ct):
+    """SOÁT POSTER TRƯỚC KHI DỰNG PHIẾU (anh 11/12/2026 "Tao cần sửa từ gốc"): phiếu #401 phim 215206 dựng xong 01:08, dòng phim khác soát poster 01:11 mới cấm phim → thẻ
+    đã tốn tiền kẹt ở Chờ lên, bấm Duyệt ra lỗi. Phim chưa có kết quả trong sổ ethopex_soat_18 → soát NGAY (soat_18_ai, vài chục ₫, một lần mỗi poster), cấm thì phiếu dừng
+    trước bước tốn AI. Không soát được (phim không có poster, lỗi mạng) → None: dựng như trước, cổng lên camp vẫn gác."""
+    import soat_18_ai as S
+    try: S.soat(int(ct), ghi=True)
+    except Exception as e: print(f"soát poster phim #{ct} lỗi: {str(e)[:120]}", file=sys.stderr); return None
+    return phim_cam(cts=[ct])
 def cam_cung(ly):
     """lý do CẤM CỨNG — phim cấm · phim ngoài Âu-Mỹ / chưa chấm nhóm gốc: vé trực tiếp của anh KHÔNG hạ thành cảnh báo (anh "phim Cấm + Ko phải ÂU MỸ VẪN CẤM";
     30/11/2026 nhan-ban --thay-cho đổi giờ camp phim 216076 nhóm da_mau vẫn lên camp 116459 vì bao_hay_chan hạ mọi lý do xuống cảnh báo)"""
@@ -1020,6 +1028,7 @@ if __name__ == "__main__":
             if not ly and am:
                 try: ly = ly_au_my(c)
                 except Exception as e: print(f"không đọc được nhóm gốc phim #{c} ({str(e)[:80]}) — chặn cho an toàn", file=sys.stderr); sys.exit(2)
+                ly = ly or soat_truoc_dung(c)
             if ly and "chặn cho an toàn" in ly: print(ly, file=sys.stderr); sys.exit(2)
             if ly: print(f"{int(c)}|{ly}")
         sys.exit(0)

@@ -15,13 +15,14 @@ def phim_cam(ids, au_my=False):
     if os.environ.get("DATABASE_URL"):
         sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "etp")); import cong as CG
         ra = {c: CG.phim_cam(cts=[c]) or (CG.ly_au_my(c) if au_my else None) for c in ids}
+        if au_my: ra = {c: v or CG.soat_truoc_dung(c) for c, v in ra.items()}   # phiếu: chưa soát poster thì soát ngay, trước bước tốn AI
         hong = next((v for v in ra.values() if v and "chặn cho an toàn" in v), None)
         if hong: raise RuntimeError(hong)
         return {int(c): v for c, v in ra.items() if v}
     # box3 sshd đóng kết nối khi nhiều dòng phim gọi cùng lúc (mã 255 "Connection closed by … port 22") → thử lại 4 lần cách 5/10/20 giây;
     # trước đây rớt một lần là dòng AD dừng hẳn (#7107 #7111, 26/11/2026). Lỗi khác 255 (sổ hỏng, python lỗi) vẫn dừng ngay.
     for lan in range(4):
-        r = subprocess.run(["ssh", "-o", "ConnectTimeout=15", B, f"{ENV} && python3 apps/etp/cong.py --phim-cam {' '.join(ids)}{' --au-my' if au_my else ''}"], capture_output=True, text=True, timeout=120)
+        r = subprocess.run(["ssh", "-o", "ConnectTimeout=15", B, f"{ENV} && python3 apps/etp/cong.py --phim-cam {' '.join(ids)}{' --au-my' if au_my else ''}"], capture_output=True, text=True, timeout=420 if au_my else 120)
         if r.returncode != 255 or lan == 3: break
         time.sleep(5 * 2 ** lan)
     if r.returncode: raise RuntimeError(f"không đọc được sổ phim cấm qua box3 (mã {r.returncode}: {(r.stderr or r.stdout).strip()[-160:]}) — dừng, không làm creative")

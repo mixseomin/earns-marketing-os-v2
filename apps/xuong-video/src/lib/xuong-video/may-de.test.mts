@@ -137,6 +137,12 @@ assert.ok(vanNguoiDung(goc, 'top-n', [], 'en', hk).includes('3496181930676276') 
   assert.ok(g!.length >= 25 && g!.length <= 110 && !cu.includes(g!), 'đúng trần ký tự, không trùng tiêu đề cũ');
   assert.equal(ghepTieuDe(hook, [], cu), null, 'không có chữ mô hình thì không bịa tiêu đề');
   assert.equal(ghepTieuDe(hook, [hook], cu), null, 'chỉ có nguyên câu cũ thì không trả lại chính nó'); }
+// Tiêu đề game mới phải chịu chặn cùng khung, không quay về khung cũ khi hết tổ hợp hợp lệ.
+{ const khung = 'Only ONE says BIRDSONG. Can you spot it in 7 seconds? #shorts';
+  const cu = Array.from({ length: 80 }, (_, i) => i === 0 ? khung : `Only ONE says ${'ABCDEFGHIJKLMNOPQRSTUVWXYZ'[i % 26]!.repeat(2)}. Can you spot it in 7 seconds? #shorts`);
+  const t = tieuDeGame('WARBLER', khung, cu);
+  assert.equal(khuonTrung(t, cu), null, 'khi hết phương án tiêu đề game phải đổi cách diễn đạt, không dùng lại khuôn đang bị chặn');
+  assert.match(t, /WARBLER/, 'tiêu đề mới giữ từ đích của trò chơi'); }
 // TIÊU ĐỀ KHÁC KHUÔN bằng mã (front-porch 28/11/2026: 38 tiêu đề "Only ONE says ___" cùng khuôn, mô hình rẻ 4 lượt vẫn đổi vài chữ)
 { const cu = Array.from({ length: 38 }, (_, i) => `Only ONE says ${'ABCDEFGHIJKLMNOPQRSTUVWXYZ'[i % 26]!.repeat(2)}. Can you spot it in 7 seconds?`),
     hook = 'Only ONE says OVERLOOK. Can you spot it in 7 seconds?';

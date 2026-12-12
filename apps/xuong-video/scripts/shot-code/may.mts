@@ -8,7 +8,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const BOX = 'root@167.233.241.16', DIR = new URL('.', import.meta.url).pathname, THU = join(tmpdir(), 'shot-code-may');
-const UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36';
+const PW = process.env.DO_MAN_PW || `${process.env.HOME}/Me/Earns/courseforge-demo/node_modules/playwright`;
+type Cho = { id: number; slug: string; mau: string; phien: string; nen_url: string | null; trang: string; cau: Record<string, unknown> };
 const boxTsx = (args: string, han = 300): string => execFileSync('ssh', [BOX, `cd /opt/earns-marketing-os-v2 && set -a && . ./.env.production && set +a && cd apps/xuong-video && NODE_OPTIONS=--conditions=react-server ../../node_modules/.bin/tsx scripts/may-dung.mts ${args}`], { encoding: 'utf8', timeout: han * 1000 }).trim();
 type Cho = { id: number; slug: string; mau: string; phien: string; nen_url: string | null; trang: string; cau: Record<string, unknown> };
 
@@ -22,10 +23,11 @@ for (const x of ds) {
   try {
     if (!x.nen_url) throw new Error('chưa có ảnh nền (nen_url)');
     const r = await fetch(x.nen_url, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(60_000) });
+    const r = await fetch(x.nen_url, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(60_000) });
     if (!r.ok) throw new Error(`tải ảnh nền ${r.status}`);
     writeFileSync(nen, Buffer.from(await r.arrayBuffer()));
     writeFileSync(cau, JSON.stringify({ ...x.cau, nen: `file://${nen}` }));
-    execFileSync(process.execPath, [join(DIR, 'dung.mjs'), '--trang', join(DIR, x.trang), '--cau', cau, '--ra', ra], { stdio: ['ignore', 'ignore', 'inherit'], timeout: 10 * 60_000 });
+    execFileSync(process.execPath, [join(DIR, 'dung.mjs'), '--trang', join(DIR, x.trang), '--cau', cau, '--ra', ra], { stdio: ['ignore', 'ignore', 'inherit'], timeout: 10 * 60_000, env: { ...process.env, DO_MAN_PW: PW } });
     execFileSync('scp', ['-q', ra, `${BOX}:${tren}`], { timeout: 5 * 60_000 });
     const kq = boxTsx(`--gan-code ${x.id} ${x.phien} ${tren}`);
     console.log(`${kq.split('\n').pop()} · ${x.slug} ${((Date.now() - t0) / 1000).toFixed(0)}s`);

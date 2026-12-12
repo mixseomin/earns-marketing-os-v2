@@ -5,7 +5,7 @@ Máy này CHỈ TÌM + ĐỀ XUẤT — không thêm phim nào lên Etho; phim c
 
   · kênh: kênh của mọi phim YouTube đã vào kho Etho (oEmbed author_url) + kênh tìm thấy qua TU_KHOA (tìm YouTube, lọc video dài > 20 phút)
   · mỗi kênh: 25 video mới nhất (yt-dlp --flat-playlist, có thời lượng) + RSS kênh (ngày đăng + lượt xem 15 video mới nhất)
-  · chỉ giữ bản dài ≥ TOI_THIEU_GIAY (bản full phim, không lấy shorts / tập lẻ)
+  · chỉ giữ bản dài ≥ TOI_THIEU_GIAY (bản full phim, không lấy shorts / tập lẻ), tên có mô-típ phim ngắn (MO_TIP, bỏ nhóm ON), đăng trong MOI_NGAY ngày
   · trùng kho Etho: (1) cùng mã video trong etp.thu_vien_phim.url, (2) cùng tên phim (chuẩn hoá) với phim bất kỳ nguồn nào trong kho,
     (3) phim còn lại đứng đầu theo lượt xem → hỏi Crawl movie của Etho (POST /api/v2/movie/contents/crawl — bước XEM TRƯỚC của nút Crawl movie,
     không thêm phim) tối đa KIEM_ETHO phim / lượt: exists=true → ghi trùng.
@@ -16,6 +16,12 @@ import concurrent.futures as cf, json, os, re, subprocess, sys, urllib.error, ur
 import xml.etree.ElementTree as ET
 
 TOI_THIEU_GIAY, MOI_KENH, KIEM_ETHO = 1500, 25, 40
+# LỌC DẠNG PHIM NGẮN (quét thử 13/12/2026: 5.372 video dài chưa có ở Etho, phần lớn là phim lẻ Hollywood / Ấn Độ / Kinh Thánh / hành động — không phải phim ngắn Etho nhận):
+# giữ tên có mô-típ phim ngắn, bỏ nhóm ồn; còn MOI_NGAY ngày đổ lại (ngày đăng từ RSS kênh), video không đọc được ngày chỉ giữ khi ≥ XEM_KHONG_NGAY lượt xem
+MO_TIP = re.compile(r"billionaire|ceo|mafia|wife|husband|bride|groom|revenge|werewolf|alpha|luna|dragon|marr|pregnan|divorce|heir|tycoon|boss|fianc|daughter|mother|son-in-law"
+                    r"|yerno|millonari|esposa|venganza|cheat|betray|reborn|queen|princess|\bdon\b|maid|cinderella|bab(y|ies)|nanny|grandma", re.I)
+ON = re.compile(r"hindi|tamil|telugu|bibl|scripture|\((19|20)\d\d\)|documentary|anime|cartoon|trailer|reaction|recap", re.I)
+MOI_NGAY, XEM_KHONG_NGAY = 60, 200_000
 TU_KHOA = ["full movie short drama", "full drama billionaire", "[FULL] drama movie english", "full movie mafia drama", "full movie werewolf drama",
            "full movie ceo romance", "película completa drama corto", "minidrama full movie", "full movie revenge drama", "full movie cinderella drama"]
 LOC_DAI = "EgIYAg%253D%253D"   # bộ lọc tìm kiếm YouTube: thời lượng > 20 phút
@@ -114,9 +120,11 @@ def main():
             for v in out:
                 o = vids.get(v["id"], {}); o.update({a: b for a, b in v.items() if b is not None}); vids[v["id"]] = o
             if i % 50 == 0: print(f"  đã quét {i}/{len(kenh)} kênh", flush=True)
-    ds = []
+    ds, moc = [], (__import__("datetime").datetime.utcnow() - __import__("datetime").timedelta(days=MOI_NGAY)).strftime("%Y-%m-%d")
     for v in vids.values():
         if (v.get("giay") or 0) < TOI_THIEU_GIAY: continue
+        if not MO_TIP.search(v["ten"]) or ON.search(v["ten"] + " " + (v.get("kenh") or "")): continue
+        if (v.get("ngay") or "")[:10] < moc if v.get("ngay") else (v.get("xem") or 0) < XEM_KHONG_NGAY: continue
         v["trung"], v["kieu"] = trung(v["id"], v["ten"], ma, ten, dai); ds.append(v)
     j = json.dumps(kq_kenh, ensure_ascii=False).replace("$J$", "")
     qm(f"""insert into etp.kenh_youtube (url, ten, kenh_id, nguon, so_phim_etho, quet_luc, loi)

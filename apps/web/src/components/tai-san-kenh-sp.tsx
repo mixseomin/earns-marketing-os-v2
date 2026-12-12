@@ -5,7 +5,7 @@
 // tập đã làm / chờ đăng / đã đăng, người đăng ký, lượt xem cộng dồn + 7 ngày. ▸ mở CÂY video của kênh ngay dưới dòng (chặng + ngày đăng + lượt xem từng video).
 // Số từ lib/tai-san/kenh-sp.ts.
 import { useShallowParam } from '@/lib/url-shallow';
-import { DataTable, Pager, Panel, type DataColumn } from '@/components/ui';
+import { DataTable, Pager, Panel, Pill, type DataColumn } from '@/components/ui';
 import { MenuBaCham } from '@/components/ui/menu-ba-cham';
 import { DongHo, nutTuanTu } from '@/components/ui/dong-ho';
 import { cayHangCho, cayKeHoach, cayMauSocial, cayNenDang, caySeeding, cayNguonTien, laDemo, cayLoTrinh, cayMau, cayNguoi, caySoKenh, cayPlaylist, cayPlaylistThat, lichKenh, locGap, phanTrangNhom, thongKeMau, tomLoTrinh, COT_MAU, COT_SEED, type DongKe, type KenhSp, type TuongTac, type VideoKenh } from '@/lib/tai-san/kenh-sp-tinh';
@@ -199,6 +199,8 @@ export function TaiSanKenhSp({ kenh, kySocial = 7 }: { kenh: KenhSp[]; kySocial?
             {/* góp ý #1937: icon khung dọc / ngang — nhìn là biết khổ video (chữ vào rê chuột) */}
             {v.kho && <span data-cot="kho" title={`${v.kho === 'doc' ? 'video dọc 9:16 (Shorts / Reels)' : 'video ngang 16:9'}${v.catTu ? ` · cắt từ video ngang "${v.catTu}"` : ''}`} style={{ flex: 'none', width: 16, display: 'inline-flex', justifyContent: 'center', alignItems: 'center', cursor: 'help' }}>
               <span style={{ display: 'block', width: v.kho === 'doc' ? 8 : 14, height: v.kho === 'doc' ? 13 : 8, border: '1.5px solid var(--fg-2)', borderRadius: 2 }} /></span>}
+            {/* góp ý #2154: Short remix (cắt từ video ngang) — nhãn thấy ngay trên dòng, tên video gốc vào rê chuột */}
+            {v.catTu && <Pill color="#a78bfa" label="remix" size="xs" title={`remix — cắt từ video ngang "${v.catTu}"`} style={{ flex: 'none', cursor: 'help' }} />}
             <button type="button" onClick={(e) => { e.stopPropagation(); ngan.moVideo(d.k.ma, v.slug); }} title={`${v.ten} — bấm mở video`}
               style={{ border: 'none', background: 'none', padding: 0, cursor: 'pointer', color: 'inherit', font: 'inherit', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', textDecoration: 'underline dotted var(--fg-4)', flex: '1 1 0', minWidth: 0, textAlign: 'left' }}>{v.ten}</button>
             {/* góp ý #1622 + #1625: icon nền đã đăng đứng NGAY SAU TÊN, ô rộng cố định để cột trạng thái vẫn thẳng hàng

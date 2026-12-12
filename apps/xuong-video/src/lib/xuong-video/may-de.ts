@@ -234,7 +234,7 @@ export function tachTieuDe(hook: string, daDung: string[]): string | null {
  *  DASHBOARD — front-porch #2087–2091, 05/12/2026, Ngọc chấm "hình lệch chủ đề tiêu đề" và video kẹt). Chốt: tiêu đề KHÔNG BAO GIỜ còn từ cũ của khung. Thuần. */
 export function tieuDeGame(dich: string, khung: string, tenCu: string[]): string {
   const t = khung.replace(/^Only ONE says [A-Z]+\./, `Only ONE says ${dich}.`);
-  if (!khuonTrung(t, tenCu)) return t;
+  if (!khuonTrung(t, tenCu) && !loiHook([t], khung).length) return t;
   // KHUNG ĐÃ BÃO HOÀ → GHÉP CÂU MỞ × CÂU KẾT (05/12/2026 front-porch #2087–2091: tachTieuDe chỉ đổi câu mở, đuôi "Can you spot it in 7 seconds? #shorts"
   // giữ nguyên → 2085/2086 "Most people guess wrong…" chung đuôi, tachTieuDe trả null, cả 5 bài về khung cũ, Phòng Nội dung chặn "cùng khung").
   // 8 × 8 tổ hợp, hai tổ hợp khác nhau ít nhất một vế → không chung đoạn ≥5 chữ / Jaccard < 0,6 (test). Mỗi vế giữ chữ hook (one/says/spot/seconds…)
@@ -260,7 +260,8 @@ export function tieuDeGame(dich: string, khung: string, tenCu: string[]): string
   const moMoi = [`Find the one ${dich} hiding in plain sight.`, `Can you spot the real ${dich} before time runs out?`, `A quick ${dich} challenge for sharp eyes.`];
   const ungMoi = moMoi.map((x) => `${x}${duoi}`);
   const moi = ungMoi.find((x) => !khuonTrung(x, tenCu) && !loiHook([x], khung).length);
-  return moi ?? ungMoi[0]!;
+  // Không tái dùng câu mở/kết đã cũ nếu cả 64 tổ hợp đều bão hoà; quay lại form cũ tạo thêm bài chắc chắn bị chặn.
+  return moi ?? null;
 }
 /** Mã hook THẬT của tiêu đề: mô hình hay viết tiêu đề bám hook này mà khai mã hook khác (esimfares 10/11/2026: 4/4 đề làm lại trượt "sửa quá xa"
  *  so với cùng một hook "Landing in Italy…" dù chữ là hook khác). Hook đã khai mà tiêu đề trượt → lấy hook trong kho tiêu đề bám đạt (giữ nhiều chữ nhất). Thuần. */

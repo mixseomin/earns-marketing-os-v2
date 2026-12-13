@@ -229,7 +229,7 @@ YT = re.compile(r"^https?://(?:www\.|m\.)?(?:youtube\.com/watch\?(?:.*&)?v=|yout
 YT_PHAN, YT_TAP = 0.6, 150
 # KHUNG DỌC (13/12/2026 thử #244575: phim gốc 16:9 lại mang viền đen điện ảnh → đặt nguyên khung giữa nền dọc chỉ còn dải mỏng ~20% chiều cao):
 # cắt viền đen (cropdetect), lấy phần GIỮA tỉ lệ YT_TI (4:3) phóng đủ ngang 720; nền = chính khung đó làm mờ. YT_BAN đổi → các tập cũ dựng lại.
-YT_TI, YT_BAN = 4 / 3, "2"
+YT_TI, YT_BAN = 1.0, "3"   # 4:3 (bản 2) → mặt < 14% chiều cao khung dọc, máy chọn khung AD loại hết 294 khung (#244575 13/12/2026) → vuông 1:1, nguồn 1080p cho nét
 def yt_doc(cat):
     return (f"[0:v]{cat}split=2[a][b];[a]scale=720:1280:force_original_aspect_ratio=increase,crop=720:1280,boxblur=24:2,eq=brightness=-0.08[n];"
             f"[b]crop='min(iw,ih*{YT_TI:.4f})':ih,scale=720:-2[p];[n][p]overlay=(W-w)/2:(H-h)/2,fps=30,setsar=1[v]")
@@ -248,8 +248,10 @@ def vien_den(nguon, tong):
 def tai_youtube(vid, ra, so):
     import nen_video as NV
     goc = f"https://www.youtube.com/watch?v={vid}"; nguon = os.path.join(ra, "youtube.mp4")
+    cao = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=height", "-of", "csv=p=0", nguon], capture_output=True, text=True).stdout.strip() if os.path.exists(nguon) else ""
+    if cao.isdigit() and int(cao) < 1000 and YT_BAN >= "3": os.replace(nguon, nguon + ".720")   # bản 720p tải trước khuôn 3 → tải lại 1080p
     if not (os.path.exists(nguon) and giay_tap(nguon)):
-        subprocess.run(["yt-dlp", "-q", "--no-playlist", "-f", "bv*[height<=720][ext=mp4]+ba[ext=m4a]/b[height<=720]/b", "--merge-output-format", "mp4",
+        subprocess.run(["yt-dlp", "-q", "--no-playlist", "-f", "bv*[height<=1080][ext=mp4]+ba[ext=m4a]/b[height<=1080]/b", "--merge-output-format", "mp4",
                         "-o", nguon, goc], check=True, timeout=1500)
     tong = giay_tap(nguon)
     if not tong: raise RuntimeError("không tải được video YouTube (tệp không đọc được)")

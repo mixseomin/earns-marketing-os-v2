@@ -254,6 +254,9 @@ def xoa(im, hop):
 
 def khung(cid, url, tm, so=3, toi_da=None):
     """→ (tập, giây, khung mặt, điểm, ảnh nhỏ) của khung đẹp nhất trong `so` tập miễn phí đầu (mặc định 3; dung-mau mở rộng lên 6 / 9 khi phim đã dùng hết khung, 30/11/2026)"""
+    # PHIM YOUTUBE (13/12/2026 #244575): "tập" là các đoạn 150s chẻ từ MỘT phim liền, mở đầu thường toàn cảnh / quái vật (3 tập đầu: 0/294 khung có mặt người)
+    # → quét mọi đoạn đã chẻ (10 đoạn: 13/980 khung đạt), không dừng ở 3 tập đầu như phim tập ngắn
+    if re.match(r"^https?://(?:www\.|m\.)?(?:youtube\.com/watch|youtu\.be/)", url or ""): so = max(so, 20)
     sh("python3", os.path.join(D, "tai-tap.py"), url, tm, str(so), han=1800)
     taps = sorted(f for f in os.listdir(tm) if re.fullmatch(r"tap\d+\.mp4", f))[:so]
     if not taps: raise RuntimeError("không tải được tập miễn phí")

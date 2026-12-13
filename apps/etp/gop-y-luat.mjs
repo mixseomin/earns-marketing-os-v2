@@ -2240,5 +2240,7 @@ export const LUAT = [
   { card: 'nc-camp-moi-0912', tep: 'apps/etp/lich-gio.py', cam: '07:00 mai máy tự bật lại', vi: 'tin NC không còn hứa bật lại' },
   { card: 'nc-camp-moi-0912', tep: 'apps/etp/luot2.py', mot: 'SQL_UV_NC = ', vi: 'creative camp NC lên camp ★ ROAS mới qua lượt 2 (nguồn nc, khung 07:00)' },
   { card: 'soat-goc-1112', tep: 'apps/etp/soat_18_ai.py', co: 'a["dat"], a["vi_pham"] = ket_luan(a)', cam: 'dat = false if the POSTER shows ANY of', vi: 'soát poster: AI trả lời từng câu có/không, máy kết luận — không để câu lệnh tự mâu thuẫn cấm oan (anh 11/12/2026)' },
+  { card: 'rg-tuoi-1312', tep: 'apps/xuong-video/scripts/ethopex/luat-ethopex.py', co: 'for x, g in zip(_rg_ngay, _rg_bc) if x >= _ngt]', vi: 'RG: ngày trước khi tạo camp không tính là chi $0 (anh 13/12/2026 #137834)' },
+  { card: 'rg-tuoi-1312', tep: 'apps/xuong-video/scripts/ethopex/luat-ethopex.py', co: '[["Tuổi camp", "—" if _tu0 is None else f"{_tu0} ngày", f"≥ {RG_TUOI} ngày"', vi: 'thẻ RG có cổng tuổi camp như vòng tắt — không Đạt khi máy không tắt (anh 13/12/2026)' },
   { card: 'soat-goc-1112', tep: 'apps/etp/cong.py', co: 'ly = ly or soat_truoc_dung(c)', vi: 'phiếu soát poster TRƯỚC khi dựng, không dựng xong mới bị cấm (anh 11/12/2026)' },
 ];

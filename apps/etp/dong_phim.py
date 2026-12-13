@@ -297,6 +297,11 @@ def b_cat(d):
         sql(f"update etp.dong_buoc set nhip = now(), ghi = {s(f'chờ dọn: iMac đang giữ tập gốc {len(giu_nguon())}/{TRAN_TAI} phim — phim trước cắt + soát xong, dọn rồi mới tải phim này')} where dong_id = {d['id']} and buoc = 'cat'")
         time.sleep(60)
     rc, out = chay_tien_trinh(d["id"], "cat", ["python3", os.path.join(R, "tho.py"), "--lo", lo, "--so-tho", "1"], dict(BUOC)["cat"] - 60)
+    # PHIM YOUTUBE chỉ Mac cắt (tho.nhan: HP / VPS không nhận) → thợ iMac trả lô về hàng chung thì KHÔNG chờ máy khác (không ai nhận, treo tới hết giờ bước —
+    # dòng #7251 13/12/2026), iMac chạy thợ lại ngay; tho.xong tự chuyển 'loi' khi lan_thu chạm 3 nên vòng này hữu hạn
+    for _ in range(2):
+        if not sql(f"select 1 from etp.viec where lo = '{lo}' and trang_thai = 'cho' and coalesce(du_lieu->>'url', '') ~ '(youtube[.]com|youtu[.]be)/' limit 1"): break
+        rc, out = chay_tien_trinh(d["id"], "cat", ["python3", os.path.join(R, "tho.py"), "--lo", lo, "--so-tho", "1"], dict(BUOC)["cat"] - 60)
     # THỢ MÁY KHÁC ĐÃ NHẬN LÔ (07/11/2026 dòng #112: VPS may-cao-vn nhận trước, thợ iMac "hết việc — đã làm 0 việc" → dòng ghi lỗi trong khi VPS đang cắt) → chờ máy đó xong
     # THỢ MÁY NÀY TRẢ LÔ VỀ HÀNG CHUNG (15/11/2026 #1608: Vision iMac lỗi → tho.xong 'tra_lai', lô về 'cho' cho HP / VPS cắt) → cũng chờ; trước chỉ chờ 'dang'
     # nên dòng báo "cắt lỗi" ngay trong khi lô còn đang được máy khác làm lại (dòng #4525 #4287 #4279)

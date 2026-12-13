@@ -32,6 +32,14 @@ def cham(content_id, ghi=True, them=None):
     db = os.environ["DATABASE_URL"]; spy_db, khoa = _spy()
     ten = _q(f"select coalesce(ten, '') from etp.phim where content_id = {int(content_id)}", db) or _q(f"select coalesce(ten, '') from ethopex_content where id = {int(content_id)}", spy_db)
     anh = _q(f"select coalesce(anh, '') from ethopex_content where id = {int(content_id)}", spy_db)
+    # PHIM NHẬP BẰNG CRAWL (YouTube, 13/12/2026 #244575): không nằm trong ethopex_content (spy) / etp.phim → tên + poster lấy ở etp.thu_vien_phim (etp2 ghi lúc nhập),
+    # thêm 3 khung YouTube tự cắt ở 25/50/75% phim làm "cảnh trong phim" — mô hình thấy người đóng thật hay hoạt hình, không chỉ nhìn ảnh bìa
+    if not anh or not ten:
+        tv = _q(f"select coalesce(ten, '') || E'\\t' || coalesce(anh, '') || E'\\t' || coalesce(url, '') from etp.thu_vien_phim where content_id = {int(content_id)}", db)
+        tv_ten, tv_anh, tv_url = (tv.split("\t") + ["", "", ""])[:3] if tv else ("", "", "")
+        ten, anh = ten or tv_ten, anh or tv_anh
+        yt = re.search(r"(?:youtube\.com/watch\?(?:.*&)?v=|youtu\.be/)([\w-]{11})", tv_url)
+        if yt: them = [f"https://i.ytimg.com/vi/{yt.group(1)}/{n}.jpg" for n in (1, 2, 3)] + list(them or [])
     khung = _q(f"""select u from (select distinct on (c.creative_id) c.creative_id, c.lop->'anh'->'khung_url' k from etp.cham c join etp.creative r using (creative_id)
                     where r.content_id = {int(content_id)} and jsonb_array_length(coalesce(c.lop->'anh'->'khung_url', '[]')) >= 8 order by c.creative_id) x,
                     jsonb_array_elements_text(x.k) with ordinality e(u, n) where n in (3, 11) limit 2""", db).split()

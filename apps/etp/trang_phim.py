@@ -79,6 +79,19 @@ def chay(q, T, het=False):
         k = int(x["content_id"])
         if k not in gom or str(x.get("updated_at") or "") > str(gom[k].get("updated_at") or ""): gom[k] = x
     ds = list(gom.values())
+    # PHIM NHẬP BẰNG CRAWL MOVIE (etp2 khối 📺, 13/12/2026 #244575): Etho tạo thẳng bản trong workspace Nhà (ref_id rỗng — nó là bản gốc của chính nó) nhưng KHÔNG
+    # liệt kê ở /movie/contents → kho không bao giờ thấy, cổng trang phim (tìm theo ref_id) chờ mãi "vừa được máy thêm vào workspace". Đọc thẳng từng mã đã nhập,
+    # ghi ref_id = chính mã phim → mọi chỗ tra bản workspace theo ref_id (nhan-ban.trang_chua_san, cong.sql_trang_hong, etp2) khớp mà không sửa từng nơi.
+    co = {int(x["content_id"]) for x in ds}
+    for l in q("select trung_etho from etp.phim_youtube where trang_thai = 'da_nhap' and trung_etho is not null").split():
+        c = int(l)
+        if c in co: continue
+        try: it = _doc(T, f"/api/v2/movie/contents/{c}").get("item") or {}
+        except Exception: continue
+        if not it.get("content_id"): continue
+        uid = int(it.get("user_id") or 0)
+        ds.append({**it, "content_id": c, "ref_id": it.get("ref_id") or c, "user_id": uid or None,
+                   "user_name": q(f"select nguoi from etp.tai_khoan where nguoi_id = {uid} limit 1") or None})
     cu = {int(l.split("|")[0]): l.split("|")[1:] for l in q("select content_id, coalesce(sua::text, ''), coalesce(mo_ta::text, ''), coalesce(cot_truyen::text, ''), coalesce(redirect_url, '') from etp.trang_phim").splitlines() if l}
     # bản cần đọc chi tiết: mới · đổi updated_at · còn thiếu mô tả / cốt truyện (Ethopex sinh trễ)
     def can(x):

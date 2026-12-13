@@ -141,8 +141,11 @@ assert.ok(vanNguoiDung(goc, 'top-n', [], 'en', hk).includes('3496181930676276') 
 { const khung = 'Only ONE says BIRDSONG. Can you spot it in 7 seconds? #shorts';
   const cu: string[] = [];
   let t: string | null = null;
-  for (let i = 0; i < 200; i++) { t = tieuDeGame('WARBLER', khung, cu); if (!t) break; cu.unshift(t); }
-  assert.ok(t === null || khuonTrung(t, cu) === null, 'không tạo thêm tiêu đề trùng khi mọi phương án bão hoà'); }
+  for (let i = 0; i < 200; i++) { t = tieuDeGame('WARBLER', khung, cu); if (t) cu.unshift(t); else break; }
+  assert.ok(t === null || khuonTrung(t, cu) === null, 'không tạo thêm tiêu đề trùng khi mọi phương án bão hoà');
+  const baiCu = ['Only ONE says BIRDSONG. Can you spot it in 7 seconds? #shorts', 'Only ONE says WARBLER. Can you spot it in 7 seconds? #shorts'];
+  const moi = tieuDeGame('WARBLER', khung, baiCu);
+  assert.ok(moi && !khuonTrung(moi, baiCu) && !loiHook([moi], khung).length, 'vẫn sinh tiêu đề đạt khi bài đã quá 3 lượt và kho mẫu cũ trùng'); }
 // TIÊU ĐỀ KHÁC KHUÔN bằng mã (front-porch 28/11/2026: 38 tiêu đề "Only ONE says ___" cùng khuôn, mô hình rẻ 4 lượt vẫn đổi vài chữ)
 { const cu = Array.from({ length: 38 }, (_, i) => `Only ONE says ${'ABCDEFGHIJKLMNOPQRSTUVWXYZ'[i % 26]!.repeat(2)}. Can you spot it in 7 seconds?`),
     hook = 'Only ONE says OVERLOOK. Can you spot it in 7 seconds?';

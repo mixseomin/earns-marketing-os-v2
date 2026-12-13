@@ -272,11 +272,23 @@ export function tieuDeGame(dich: string, khung: string, tenCu: string[]): string
   if (sach.length) return sach.reduce((a, b) => xa(b) > xa(a) ? b : a);
   // Tổ hợp câu mở × câu kết cũng bão hoà: tách tiêu đề thành một câu mô tả mới, giữ từ đích và căn cứ trong hook.
   // Không được trả lại `t` (khung cũ đã bị chấm cùng khung) vì sẽ làm bài kẹt tới đủ 3 lượt.
-  const moMoi = [`Find the one ${dich} hiding in plain sight.`, `Can you spot the real ${dich} before time runs out?`, `A quick ${dich} challenge for sharp eyes.`];
-  const ungMoi = moMoi.map((x) => `${x}${duoi}`);
-  const moi = ungMoi.find((x) => !khuonTrung(x, tenCu) && !loiHook([x], khung).length);
-  // Không tái dùng câu mở/kết đã cũ nếu cả 64 tổ hợp đều bão hoà; quay lại form cũ tạo thêm bài chắc chắn bị chặn.
-  return moi ?? null;
+  // Khi kho câu mở/kết đã cạn, tạo cách diễn đạt theo từ đích và chỉ số bài để không lặp cả lịch sử dài.
+  // Đây vẫn là câu hỏi/tuyên bố về đúng câu đố, đồng thời giữ tên đáp án để qua cổng liên quan nội dung.
+  const mauDuPhong = [
+    `Can you find ${dich} in this spelling puzzle?`,
+    `Look closely: which tile spells ${dich}?`,
+    `One tile is spelled ${dich}. Can you spot it?`,
+    `Your challenge: find ${dich} among the lookalikes.`,
+    `Test your eyes: pick out ${dich} from the grid.`,
+    `Which word in the grid is really ${dich}?`,
+    `Take the ${dich} spelling test. Can you pass?`,
+    `Scan the grid and find the correctly spelled ${dich}.`,
+  ];
+  for (let i = 0; i < mauDuPhong.length; i++) {
+    const x = `${mauDuPhong[(h + i) % mauDuPhong.length]}${duoi}`;
+    if (!khuonTrung(x, tenCu) && !loiHook([x], khung).length) return x;
+  }
+  return null;
 }
 /** Mã hook THẬT của tiêu đề: mô hình hay viết tiêu đề bám hook này mà khai mã hook khác (esimfares 10/11/2026: 4/4 đề làm lại trượt "sửa quá xa"
  *  so với cùng một hook "Landing in Italy…" dù chữ là hook khác). Hook đã khai mà tiêu đề trượt → lấy hook trong kho tiêu đề bám đạt (giữ nhiều chữ nhất). Thuần. */

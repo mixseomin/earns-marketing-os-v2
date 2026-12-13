@@ -50,9 +50,12 @@ def nhan(lo):
     # PHIM YOUTUBE chỉ máy Mac nhà tải được (13/12/2026 #244575: may-cao-nha nhận việc cắt 2 lần, cả 2 "không tải được tập miễn phí" — YouTube chặn bot
     # ở máy chủ / VPS) → máy khác Mac không nhận, việc chờ iMac
     if sys.platform != "darwin": dk += " and coalesce(du_lieu->>'url', '') !~ '(youtube[.]com|youtu[.]be)/'"
+    # ...và vì chỉ Mac nhận, Mac lỗi một lần KHÔNG được tự loại mình (may_hong) — không thì việc treo vĩnh viễn "chờ máy khác" (13/12 viec 1742);
+    # trần vẫn là lan_thu < 3 ở ket_thuc
+    yt_mac = " or coalesce(du_lieu->>'url', '') ~ '(youtube[.]com|youtu[.]be)/'" if sys.platform == "darwin" else ""
     if CHAM and int(sql(f"select count(*) from etp.viec where trang_thai = 'cho' {dk}") or 0) < HANG_LINUX: return None
     j = sql(f"""update etp.viec set trang_thai = 'dang', may = '{MAY}', bat_dau = now(), lan_thu = lan_thu + 1, du_lieu = du_lieu || jsonb_build_object('nhip', now())
-               where id = (select id from etp.viec where trang_thai = 'cho' {dk} and not coalesce(du_lieu->'may_hong', '[]'::jsonb) ? '{MAY}' order by id {'desc' if CHAM else ''} for update skip locked limit 1)
+               where id = (select id from etp.viec where trang_thai = 'cho' {dk} and (not coalesce(du_lieu->'may_hong', '[]'::jsonb) ? '{MAY}'{yt_mac}) order by id {'desc' if CHAM else ''} for update skip locked limit 1)
                returning json_build_object('id', id, 'loai', loai, 'lo', lo, 'content_id', content_id, 'du_lieu', du_lieu, 'lan_thu', lan_thu)""")
     return json.loads(j) if j else None
 

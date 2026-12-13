@@ -5,11 +5,12 @@
 //   1. lịch 14 ngày tới của 6 giải (ESPN) → chấm độ hot: MU 100 · derby / siêu kinh điển 90 · cúp C1 lớn gặp lớn 85 · lớn gặp lớn 70 (dựng khi ≥ 60)
 //   2. xếp ngày đăng theo trần kênh (YouTube 1/2/3 bài mỗi ngày theo tuổi kênh, cặp ngang + reel tính một): từ 48 giờ trước giờ bóng lăn tới 3 giờ trước, ưu tiên ngày sát trận
 //      → dang.dang_tu / dang.dang_den (máy đăng puzzle-books nhip-an-toan › trongHan giữ cửa)
-//   3. trận có ngày đăng ≤ mai mà chưa có trong sổ → dựng bản ngang + reel (lam.mjs, hạt điểm kịch tính cao nhất trong 1-200), khung soát, ảnh bìa ảnh thật Pexels
+//   3. trận có ngày đăng ≤ mai mà chưa có trong sổ → dựng bản ngang + reel (lam.mjs, hạt điểm kịch tính cao nhất trong 1-200), khung soát, ảnh bìa = ảnh thật của chính sân nhà (Wikipedia/Commons, không có thì Pexels)
 //      → tải lên img.on.tc → nạp máy orbiball (hook spy trong kenh-orbiball/hook.json) → xuất → Phòng Nội dung chấm (cty cham-dang.mjs) → máy đăng tự lấy khi tới ngày.
 //   node dung-tran.mjs --xem                 in lịch + ngày đăng đã xếp, không dựng
 //   node dung-tran.mjs --tu-dong [--toi-da 2]  dựng + nạp các trận tới hạn (dang-lien-tuc gọi)
 //   node dung-tran.mjs --espn <id> [--ngay YYYY-MM-DD]   dựng đúng một trận ESPN (ép ngày đăng nếu cần)
+//   node dung-tran.mjs --lam-bia <gốc>      dựng lại ảnh bìa trận đã nạp (bìa bị Phòng Nội dung trả), vd laz-roma-2026-12-13
 //   node dung-tran.mjs --tu-kiem             tự kiểm phần chấm + xếp ngày
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync, readFileSync, existsSync, rmSync, readdirSync, openSync, closeSync, statSync, unlinkSync, writeSync } from 'node:fs';
@@ -175,6 +176,28 @@ async function pexels(slug, dir) {
   }
   throw new Error(`không lấy được ảnh nền thật: ${loi.slice(0, 4).join(' · ')}`);
 }
+// Ảnh nền = ảnh thật của CHÍNH SÂN NHÀ (ảnh đầu trang Wikipedia của sân, nằm trên Commons, giấy phép tự do). Ảnh sân chung chung Pexels bị Phòng Nội dung
+// trả SỬA_LAI "lệch tiêu đề / chuyện" 4/7 bản ngày 12/12/2026 (sân Série D Brazil cho Selhurst Park, bóng đá phong trào cho Lazio–Roma). Không có trang sân → Pexels như cũ.
+async function anhSan(san, slug, dir) {
+  if (san) try {
+    const UA = { 'user-agent': 'physics-sim-research/1.0' };
+    const j = await (await fetch(`https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&redirects=1&prop=pageimages&piprop=original|thumbnail|name&pithumbsize=1920&titles=${encodeURIComponent(san)}`, { headers: UA, signal: AbortSignal.timeout(30_000) })).json();
+    const p = j.query?.pages?.[0], o = p?.original;
+    if (p && !p.missing && o && /\.jpe?g$/i.test(p.pageimage ?? '') && o.width >= 1000 && o.width > o.height) {
+      const r = await fetch(p.thumbnail?.source ?? o.source, { headers: UA, signal: AbortSignal.timeout(60_000) });
+      // Phòng Nội dung chặn ảnh Commons khi chữ đăng chưa ghi công tác giả + giấy phép (cham-dang.mjs) → đọc Artist + LicenseShortName thật của tệp.
+      const m = (await (await fetch(`https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&prop=imageinfo&iiprop=extmetadata&titles=${encodeURIComponent('File:' + p.pageimage)}`, { headers: UA, signal: AbortSignal.timeout(30_000) })).json()).query?.pages?.[0]?.imageinfo?.[0]?.extmetadata ?? {};
+      const tacGia = String(m.Artist?.value ?? '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim(), phep = String(m.LicenseShortName?.value ?? '').trim();
+      if (r.ok && tacGia && phep) {
+        writeFileSync(join(dir, 'nen.jpg'), Buffer.from(await r.arrayBuffer()));
+        const trang = `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(p.pageimage)}`;
+        return { trang, nen: o.source.split('?')[0], cong: `Thumbnail background: ${san} photo by ${tacGia.slice(0, 80)}, ${phep}, via Wikimedia Commons.` };   // không link: Phòng Nội dung chặn link trong bài thường
+      }
+    }
+    console.log(`  · ${san}: Wikipedia không có ảnh sân ngang ≥ 1000px — lùi về Pexels`);
+  } catch (e) { console.log(`  · ${san}: Wikipedia hỏng (${e.message}) — lùi về Pexels`); }
+  return pexels(slug, dir);
+}
 const giayCua = (f) => Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f], { encoding: 'utf8' }).trim());
 const chup = (mp4, t, ra) => execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-ss', String(t), '-i', mp4, '-frames:v', '1', '-q:v', '3', ra]);
 function veBia(dir, ten, { d1, vs, d2, mau1, khung }) {
@@ -185,6 +208,84 @@ function veBia(dir, ten, { d1, vs, d2, mau1, khung }) {
   execFileSync('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', ['--headless=new', '--disable-gpu', '--hide-scrollbars', '--window-size=1280,720', '--virtual-time-budget=4000', `--screenshot=${join(dir, ten + '.png')}`, `file://${join(dir, ten + '.html')}`], { stdio: 'ignore', timeout: 60_000 });
   execFileSync('magick', [join(dir, ten + '.png'), '-quality', '90', join(dir, ten + '.jpg')]);
   return `${ten}.jpg`;
+}
+
+// Khung bìa = CẬN cảnh pha bóng: mốc 45% từng rơi đúng màn thống kê nghỉ giữa hiệp, cắt cả sân thì bi nhỏ vụn → Phòng Nội dung trả bìa new-mun hai lần (28/11/2026);
+// cắt sát 400x250 quanh cụm bi dày nhất trên sân thì duyệt 10 điểm. Thử nhiều mốc, mỗi mốc tìm ô 400x250 trong vùng sân nhiều bi nhất (điểm = số ô không xanh, ô đen/chữ phủ bị trừ).
+const catSan = (dir, mp4, g, [sx, sy, sw, sh], ra) => { let tot = null; const f = join(dir, '_thu.jpg'), N = 10, W = 40, H = 25;
+  // 14 mốc 15%–85% (bỏ quanh nghỉ giữa hiệp): 6 mốc cũ để cry-mun ra khung 3 bi lẻ, phòng trả 13/12/2026
+  for (const x of Array.from({ length: 15 }, (_, i) => +(0.15 + i * 0.05).toFixed(2)).filter((x) => Math.abs(x - 0.5) > 0.04)) { chup(mp4, +(g * x).toFixed(2), f);
+    const cw = Math.floor(sw / N), ch = Math.floor(sh / N);
+    const px = execFileSync('magick', [f, '-crop', `${sw}x${sh}+${sx}+${sy}`, '+repage', '-resize', `${cw}x${ch}!`, '-depth', '8', 'rgb:-'], { maxBuffer: 1 << 26 });
+    const o = new Float32Array(cw * ch); for (let i = 0; i < cw * ch; i++) { const r = px[3 * i], gr = px[3 * i + 1], bl = px[3 * i + 2];
+      o[i] = Math.max(r, gr, bl) < 40 ? -1 : gr - Math.max(r, bl) > 25 || Math.min(r, gr, bl) > 170 ? 0 : 1; }   // tối = nền/lớp phủ (trừ), xanh = cỏ, trắng = vạch vôi (tính như cỏ: cry-mun 13/12 khung toàn vạch vòng cấm + 3 bi), còn lại = bi
+    for (let y = 0; y + H <= ch; y += 2) for (let xx = 0; xx + W <= cw; xx += 2) { let d = 0, co = 0; for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const v = o[(y + j) * cw + xx + i]; d += v; co += v === 0; }
+      if (co < 0.75 * W * H) continue;
+      const mep = (j0) => { let c = 0; for (let j = j0; j < j0 + 3; j++) for (let i = 0; i < W; i++) c += o[(y + j) * cw + xx + i] === 0; return c / (3 * W); };
+      if (mep(0) < 0.4 || mep(H - 3) < 0.4) continue;   // mép trên/dưới chạm băng chữ   // ít cỏ = băng chữ GOAL / bảng phủ đang che, không phải pha bóng
+      if (!tot || d > tot.d) tot = { d, t: x, x: sx + xx * N, y: sy + y * N }; } }
+  chup(mp4, +(g * tot.t).toFixed(2), f); execFileSync('magick', [f, '-crop', `400x250+${tot.x}+${tot.y}`, '+repage', '-resize', '1120x700', ra]); };
+/** Hai khung bìa (ngang + reel) cắt từ chính video trận. */
+const catBia = (dir, NG, gN, RL, gR) => {
+  catSan(dir, NG, gN, [520, 140, 880, 820], join(dir, 'cat-n.jpg'));   // vùng sân trong khung ngang 1920x1080
+  catSan(dir, RL, gR, [100, 560, 880, 820], join(dir, 'cat-r.jpg'));   // vùng sân trong khung dọc 1080x1920 (ước theo vùng cắt cũ)
+};
+/** Tải các tệp trong dir lên img.on.tc (box3, tai-len.mts), thử lại 2 vòng → { tên tệp: url }. */
+function taiLen(dir, tep, slug) {
+  const xa_ = `/tmp/dung-tran/${slug}`;
+  ssh(`mkdir -p ${xa_}`);
+  execFileSync('scp', ['-q', ...tep.map((f) => join(dir, f)), `${BOX}:${xa_}/`], { timeout: 20 * 60_000 });
+  const len = ssh(`${ENV}; cd apps/xuong-video; for f in ${tep.join(' ')}; do ( u=$(env NODE_OPTIONS=--conditions=react-server ../../node_modules/.bin/tsx scripts/tai-len.mts ${xa_}/$f ${MAY} 2>&1 | tail -1); echo "$f $u" ) & done; wait`);
+  const url = Object.fromEntries(len.trim().split('\n').map((l) => l.split(' ')).filter(([, u]) => /^https:\/\/img\.on\.tc\//.test(u ?? '')));
+  for (let lan = 0; lan < 2; lan++) for (const f of tep.filter((x) => !url[x])) {
+    const u = ssh(`${ENV}; cd apps/xuong-video; env NODE_OPTIONS=--conditions=react-server ../../node_modules/.bin/tsx scripts/tai-len.mts ${xa_}/${f} ${MAY} 2>&1 | tail -1`).trim();
+    if (/^https:\/\/img\.on\.tc\//.test(u)) url[f] = u;
+  }
+  const thieu = tep.filter((f) => !url[f]); if (thieu.length) throw new Error(`tải lên hỏng sau 3 lần: ${thieu.join(', ')} — ${len.slice(-300)}`);
+  ssh(`rm -rf ${xa_}`);
+  return url;
+}
+
+/** Dựng lại ẢNH BÌA một trận đã nạp (video giữ nguyên): ảnh sân thật mới → tải lên → ghi de.thumb + nen_url cho bản CHƯA DUYỆT và chưa đăng.
+ *  Phòng Nội dung tự chấm lại vì cham.thumb ≠ de.thumb.url (cham-dang.mjs). Cần cat-n.jpg / cat-r.jpg còn trong ~/.cache/dung-tran/<gốc>. */
+async function lamBia(goc) {
+  const dir = join(process.env.HOME, '.cache', 'dung-tran', goc);
+  const doi = JSON.parse(readFileSync(join(dir, 'doi.json'), 'utf8')), nap = JSON.parse(readFileSync(join(dir, 'nap.json'), 'utf8'));
+  // Cắt lại khung theo luật cắt mới nhất: video còn trong bộ nhớ đệm thì dùng, đã dọn thì tải bản trên img.on.tc (nap.json de.video_url) rồi xoá sau khi cắt.
+  let mp4 = readdirSync(dir).find((f) => /^tran-\d+\.mp4$/.test(f)), taiVe = [];
+  if (!mp4) {
+    mp4 = `tran-${nap[0].slug.split('-s').pop()}.mp4`;
+    for (const [x, f] of [[nap[0], mp4], [nap[1], mp4.replace('.mp4', '-reel.mp4')]]) {
+      const r = await fetch(x.de.video_url, { signal: AbortSignal.timeout(10 * 60_000) }); if (!r.ok) throw new Error(`tải ${x.de.video_url}: HTTP ${r.status}`);
+      writeFileSync(join(dir, f), Buffer.from(await r.arrayBuffer())); taiVe.push(join(dir, f));
+    }
+  }
+  const NG = join(dir, mp4), RL = NG.replace('.mp4', '-reel.mp4');
+  if (existsSync(RL)) catBia(dir, NG, giayCua(NG), RL, giayCua(RL));
+  for (const f of taiVe) rmSync(f, { force: true });
+  for (const k of ['cat-n.jpg', 'cat-r.jpg']) if (!existsSync(join(dir, k))) throw new Error(`thiếu ${k} trong ${dir} (bản dựng đã dọn) — dựng lại cả trận bằng --espn`);
+  const slug = nap[0].slug, san = doi.phu_de.split(' · ')[1];
+  const anh = await anhSan(san, slug, dir), mau1 = sangLen(doi.doi[0].mau[0]);
+  const [d1, d2] = nap[0].de.thumb.chu.replace(/ \?$/, '').split(' OR ');
+  const bia = [veBia(dir, 'bia-n', { d1, vs: 'OR', d2, mau1, khung: 'cat-n.jpg' }), veBia(dir, 'bia-r', { d1, vs: 'OR', d2, mau1, khung: 'cat-r.jpg' })];
+  const url = taiLen(dir, bia, `${slug}-bia`);
+  for (const [i, x] of nap.entries()) {
+    x.nen_url = anh.nen; x.de.thumb = { ...x.de.thumb, url: url[bia[i]], nguon: anh.trang };
+    const moTa = String(x.dang.description).split('\n').filter((l) => !l.startsWith('Thumbnail background: ')), iTb = moTa.findIndex((l) => l.startsWith('This is a fan-made'));
+    if (anh.cong) moTa.splice(iTb < 0 ? moTa.length : iTb, 0, anh.cong);
+    x.dang.description = moTa.join('\n');
+    const q = (s) => `'${String(s).replace(/'/g, "''")}'`;
+    const sql = `update xv_may_video set nen_url = ${q(anh.nen)}, de = jsonb_set(jsonb_set(de, '{thumb,url}', to_jsonb(${q(url[bia[i]])}::text)), '{thumb,nguon}', to_jsonb(${q(anh.trang)}::text)),
+      dang = jsonb_set(dang, '{description}', to_jsonb(${q(x.dang.description)}::text)), updated_at = now()
+      where slug = ${q(x.slug)} and da_dang->'youtube' is null and coalesce(cham->>'ket', '') <> 'DUYET' returning slug`;
+    const doi_ = ssh(`${ENV}; psql "$DATABASE_URL" -tAq`, sql).trim();
+    console.log(`  ${doi_ ? '✓ đổi bìa' : '· giữ (đã duyệt / đã đăng)'} ${x.slug}`);
+  }
+  writeFileSync(join(dir, 'nap.json'), JSON.stringify(nap, null, 1));
+  chamDang();
+  const kq = ssh(`${ENV}; psql "$DATABASE_URL" -tAc "select slug, cham->>'ket', coalesce(cham->>'chan_cung','') from xv_may_video where slug in ('${slug}','${slug}-reel') order by slug"`).trim();
+  console.log(`  chấm: ${kq.replace(/\n/g, ' ; ')}`);
+  if (!/SUA_LAI|KHONG_DUYET/.test(kq)) for (const f of readdirSync(dir)) if (!/\.(json|mp4)$/.test(f)) rmSync(join(dir, f), { force: true });   // iMac đầy ổ: duyệt xong thì dọn ảnh tạm (giữ json + video cho lần cắt lại)
 }
 
 async function dungTran(t, ngayDang) {
@@ -204,39 +305,13 @@ async function dungTran(t, ngayDang) {
   const NG = join(dir, `tran-${seed}.mp4`), RL = join(dir, `tran-${seed}-reel.mp4`), gN = giayCua(NG), gR = giayCua(RL);
   const tep = [`tran-${seed}.mp4`, `tran-${seed}-reel.mp4`];
   for (const [mp4, g, k] of [[NG, gN, 'n'], [RL, gR, 'r']]) [0.1, 0.45, 0.97].forEach((x, i) => { chup(mp4, +(g * x).toFixed(2), join(dir, `k${k}${i}.jpg`)); tep.push(`k${k}${i}.jpg`); });
-  // Khung bìa = CẬN cảnh pha bóng: mốc 45% từng rơi đúng màn thống kê nghỉ giữa hiệp, cắt cả sân thì bi nhỏ vụn → Phòng Nội dung trả bìa new-mun hai lần (28/11/2026);
-  // cắt sát 400x250 quanh cụm bi dày nhất trên sân thì duyệt 10 điểm. Thử nhiều mốc, mỗi mốc tìm ô 400x250 trong vùng sân nhiều bi nhất (điểm = số ô không xanh, ô đen/chữ phủ bị trừ).
-  const catSan = (mp4, g, [sx, sy, sw, sh], ra) => { let tot = null; const f = join(dir, '_thu.jpg'), N = 10, W = 40, H = 25;
-    for (const x of [0.2, 0.3, 0.38, 0.62, 0.72, 0.82]) { chup(mp4, +(g * x).toFixed(2), f);
-      const cw = Math.floor(sw / N), ch = Math.floor(sh / N);
-      const px = execFileSync('magick', [f, '-crop', `${sw}x${sh}+${sx}+${sy}`, '+repage', '-resize', `${cw}x${ch}!`, '-depth', '8', 'rgb:-'], { maxBuffer: 1 << 26 });
-      const o = new Float32Array(cw * ch); for (let i = 0; i < cw * ch; i++) { const r = px[3 * i], gr = px[3 * i + 1], bl = px[3 * i + 2];
-        o[i] = Math.max(r, gr, bl) < 40 ? -1 : gr - Math.max(r, bl) > 25 ? 0 : 1; }   // tối = nền/lớp phủ (trừ), xanh = cỏ, còn lại = bi / bóng
-      for (let y = 0; y + H <= ch; y += 2) for (let xx = 0; xx + W <= cw; xx += 2) { let d = 0, co = 0; for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const v = o[(y + j) * cw + xx + i]; d += v; co += v === 0; }
-        if (co < 0.75 * W * H) continue;
-        const mep = (j0) => { let c = 0; for (let j = j0; j < j0 + 3; j++) for (let i = 0; i < W; i++) c += o[(y + j) * cw + xx + i] === 0; return c / (3 * W); };
-        if (mep(0) < 0.4 || mep(H - 3) < 0.4) continue;   // mép trên/dưới chạm băng chữ   // ít cỏ = băng chữ GOAL / bảng phủ đang che, không phải pha bóng
-        if (!tot || d > tot.d) tot = { d, t: x, x: sx + xx * N, y: sy + y * N }; } }
-    chup(mp4, +(g * tot.t).toFixed(2), f); execFileSync('magick', [f, '-crop', `400x250+${tot.x}+${tot.y}`, '+repage', '-resize', '1120x700', ra]); };
-  catSan(NG, gN, [520, 140, 880, 820], join(dir, 'cat-n.jpg'));   // vùng sân trong khung ngang 1920x1080
-  catSan(RL, gR, [100, 560, 880, 820], join(dir, 'cat-r.jpg'));   // vùng sân trong khung dọc 1080x1920 (ước theo vùng cắt cũ)
-  const anh = await pexels(slug, dir), mau1 = sangLen(nha.mau[0]);
+  catBia(dir, NG, gN, RL, gR);
+  const anh = await anhSan(t.san, slug, dir), mau1 = sangLen(nha.mau[0]);
   // Bìa reel dùng chung chữ ngắn của bản ngang: 'WHO WINS AT <SÂN>' quá 5 từ → Phòng Nội dung chặn reel eve-liv 28/11/2026.
   const chuN = { d1: bH, vs: 'OR', d2: bA }, chuR = chuN;
   tep.push(veBia(dir, 'bia-n', { ...chuN, mau1, khung: 'cat-n.jpg' }), veBia(dir, 'bia-r', { ...chuR, mau1, khung: 'cat-r.jpg' }));
 
-  // tải lên img.on.tc (box3)
-  const xa_ = `/tmp/dung-tran/${slug}`;
-  ssh(`mkdir -p ${xa_}`);
-  execFileSync('scp', ['-q', ...tep.map((f) => join(dir, f)), `${BOX}:${xa_}/`], { timeout: 20 * 60_000 });
-  const len = ssh(`${ENV}; cd apps/xuong-video; for f in ${tep.join(' ')}; do ( u=$(env NODE_OPTIONS=--conditions=react-server ../../node_modules/.bin/tsx scripts/tai-len.mts ${xa_}/$f ${MAY} 2>&1 | tail -1); echo "$f $u" ) & done; wait`);
-  const url = Object.fromEntries(len.trim().split('\n').map((l) => l.split(' ')).filter(([, u]) => /^https:\/\/img\.on\.tc\//.test(u ?? '')));
-  for (let lan = 0; lan < 2; lan++) for (const f of tep.filter((x) => !url[x])) {
-    const u = ssh(`${ENV}; cd apps/xuong-video; env NODE_OPTIONS=--conditions=react-server ../../node_modules/.bin/tsx scripts/tai-len.mts ${xa_}/${f} ${MAY} 2>&1 | tail -1`).trim();
-    if (/^https:\/\/img\.on\.tc\//.test(u)) url[f] = u;
-  }
-  const thieu = tep.filter((f) => !url[f]); if (thieu.length) throw new Error(`tải lên hỏng sau 3 lần: ${thieu.join(', ')} — ${len.slice(-300)}`);
-  ssh(`rm -rf ${xa_}`);
+  const url = taiLen(dir, tep, slug);
 
   // chữ bài đăng (tiếng Anh, chỉ sự thật lấy từ ESPN / Wikipedia)
   const bxh = await bangXepHang(t.giai), ko = new Date(t.ko);
@@ -260,6 +335,7 @@ async function dungTran(t, ngayDang) {
     'Would your team survive? Drop your real score prediction in the comments.',
     '',
     `Sources: fixture, venue, table and form from ESPN${coTen ? '; squads from Wikipedia' : ''} (checked ${ngayEn.replace(/^\w+, /, '').replace(/ \d{4}$/, '')} ${vnNgay(Date.now()).slice(0, 4)}).`,
+    ...(anh.cong ? [anh.cong] : []),
     `This is a fan-made physics simulation. Not affiliated with ${t.giai === 'uefa.champions' ? 'UEFA' : `the ${giaiTen}`} or either club.`,
     '',
     `#MarbleFootball #${H.replace(/[^A-Za-z0-9]/g, '')} #${A.replace(/[^A-Za-z0-9]/g, '')}`,
@@ -328,6 +404,7 @@ const thieuCu = ['ffmpeg', 'ffprobe', 'magick', 'ssh', 'scp'].filter((c) => { tr
 if (!existsSync('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome')) thieuCu.push('Google Chrome');
 if (!existsSync(join(DIR, 'node_modules', 'matter-js'))) try { execFileSync('npm', ['ci', '--no-audit', '--no-fund'], { cwd: DIR, stdio: 'ignore', timeout: 10 * 60_000 }); } catch { thieuCu.push('node_modules (npm ci hỏng)'); }   // máy mới clone repo
 if (thieuCu.length) { console.log(`✗ ${MAY} dung-tran: thiếu công cụ ${thieuCu.join(', ')}`); process.exit(1); }
+if (arg('lam-bia')) { await lamBia(arg('lam-bia')); process.exit(0); }
 const bay = Date.now(), homNay = vnNgay(bay), mai = congNgay(homNay, 1);
 const so = laySo(), daCo = (t) => so.find((x) => x.slug.startsWith(slugGoc(t) + '-s'));
 const dung = new Map(); for (const x of so) dung.set(x.ngay, (dung.get(x.ngay) ?? 0) + 1);

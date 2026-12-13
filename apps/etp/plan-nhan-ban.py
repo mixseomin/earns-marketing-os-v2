@@ -30,13 +30,16 @@ THU_MUC = "/root/plan-nhan-ban"
 SO_LUAT = json.load(open(os.path.join(D, "plan-nhan-ban-luat.json")))["luat"]
 L = {x["khoa"]: x["gia_tri"] for x in SO_LUAT}
 PHUT_MOI_CAMP = L["phut_moi_camp"]; LUONG = L["luong"]; MUC = tuple(L["muc_roas"]); TRAN_PHIM = L["tran_phim"]
-KHOA_DOC = {"so_camp", "ns", "goc_chi_min", "goc_lo_2_ngay", "goc_roi_min", "goc_uu_tien_roi", "goc_ngay_lo_chi", "nguon_nha", "nguon_doi", "muc_roas", "tran_phim", "tru_am_chi", "luong", "phut_moi_camp", "chot_truoc_phut"}   # khoá mã này đọc
+KHOA_DOC = {"so_camp", "ns", "goc_chi_min", "goc_lo_2_ngay", "goc_roi_min", "goc_uu_tien_roi", "goc_ngay_lo_chi", "nguon_nha", "nguon_doi", "muc_roas", "tran_phim", "tru_am_chi", "luong", "phut_moi_camp", "chot_truoc_phut", "uu_tien_nguoi"}   # khoá mã này đọc
 COT = ("#", "Phim", "Kiểu", "K/D", "Clone từ camp", "Bộ gốc", "ROI gốc 3 ngày", "ROI gốc hôm nay", "ROAS", "Bộ tk lên", "Ngân sách $")
 
 
 # KHÔNG NHÂN BẢN CAMP / BÀI CỦA NGƯỜI ĐỘI (anh 13/12/2026: "Phần nhân bản camp thì ko nhân bản bài của Sơn để theo dõi xem hiệu suất thế nào"):
 # nguoi_id (etp.tai_khoan) → lý do hiện ở danh sách gốc bị bỏ của plan. Áp cho cả plan bấm tay lẫn lịch tự bấm (cùng doc_du_lieu).
 KHONG_NHAN_BAN = {115: "camp của Sơn — anh để nguyên theo dõi hiệu suất, không nhân bản (13/12/2026)"}
+# ƯU TIÊN NHÂN BẢN CAMP CỦA NGƯỜI ĐỘI (anh 14/12/2026: "Ưu tiên nhân bản camp của Lựu (tăng tỷ lệ)"): sổ luật uu_tien_nguoi {nguoi_id: hệ số}
+# → lãi gốc nhân hệ số khi chia giỏ phim, và trong mỗi phim gốc của người đó đi trước gốc khác
+UU_TIEN = {int(k): float(v) for k, v in L["uu_tien_nguoi"].items()}
 
 def roi(chi, thu):
     return round(100 * (thu - chi) / chi) if chi > 0 else None
@@ -73,8 +76,9 @@ def xep(goc, so, muc_w, bo_dem, da_dung, dang_chay=None, tran=TRAN_PHIM):
     da_dung = set(da_dung)
     theo_phim = {}
     for g in sorted(goc, key=lambda g: -g["lai"]): theo_phim.setdefault(g["phim"], []).append(g)
+    uu = lambda g: g.get("uu", 1)                      # hệ số ưu tiên người đội (sổ uu_tien_nguoi), mặc định 1
     cho = {p: sum(1 for g in gs for m in muc_w if (g["camp"], m) not in da_dung) for p, gs in theo_phim.items()}
-    lai = {p: max(sum(g["lai"] for g in gs), 0.01) for p, gs in theo_phim.items() if cho[p]}
+    lai = {p: max(sum(g["lai"] * uu(g) for g in gs), 0.01) for p, gs in theo_phim.items() if cho[p]}
     tran_n = max(-(-int(so * tran * 100) // 100), -(-so // max(len(lai), 1)), 1)
     cho = {p: min(c, tran_n) for p, c in cho.items()}
     gio = {p: lai[p] / (1 + dang_chay.get(p, 0)) for p in lai}
@@ -96,7 +100,8 @@ def xep(goc, so, muc_w, bo_dem, da_dung, dang_chay=None, tran=TRAN_PHIM):
     plan = []
     for p in sorted(n_phim, key=lambda p: -lai[p]):
         gs, n, i = theo_phim[p], 0, 0
-        vong = [g for t in (True, False) for _ in range(len(muc_w) * 2) for g in gs if bool(g.get("tot")) == t]   # gốc tốt đi hết mọi mức trước, gốc còn lại lấp chỗ thiếu
+        tang = sorted({(uu(g), bool(g.get("tot"))) for g in gs}, reverse=True)   # gốc người được ưu tiên đi trước, rồi gốc tốt, gốc còn lại lấp chỗ thiếu
+        vong = [g for t in tang for _ in range(len(muc_w) * 2) for g in gs if (uu(g), bool(g.get("tot"))) == t]
         while n < n_phim[p] and i < len(vong):
             g = vong[i]; i += 1
             tu_do = [m for m in sorted(muc_con, key=lambda m: -muc_con[m]) if (g["camp"], m) not in da_dung]
@@ -130,6 +135,12 @@ def tu_kiem():
     assert goc_tot(100, 140, 0) and not goc_tot(100, 160, 1) and not goc_tot(100, 139, 0)
     p4 = xep([dict(phim=1, camp=31, bo="", lai=99), dict(phim=1, camp=32, bo="", lai=5, tot=True)], 3, {1.0: 1, 1.1: 1}, {"1": 0}, set(), tran=1)
     assert [x["goc"] for x in p4] == [32, 32, 31], p4                                     # gốc tốt hết mức rồi mới tới gốc lãi $ nhiều hơn
+    # ưu tiên người đội (anh 14/12/2026): gốc hệ số 3 đi trước gốc tốt trong phim, và kéo phim của nó lên khi chia giỏ
+    p5 = xep([dict(phim=1, camp=41, bo="", lai=50, tot=True), dict(phim=1, camp=42, bo="", lai=5, uu=3)], 2, {1.0: 1, 1.1: 1}, {"1": 0}, set(), tran=1)
+    assert [x["goc"] for x in p5] == [42, 42], p5
+    g6 = [dict(phim=1, camp=51, bo="", lai=10), dict(phim=1, camp=52, bo="", lai=10), dict(phim=2, camp=61, bo="", lai=5), dict(phim=2, camp=62, bo="", lai=5)]
+    n2 = lambda gs: sum(x["phim"] == 2 for x in xep(gs, 3, {1.0: 1, 1.1: 1}, {"1": 0}, set(), tran=1))
+    assert n2(g6) == 1 and n2([dict(g, uu=3) if g["phim"] == 2 else g for g in g6]) == 2
     k, c = moc_khung(dt.datetime(2026, 12, 3, 20, 30))
     assert (k, c) == (dt.datetime(2026, 12, 3, 22), dt.datetime(2026, 12, 3, 21, 50)), (k, c)
     assert moc_khung(dt.datetime(2026, 12, 3, 21, 55))[0] == dt.datetime(2026, 12, 4, 22)       # quá 21:50 → khung 22h hôm sau
@@ -267,7 +278,8 @@ def doc_du_lieu(so, muc=None):
             c3, t3, lo = float(r[3]), float(r[4]), int(r[9])
             if (yeu := goc_yeu(c3, t3, float(r[10]), float(r[11]))): goc_bo.append(dict(camp=int(r[1]), phim=int(r[0]), ten=r[8], ly=yeu)); continue
             goc.append(dict(phim=int(r[0]), camp=int(r[1]), bo=r[2], chi=float(r[3]), thu=float(r[4]), chi_h=float(r[5]), thu_h=float(r[6]),
-                            kd=kl.get(bp.mien(r[7]), "?"), ten=r[8], doi=la_doi, lai=t3 - c3, tot=goc_tot(c3, t3, lo)))
+                            kd=kl.get(bp.mien(r[7]), "?"), ten=r[8], doi=la_doi, lai=t3 - c3, tot=goc_tot(c3, t3, lo),
+                            uu=UU_TIEN.get(int(r[12]), 1) if la_doi and r[12] else 1))
     muc7 = {float(r[0]): (float(r[1]), float(r[2])) for r in q("""with s as (select camp_id, sum(chi) chi, sum(thu) thu from etp.so_ngay
             where ngay >= current_date-7 and ngay < current_date group by 1)
             select c.roas, sum(s.chi), sum(s.thu) from etp.camp c join s using(camp_id) where c.la_roas and c.roas is not null group by 1""")}

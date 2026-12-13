@@ -287,7 +287,7 @@ def b_cat(d):
     if d["id"] in CAT_NGOAI:   # chế độ ngoài (CAT_NGOAI): việc đã vào hàng chung — chờ HP / VPS nhận, quá CHO_NGOAI không ai nhận thì iMac cắt
         t0 = time.time()
         try:
-            while time.time() - t0 < CHO_NGOAI and sql(f"select 1 from etp.viec where lo = '{lo}' and trang_thai = 'cho' limit 1"):
+            while time.time() - t0 < CHO_NGOAI and not re.search(r"(youtube\.com|youtu\.be)/", r[1] or "") and sql(f"select 1 from etp.viec where lo = '{lo}' and trang_thai = 'cho' limit 1"):   # phim YouTube: HP / VPS không nhận (tho.nhan) → không chờ 20 phút vô ích
                 sql(f"update etp.dong_buoc set nhip = now(), ghi = {s('iMac đủ khe — chờ máy thợ khác (HP / VPS) nhận việc cắt')} where dong_id = {d['id']} and buoc = 'cat'"); time.sleep(30)
         finally: CAT_NGOAI.discard(d["id"])
     t1 = time.time()

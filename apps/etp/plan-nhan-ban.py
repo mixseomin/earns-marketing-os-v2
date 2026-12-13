@@ -34,6 +34,10 @@ KHOA_DOC = {"so_camp", "ns", "goc_chi_min", "goc_lo_2_ngay", "goc_roi_min", "goc
 COT = ("#", "Phim", "Kiểu", "K/D", "Clone từ camp", "Bộ gốc", "ROI gốc 3 ngày", "ROI gốc hôm nay", "ROAS", "Bộ tk lên", "Ngân sách $")
 
 
+# KHÔNG NHÂN BẢN CAMP / BÀI CỦA NGƯỜI ĐỘI (anh 13/12/2026: "Phần nhân bản camp thì ko nhân bản bài của Sơn để theo dõi xem hiệu suất thế nào"):
+# nguoi_id (etp.tai_khoan) → lý do hiện ở danh sách gốc bị bỏ của plan. Áp cho cả plan bấm tay lẫn lịch tự bấm (cùng doc_du_lieu).
+KHONG_NHAN_BAN = {115: "camp của Sơn — anh để nguyên theo dõi hiệu suất, không nhân bản (13/12/2026)"}
+
 def roi(chi, thu):
     return round(100 * (thu - chi) / chi) if chi > 0 else None
 
@@ -249,11 +253,14 @@ def doc_du_lieu(so, muc=None):
     for t, tn, la_doi in nguon:
         loc = ""
         bo = "''" if la_doi else "coalesce(c.bo,'')"
+        ai = "(select t.nguoi_id from etp.tai_khoan t where t.ad_account_id = c.ad_account_id limit 1)" if la_doi else "null"
         for r in q(f"""with s as ({S3.format(t=tn)}), h as ({SN.format(t=tn)})
-            select c.content_id, c.camp_id, {bo}, s.chi, s.thu, coalesce(h.chi,0), coalesce(h.thu,0), coalesce(b.link,''), coalesce(p.ten,''), s.lo, s.c2, s.t2
+            select c.content_id, c.camp_id, {bo}, s.chi, s.thu, coalesce(h.chi,0), coalesce(h.thu,0), coalesce(b.link,''), coalesce(p.ten,''), s.lo, s.c2, s.t2, {ai}
             from etp.{t} c join s using(camp_id) left join h using(camp_id) left join etp.thu_vien_phim p on p.content_id = c.content_id
             left join etp.bai_cr b on b.creative_id = etp.creative_cua(c.creative_id, c.ten)
             where s.chi >= {float(L["goc_chi_min"])} and s.thu > s.chi and c.trang_thai = 'ACTIVE' and c.content_id is not null{loc}"""):
+            if la_doi and r[12] and int(r[12]) in KHONG_NHAN_BAN:   # camp / bài của người này không làm gốc nhân bản
+                goc_bo.append(dict(camp=int(r[1]), phim=int(r[0]), ten=r[8], ly=KHONG_NHAN_BAN[int(r[12])])); continue
             k = (int(r[0]), la_doi)
             ly = bo_doi.get(k) if k in bo_doi else qua_cong(int(r[0]), la_doi)
             if ly: bo_doi[k] = ly; continue

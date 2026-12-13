@@ -480,16 +480,17 @@ if (a.includes('--nap')) {
         gameIds.add(Number(v.id));
         const lan = Number((v.dang as { lam_lai?: number }).lam_lai ?? 0), cu = String(v.dang.title ?? '');
         // Cho phép cứu bài chạm trần nếu lỗi vẫn là tiêu đề; bộ sinh loại trừ toàn bộ tiêu đề cũ.
-        const loiTieuDe = (v.chan ?? []).some((c) => /cùng khung|tiêu đề trùng|hứa điều thương hiệu không có|sửa quá xa hook/.test(c));
+        const loiTieuDe = (v.chan ?? []).some((c) => /cùng khung|tiêu đề trùng|hứa điều thương hiệu không có|sửa quá xa hook/i.test(c));
         if (lan >= 3 && !loiTieuDe) { console.log(`✗ ${v.slug}: đã làm lại 3 lần vẫn SỬA LẠI — cần người xem (${(v.chan ?? []).join(' · ').slice(0, 160)})`); continue; }
         if (!v.dich) { console.log(`✗ ${v.slug}: đề game thiếu từ đích`); continue; }
         const khung = String((v.dang as { hook?: { goc?: string } }).hook?.goc ?? cu);
         const tenCu = tenMay.filter((x) => Number(x.id) !== Number(v.id)).map((x) => x.t);
-        const moi = loiTieuDe ? tieuDeGame(v.dich, khung, tenCu) : cu;
+        const moi = loiTieuDe ? tieuDeGame(v.dich, khung, [cu, ...tenCu]) : cu;
+        if (loiTieuDe && (!moi || moi === cu)) { console.log(`✗ ${v.slug}: không tìm được tiêu đề mới khác khung`); continue; }
         const o = tenMay.find((x) => Number(x.id) === Number(v.id)); if (o) o.t = moi;
         await db.execute(sql`UPDATE xv_may_video SET dang = dang || ${JSON.stringify({ title: moi, lam_lai: lan + 1 })}::jsonb, updated_at = now() WHERE id = ${v.id}`);
         const x = await xuatVideo(db, Number(v.id));
-        console.log(`${x.ok || x.cho ? '✓' : '✗'} ${v.slug}: ${cu === moi ? 'giữ tiêu đề' : `"${cu}" → "${moi}"`} · ${x.ok ? 'xuất lại' : x.loi.slice(0, 120)}`);
+        console.log(`${x.ok || x.cho ? '✓' : '✗'} ${v.slug}: ${cu === moi ? 'giữ tiêu đề' : `"${cu}" → "${moi}"`} · ${x.ok ? 'export lại' : x.loi.slice(0, 120)}`);
       }
     }
   }

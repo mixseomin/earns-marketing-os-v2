@@ -109,7 +109,9 @@ def tach(ten, poster, ra, ghi_ly_do=None, nen_sach=None, khoa=None):
         them = False; t_, d_ = min(b[1] for b in hop), max(b[1] + b[3] for b in hop); l_, r_ = min(b[0] for b in hop), max(b[0] + b[2] for b in hop)
         for k in kh:
             b = k[1:]
-            if b in hop or tu(k[0]) & NHAN or len(k[0].strip()) < 3 or b[3] < 0.45 * cao or b[0] + b[2] < l_ or b[0] > r_: continue
+            # dòng TOÀN TỪ CỦA TÊN PHIM luôn thuộc logo dù nhỏ (13/12/2026 #244575: "THE DRAGON PEARL HEIST" cao 0,067 < 0,45 × dòng "EMBERFALL" → rụng, khớp 2/5 từ)
+            cua_ten = bool(tu(k[0])) and tu(k[0]) <= tu(ten)
+            if b in hop or tu(k[0]) & NHAN or len(k[0].strip()) < 3 or (b[3] < 0.45 * cao and not cua_ten) or b[0] + b[2] < l_ or b[0] > r_: continue
             if -0.9 * cao <= b[1] - d_ <= 0.9 * cao or -0.9 * cao <= t_ - (b[1] + b[3]) <= 0.9 * cao or (b[1] >= t_ and b[1] + b[3] <= d_): hop.append(b); them = True
     can = tu(ten); doc = AT().khop_tu(set().union(*[tu(k[0]) for k in kh if k[1:] in hop]), can, ten)
     if len(doc) < 0.5 * len(can): noi(f"chữ đọc được trên poster chỉ khớp {len(doc)}/{len(can)} từ của tên phim" + treo); return None, None

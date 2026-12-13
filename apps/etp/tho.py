@@ -47,6 +47,9 @@ def tran_giay(d): return min(tran_phut(d) * 3, 65) * 60 if CHAM else tran_phut(d
 DU_LOGO = os.path.exists(os.path.expanduser("~/.venvs/poster-mau/bin/python")) and os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "xuong-video", "scripts", "ethopex", "lop-logo-cc2.py"))
 def nhan(lo):
     dk = (f"and lo = '{lo}'" if lo else "") + ("" if DU_LOGO else " and not coalesce((du_lieu->>'logo')::boolean, false)")
+    # PHIM YOUTUBE chỉ máy Mac nhà tải được (13/12/2026 #244575: may-cao-nha nhận việc cắt 2 lần, cả 2 "không tải được tập miễn phí" — YouTube chặn bot
+    # ở máy chủ / VPS) → máy khác Mac không nhận, việc chờ iMac
+    if sys.platform != "darwin": dk += " and coalesce(du_lieu->>'url', '') !~ '(youtube[.]com|youtu[.]be)/'"
     if CHAM and int(sql(f"select count(*) from etp.viec where trang_thai = 'cho' {dk}") or 0) < HANG_LINUX: return None
     j = sql(f"""update etp.viec set trang_thai = 'dang', may = '{MAY}', bat_dau = now(), lan_thu = lan_thu + 1, du_lieu = du_lieu || jsonb_build_object('nhip', now())
                where id = (select id from etp.viec where trang_thai = 'cho' {dk} and not coalesce(du_lieu->'may_hong', '[]'::jsonb) ? '{MAY}' order by id {'desc' if CHAM else ''} for update skip locked limit 1)

@@ -234,6 +234,21 @@ export function tachTieuDe(hook: string, daDung: string[]): string | null {
  *  DASHBOARD — front-porch #2087–2091, 05/12/2026, Ngọc chấm "hình lệch chủ đề tiêu đề" và video kẹt). Chốt: tiêu đề KHÔNG BAO GIỜ còn từ cũ của khung. Thuần. */
 export function tieuDeGame(dich: string, khung: string, tenCu: string[]): string {
   const t = khung.replace(/^Only ONE says [A-Z]+\./, `Only ONE says ${dich}.`);
+  // Từ của game thay đổi nhưng khung mở/đuôi của kênh vẫn lặp; bỏ hẳn khung cơ sở khi đã có tiêu đề cũ tương tự.
+  if (tenCu.some((x) => khuonTrung(t, [x]))) {
+    const khongKhung = [
+      `Find ${dich} hiding among these lookalikes.`,
+      `Which tile spells ${dich} the right way?`,
+      `Can you pick the correctly spelled ${dich}?`,
+      `One tile spells ${dich}. The others don't.`,
+      `Take a closer look: find ${dich} in this puzzle.`,
+      `Spot the right spelling of ${dich} before time runs out.`,
+      `How quickly can you find ${dich}?`,
+      `A quick spelling test: find ${dich}.`,
+    ].map((x) => `${x}${/#shorts\\s*$/i.test(khung) ? ' #shorts' : ''}`);
+    const thay = khongKhung.find((x) => !khuonTrung(x, tenCu) && !loiHook([x], khung).length);
+    if (thay) return thay;
+  }
   if (!khuonTrung(t, tenCu) && !loiHook([t], khung).length) return t;
   // KHUNG ĐÃ BÃO HOÀ → GHÉP CÂU MỞ × CÂU KẾT (05/12/2026 front-porch #2087–2091: tachTieuDe chỉ đổi câu mở, đuôi "Can you spot it in 7 seconds? #shorts"
   // giữ nguyên → 2085/2086 "Most people guess wrong…" chung đuôi, tachTieuDe trả null, cả 5 bài về khung cũ, Phòng Nội dung chặn "cùng khung").

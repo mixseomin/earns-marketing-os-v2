@@ -187,6 +187,10 @@ assert.deepStrictEqual(loiTruyHinh({ trai: { truy: 'military family paperwork' }
     assert.ok(!/CARDBOARD/i.test(t), `tiêu đề không còn từ của khung cũ: ${t}`);
     assert.ok(/DASHBOARD/.test(t) || !/Only ONE says/.test(t), `có "Only ONE says" thì phải là từ của đề: ${t}`); }
   assert.strictEqual(tieuDeGame('DASHBOARD', khung, []), 'Only ONE says DASHBOARD. Can you spot it in 7 seconds? #shorts', 'khung chưa bão hoà: chỉ đổi từ'); }
+{ const khung = 'Only ONE says BIRDSONG. Can you spot it in 7 seconds? #shorts';
+  const t = tieuDeGame('WARBLER', khung, [khung]);
+  assert.ok(t && !khuonTrung(t, [khung]), `khung cùng dạng đã có thì phải đổi cả cấu trúc: ${t}`);
+  assert.ok(/WARBLER/.test(t), `tiêu đề mới vẫn nêu đúng từ đích: ${t}`); }
 // KHUNG BÃO HOÀ cả câu mở lẫn đuôi (front-porch #2087–2091 05/12/2026: tên cũ có "Most people guess wrong on this one. Can you spot it in 7 seconds?"
 // → tachTieuDe trả null, 5 bài về khung cũ, Phòng Nội dung chặn). Chạy 40 bài liền, mỗi tên vào tenCu ngay: tên nào cũng không trùng khung 80 tên trước,
 // vẫn đủ chữ hook, không thêm số, có từ của đề.

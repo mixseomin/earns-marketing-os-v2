@@ -287,7 +287,7 @@ def b_cat(d):
     if d["id"] in CAT_NGOAI:   # chế độ ngoài (CAT_NGOAI): việc đã vào hàng chung — chờ HP / VPS nhận, quá CHO_NGOAI không ai nhận thì iMac cắt
         t0 = time.time()
         try:
-            while time.time() - t0 < CHO_NGOAI and not re.search(r"(youtube\.com|youtu\.be)/", r[1] or "") and sql(f"select 1 from etp.viec where lo = '{lo}' and trang_thai = 'cho' limit 1"):   # phim YouTube: HP / VPS không nhận (tho.nhan) → không chờ 20 phút vô ích
+            while time.time() - t0 < CHO_NGOAI and not sql(f"select 1 from etp.dong_buoc where dong_id = {d['id']} and buoc = 'cat' and (fix or huy)") and not re.search(r"(youtube\.com|youtu\.be)/", r[1] or "") and sql(f"select 1 from etp.viec where lo = '{lo}' and trang_thai = 'cho' limit 1"):   # phim YouTube: HP / VPS không nhận (tho.nhan) → không chờ 20 phút vô ích
                 sql(f"update etp.dong_buoc set nhip = now(), ghi = {s('iMac đủ khe — chờ máy thợ khác (HP / VPS) nhận việc cắt')} where dong_id = {d['id']} and buoc = 'cat'"); time.sleep(30)
         finally: CAT_NGOAI.discard(d["id"])
     t1 = time.time()
@@ -306,7 +306,9 @@ def b_cat(d):
     # THỢ MÁY NÀY TRẢ LÔ VỀ HÀNG CHUNG (15/11/2026 #1608: Vision iMac lỗi → tho.xong 'tra_lai', lô về 'cho' cho HP / VPS cắt) → cũng chờ; trước chỉ chờ 'dang'
     # nên dòng báo "cắt lỗi" ngay trong khi lô còn đang được máy khác làm lại (dòng #4525 #4287 #4279)
     t0 = time.time()
-    while (tt := sql(f"select trang_thai from etp.viec where lo = '{lo}' and (trang_thai = 'cho' or (trang_thai = 'dang' and may is distinct from '{MAY}')) order by id desc limit 1")) and time.time() - t0 < dict(BUOC)["cat"]:
+    # FIX / Huỷ bước trong lúc chờ → thoát ngay (13/12/2026 dòng #7251: vòng chờ không nhìn cờ, FIX đứng sau nó tới hết giờ bước 70 phút)
+    while (tt := sql(f"select trang_thai from etp.viec where lo = '{lo}' and (trang_thai = 'cho' or (trang_thai = 'dang' and may is distinct from '{MAY}')) order by id desc limit 1")) and time.time() - t0 < dict(BUOC)["cat"] \
+            and not sql(f"select 1 from etp.dong_buoc where dong_id = {d['id']} and buoc = 'cat' and (fix or huy)"):
         sql(f"update etp.dong_buoc set nhip = now(), ghi = {s('máy khác đang cắt lô này — chờ kết quả' if tt == 'dang' else 'máy này lỗi kỹ thuật — lô đã trả về hàng chung, chờ máy khác (HP / VPS) cắt lại')} where dong_id = {d['id']} and buoc = 'cat'"); time.sleep(30)
     kq = json.loads(sql(f"select coalesce(ket_qua, '[]'::jsonb)::text || chr(9) || coalesce(loi, '') from etp.viec where lo = '{lo}' order by id desc limit 1").split("\t")[0] or "[]")
     loi = sql(f"select coalesce(loi, '') from etp.viec where lo = '{lo}' order by id desc limit 1")

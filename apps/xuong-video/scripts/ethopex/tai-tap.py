@@ -222,11 +222,65 @@ def mo_rong(goc):
     if not m: print(f"mở rộng {goc}: không thấy mã phim ReelShort trong {loc[:120]}", file=sys.stderr); return goc
     return f"https://www.reelshort.com/movie/{m.group(1)}"
 
+# PHIM NGUỒN YOUTUBE (anh 13/12/2026: phim tìm trên YouTube, anh duyệt trên etp2 rồi nhập lên Etho bằng Crawl movie). Một video NGANG dài 25–60 phút, không có
+# "tập miễn phí" → tải bằng yt-dlp (máy Mac nhà; box3 bị YouTube chặn bot), lấy PHẦN ĐẦU (YT_PHAN của phim, không đụng đoạn kết) và chẻ thành các "tập" YT_TAP giây
+# đã dựng DỌC 720x1280 (nền là chính khung hình làm mờ, phim nằm giữa) → cat-cuoi-lo / cat-canh nhận y như tập NetShort, không sửa gì ở dưới.
+YT = re.compile(r"^https?://(?:www\.|m\.)?(?:youtube\.com/watch\?(?:.*&)?v=|youtu\.be/)([\w-]{11})")
+YT_PHAN, YT_TAP = 0.6, 150
+# KHUNG DỌC (13/12/2026 thử #244575: phim gốc 16:9 lại mang viền đen điện ảnh → đặt nguyên khung giữa nền dọc chỉ còn dải mỏng ~20% chiều cao):
+# cắt viền đen (cropdetect), lấy phần GIỮA tỉ lệ YT_TI (4:3) phóng đủ ngang 720; nền = chính khung đó làm mờ. YT_BAN đổi → các tập cũ dựng lại.
+YT_TI, YT_BAN = 4 / 3, "2"
+def yt_doc(cat):
+    return (f"[0:v]{cat}split=2[a][b];[a]scale=720:1280:force_original_aspect_ratio=increase,crop=720:1280,boxblur=24:2,eq=brightness=-0.08[n];"
+            f"[b]crop='min(iw,ih*{YT_TI:.4f})':ih,scale=720:-2[p];[n][p]overlay=(W-w)/2:(H-h)/2,fps=30,setsar=1[v]")
+
+def vien_den(nguon, tong):
+    """crop=w:h:x:y bỏ viền đen, đọc 3 chỗ trong phim (lấy khung rộng nhất để không cắt lẹm cảnh sáng); không đọc được → '' (giữ nguyên khung)"""
+    ds = []
+    for t in (tong * 0.2, tong * 0.4, tong * 0.55):
+        r = subprocess.run(["ffmpeg", "-v", "info", "-ss", f"{t:.0f}", "-t", "8", "-i", nguon, "-vf", "cropdetect=24:2:0", "-an", "-f", "null", "-"], capture_output=True, text=True, timeout=120)
+        m = re.findall(r"crop=(\d+):(\d+):(\d+):(\d+)", r.stderr)
+        if m: ds.append(tuple(map(int, m[-1])))
+    if not ds: return ""
+    w, h, x, y = max(ds, key=lambda c: c[0] * c[1])
+    return f"crop={w}:{h}:{x}:{y}," if h > 100 and w > 100 else ""
+
+def tai_youtube(vid, ra, so):
+    import nen_video as NV
+    goc = f"https://www.youtube.com/watch?v={vid}"; nguon = os.path.join(ra, "youtube.mp4")
+    if not (os.path.exists(nguon) and giay_tap(nguon)):
+        subprocess.run(["yt-dlp", "-q", "--no-playlist", "-f", "bv*[height<=720][ext=mp4]+ba[ext=m4a]/b[height<=720]/b", "--merge-output-format", "mp4",
+                        "-o", nguon, goc], check=True, timeout=1500)
+    tong = giay_tap(nguon)
+    if not tong: raise RuntimeError("không tải được video YouTube (tệp không đọc được)")
+    for co in ("maxresdefault", "hqdefault"):
+        try:
+            b = lay(f"https://i.ytimg.com/vi/{vid}/{co}.jpg")
+            if la_anh(b): open(os.path.join(ra, "poster.jpg"), "wb").write(b); break
+        except Exception as e: print("poster loi:", co, e, file=sys.stderr)
+    kq, n_tap = [], max(1, min(so, int(tong * YT_PHAN // YT_TAP)))
+    dau = os.path.join(ra, "yt-ban"); moi = (open(dau).read().strip() if os.path.exists(dau) else "") != YT_BAN   # khuôn dựng đổi → dựng lại mọi tập
+    loc = yt_doc(vien_den(nguon, tong))
+    for n in range(1, n_tap + 1):
+        ra_tap = os.path.join(ra, f"tap{n:02d}.mp4"); giay = giay_tap(ra_tap) if os.path.exists(ra_tap) and not moi else None
+        if not giay:
+            tam = ra_tap + ".part"
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str((n - 1) * YT_TAP), "-t", str(YT_TAP), "-i", nguon, "-filter_complex", loc, "-map", "[v]", "-map", "0:a:0?",
+                            *NV.nen_h264(crf=18, preset="veryfast", bit="3M"), "-c:a", "aac", "-ar", "44100", "-ac", "2", "-f", "mp4", tam], check=True, timeout=900)
+            giay = giay_tap(tam)
+            if not giay: raise RuntimeError(f"tap {n}: dựng dọc xong nhưng tệp không đọc được (Invalid data)")
+            os.replace(tam, ra_tap)
+        kq.append({"tap": n, "giay": round(giay, 1), "url": goc})
+    json.dump(kq, open(os.path.join(ra, "tap.json"), "w"), ensure_ascii=False)
+    open(os.path.join(ra, "tap-het"), "w").write(str(len(kq))); open(dau, "w").write(YT_BAN)
+    print(json.dumps({"phim": goc, "tap": [(x["tap"], x["giay"]) for x in kq], "poster": os.path.exists(os.path.join(ra, "poster.jpg")), "youtube": True}, ensure_ascii=False))
+
 def main(goc, ra, so=3):
     os.makedirs(ra, exist_ok=True)
     # KHOÁ THEO THƯ MỤC PHIM (21/11/2026, Genie 49869: dòng CC #7059 và CT #7060 cùng gọi tai-tap vào một nguon/49869 — #7060 cắt lúc mới có 4/9 tập
     # → "không có khung cuối sạch"). Lượt sau CHỜ lượt đang tải xong rồi mới xét da_het, không bao giờ đọc thư mục đang tải dở.
     import fcntl; khoa = open(os.path.join(ra, ".tai.lock"), "w"); fcntl.flock(khoa, fcntl.LOCK_EX)
+    if m := YT.match(goc or ""): return tai_youtube(m.group(1), ra, so)   # luôn qua tai_youtube: dùng lại tập đã dựng đúng khuôn (yt-ban), đổi khuôn thì dựng lại
     goc = mo_rong(goc)
     lang = ngon_ngu_ns(goc); lp = os.path.join(ra, "phu-de")
     if lang and not os.path.exists(lp): open(lp, "w").write(lang)   # ghi TRƯỚC da_het: thư mục tải từ trước (tiếng Anh trơn) không được trả ngay

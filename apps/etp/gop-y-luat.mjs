@@ -2242,5 +2242,6 @@ export const LUAT = [
   { card: 'soat-goc-1112', tep: 'apps/etp/soat_18_ai.py', co: 'a["dat"], a["vi_pham"] = ket_luan(a)', cam: 'dat = false if the POSTER shows ANY of', vi: 'soát poster: AI trả lời từng câu có/không, máy kết luận — không để câu lệnh tự mâu thuẫn cấm oan (anh 11/12/2026)' },
   { card: 'rg-tuoi-1312', tep: 'apps/xuong-video/scripts/ethopex/luat-ethopex.py', co: 'for x, g in zip(_rg_ngay, _rg_bc) if x > _ngt]', vi: 'RG: chỉ xét ngày trọn sau ngày camp bắt đầu chạy (tạo / hẹn chạy) — ngày trước đó không tính là chi $0 (anh 13/12/2026 #137834)' },
   { card: 'rg-tuoi-1312', tep: 'apps/xuong-video/scripts/ethopex/luat-ethopex.py', co: '[["Tuổi camp", "—" if _tu0 is None else f"{_tu0} ngày", f"≥ {RG_TUOI} ngày"', vi: 'thẻ RG có cổng tuổi camp như vòng tắt — không Đạt khi máy không tắt (anh 13/12/2026)' },
+  { card: 'rg-tuoi-1312', tep: 'apps/xuong-video/scripts/ethopex/luat-ethopex.py', co: '["Ngày trọn đã chạy", f"{len(_sg)} ngày", f"≥ {RG_NGAY[0]} ngày", len(_sg) >= RG_NGAY[0]]]', vi: 'thẻ RG không Đạt khi camp chưa chạy đủ 2 ngày trọn — cùng điều kiện rg_xet (anh 13/12/2026)' },
   { card: 'soat-goc-1112', tep: 'apps/etp/cong.py', co: 'ly = ly or soat_truoc_dung(c)', vi: 'phiếu soát poster TRƯỚC khi dựng, không dựng xong mới bị cấm (anh 11/12/2026)' },
 ];

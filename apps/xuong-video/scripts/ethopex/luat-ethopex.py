@@ -1779,10 +1779,11 @@ def _xet_luat():
                 _cg, _tg = sum(x[1] for x in _sg[:_n_g]), sum(x[2] for x in _sg[:_n_g]); _dg = len(_sg) >= RG_NGAY[0] and _cg < RG_DUNG   # _dg: gần như không tiêu → xét lãi cả chặng
                 if _dg: _trg = _rg_tr(int(cid)); _cg, _tg = float(_trg.get("chi") or 0), float(_trg.get("thu") or 0)
                 ls.append(L("rg", "RG · ROAS nhỏ giọt lỗ", f"Camp ★ ROAS lên ≥ {RG_TUOI} ngày: {RG_NGAY[0]} (hoặc {RG_NGAY[-1]}) ngày đã khép gần nhất không xấu MỖI ngày chi < {RG_PHAN:.0%} ngân sách, cộng có chi mà thu < chi; hoặc {RG_NGAY[0]} ngày gần như không tiêu (< ${RG_DUNG:g}) mà cả chặng đang lỗ → báo trước một nhịp rồi máy tắt (anh 10/12/2026; đo 01/11–08/12: 3 ngày sau ROI −12%, chỉ 16% lượt về lãi).",
-                    [["Tuổi camp", "—" if _tu0 is None else f"{_tu0} ngày", f"≥ {RG_TUOI} ngày", _tu0 is not None and _tu0 >= RG_TUOI]]   # cùng cổng tuổi với vòng tắt — thẻ không được "Đạt" khi máy không tắt
+                    [["Tuổi camp", "—" if _tu0 is None else f"{_tu0} ngày", f"≥ {RG_TUOI} ngày", _tu0 is not None and _tu0 >= RG_TUOI],   # cùng cổng tuổi với vòng tắt — thẻ không được "Đạt" khi máy không tắt
+                     ["Ngày trọn đã chạy", f"{len(_sg)} ngày", f"≥ {RG_NGAY[0]} ngày", len(_sg) >= RG_NGAY[0]]]   # rg_xet đòi đủ RG_NGAY[0] ngày (sau ngày bắt đầu chạy) — camp mới chạy 1 ngày trọn không "Đạt"
                     + [[f"Chi ngày {x[0][8:10]}/{x[0][5:7]}", f(x[1], "$"), f"< ${RG_PHAN * _ns_g:.2f}", x[1] < RG_PHAN * _ns_g] for x in _sg[:_n_g]]
                     + [["Lãi cả chặng (không tiêu)" if _dg else f"Lãi {_n_g} ngày", f(_tg - _cg, "$"), "< $0 (có chi)", _cg > 0 and _tg < _cg]],
-                    "tat_rg" if int(cid) in vao["tat_rg"] else None, tien=1, lo=_cg > 0 and _tg < _cg))
+                    "tat_rg" if int(cid) in vao["tat_rg"] else None, tien=2, lo=_cg > 0 and _tg < _cg))
                 if int(cid) in globals().get("_rs_camp", set()):
                     _as = (globals().get("_rs_so") or {}).get(cid) or (globals().get("_rs_so") or {}).get(str(cid)) or {"chi": 0.0, "thu": 0.0}
                     ls.append(L("rs", "RS · ROAS lên 22h, sáng đầu", f"Camp ★ ROAS hẹn chạy khung 22h VN: tới 07:00 sáng (ngày Ethopex đầu vừa khép) {RS_NGUONG} → máy tắt luôn mọi khung giờ (anh 26/11/2026). Chỉ xét trong ngày ngay sau đêm lên.",

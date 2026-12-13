@@ -31,6 +31,8 @@ def phim(cid):
         ten = ten or it.get("title") or it.get("name") or ""
         lang = lang or str(it.get("locale") or it.get("language") or "")
         mo = " ".join(str(it.get(k) or "") for k in ("description", "storyline", "synopsis")).strip()
+        # phim nhập bằng Crawl movie (YouTube, 13/12/2026 #244575): Etho chưa sinh description / storyline, chỉ có short_description lấy từ trang gốc
+        if len(mo) < 80: mo = (mo + " " + str(it.get("short_description") or "")).strip()
     except Exception as e: print(f"phim {cid}: đọc mô tả Ethopex lỗi ({str(e)[:100]})", file=sys.stderr)
     if len(mo) < 80: mo = truyen(q(f"select coalesce(url, '') from etp.phim where content_id = {int(cid)}"), ten) or mo
     lang = "es" if lang.lower().startswith("es") else "en"

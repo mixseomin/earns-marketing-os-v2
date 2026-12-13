@@ -69,7 +69,13 @@ def goi_cong_anh(k, than, ua, lan=3):
         except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
             if i == lan - 1: raise RuntimeError(f"cổng ảnh không kết nối được (đã thử {lan} lần): {e}")
         print(f"cổng ảnh nghẽn tạm — thử lại lần {i + 2}/{lan} sau {30 * (i + 1)}s", flush=True); time.sleep(30 * (i + 1))
-def anh_khoa(link, ra, ma="", chat=False):
+# KHỔ ẢNH XIN AI = KHỔ POSTER (13/12/2026 phim YouTube #244575: poster 16:9 mà máy luôn xin 3:4 → AI dựng lại bố cục, logo dời chỗ, khoá màu trượt cổng)
+def ti_le_anh(p):
+    try:
+        from PIL import Image; w, h = Image.open(p).size; r = w / h
+        return "16:9" if r > 1.3 else "9:16" if r < 0.62 else "3:4"
+    except Exception: return "3:4"
+def anh_khoa(link, ra, ma="", chat=False, ti_le="3:4"):
     import base64, urllib.request, urllib.error
     dau = ra + ".chat"
     if chat:
@@ -78,7 +84,7 @@ def anh_khoa(link, ra, ma="", chat=False):
     elif os.path.exists(ra) and os.path.getsize(ra) > 20000: return ra, 0
     if not link: raise RuntimeError("không có link poster công khai để gửi mô hình ảnh")
     k = dict(l.strip().split("=", 1) for l in open(os.path.expanduser("~/.secrets/cong-ai.env")) if "=" in l)["CONG_AI_KEY"].strip().strip('"')
-    j = goi_cong_anh(k, {"loai": "anh", "viec": "etp-logo-khoa", "ma": str(ma), "prompt": DE_LOGO_KHOA_CHAT if chat else DE_LOGO_KHOA, "ti_le": "3:4", "tham_chieu": [link], "bo_chinh_hang": True}, "logo-goc")
+    j = goi_cong_anh(k, {"loai": "anh", "viec": "etp-logo-khoa", "ma": str(ma), "prompt": DE_LOGO_KHOA_CHAT if chat else DE_LOGO_KHOA, "ti_le": ti_le, "tham_chieu": [link], "bo_chinh_hang": True}, "logo-goc")
     if not j.get("anh_b64"): raise RuntimeError(f"cổng ảnh không trả ảnh: {str(j.get('loi'))[:160]}")
     open(ra, "wb").write(base64.b64decode(j["anh_b64"])); v = round((j.get("chi_usd") or 0) * 26000)
     if chat: open(dau, "w").write(str(v))
@@ -326,5 +332,5 @@ if __name__ == "__main__":
         remove(Image.open(sys.argv[2]).convert("RGB"), session=new_session("birefnet-general-lite", providers=["CPUExecutionProvider"]), only_mask=True).save(sys.argv[3]); sys.exit(0)
     # --khoa <link poster công khai> <mã phim>: cho phép tầng khoá màu (chuẩn tách nền) — máy gọi bằng tiến trình con vì Python hệ thống của dòng phim không có numpy / scipy
     a_ = sys.argv; kl = a_[a_.index("--khoa") + 1:a_.index("--khoa") + 3] if "--khoa" in a_ else None
-    r_ = tach(a_[2], a_[1], a_[3], lambda s: print("✗", s, file=sys.stderr), None, (lambda p_, chat=False: anh_khoa(kl[0], os.path.join(os.path.dirname(os.path.abspath(a_[1])), "logo-khoa.png"), kl[1], chat)[0]) if kl and kl[0] else None)
+    r_ = tach(a_[2], a_[1], a_[3], lambda s: print("✗", s, file=sys.stderr), None, (lambda p_, chat=False: anh_khoa(kl[0], os.path.join(os.path.dirname(os.path.abspath(a_[1])), "logo-khoa.png"), kl[1], chat, ti_le_anh(a_[1]))[0]) if kl and kl[0] else None)
     print(json.dumps({"ra": r_[0], "kieu": r_[1]}))

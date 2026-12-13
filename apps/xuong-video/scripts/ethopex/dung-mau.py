@@ -238,7 +238,7 @@ def nen_sach_ai(c):
         TT = _nap("tai_tap", "tai-tap.py"); link = TT.og_anh(TT.mo_rong(c["p"]["url"])) if c.get("p", {}).get("url") else None
         if not link: raise RuntimeError("không có link poster công khai để gửi mô hình ảnh")
         k = dict(l.strip().split("=", 1) for l in open(os.path.expanduser("~/.secrets/cong-ai.env")) if "=" in l)["CONG_AI_KEY"].strip().strip('"')
-        j = _nap("logo_goc", "logo-goc.py").goi_cong_anh(k, {"loai": "anh", "viec": "etp-dung-mau", "ma": str(c.get("cid") or ""), "prompt": DE_NEN_SACH, "ti_le": "3:4", "tham_chieu": [link], "bo_chinh_hang": True}, "dung-mau")   # lỗi tạm 524/502… thử lại (góp ý #2008)
+        j = _nap("logo_goc", "logo-goc.py").goi_cong_anh(k, {"loai": "anh", "viec": "etp-dung-mau", "ma": str(c.get("cid") or ""), "prompt": DE_NEN_SACH, "ti_le": _nap("logo_goc", "logo-goc.py").ti_le_anh(poster), "tham_chieu": [link], "bo_chinh_hang": True}, "dung-mau")   # lỗi tạm 524/502… thử lại (góp ý #2008)
         if not j.get("anh_b64"): raise RuntimeError(f"cổng ảnh không trả ảnh: {str(j.get('loi'))[:160]}")
         open(ra, "wb").write(base64.b64decode(j["anh_b64"])); v = round((j.get("chi_usd") or 0) * 26000); _CHI_LOGO[0] += v
         print(f"logo gốc: nền sạch AI {j.get('model')} {v}₫ → {ra}", flush=True); return ra
@@ -247,7 +247,7 @@ def logo_khoa_ai(c):
     """ảnh khoá màu của phim (chuẩn tách nền logo — logo-goc.anh_khoa, một hàm cho mọi máy); nhớ logo-khoa.png, MỘT lần / phim"""
     def lam(poster, chat=False):   # chat: lần 2 lệnh chặt — logo-goc.tach gọi khoa(poster, chat) (347f6114e); thiếu tham số này thì tầng khoá màu sập ở mọi phim (Twin 212128 logo vỡ, 28/11/2026)
         TT = _nap("tai_tap", "tai-tap.py"); link = TT.og_anh(TT.mo_rong(c["p"]["url"])) if c.get("p", {}).get("url") else None
-        ra, v = _nap("logo_goc", "logo-goc.py").anh_khoa(link, os.path.join(c["tm"], "logo-khoa.png"), c.get("cid") or "", chat); _CHI_LOGO[0] += v; return ra
+        ra, v = _nap("logo_goc", "logo-goc.py").anh_khoa(link, os.path.join(c["tm"], "logo-khoa.png"), c.get("cid") or "", chat, _nap("logo_goc", "logo-goc.py").ti_le_anh(poster)); _CHI_LOGO[0] += v; return ra
     return lam
 SQL_GAN_PHIEU = _nap("cho_len", "cho_len.py").SQL_GAN_PHIEU   # gắn thẻ Chờ lên vào phiếu + mức ROAS của thẻ — một câu cho AD (đây) và CC2 (cho_len.ghi_cho)
 LOGO_BAN = 8   # 8: tầng khoá màu sập vì sai số tham số khoa(poster, chat) từ 27/11 20:54 — tách lại (28/11/2026 Twin 212128) · 7: mác nền tảng (DramaBox Exclusive/Exclusivo) thắng hộp tên + từ dính phải ghép đủ từ của tên (27/11/2026 Deny Me, ¡Atrás!) · đổi cách tách thì tăng số này → logo đã nhớ của mọi phim tách lại (6: vùng cắt nới theo nét + cổng "logo bị cụt", 26/11/2026 #116378 mất chữ KING)

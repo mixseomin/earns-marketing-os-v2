@@ -1154,11 +1154,13 @@ try:
     if _ROAS & _bat:
         _rg_bc = [(_r1 if x == _rl1 and isinstance(globals().get("_r1"), dict) else _r2 if x == _rl2 and isinstance(globals().get("_r2"), dict) else bc(x, x)) for x in _rg_ngay]
         _cmg = {c["id"]: c for c in ds_camp}
+        _rg_bd = {int(k): v for k, v in (x.split("|") for x in q("select camp_id || '|' || to_char(greatest(tao, coalesce(lich, tao)) at time zone 'Asia/Ho_Chi_Minh', 'YYYY-MM-DD') from etp.camp where tao is not null").splitlines() if "|" in x)}
         for cid in sorted(_ROAS & _bat):
             c = _cmg.get(cid) or {}
-            # ngày TRƯỚC khi camp được tạo không phải "ngày chi $0" (anh 13/12/2026 #137834: tạo 17:43 12/12 mà thẻ tính 11/12 chi $0 → RG "Đạt") — chỉ lấy ngày từ ngày tạo (giờ VN)
-            _ngt = (_tao[cid] + dt.timedelta(hours=7)).date().isoformat() if _tao.get(cid) else ""
-            _rg_so[int(cid)] = [(x, float((g.get(cid) or g.get(str(cid)) or {}).get("chi") or 0), float((g.get(cid) or g.get(str(cid)) or {}).get("thu") or 0)) for x, g in zip(_rg_ngay, _rg_bc) if x >= _ngt]
+            # chỉ xét NGÀY TRỌN sau ngày camp BẮT ĐẦU CHẠY (anh 13/12/2026 #137834 "ngày bắt đầu camp tính đéo gì": tạo 17:43 12/12 mà thẻ tính 11/12 chi $0 → RG "Đạt").
+            # Bắt đầu = muộn hơn giữa giờ tạo và giờ hẹn chạy (etp.camp.lich = start_time ad set) theo ngày VN; ngày bắt đầu chạy dở (lên 22h / 07h) cũng không tính là ngày nhỏ giọt
+            _ngt = _rg_bd.get(int(cid)) or ((_tao[cid] + dt.timedelta(hours=7)).date().isoformat() if _tao.get(cid) else "")
+            _rg_so[int(cid)] = [(x, float((g.get(cid) or g.get(str(cid)) or {}).get("chi") or 0), float((g.get(cid) or g.get(str(cid)) or {}).get("thu") or 0)) for x, g in zip(_rg_ngay, _rg_bc) if x > _ngt]
             if int(cid) in _rl: continue
             t = _tao.get(cid)
             if not t or (dt.datetime.now(dt.timezone.utc) - t).days < RG_TUOI: continue

@@ -986,7 +986,7 @@ def roas_main(goc, roas, ns, lich, that, tam_dung, luat, ai, nhan=None, mien_cha
         # ĐỢI ĐỒNG BỘ XONG HẲN (#70162, 26/10/2026: lệnh tạm dừng gửi lúc còn 'creating_adset' bị Ethopex đè — đồng bộ xong camp tự về ACTIVE)
         for _ in range(150):   # Meta kiểm ad (checking_ads) có lúc > 15 phút (#70162, #70174 26/10/2026) — chờ tới 20 phút
             time.sleep(8); d2 = api(f"/api/v1/campaigns/{moi}"); c = d2["campaign"]
-            if c.get("sync_status") in ("done", "error") or c.get("error"): break
+            if c.get("sync_status") in ("done", "error") or c.get("error") or EA.dung_hong(c): break   # dựng hỏng: không chờ hết 20 phút, doc_lai_roas.py xử ở nhịp kế
         if c.get("error"): raise ValueError("Ethopex báo lỗi: " + str(c.get("error"))[:200])
         if c.get("sync_status") != "done":   # MÁY PHỤ TRÁCH ĐỌC LẠI (anh 10/11/2026 "lỗi này ai phụ trách"): sổ chờ đã ghi ngay lúc tạo, apps/etp/doc_lai_roas.py đọc lại mỗi nhịp worker — không báo "kiểm tay"
             kq.update(ok=True, cho_dong_bo=True, dong_bo=c.get("sync_status"), ns=c.get("budget_daily") or ns); raise ChanLuat(f"đã tạo #{moi}, Ethopex / Meta chưa đồng bộ xong sau 20 phút ({c.get('sync_status')}) — máy tự đọc lại mỗi nhịp")

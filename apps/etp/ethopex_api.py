@@ -271,6 +271,15 @@ def camp_nha():
     return _NHA
 
 la_nha = lambda c: int((c or {}).get("ad_account_id") or 0) in TK
+# ETHOPEX DỰNG HỎNG (14/12/2026 #142115 / #142193): tải video lên Facebook lỗi (FB 504) "video upload soft-fail after 5 retries" → Ethopex BỎ CUỘC
+# nhưng để camp mãi ở sync_status 'pending', error rỗng, chưa có external_campaign_id (chưa lên Meta, $0). Trước đây mọi chỗ coi đó là "đang đồng bộ":
+# doc_lai_roas đọc lại vô hạn + báo qua_lau, máy luật coi là bản thang "đang dựng" chặn gốc mãi. Trả câu cảnh báo khi camp ở trạng thái đó, ngược lại "".
+_HONG = re.compile(r"soft-fail|after \d+ retries", re.I)
+def dung_hong(c):
+    c = c or {}
+    if (c.get("sync_status") or "done") in ("done", "synced", "error") or c.get("external_campaign_id"): return ""
+    w = str(c.get("warning") or "")
+    return w if _HONG.search(w) else ""
 def ds_tat_ca():
     return _ds_nha(nha=False)
 

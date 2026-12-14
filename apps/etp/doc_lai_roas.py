@@ -7,7 +7,8 @@ sau đó Meta từ chối cả 4 "Spam", không ai biết). Máy là người ph
     (máy luật không lên ROAS lại từ bài đó), báo một dòng có lý do Meta
   · sai bid / sàn → tạm dừng camp, báo
   · còn đang đồng bộ: < 3 giờ chờ tiếp (không báo), ≥ 3 giờ báo một lần
-In mỗi kết quả một dòng JSON {camp, goc, viec: xong|tu_choi|sai|cho|qua_lau, chu}."""
+  · Ethopex dựng hỏng (EA.dung_hong: tải video FB lỗi sau N lần, treo 'pending' mãi, chưa lên Meta) → bỏ khỏi sổ, báo một dòng (14/12/2026 #142193)
+In mỗi kết quả một dòng JSON {camp, goc, viec: xong|tu_choi|sai|dung_hong|cho|qua_lau, chu}."""
 import json, os, subprocess, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import ethopex_api as EA
 q = lambda s: subprocess.run(["psql", os.environ["DATABASE_URL"], "-tAc", s], capture_output=True, text=True).stdout.strip()
@@ -32,6 +33,13 @@ def main():
             sid = a.get("effective_object_story_id") or v.get("bai")
             if sid: bai[str(v.get("goc"))] = {"bai": sid, "ly_do": str(loi)[:300], "luc": time.strftime("%H:%M %d/%m", time.gmtime(time.time() + 7 * 3600))}   # luc: giờ VN
             ra.append({"camp": int(moi), "goc": v.get("goc"), "viec": "tu_choi", "chu": f"Meta / Ethopex từ chối camp ROAS {v.get('roas')} — camp đã dừng, không tốn tiền; máy không lên ROAS lại từ bài đăng này · lý do: {str(loi)[:160]}"})
+            so.pop(moi); continue
+        hong = EA.dung_hong(c)
+        if hong:   # Ethopex bỏ cuộc dựng (tải video lên FB lỗi) — chưa lên Meta, $0; không phải Meta từ chối nên KHÔNG chặn bài đăng; đảm bảo PAUSED để Ethopex có thử lại cũng không tự chạy
+            if c.get("state") != "PAUSED":
+                try: EA.api("/api/v1/campaigns/control/batch/bulk", [{"entity_type": "campaign", "entity_ids": [int(moi)], "status": "paused"}])
+                except Exception: pass
+            ra.append({"camp": int(moi), "goc": v.get("goc"), "viec": "dung_hong", "chu": f"Ethopex dựng hỏng camp ROAS {v.get('roas')} (chưa lên Meta, $0) — máy bỏ theo dõi, máy luật được lên lại từ gốc · {hong[:140]}"})
             so.pop(moi); continue
         if c.get("sync_status") != "done":
             gio = (time.time() - float(v.get("luc_s") or time.time())) / 3600

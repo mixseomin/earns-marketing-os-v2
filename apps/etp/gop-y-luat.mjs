@@ -2250,4 +2250,7 @@ export const LUAT = [
   { card: 'rg-tuoi-1312', tep: 'apps/xuong-video/scripts/ethopex/luat-ethopex.py', co: '[["Tuổi camp", "—" if _tu0 is None else f"{_tu0} ngày", f"≥ {RG_TUOI} ngày"', vi: 'thẻ RG có cổng tuổi camp như vòng tắt — không Đạt khi máy không tắt (anh 13/12/2026)' },
   { card: 'rg-tuoi-1312', tep: 'apps/xuong-video/scripts/ethopex/luat-ethopex.py', co: '["Ngày trọn đã chạy", f"{len(_sg)} ngày", f"≥ {RG_NGAY[0]} ngày", len(_sg) >= RG_NGAY[0]]]', vi: 'thẻ RG không Đạt khi camp chưa chạy đủ 2 ngày trọn — cùng điều kiện rg_xet (anh 13/12/2026)' },
   { card: 'soat-goc-1112', tep: 'apps/etp/cong.py', co: 'ly = ly or soat_truoc_dung(c)', vi: 'phiếu soát poster TRƯỚC khi dựng, không dựng xong mới bị cấm (anh 11/12/2026)' },
+  { card: 'dung-hong-1412', tep: 'apps/etp/ethopex_api.py', co: '_HONG = re.compile(r"soft-fail|after \\d+ retries", re.I)', vi: 'nhận diện camp Ethopex bỏ cuộc dựng (tải video FB lỗi) treo pending mãi' },
+  { card: 'dung-hong-1412', tep: 'apps/etp/doc_lai_roas.py', co: 'hong = EA.dung_hong(c)', vi: 'đọc lại ROAS: camp dựng hỏng bỏ khỏi sổ chờ, báo một dòng, không báo qua_lau mãi (#142193 14/12/2026)' },
+  { card: 'dung-hong-1412', tep: 'apps/xuong-video/scripts/ethopex/luat-ethopex.py', co: 'and not EA.dung_hong(x))]', vi: 'bản thang dựng hỏng không chặn gốc như "đang dựng"' },
 ];

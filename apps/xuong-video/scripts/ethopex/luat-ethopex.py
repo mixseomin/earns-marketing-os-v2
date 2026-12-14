@@ -584,7 +584,8 @@ try:
         if not dich: _thang_ly[int(cid)] = "hết bậc thang trên"; continue
         con = _con.get(int(cid), [])
         if len(con) >= THANG_CON: _thang_ly[int(cid)] = f"đã có {len(con)} bản thang (trần {THANG_CON})"; continue
-        _dang = [x for x in con if x.get("state") == "ACTIVE" or (x.get("sync_status") or "done") not in ("done", "synced", "error")]
+        # bản Ethopex dựng hỏng (EA.dung_hong: tải video FB lỗi, treo 'pending' mãi) không phải "đang dựng" — trước 14/12/2026 chặn gốc vĩnh viễn
+        _dang = [x for x in con if x.get("state") == "ACTIVE" or ((x.get("sync_status") or "done") not in ("done", "synced", "error") and not EA.dung_hong(x))]
         if _dang: _thang_ly[int(cid)] = "bản thang #" + ", #".join(str(x.get("id")) for x in _dang) + " đang chạy / đang dựng — chờ nó xong"; continue
         h = hom.get(cid, {"chi": 0.0, "thu": 0.0}); y = hqua.get(cid) or {"chi": 0.0, "thu": 0.0}
         if cid in _loi6: _thang_ly[int(cid)] = "nhân bản camp này lỗi gần đây"; continue

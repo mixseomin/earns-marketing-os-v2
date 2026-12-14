@@ -178,6 +178,13 @@ async function khoGocHook(ma: string, mayId: number, sp: Awaited<ReturnType<type
     if (ra.length) return ra;
     // KHO CẠN → hook (đã qua Ngọc lọc) của bài đã đăng mà không bài đang chờ nào giữ
     const lai = [...(g.qc_ids ?? []).map((id) => hookCuaQc.get(String(id))).filter((x): x is HookDong => !!x), ...hookNhom].filter((h, k, ds) => hookDaDangLai.has(h.id) && !hookCho.has(h.id) && ds.findIndex((x) => x.id === h.id) === k);
+    // Khi toàn bộ hook đã dùng nhưng chưa có bài chờ giữ hook, cho phép tái sử dụng hook an toàn đã đăng.
+    // Các hook bị Phòng Nội dung chặn đã bị loại khỏi hookNhom / hookCuaQc ở phía trên.
+    if (!lai.length) {
+      const daDungAnToan = [...(g.qc_ids ?? []).map((id) => hookCuaQc.get(String(id))).filter((x): x is HookDong => !!x), ...hookNhom]
+        .filter((h, k, ds) => hookDaDung.has(h.id) && !hookCho.has(h.id) && !hookBiChan(h) && ds.findIndex((x) => x.id === h.id) === k);
+      return Array.from({ length: Math.min(6, daDungAnToan.length) }, (_, k) => daDungAnToan[(i * 3 + k) % daDungAnToan.length]!).filter((h, k, ds) => ds.findIndex((x) => x.id === h.id) === k);
+    }
     return Array.from({ length: Math.min(6, lai.length) }, (_, k) => lai[(i * 3 + k) % lai.length]!).filter((h, k, ds) => ds.findIndex((x) => x.id === h.id) === k); };
   // cụm tìm của nhóm (nguồn hook YouTube dưới — chỉ dùng khi kho QC Meta SAU khi Ngọc lọc còn mỏng)
   // cụm của NHÓM MÁY trước, nhóm lân cận (hook_sp) sau — trước lấy theo thứ tự id nên 6 lượt tìm đầu có thể rơi vào nhóm lân cận rộng

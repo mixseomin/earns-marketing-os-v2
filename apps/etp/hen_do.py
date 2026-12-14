@@ -71,7 +71,20 @@ def do_po(q):
     dong = [f"  · {b or '?'}: {n} camp · chi ${float(c):.0f} · ROI {_roi(float(c), float(t))}%" for b, n, c, t in (l.split("|") for l in rows if l.count("|") == 3)]
     return "PO.5 (ảnh AI) vs PO.1 (gốc), camp lên từ 09/11:\n" + ("\n".join(dong) or "  chưa có camp PO nào có số")
 
+def do_yt(q):
+    """camp phim YouTube (etp.phim_youtube đã nhập) — ngày khép đầu tiên, so camp mới cùng khung 07:00 14/12 (anh 14/12/2026 "xem phim youtube hiệu suất thế nào")"""
+    yt = "(select trung_etho from etp.phim_youtube where trang_thai = 'da_nhap')"
+    rows = q(f"""select c.camp_id, coalesce(p.ten, c.content_id::text), coalesce(sum(n.chi), 0), coalesce(sum(n.thu), 0) from etp.camp c
+        left join etp.thu_vien_phim p on p.content_id = c.content_id left join etp.so_ngay n on n.camp_id = c.camp_id and n.ngay < (now() at time zone 'utc')::date
+        where c.content_id in {yt} group by 1, 2 order by 1""").splitlines()
+    dong = [f"  · camp #{cid} {ten[:30]}: chi ${float(c):.2f} · thu ${float(t):.2f} · ROI {_roi(float(c), float(t))}%" for cid, ten, c, t in (l.split("|") for l in rows if l.count("|") == 3)]
+    k = q(f"""select count(*), coalesce(sum(n.chi), 0), coalesce(sum(n.thu), 0) from etp.camp c left join etp.so_ngay n on n.camp_id = c.camp_id and n.ngay < (now() at time zone 'utc')::date
+        where c.lich = timestamp '2026-12-14 07:00' at time zone 'Asia/Ho_Chi_Minh' and c.content_id not in {yt}""").split("|")
+    return ("Phim YouTube (EMBERFALL #244575) sau ngày đầu:\n" + ("\n".join(dong) or "  chưa có camp nào")
+            + f"\n  so: {k[0]} camp phim thường cùng khung 07:00 14/12 · chi ${float(k[1]):.0f} · ROI {_roi(float(k[1]), float(k[2]))}%\n  Chi tiết: etp2 khối 📺 Phim YouTube")
+
 HEN = [
+    ("yt_1512", "2026-12-15", "Phim YouTube ngày đầu", do_yt),
     ("po_1011", "2026-11-10", "PO.5 vs PO.1 sau 1 ngày", do_po),
     ("t8_1511", "2026-11-15", "T8 ngưỡng −80% sau 7 ngày", do_t8),
     ("cn_1611", "2026-11-16", "Hiệu ứng chủ nhật (4 tuần)", do_chu_nhat),

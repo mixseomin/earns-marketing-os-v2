@@ -12,5 +12,7 @@ export async function GET() {
   // Khách một trang (users.chi_host, vd etp.on.tc chỉ xem) là viewer nhưng được qua cổng của ĐÚNG host đó —
   // getCurrentUser() đã trả null ở mọi host khác (nginx host khách đặt Host = $host cho lượt auth_request).
   if (u.role === 'viewer' && !u.chiHost) return new Response(null, { status: 403 });
-  return new Response(null, { status: 204 });
+  // x-mos2-user: mã người dùng ổn định cho app sau cổng cần biết AI đang dùng (nginx `auth_request_set $mos2_user $upstream_http_x_mos2_user`),
+  // vd afterlight.on.tc tách ví / nhà theo người chơi. Không phải bí mật: chỉ nginx đọc, không tới trình duyệt.
+  return new Response(null, { status: 204, headers: { 'x-mos2-user': String(u.id) } });
 }

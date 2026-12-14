@@ -571,7 +571,12 @@ def main():
         tp_url = {int(a): b for a, b in (l.split("|", 1) for l in q("""select distinct on (ref_id) ref_id, redirect_url from etp.trang_phim
                   where redirect_url like 'http%' and link_ok is not false order by ref_id, sua desc""").splitlines() if "|" in l)}
         url_ = lambda i: (spy.get(i) or [None] * 4)[3] or tp_url.get(i)
-        ghi("phim", [{"content_id": i, "ten": (spy.get(i) or [None] * 5)[4] or (tl.get(str(i)) or {}).get("ten") or ten_ngoai.get(i), "locale": (spy.get(i) or [None, None])[1],
+        # #2157 (anh 14/12/2026 "Thêm tên phim đầy đủ"): phim nhập từ YouTube (Crawl, is_ref=0) không có ở spy / sổ thể loại / camp ngoài → etp.phim.ten trống,
+        # cây camp etp2 hiện "#244575". Tên dự phòng: thư viện Ethopex etp.thu_vien_phim (nút Duyệt phim YT ghi ngay tên Etho), rồi tên video etp.phim_youtube
+        ten_tv = {int(a): b for a, b in (l.split("|", 1) for l in q("""select content_id, regexp_replace(ten, '\\s+', ' ', 'g') from etp.thu_vien_phim where coalesce(ten, '') <> ''
+                  union all select trung_etho, regexp_replace(ten, '\\s+', ' ', 'g') from etp.phim_youtube y where trung_etho is not null and coalesce(ten, '') <> ''
+                    and not exists (select 1 from etp.thu_vien_phim v where v.content_id = y.trung_etho and coalesce(v.ten, '') <> '')""").splitlines() if "|" in l)}
+        ghi("phim", [{"content_id": i, "ten": (spy.get(i) or [None] * 5)[4] or (tl.get(str(i)) or {}).get("ten") or ten_tv.get(i) or ten_ngoai.get(i), "locale": (spy.get(i) or [None, None])[1],
                       "nguon": (spy.get(i) or [None] * 3)[2] or (url_(i).split("/")[2].replace("www.", "").split(".")[0] if url_(i) and "//" in url_(i) else None),
                       "url": url_(i), "the_loai": (tl.get(str(i)) or {}).get("tl"), "the_loai_nguon": (tl.get(str(i)) or {}).get("nguon"), "bo": ptk.get(str(i))} for i in ids],
             ["content_id"], {"content_id": "int", "ten": "text", "locale": "text", "nguon": "text", "url": "text", "the_loai": "text", "the_loai_nguon": "text", "bo": "text"})

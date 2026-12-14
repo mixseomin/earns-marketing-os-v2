@@ -1551,6 +1551,7 @@ export const LUAT = [
   { card: '2021', tep: 'apps/etp/hau_kiem.py', co: 'if doi_: bao(q, khoa_phim_cam_doi(doi_), chu_phim_cam_doi(doi_))', vi: 'tin phim cấm camp đội: gọn theo phim, khoá theo tập camp — cùng tập không báo lại (anh 03/12/2026 "format lại khó nhìn quá")' },
   { card: '2021', tep: 'apps/etp/hau_kiem.py', cam: 'phim_cam:team:{ngay}', vi: 'không báo lại cùng tập camp đội phim cấm mỗi ngày' },
   { card: '2021', tep: 'apps/etp/hau_kiem.py', cam: 'DAU_CAM = "🚨', vi: 'Phát đã đặt 🔴, không chồng 🚨' },
+  { card: '2157', tep: 'apps/etp/dong-bo.py', co: 'or ten_tv.get(i) or ten_ngoai.get(i)', vi: 'anh 14/12/2026 "Thêm tên phim đầy đủ": phim nhập từ YouTube lấy tên thư viện Ethopex (etp.thu_vien_phim) rồi tên video (etp.phim_youtube) — etp.phim.ten không còn trống' },
   { card: 'lenh-truc-tiep-2011', tep: 'apps/etp/cong.py', co: "'truc_tiep', $L${lenh[:1000]}$L$, $S${ph}$S$)", vi: 'vé ghi nguyên văn câu lệnh + phiên gọi' },
   { card: 'lenh-truc-tiep-2011', tep: 'apps/etp/cong.py', co: 'raise ValueError(f"phim cấm — lệnh trực tiếp cũng không miễn: {ly_cam}")', vi: 'phim cấm vẫn chặn lệnh trực tiếp' },
   { card: 'lenh-truc-tiep-2011', tep: 'apps/etp/ethopex_api.py', co: 'tt = bool(ve) and bool(CG.truc_tiep(v, ids, ct))', vi: 'cửa API: vé trực tiếp miễn dừng khẩn / ít nước / bảo trì / phanh chợ, sổ cửa ghi truc_tiep' },

@@ -475,7 +475,7 @@ if (a.includes('--nap')) {
       AND v.cham->>'dang' = md5(v.dang::text) AND v.cham->>'xuat' = v.xuat_luc::text AND coalesce(v.hinh_code->>'cho', 'false') <> 'true' ORDER BY v.id`)) as unknown as { id: number; slug: string; dich: string | null; dang: Record<string, unknown>; chan: string[] | null }[])
       .filter((v) => (v.chan ?? []).length > 0 && (v.chan ?? []).every((c) => GAME_SUA.test(c)));
     if (ga.length) {
-      const tenMay = ((await db.execute(sql`SELECT id, dang->>'title' AS t FROM xv_may_video WHERE may_id = ${m.id} AND NOT coalesce(luu_tru, false) AND dang->>'title' IS NOT NULL ORDER BY id DESC LIMIT 200`)) as unknown as { id: number; t: string }[]);
+      const tenMay = ((await db.execute(sql`SELECT id, dang->>'title' AS t FROM xv_may_video WHERE may_id = ${m.id} AND NOT coalesce(luu_tru, false) AND dang->>'title' IS NOT NULL ORDER BY id DESC`)) as unknown as { id: number; t: string }[]);
       for (const v of ga) {
         gameIds.add(Number(v.id));
         const lan = Number((v.dang as { lam_lai?: number }).lam_lai ?? 0), cu = String(v.dang.title ?? '');

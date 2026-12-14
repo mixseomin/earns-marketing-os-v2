@@ -626,6 +626,9 @@ export async function sinhDe(o: ThamSinhDe): Promise<KetSinhDe> {
     // mô hình không khai mã hook nào trong kho (bỏ trống / tự viết hook) → lượt sau KHOÁ vào hook gần tiêu đề nhất, đưa nguyên câu làm khuôn
     // (militarycalc 12/11/2026: kho còn 1 hook, 3 lượt đều "chưa chọn hook QC gốc", bài lam-tuong-42929 kẹt SỬA LẠI)
     if (!hookCu && hooksLuot.length) hookCu = [...hooksLuot].sort((a, b) => giuHook(r.data.chu.title, b.chu) - giuHook(r.data.chu.title, a.chu))[0]!;
+    // Khi mô hình trả mã rỗng/sai và tiêu đề không khớp đủ để maHookKhop suy ra, hookCu vẫn được chọn gần nhất.
+    // Đồng bộ mã với hookCu để kiemDe và rapDe không nhận mã ngoài danh sách (lam-tuong 163451, 14/12/2026).
+    if (!timHook(hooksLuot, maHook) && hookCu) maHook = hookCu.id;
     // TIÊU ĐỀ MÔ HÌNH VIẾT LỆCH HOOK / RƠI VÀO KHUÔN CŨ / QUÁ NGẮN QUÁ TRẦN → dựng lại bằng mã TRƯỚC khi ráp bài, để dang.hook và dang.title cùng trỏ MỘT hook.
     // Bản dựng giữ NGUYÊN câu hook làm phần lời hứa (≥35% chữ hook) và chỉ đổi câu mở → không "sửa quá xa", không cùng khuôn với tên cũ.
     // Phải chạy SAU khi biết hook thật của lượt (maHookKhop + suy theo tiêu đề): bản cũ chạy trước, khoá vào hook của LƯỢT TRƯỚC — lượt này mô hình đổi hook khác

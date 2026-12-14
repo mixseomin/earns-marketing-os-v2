@@ -141,8 +141,9 @@ function lam(y, han = {}) {
   } finally { closeSync(fd); }
 }
 function ketThuc(y, kq, nhan) {
-  const s = soTd(); if (kq.ok) { delete s[y]; tele(`📺 Astrolas · ${nhan} ${y}\n${kq.tieu_de}\nTiền giọng ${kq.tien.toLocaleString('vi-VN')}₫ · đã nạp máy đăng, Phòng Nội dung chấm ở lượt kế`); }
-  else { const n = (s[y]?.lan ?? 0) + 1; s[y] = { lan: n, loi: kq.loi, luc: new Date().toISOString(), ...(n >= 3 ? { bo: true } : {}) }; tele(`⚠ Astrolas · ${y} hỏng lần ${n}/3${n >= 3 ? ' → BỎ, lượt kế làm tập khác' : ''}\n${kq.loi}`); }
+// CHỈ TIN QUAN TRỌNG (anh 14/12/2026 "các message tele chỉ gửi tin quan trọng"): việc máy tự xử (tập mới đã nạp, tự BỎ tập, đổi hook) chỉ in nhật ký, không gửi Telegram.
+  const s = soTd(); if (kq.ok) { delete s[y]; console.log(`📺 Astrolas · ${nhan} ${y}\n${kq.tieu_de}\nTiền giọng ${kq.tien.toLocaleString('vi-VN')}₫ · đã nạp máy đăng, Phòng Nội dung chấm ở lượt kế`); }
+  else { const n = (s[y]?.lan ?? 0) + 1; s[y] = { lan: n, loi: kq.loi, luc: new Date().toISOString(), ...(n >= 3 ? { bo: true } : {}) }; console.log(`⚠ Astrolas · ${y} hỏng lần ${n}/3${n >= 3 ? ' → BỎ, lượt kế làm tập khác' : ''}\n${kq.loi}`); }
   ghiTd(s); try { dauDangLam(KENH, y, null); } catch { /* phụ */ }
 }
 const giu = (fn) => { writeFileSync(khoa, String(process.pid)); try { fn(); } finally { try { unlinkSync(khoa); } catch { /* đã gỡ */ } } };
@@ -155,7 +156,7 @@ const traVe = JSON.parse(q(`SELECT coalesce(json_agg(json_build_object('y', slug
 for (const x of traVe) {
   const s = soTd(), chiHook = (x.chan ?? []).length && x.chan.every((c) => /hook/i.test(String(c)));
   if (xem) { console.log(`→ trả về: ${x.y} (${chiHook ? 'hook' : 'khác'})`); continue; }
-  if (!chiHook || (s[x.y]?.doi_hook ?? 0) >= 5) { s[x.y] = { ...s[x.y], bo: true, loi: (x.chan ?? []).join(' · ').slice(0, 300) }; ghiTd(s); tele(`⚠ Astrolas · ${x.y}: Phòng Nội dung trả về, máy không tự sửa được → BỎ\n${s[x.y].loi}`); continue; }
+  if (!chiHook || (s[x.y]?.doi_hook ?? 0) >= 5) { s[x.y] = { ...s[x.y], bo: true, loi: (x.chan ?? []).join(' · ').slice(0, 300) }; ghiTd(s); console.log(`⚠ Astrolas · ${x.y}: Phòng Nội dung trả về, máy không tự sửa được → BỎ\n${s[x.y].loi}`); continue; }
   camHook(KENH, x.hook); boHookVideo(KENH, x.y); s[x.y] = { ...s[x.y], doi_hook: (s[x.y]?.doi_hook ?? 0) + 1 }; ghiTd(s);
   giu(() => { dauDangLam(KENH, x.y, { id: x.y, luc: new Date().toISOString() }); ketThuc(x.y, lam(x.y), 'đổi hook'); });
   process.exit(0);   // một tập mỗi lượt

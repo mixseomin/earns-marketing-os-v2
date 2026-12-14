@@ -135,7 +135,7 @@ for (const [k, K] of Object.entries(KENH)) {
     const tran = /máy viết .*lượt vẫn lỗi|tập có lỗi/.test(td.loi ?? '') ? 3 : 6;
     // bỏ tập = gỡ luôn dấu "đang làm" (12/11/2026: tập 11/11 đã bỏ mà dấu còn treo → tab Máy SX mos2 tô đỏ mãi); gỡ cả với tập đã bỏ từ trước (dọn dấu cũ)
     if (td.lan >= tran) { try { danhDau(K.may, t.id, null); } catch { /* phụ */ } if (!td.bo) { t.tu_dong = { ...td, bo: true, bo_luc: new Date().toISOString() }; writeFileSync(tep, JSON.stringify(t, null, 1) + '\n');
-        tele(`⚠ ${K.ten}: tập ${t.id} tự làm lại ${tran} lần vẫn kẹt → BỎ, lượt kế làm đề khác\n${(td.loi ?? '').slice(0, 300)}\n${JSON.stringify(st?.chan ?? []).slice(0, 200)}`); } continue; }
+        console.log(`⚠ ${K.ten}: tập ${t.id} tự làm lại ${tran} lần vẫn kẹt → BỎ, lượt kế làm đề khác\n${(td.loi ?? '').slice(0, 300)}\n${JSON.stringify(st?.chan ?? []).slice(0, 200)}`); } continue; }
     writeFileSync(join(homedir(), '.cache', `lich-su-${k}.khoa`), String(process.pid));
     // kịch bản rỗng / cụt (cổng AI chập chờn trả bản 0 câu — 02/11/2026) → viết lại từ đầu; có kịch bản thì giữ, chỉ làm tiếp
     const vietLai = (t.cau?.length ?? 0) < 5 ? ['--viet-lai'] : [];
@@ -239,12 +239,13 @@ for (const [k, K] of Object.entries(KENH)) {
     const vs = JSON.parse(ds || '[]').map((v) => ({ ...v, tuoi: Math.max(1, Math.round((Date.now() - Date.parse(`${v.ngay}T12:00:00+07:00`)) / 86_400_000)) })).map((v) => ({ ...v, md: Math.round((v.xem ?? 0) / v.tuoi) }));
     const du = vs.filter((v) => v.tuoi >= 2).map((v) => v.md).sort((a, b) => a - b), tv = du.length ? du[Math.floor(du.length / 2)] : 0;
     const bang = vs.sort((a, b) => b.md - a.md).map((v) => `${String(v.md).padStart(6)}/ngày ${String(v.xem ?? 0).padStart(7)}  ${String(v.t ?? '').slice(0, 40).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}`).join('\n');
-    const deXuat = du.length >= 3 && tv >= 300, msg = tele(`📊 ${K.ten_kenh ?? K.ten} · tuần tới ${hom}\n<pre>${bang || '(chưa có tập đã đăng)'}</pre>\n${du.length >= 3 && tv >= 300 ? `Đề xuất: trung vị ${tv} lượt xem/ngày — tăng từ ${tapMoiTuan(K)} lên 5 tập/tuần? (trả lời "Duyệt" ngay dưới tin này là máy tự đổi lịch)` : `Trung vị ${tv} lượt xem/ngày (${du.length} tập ≥ 2 ngày) — giữ ${tapMoiTuan(K)} tập/tuần`}`, true)
+    const deXuat = du.length >= 3 && tv >= 300, msg = !deXuat ? null : tele(`📊 ${K.ten_kenh ?? K.ten} · tuần tới ${hom}\n<pre>${bang || '(chưa có tập đã đăng)'}</pre>\n${du.length >= 3 && tv >= 300 ? `Đề xuất: trung vị ${tv} lượt xem/ngày — tăng từ ${tapMoiTuan(K)} lên 5 tập/tuần? (trả lời "Duyệt" ngay dưới tin này là máy tự đổi lịch)` : `Trung vị ${tv} lượt xem/ngày (${du.length} tập ≥ 2 ngày) — giữ ${tapMoiTuan(K)} tập/tuần`}`, true)
     if (deXuat && msg) writeFileSync(join(homedir(), '.cache', `lich-su-${k}-de-xuat.json`), JSON.stringify({ msg, den: 5, luc: new Date().toISOString() }));   // anh trả lời tin này → apDeXuat áp
     writeFileSync(dauTuan, '1');
   }
   const chu = `📺 ${K.ten} · ${hom}\n${bao.join('\n')}`; console.log(chu);
-  if (bao.some((x) => /tập mới|hỏng|tự làm lại/.test(x))) tele(chu);   // ngày chỉ đo số thì không làm ồn Telegram
+  // CHỈ TIN QUAN TRỌNG (anh 14/12/2026): tập mới / tự làm lại là việc máy tự xử → chỉ nhật ký; Telegram khi có HỎNG. Bảng tuần chỉ gửi khi có đề xuất cần anh duyệt.
+  if (bao.some((x) => /hỏng/.test(x))) tele(chu);
 }
 
 // AD BREAKDOWN CHO MÁY anglebrief (anh 19/11/2026: "bật máy chạy anglebrief cho sản xuất đi" + "lên lịch đăng bài"): cùng lượt mỗi giờ này, không tiến trình riêng.
@@ -254,7 +255,7 @@ if (!process.argv.includes('--ep') && !process.argv.includes('--chi-duyet') && !
   const r = spawnSync(process.execPath, [join(DIR, '../qc-brief/lam-tap.mjs'), '--theo-lich'], { encoding: 'utf8', maxBuffer: 64 << 20, timeout: 45 * 60_000 });
   const ra = `${r.stdout || ''}`.trim(); if (ra) console.log(ra);
   if (r.status || r.signal) tele(`⚠ anglebrief làm tập hỏng (mã ${r.status ?? r.signal}): ${`${r.stderr || ''}${ra}`.trim().slice(-400)}`);
-  else { const moi = ra.split('\n').filter((x) => x.startsWith('✓ tập mới')); if (moi.length) tele(moi.join('\n')); }
+  else { const moi = ra.split('\n').filter((x) => x.startsWith('✓ tập mới')); if (moi.length) console.log(moi.join('\n')); }
 }
 // SỐ KÊNH SOCIAL ĐÃ CHUYỂN (anh 14/11/2026: chỉ số kênh social trong tab Kênh nội dung còn trống): cùng lượt mỗi giờ này, không tiến trình riêng — 0₫, chỉ đọc số công khai
 // + mọi máy la_san_pham KHÔNG nằm trong kenh.json (vd Orbiball: chỉ đăng, không chạy kênh) — trước đây chỉ máy trong kenh.json được đo nên kênh mới không có ảnh / số trên mos2 (anh 29/11/2026)

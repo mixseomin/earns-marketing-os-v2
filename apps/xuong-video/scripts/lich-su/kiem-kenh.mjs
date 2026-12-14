@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // KIỂM KÊNH + BÁO ANH (04/11/2026, anh: "sao tao cứ hỏi mới thấy làm" → "dựng ngay"): việc nền iMac:com.earns.lich-su-kiem (viec-nen.json) chạy
-// 10:45 · 12:30 (sau giờ làm tập) và 21:20 (sau giờ đăng). Mỗi lượt gửi MỘT tin Telegram cho mỗi kênh có máy đăng — không cần ai nhớ đi xem:
+// 10:45 · 12:30 (sau giờ làm tập) và 21:20 (sau giờ đăng). Mỗi lượt kiểm mọi kênh có máy đăng; CHỈ gửi Telegram cho kênh có dòng ✗ (anh 14/12/2026: chỉ tin quan trọng), kênh ổn chỉ in nhật ký:
 //   trước 20:00, ngày có lịch làm tập: tập hôm nay đã nạp máy đăng? đang làm tới bước nào? hỏng thì lỗi gì + Mạnh (thợ máy) đã nhận / sửa chưa
 //   từ 20:00: hôm nay đã đăng video nào (link) — chưa đăng thì hàng chờ đang kẹt ở đâu (chờ chấm / SỬA LẠI / không còn bài DUYỆT)
 //   node scripts/lich-su/kiem-kenh.mjs [--xem] [--gio HH:MM]   (--xem: in ra, không gửi Telegram; --gio: thử nhánh giờ khác)
@@ -50,5 +50,6 @@ for (const [k, K] of Object.entries(KENH)) {
     else { const cho = ds.filter((x) => !x.da_dang?.youtube), duyet = cho.filter((x) => x.ket === 'DUYET').length, chua = cho.filter((x) => x.xuat && !x.ket).length, sua = cho.filter((x) => x.ket && x.ket !== 'DUYET').length;
       dong.push(`✗ hôm nay CHƯA ĐĂNG video nào · hàng chờ: ${duyet} đã DUYỆT, ${chua} chờ chấm, ${sua} bị SỬA LẠI${duyet ? ' — có bài DUYỆT mà không đăng: xem máy đăng /Users/htuan/puzzle-books/scripts/dang-may.mjs (iMac)' : ''}`); }
   }
-  tele(`📺 ${ten} · kiểm ${gio} ${hom}\n${dong.join('\n')}`);
+  // CHỈ TIN QUAN TRỌNG (anh 14/12/2026): mọi thứ ổn (đã đăng / đang làm / máy tự bỏ tập) chỉ in nhật ký; Telegram khi có dòng ✗ (chưa có tập, tập hỏng, không đăng)
+  const chu = `📺 ${ten} · kiểm ${gio} ${hom}\n${dong.join('\n')}`; if (dong.some((d) => d.startsWith('✗'))) tele(chu); else console.log(chu);
 }

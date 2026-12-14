@@ -33,6 +33,55 @@ ETP2 = "http://127.0.0.1:3880/api/hd/etp-plan-moi/lapChayMay"
 KHONG_DUP = "ten !~* 'dup(licated?)?[ _]by[ _]*[0-9]+'"
 
 
+# TĂNG CƯỜNG CHỢ TỐT (anh 14/12/2026: "Thị trg đang tốt nên tăng số camp mở mới và nhân bản lên … tạo 1 rule tăng cường khi thị trường tốt hơn?
+# Nếu hết tốt lại dừng rule đó"): ngưỡng + hệ số ở sổ luật plan-nhan-ban-luat.json mục tang_cuong_cho; trạng thái etp.cau_hinh 'tang_cuong' (etp2 chip 🤖 đọc)
+TC = next(x["gia_tri"] for x in json.load(open(os.path.join(D, "plan-nhan-ban-luat.json")))["luat"] if x["khoa"] == "tang_cuong_cho")
+KHOA_TC = "tang_cuong"
+
+
+def tang_cuong(gia, r1, r3, dang_bat, tc=TC):
+    """hàm thuần: giá chợ (tỉ lệ so nền 7 ngày) · ROI % hôm qua · ROI % 3 ngày khép · trạng thái đang có → (bật?, lý do). Thiếu số → giữ nguyên trạng thái"""
+    so = f"giá chợ {gia * 100:.0f}% · ROI hôm qua {r1:+.0f}% · ROI 3 ngày {r3:+.0f}%" if None not in (gia, r1, r3) else None
+    if so is None: return dang_bat, "thiếu số giá chợ / ROI — giữ nguyên trạng thái"
+    if dang_bat:
+        if gia < tc["gia_tat"] or r1 < tc["roi_hom_qua_tat"]: return False, f"{so} — dưới ngưỡng tắt (giá < {tc['gia_tat'] * 100:.0f}% hoặc ROI hôm qua < {tc['roi_hom_qua_tat']:+}%)"
+        return True, f"{so} — vẫn trên ngưỡng tắt"
+    if gia >= tc["gia_bat"] and r1 >= tc["roi_hom_qua_bat"] and r3 >= tc["roi_3_ngay_bat"]:
+        return True, f"{so} — đủ ngưỡng bật (giá ≥ {tc['gia_bat'] * 100:.0f}%, ROI hôm qua ≥ {tc['roi_hom_qua_bat']:+}%, 3 ngày ≥ {tc['roi_3_ngay_bat']:+}%)"
+    return False, f"{so} — chưa đủ ngưỡng bật (giá ≥ {tc['gia_bat'] * 100:.0f}%, ROI hôm qua ≥ {tc['roi_hom_qua_bat']:+}%, 3 ngày ≥ {tc['roi_3_ngay_bat']:+}%)"
+
+
+def so_tang(so, bat, he_so, tran=200):
+    """hàm thuần: số camp lịch khi đang tăng cường"""
+    return min(int(round(so * he_so)), tran) if bat else so
+
+
+def xet_tang_cuong(xem=False):
+    """đo giá chợ + ROI cả nhà → ghi etp.cau_hinh 'tang_cuong', báo Telegram khi đổi trạng thái → trạng thái"""
+    import cong as CG
+    cu = json.loads(CG._q(f"select coalesce((select gia_tri::text from etp.cau_hinh where khoa = '{KHOA_TC}'), '{{}}')") or "{}")
+    pc = json.loads(CG._q("select coalesce((select gia_tri::text from etp.cau_hinh where khoa = 'phanh_cho'), '{}')") or "{}")
+    gia = pc.get("gia_nay")
+    roi = lambda c, t: round(100 * (float(t) - float(c)) / float(c), 1) if c and float(c) > 0 else None
+    r = CG._q("""select coalesce(sum(chi) filter (where ngay = current_date-1),0), coalesce(sum(thu) filter (where ngay = current_date-1),0), sum(chi), sum(thu)
+        from etp.so_ngay where ngay >= current_date-3 and ngay < current_date""").split("|")
+    r1, r3 = roi(r[0], r[1]), roi(r[2], r[3])
+    bat, ly = tang_cuong(float(gia) if gia is not None else None, r1, r3, bool(cu.get("bat")))
+    vn = dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=7)
+    moi = {"bat": bat, "ly": ly, "gia": gia, "roi_hom_qua": r1, "roi_3_ngay": r3, "luc": f"{vn:%H:%M %d/%m}",
+           "doi_luc": cu.get("doi_luc") if bat == bool(cu.get("bat")) and cu else f"{vn:%H:%M %d/%m}",
+           "nb_x": TC["he_so_nb"], "moi_x": TC["he_so_moi"], "toi_da_moi": TC["toi_da_moi"]}
+    if xem: return moi
+    j = json.dumps(moi, ensure_ascii=False).replace("$J$", "")
+    CG._q(f"insert into etp.cau_hinh (khoa, gia_tri, ghi, ai, luc) values ('{KHOA_TC}', $J${j}$J$::jsonb, 'tăng cường chợ tốt (sổ luật tang_cuong_cho)', 'plan-tu-dong.py', now())"
+          f" on conflict (khoa) do update set gia_tri = excluded.gia_tri, luc = now()")
+    if bat != bool(cu.get("bat")) and (cu or bat):
+        import html
+        mo_dun("lich_gio", "lich-gio.py").bao_tg(("🚀 <b>Tăng cường chợ tốt: BẬT</b>\nNhân bản ×" + f"{TC['he_so_nb']:g}, Tạo mới ×{TC['he_so_moi']:g} + tối đa {TC['toi_da_moi']} creative / phim"
+                                                  if bat else "🛑 <b>Tăng cường chợ tốt: TẮT</b>\nLịch về số thường") + f"\n{html.escape(ly)}")
+    return moi
+
+
 def mo_dun(ten, tep):
     s = iu.spec_from_file_location(ten, os.path.join(D, tep)); m = iu.module_from_spec(s); s.loader.exec_module(m); return m
 
@@ -115,6 +164,13 @@ def tu_kiem():
     cho = {"2026-12-12": {"tt": "cho", "khung": "2026-12-13 07:00"}}
     assert viec_moi(m, cho, n(23))[0] is None and viec_moi(m, cho, n(6, 0, 13)) == ("chot", "2026-12-12")
     assert viec_moi(m, {"2026-12-12": {"tt": "giu"}}, n(16)) == ("chay", "2026-12-12") and viec_moi(m, {"2026-12-12": {"tt": "dang"}}, n(23))[0] == "chay"
+    # tăng cường chợ tốt (anh 14/12/2026)
+    T = {"gia_bat": 1.1, "roi_hom_qua_bat": 15, "roi_3_ngay_bat": 12, "gia_tat": 1.0, "roi_hom_qua_tat": 8}
+    assert tang_cuong(1.17, 25, 19, False, T)[0] and not tang_cuong(1.05, 25, 19, False, T)[0] and not tang_cuong(1.17, 14, 19, False, T)[0] and not tang_cuong(1.17, 25, 11, False, T)[0]
+    assert tang_cuong(1.05, 10, 5, True, T)[0]                                         # giữa hai ngưỡng: đang bật thì giữ bật
+    assert not tang_cuong(0.99, 25, 19, True, T)[0] and not tang_cuong(1.2, 7, 19, True, T)[0]   # chợ xấu → tự tắt
+    assert tang_cuong(None, 25, 19, True, T)[0] and not tang_cuong(1.2, None, 19, False, T)[0]  # thiếu số → giữ nguyên
+    assert so_tang(80, True, 1.5) == 120 and so_tang(80, False, 1.5) == 80 and so_tang(180, True, 1.5) == 200
     assert tc_moi(m, 35, n(7, 0, 13)) == {"so": 35, "ns": 5, "roas": ["1", "1.1", "1.2"], "toi_da": 2, "nguon": "tat_ca", "kieu": "dx", "dang": ["AD", "CC2"], "gio": "2026-12-13 07:00"}
     for sai in ({"muc": [1.3]}, {"dang": []}, {"toi_da": 9}, {"so": 0}):
         try: hop_le_moi(sai); raise SystemExit(f"cài đặt Tạo mới sai mà lọt: {sai}")
@@ -124,12 +180,15 @@ def tu_kiem():
 
 def main(xem=False, moi_ngay=False):
     import traceback
-    for ham in (lambda: main_nb(xem), lambda: main_moi(xem, moi_ngay)):   # lượt này hỏng không chặn lượt kia
+    try: tc = xet_tang_cuong(xem)
+    except Exception: traceback.print_exc(); tc = {}
+    if xem: print(json.dumps({"tang_cuong": tc}, ensure_ascii=False, indent=1))
+    for ham in (lambda: main_nb(xem, tc), lambda: main_moi(xem, moi_ngay, tc)):   # lượt này hỏng không chặn lượt kia
         try: ham()
         except Exception: traceback.print_exc()
 
 
-def main_nb(xem=False):
+def main_nb(xem=False, tc=None):
     import cong as CG
     P = mo_dun("plan_nhan_ban", "plan-nhan-ban.py")
     vn = lambda: dt.datetime.now(dt.timezone.utc).replace(tzinfo=None) + dt.timedelta(hours=7)
@@ -166,7 +225,9 @@ def main_nb(xem=False):
     if phanh and st.get("tt") != "dang":
         if st.get("tt") != "giu": bao(f"⏸ <b>Plan tự động</b> đang giữ, chưa lên camp cho khung {kh}\n{phanh}\nMáy thử lại tới {HAN_BAT_DAU[cfg['khung']]}. Muốn lên ngay thì bấm tay ở ngăn Plan.")
         return ghi(tt="giu", ly=phanh)
-    muc_tieu = int(cfg["so"])
+    # tăng cường chợ tốt: số camp × hệ số khi đang bật; lượt đã bắt đầu giữ đúng số lúc bắt đầu
+    muc_tieu = int(st["muc_tieu"]) if st.get("tt") == "dang" and st.get("muc_tieu") else so_tang(int(cfg["so"]), bool((tc or {}).get("bat")), TC["he_so_nb"])
+    tang = muc_tieu > int(cfg["so"])
     gio_rieng = [] if P.moc_khung(vn())[0] == khung else ["--gio-chay", f"{khung:%Y-%m-%d %H:%M}"]   # khung cố định của nhân bản → để máy plan tự giữ mốc chốt
 
     def chay_tep(ma, n):
@@ -198,16 +259,19 @@ def main_nb(xem=False):
     if tong < muc_tieu: ly = (ly or f"hết {VONG} vòng bù") + (f" · lỗi gần nhất: {str(loi[-1])[:160]}" if loi else "")
     ghi(tt="xong", xong=f"{vn():%H:%M}", tong=tong, loi=len(loi), ly=ly if tong < muc_tieu else None)
     import html
-    bao(f"🤖 <b>Plan tự động</b>: {tong}/{muc_tieu} camp nhân bản ★ ROAS chạy {kh}\nMới tạo {tong - dau} · ${float(cfg['ns']):g}/camp · {st['luc']}–{st['xong']}" + (f"\n⚠ Thiếu {muc_tieu - tong}: {html.escape(st['ly'])}" if st["ly"] else ""))
+    bao(f"🤖 <b>Plan tự động</b>: {tong}/{muc_tieu} camp nhân bản ★ ROAS chạy {kh}" + (f" (🚀 tăng cường chợ tốt, thường {cfg['so']})" if tang else "") + f"\nMới tạo {tong - dau} · ${float(cfg['ns']):g}/camp · {st['luc']}–{st['xong']}" + (f"\n⚠ Thiếu {muc_tieu - tong}: {html.escape(st['ly'])}" if st["ly"] else ""))
 
 
-def main_moi(xem=False, moi_ngay=False):
+def main_moi(xem=False, moi_ngay=False, tc=None):
     import cong as CG, html, urllib.request
     vn = lambda: dt.datetime.now(dt.timezone.utc).replace(tzinfo=None) + dt.timedelta(hours=7)
     doc = lambda k: json.loads(CG._q(f"select coalesce((select gia_tri::text from etp.cau_hinh where khoa = '{k}'), '{{}}')") or "{}")
     cfg = doc(KHOA_MOI)
     if not cfg and not moi_ngay: return print("chưa cài lịch Tạo mới")
     cfg = hop_le_moi(cfg)
+    so_thuong = int(cfg["so"])
+    if (tc or {}).get("bat"):   # tăng cường chợ tốt: số camp × hệ số + nâng tối đa creative / phim / dạng
+        cfg = {**cfg, "so": so_tang(so_thuong, True, TC["he_so_moi"]), "toi_da": max(int(cfg["toi_da"]), int(TC["toi_da_moi"]))}
     luc = CG._q(f"select to_char(luc at time zone 'Asia/Ho_Chi_Minh', 'YYYY-MM-DD\"T\"HH24:MI:SS') from etp.cau_hinh where khoa = '{KHOA_MOI}'")
     cfg["luc"] = dt.datetime.fromisoformat(luc) if luc else None
     so = doc(KHOA_MOI_SO); v, ngay = viec_moi(cfg, so, vn(), bo_luc=moi_ngay)
@@ -266,7 +330,8 @@ def main_moi(xem=False, moi_ngay=False):
     except Exception as e: kq = {"loi": f"gọi etp2 lỗi: {e}"[:300]}
     if kq.get("loi"): return giu(kq["loi"])
     ghi(tt="cho", ma=kq.get("ma"), gui=kq.get("camp"), phim=kq.get("phim"), ly=None)
-    bao(f"🤖 <b>Plan tạo mới tự động</b>: đã lập + xác nhận {kq.get('camp')} camp / {kq.get('phim')} phim cho khung {kh}" + (f" (đã có {da_co})" if da_co else "")
+    bao(f"🤖 <b>Plan tạo mới tự động</b>: đã lập + xác nhận {kq.get('camp')} camp / {kq.get('phim')} phim cho khung {kh}"
+        + (f" (🚀 tăng cường chợ tốt: trần {cfg['so']}, thường {so_thuong} · tối đa {cfg['toi_da']} creative / phim)" if cfg["so"] > so_thuong else "") + (f" (đã có {da_co})" if da_co else "")
         + f"\nCreative đang dựng → Chờ lên, anh ✓ Duyệt thì thành camp. Phim lỗi máy tự bù tới 05:30, {CHOT_MOI} phút trước giờ chạy báo số.")
 
 

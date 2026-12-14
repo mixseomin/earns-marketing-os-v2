@@ -30,7 +30,7 @@ THU_MUC = "/root/plan-nhan-ban"
 SO_LUAT = json.load(open(os.path.join(D, "plan-nhan-ban-luat.json")))["luat"]
 L = {x["khoa"]: x["gia_tri"] for x in SO_LUAT}
 PHUT_MOI_CAMP = L["phut_moi_camp"]; LUONG = L["luong"]; MUC = tuple(L["muc_roas"]); TRAN_PHIM = L["tran_phim"]
-KHOA_DOC = {"so_camp", "ns", "goc_chi_min", "goc_lo_2_ngay", "goc_roi_min", "goc_uu_tien_roi", "goc_ngay_lo_chi", "nguon_nha", "nguon_doi", "muc_roas", "tran_phim", "tru_am_chi", "luong", "phut_moi_camp", "chot_truoc_phut", "uu_tien_nguoi"}   # khoá mã này đọc
+KHOA_DOC = {"so_camp", "ns", "goc_chi_min", "goc_lo_2_ngay", "goc_roi_min", "goc_uu_tien_roi", "goc_ngay_lo_chi", "nguon_nha", "nguon_doi", "muc_roas", "tran_phim", "tru_am_chi", "luong", "phut_moi_camp", "chot_truoc_phut", "uu_tien_nguoi", "tang_cuong_cho"}   # khoá mã này đọc (tang_cuong_cho: plan-tu-dong.py đọc)
 COT = ("#", "Phim", "Kiểu", "K/D", "Clone từ camp", "Bộ gốc", "ROI gốc 3 ngày", "ROI gốc hôm nay", "ROAS", "Bộ tk lên", "Ngân sách $")
 
 

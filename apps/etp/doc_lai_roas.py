@@ -6,7 +6,8 @@ sau đó Meta từ chối cả 4 "Spam", không ai biết). Máy là người ph
   · Meta / Ethopex từ chối (DISAPPROVED / error) → camp ở trạng thái dừng (đảm bảo PAUSED), ghi BÀI ĐĂNG của gốc vào sổ 'ethopex_bai_roas_tu_choi'
     (máy luật không lên ROAS lại từ bài đó), báo một dòng có lý do Meta
   · sai bid / sàn → tạm dừng camp, báo
-  · còn đang đồng bộ: < 3 giờ chờ tiếp (không báo), ≥ 3 giờ báo một lần
+  · còn đang đồng bộ (chưa lên Meta): < 3 giờ chờ tiếp (không báo), ≥ 3 giờ báo một lần
+  · đã lên Meta, chờ Meta duyệt (checking_ads + mã camp Meta): kiểm bid / sàn ngay, rồi chờ im tới 24 giờ mới báo (14/12/2026 #143073)
   · Ethopex dựng hỏng (EA.dung_hong: tải video FB lỗi sau N lần, treo 'pending' mãi, chưa lên Meta) → bỏ khỏi sổ, báo một dòng (14/12/2026 #142193)
 In mỗi kết quả một dòng JSON {camp, goc, viec: xong|tu_choi|sai|dung_hong|cho|qua_lau, chu}."""
 import json, os, subprocess, sys, time
@@ -41,14 +42,20 @@ def main():
                 except Exception: pass
             ra.append({"camp": int(moi), "goc": v.get("goc"), "viec": "dung_hong", "chu": f"Ethopex dựng hỏng camp ROAS {v.get('roas')} (chưa lên Meta, $0) — máy bỏ theo dõi, máy luật được lên lại từ gốc · {hong[:140]}"})
             so.pop(moi); continue
-        if c.get("sync_status") != "done":
-            gio = (time.time() - float(v.get("luc_s") or time.time())) / 3600
-            if gio >= 3 and not v.get("bao"): v["bao"] = 1; ra.append({"camp": int(moi), "goc": v.get("goc"), "viec": "qua_lau", "chu": f"camp ROAS chờ đồng bộ {gio:.0f} giờ ({c.get('sync_status')}) — máy vẫn đọc lại mỗi nhịp"})
-            else: ra.append({"camp": int(moi), "goc": v.get("goc"), "viec": "cho", "chu": c.get("sync_status") or "?"})
-            continue
         sg = js(g.get("source_payload")); san = (sg.get("bid_constraints") or {}).get("roas_average_floor")
         san = float(san) / 10000 if san is not None and float(san) > 100 else (float(san) if san is not None else None)
         sai = c.get("source_bidding_strategy") not in (None, "", "LOWEST_COST_WITH_MIN_ROAS") or san is None or abs(san - float(v.get("roas") or 0)) > 1e-6
+        if c.get("sync_status") != "done":
+            gio = (time.time() - float(v.get("luc_s") or time.time())) / 3600
+            # ĐÃ LÊN META, CHỈ CHỜ META DUYỆT (#143073 14/12/2026: checking_ads + mã camp Meta + ad PENDING_REVIEW — Ethopex dựng xong, đúng ROAS; trước đây
+            # máy gộp chung với "chờ đồng bộ" → báo qua_lau sai sau 3 giờ). Pha này: kiểm bid / sàn NGAY (sai → dừng như cũ), rồi chờ im — Meta duyệt
+            # tới 24 giờ là thường; quá 24 giờ mới báo. Chưa lên Meta (creating_campaign / checking_video…) giữ ngưỡng 3 giờ.
+            tren_meta = bool(c.get("external_campaign_id")) and c.get("sync_status") == "checking_ads"
+            if not (tren_meta and sai):
+                nguong, pha = (24, "Meta duyệt quảng cáo") if tren_meta else (3, "Ethopex đồng bộ")
+                if gio >= nguong and not v.get("bao"): v["bao"] = 1; ra.append({"camp": int(moi), "goc": v.get("goc"), "viec": "qua_lau", "chu": f"camp ROAS chờ {pha} {gio:.0f} giờ ({c.get('sync_status')}, ad {a.get('delivery_status') or '?'}) — máy vẫn đọc lại mỗi nhịp"})
+                else: ra.append({"camp": int(moi), "goc": v.get("goc"), "viec": "cho", "chu": (f"đã lên Meta, đúng ROAS {san:g}, chờ Meta duyệt ({a.get('delivery_status') or '?'})" if tren_meta else c.get("sync_status") or "?")})
+                continue
         if sai:
             try: EA.api("/api/v1/campaigns/control/batch/bulk", [{"entity_type": "campaign", "entity_ids": [int(moi)], "status": "paused"}])
             except Exception: pass

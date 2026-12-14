@@ -245,7 +245,7 @@ export function tieuDeGame(dich: string, khung: string, tenCu: string[]): string
       `Spot the right spelling of ${dich} before time runs out.`,
       `How quickly can you find ${dich}?`,
       `A quick spelling test: find ${dich}.`,
-    ].map((x) => `${x}${/#shorts\\s*$/i.test(khung) ? ' #shorts' : ''}`);
+    ].map((x) => `${x}${/#shorts\s*$/i.test(khung) ? ' #shorts' : ''}`);
     const thay = khongKhung.find((x) => !khuonTrung(x, tenCu) && !loiHook([x], khung).length);
     if (thay) return thay;
   }
@@ -288,6 +288,15 @@ export function tieuDeGame(dich: string, khung: string, tenCu: string[]): string
     const x = `${mauDuPhong[(h + i) % mauDuPhong.length]}${duoi}`;
     if (!khuonTrung(x, tenCu) && !loiHook([x], khung).length) return x;
   }
+  // Kho dự phòng cũ cũng bão hoà thì hoán vị thêm các cách nói tự nhiên; chỉ dùng khi đã loại toàn bộ tên đã đăng/chờ.
+  const moMoi = [`Find ${dich} hiding in the grid.`, `Which spelling of ${dich} is correct?`, `Can you spot the real ${dich}?`,
+    `Pick out ${dich} from the lookalikes.`, `The grid hides one correct ${dich}.`, `Look for the correctly spelled ${dich}.`,
+    `Only one tile spells ${dich} correctly.`, `Where is ${dich} hiding?`];
+  const ketMoi = ['Beat the timer and find it.', 'Can you catch it before time runs out?', 'Take a close look and decide.',
+    'Find it before the clock runs out.', 'Which one would you choose?', 'See if your eyes catch the difference.',
+    'Give the puzzle a quick scan.', 'Can you pick it out?'];
+  const moDon = moMoi.flatMap((x) => ketMoi.map((y) => `${x} ${y}${duoi}`));
+  for (const x of moDon) if (!khuonTrung(x, tenCu) && !loiHook([x], khung).length) return x;
   return null;
 }
 /** Mã hook THẬT của tiêu đề: mô hình hay viết tiêu đề bám hook này mà khai mã hook khác (esimfares 10/11/2026: 4/4 đề làm lại trượt "sửa quá xa"

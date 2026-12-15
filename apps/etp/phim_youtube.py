@@ -97,7 +97,15 @@ def etho_crawl(T, vid):
     d = d.get("data", d) if isinstance(d, dict) and "exists" not in d else d
     return (int(d.get("content_id") or (d.get("existing") or {}).get("content_id") or 0) or None) if d.get("exists") else 0
 
+# KÊNH CẤM (anh 15/12/2026 "Phải block + cấm để ko dùng đến chúng" — phim lấy từ nguồn trả phí rồi đăng lên YouTube): etp.kenh_youtube.cam = lý do (migration 0529).
+# Một câu SQL cho cả máy quét lẫn lệnh --ap-cam: mọi phim chưa nhập của kênh cấm → 'cam' (etp2 không duyệt / nhập được trạng thái này).
+SQL_AP_CAM = """update etp.phim_youtube p set trang_thai = 'cam', ly = k.cam, cap_nhat = now() from etp.kenh_youtube k
+    where k.url = p.kenh_url and k.cam is not null and p.trang_thai in ('moi', 'duyet', 'bo', 'loi') returning p.video_id"""
+def ap_cam():
+    return len([l for l in qm(SQL_AP_CAM).splitlines() if l])
+
 def main():
+    cam = {l for l in qm("select url from etp.kenh_youtube where cam is not null").splitlines() if l}
     ma, ten = kho_etho(); dai = [k for k in ten if len(k) >= 20]
     yt = [l for l in qm("select url from etp.thu_vien_phim where url ~* 'youtu'").splitlines() if l]
     with cf.ThreadPoolExecutor(16) as ex:
@@ -111,7 +119,8 @@ def main():
             for e in d.get("entries") or []:
                 if not e.get("id") or len(e["id"]) != 11: continue
                 vids[e["id"]] = dict(id=e["id"], ten=e.get("title") or "", kenh=e.get("channel"), kenh_url=e.get("channel_url"), giay=e.get("duration"), xem=e.get("view_count"), nguon="tim")
-                if e.get("channel_url"): kenh.setdefault(e["channel_url"], "tim")
+                if e.get("channel_url") and e["channel_url"] not in cam: kenh.setdefault(e["channel_url"], "tim")
+    kenh = {k: v for k, v in kenh.items() if k not in cam}; vids = {i: v for i, v in vids.items() if v.get("kenh_url") not in cam}   # kênh cấm: không quét, không đề xuất
     print(f"kênh: {len(so_etho)} từ kho Etho + {len(kenh) - len(so_etho)} tìm thấy · video từ tìm kiếm: {len(vids)}", flush=True)
     kq_kenh = []
     with cf.ThreadPoolExecutor(8) as ex:
@@ -139,6 +148,8 @@ def main():
              luot_xem = coalesce(excluded.luot_xem, etp.phim_youtube.luot_xem), xem_dau = coalesce(etp.phim_youtube.xem_dau, excluded.luot_xem),
              dang_luc = coalesce(etp.phim_youtube.dang_luc, excluded.dang_luc), cap_nhat = now(),
              trung_etho = coalesce(etp.phim_youtube.trung_etho, excluded.trung_etho), trung_kieu = coalesce(etp.phim_youtube.trung_kieu, excluded.trung_kieu)""")
+    n_cam = ap_cam()
+    if n_cam: print(f"kênh cấm ({len(cam)} kênh): {n_cam} phim chuyển sang cấm", flush=True)
     if "--khong-etho" not in sys.argv:
         T = qm("select gia_tri->>'access_token' from xv_khoa_ngoai where ten='ethopex'")
         can = [l for l in qm(f"""select video_id from etp.phim_youtube where trung_etho is null and etho_kiem_luc is null and trang_thai = 'moi'
@@ -156,4 +167,5 @@ def main():
     print(f"etp.phim_youtube: {r[0]} phim dài · chưa có ở Etho {r[1]} (đã soát bằng Crawl movie {r[2]})", flush=True)
 
 if __name__ == "__main__":
-    main()
+    if "--ap-cam" in sys.argv: print(f"{ap_cam()} phim chuyển sang cấm")
+    else: main()

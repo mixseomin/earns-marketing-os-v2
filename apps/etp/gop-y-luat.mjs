@@ -4,6 +4,8 @@
 //   { card: <id>, tep: <tệp từ gốc repo>, mot | co | cam: '<chuỗi>', vi: '<anh muốn gì>' }   mot = đúng 1 lần · co = phải có · cam = không được có
 export const V = 'apps/web/src/components/etp-view.tsx';
 export const LUAT = [
+  { card: 'yt-cam-1512', tep: 'apps/etp/phim_youtube.py', co: "where k.url = p.kenh_url and k.cam is not null and p.trang_thai in ('moi', 'duyet', 'bo', 'loi')", vi: 'anh 15/12/2026 "Phải block + cấm để ko dùng đến chúng": phim của kênh YouTube dính bản quyền chuyển sang cấm, không nằm trong danh sách chờ duyệt' },
+  { card: 'yt-cam-1512', tep: 'apps/etp/phim_youtube.py', co: 'kenh = {k: v for k, v in kenh.items() if k not in cam}', vi: 'máy quét không quét lại / không đề xuất phim mới của kênh cấm' },
   { card: 'gia-mong-1512', tep: 'apps/etp/gia_adsense.py', co: 'if i < float(tr.get("imp_ti_min") or 0) * sum(y for _, y in cs) / len(cs): return None', vi: 'anh 15/12/2026: lượt hiện mỏng (< nửa mức thường cùng khung) thì không đo giá chợ 6 giờ — 14/12 Meta ngừng phân phối, giá đọc 80% → C85 tắt 82 camp oan' },
   { card: 'gia-mong-1512', tep: 'apps/web/src/lib/etp-bang-luat.json', co: '"imp_ti_min": 0.5', vi: 'ngưỡng lượt hiện mỏng nằm ở sổ luật chung phanh_cho.truot' },
   { card: 'hai-nac-1512', tep: 'apps/etp/plan-nhan-ban.py', co: 'if da_nhan.get(g["camp"], 0) >= con_g(g): continue', vi: 'anh 15/12/2026 "làm cả 4": gốc nhà là camp mới chỉ nhân bản tới số bản nấc thử (sổ luật goc_moi_nac) cho tới khi có bản nhân bản lãi' },

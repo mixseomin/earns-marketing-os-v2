@@ -30,7 +30,7 @@ THU_MUC = "/root/plan-nhan-ban"
 SO_LUAT = json.load(open(os.path.join(D, "plan-nhan-ban-luat.json")))["luat"]
 L = {x["khoa"]: x["gia_tri"] for x in SO_LUAT}
 PHUT_MOI_CAMP = L["phut_moi_camp"]; LUONG = L["luong"]; MUC = tuple(L["muc_roas"]); TRAN_PHIM = L["tran_phim"]
-KHOA_DOC = {"so_camp", "ns", "goc_chi_min", "goc_lo_2_ngay", "goc_roi_min", "goc_uu_tien_roi", "goc_ngay_lo_chi", "nguon_nha", "nguon_doi", "muc_roas", "tran_phim", "tru_am_chi", "luong", "phut_moi_camp", "chot_truoc_phut", "uu_tien_nguoi", "tang_cuong_cho"}   # khoá mã này đọc (tang_cuong_cho: plan-tu-dong.py đọc)
+KHOA_DOC = {"so_camp", "ns", "goc_chi_min", "goc_lo_2_ngay", "goc_roi_min", "goc_uu_tien_roi", "goc_ngay_lo_chi", "nguon_nha", "nguon_doi", "muc_roas", "tran_phim", "tru_am_chi", "luong", "phut_moi_camp", "chot_truoc_phut", "uu_tien_nguoi", "tang_cuong_cho", "goc_moi_nac"}   # khoá mã này đọc (tang_cuong_cho: plan-tu-dong.py đọc)
 COT = ("#", "Phim", "Kiểu", "K/D", "Clone từ camp", "Bộ gốc", "ROI gốc 3 ngày", "ROI gốc hôm nay", "ROAS", "Bộ tk lên", "Ngân sách $")
 
 
@@ -77,7 +77,9 @@ def xep(goc, so, muc_w, bo_dem, da_dung, dang_chay=None, tran=TRAN_PHIM):
     theo_phim = {}
     for g in sorted(goc, key=lambda g: -g["lai"]): theo_phim.setdefault(g["phim"], []).append(g)
     uu = lambda g: g.get("uu", 1)                      # hệ số ưu tiên người đội (sổ uu_tien_nguoi), mặc định 1
-    cho = {p: sum(1 for g in gs for m in muc_w if (g["camp"], m) not in da_dung) for p, gs in theo_phim.items()}
+    # g["con"] = số bản còn được nhân của gốc đang ở NẤC THỬ (sổ luật goc_moi_nac: gốc nhà là camp mới, chưa có bản nhân bản nào lãi); không có khoá = không giới hạn
+    con_g = lambda g: g["con"] if g.get("con") is not None else len(muc_w)
+    cho = {p: sum(min(sum(1 for m in muc_w if (g["camp"], m) not in da_dung), con_g(g)) for g in gs) for p, gs in theo_phim.items()}
     lai = {p: max(sum(g["lai"] * uu(g) for g in gs), 0.01) for p, gs in theo_phim.items() if cho[p]}
     tran_n = max(-(-int(so * tran * 100) // 100), -(-so // max(len(lai), 1)), 1)
     cho = {p: min(c, tran_n) for p, c in cho.items()}
@@ -97,20 +99,21 @@ def xep(goc, so, muc_w, bo_dem, da_dung, dang_chay=None, tran=TRAN_PHIM):
     bo_con = {b: max(bo_tran[b] - bo_dem[b], 0) for b in bo_ds}
     if sum(bo_con.values()) < tong:                   # bộ nào đã quá đều thì vẫn nhận phần dư theo vòng
         for i in range(tong - sum(bo_con.values())): bo_con[bo_ds[i % len(bo_ds)]] += 1
-    plan = []
+    plan = []; da_nhan = {}
     for p in sorted(n_phim, key=lambda p: -lai[p]):
         gs, n, i = theo_phim[p], 0, 0
         tang = sorted({(uu(g), bool(g.get("tot"))) for g in gs}, reverse=True)   # gốc người được ưu tiên đi trước, rồi gốc tốt, gốc còn lại lấp chỗ thiếu
         vong = [g for t in tang for _ in range(len(muc_w) * 2) for g in gs if (uu(g), bool(g.get("tot"))) == t]
         while n < n_phim[p] and i < len(vong):
             g = vong[i]; i += 1
+            if da_nhan.get(g["camp"], 0) >= con_g(g): continue
             tu_do = [m for m in sorted(muc_con, key=lambda m: -muc_con[m]) if (g["camp"], m) not in da_dung]
             if not tu_do: continue
             m = next((x for x in tu_do if muc_con[x] > 0), tu_do[0])
             da_dung.add((g["camp"], m)); muc_con[m] -= 1
             b = g["bo"] if g["bo"] and bo_con.get(g["bo"], 0) > 0 and bo_con[g["bo"]] >= max(bo_con.values()) - 2 else max(bo_ds, key=lambda x: bo_con[x])
             bo_con[b] -= 1
-            plan.append(dict(phim=p, goc=g["camp"], goc_bo=g["bo"] or "Đội", roas=m, bo=b)); n += 1
+            plan.append(dict(phim=p, goc=g["camp"], goc_bo=g["bo"] or "Đội", roas=m, bo=b)); n += 1; da_nhan[g["camp"]] = da_nhan.get(g["camp"], 0) + 1
     return plan
 
 
@@ -138,6 +141,10 @@ def tu_kiem():
     # ưu tiên người đội (anh 14/12/2026): gốc hệ số 3 đi trước gốc tốt trong phim, và kéo phim của nó lên khi chia giỏ
     p5 = xep([dict(phim=1, camp=41, bo="", lai=50, tot=True), dict(phim=1, camp=42, bo="", lai=5, uu=3)], 2, {1.0: 1, 1.1: 1}, {"1": 0}, set(), tran=1)
     assert [x["goc"] for x in p5] == [42, 42], p5
+    # nhân bản hai nấc (anh 15/12/2026): gốc camp mới đang ở nấc thử chỉ nhận số bản còn lại; hết lượt thì đứng ngoài, phần dư sang gốc khác
+    g7 = [dict(phim=1, camp=71, bo="", lai=90, tot=True, con=1), dict(phim=1, camp=72, bo="", lai=5), dict(phim=2, camp=81, bo="", lai=50, con=0)]
+    p7 = xep(g7, 6, {0.9: 1, 1.0: 1, 1.1: 1}, {"1": 0}, set(), tran=1)
+    assert sum(x["goc"] == 71 for x in p7) == 1 and sum(x["goc"] == 72 for x in p7) == 3 and not any(x["goc"] == 81 for x in p7) and len(p7) == 4, p7
     g6 = [dict(phim=1, camp=51, bo="", lai=10), dict(phim=1, camp=52, bo="", lai=10), dict(phim=2, camp=61, bo="", lai=5), dict(phim=2, camp=62, bo="", lai=5)]
     n2 = lambda gs: sum(x["phim"] == 2 for x in xep(gs, 3, {1.0: 1, 1.1: 1}, {"1": 0}, set(), tran=1))
     assert n2(g6) == 1 and n2([dict(g, uu=3) if g["phim"] == 2 else g for g in g6]) == 2
@@ -266,7 +273,7 @@ def doc_du_lieu(so, muc=None):
         bo = "''" if la_doi else "coalesce(c.bo,'')"
         ai = "(select t.nguoi_id from etp.tai_khoan t where t.ad_account_id = c.ad_account_id limit 1)" if la_doi else "null"
         for r in q(f"""with s as ({S3.format(t=tn)}), h as ({SN.format(t=tn)})
-            select c.content_id, c.camp_id, {bo}, s.chi, s.thu, coalesce(h.chi,0), coalesce(h.thu,0), coalesce(b.link,''), coalesce(p.ten,''), s.lo, s.c2, s.t2, {ai}
+            select c.content_id, c.camp_id, {bo}, s.chi, s.thu, coalesce(h.chi,0), coalesce(h.thu,0), coalesce(b.link,''), coalesce(p.ten,''), s.lo, s.c2, s.t2, {ai}, {"'-'" if la_doi else "coalesce(c.goc::text, '')"}
             from etp.{t} c join s using(camp_id) left join h using(camp_id) left join etp.thu_vien_phim p on p.content_id = c.content_id
             left join etp.bai_cr b on b.creative_id = etp.creative_cua(c.creative_id, c.ten)
             where s.chi >= {float(L["goc_chi_min"])} and s.thu > s.chi and c.trang_thai = 'ACTIVE' and c.content_id is not null{loc}"""):
@@ -279,7 +286,7 @@ def doc_du_lieu(so, muc=None):
             if (yeu := goc_yeu(c3, t3, float(r[10]), float(r[11]))): goc_bo.append(dict(camp=int(r[1]), phim=int(r[0]), ten=r[8], ly=yeu)); continue
             goc.append(dict(phim=int(r[0]), camp=int(r[1]), bo=r[2], chi=float(r[3]), thu=float(r[4]), chi_h=float(r[5]), thu_h=float(r[6]),
                             kd=kl.get(bp.mien(r[7]), "?"), ten=r[8], doi=la_doi, lai=t3 - c3, tot=goc_tot(c3, t3, lo),
-                            uu=UU_TIEN.get(int(r[12]), 1) if la_doi and r[12] else 1))
+                            uu=UU_TIEN.get(int(r[12]), 1) if la_doi and r[12] else 1, moi=not la_doi and r[13] == ""))
     muc7 = {float(r[0]): (float(r[1]), float(r[2])) for r in q("""with s as (select camp_id, sum(chi) chi, sum(thu) thu from etp.so_ngay
             where ngay >= current_date-7 and ngay < current_date group by 1)
             select c.roas, sum(s.chi), sum(s.thu) from etp.camp c join s using(camp_id) where c.la_roas and c.roas is not null group by 1""")}
@@ -301,6 +308,12 @@ def doc_du_lieu(so, muc=None):
     trong_so = {int(r[0]) for r in q(f"select camp_id from etp.camp where camp_id in ({','.join(map(str, moi))})")} if moi else set()
     g = gop_sx(sx, trong_so)
     da |= g["cap"]
+    # NHÂN BẢN HAI NẤC (anh 15/12/2026, sổ luật goc_moi_nac): gốc nhà là camp mới chưa có bản nhân bản nào chín mà lãi → chỉ còn được (so − số bản đã có / đang sx) bản
+    nac = L["goc_moi_nac"]; ids = [x["camp"] for x in goc if x.get("moi")]
+    chin = {int(r[0]) for r in q(f"""select distinct k.goc from etp.camp k join (select camp_id, sum(chi) chi, sum(thu) thu from etp.so_ngay group by 1) s using(camp_id)
+            where k.goc in ({','.join(map(str, ids))}) and k.tao < now() - interval '{int(nac["tuoi_ngay"])} days' and s.chi >= {float(nac["chi_min"])} and s.thu > s.chi""")} if ids else set()
+    for x in goc:
+        if x.get("moi") and x["camp"] not in chin: x["con"] = max(int(nac["so"]) - len({m for c, m in da if c == x["camp"]}), 0)
     for ph, n in g["phim"].items(): dang_chay[ph] = dang_chay.get(ph, 0) + n
     for b, n in g["bo"].items():
         if b in bo_dem: bo_dem[b] += n
@@ -346,7 +359,7 @@ def lap(so, ns, muc=None, tran=None):
         muc7=[dict(muc=m, chi=round(muc7[m][0]), roi=roi(*muc7[m]), nhan=m in muc_w) for m in muc if m in muc7],
         bo=[dict(bo=b, ten=ten_bo(b), dang=bo_dem[b], them=sum(p["bo"] == b for p in plan)) for b in sorted(bo_dem)],
         goc_n=len(goc), goc_doi=sum(x["doi"] for x in goc), phim_doi=len({x["phim"] for x in goc if x["doi"]}), da_nb=len(da),
-        goc_tot=sum(x["tot"] for x in goc), goc_bo=goc_bo,
+        goc_tot=sum(x["tot"] for x in goc), goc_bo=goc_bo, nac_thu=sum(1 for x in goc if x.get("con") is not None), nac_het=sum(1 for x in goc if x.get("con") == 0),
         bo_doi=[dict(phim=p, ly=("" if d else "camp nhà · ") + ly) for (p, d), ly in sorted(bo_doi.items())],
         luat=[dict(khoa=x["khoa"], gia_tri=x["gia_tri"], mo_ta=x["mo_ta"], anh=x["anh"], ngay=x["ngay"]) for x in SO_LUAT],
         tran_n=max(-(-int(so * tran * 100) // 100), 1), khung=f"{k:%H:%M %d/%m}", phut=phut, dang_sx=sx,
@@ -379,6 +392,7 @@ def in_plan(so, ns, muc=None, tran=None):
     print("- Mức ROAS (7 ngày đã khép, camp ★ ROAS): " + " · ".join(f"{m['muc']:g}: chi ${m['chi']} ROI {m['roi']:+d}%" + ("" if m["nhan"] else " (lỗ → không nhận)") for m in kq["muc7"]))
     print("- Bộ tk (camp ACTIVE hiện có → + plan): " + " · ".join(f"{b['ten']}: {b['dang']} → +{b['them']}" for b in kq["bo"]))
     g = kq["dang_sx"]; print(f"- Giữ chỗ (giỏ phim / bộ đã tính cả): {g['hen']} camp hẹn giờ chưa chạy · {g['giu']} camp đang sx · {g['phieu']} camp phiếu lên chờ · {g['moi']} camp Tạo mới chờ gửi phiếu")
+    print(f"- Nhân bản hai nấc (gốc nhà là camp mới, chưa có bản nhân bản nào chín mà lãi): {kq.get('nac_thu', 0)} gốc đang ở nấc thử, tối đa {L['goc_moi_nac']['so']} bản mỗi gốc · {kq.get('nac_het', 0)} gốc đã hết lượt thử, chờ bản nhân bản chứng minh")
     print(f"- Gốc đủ điều kiện: {kq['goc_n']} camp ({kq['goc_doi']} của Đội, {kq['phim_doi']} phim Đội) · cặp (gốc, mức) đã nhân bản trước đó bỏ qua: {kq['da_nb']}")
     print(f"- Gốc tốt được ưu tiên: {kq['goc_tot']} · gốc lãi nhưng YẾU bị bỏ: {len(kq['goc_bo'])}" + "".join(f"\n  · #{x['camp']} {x['ten'][:30]}: {x['ly']}" for x in kq["goc_bo"]))
     if kq["bo_doi"]: print("- Phim có camp lãi nhưng KHÔNG qua cổng lên camp (bỏ): " + " · ".join(f"{x['phim']} ({x['ly']})" for x in kq["bo_doi"]))

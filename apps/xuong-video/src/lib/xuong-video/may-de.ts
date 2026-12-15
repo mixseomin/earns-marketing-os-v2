@@ -16,6 +16,10 @@ export const MAU_CUA_DANG: Record<string, MauMayDung | null> = {
 /** Mẫu máy sinh đề đã viết được prompt (mẫu cũ có đề phức tạp — scam / land / đố chữ — vẫn đi đường cũ). */
 export const MAU_SINH = new Set<MauMayDung>(['canh-dong', 'giai-thich', 'bai-anh', 'top-n', 'lat-dap-an', 'so-sanh', 'cau-noi', 'cai-nao-gia', 'lac-loai', 'binh-chon', 'carousel']);
 /** Xếp dạng theo số bài đã có (ít trước), giữ thứ tự gốc khi bằng nhau — vòng xoay --sinh-kho nhớ qua các lượt thay vì luôn bắt đầu ở dạng đầu (15/12/2026). */
+/** Mỗi KHUNG câu chỉ giữ một hook (câu đứng trước = mạnh hơn). esimfares 15/12/2026: 6/8 hook "video thắng của kênh" là cùng một câu
+ *  "Landing in <nước>? Do this before your plane touches down" → chiếm hết 6 ô hook của mỗi đề, tiêu đề nào cũng cùng khung, Phòng Nội dung chặn mọi dạng bài. Thuần. */
+export const giuMotMoiKhung = <T extends { chu: string }>(ds: T[]): T[] => ds.reduce<T[]>((ra, h) => {
+  const co = ra.map((x) => x.chu); return co.some((c) => c.trim().toLowerCase() === h.chu.trim().toLowerCase()) || khuonTrung(h.chu, co) ? ra : [...ra, h]; }, []);
 export const xepItTruoc = (ds: string[], dem: Map<string, number>) => ds.map((d, i) => ({ d, i, n: dem.get(d) ?? 0 })).sort((a, b) => a.n - b.n || a.i - b.i).map((x) => x.d);
 export const KIEU_ANH: Record<string, string> = { 'the-chu-tren-anh': 'the-chu-tren-anh', 'ai-con-nho': 'ai-con-nho', 'doan-nam-gia': 'doan-nam-gia', 'hai-lua-chon': 'hai-lua-chon' };
 
@@ -380,7 +384,7 @@ export function kiemDe(x: { mau: MauMayDung; dang_bai: string; de: Record<string
   if (x.mau === 'bai-anh') {
     if (!de.chu || de.chu.length < 20 || de.chu.length > 110) loi.push('chữ trên ảnh 20–110 ký tự');
     if (x.dang_bai === 'hai-lua-chon' && (de.lua?.length !== 2 || de.lua.some((v) => !v || v.length > 70))) loi.push('hai lựa chọn cần đúng 2 vế ≤ 70 ký tự');
-    if (x.dang_bai === 'doan-nam-gia' && (!de.dap_an || de.dap_an.length > 24)) loi.push('đoán cần đáp án ≤ 24 ký tự');
+    if (x.dang_bai === 'doan-nam-gia' && (!de.dap_an || de.dap_an.length > 24)) loi.push(`đoán cần đáp án ≤ 24 ký tự — dap_an ${de.dap_an ? `is ${de.dap_an.length} characters` : 'is empty'}: give ONLY the number / year / price itself (e.g. "$15 a day", "1987", "3 in 10"), max 20 characters, no sentence`);
   }
   return loi;
 }
@@ -542,6 +546,9 @@ export async function sinhDe(o: ThamSinhDe): Promise<KetSinhDe> {
   // không có trong danh sách → "chưa chọn hook QC gốc"). Chỉ ĐÁNH DẤU trên dòng hook để prompt dặn đổi cấu trúc câu.
   const tenGan = (o.daDung ?? []).slice(0, 80);
   const khungId = new Set((o.hooks ?? []).filter((h) => !boHook.has(h.id) && khuonTrung(h.chu, tenGan)).map((h) => h.id));
+  // CÒN HOOK KHÁC KHUNG thì bỏ hook mà chính câu của nó đã cùng khung với tên gần đây (15/12/2026, esimfares: dặn "đổi cấu trúc câu" không đủ — luật giữ ≥35% chữ hook
+  // kéo tiêu đề về đúng khung cũ, 3 lượt đều "cùng khung" ở mọi dạng bài). Kho chỉ toàn hook cùng khung thì vẫn để như cũ (đánh dấu + dặn đổi câu).
+  if ((o.hooks ?? []).some((h) => !boHook.has(h.id) && !khungId.has(h.id) && !tuMayDe(h.chu).length)) { for (const id of khungId) boHook.add(id); khungId.clear(); }
   for (let lan = 0; lan < 4; lan++) {
     // đã KHOÁ vào một hook mà vẫn trượt "sửa quá xa" → hook đó không hợp góc (ratesbyroom 12/11/2026: "Is PayLater Travel a scam?" khoá vẫn giữ 33%,
     // top-n-40712 kẹt) → bỏ hook đó, lượt sau mở lại phần kho còn lại (trượt nữa thì khoá hook kế), không khoá mãi một câu không bám được.

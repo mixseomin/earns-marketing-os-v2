@@ -35,7 +35,7 @@ import { sql } from 'drizzle-orm';
 import { readFileSync } from 'node:fs';
 import { bucAnh, dsMay, dsVideoDang, ghiDang, ghiNguon, ghiNhatKy, mayTheoMa, napVideo, xuatVideo } from '../src/lib/xuong-video/may';
 import { BO_DUNG } from '../src/lib/xuong-video/mau-dung';
-import { CHU_VIET, tachTieuDe, tieuDeGame, vietBinhLuan, xepItTruoc } from '../src/lib/xuong-video/may-de';
+import { CHU_VIET, giuMotMoiKhung, tachTieuDe, tieuDeGame, vietBinhLuan, xepItTruoc } from '../src/lib/xuong-video/may-de';
 import { sachHook, cauHook, TRAN_HOOK } from '../src/lib/xuong-video/hook-qc.mjs';
 import { ctyTep, nhapCty } from '../src/lib/xuong-video/cty.mjs';
 /** Mọi góc spy của máy chỉ là thị trường VN (một luật, ba chỗ dùng: chọn ngôn ngữ hook, chặn --sinh-kho, chặn --lam-lai-sua — anh 07/12/2026 dừng tiếng Việt mọi nền). */
@@ -207,7 +207,7 @@ async function khoGocHook(ma: string, mayId: number, sp: Awaited<ReturnType<type
     const hongYt = (ds: HookDong[]) => ds.filter((h) => !hong(h.chu));
     for (const ds of [hookNhom]) ds.splice(0, ds.length, ...hongYt(ds));
     for (const [k, h] of [...hookCuaQc]) if (hong(h.chu)) hookCuaQc.delete(k);
-    thangKenh.splice(0, thangKenh.length, ...hongYt(thangKenh));
+    thangKenh.splice(0, thangKenh.length, ...giuMotMoiKhung(hongYt(thangKenh)));
     const muc = ((await db.execute(sql`SELECT muc_dich FROM xv_may WHERE ma = ${ma}`)) as unknown as { muc_dich: string | null }[])[0]?.muc_dich ?? null;
     const xet = async (ds: HookDong[]) => { const loi = await xetHookAi(ds.map((h) => ({ qc: h.id, ma, nhan: sp.nhan, muc_dich: muc, su_that: suThat, goc: h.chu, dong: [h.chu], luot_xem: h.ngay }))); return ds.filter((_, k) => !loi[k]); };
     // lô 100 một: giữ < 12 câu thì xét tiếp lô sau (tới TRAN_XET câu) — câu đã xét đọc sổ, không tốn lại

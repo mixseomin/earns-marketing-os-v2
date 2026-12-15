@@ -1,6 +1,6 @@
 // node_modules/.bin/tsx apps/xuong-video/src/lib/xuong-video/may-de.test.mts — phần thuần của máy sinh đề (không gọi mô hình)
 import assert from 'node:assert';
-import { xepItTruoc, kiemDe, kiemBaiViet, vietBinhLuan, coCamBinhLuan, tieuDeBinhLuan, boGachDai, rapDe, slugDe, MAU_CUA_DANG, vanHeThong, vanNguoiDung, giuHook, GIU_HOOK_TOI_THIEU, timHook, maHookKhop, ghepHook, ghepTieuDe, tachTieuDe, tieuDeGame, loiTruyHinh, catLung } from './may-de';
+import { xepItTruoc, giuMotMoiKhung, kiemDe, kiemBaiViet, vietBinhLuan, coCamBinhLuan, tieuDeBinhLuan, boGachDai, rapDe, slugDe, MAU_CUA_DANG, vanHeThong, vanNguoiDung, giuHook, GIU_HOOK_TOI_THIEU, timHook, maHookKhop, ghepHook, ghepTieuDe, tachTieuDe, tieuDeGame, loiTruyHinh, catLung } from './may-de';
 import { khuonTrung, loiHook, CHU_VIET } from './hook-qc.mjs';
 
 // Bình luận tự nhiên có chứa "visit" không phải lời mời; lời kêu gọi thăm trang vẫn bị chặn.
@@ -219,4 +219,7 @@ assert.deepStrictEqual(loiTruyHinh({ trai: { truy: 'military family paperwork' }
   assert.strictEqual(catLung('The part nobody mentions: Do this before your plane touches down', hk), false, 'đủ đuôi hook thì qua'); }
 assert.deepEqual(xepItTruoc(['lam-tuong', 'dung-sai', 'top-n', 'canh-dong'], new Map([['lam-tuong', 130], ['dung-sai', 52], ['top-n', 3]])), ['canh-dong', 'top-n', 'dung-sai', 'lam-tuong'], 'dạng ít bài lên trước, dạng nhiều xuống cuối');
 assert.deepEqual(xepItTruoc(['a', 'b', 'c'], new Map()), ['a', 'b', 'c'], 'chưa có bài nào: giữ thứ tự gốc');
+{ const k = (c: string) => ({ chu: c });
+  assert.deepEqual(giuMotMoiKhung([k('Landing in Egypt? Do this before your plane touches down'), k('Landing in Thailand? Do this before your plane touches down'), k('Flying to Dubai on points? Don\'t let the layover cost you in roaming'), k('Landing in Italy? Do this before your plane touches down'), k('Flying to Dubai on points? Don\'t let the layover cost you in roaming')]).map((x) => x.chu),
+    ['Landing in Egypt? Do this before your plane touches down', 'Flying to Dubai on points? Don\'t let the layover cost you in roaming'], 'mỗi khung câu chỉ giữ hook đứng trước, câu trùng nguyên văn cũng bỏ'); }
 console.log('may-de: phần thuần đạt');

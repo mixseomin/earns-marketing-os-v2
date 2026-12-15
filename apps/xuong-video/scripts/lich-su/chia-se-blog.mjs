@@ -17,8 +17,8 @@ const arg = (k, md) => { const i = process.argv.indexOf(`--${k}`); return i > 0 
 export const demChu = (md) => String(md ?? '').replace(/\[\[[^\]]*\]\]/g, ' x ').replace(/<[^>]+>/g, ' ').split(/\s+/).filter((w) => /[A-Za-z]/.test(w)).length;
 /** chữ thân bài từ HTML trang (bỏ script / style / thẻ) — để biết bản viết dày đã lên trang chưa. Thuần. */
 export const chuTrang = (html) => String(html).replace(/<(script|style|nav|header|footer)[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&[a-z#0-9]+;/gi, ' ');
-/** link bài kèm UTM của lượt chia sẻ. Thuần. */
-export const linkBai = (slug) => `${SITE}/${slug}?utm_source=facebook&utm_medium=social&utm_campaign=blog-share`;
+/** link bài — KHÔNG gắn UTM ở đây: máy đăng tự nối utm_source theo từng nền (dang-may.mjs › utm), gắn sẵn là ra hai bộ UTM. Thuần. */
+export const linkBai = (slug) => `${SITE}/${slug}`;
 /** tóm tắt đưa cho máy viết: tiêu đề + sapo của chính bài (chữ site, không thêm ý). Thuần. */
 export const tomTat = (b) => `${String(b.title ?? '').trim()}. ${String(b.excerpt ?? b.meta_description ?? '').trim()}`.replace(/\s+/g, ' ').replace(/["'`$\\]/g, '').slice(0, 600);
 /** bài viết dày trong kho fixture: [{ slug, title, excerpt, chu }] — bàn giải thích trước, đều tay giữa các bàn. */
@@ -35,15 +35,15 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     const { strict: t } = await import('node:assert');
     t.equal(demChu('One [[entity:planet:venus]] two three'), 4); t.equal(demChu('<p>a b</p> 12 c'), 3);
     t.ok(!chuTrang('<script>var x = "nope"</script><p>Hello there</p>').includes('nope'));
-    t.equal(linkBai('sun-in-aries'), 'https://astrolas.com/en/blog/sun-in-aries?utm_source=facebook&utm_medium=social&utm_campaign=blog-share');
+    t.equal(linkBai('sun-in-aries'), 'https://astrolas.com/en/blog/sun-in-aries');
     t.equal(tomTat({ title: 'T "x"', excerpt: "It's `a` $b" }), 'T x. Its a b');
     console.log('chia-se-blog: tự kiểm đạt'); process.exit(0);
   }
   if (!existsSync(KHO)) { console.error(`✗ không thấy kho bài ${KHO} (iMac) — chia-se-blog chạy trên máy có repo Astrolas.com`); process.exit(1); }
   const { sqlBox, box, q } = await import('./box3.mjs');
   const xem = process.argv.includes('--xem'), ep = process.argv.includes('--ep') && !!arg('bai'), so = Math.max(1, Number(arg('so', 1)));
-  // bài đã chia sẻ = đã có dòng máy astrolas mang link bài (kể cả bài bị trả / lưu trữ: không sinh lại vô hạn cho một bài hỏng)
-  const da = new Set(sqlBox(`SELECT coalesce(string_agg(DISTINCT substring(v.dang->>'link' from '/en/blog/([a-z0-9-]+)'), ','), '') FROM xv_may_video v JOIN xv_may m ON m.id = v.may_id WHERE m.ma = 'astrolas' AND v.dang->>'loai' = 'link' AND v.dang->>'link' LIKE '%/en/blog/%';`).split(',').filter(Boolean));
+  // bài đã chia sẻ = đã có dòng bài link của máy astrolas mang link bài, chưa cất lưu trữ (bài cất đi thì được sinh lại)
+  const da = new Set(sqlBox(`SELECT coalesce(string_agg(DISTINCT substring(v.dang->>'link' from '/en/blog/([a-z0-9-]+)'), ','), '') FROM xv_may_video v JOIN xv_may m ON m.id = v.may_id WHERE m.ma = 'astrolas' AND v.dang->>'loai' = 'link' AND NOT coalesce(v.luu_tru, false) AND v.dang->>'link' LIKE '%/en/blog/%';`).split(',').filter(Boolean));
   const ung = baiDay().filter((b) => !da.has(b.slug) && (!arg('bai') || b.slug === arg('bai')));
   if (!ung.length) { console.log('· hết bài viết dày chưa chia sẻ'); process.exit(0); }
   let n = 0, chuaLen = 0; const batDau = Date.now();

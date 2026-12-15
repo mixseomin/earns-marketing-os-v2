@@ -494,9 +494,10 @@ if (a.includes('--nap')) {
         const lan = Number((v.dang as { lam_lai?: number }).lam_lai ?? 0), cu = String(v.dang.title ?? '');
         // Cho phép cứu bài chạm trần nếu lỗi vẫn là tiêu đề; bộ sinh loại trừ toàn bộ tiêu đề cũ.
         const loiTieuDe = (v.chan ?? []).some((c) => /cùng khung|tiêu đề trùng|hứa điều thương hiệu không có|sửa quá xa hook/i.test(c));
-        if (lan >= 3 && !loiTieuDe) { console.log(`✗ ${v.slug}: đã làm lại 3 lần vẫn SỬA LẠI — cần người xem (${(v.chan ?? []).join(' · ').slice(0, 160)})`); continue; }
+        const loiHinh = (v.chan ?? []).some((c) => /^hình:|^hình lệch chủ đề tiêu đề/i.test(c));
+        if (lan >= 3 && !loiTieuDe && !loiHinh) { console.log(`✗ ${v.slug}: đã làm lại 3 lần vẫn SỬA LẠI — cần người xem (${(v.chan ?? []).join(' · ').slice(0, 160)})`); continue; }
         if (!v.dich) { console.log(`✗ ${v.slug}: đề game thiếu từ đích`); continue; }
-        const khung = String((v.dang as { hook?: { goc?: string } }).hook?.goc ?? cu);
+        const khung = String(v.dang.title ?? (v.dang as { hook?: { goc?: string } }).hook?.goc ?? '');
         const tenCu = tenMay.filter((x) => Number(x.id) !== Number(v.id)).map((x) => x.t);
         const moi = loiTieuDe ? tieuDeGame(v.dich, khung, [cu, ...tenCu]) : cu;
         if (loiTieuDe && (!moi || moi === cu)) { console.log(`✗ ${v.slug}: không tìm được tiêu đề mới khác khung`); continue; }

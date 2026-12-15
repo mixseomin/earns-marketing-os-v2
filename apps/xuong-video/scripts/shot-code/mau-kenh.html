@@ -42,7 +42,7 @@ SC.rbrA={dur:9.5,build(r){
  </div>
  <div class="ab" data-k="cd" style="right:10cqw;top:13cqw;width:14cqw;height:14cqw;border-radius:50%;background:#FFE14D;color:#000;display:grid;place-items:center;${ARC};font-size:9cqw">3</div>
  <div class="ab" data-fit="46" style="left:7cqw;top:84cqw;width:86cqw;${ARC};font-size:11.5cqw;color:#fff">
-   ${L.map((s,i)=>i===hl?`<div data-k="w${i}"><span data-k="hltx" style="padding:0 1cqw;background:linear-gradient(#FFE14D,#FFE14D) no-repeat 0 85%/0% 78%;-webkit-box-decoration-break:clone;box-decoration-break:clone">${esc(s)}</span></div>`:`<div data-k="w${i}">${esc(s)}</div>`).join('')}
+   ${L.map((s,i)=>`<div data-k="w${i}" style="display:table;max-width:100%;margin:.12em 0;padding:.08em .18em;background:rgba(5,8,14,.82);border-radius:.08em">${i===hl?`<span data-k="hltx" style="padding:0 .08em;color:#111;background:linear-gradient(#FFE14D,#FFE14D) no-repeat 0 85%/0% 78%;-webkit-box-decoration-break:clone;box-decoration-break:clone">${esc(s)}</span>`:esc(s)}</div>`).join('')}
  </div>
  <div class="ab" data-k="stamp" style="left:11cqw;top:52cqw;${ARC};font-size:${Math.min(15,110/String(C.dap||'').length)}cqw;color:#fff;background:${mauDap()};padding:1.5cqw 4cqw 0.5cqw;border-radius:1.5cqw;box-shadow:0 2cqw 6cqw rgba(0,0,0,.45)">${esc(C.dap)}</div>
  <div class="ab" data-fit="24" style="left:7cqw;top:134cqw;width:86cqw;${GEI};font-weight:500;font-size:5cqw;line-height:1.3;color:rgba(255,255,255,.88)">${words(C.ly_do,"why")}</div>
@@ -54,7 +54,7 @@ SC.rbrA={dur:9.5,build(r){
   const c=eo(P(t,0,.7));q('card').style.clipPath=`inset(${(1-c)*50}% 0 ${(1-c)*50}% 0 round 3cqw)`;
   T(q('img'),{s:1.18-.12*eo(P(t,0,9))});
   L.forEach((_,i)=>{const a=P(t,.7+i*.5,.95+i*.5);T(q('w'+i),{y:(1-a)*8,s:1.25-.25*bk(a),o:a>0?1:0})});
-  const hb=.8+hl*.5;q('hltx').style.backgroundSize=`${eo(P(t,hb+.1,hb+.4))*100}% 78%`;q('hltx').style.color=t>hb+.2?'#000':'#fff';
+  const hb=.8+hl*.5;q('hltx').style.backgroundSize=`${eo(P(t,hb+.1,hb+.4))*100}% 78%`;q('hltx').style.color='#111';
   const n=t<3?3:t<3.5?3:t<4?2:t<4.5?1:0,pc=t<3?0:((t-3)%.5)/.5;
   q('cd').textContent=n||'';T(q('cd'),{s:n?1.25-.25*eo(pc):0,o:t>2.9&&n?1:0});
   const sa=P(t,4.5,4.75);T(q('stamp'),{s:2.2-1.2*eo(sa),r:-7,o:sa>0?1:0});
@@ -145,7 +145,7 @@ SC.esfA={dur:10,build(r){
  <svg class="ab" viewBox="0 0 100 86" style="left:0;top:0;width:100cqw;height:86cqw"><path data-k="path" d="M8 70 C 30 20, 70 14, 92 34" fill="none" stroke="#FFB020" stroke-width=".7" stroke-dasharray="2 1.6"/><circle data-k="pl" r="1.8" fill="#FFB020"/></svg>
  <div class="ab" style="left:6cqw;top:6cqw;${MONO};font-size:3cqw;color:#0B0D10;background:#FFB020;padding:1cqw 2.2cqw;border-radius:1cqw;letter-spacing:.06em">${esc(C.nhan)}</div>
  <div class="ab" style="left:6cqw;top:88cqw;${MONO};font-size:2.8cqw;color:#8A8F99;letter-spacing:.1em">${esc(C.dau||'DEPARTURES · CLAIM')}</div>
- <div class="ab" style="left:6cqw;top:93cqw">${rows}</div>
+ <div class="ab" style="left:6cqw;top:93cqw;width:88cqw">${rows}</div>
  <div class="ab" style="left:6cqw;top:${93+L.length*10.2+3}cqw;display:flex;align-items:center;gap:3cqw"><span style="${MONO};font-size:2.8cqw;color:#8A8F99;letter-spacing:.1em">${esc(C.nhan_tt||'STATUS')}</span><div style="display:flex;gap:.5cqw">${st}</div><span data-k="dot" style="width:3cqw;height:3cqw;border-radius:50%;background:${C.dung?'#22C55E':'#FF4D4D'}"></span></div>
  <div class="ab" data-k="why" data-fit="19" style="left:6cqw;right:6cqw;top:141cqw;${GEI};font-size:4.6cqw;line-height:1.35;color:#E8E8EA">${esc(C.ly_do)}</div>
  <div class="ab" data-k="brand" style="left:6cqw;right:6cqw;top:163cqw;display:flex;justify-content:space-between;gap:3cqw;${GEI};font-size:3.8cqw;color:#fff;border-top:1px solid #2a2e36;padding-top:3cqw"><b>${esc(C.site)}</b><span style="color:#FFB020;text-align:right">${esc(C.cta)}</span></div>

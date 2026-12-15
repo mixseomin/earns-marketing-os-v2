@@ -116,7 +116,9 @@ if (!xem && KENH === 'astrolas') {
       console.log(ra); if (r.status === 0) writeFileSync(dauBai, new Date().toISOString()); else tele(`⚠ Astrolas nạp bài viết hỏng (mã ${r.status ?? r.signal}):\n${ra.split('\n').slice(-3).join('\n')}`); } } }
 // CHIA SẺ BÀI BLOG (anh 15/12/2026): ngày một bài link Facebook (nền fb_link) trỏ về một bài blog viết dày ĐÃ LÊN TRANG — lich-su/chia-se-blog.mjs
 // (may-dung --sinh-kho 1 --dang bai-link --dich <bài>, chữ AI rẻ vài chục đồng). Chỉ sinh khi bài chia sẻ blog chờ đăng còn dưới 2; dấu ngày ghi khi chạy xong.
-if (!xem && KENH === 'astrolas') {
+// TẮT (anh 16/12/2026 "dừng lại hết vì đang đốt token nhanh quá"): bật lại = đổi false thành true.
+const CHIA_SE_BLOG_BAT = false;
+if (CHIA_SE_BLOG_BAT && !xem && KENH === 'astrolas') {
   const dauCs = join(homedir(), '.cache', `${KENH}-chia-se-blog-${hom}.xong`);
   if (!existsSync(dauCs)) {
     const cho = Number(q(`SELECT count(*) FROM xv_may_video v JOIN xv_may m ON m.id = v.may_id WHERE m.ma = '${KENH}' AND v.dang->>'link' LIKE '%/en/blog/%' AND v.dang->>'loai' = 'link' AND NOT coalesce(v.luu_tru, false) AND coalesce(v.cham->>'ket', '') NOT IN ('SUA_LAI', 'KHONG_DUYET') AND NOT (coalesce(v.da_dang, '{}'::jsonb) ? 'fb_link');`));

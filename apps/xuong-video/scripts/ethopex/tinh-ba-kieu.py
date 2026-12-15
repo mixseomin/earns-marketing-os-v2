@@ -7,6 +7,7 @@ Dùng lại máy ảnh tĩnh (anh-tinh.py: tải 3 tập, khung AI chọn, tên 
   cau_soc — CÂU THOẠI SỐC: khung cảm xúc mạnh nhất + một câu thoại nguyên văn gắt nhất (phụ đề đọc từ tập) in to + giọng đọc đúng câu đó rồi câu mời xem
 Chữ AI viết ở box3 (chu-qc-anh-tinh.py, ckey). Dùng (iMac): python3 tinh-ba-kieu.py <content_id> [--kieu tom_tat,poster,cau_soc] [--ban N] [--xem = chỉ dựng, không nạp]  → ~/.cache/ethopex/anh-tinh/<id>/tinh-tom-tat.mp4 · poster-dong.mp4 · cau-thoai-soc.mp4 (chỉ dựng, không nạp)"""
 import importlib.util, json, os, re, subprocess, sys
+import shlex
 # TÊN CỐ ĐỊNH (anh 08/11/2026 "phải đặt tên cho rõ ràng phân biệt về sau") — dạng ghi vào etp.creative.dang + tên camp mang mã
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "etp")); import so_dang as DG   # SỔ DẠNG một nơi (etp-dang.json)
 KIEU = {k: (x["dang"], x["dong"]) for k, x in DG.KIEU.items() if x.get("tinh")}   # kiểu → (dạng, mã dòng)
@@ -182,7 +183,7 @@ def nap(cid, lang, f, dang, ghi, vnd, chu_dau=None):
     if chu_dau:
         t = f + ".chu.txt"; open(t, "w").write(chu_dau); AT.sh("scp", "-q", t, f"{AT.B}:{xa}/{os.path.basename(t)}"); them = f" --chu-dau-tep={xa}/{os.path.basename(t)}"
     free0 = AT.CO_FREE; AT.CO_FREE = free0 and not dang.lower().startswith('slideshow')   # SS không lớp Free (thẻ cuối AD)
-    r = AT.sh("ssh", AT.B, f"{AT.XV} scripts/ethopex/thu-vien-them.mts 0 {xa}/{os.path.basename(f)} --content={cid} --dang='{dang}' --nguon=tinh_ba_kieu --lang={lang} --chi-vnd={vnd} --ghi='{ghi}' --them{them}{' --lop-free' if AT.CO_FREE else ''}", han=600); AT.CO_FREE = free0   # lớp Free là luật chung dạng tĩnh (chu_tinh) → dấu cho cổng chữ sau
+    r = AT.sh("ssh", AT.B, f"{AT.XV} scripts/ethopex/thu-vien-them.mts 0 {xa}/{os.path.basename(f)} --content={cid} --dang='{dang}' --nguon=tinh_ba_kieu --lang={lang} --chi-vnd={vnd} --ghi={shlex.quote(ghi)} --them{them}{' --lop-free' if AT.CO_FREE else ''}", han=600); AT.CO_FREE = free0   # lớp Free là luật chung dạng tĩnh (chu_tinh) → dấu cho cổng chữ sau
     if r.returncode != 0: raise RuntimeError(f"thư viện: {(r.stderr or r.stdout)[-200:]}")
     tv = int(AT.sql(f"select id from etp.thu_vien where content_id = {cid} and dang = '{dang}' and nguon = 'tinh_ba_kieu' and creative_id is null order by id desc limit 1") or 0)
     AT.gan_vo(tv, cid)   # câu đọc hook của bản (AT.giong / doc_giong vừa đọc) → thu_vien.chu_qc.vo → Chờ lên (anh 27/11/2026 #1911; dung-mau / dung-lai-logo cũng qua đây)

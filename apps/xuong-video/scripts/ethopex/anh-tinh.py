@@ -18,6 +18,7 @@ Dùng (iMac): python3 anh-tinh.py [content_id …] [--so N] [--ban N bản / phi
     dựng đúng ảnh đưa vào (một ảnh dùng cho mọi phim trong lệnh — bản EN và ES cùng cảnh, chỉ đổi tên phim / lớp Free / giọng theo ngôn ngữ từng phim)
   không id = tự chọn N phim (mặc định 10) · --xem = chỉ dựng + tờ khung (~/.cache/ethopex/anh-tinh/to-<giờ>.jpg), không nạp thư viện / tạo creative"""
 import difflib, hashlib, json, os, random, re, subprocess, sys, time
+import shlex
 from concurrent.futures import ThreadPoolExecutor
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import cam_box3; cam_box3.cam()
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "etp")); from goc_etp2 import tep as _tep_etp2   # repo etp2 riêng (27/11/2026)   # CẤM dựng video trên box3 (anh 03/11/2026)
@@ -712,7 +713,7 @@ def mot(p, xem, kieu, ban=1):
                 xa = f"/var/tmp/anh-tinh/{cid}"; sh(*cam_box3.SSH, B, f"mkdir -p {xa}"); sh("rsync", "-a", *cam_box3.RSYNC_E, out, f"{B}:{xa}/", han=900)
                 ghi = (f"ảnh tĩnh bản {b + 1}/{ban} · giọng {kieu_} · mẫu câu {so_mau + 1} ({p.get('the_loai') or '?'}): {k['tap']} khung #{k['so']} (mỗi 1,5 giây từ giây 3) · "
                        f"điểm mặt {k['diem']} ({k['dat']}/{k['so_khung']} khung đạt) · AI xếp hạng {b + 1} · tên {'từ poster' if k.get('ten_poster') else 'chữ vàng'}" + (f" · lớp Free kiểu {free_mau(b)} (nhãn All Episodes Released + nút Watch For Free)" if k.get("free") else ""))
-                r = sh(*cam_box3.SSH, B, f"{XV} scripts/ethopex/thu-vien-them.mts 0 {xa}/{os.path.basename(out)} --content={cid} --dang='{DANG}' --nguon={NGUON} --lang={lang} --chi-vnd={kq['vnd']} --ghi='{ghi}' --them{' --lop-free' if k.get('free') else ''}", han=600)   # --them: mỗi bản một dòng thư viện
+                r = sh(*cam_box3.SSH, B, f"{XV} scripts/ethopex/thu-vien-them.mts 0 {xa}/{os.path.basename(out)} --content={cid} --dang='{DANG}' --nguon={NGUON} --lang={lang} --chi-vnd={kq['vnd']} --ghi={shlex.quote(ghi)} --them{' --lop-free' if k.get('free') else ''}", han=600)   # --them: mỗi bản một dòng thư viện
                 if r.returncode != 0: raise RuntimeError(f"thư viện: {(r.stderr or r.stdout)[-200:]}")
                 kq["tv"] = int(sql(f"select id from etp.thu_vien where content_id = {cid} and dang = '{DANG}' and nguon = '{NGUON}' and creative_id is null order by id desc limit 1") or 0)
                 gan_vo(kq["tv"], cid)   # câu đọc hook của bản này → Chờ lên hiện đúng câu (#1911)

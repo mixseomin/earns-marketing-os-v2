@@ -11,6 +11,7 @@ Chạy (iMac, python3 hệ thống — PIL + numpy; demucs gọi qua /Users/htua
                                                       dựng ~/.cache/ethopex/ghep-nhac/<cid>/nk.mp4 + tờ khung nk.jpg (không nạp)
   ghep-nhac.py nap <content_id>                       nạp nk.mp4 vào thư viện (dạng 'nhạc kịch tính', nguồn ghep_nhac) → thu-vien-len → creative"""
 import importlib.util, json, os, re, subprocess, sys
+import shlex
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
@@ -111,7 +112,7 @@ def nap(cid):
     xa = f"/var/tmp/anh-tinh/{int(cid)}"; B = AT.B; dich = f"{xa}/nk-{int(cid)}.mp4"
     AT.sh(*AT.cam_box3.SSH, B, f"mkdir -p {xa}"); r = AT.sh("rsync", "-a", *AT.cam_box3.RSYNC_E, f, f"{B}:{dich}", han=300)
     if r.returncode: raise SystemExit(f"✗ rsync: {r.stderr[-200:]}")
-    r = AT.sh(*AT.cam_box3.SSH, B, f"{AT.XV} scripts/ethopex/thu-vien-them.mts 0 {dich} --content={int(cid)} --dang='{DANG}' --nguon={NGUON} --lang={lang} --chi-vnd=0 --ghi='{ghi}' --them --lop-free", han=600)
+    r = AT.sh(*AT.cam_box3.SSH, B, f"{AT.XV} scripts/ethopex/thu-vien-them.mts 0 {dich} --content={int(cid)} --dang='{DANG}' --nguon={NGUON} --lang={lang} --chi-vnd=0 --ghi={shlex.quote(ghi)} --them --lop-free", han=600)
     if r.returncode: raise SystemExit(f"✗ thư viện: {(r.stderr or r.stdout)[-300:]}")
     tv = AT.sql(f"select id from etp.thu_vien where content_id = {int(cid)} and dang = '{DANG}' and nguon = '{NGUON}' and creative_id is null order by id desc limit 1")
     if not tv: raise SystemExit("✗ nạp thư viện không ra mã")

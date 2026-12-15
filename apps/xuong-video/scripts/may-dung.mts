@@ -171,18 +171,20 @@ async function khoGocHook(ma: string, mayId: number, sp: Awaited<ReturnType<type
   for (const h of [...hookNhom, ...hookCuaQc.values()]) { const x = maTheoChu.get(chuHook(h.chu)); if (x && !hookDaDung.has(h.id)) { hookDaDung.add(h.id); dongHook.push({ qc: h.id, chu: h.chu, dang: x.dang }); } }
   const cuaQcChuaDung = () => [...hookCuaQc.keys()].filter((k) => !hookDaDung.has(k)).length;
   const hookCho = new Set(dongHook.filter((x) => !x.dang).map((x) => x.qc)), hookDaDangLai = new Set(dongHook.filter((x) => x.dang).map((x) => x.qc));
-  const hooksCho = (g: { qc_ids: string[] }, i: number): HookDong[] => { const rieng = (g.qc_ids ?? []).map((id) => hookCuaQc.get(String(id))).filter((x): x is HookDong => !!x && !hookDaDung.has(x.id)).slice(0, 3);
-    const con = hookNhom.filter((h) => !hookDaDung.has(h.id));
+  // bo = hook đã bị chặn trong lượt: lọc ở MỌI tầng bên trong, KHÔNG lọc ở ngoài (15/12/2026, ratesbyroom-scam-or-real: còn 2 hook chưa dùng, cả hai bị chặn
+  // trong lượt → bên gọi lọc ra rỗng, báo "hết hook" và dừng trong khi tầng "dùng lại hook bài đã đăng" còn 16 câu Ngọc đã giữ — tầng dưới chỉ mở khi tầng trên rỗng).
+  const hooksCho = (g: { qc_ids: string[] }, i: number, bo: ReadonlySet<string> = new Set()): HookDong[] => { const rieng = (g.qc_ids ?? []).map((id) => hookCuaQc.get(String(id))).filter((x): x is HookDong => !!x && !hookDaDung.has(x.id) && !bo.has(x.id)).slice(0, 3);
+    const con = hookNhom.filter((h) => !hookDaDung.has(h.id) && !bo.has(h.id));
     const chung = con.length ? Array.from({ length: Math.min(6, con.length) }, (_, k) => con[(i * 3 + k) % con.length]!) : [];
     const ra = [...rieng, ...chung.filter((h, k, ds) => !rieng.some((r) => r.id === h.id) && ds.findIndex((x) => x.id === h.id) === k)].slice(0, 6);
     if (ra.length) return ra;
     // KHO CẠN → hook (đã qua Ngọc lọc) của bài đã đăng mà không bài đang chờ nào giữ
-    const lai = [...(g.qc_ids ?? []).map((id) => hookCuaQc.get(String(id))).filter((x): x is HookDong => !!x), ...hookNhom].filter((h, k, ds) => hookDaDangLai.has(h.id) && !hookCho.has(h.id) && ds.findIndex((x) => x.id === h.id) === k);
+    const lai = [...(g.qc_ids ?? []).map((id) => hookCuaQc.get(String(id))).filter((x): x is HookDong => !!x), ...hookNhom].filter((h, k, ds) => hookDaDangLai.has(h.id) && !hookCho.has(h.id) && !bo.has(h.id) && ds.findIndex((x) => x.id === h.id) === k);
     // Khi toàn bộ hook đã dùng nhưng chưa có bài chờ giữ hook, cho phép tái sử dụng hook an toàn đã đăng.
     // Các hook bị Phòng Nội dung chặn đã bị loại khỏi hookNhom / hookCuaQc ở phía trên.
     if (!lai.length) {
       const daDungAnToan = [...(g.qc_ids ?? []).map((id) => hookCuaQc.get(String(id))).filter((x): x is HookDong => !!x), ...hookNhom]
-        .filter((h, k, ds) => hookDaDung.has(h.id) && !hookCho.has(h.id) && !hookBiChan(h) && ds.findIndex((x) => x.id === h.id) === k);
+        .filter((h, k, ds) => hookDaDung.has(h.id) && !hookCho.has(h.id) && !hookBiChan(h) && !bo.has(h.id) && ds.findIndex((x) => x.id === h.id) === k);
       return Array.from({ length: Math.min(6, daDungAnToan.length) }, (_, k) => daDungAnToan[(i * 3 + k) % daDungAnToan.length]!).filter((h, k, ds) => ds.findIndex((x) => x.id === h.id) === k);
     }
     return Array.from({ length: Math.min(6, lai.length) }, (_, k) => lai[(i * 3 + k) % lai.length]!).filter((h, k, ds) => ds.findIndex((x) => x.id === h.id) === k); };
@@ -421,7 +423,7 @@ if (a.includes('--nap')) {
     if (n >= N) break vongGoc;
     let kq: Awaited<ReturnType<typeof sinhDe>> | null = null, d = ''; const loiG: string[] = [];
     for (let t = 0; t < thuDang; t++) {
-      const hk = hooksCho(g, n).filter((h) => !hookChan.has(h.id)); if (!hk.length) { ra.push(`· hết hook QC chưa dùng (${hookDaDung.size} hook đều đã có bài chờ đăng) — dừng lượt`); break vongGoc; }
+      const hk = hooksCho(g, n, hookChan); if (!hk.length) { ra.push(`· hết hook QC chưa dùng (${hookDaDung.size} hook đều đã có bài chờ đăng) — dừng lượt`); break vongGoc; }
       d = DANG_VIDEO[i++ % DANG_VIDEO.length]!;
       kq = await sinhDe({ sp, goc: g, dang_bai: d, daDung, hooks: hk, xetHook, bo: [...hookChan] }); vnd += kq.vnd;
       if (kq.ok) break; for (const id of kq.bo ?? []) hookChan.add(id); loiG.push(`${d}: ${kq.loi}`); if (/TỐN TIỀN/.test(kq.loi)) break;
@@ -538,7 +540,7 @@ if (a.includes('--nap')) {
     if (lan >= 3) { ra.push(`✗ ${v.slug}: đã làm lại 3 lần vẫn SỬA LẠI — cần người xem (${(v.chan ?? []).join(' · ').slice(0, 160)})`); continue; }
     const gocId = Number((v.dang as { goc?: { id?: number } } | null)?.goc?.id ?? 0);
     const g = gocs.find((x) => x.id === gocId) ?? gocs[0]; if (!g) { ra.push(`✗ ${v.slug}: nhóm spy không còn góc`); continue; }
-    const hk = hooksCho(g, n).filter((h) => !hookChan.has(h.id)); if (!hk.length) { ra.push(`· hết hook QC chưa dùng — dừng lượt (${ds.length - n} bài còn chờ; kho ${hookDaDung.size} hook đều đã có bài chờ — gắn thêm nhóm hook_sp để mở nguồn)`); break; }
+    const hk = hooksCho(g, n, hookChan); if (!hk.length) { ra.push(`· hết hook QC chưa dùng — dừng lượt (${ds.length - n} bài còn chờ; kho ${hookDaDung.size} hook đều đã có bài chờ — gắn thêm nhóm hook_sp để mở nguồn)`); break; }
     // dang_bai = DẠNG (lam-tuong, vat-lac-loai…), KHÔNG phải MẪU (lat-dap-an, lac-loai…): v.mau là mẫu dựng nên sinhDe báo "chưa có mẫu sinh đề" (10/11/2026, 10/11 bài esimfares kẹt).
     const { MAU_CUA_DANG } = await import('../src/lib/xuong-video/may-de');
     const dangCu = dangCua(v) || 'so-sanh';
@@ -764,7 +766,7 @@ if (a.includes('--nap')) {
   { const chi = lay('--nen')?.split(',').filter(Boolean); if (chi?.length) o.splice(0, o.length, ...o.filter((x) => chi.includes(x.nen))); }
   const daCo = (await db.execute(sql`SELECT v.dang->'goc'->>'id' AS goc, v.dang->>'dang_bai' AS dang, v.dang->>'title' AS title, v.da_dang AS dd, v.cham->>'ket' AS ket FROM xv_may_video v WHERE v.may_id = ${m.id} AND NOT coalesce(v.luu_tru, false)`)) as unknown as { goc: string | null; dang: string | null; title: string | null; dd: Record<string, unknown> | null; ket: string | null }[];
   const daDung = daCo.map((x) => x.title ?? '').filter(Boolean);
-  let vnd = 0, n = 0, kho: (Awaited<ReturnType<typeof khoGocHook>> & { xetHook: Awaited<ReturnType<typeof xetHookNhuCham>> }) | null = null; const ra: string[] = [];
+  const hookChanDe = new Set<string>(); let vnd = 0, n = 0, kho: (Awaited<ReturnType<typeof khoGocHook>> & { xetHook: Awaited<ReturnType<typeof xetHookNhuCham>> }) | null = null; const ra: string[] = [];
   for (const oKe of o) {
     if (n >= toiDa) break;
     const mau = MAU_CUA_DANG[oKe.dang]; if (!mau || !MAU_SINH.has(mau)) { ra.push(`· ${oKe.nen} ${oKe.dang}: dạng chưa có mẫu sinh đề — máy đăng dùng bài kho`); continue; }
@@ -775,10 +777,10 @@ if (a.includes('--nap')) {
     // tiền: sinhJson (claude.ts) gác từng lượt mô hình theo giá thật, cộng dồn cả lượt chạy — quá ngưỡng tự chạy thì cần DUYET_SINH_1_LAN=1 (trước 28/10 gác thêm 0,4¢ ở đây = tính hai lần)
     // HOOK QC như --sinh-kho / --lam-lai-sua (12/11/2026, sidecue: nhánh này gọi sinhDe KHÔNG kho hook → 4 bài một buổi "thiếu dang.hook", SỬA LẠI chắc chắn)
     if (!kho) kho = { ...(await khoGocHook(ma, Number(m.id), sp)), xetHook: await xetHookNhuCham(ma) };
-    const hk = kho.hooksCho(kho.gocs.find((x) => x.id === Number(oKe.goc?.id)) ?? oKe.goc, n); if (!hk.length) { ra.push(`· hết hook QC chưa dùng — dừng lượt`); break; }
-    const kq = await sinhDe({ sp, goc: oKe.goc, dang_bai: oKe.dang, dich: oKe.dich, daDung, hooks: hk, xetHook: kho.xetHook });
+    const hk = kho.hooksCho(kho.gocs.find((x) => x.id === Number(oKe.goc?.id)) ?? oKe.goc, n, hookChanDe); if (!hk.length) { ra.push(`· hết hook QC chưa dùng — dừng lượt`); break; }
+    const kq = await sinhDe({ sp, goc: oKe.goc, dang_bai: oKe.dang, dich: oKe.dich, daDung, hooks: hk, xetHook: kho.xetHook, bo: [...hookChanDe] });
     vnd += kq.vnd; n++;
-    if (!kq.ok) { ra.push(`✗ ${oKe.nen} ${oKe.dang} #${oKe.goc.id}: ${kq.loi}`); continue; }
+    if (!kq.ok) { for (const id of kq.bo ?? []) hookChanDe.add(id); ra.push(`✗ ${oKe.nen} ${oKe.dang} #${oKe.goc.id}: ${kq.loi}`); continue; }
     await napVideo(db, ma, [kq.de]); daDung.push(kq.de.dang.title ?? ''); daCo.push({ goc: String(oKe.goc.id), dang: oKe.dang, title: kq.de.dang.title ?? null });
     { const hq = (kq.de.dang as { hook?: { qc?: string } }).hook?.qc; if (hq) { kho.hookDaDung.add(hq); kho.hookCho.add(hq); } }
     let xuat = '';

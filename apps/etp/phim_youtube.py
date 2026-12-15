@@ -99,10 +99,19 @@ def etho_crawl(T, vid):
 
 # KÊNH CẤM (anh 15/12/2026 "Phải block + cấm để ko dùng đến chúng" — phim lấy từ nguồn trả phí rồi đăng lên YouTube): etp.kenh_youtube.cam = lý do (migration 0529).
 # Một câu SQL cho cả máy quét lẫn lệnh --ap-cam: mọi phim chưa nhập của kênh cấm → 'cam' (etp2 không duyệt / nhập được trạng thái này).
-SQL_AP_CAM = """update etp.phim_youtube p set trang_thai = 'cam', ly = k.cam, cap_nhat = now() from etp.kenh_youtube k
-    where k.url = p.kenh_url and k.cam is not null and p.trang_thai in ('moi', 'duyet', 'bo', 'loi') returning p.video_id"""
+# KÍN THEO MẶC ĐỊNH (anh 15/12/2026 "vẫn giữ bộ lọc như chỉ làm phim Âu Mỹ"): phim chỉ nằm ở danh sách chờ duyệt khi kênh ĐÃ SOÁT bản quyền (soat_luc) VÀ nhóm gốc
+# của kênh thuộc nhóm được chạy (cong.NHOM_DUOC — một nguồn với cổng lên camp). Kênh mới tìm thấy chưa soát → phim 'cam' kèm lý do, soát đạt thì tự trả về 'moi'.
+import cong as _CG
+LY_CHUA_SOAT, LY_NHOM = "kênh chưa soát bản quyền — soát đạt mới đề xuất", "kênh nhóm gốc '{}' — chỉ chạy phim Âu-Mỹ"
+_KENH_DAT = f"k.cam is null and k.soat_luc is not null and coalesce(k.nhom_goc, '') in {_CG.SQL_NHOM_DUOC}"
+SQL_AP_CAM = f"""with k as (select p.video_id, k.url, k.cam, k.soat_luc, k.nhom_goc, ({_KENH_DAT}) is true dat from etp.phim_youtube p left join etp.kenh_youtube k on k.url = p.kenh_url),
+  c as (update etp.phim_youtube p set trang_thai = 'cam', cap_nhat = now(),
+      ly = case when k.cam is not null then k.cam when k.soat_luc is null then '{LY_CHUA_SOAT}' else replace('{LY_NHOM.replace("'", "''")}', '{{}}', coalesce(k.nhom_goc, 'chưa rõ')) end
+    from k where k.video_id = p.video_id and not k.dat and p.trang_thai in ('moi', 'duyet', 'bo', 'loi') returning p.video_id),
+  m as (update etp.phim_youtube p set trang_thai = 'moi', ly = null, cap_nhat = now() from k where k.video_id = p.video_id and k.dat and p.trang_thai = 'cam' returning p.video_id)
+  select (select count(*) from c) || ' ' || (select count(*) from m)"""
 def ap_cam():
-    return len([l for l in qm(SQL_AP_CAM).splitlines() if l])
+    c, m = qm(SQL_AP_CAM).split(); return int(c), int(m)
 
 def main():
     cam = {l for l in qm("select url from etp.kenh_youtube where cam is not null").splitlines() if l}
@@ -148,8 +157,8 @@ def main():
              luot_xem = coalesce(excluded.luot_xem, etp.phim_youtube.luot_xem), xem_dau = coalesce(etp.phim_youtube.xem_dau, excluded.luot_xem),
              dang_luc = coalesce(etp.phim_youtube.dang_luc, excluded.dang_luc), cap_nhat = now(),
              trung_etho = coalesce(etp.phim_youtube.trung_etho, excluded.trung_etho), trung_kieu = coalesce(etp.phim_youtube.trung_kieu, excluded.trung_kieu)""")
-    n_cam = ap_cam()
-    if n_cam: print(f"kênh cấm ({len(cam)} kênh): {n_cam} phim chuyển sang cấm", flush=True)
+    n_cam, n_mo = ap_cam()
+    print(f"lọc kênh (cấm {len(cam)} kênh · chưa soát · ngoài nhóm được chạy): {n_cam} phim chuyển sang cấm, {n_mo} phim trả về chờ duyệt", flush=True)
     if "--khong-etho" not in sys.argv:
         T = qm("select gia_tri->>'access_token' from xv_khoa_ngoai where ten='ethopex'")
         can = [l for l in qm(f"""select video_id from etp.phim_youtube where trung_etho is null and etho_kiem_luc is null and trang_thai = 'moi'
@@ -167,5 +176,5 @@ def main():
     print(f"etp.phim_youtube: {r[0]} phim dài · chưa có ở Etho {r[1]} (đã soát bằng Crawl movie {r[2]})", flush=True)
 
 if __name__ == "__main__":
-    if "--ap-cam" in sys.argv: print(f"{ap_cam()} phim chuyển sang cấm")
+    if "--ap-cam" in sys.argv: print("%d phim chuyển sang cấm · %d phim trả về chờ duyệt" % ap_cam())
     else: main()

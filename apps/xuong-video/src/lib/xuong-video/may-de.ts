@@ -296,7 +296,8 @@ export function tieuDeGame(dich: string, khung: string, tenCu: string[]): string
     'Find it before the clock runs out.', 'Which one would you choose?', 'See if your eyes catch the difference.',
     'Give the puzzle a quick scan.', 'Can you pick it out?'];
   const moDon = moMoi.flatMap((x) => ketMoi.map((y) => `${x} ${y}${duoi}`));
-  for (const x of moDon) if (!khuonTrung(x, tenCu)) return x;
+  // Fallback khi mọi biến thể bão hòa: vẫn phải giữ kiểm hook, không trả tiêu đề ngoài căn cứ.
+  for (const x of moDon) if (!khuonTrung(x, tenCu) && !loiHook([x], khung).length) return x;
   return null;
 }
 /** Mã hook THẬT của tiêu đề: mô hình hay viết tiêu đề bám hook này mà khai mã hook khác (esimfares 10/11/2026: 4/4 đề làm lại trượt "sửa quá xa"

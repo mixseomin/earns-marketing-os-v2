@@ -245,7 +245,7 @@ export function tieuDeGame(dich: string, khung: string, tenCu: string[]): string
       `Spot the right spelling of ${dich} before time runs out.`,
       `How quickly can you find ${dich}?`,
       `A quick spelling test: find ${dich}.`,
-    ].map((x) => `${x}${/#shorts\s*$/i.test(khung) ? ' #shorts' : ''}`);
+    ].map((x) => `${x}${/#shorts\\s*$/i.test(khung) ? ' #shorts' : ''}`);
     const thay = khongKhung.find((x) => !khuonTrung(x, tenCu) && !loiHook([x], khung).length);
     if (thay) return thay;
   }

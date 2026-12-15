@@ -1,6 +1,6 @@
 // node_modules/.bin/tsx apps/xuong-video/src/lib/xuong-video/may-de.test.mts — phần thuần của máy sinh đề (không gọi mô hình)
 import assert from 'node:assert';
-import { kiemDe, kiemBaiViet, vietBinhLuan, coCamBinhLuan, tieuDeBinhLuan, boGachDai, rapDe, slugDe, MAU_CUA_DANG, vanHeThong, vanNguoiDung, giuHook, GIU_HOOK_TOI_THIEU, timHook, maHookKhop, ghepHook, ghepTieuDe, tachTieuDe, tieuDeGame, loiTruyHinh, catLung } from './may-de';
+import { xepItTruoc, kiemDe, kiemBaiViet, vietBinhLuan, coCamBinhLuan, tieuDeBinhLuan, boGachDai, rapDe, slugDe, MAU_CUA_DANG, vanHeThong, vanNguoiDung, giuHook, GIU_HOOK_TOI_THIEU, timHook, maHookKhop, ghepHook, ghepTieuDe, tachTieuDe, tieuDeGame, loiTruyHinh, catLung } from './may-de';
 import { khuonTrung, loiHook, CHU_VIET } from './hook-qc.mjs';
 
 // Bình luận tự nhiên có chứa "visit" không phải lời mời; lời kêu gọi thăm trang vẫn bị chặn.
@@ -217,4 +217,6 @@ assert.deepStrictEqual(loiTruyHinh({ trai: { truy: 'military family paperwork' }
 { const hk = 'Landing in Italy? Do this before your plane touches down';
   assert.strictEqual(catLung('The part nobody mentions: Do this before your plane touches', hk), true, 'tiêu đề cụt giữa cụm của hook phải bị chặn');
   assert.strictEqual(catLung('The part nobody mentions: Do this before your plane touches down', hk), false, 'đủ đuôi hook thì qua'); }
+assert.deepEqual(xepItTruoc(['lam-tuong', 'dung-sai', 'top-n', 'canh-dong'], new Map([['lam-tuong', 130], ['dung-sai', 52], ['top-n', 3]])), ['canh-dong', 'top-n', 'dung-sai', 'lam-tuong'], 'dạng ít bài lên trước, dạng nhiều xuống cuối');
+assert.deepEqual(xepItTruoc(['a', 'b', 'c'], new Map()), ['a', 'b', 'c'], 'chưa có bài nào: giữ thứ tự gốc');
 console.log('may-de: phần thuần đạt');

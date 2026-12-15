@@ -15,6 +15,8 @@ export const MAU_CUA_DANG: Record<string, MauMayDung | null> = {
 };
 /** Mẫu máy sinh đề đã viết được prompt (mẫu cũ có đề phức tạp — scam / land / đố chữ — vẫn đi đường cũ). */
 export const MAU_SINH = new Set<MauMayDung>(['canh-dong', 'giai-thich', 'bai-anh', 'top-n', 'lat-dap-an', 'so-sanh', 'cau-noi', 'cai-nao-gia', 'lac-loai', 'binh-chon', 'carousel']);
+/** Xếp dạng theo số bài đã có (ít trước), giữ thứ tự gốc khi bằng nhau — vòng xoay --sinh-kho nhớ qua các lượt thay vì luôn bắt đầu ở dạng đầu (15/12/2026). */
+export const xepItTruoc = (ds: string[], dem: Map<string, number>) => ds.map((d, i) => ({ d, i, n: dem.get(d) ?? 0 })).sort((a, b) => a.n - b.n || a.i - b.i).map((x) => x.d);
 export const KIEU_ANH: Record<string, string> = { 'the-chu-tren-anh': 'the-chu-tren-anh', 'ai-con-nho': 'ai-con-nho', 'doan-nam-gia': 'doan-nam-gia', 'hai-lua-chon': 'hai-lua-chon' };
 
 export interface SanPhamDe { ma: string; ten: string; ngach: string[]; site: string | null; link: string; nhan: string; mo_ta: string; book?: string;

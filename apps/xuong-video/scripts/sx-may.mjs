@@ -13,6 +13,16 @@
 //
 // VÌ SAO CHẠY Ở iMAC: dạng Reel dùng ffmpeg — luật nhà cấm dựng video trên box3. Dạng ảnh tự gọi sang box3 (khoá R2 ở đó).
 import { execFileSync } from 'node:child_process';
+/** MỌI lệnh ssh tới box3 đi qua đây (15/12/2026: sshd box3 MaxStartups 10:30:100, lúc đông phiên thì rớt kết nối ngay khâu bắt tay — "Connection closed / reset by … port 22",
+ *  hoặc treo không hạn vì không có ConnectTimeout → han-chay giết cả lượt, các máy xếp sau không được chạy). Bắt tay hỏng = mã 255 và CHƯA có chữ nào ra stdout
+ *  → lệnh bên kia chưa chạy, thử lại an toàn (tối đa 3 lần, giãn 5 s / 15 s). Đã có chữ ra thì không thử lại (lệnh sinh đề không được chạy hai lần). */
+function sshBox(doi, tuy) {
+  const BOX_ = 'root@167.233.241.16';
+  for (let lan = 0; ; lan++) {
+    try { return execFileSync('ssh', ['-o', 'ConnectTimeout=20', '-o', 'ServerAliveInterval=30', '-o', 'ServerAliveCountMax=4', BOX_, ...doi], tuy); }
+    catch (e) { if (lan >= 2 || e.status !== 255 || String(e.stdout ?? '').trim()) throw e; execFileSync('sleep', [lan ? '15' : '5']); }
+  }
+}
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { HOST_PHIM, LAM, LOI_VINH_VIEN, MIET_THI, doanSach, shq, taiTap } from './sx-bai.mjs';
@@ -38,7 +48,7 @@ function psql(sql) {
   const ten = `sx-${process.pid}-${Date.now()}-${++soGoi}.sql`, cuc = `/tmp/${ten}`, t = `/tmp/${ten}`;
   writeFileSync(cuc, `SET client_min_messages TO warning;\n${sql}`);   // NOTICE "đã có, bỏ qua" của CREATE/ALTER IF NOT EXISTS không phải lỗi — đừng in ra nhật ký
   execFileSync('scp', ['-q', cuc, `${BOX}:${t}`], { timeout: 120_000 });
-  return execFileSync('ssh', [BOX, `cd /opt/earns-marketing-os-v2 && set -a; . ./.env.production; set +a; psql "$DATABASE_URL" -qtAf ${t}`], { encoding: 'utf8', timeout: 300_000 });
+  return sshBox([`cd /opt/earns-marketing-os-v2 && set -a; . ./.env.production; set +a; psql "$DATABASE_URL" -qtAf ${t}`], { encoding: 'utf8', timeout: 300_000 });
 }
 
 /** Dạng bài mặc định suy từ NỀN khi bài chưa khai dang.kieu_sx — ĐỌC SỔ (kieu-sx.json › mac_dinh: true), không gõ lại trong mã.
@@ -119,7 +129,7 @@ const giaMot = (x, k = KHO) => (x.loai === 'bai' ? k.vnd_bai : x.loai === 'o' ? 
 const giaKho = (x, k = KHO) => x.n * giaMot(x, k);
 /** Số thiếu từng nền — của Phòng Nội dung trên box3 (cty /opt/cty), không tự đếm lại ở đây. */
 function thieuKho() {
-  return JSON.parse(execFileSync('ssh', [BOX, 'cd /opt/cty && set -a; . /opt/earns-marketing-os-v2/.env.production; set +a; CTY_DATA_DIR=/var/lib/cty node worker/cham-dang.mjs --thieu'], { encoding: 'utf8', timeout: 120_000 }).trim().split('\n').pop());
+  return JSON.parse(sshBox(['cd /opt/cty && set -a; . /opt/earns-marketing-os-v2/.env.production; set +a; CTY_DATA_DIR=/var/lib/cty node worker/cham-dang.mjs --thieu'], { encoding: 'utf8', timeout: 120_000 }).trim().split('\n').pop());
 }
 /** Bài viết (Quora / Substack / Medium): máy viết puzzle-books sinh-bai.mjs chạy ngay ở iMac — Phòng Nội dung tự chấm, máy đăng tự lấy. */
 function sinhBai(may, n) {
@@ -129,7 +139,7 @@ const docTongBai = (ra) => { const ok = ra.split('\n').filter((l) => /^✓ /.tes
   return { so: ok.length, vnd, ...(ok.length ? {} : { loi: ra.split('\n').filter((l) => /^✗ /.test(l)).slice(-3).join(' · ').slice(0, 280) || ra.trim().split('\n').slice(-2).join(' · ').slice(0, 200) }) }; };
 /** Ô kế hoạch → bài: --sinh-de một ngày trên box3 cho đúng các nền thiếu (trước 19/11 --sinh-de không lịch nào gọi — AngleBrief có ô mà không có bài). */
 function sinhO(may, ngayD, nen, n) {
-  const ra = execFileSync('ssh', [BOX, `cd /opt/earns-marketing-os-v2 && set -a; . ./.env.production; set +a; cd apps/xuong-video && NODE_OPTIONS=--conditions=react-server ../../node_modules/.bin/tsx scripts/may-dung.mts --may ${shq(may)} --sinh-de ${ngayD} --va-xuat --nen ${shq(nen.join(','))} --toi-da ${Number(n)} 2>&1`], { encoding: 'utf8', timeout: 1_800_000 });
+  const ra = sshBox([`cd /opt/earns-marketing-os-v2 && set -a; . ./.env.production; set +a; cd apps/xuong-video && NODE_OPTIONS=--conditions=react-server ../../node_modules/.bin/tsx scripts/may-dung.mts --may ${shq(may)} --sinh-de ${ngayD} --va-xuat --nen ${shq(nen.join(','))} --toi-da ${Number(n)} 2>&1`], { encoding: 'utf8', timeout: 1_800_000 });
   const t = /sinh đề [^:]+: (\d+) lượt mô hình, ([\d.,]+)₫/.exec(ra);
   return { so: ra.split('\n').filter((l) => /^✓ /.test(l)).length, vnd: t ? Number(t[2].replace(/[.,]/g, '')) : 0, ghi: ra.split('\n').filter((l) => /^[✓✗·] /.test(l)).slice(-4).join(' · ').slice(0, 300), loi: t ? null : ra.trim().split('\n').slice(-2).join(' · ').slice(0, 200) };
 }
@@ -150,7 +160,7 @@ const docTongShort = (ra) => { const m = /short từ video ngang: (\d+) làm đ�
 const ngayVN = (them = 0) => new Date(Date.now() + 7 * 3600e3 + them * 864e5).toISOString().slice(0, 10);
 /** Chạy --sinh-kho trên box3 (dựng Cloudflare; sinhJson tự gác ngưỡng tiền), trả số đề + tiền thật đọc từ dòng tổng của lệnh. */
 function sinhKho(may, n, dang = null) {
-  const ra = execFileSync('ssh', [BOX, `cd /opt/earns-marketing-os-v2 && set -a; . ./.env.production; set +a; cd apps/xuong-video && NODE_OPTIONS=--conditions=react-server ../../node_modules/.bin/tsx scripts/may-dung.mts --may ${shq(may)} ${rieng(may).lenh} ${Number(n)}${dang ? ` --dang ${shq(dang)}` : ''} 2>&1`], { encoding: 'utf8', timeout: 1_800_000 });
+  const ra = sshBox([`cd /opt/earns-marketing-os-v2 && set -a; . ./.env.production; set +a; cd apps/xuong-video && NODE_OPTIONS=--conditions=react-server ../../node_modules/.bin/tsx scripts/may-dung.mts --may ${shq(may)} ${rieng(may).lenh} ${Number(n)}${dang ? ` --dang ${shq(dang)}` : ''} 2>&1`], { encoding: 'utf8', timeout: 1_800_000 });
   return docTongKho(ra);
 }
 // 0 đề mà không có lý do = mù (ratesbyroom 16/11/2026 "0/6 đề"): kèm các dòng ✗ / "· hết hook…" / "· … dừng lượt" vào loi để sổ may_sx_luot nói vì sao
@@ -356,7 +366,7 @@ const main = async () => {
   }
   if (kho.length || coShort) console.log(`cả lượt: ${tien}₫`);
   // nộp Phòng Nội dung chấm — máy đăng chỉ lấy bài DUYỆT
-  try { execFileSync('ssh', [BOX, 'cd /opt/cty && set -a; . /opt/earns-marketing-os-v2/.env.production; set +a; CTY_DATA_DIR=/var/lib/cty node worker/cham-dang.mjs --chay'], { encoding: 'utf8', timeout: 600_000 }); console.log('đã nộp Phòng Nội dung chấm'); }
+  try { sshBox(['cd /opt/cty && set -a; . /opt/earns-marketing-os-v2/.env.production; set +a; CTY_DATA_DIR=/var/lib/cty node worker/cham-dang.mjs --chay'], { encoding: 'utf8', timeout: 600_000 }); console.log('đã nộp Phòng Nội dung chấm'); }
   catch (e) { console.log(`⚠ chưa chấm được: ${String(e.message).split('\n')[0].slice(0, 160)}`); }
 };
 main().catch((e) => { console.error(`sx-may: ${e.message}`); process.exit(1); });

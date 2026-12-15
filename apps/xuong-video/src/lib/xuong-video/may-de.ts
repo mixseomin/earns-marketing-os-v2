@@ -513,6 +513,9 @@ export type KetSinhDe = { ok: true; de: DeNapMay & { mau: MauMayDung }; vnd: num
   | { ok: false; loi: string; vnd: number; bo?: string[] };
 
 export interface ThamSinhDe { sp: SanPhamDe; goc: GocDe; dang_bai: string; dich?: string | null; daDung?: string[]; hooks?: HookQc[];
+  /** BÀI CỦA TRANG ĐÍCH (15/12/2026, share bài blog Astrolas lên fb_link): tiêu đề + sapo của đúng bài mà `dich` trỏ tới. Có thì bài đăng phải nói về
+   *  đúng bài đó và chỉ nói điều tóm tắt này nói; không có thì như cũ (bài theo góc, link về trang đích chung). */
+  ve?: string | null;
   /** XÉT HOOK ĐÚNG NHƯ PHÒNG CHẤM trên đề vừa viết (tiêu đề + câu trên màn), trước khi trả đề đi dựng — trả lý do chặn hoặc null. Xem may-dung.mts › xetHookNhuCham. */
   xetHook?: (de: DeNapMay & { mau: MauMayDung }) => Promise<string | null>;
   /** hook đã bị Phòng Nội dung chặn ở một đề khác trong cùng lượt — không đưa vào kho lần này (xem may-dung.mts). */
@@ -586,7 +589,7 @@ export async function sinhDe(o: ThamSinhDe): Promise<KetSinhDe> {
     // kho lọc hết trong lượt (hook trùng tiêu đề / mang từ máy / đã bị chặn) → kiemDe bỏ qua luật hook, rapDe không gắn hook, bài ra "thiếu dang.hook"
     // (sidecue 12/11/2026: spot-the-fake-40162-…-emails làm lại vẫn SỬA LẠI) → dừng, không dựng bài chắc chắn bị chặn
     if (!hooksLuot.length) return { ok: false, loi: `hết hook QC dùng được cho đề này${loiCu.length ? ` (lần trước: ${loiCu.join('; ')})` : ''}`, vnd, bo: [...boHook] };
-    const r = await sinhJson({ schema, system: vanHeThong(o.sp, o.dang_bai), user: vanNguoiDung(o.goc, o.dang_bai, o.daDung ?? [], o.sp.ngon_ngu ?? 'en', hooksLuot, khungId) + (loiCu.length ? `\nPrevious attempt was rejected: ${loiCu.join('; ')}. Fix these.${xa ? (daCo.has(tdChuan((hookCu as HookQc).chu))
+    const r = await sinhJson({ schema, system: vanHeThong(o.sp, o.dang_bai), user: vanNguoiDung(o.goc, o.dang_bai, o.daDung ?? [], o.sp.ngon_ngu ?? 'en', hooksLuot, khungId) + (o.ve ? `\nDESTINATION ARTICLE: the link under this post opens exactly this article, so the post must be about this article's topic and may state only what this summary states (no extra claims, numbers or names): ${o.ve}` : '') + (loiCu.length ? `\nPrevious attempt was rejected: ${loiCu.join('; ')}. Fix these.${xa ? (daCo.has(tdChuan((hookCu as HookQc).chu))
         // LƯỢT KHOÁ vào hook mà NGUYÊN CÂU hook đã là tiêu đề một bài có sẵn (hook "kenh:" = video thắng của chính kênh, bao giờ cũng là tiêu đề bài cũ) → KHÔNG
         // được dặn "chép nguyên câu": mô hình chép y nguyên, Phòng Nội dung chặn "tiêu đề trùng" cả 3 lượt, lấp kho 0/2 (astrolas 27/11/2026,
         // "This powerful blueprint holds the hidden secrets…"). Dặn giữ khung + nhịp nhưng ĐỔI chủ thể để ra tiêu đề mới — đúng luật trùng tiêu đề bên dưới.

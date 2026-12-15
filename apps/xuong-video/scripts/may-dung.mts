@@ -425,7 +425,7 @@ if (a.includes('--nap')) {
     for (let t = 0; t < thuDang; t++) {
       const hk = hooksCho(g, n, hookChan); if (!hk.length) { ra.push(`· hết hook QC chưa dùng (${hookDaDung.size} hook đều đã có bài chờ đăng) — dừng lượt`); break vongGoc; }
       d = DANG_VIDEO[i++ % DANG_VIDEO.length]!;
-      kq = await sinhDe({ sp, goc: g, dang_bai: d, daDung, hooks: hk, xetHook, bo: [...hookChan] }); vnd += kq.vnd;
+      kq = await sinhDe({ sp, goc: g, dang_bai: d, daDung, hooks: hk, xetHook, bo: [...hookChan], dich: lay('--dich') || null, ve: lay('--ve') || null }); vnd += kq.vnd;   // --dich <link> --ve "<tiêu đề + sapo>": bài về đúng một trang đích (lich-su/chia-se-blog.mjs)
       if (kq.ok) break; for (const id of kq.bo ?? []) hookChan.add(id); loiG.push(`${d}: ${kq.loi}`); if (/TỐN TIỀN/.test(kq.loi)) break;
     }
     // 2 góc hỏng liền (mỗi góc đã thử đủ dạng = 6 đề) = lỗi hệ thống, không phải đề xấu → dừng, không đốt tiền tiếp (31/10/2026: 5/6 hỏng cùng một lỗi, 449₫)

@@ -114,6 +114,15 @@ if (!xem && KENH === 'astrolas') {
     if (cho >= 2) console.log(`· bài viết: còn ${cho} bài chờ đăng — chưa nạp thêm`);
     else { const r = spawnSync(process.execPath, [join(DIR, '..', 'sinh-bai-dai.mjs'), '--may', KENH, '--nen', 'substack', '--so', '1'], { encoding: 'utf8', timeout: 15 * 60_000, killSignal: 'SIGKILL' }), ra = `${r.stdout ?? ''}${r.stderr ?? ''}`.trim();
       console.log(ra); if (r.status === 0) writeFileSync(dauBai, new Date().toISOString()); else tele(`⚠ Astrolas nạp bài viết hỏng (mã ${r.status ?? r.signal}):\n${ra.split('\n').slice(-3).join('\n')}`); } } }
+// CHIA SẺ BÀI BLOG (anh 15/12/2026): ngày một bài link Facebook (nền fb_link) trỏ về một bài blog viết dày ĐÃ LÊN TRANG — lich-su/chia-se-blog.mjs
+// (may-dung --sinh-kho 1 --dang bai-link --dich <bài>, chữ AI rẻ vài chục đồng). Chỉ sinh khi bài chia sẻ blog chờ đăng còn dưới 2; dấu ngày ghi khi chạy xong.
+if (!xem && KENH === 'astrolas') {
+  const dauCs = join(homedir(), '.cache', `${KENH}-chia-se-blog-${hom}.xong`);
+  if (!existsSync(dauCs)) {
+    const cho = Number(q(`SELECT count(*) FROM xv_may_video v JOIN xv_may m ON m.id = v.may_id WHERE m.ma = '${KENH}' AND v.dang->>'link' LIKE '%/en/blog/%' AND v.dang->>'loai' = 'link' AND NOT coalesce(v.luu_tru, false) AND coalesce(v.cham->>'ket', '') NOT IN ('SUA_LAI', 'KHONG_DUYET') AND NOT (coalesce(v.da_dang, '{}'::jsonb) ? 'fb_link');`));
+    if (cho >= 2) console.log(`· chia sẻ blog: còn ${cho} bài chờ đăng — chưa sinh thêm`);
+    else { const r = spawnSync(process.execPath, [join(DIR, 'chia-se-blog.mjs'), '--so', '1'], { encoding: 'utf8', timeout: 15 * 60_000, killSignal: 'SIGKILL' }), ra = `${r.stdout ?? ''}${r.stderr ?? ''}`.trim();
+      console.log(ra); if (r.status === 0) writeFileSync(dauCs, new Date().toISOString()); else tele(`⚠ Astrolas chia sẻ blog hỏng (mã ${r.status ?? r.signal}):\n${ra.split('\n').slice(-3).join('\n')}`); } } }
 // QUORA (anh 16/11/2026 "Làm: Quora → …"): ngày một câu trả lời — puzzle-books sinh-bai.mjs (góc spy chưa dùng → câu hỏi Quora thật → viết chỉ từ
 // su-that/astrolas.md, ~0–250₫ qua cổng AI) → Phòng Nội dung chấm → máy đăng tự đăng. Chỉ khi câu Quora chờ đăng < 2; dấu ngày ghi khi chạy xong.
 if (!xem && KENH === 'astrolas') {

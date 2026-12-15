@@ -4,6 +4,14 @@
 //   { card: <id>, tep: <tệp từ gốc repo>, mot | co | cam: '<chuỗi>', vi: '<anh muốn gì>' }   mot = đúng 1 lần · co = phải có · cam = không được có
 export const V = 'apps/web/src/components/etp-view.tsx';
 export const LUAT = [
+  { card: 'gia-mong-1512', tep: 'apps/etp/gia_adsense.py', co: 'if i < float(tr.get("imp_ti_min") or 0) * sum(y for _, y in cs) / len(cs): return None', vi: 'anh 15/12/2026: lượt hiện mỏng (< nửa mức thường cùng khung) thì không đo giá chợ 6 giờ — 14/12 Meta ngừng phân phối, giá đọc 80% → C85 tắt 82 camp oan' },
+  { card: 'gia-mong-1512', tep: 'apps/web/src/lib/etp-bang-luat.json', co: '"imp_ti_min": 0.5', vi: 'ngưỡng lượt hiện mỏng nằm ở sổ luật chung phanh_cho.truot' },
+  { card: 'hai-nac-1512', tep: 'apps/etp/plan-nhan-ban.py', co: 'if da_nhan.get(g["camp"], 0) >= con_g(g): continue', vi: 'anh 15/12/2026 "làm cả 4": gốc nhà là camp mới chỉ nhân bản tới số bản nấc thử (sổ luật goc_moi_nac) cho tới khi có bản nhân bản lãi' },
+  { card: 'hai-nac-1512', tep: 'apps/etp/plan-nhan-ban-luat.json', co: '"khoa": "goc_moi_nac"', vi: 'số bản nấc thử + điều kiện chứng minh nằm ở sổ luật plan nhân bản' },
+  { card: 'ghi-nhay-1512', tep: 'apps/xuong-video/scripts/ethopex/anh-tinh.py', co: '--ghi={shlex.quote(ghi)}', cam: "--ghi='{ghi}'", vi: 'ghi chú có dấu nháy đơn không làm vỡ lệnh nạp thư viện (phiếu #574 14/12/2026)' },
+  { card: 'ghi-nhay-1512', tep: 'apps/xuong-video/scripts/ethopex/tinh-ba-kieu.py', co: '--ghi={shlex.quote(ghi)}', cam: "--ghi='{ghi}'", vi: 'cùng lỗi dấu nháy ở dạng tĩnh ba kiểu' },
+  { card: 'ghi-nhay-1512', tep: 'apps/xuong-video/scripts/ethopex/ghep-nhac.py', co: '--ghi={shlex.quote(ghi)}', cam: "--ghi='{ghi}'", vi: 'cùng lỗi dấu nháy ở ghép nhạc' },
+  { card: 'da-mau-1512', tep: 'packages/db/migrations/0528_etp_phieu_da_mau.sql', co: "nhom not in ('au_my', 'da_mau') and not exists (select 1 from etp.phim z where z.content_id = p.content_id and z.vuot_au_my_luc is not null)", vi: 'hàng đợi phiếu theo đúng cổng lên camp: da_mau và phim anh vượt chặn không bị chặn (phiếu #554 14/12/2026)' },
   { card: 1972, tep: 'apps/xuong-video/scripts/ethopex/tieng_goc.py', co: 'def nghe(f, lang=None, dau=10):', vi: 'nghe chữ nói 10 giây đầu của video (whisper iMac 0₫) khi máy dựng không ghi được câu đọc (anh 29/11/2026 "Show cả chữ trong VOICE")' },
   { card: 1972, tep: 'apps/xuong-video/scripts/ethopex/thu-vien-len.py', co: 'c_ = tieng_goc.nghe(f, r["lang"])', vi: 'bản thư viện thiếu câu đọc thì nghe lại video trước khi vào Chờ lên — etp2 luôn có chữ để soát cụm cấm AdSense' },
   { card: 1972, tep: 'apps/xuong-video/scripts/ethopex/bu-vo.py', co: 'TG.nghe(', vi: 'bù câu đọc cho bản cũ: không tính lại được từ sổ mẫu thì nghe chính video' },

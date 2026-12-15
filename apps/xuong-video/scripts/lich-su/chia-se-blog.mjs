@@ -43,13 +43,14 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const { sqlBox, box, q } = await import('./box3.mjs');
   const xem = process.argv.includes('--xem'), ep = process.argv.includes('--ep') && !!arg('bai'), so = Math.max(1, Number(arg('so', 1)));
   // bài đã chia sẻ = đã có dòng máy astrolas mang link bài (kể cả bài bị trả / lưu trữ: không sinh lại vô hạn cho một bài hỏng)
-  const da = new Set(sqlBox(`SELECT coalesce(string_agg(DISTINCT substring(v.dang->>'link' from '/en/blog/([a-z0-9-]+)'), ','), '') FROM xv_may_video v JOIN xv_may m ON m.id = v.may_id WHERE m.ma = 'astrolas' AND v.dang->>'link' LIKE '%/en/blog/%';`).split(',').filter(Boolean));
+  const da = new Set(sqlBox(`SELECT coalesce(string_agg(DISTINCT substring(v.dang->>'link' from '/en/blog/([a-z0-9-]+)'), ','), '') FROM xv_may_video v JOIN xv_may m ON m.id = v.may_id WHERE m.ma = 'astrolas' AND v.dang->>'loai' = 'link' AND v.dang->>'link' LIKE '%/en/blog/%';`).split(',').filter(Boolean));
   const ung = baiDay().filter((b) => !da.has(b.slug) && (!arg('bai') || b.slug === arg('bai')));
   if (!ung.length) { console.log('· hết bài viết dày chưa chia sẻ'); process.exit(0); }
-  let n = 0, chuaLen = 0;
+  let n = 0, chuaLen = 0; const batDau = Date.now();
   for (const b of ung) {
     if (n >= so) break;
-    if (chuaLen >= 12) { console.log(`· ${chuaLen} bài liền chưa lên trang bản mới — dừng dò lượt này`); break; }   // không quét cả kho mỗi lượt
+    // bài lên trang theo thứ tự hẹn giờ của blog:thicken (không theo tên) → dò hết kho tới khi đủ bài, chặn bằng trần thời gian 6 phút chứ không bằng số bài liền
+    if (Date.now() - batDau > 6 * 60_000) { console.log(`· dò ${chuaLen} bài chưa lên trang bản mới trong 6 phút — dừng lượt này`); break; }
     let chu = ep ? NGUONG : 0; if (!ep) try { chu = demChu(chuTrang(await (await fetch(`${SITE}/${b.slug}`, { signal: AbortSignal.timeout(20_000) })).text())); } catch (e) { console.log(`⚠ ${b.slug}: không đọc được trang (${String(e.message).slice(0, 80)})`); chuaLen++; continue; }
     if (chu < NGUONG) { chuaLen++; continue; }   // trang còn bản cũ: chưa tới giờ hẹn của blog:thicken drip
     if (xem) { console.log(`→ ${b.slug} · trang ${chu} chữ · ${linkBai(b.slug)}\n  ${tomTat(b)}`); n++; continue; }

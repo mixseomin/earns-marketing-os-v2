@@ -83,7 +83,21 @@ def do_yt(q):
     return ("Phim YouTube (EMBERFALL #244575) sau ngày đầu:\n" + ("\n".join(dong) or "  chưa có camp nào")
             + f"\n  so: {k[0]} camp phim thường cùng khung 07:00 14/12 · chi ${float(k[1]):.0f} · ROI {_roi(float(k[1]), float(k[2]))}%\n  Chi tiết: etp2 khối 📺 Phim YouTube")
 
+def do_dd(q):
+    """lô DÒ ĐƯỜNG đầu tiên (plan Tạo mới moi-20261214163946, khung 07:00 15/12 — anh 15/12/2026 "làm cả 4"): bao nhiêu camp đạt chuẩn gốc nhân bản, ROI cả lô"""
+    lo = "(select unnest(camp_ids) camp_id from etp.phieu_len where tao >= '2026-12-14 09:39+00' and tao < '2026-12-14 18:00+00')"
+    r = q(f"""with s as (select camp_id, sum(chi) chi, sum(thu) thu, coalesce(sum(chi) filter (where ngay >= (now() at time zone 'utc')::date - 2), 0) c2,
+            coalesce(sum(thu) filter (where ngay >= (now() at time zone 'utc')::date - 2), 0) t2 from etp.so_ngay where ngay < (now() at time zone 'utc')::date and camp_id in {lo} group by 1)
+        select count(*), count(*) filter (where c.trang_thai = 'ACTIVE'), coalesce(sum(s.chi), 0), coalesce(sum(s.thu), 0), count(*) filter (where s.thu > s.chi),
+            count(*) filter (where s.chi >= 10 and s.thu >= s.chi * 1.2 and s.t2 >= s.c2), count(*) filter (where exists (select 1 from etp.camp g where g.goc = c.camp_id))
+        from etp.camp c left join s using (camp_id) where c.camp_id in {lo}""").split("|")
+    n, bat, chi, thu, lai, dat, goc = int(r[0]), int(r[1]), float(r[2]), float(r[3]), int(r[4]), int(r[5]), int(r[6])
+    return (f"Lô dò đường đầu tiên (lên 07:00 15/12): {n} camp, còn bật {bat}\n  · các ngày đã khép: chi ${chi:.0f} · thu ${thu:.0f} · ROI {_roi(chi, thu)}% · {lai} camp lãi\n"
+            f"  · đạt chuẩn gốc nhân bản (chi ≥ $10, ROI ≥ 20%, 2 ngày gần nhất không lỗ): {dat} camp ({round(100 * dat / n) if n else 0}%) · đã được lấy làm gốc: {goc} camp\n"
+            "  · mốc so: camp mới 20/11–08/12 khoảng 11% thành gốc, ROI +3%; gốc là camp mới chỉ được nhân 2 bản tới khi có bản lãi (sổ luật goc_moi_nac)")
+
 HEN = [
+    ("dd_1912", "2026-12-19", "Lô dò đường đầu tiên sau 4 ngày", do_dd),
     ("yt_1512", "2026-12-15", "Phim YouTube ngày đầu", do_yt),
     ("po_1011", "2026-11-10", "PO.5 vs PO.1 sau 1 ngày", do_po),
     ("t8_1511", "2026-11-15", "T8 ngưỡng −80% sau 7 ngày", do_t8),

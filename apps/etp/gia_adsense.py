@@ -104,8 +104,12 @@ def _cua(so_gio, moc, n, a=0, b=1):
 def gia_truot(so_gio, luc, pc=PC):
     """hàm thuần: sổ giờ cả chợ {ngày: {giờ: [thu, lượt hiển thị]}} → Impression RPM của `gio` giờ trọn gần nhất / trung bình cùng khung 7 ngày trước; thiếu số → None"""
     moc = luc.replace(minute=0, second=0, microsecond=0); tr = pc["truot"]; r, i = _cua(so_gio, moc, tr["gio"])
-    nen = [x / y * 1000 for x, y in (_cua(so_gio, moc - dt.timedelta(days=d), tr["gio"]) for d in range(1, pc["nen_ngay"] + 1)) if y >= tr["imp_min"]]
-    return round(r / i * 1000 / (sum(nen) / len(nen)), 3) if i >= tr["imp_min"] and len(nen) >= pc["nen_min"] else None
+    cs = [c for c in (_cua(so_gio, moc - dt.timedelta(days=d), tr["gio"]) for d in range(1, pc["nen_ngay"] + 1)) if c[1] >= tr["imp_min"]]
+    if i < tr["imp_min"] or len(cs) < pc["nen_min"]: return None
+    # LƯỢT HIỆN MỎNG so với mức thường cùng khung → không đo (14/12/2026: Meta ngừng phân phối nửa ngày, 6 giờ còn 2.359 lượt / thường ~15.000 → "giá 80%" → C85 tắt 82 camp oan)
+    if i < float(tr.get("imp_ti_min") or 0) * sum(y for _, y in cs) / len(cs): return None
+    nen = [x / y * 1000 for x, y in cs]
+    return round(r / i * 1000 / (sum(nen) / len(nen)), 3)
 
 def gia_do(so_gio, luc, pc=PC):
     """(tỉ lệ, thô?) — cửa sổ chuẩn truot.gio giờ; ít lượt hiển thị (chỉ còn camp cảm biến, sổ luật phanh_cho.cam_bien) thì đo THÔ cửa sổ gio_tho giờ với ngưỡng imp_min_tho; cả hai thiếu → (None, False)"""
@@ -277,6 +281,14 @@ def _tu_kiem():
     sg3 = {f"2026-11-{d:02d}": {str(h): [0.5, 30.0] for h in range(24)} for d in range(8, 17)}   # 30 lượt/giờ: 6 giờ = 180 < 1500, 24 giờ = 720 ≥ 500
     assert gia_truot(sg3, u("2026-11-16T12:00:00")) is None and gia_do(sg3, u("2026-11-16T12:00:00")) == (1.0, True), "ít camp: đo thô 24 giờ"
     assert gia_do({}, u("2026-11-16T12:00:00")) == (None, False)
+    # lượt hiện mỏng (số thật 14/12/2026): nền 2.500 lượt / giờ iRPM 68; hôm nay 8 giờ gần 0 rồi 3 giờ hồi mỏng iRPM 47 → 6 giờ 2.359 lượt < nửa mức thường: không đo 6 giờ, lùi đo thô 24 giờ
+    mg = {f"2026-12-{d:02d}": {str(h): [170.0, 2500.0] for h in range(24)} for d in range(6, 14)}
+    mg["2026-12-14"] = {**{str(h): [200.0, 2800.0] for h in range(5)}, **{str(h): [1.0, 23.0] for h in range(5, 11)}, "11": [7.0, 164.0], "12": [32.0, 733.0], "13": [69.0, 1390.0]}
+    P0 = {**PC, "truot": {**PC["truot"], "imp_ti_min": 0}}
+    assert gia_truot(mg, u("2026-12-14T14:30:00"), P0) < 0.75, "không có gác: số mỏng đọc ra dưới cả ngưỡng tắt hết"
+    assert PC["truot"].get("imp_ti_min") and gia_truot(mg, u("2026-12-14T14:30:00")) is None, "lượt hiện mỏng → không đo 6 giờ"
+    g, tho = gia_do(mg, u("2026-12-14T14:30:00")); assert tho and g > 0.95, (g, tho)   # đo thô 24 giờ: đủ lượt, giá thật không tụt
+    assert gia_truot(mg, u("2026-12-14T04:30:00")) > 1.0, "đủ lượt thì đo như thường"
     sm = {d: {"a.com": v, "b.com": {h: [x[0] * 0.5, x[1]] for h, x in v.items()} if d == "2026-11-16" else v} for d, v in sg3.items()}
     tm = theo_mien(sm, u("2026-11-16T12:00:00")); assert tm["a.com"]["ti"] == 1.0 and tm["b.com"]["ti"] < 0.8 and tm["a.com"]["tho"], tm   # một miền sụt, miền kia không
     m = xet_som(u("2026-11-16T05:30:00"), s, None, None, None)["gia6"]; assert m["mat_so"] and m["ti"] == 0.7 and m["den"] == "2026-11-16T07:30:00+00:00", "mất số (không còn camp chạy): GIỮ phanh, gia hạn — không tự nhả"

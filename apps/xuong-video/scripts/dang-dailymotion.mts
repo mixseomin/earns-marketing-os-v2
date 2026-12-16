@@ -16,10 +16,11 @@ const SO = process.env.DM_KEYS_FILE || '/root/.secrets/dailymotion.json';
 type Kenh = { ten: string; client_id: string; client_secret: string };
 const docSo = (): Record<string, Kenh> => { try { return JSON.parse(readFileSync(SO, 'utf8')); } catch (e) { if ((e as NodeJS.ErrnoException).code === 'ENOENT') return {}; throw e; } };
 
+// lỗi giữ tới 1500 ký tự: 403 UPSTREAM_ACCESS_DENIED của Dailymotion để lý do thật trong details sau ký tự 300 — cắt 300 thì 5 tuần chỉ thấy "access_forbidden" (16/12/2026)
 async function goi(u: string, init: RequestInit = {}): Promise<Record<string, unknown>> {
   const r = await fetch(u, { ...init, signal: AbortSignal.timeout(15 * 60_000) });
   const j = (await r.json().catch(() => ({}))) as Record<string, unknown>;
-  if (!r.ok || j.error) throw new Error(`Dailymotion ${r.status}: ${JSON.stringify(j.error ?? j).slice(0, 300)}`);
+  if (!r.ok || j.error) throw new Error(`Dailymotion ${r.status}: ${JSON.stringify(j.error ?? j).slice(0, 1500)}`);
   return j;
 }
 

@@ -57,7 +57,11 @@
    "rodden": "AA",
    "nguon": "https://www.astrotheme.com/astrology/Marilyn_Monroe",
    "ghi": "giấy khai sinh · Bob Garner",
-   "ten_ngan": "Marilyn"
+   "ten_ngan": "Marilyn",
+   "tap_loi": {
+    "ngay": "2026-12-16",
+    "ly": "viet-chuong.mjs ✗ cần 2 mục lá số có câu diễn giải + 2 mốc (có 1 / 12)"
+   }
   },
   {
    "slug": "elvis-presley",
@@ -923,7 +927,11 @@
    "rodden": "AA",
    "nguon": "https://www.astrotheme.com/astrology/Leonardo_DiCaprio",
    "ghi": "birth certificate or birth record · Frank C. Clifford · toạ độ OpenStreetMap · thêm tự động (la-so/them-nguoi.mjs)",
-   "them_luc": "2026-11-08"
+   "them_luc": "2026-11-08",
+   "tap_loi": {
+    "ngay": "2026-12-16",
+    "ly": "viet-chuong.mjs ✗ cần 2 mục lá số có câu diễn giải + 2 mốc (có 2 / 1)"
+   }
   },
   {
    "slug": "donald-trump",
@@ -1075,7 +1083,11 @@
    "rodden": "AA",
    "nguon": "https://www.astrotheme.com/astrology/Serena_Williams",
    "ghi": "birth certificate or birth record · Shelley Ackerman · toạ độ OpenStreetMap · thêm tự động (la-so/them-nguoi.mjs)",
-   "them_luc": "2026-11-08"
+   "them_luc": "2026-11-08",
+   "tap_loi": {
+    "ngay": "2026-12-16",
+    "ly": "viet-chuong.mjs ✗ cần 2 mục lá số có câu diễn giải + 2 mốc (có 2 / 0)"
+   }
   },
   {
    "slug": "lionel-messi",
@@ -1380,6 +1392,36 @@
    "nguon": "https://www.astrotheme.com/astrology/Jude_Law",
    "ghi": "Original source not known · Paddy de Jabrun · toạ độ OpenStreetMap · thêm tự động (la-so/them-nguoi.mjs)",
    "them_luc": "2026-11-08"
+  },
+  {
+   "slug": "rowan-atkinson",
+   "ten": "Rowan Atkinson",
+   "khong_dung": "Astrotheme không đọc được giờ sinh (200, ghi bù 16/12/2026)",
+   "them_luc": "2026-12-16"
+  },
+  {
+   "slug": "queen-elizabeth-ii",
+   "ten": "Queen Elizabeth II",
+   "khong_dung": "Astrotheme không đọc được giờ sinh (200, ghi bù 16/12/2026)",
+   "them_luc": "2026-12-16"
+  },
+  {
+   "slug": "drake",
+   "ten": "Drake",
+   "khong_dung": "Astrotheme không đọc được giờ sinh (200, ghi bù 16/12/2026)",
+   "them_luc": "2026-12-16"
+  },
+  {
+   "slug": "adele",
+   "ten": "Adele",
+   "khong_dung": "Astrotheme không đọc được giờ sinh (200, ghi bù 16/12/2026)",
+   "them_luc": "2026-12-16"
+  },
+  {
+   "slug": "jungkook",
+   "ten": "Jungkook",
+   "khong_dung": "Astrotheme không đọc được giờ sinh (200, ghi bù 16/12/2026)",
+   "them_luc": "2026-12-16"
   }
  ]
 }

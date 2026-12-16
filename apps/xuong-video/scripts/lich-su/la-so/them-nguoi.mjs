@@ -96,10 +96,10 @@ for (const slug of moi) {
   if (them >= Number(arg('toi-da', 3))) break;
   const ten = await tenCua(slug), at = `https://www.astrotheme.com/astrology/${encodeURIComponent(ten.replace(/ /g, '_'))}`;
   const r = await fetch(at, { headers: UA }), d = r.ok ? docAstrotheme(new TextDecoder('latin1').decode(await r.arrayBuffer())) : null;   // Astrotheme trả ISO-8859-1 (Coyoacán…)
-  if (!d) { bao.push(`✗ ${slug} (${ten}): Astrotheme ${r.status} — không đọc được giờ sinh`); S.nguoi.push({ slug, ten, khong_dung: `Astrotheme không đọc được (${at} → ${r.status})`, them_luc: new Date().toISOString().slice(0, 10) }); continue; }
+  if (!d) { bao.push(`✗ ${slug} (${ten}): Astrotheme ${r.status} — không đọc được giờ sinh`); S.nguoi.push({ slug, ten, khong_dung: `Astrotheme không đọc được (${at} → ${r.status})`, them_luc: new Date().toISOString().slice(0, 10) }); writeFileSync(SO, JSON.stringify(S, null, 1) + '\n'); continue; }
   await ngu(1100);
   const g = await (await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(d.noi)}`, { headers: UA })).json();
-  if (!g[0]) { bao.push(`✗ ${slug}: không tìm được toạ độ "${d.noi}"`); S.nguoi.push({ slug, ten, khong_dung: `không tìm được toạ độ ${d.noi}`, them_luc: new Date().toISOString().slice(0, 10) }); continue; }
+  if (!g[0]) { bao.push(`✗ ${slug}: không tìm được toạ độ "${d.noi}"`); S.nguoi.push({ slug, ten, khong_dung: `không tìm được toạ độ ${d.noi}`, them_luc: new Date().toISOString().slice(0, 10) }); writeFileSync(SO, JSON.stringify(S, null, 1) + '\n'); continue; }
   const n = { slug, ten, sinh: { ngay: d.ngay, thang: d.thang, nam: d.nam, gio: d.gio, phut: d.phut, noi: d.noi, vi: Math.round(Number(g[0].lat) * 1e4) / 1e4, kinh: Math.round(Number(g[0].lon) * 1e4) / 1e4 },
     utc: null, rodden: d.rodden, nguon: at, ghi: `${d.nguon_gio} · ${d.nguoi_gop} · toạ độ OpenStreetMap · thêm tự động (la-so/them-nguoi.mjs)`, them_luc: new Date().toISOString().slice(0, 10) };
   if (xem) { bao.push(`→ ${slug}: ${d.rodden} · ${d.ngay}/${d.thang}/${d.nam} ${d.gio}:${String(d.phut).padStart(2, '0')} · ${d.noi} (${n.sinh.vi}, ${n.sinh.kinh})`); them++; continue; }
@@ -119,11 +119,14 @@ for (const slug of moi) {
 // TẬP CHO NGƯỜI MỚI: người AA dùng được (không khong_dung, có lá số + bài site) mà chưa có tệp tập Chart Chapters → chạy các máy viết theo người
 // (0đ, không AI): viet-chuong (Chart Chapters), viet-ask (Ask the Chart theo mốc), viet-ryc (Read Your Chart 12 mục). Tệp tập là ứng viên của chay-so-kenh.
 if (!xem) { const TAP = join(DIR, '../../shot-code/tap-astrolas'), S2 = JSON.parse(readFileSync(SO, 'utf8'));
-  for (const n of S2.nguoi.filter((x) => x.rodden === 'AA' && !x.khong_dung && existsSync(join(DIR, `${x.slug}.json`)) && existsSync(join(DIR, `bai/${x.slug}-birth-chart.json`)) && !existsSync(join(TAP, `cc-${x.slug}.json`)))) {
+  for (const n of S2.nguoi.filter((x) => x.rodden === 'AA' && !x.khong_dung && existsSync(join(DIR, `${x.slug}.json`)) && !x.tap_loi && existsSync(join(DIR, `bai/${x.slug}-birth-chart.json`)) && !existsSync(join(TAP, `cc-${x.slug}.json`)))) {
     const kq = [['viet-chuong.mjs', '--ai', n.slug], ['viet-ask.mjs', '--ai', n.slug], ['viet-ryc.mjs', '--muc', 'all', '--ai', n.slug]].map((l) => {
       try { execFileSync(process.execPath, [join(DIR, '..', l[0]), ...l.slice(1)], { cwd: join(DIR, '..'), encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 15 * 60_000 }); return `${l[0]} ✓`; }
       catch (e) { return `${l[0]} ✗ ${String(e.stderr || e.stdout || e.message).trim().split('\n').pop().slice(0, 160)}`; } });
-    bao.push(`${kq.some((x) => x.includes('✗')) ? '⚠' : '✓'} tập cho ${n.slug}: ${kq.join(' · ')}`); } }
+    bao.push(`${kq.some((x) => x.includes('✗')) ? '⚠' : '✓'} tập cho ${n.slug}: ${kq.join(' · ')}`);
+    // hỏng thì GHI SỔ (anh 16/12/2026: tin Telegram lặp mỗi sáng vì người viết hỏng được thử lại + báo lại mỗi ngày) — báo một lần, gỡ tap_loi để thử lại
+    if (kq.some((x) => x.includes('✗'))) { const S3 = JSON.parse(readFileSync(SO, 'utf8')), m = S3.nguoi.find((x) => x.slug === n.slug);
+      if (m) { m.tap_loi = { ngay: new Date().toISOString().slice(0, 10), ly: kq.filter((x) => x.includes('✗')).join(' · ').slice(0, 300) }; writeFileSync(SO, JSON.stringify(S3, null, 1) + '\n'); } } } }
 for (const l of bao) console.log(l);
 console.log(`them-nguoi: ${xem ? 'đọc được' : 'thêm'} ${them} người${xem ? ` (${bao.filter((l) => / AA · /.test(l)).length} hạng AA)` : ' AA dùng được'}`);
 process.exit(0);

@@ -29,6 +29,11 @@ if __name__ == "__main__" and "--xem-dem" in sys.argv:
 khoa = lambda ten, rong="{}": json.loads(q(f"select coalesce(gia_tri, '{rong}'::jsonb)::text from xv_khoa_ngoai where ten='{ten}'") or rong)
 # TOKEN DỰ PHÒNG (#1667 anh 18/11/2026): mỗi lượt chọn lại token đang dùng TRƯỚC khi đọc — token Nhà hết hạn thì chuyển sang phiên Ethopex của Sơn
 # (đọc được camp nhà mới nhận), Nhà có token mới thì quay về Nhà. Mọi script đọc access_token sau dòng này đều theo.
+# TỰ GIA HẠN TOKEN NHÀ (anh 17/12/2026): còn < 5 ngày thì ket-nha.py --gia-han gọi cổng làm mới của Ethopex rồi cất token mới — trước khi chọn token
+try:
+    _gh = subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "ket-nha.py"), "--gia-han"], capture_output=True, text=True, timeout=120)
+    GIA_HAN = json.loads((_gh.stdout.strip().splitlines() or ["{}"])[-1] or "{}")
+except Exception as e: GIA_HAN = {"ok": False, "loi": f"gia hạn token lỗi: {str(e)[:160]}"}
 try: TOKEN = EA.chon_token()
 except Exception as e: TOKEN = {"nguon": "?", "loi": f"chọn token lỗi: {str(e)[:200]}"}
 T = q("select gia_tri->>'access_token' from xv_khoa_ngoai where ten='ethopex'")
@@ -176,6 +181,7 @@ def main():
     lan = q("insert into etp.dong_bo default values returning lan"); loi = []; kq = {"so_camp": 0, "so_chi_tiet": 0, "so_dong_ngay": 0}
     hk_cu = hk_ds = None   # hậu kiểm cửa (hau_kiem.py): chụp kho giữa lượt, so cuối lượt
     nay = dt.datetime.now(dt.timezone.utc).date(); t0 = time.time()
+    if not GIA_HAN.get("ok"): loi.append(f"tự gia hạn token Ethopex hỏng: {GIA_HAN.get('loi')} — token Nhà hết hạn {(TOKEN.get('nha_het') or '?')[:16]} UTC")
     if TOKEN.get("nguon") in ("het", "?"): loi.append(f"token Ethopex: không còn token dùng được ({TOKEN.get('loi')}) — etp2 bấm 🔑 Sửa token")
     # DỊCH SẴN chữ thẻ creative chạy SONG SONG từ đầu lượt (23/11/2026): đặt cuối lượt thì không bao giờ tới lượt — các bước gọi Ethopex (camp ~220 s,
     # kho thô ~170 s, trang phim ~290 s) đã ăn hết trần 900 s, systemd giết lượt ở 900 s nên etp.dich_cr trống mãi. Chỉ đọc kho lượt trước + gọi AI,

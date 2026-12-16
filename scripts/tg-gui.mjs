@@ -21,7 +21,8 @@ const bam = (l) => createHash('sha1').update(chuan(l)).digest('hex').slice(0, 16
 /** Lọc tin theo sổ đã gửi → { gui: chữ cần gửi | null (bỏ cả tin), moi: [băm dòng lỗi mới] }. Thuần: so = { <băm>: ms }, now = ms. */
 export function loc(chu, so, now, ep = false) {
   const dong = String(chu).split('\n'), dau = dong[0], than = dong.slice(1), han = now - NGAY_NHO * 86_400_000;
-  const loi = than.filter((l) => LA_LOI.test(l)), dauLaLoi = LA_LOI.test(dau) && !than.length;
+  // Tiêu đề là lỗi mà thân không có dòng lỗi (thân là nhật ký / lý do: '⚠ … hỏng (mã 1):\n<log>', '🔴 kênh · nền: N ngày không đăng\nLý do: …') → khoá = tiêu đề.
+  const loi = than.filter((l) => LA_LOI.test(l)), dauLaLoi = LA_LOI.test(dau) && !loi.length;
   if (ep || (!loi.length && !dauLaLoi)) return { gui: chu, moi: [...loi, ...(dauLaLoi ? [dau] : [])].map(bam) };
   if (dauLaLoi) { const b = bam(dau); return so[b] > han ? { gui: null, moi: [] } : { gui: chu, moi: [b] }; }
   const giu = than.filter((l) => !LA_LOI.test(l) || !(so[bam(l)] > han));
@@ -44,6 +45,11 @@ if (process.argv.includes('--tu-kiem')) {
   const tap = '✓ tập mới astrolas-2026-12-16: Leo Rising\n  ~1.200₫ · Studio › Máy'; t.equal(loc(tap, so, now).gui, tap, 'tin không có dòng lỗi gửi nguyên');
   const motDong = '⚠ Astrolas: hết tập trong kho máy viết — cần thêm người / mốc / chuyện', b1 = loc(motDong, {}, now);
   t.equal(b1.gui, motDong); t.equal(loc(motDong, Object.fromEntries(b1.moi.map((b) => [b, now - 3_600_000])), now).gui, null, 'tin một dòng lỗi lặp → không gửi');
+  const dung = (n, d) => `🔴 Orbiball · youtube: ${n} ngày không đăng (bài cuối ${d}/12)\nLý do: chờ cặp video`, b2 = loc(dung(2, 14), {}, now);
+  t.equal(b2.moi.length, 1, 'tiêu đề lỗi + thân lý do → khoá tiêu đề');
+  t.equal(loc(dung(3, 14), Object.fromEntries(b2.moi.map((b) => [b, now - 86_400_000])), now).gui, null, 'cùng kênh-nền hôm sau (số ngày tăng) → không gửi');
+  const nk = '⚠ Astrolas bảng playlist tuần hỏng (mã 1):\n  at x (y.mjs:3:9)\nError: ETIMEDOUT', b3 = loc(nk, {}, now);
+  t.equal(loc(nk.replace('mã 1', 'mã 2'), Object.fromEntries(b3.moi.map((b) => [b, now - 3_600_000])), now).gui, null, 'tiêu đề hỏng + nhật ký → lặp không gửi');
   t.equal(chuan('lượt 07:35 16/12 mã 3'), 'lượt # # mã #');
   console.log('✓ tg-gui: chống lặp đạt'); process.exit(0);
 }
@@ -55,7 +61,7 @@ let so = {}; try { so = JSON.parse(readFileSync(SO, 'utf8')); } catch { /* lần
 const now = Date.now(), { gui, moi } = loc(chu, so, now, process.argv.includes('--ep'));
 if (!gui) { console.log(JSON.stringify({ ok: true, bo_qua: 'mọi dòng lỗi đã báo trong 7 ngày qua' })); process.exit(0); }
 const arg = (k) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : null; };
-let topic = arg('topic'); if (!topic && arg('topic-tep')) try { topic = JSON.parse(readFileSync(arg('topic-tep'), 'utf8')).topic ?? null; } catch { /* chưa có chủ đề → nhóm chung */ }
+let topic = arg('topic'); if (!topic && arg('topic-tep')) try { topic = JSON.parse(readFileSync(arg('topic-tep'), 'utf8')).topic ?? null; } catch (e) { console.error(`⚠ tg-gui: không đọc được chủ đề ${arg('topic-tep')} (${e.message}) → gửi nhóm chung`); }
 const than = { chat_id: env.TG_CHAT, text: gui.slice(0, 4096), link_preview_options: { is_disabled: true }, ...(topic ? { message_thread_id: Number(topic) } : {}), ...(process.argv.includes('--html') ? { parse_mode: 'HTML' } : {}) };
 const r = await fetch(`https://api.telegram.org/bot${env.TG_BOT_TOKEN}/sendMessage`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(than) });
 const j = await r.json().catch(() => ({ ok: false }));

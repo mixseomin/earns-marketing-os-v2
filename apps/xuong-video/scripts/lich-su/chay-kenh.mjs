@@ -246,7 +246,7 @@ for (const [k, K] of Object.entries(KENH)) {
   }
   const chu = `📺 ${K.ten} · ${hom}\n${bao.join('\n')}`; console.log(chu);
   // CHỈ TIN QUAN TRỌNG (anh 14/12/2026): tập mới / tự làm lại là việc máy tự xử → chỉ nhật ký; Telegram khi có HỎNG. Bảng tuần chỉ gửi khi có đề xuất cần anh duyệt.
-  if (bao.some((x) => /hỏng/.test(x))) tele(chu);
+  if (bao.some((x) => /^[✗⚠]/.test(x))) tele(chu);   // chỉ dòng LỖI (cùng dấu với cổng chống lặp) — dòng 'lượt trước hỏng … chờ lượt sau' là chờ, không phải lỗi mới (từng báo mỗi giờ)
 }
 
 // AD BREAKDOWN CHO MÁY anglebrief (anh 19/11/2026: "bật máy chạy anglebrief cho sản xuất đi" + "lên lịch đăng bài"): cùng lượt mỗi giờ này, không tiến trình riêng.

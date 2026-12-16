@@ -1262,7 +1262,9 @@ GOC_REPO = os.path.abspath(os.path.join(R, "..", "..")); BAM = [0.0, 0.0, 0.0]  
 # BÁO TELEGRAM từ máy iMac: khoá bot chỉ nằm trên box3 (/root/.secrets/mine-tg.env) → gửi qua ssh, chữ đi STDIN; cùng chủ đề 📂 Ethopex như lich-gio.py bao_tg
 def bao_tg(chu):
     # qua cổng chung có chống lặp (scripts/tg-gui.mjs, anh 16/12/2026) — cùng chủ đề 📂 Ethopex như trước
-    try: subprocess.run([*SSH, B, "node /opt/earns-marketing-os-v2/scripts/tg-gui.mjs --topic-tep /var/lib/cty/tg-ethopex.json"], input=chu, capture_output=True, text=True, timeout=60)
+    try:
+        r = subprocess.run([*SSH, B, "node /opt/earns-marketing-os-v2/scripts/tg-gui.mjs --topic-tep /var/lib/cty/tg-ethopex.json"], input=chu, capture_output=True, text=True, timeout=60)
+        if r.returncode: print(f"báo Telegram hỏng (mã {r.returncode}): {(r.stderr or r.stdout).strip()[-200:]}", flush=True)
     except Exception as e: print(f"báo Telegram lỗi: {e}", flush=True)
 
 # ĐỒNG BỘ AGENT LAUNCHD THEO REPO (etp:ke-chuyen-len|tv5776, 27/11/2026): plist cài trên iMac vẫn trỏ launcher ở cây làm việc chung (chậm main) → máy sinh kể chuyện

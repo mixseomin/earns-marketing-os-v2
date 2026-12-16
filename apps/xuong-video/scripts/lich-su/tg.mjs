@@ -1,5 +1,5 @@
 // GỬI TELEGRAM của các máy kênh (lịch sử / Astrolas…) — MỘT đường: cổng chung scripts/tg-gui.mjs trên box3, có chống lặp
-// (dòng lỗi đã báo trong 7 ngày thì không báo lại — anh 16/12/2026 "Sao tin tele cứ lặp đi lặp lại ?"). Cấm curl thẳng api.telegram.org ở máy kênh.
+// (dòng lỗi đã báo trong 7 ngày thì không báo lại — anh 16/12/2026 "Sao tin tele cứ lặp đi lặp lại ?"). Cấm gửi thẳng tới Telegram ở máy kênh (lưới scripts/check-tg-cong.mjs).
 // Trả message_id của tin (null khi hỏng hoặc khi cổng bỏ qua vì lặp). ep: báo lại kể cả đã báo.
 import { execFileSync } from 'node:child_process';
 

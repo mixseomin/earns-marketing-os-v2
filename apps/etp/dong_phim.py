@@ -1260,13 +1260,9 @@ def tu_kiem():
 # Không có tệp dấu (cây làm việc thường) → không đụng git.
 GOC_REPO = os.path.abspath(os.path.join(R, "..", "..")); BAM = [0.0, 0.0, 0.0]   # lần kéo cuối · lúc bắt đầu hỏng · lúc báo Telegram cuối
 # BÁO TELEGRAM từ máy iMac: khoá bot chỉ nằm trên box3 (/root/.secrets/mine-tg.env) → gửi qua ssh, chữ đi STDIN; cùng chủ đề 📂 Ethopex như lich-gio.py bao_tg
-TG_BOX = r"""import json, sys, urllib.request
-env = dict(l.strip().split("=", 1) for l in open("/root/.secrets/mine-tg.env") if "=" in l and not l.lstrip().startswith("#"))
-topic = json.load(open("/var/lib/cty/tg-ethopex.json")).get("topic")
-body = {"chat_id": env["TG_CHAT"].strip('"'), "text": sys.stdin.read(), "link_preview_options": {"is_disabled": True}, **({"message_thread_id": topic} if topic else {})}
-urllib.request.urlopen(urllib.request.Request("https://api.telegram.org/bot" + env["TG_BOT_TOKEN"].strip(chr(34)) + "/sendMessage", data=json.dumps(body).encode(), headers={"content-type": "application/json"}), timeout=20)"""
 def bao_tg(chu):
-    try: subprocess.run([*SSH, B, "python3 -c " + shlex.quote(TG_BOX)], input=chu, capture_output=True, text=True, timeout=60)
+    # qua cổng chung có chống lặp (scripts/tg-gui.mjs, anh 16/12/2026) — cùng chủ đề 📂 Ethopex như trước
+    try: subprocess.run([*SSH, B, "node /opt/earns-marketing-os-v2/scripts/tg-gui.mjs --topic-tep /var/lib/cty/tg-ethopex.json"], input=chu, capture_output=True, text=True, timeout=60)
     except Exception as e: print(f"báo Telegram lỗi: {e}", flush=True)
 
 # ĐỒNG BỘ AGENT LAUNCHD THEO REPO (etp:ke-chuyen-len|tv5776, 27/11/2026): plist cài trên iMac vẫn trỏ launcher ở cây làm việc chung (chậm main) → máy sinh kể chuyện

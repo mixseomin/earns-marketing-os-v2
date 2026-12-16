@@ -3,7 +3,7 @@
 // Gốc: mỗi máy (chay-kenh, chay-so-kenh, kiem-kenh, tg-duyet, theo-doi-duyet…) tự curl thẳng api.telegram.org, không nơi nào nhớ đã báo gì,
 // nên một lỗi chưa sửa được báo lại nguyên văn mỗi lượt (Astrolas thêm người: cùng 5 người + 3 tập mỗi sáng).
 // Chạy TRÊN box3 (khoá ở /root/.secrets/mine-tg.env, không rời máy chủ): máy Mac gọi qua ssh, chữ tin đi stdin.
-//   ssh root@167.233.241.16 node /opt/earns-marketing-os-v2/scripts/tg-gui.mjs [--html] < tin.txt    → stdout JSON Telegram, hoặc {"ok":true,"bo_qua":"…"}
+//   ssh root@167.233.241.16 node /opt/earns-marketing-os-v2/scripts/tg-gui.mjs [--html] [--topic <mã chủ đề> | --topic-tep <tệp json có .topic>] < tin.txt    → stdout JSON Telegram, hoặc {"ok":true,"bo_qua":"…"}
 //   node scripts/tg-gui.mjs --tu-kiem
 // LUẬT CHỐNG LẶP: dòng LỖI (mở bằng ✗ ⚠ ❌ ⛔ 🔴 🚨, trừ dòng đầu là tiêu đề) đã gửi trong 7 ngày qua thì bỏ khỏi tin; tin có dòng lỗi mà mọi dòng lỗi đều
 // đã báo rồi thì KHÔNG gửi. So khớp sau khi bỏ ngày / giờ / số (lỗi giống nhau khác mốc vẫn là một lỗi). Tin không có dòng lỗi (tập mới, đề xuất, bảng tuần) gửi nguyên.
@@ -54,7 +54,9 @@ const env = Object.fromEntries(readFileSync(ENV, 'utf8').split('\n').map((l) => 
 let so = {}; try { so = JSON.parse(readFileSync(SO, 'utf8')); } catch { /* lần đầu */ }
 const now = Date.now(), { gui, moi } = loc(chu, so, now, process.argv.includes('--ep'));
 if (!gui) { console.log(JSON.stringify({ ok: true, bo_qua: 'mọi dòng lỗi đã báo trong 7 ngày qua' })); process.exit(0); }
-const than = { chat_id: env.TG_CHAT, text: gui.slice(0, 4096), ...(process.argv.includes('--html') ? { parse_mode: 'HTML' } : {}) };
+const arg = (k) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : null; };
+let topic = arg('topic'); if (!topic && arg('topic-tep')) try { topic = JSON.parse(readFileSync(arg('topic-tep'), 'utf8')).topic ?? null; } catch { /* chưa có chủ đề → nhóm chung */ }
+const than = { chat_id: env.TG_CHAT, text: gui.slice(0, 4096), link_preview_options: { is_disabled: true }, ...(topic ? { message_thread_id: Number(topic) } : {}), ...(process.argv.includes('--html') ? { parse_mode: 'HTML' } : {}) };
 const r = await fetch(`https://api.telegram.org/bot${env.TG_BOT_TOKEN}/sendMessage`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(than) });
 const j = await r.json().catch(() => ({ ok: false }));
 if (j.ok) { const han = now - NGAY_NHO * 86_400_000; for (const k of Object.keys(so)) if (!(so[k] > han)) delete so[k]; for (const b of moi) so[b] = now;

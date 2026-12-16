@@ -9,6 +9,7 @@ import { existsSync, mkdirSync, openSync, closeSync, readdirSync, readFileSync, 
 import { homedir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { guiTg } from './tg.mjs';
 
 const DIR = dirname(fileURLToPath(import.meta.url)), SHOT = join(DIR, '../shot-code'), KENH = 'astrolas', CUNG = ['Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo', 'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces'];
 export const MAU_TU_CHAY = ['ask-the-chart', 'chart-chapters', 'chart-reading-cat', 'chart-reading-khung', 'chart-tools', 'chart-vs-chart', 'free-60s', 'myth-behind', 'read-your-chart', 'sign-x-sign', 'sky-calendar', 'this-week', 'zodiac-myths'];
@@ -80,7 +81,7 @@ if (process.argv.includes('--y-tuong')) {   // kho ý tưởng cho mos2 › Hàn
   for (const [m, ds] of nhom) writeFileSync(join(DIR, `y-tuong/${KENH}-${m}.json`), JSON.stringify({ _ghi: `Kho ý tưởng mẫu ${m}: sinh bởi lich-su/chay-so-kenh.mjs --y-tuong từ các máy viết`, su_kien: ds.map((t) => ({ ma: t.y_tuong, chu: t.tieu_de.replace(t.cau[0].chu, '').trim() || t.tieu_de })).sort((a, b) => a.ma.localeCompare(b.ma)) }, null, 0) + '\n');
   console.log([...nhom].map(([m, d]) => `${m} ${d.length}`).join(' · ')); process.exit(0);
 }
-const tele = (chu) => { try { execFileSync('ssh', [BOX, 'set -a; . /root/.secrets/mine-tg.env; set +a; curl -s -o /dev/null https://api.telegram.org/bot$TG_BOT_TOKEN/sendMessage --data-urlencode chat_id=$TG_CHAT --data-urlencode text@-'], { input: chu }); } catch (e) { console.log(`⚠ Telegram: ${e.message}`); } };
+const tele = (chu) => { guiTg(chu); };   // cổng chung có chống lặp (lich-su/tg.mjs)
 const gio = new Date(NOW + 7 * 36e5).toISOString().slice(11, 16), xem = process.argv.includes('--xem'), TEP_SO = join(DIR, `hook-kho/${KENH}-tu-dong.json`), khoa = join(homedir(), '.cache', `lich-su-${KENH}.khoa`);
 const soTd = () => (existsSync(TEP_SO) ? JSON.parse(readFileSync(TEP_SO, 'utf8')) : {}), ghiTd = (s) => { mkdirSync(dirname(TEP_SO), { recursive: true }); writeFileSync(TEP_SO, JSON.stringify(s, null, 1) + '\n'); };
 const song = (f) => { try { process.kill(Number(readFileSync(f, 'utf8')), 0); return true; } catch { return false; } };

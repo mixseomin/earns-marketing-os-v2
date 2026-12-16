@@ -2,10 +2,11 @@
 // /var/lib/cty/tg-hop/_khac/ của tg-nghe trên box3 → traLoi(msg) đọc. Chỉ tin của chủ nhóm mới tính. Dùng cho đề xuất cần anh gật (do-playlist.mjs).
 import { execFileSync } from 'node:child_process';
 import { BOX } from './box3.mjs';
+import { guiTg } from './tg.mjs';
 
 export const NGUOI_DUYET = 'davidwr';
 /** gửi tin, trả message_id (null khi hỏng) */
-export const guiTin = (chu, html = false) => { try { return JSON.parse(execFileSync('ssh', [BOX, `set -a; . /root/.secrets/mine-tg.env; set +a; curl -s https://api.telegram.org/bot$TG_BOT_TOKEN/sendMessage --data-urlencode chat_id=$TG_CHAT${html ? ' --data-urlencode parse_mode=HTML' : ''} --data-urlencode text@-`], { input: chu, encoding: 'utf8' }) || '{}').result?.message_id ?? null; } catch (e) { console.log(`⚠ Telegram: ${e.message}`); return null; } };
+export const guiTin = (chu, html = false) => guiTg(chu, { html });   // cổng chung có chống lặp (lich-su/tg.mjs)
 /** câu trả lời mới nhất của anh cho tin `msg` (chữ thường, đã trim) — null khi chưa có */
 export function traLoi(msg) {
   let tl; try { tl = execFileSync('ssh', [BOX, 'for f in /var/lib/cty/tg-hop/_khac/*.json; do tr -d "\\n" < "$f"; echo; done'], { encoding: 'utf8', timeout: 60_000 }).split('\n').filter(Boolean)

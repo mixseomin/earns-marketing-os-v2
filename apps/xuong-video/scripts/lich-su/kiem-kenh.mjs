@@ -11,6 +11,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { BOX, sqlBox } from './box3.mjs';
 import { lichHomNay } from './playlist.mjs';
+import { guiTg } from './tg.mjs';
 
 const DIR = dirname(fileURLToPath(import.meta.url)), xem = process.argv.includes('--xem');
 const KENH = JSON.parse(readFileSync(join(DIR, 'kenh.json'), 'utf8'));
@@ -18,7 +19,7 @@ const hom = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh
 const gio = (() => { const i = process.argv.indexOf('--gio'); return i > 0 ? process.argv[i + 1] : null; })() ?? new Date().toLocaleTimeString('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit' });   // --gio HH:MM: thử nhánh giờ khác
 const thu = ((d) => (d === 0 ? 7 : d))(new Date(`${hom}T12:00:00+07:00`).getUTCDay());
 const q1 = (x) => `'${String(x).replace(/'/g, "''")}'`;
-const tele = (chu) => { if (xem) return console.log(chu); try { execFileSync('ssh', [BOX, 'set -a; . /root/.secrets/mine-tg.env; set +a; curl -s -o /dev/null https://api.telegram.org/bot$TG_BOT_TOKEN/sendMessage --data-urlencode chat_id=$TG_CHAT --data-urlencode text@-'], { input: chu }); console.log(chu); } catch (e) { console.log(`⚠ Telegram: ${e.message}`); } };
+const tele = (chu) => { if (xem) return console.log(chu); guiTg(chu); console.log(chu); };   // cổng chung có chống lặp (lich-su/tg.mjs)
 const song = (f) => { try { process.kill(Number(readFileSync(f, 'utf8')), 0); return true; } catch { return false; } };
 // việc của Mạnh cho tập này (mới nhất): trạng thái + kết quả
 const viecTho = (khoa) => { try { const j = JSON.parse(execFileSync('ssh', [BOX, 'cd /opt/cty && CTY_DATA_DIR=/var/lib/cty node worker/tho-may-viec.mjs --xem'], { encoding: 'utf8', timeout: 60_000 }));

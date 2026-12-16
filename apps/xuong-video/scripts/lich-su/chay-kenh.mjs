@@ -15,6 +15,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { BOX, box, sqlBox, dauDangLam } from './box3.mjs';
 import { kiemPlaylist, lichHomNay, tapMoiTuan, timPlaylist, trongKhungSx } from './playlist.mjs';
+import { guiTg } from './tg.mjs';
 
 const DIR = dirname(fileURLToPath(import.meta.url));
 const arg = (k) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : null; };
@@ -22,7 +23,7 @@ const KENH = JSON.parse(readFileSync(join(DIR, 'kenh.json'), 'utf8'));
 const hom = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' });
 const thu = ((d) => (d === 0 ? 7 : d))(new Date(`${hom}T12:00:00+07:00`).getUTCDay());
 // trả message_id của tin vừa gửi (null khi hỏng) — đề xuất tăng nhịp cần nó để nhận câu trả lời của anh
-const tele = (chu, html = false) => { try { return JSON.parse(execFileSync('ssh', [BOX, `set -a; . /root/.secrets/mine-tg.env; set +a; curl -s https://api.telegram.org/bot$TG_BOT_TOKEN/sendMessage --data-urlencode chat_id=$TG_CHAT${html ? ' --data-urlencode parse_mode=HTML' : ''} --data-urlencode text@-`], { input: chu, encoding: 'utf8' }) || '{}').result?.message_id ?? null; } catch (e) { console.log(`⚠ Telegram: ${e.message}`); return null; } };
+const tele = (chu, html = false) => guiTg(chu, { html });   // cổng chung có chống lặp (lich-su/tg.mjs)
 
 // DUYỆT TĂNG NHỊP QUA TELEGRAM (08/11/2026 — bảng tuần hỏi "tăng từ 3 lên 5 tập/tuần?", anh trả lời "Duyệt" lúc 09:36 mà không máy nào đọc: tin trả lời rơi vào
 // hộp không ai nhận /var/lib/cty/tg-hop/_khac/ của tg-nghe). Gửi đề xuất → ghi ~/.cache/lich-su-<k>-de-xuat.json { msg, den }; mỗi lượt đọc hộp đó tìm tin TRẢ LỜI đúng

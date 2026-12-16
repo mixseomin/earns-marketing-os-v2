@@ -21,7 +21,7 @@
     "ten": "Ảnh đời thường (sinh AI)",
     "nen": "fb_anh",
     "nguon": "ai",
-    "vnd": 110,
+    "vnd": 1400,
     "may": "box3",
     "ve": "Một ảnh sinh AI theo bố cục/địa điểm thật, giọng người thật của persona, KHÔNG link. Đi qua scripts/anh-le.mts (cổng rẻ ckey trước) nên chạy ở box3 có khoá R2.",
     "mac_dinh": true

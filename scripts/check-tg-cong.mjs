@@ -23,5 +23,8 @@ if (sai.length) {
     '  Thật sự cần gửi thẳng (nút / sửa tin / độc lập) → thêm vào NGOAI_LE trong scripts/check-tg-cong.mjs kèm lý do.');
   process.exit(1);
 }
+// cổng mos2 nạp luật chống lặp từ repo cty trên box3 — thiếu tệp thì cổng gửi không lọc → dừng deploy ngay (chỉ kiểm trên máy có /opt/cty, tức box3)
+import { existsSync } from 'node:fs';
+if (existsSync('/opt/cty') && !existsSync('/opt/cty/worker/chong-lap.mjs')) { console.error('✗ thiếu /opt/cty/worker/chong-lap.mjs — cổng scripts/tg-gui.mjs không có luật chống lặp (deploy cty trước)'); process.exit(1); }
 const thua = Object.keys(NGOAI_LE).filter((f) => !tep.includes(f));
 console.log(`✓ Telegram: ${tep.length} tệp gọi thẳng, đều có lý do${thua.length ? ` · ngoại lệ không còn dùng: ${thua.join(', ')}` : ''}`);

@@ -119,12 +119,12 @@ for (const slug of moi) {
 // TẬP CHO NGƯỜI MỚI: người AA dùng được (không khong_dung, có lá số + bài site) mà chưa có tệp tập Chart Chapters → chạy các máy viết theo người
 // (0đ, không AI): viet-chuong (Chart Chapters), viet-ask (Ask the Chart theo mốc), viet-ryc (Read Your Chart 12 mục). Tệp tập là ứng viên của chay-so-kenh.
 if (!xem) { const TAP = join(DIR, '../../shot-code/tap-astrolas'), S2 = JSON.parse(readFileSync(SO, 'utf8'));
-  for (const n of S2.nguoi.filter((x) => x.rodden === 'AA' && !x.khong_dung && existsSync(join(DIR, `${x.slug}.json`)) && !x.tap_loi && existsSync(join(DIR, `bai/${x.slug}-birth-chart.json`)) && !existsSync(join(TAP, `cc-${x.slug}.json`)))) {
+  for (const n of S2.nguoi.filter((x) => x.rodden === 'AA' && !x.khong_dung && existsSync(join(DIR, `${x.slug}.json`)) && !(x.tap_loi && Date.now() - Date.parse(x.tap_loi.ngay) < 7 * 864e5) && existsSync(join(DIR, `bai/${x.slug}-birth-chart.json`)) && !existsSync(join(TAP, `cc-${x.slug}.json`)))) {
     const kq = [['viet-chuong.mjs', '--ai', n.slug], ['viet-ask.mjs', '--ai', n.slug], ['viet-ryc.mjs', '--muc', 'all', '--ai', n.slug]].map((l) => {
       try { execFileSync(process.execPath, [join(DIR, '..', l[0]), ...l.slice(1)], { cwd: join(DIR, '..'), encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 15 * 60_000 }); return `${l[0]} ✓`; }
       catch (e) { return `${l[0]} ✗ ${String(e.stderr || e.stdout || e.message).trim().split('\n').pop().slice(0, 160)}`; } });
     bao.push(`${kq.some((x) => x.includes('✗')) ? '⚠' : '✓'} tập cho ${n.slug}: ${kq.join(' · ')}`);
-    // hỏng thì GHI SỔ (anh 16/12/2026: tin Telegram lặp mỗi sáng vì người viết hỏng được thử lại + báo lại mỗi ngày) — báo một lần, gỡ tap_loi để thử lại
+    // hỏng thì GHI SỔ (anh 16/12/2026: tin Telegram lặp mỗi sáng vì người viết hỏng được thử lại + báo lại mỗi ngày) — báo một lần; 7 ngày sau tự thử lại (Wikidata có thể đã thêm mốc) — cùng cửa sổ 7 ngày với cổng chống lặp Telegram, lần thử lại hỏng báo đúng một lần nữa
     if (kq.some((x) => x.includes('✗'))) { const S3 = JSON.parse(readFileSync(SO, 'utf8')), m = S3.nguoi.find((x) => x.slug === n.slug);
       if (m) { m.tap_loi = { ngay: new Date().toISOString().slice(0, 10), ly: kq.filter((x) => x.includes('✗')).join(' · ').slice(0, 300) }; writeFileSync(SO, JSON.stringify(S3, null, 1) + '\n'); } } } }
 for (const l of bao) console.log(l);

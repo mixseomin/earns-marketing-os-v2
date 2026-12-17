@@ -10,6 +10,8 @@ export const LUAT = [
   { card: 'gia-mong-1512', tep: 'apps/etp/gia_adsense.py', co: 'if i < float(tr.get("imp_ti_min") or 0) * sum(y for _, y in cs) / len(cs): return None', vi: 'anh 15/12/2026: lượt hiện mỏng (< nửa mức thường cùng khung) thì không đo giá chợ 6 giờ — 14/12 Meta ngừng phân phối, giá đọc 80% → C85 tắt 82 camp oan' },
   { card: 'gia-mong-1512', tep: 'apps/web/src/lib/etp-bang-luat.json', co: '"imp_ti_min": 0.5', vi: 'ngưỡng lượt hiện mỏng nằm ở sổ luật chung phanh_cho.truot' },
   { card: 'hai-nac-1512', tep: 'apps/etp/plan-nhan-ban.py', co: 'if da_nhan.get(g["camp"], 0) >= con_g(g): continue', vi: 'anh 15/12/2026 "làm cả 4": gốc nhà là camp mới chỉ nhân bản tới số bản nấc thử (sổ luật goc_moi_nac) cho tới khi có bản nhân bản lãi' },
+  { card: 'tham-do-1712', tep: 'apps/etp/plan-nhan-ban.py', co: 'muc_w = trong_so_muc(muc, muc7, THAM_DO, roi)', vi: 'anh 17/12/2026 "thêm mức 1.3 vào việc nhân bản nhưng với tỉ lệ nhỏ để theo dõi": mức thăm dò nhận tỷ lệ cố định của lượt' },
+  { card: 'tham-do-1712', tep: 'apps/etp/plan-nhan-ban-luat.json', co: '"khoa": "muc_tham_do", "gia_tri": {"1.3": 0.05}', vi: 'mức ROAS thăm dò + tỷ lệ nằm ở sổ luật plan nhân bản' },
   { card: 'hai-nac-1512', tep: 'apps/etp/plan-nhan-ban-luat.json', co: '"khoa": "goc_moi_nac"', vi: 'số bản nấc thử + điều kiện chứng minh nằm ở sổ luật plan nhân bản' },
   { card: 'ghi-nhay-1512', tep: 'apps/xuong-video/scripts/ethopex/anh-tinh.py', co: '--ghi={shlex.quote(ghi)}', cam: "--ghi='{ghi}'", vi: 'ghi chú có dấu nháy đơn không làm vỡ lệnh nạp thư viện (phiếu #574 14/12/2026)' },
   { card: 'ghi-nhay-1512', tep: 'apps/xuong-video/scripts/ethopex/tinh-ba-kieu.py', co: '--ghi={shlex.quote(ghi)}', cam: "--ghi='{ghi}'", vi: 'cùng lỗi dấu nháy ở dạng tĩnh ba kiểu' },

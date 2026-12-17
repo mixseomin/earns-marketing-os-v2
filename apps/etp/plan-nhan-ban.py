@@ -30,7 +30,8 @@ THU_MUC = "/root/plan-nhan-ban"
 SO_LUAT = json.load(open(os.path.join(D, "plan-nhan-ban-luat.json")))["luat"]
 L = {x["khoa"]: x["gia_tri"] for x in SO_LUAT}
 PHUT_MOI_CAMP = L["phut_moi_camp"]; LUONG = L["luong"]; MUC = tuple(L["muc_roas"]); TRAN_PHIM = L["tran_phim"]
-KHOA_DOC = {"so_camp", "ns", "goc_chi_min", "goc_lo_2_ngay", "goc_roi_min", "goc_uu_tien_roi", "goc_ngay_lo_chi", "nguon_nha", "nguon_doi", "muc_roas", "tran_phim", "tru_am_chi", "luong", "phut_moi_camp", "chot_truoc_phut", "uu_tien_nguoi", "tang_cuong_cho", "goc_moi_nac", "nhip_theo_camp"}   # khoá mã này đọc (tang_cuong_cho · nhip_theo_camp: plan-tu-dong.py đọc)
+THAM_DO = {float(k): float(v) for k, v in (L.get("muc_tham_do") or {}).items()}   # mức ROAS thăm dò {mức: tỷ lệ lượt} (anh 17/12/2026)
+KHOA_DOC = {"so_camp", "ns", "goc_chi_min", "goc_lo_2_ngay", "goc_roi_min", "goc_uu_tien_roi", "goc_ngay_lo_chi", "nguon_nha", "nguon_doi", "muc_roas", "muc_tham_do", "tran_phim", "tru_am_chi", "luong", "phut_moi_camp", "chot_truoc_phut", "uu_tien_nguoi", "tang_cuong_cho", "goc_moi_nac", "nhip_theo_camp"}   # khoá mã này đọc (tang_cuong_cho · nhip_theo_camp: plan-tu-dong.py đọc)
 COT = ("#", "Phim", "Kiểu", "K/D", "Clone từ camp", "Bộ gốc", "ROI gốc 3 ngày", "ROI gốc hôm nay", "ROAS", "Bộ tk lên", "Ngân sách $")
 
 
@@ -117,7 +118,22 @@ def xep(goc, so, muc_w, bo_dem, da_dung, dang_chay=None, tran=TRAN_PHIM):
     return plan
 
 
+def trong_so_muc(muc, muc7, tham_do, roi_fn):
+    """hàm thuần: trọng số chia lượt theo mức ROAS. Mức thường: ROI % 7 ngày đã khép, mức lỗ / chưa có số không nhận (không mức nào lãi → chia đều).
+    Mức THĂM DÒ (sổ luật muc_tham_do): nhận đúng tỷ lệ cố định của lượt, không xét ROI. muc7 {mức: (chi, thu)}"""
+    nen = {m: roi_fn(*muc7[m]) for m in muc if m not in tham_do and m in muc7 and muc7[m][1] > muc7[m][0]} or {m: 1 for m in muc if m not in tham_do}
+    ti = sum(tham_do.values())
+    if not tham_do or not nen or ti >= 1: return nen or {m: 1 for m in tham_do}
+    s = sum(nen.values())
+    return {**nen, **{m: s * t / (1 - ti) for m, t in tham_do.items()}}
+
+
 def tu_kiem():
+    _r = lambda c, t: round(100 * (t - c) / c)
+    w = trong_so_muc((1.0, 1.1, 1.2), {1.0: (100, 113), 1.1: (100, 118), 1.2: (100, 123)}, {1.3: 0.05}, _r)
+    assert chia(80, w)[1.3] == 4 and chia(120, w)[1.3] == 6 and sum(chia(80, w).values()) == 80       # mức thăm dò: đúng 5% lượt dù chưa có số 7 ngày
+    assert trong_so_muc((1.0, 1.1), {1.0: (100, 90), 1.1: (100, 120)}, {}, _r) == {1.1: 20}             # không thăm dò: như cũ, mức lỗ không nhận
+    assert 1.3 in trong_so_muc((1.0, 1.3), {1.0: (100, 120), 1.3: (100, 50)}, {1.3: 0.05}, _r)          # mức thăm dò đang lỗ vẫn giữ tỷ lệ (anh quyết bỏ ở sổ luật)
     assert chia(10, {"a": 1, "b": 1}) == {"a": 5, "b": 5} and sum(chia(7, {"a": 3, "b": 1, "c": 1}).values()) == 7
     assert chia(0, {"a": 1}) == {"a": 0}
     goc = [dict(phim=1, camp=11, bo="2", lai=30), dict(phim=1, camp=12, bo="", lai=10), dict(phim=2, camp=21, bo="3", lai=5)]
@@ -290,7 +306,7 @@ def doc_du_lieu(so, muc=None):
     muc7 = {float(r[0]): (float(r[1]), float(r[2])) for r in q("""with s as (select camp_id, sum(chi) chi, sum(thu) thu from etp.so_ngay
             where ngay >= current_date-7 and ngay < current_date group by 1)
             select c.roas, sum(s.chi), sum(s.thu) from etp.camp c join s using(camp_id) where c.la_roas and c.roas is not null group by 1""")}
-    muc_w = {m: roi(*muc7[m]) for m in muc if m in muc7 and muc7[m][1] > muc7[m][0]} or {m: 1 for m in muc}
+    muc_w = trong_so_muc(muc, muc7, THAM_DO, roi)
     BO = json.loads(CG._q("select gia_tri::text from xv_khoa_ngoai where ten = 'ethopex_bo_tk'") or "{}")
     dem = {r[0]: int(r[1]) for r in q("select bo, count(*) from etp.camp where trang_thai='ACTIVE' and bo is not null group by 1")}
     bo_dem = {b: dem.get(b, 0) for b in BO}

@@ -6,7 +6,7 @@ Hai đường gọi, cùng một hàm nhap():
   · nút ✓ Duyệt etp2 (src/lib/actions/etp-phim-yt.ts nhapEtho) gọi CLI này
 Chỉ nhập phim etp.phim_youtube.cham->>'ket' = 'dat' (bộ chấm: lớp tên + nhóm gốc). Ghi: phim_youtube 'da_nhap' + trung_etho, etp.thu_vien_phim (phiếu lên camp / plan
 thấy ngay), etp.phim.nhom_goc đã chấm (cổng lên camp không chấm lại).
-  python3 apps/etp/nhap_youtube.py <video_id> [--ai <người duyệt>]   → in JSON {"ok": true, "cid": …} | {"loi": "…"}   (box3)"""
+  python3 apps/etp/nhap_youtube.py <video_id> [--ai <người duyệt>]  |  --dat [N]: nhập N phim đạt chưa nhập   → in JSON {"ok": true, "cid": …} | {"loi": "…"}   (box3)"""
 import json, os, re, subprocess, sys, urllib.error, urllib.request
 
 MB = "https://api-multi-be.ethopex.dev"
@@ -54,10 +54,10 @@ def nhap(vid, ai=MAY):
              on conflict (content_id) do update set nhom_goc = coalesce(etp.phim.nhom_goc, excluded.nhom_goc);""")
     return {"ok": True, "cid": cid}
 
-def nhap_dat():
+def nhap_dat(so=None):
     """mọi phim bộ chấm cho ĐẠT mà chưa nhập (chờ duyệt / lỗi nhập lần trước < 3 lần trong ngày) → nhập, phim đông lượt xem trước → (đã nhập, lỗi)"""
-    ds = qm("""select video_id from etp.phim_youtube where cham->>'ket' = 'dat' and trung_etho is null and trang_thai in ('moi', 'loi')
-               order by luot_xem desc nulls last""").split()
+    ds = qm("""select video_id from etp.phim_youtube where cham->>'ket' = 'dat' and trung_etho is null and trang_thai in ('moi', 'duyet', 'loi')
+               order by luot_xem desc nulls last""").split()[:so]   # 'duyet' = lượt trước đứt giữa chừng
     ok, hong = 0, 0
     for vid in ds:
         k = nhap(vid)
@@ -68,7 +68,7 @@ def nhap_dat():
     return ok, hong
 
 if __name__ == "__main__":
-    if "--dat" in sys.argv: nhap_dat()
+    if "--dat" in sys.argv: nhap_dat(next((int(x) for x in sys.argv[sys.argv.index("--dat") + 1:][:1] if x.isdigit()), None))
     else:
         a = sys.argv[1:]; ai = a[a.index("--ai") + 1] if "--ai" in a and a.index("--ai") + 1 < len(a) else MAY
         print(json.dumps(nhap(a[0] if a else "", ai), ensure_ascii=False))

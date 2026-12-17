@@ -70,12 +70,27 @@ function cauHoi(tc: TieuChi[], giong: string) {
 // (donk → ckey sống → fal), bo_chinh_hang: không về Claude chính hãng. Trước đây chuỗi viết cứng ở đây (2 người bán ckey cố định → ShopAIKey → Anthropic) — ckey hết
 // tiền 14/11 thì 1.389 lượt chấm rơi về chính hãng. Kết quả thiếu điểm → lượt sau bỏ tuyến đó (bo_tuyen); hết tuyến → lỗi, creative chờ lượt sau (cham_hang thử lại).
 const CONG_AI = 'https://spy.on.tc/api/ai';
+// CHỈ DONK, KHÔNG LÙI TUYẾN (anh 17/12/2026 "việc này chỉ chạy trên donk. Ko fallback"): 15–17/12 donk trả 413 (gói > ~1 MB: 20 khung 384px ≈ 916 KB ảnh → 1,2 MB)
+// nên 332 lượt chấm rơi xuống fal ~860₫ / lượt (~286.000₫ / 3 ngày). Nay chi_donk: donk hỏng thì lượt lỗi, creative chờ lượt chấm sau (cham_hang thử lại) —
+// không tuyến nào khác bị gọi. Ảnh gửi AI giữ dưới ANH_TOI_DA (đo 17/12: 14 khung 630 KB qua, 20 khung 916 KB → 413).
+const ANH_TOI_DA = 600 * 1024;
+/** ảnh gửi AI: khung đã cắt (384px, cũng là ảnh trang etp hiện) nếu tổng ≤ ANH_TOI_DA; vượt thì cắt lại đúng các mốc đó ở khổ nhỏ hơn (chỉ để gửi AI) */
+async function anhGuiAi(env: Env, key: string, moc: number[], anh: Uint8Array[]): Promise<Uint8Array[]> {
+  const tong = (ds: Uint8Array[]) => ds.reduce((a, x) => a + x.length, 0);
+  if (tong(anh) <= ANH_TOI_DA) return anh;
+  for (const width of [288, 224]) {
+    const nho = (await theoNhom(moc, 3, async (t) => { try { return await thuLai(() => cat(env, key, { mode: 'frame', time: `${t.toFixed(1)}s`, format: 'jpg' }, { width }), [1, 4]); } catch { return null; } }))
+      .filter((x): x is Uint8Array => !!x);
+    if (nho.length >= SO_KHUNG / 2 && tong(nho) <= ANH_TOI_DA) return nho;   // vài mốc cắt hỏng (hiếm) thì số khung AI chỉ ra có thể lệch một hai ô so với ảnh trang
+  }
+  throw new Error(`ảnh 20 khung vẫn > ${ANH_TOI_DA / 1024} KB ở khổ 224px — donk không nhận gói này`);
+}
 async function claude(env: Env, anh: Uint8Array[], hoi: string, can: string[]): Promise<KetClaude> {
   const noi_dung = [...anh.map((a) => ({ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: b64(a) } })), { type: 'text', text: hoi }];
-  const bo: string[] = []; let loi = '';
+  let loi = '';
   for (let i = 0; i < 3; i++) {
     const r = await fetch(CONG_AI, { method: 'POST', headers: { authorization: `Bearer ${env.CONG_AI_KEY}`, 'content-type': 'application/json' },
-      body: JSON.stringify({ viec: 'etp-cham', ma: String(i), model: 'fal:anthropic/claude-sonnet-5.5', max_tokens: 2000, noi_dung, bo_chinh_hang: true, bo_tuyen: bo }) });
+      body: JSON.stringify({ viec: 'etp-cham', ma: String(i), model: 'claude-sonnet-5', max_tokens: 2000, noi_dung, chi_donk: true, bo_chinh_hang: true }) });
     const j = await r.json().catch(() => ({})) as { kq?: unknown; model?: string; vao?: number; ra?: number; chi_usd?: number; loi?: string };
     if (!r.ok || typeof j.kq !== 'string') throw new Error(`cổng AI lỗi — HTTP ${r.status} ${String(j.loi ?? '').slice(0, 300)}`);
     try {
@@ -83,9 +98,9 @@ async function claude(env: Env, anh: Uint8Array[], hoi: string, can: string[]): 
       const thieu = can.filter((c) => typeof o.diem?.[c] !== 'number');
       if (thieu.length) throw new Error(`thiếu điểm ${thieu.slice(0, 3).join(', ')}`);
       return { ...o, duong: j.model ?? 'cong-ai', tien: { vao: j.vao ?? 0, ra: j.ra ?? 0, vnd: typeof j.chi_usd === 'number' ? Math.round(j.chi_usd * 26000 * 100) / 100 : null } };
-    } catch (e) { loi = `${j.model}: ${String(e).slice(0, 120)}`; if (j.model) bo.push(j.model); }
+    } catch (e) { loi = `${j.model}: ${String(e).slice(0, 120)}`; }   // kết quả thiếu điểm → hỏi donk lại (không đổi tuyến)
   }
-  throw new Error(`cổng AI: kết quả sai sau 3 tuyến — ${loi}`);
+  throw new Error(`cổng AI (chỉ donk): kết quả sai sau 3 lượt — ${loi}`);
 }
 
 // từ cấm / CTA trên chữ + lời (luật một nguồn từ kho) → danh sách câu dính
@@ -171,7 +186,8 @@ async function chamMot(env: Env, v0: Viec, tc: TieuChi[], mau: Mau | null) {
     // nội dung + chữ: Claude hai lượt độc lập, lấy điểm thấp
     await bao(env, cr, lop.giong ? `đã chép giọng ${giong.split(/\s+/).filter(Boolean).length} từ · Claude chấm 2 lượt` : 'giọng lỗi · Claude chấm 2 lượt');
     const can = tc.map((x) => `${x.nhom}.${x.ma}`), hoi = cauHoi(tc, giong);
-    const ls = await Promise.all([claude(env, anh, hoi, can), claude(env, anh, hoi, can)]);
+    const anhAi = await anhGuiAi(env, key, moc, anh);
+    const ls = await Promise.all([claude(env, anhAi, hoi, can), claude(env, anhAi, hoi, can)]);
     const diem: Record<string, number> = {}, ly: Record<string, string> = {}, khung: Record<string, number[]> = {};
     for (const k of can) {
       const a = Math.round(ls[0]!.diem![k]!), b = Math.round(ls[1]!.diem![k]!), thap = a <= b ? 0 : 1;

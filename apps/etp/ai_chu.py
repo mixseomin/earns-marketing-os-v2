@@ -45,13 +45,13 @@ def _sang_anthropic(noi):
             mt, du = _anh_b64(p["image_url"]["url"]); ra.append({"type": "image", "source": {"type": "base64", "media_type": mt, "data": du}})
     return ra
 
-def goi(noi, *, max_tokens=400, cong_cu=None, uu="haiku", kiem=None, timeout=180, viec=None, so_ckey=None, cong=None):
+def goi(noi, *, max_tokens=400, cong_cu=None, uu="haiku", kiem=None, timeout=180, viec=None, so_ckey=None, cong=None, chi_donk=False):
     """so_ckey / cong: bỏ (16/11/2026 — tuyến do cổng chung chọn, nơi gọi không chọn); giữ tham số để bên gọi cũ không gãy"""
     khoa = cong_khoa()
     if not khoa: return None, 0.0, None, "thiếu CONG_AI_KEY (box3: /root/.secrets/spy.env · máy khác: ~/.secrets/cong-ai.env)"
     ten = viec or os.path.splitext(os.path.basename(sys.argv[0] or "etp"))[0] or "etp"
     body = {"viec": f"etp-{ten}"[:60], "model": MO_HINH.get(uu, MO_HINH["haiku"]), "max_tokens": max_tokens, "noi_dung": _sang_anthropic(noi) if not isinstance(noi, str) else noi,
-            "bo_chinh_hang": True, **({"schema": cong_cu[1]} if cong_cu else {})}
+            "bo_chinh_hang": True, **({"chi_donk": True} if chi_donk else {}), **({"schema": cong_cu[1]} if cong_cu else {})}   # chi_donk: chỉ tuyến donk, hỏng thì lỗi (việc chấm phim — anh 17/12/2026 "chỉ chạy trên donk. Ko fallback")
     vnd, loi, bo = 0.0, [], []
     for _ in range(4):
         try:

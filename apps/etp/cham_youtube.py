@@ -38,7 +38,7 @@ def mot(vid, ten, xem=False):
     if xem: return {**kq, "ket": "xem", "ly": "qua lớp tên — chưa chấm nhóm gốc (--xem)", "chi": 0}
     if not co_anh(poster(vid)): return {**kq, "ket": "loai", "ly": "video YouTube không còn (ảnh bìa 404 — đã gỡ / riêng tư)", "lop": "video", "chi": 0}
     canh = [u for u in NG.canh_youtube(vid) if co_anh(u)]
-    a, chi, nly = NG.cham_anh(ten, [poster(vid)] + canh, f"poster + {len(canh)} cảnh" if canh else "poster")
+    a, chi, nly = NG.cham_anh(ten, [poster(vid)] + canh, f"poster + {len(canh)} cảnh" if canh else "poster", chi_donk=True)   # chỉ donk, không lùi tuyến (anh 17/12/2026)
     if not a: return {**kq, "ket": "loi", "ly": f"chấm nhóm gốc hỏng: {str(nly)[:160]}", "chi": chi}
     kq.update(nhom=a["nhom"], nhom_ly=nly, chi=chi)
     if a["nhom"] not in CG.NHOM_DUOC: return {**kq, "ket": "loai", "ly": f"nhóm gốc '{a['nhom']}' — chỉ chạy {' · '.join(CG.NHOM_DUOC)}", "lop": "nhom"}

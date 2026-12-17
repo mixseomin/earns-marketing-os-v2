@@ -31,7 +31,7 @@ def canh_youtube(vid):
     """3 khung YouTube tự cắt ở 25/50/75% phim — "cảnh trong phim" của phim YouTube (đã nhập hay chưa)"""
     return [f"https://i.ytimg.com/vi/{vid}/{n}.jpg" for n in (1, 2, 3)]
 
-def cham_anh(ten, anh_ds, nguon):
+def cham_anh(ten, anh_ds, nguon, chi_donk=False):
     """MỘT lượt AI chấm nhóm gốc trên ảnh đã gom → (kết quả {nhom, kieu_anh, canh_quay_that, ly_do} | None, chi_vnd, ly_do)
     nguon: "poster" · "poster + N cảnh" · "N cảnh trong phim" · "khung video QC" · "poster trang phim" — có cảnh thì cảnh quay thật thắng poster AI bóng bẩy"""
     noi = [*({"type": "image_url", "image_url": {"url": u}} for u in anh_ds), {"type": "text", "text": (LUAT if nguon.startswith("poster") else LUAT.replace("this short-drama poster", "these frames from the short drama's ad video")) + ten}]
@@ -42,7 +42,7 @@ def cham_anh(ten, anh_ds, nguon):
         if a.get("kieu_anh") == "tranh_ve" and not (co_canh and a.get("canh_quay_that") is True): a["nhom"] = "hoat_hinh"
         elif a.get("nhom") == "hoat_hinh" and co_canh and a.get("canh_quay_that") is True: return "cảnh quay người thật mà chọn hoat_hinh — chọn nhóm theo mặt diễn viên"
         return None if a.get("nhom") in NHOM else f"nhóm lạ {a.get('nhom')}"
-    a, chi, model, loi = AI.goi(noi, max_tokens=200, kiem=kiem, timeout=120, cong_cu=("ghi_nhom", {"type": "object", "required": ["kieu_anh", "nhom", "ly_do"],
+    a, chi, model, loi = AI.goi(noi, max_tokens=200, kiem=kiem, timeout=120, chi_donk=chi_donk, cong_cu=("ghi_nhom", {"type": "object", "required": ["kieu_anh", "nhom", "ly_do"],
         "properties": {"kieu_anh": {"type": "string", "enum": ["anh_chup", "tranh_ve"]}, "canh_quay_that": {"type": "boolean"}, "nhom": {"type": "string", "enum": NHOM}, "ly_do": {"type": "string"}}}))   # donk → ckey: ai_chu.py
     if not a: return None, round(chi), loi
     return a, round(chi), f"{model} ({nguon}{' · cảnh quay thật' if a.get('canh_quay_that') else ''}): {str(a.get('ly_do'))[:120]}"

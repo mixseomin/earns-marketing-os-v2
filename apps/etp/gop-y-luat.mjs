@@ -1337,7 +1337,7 @@ export const LUAT = [
   { card: 'chat', tep: 'apps/xuong-video/scripts/ethopex/luat-ethopex.py', co: 'R0_NGAY, R0_CHI, R0_PHAN = 7, 0.5, 0.05', vi: 'luật R0 (3 → 7 ngày, anh 16/11/2026): camp ★ ROAS 7 ngày đã khép chi < max($0.5, 5% ngân sách) → báo trước rồi tắt (#72924)' },
   // CHỈ QUA FALLBACK HỆ THỐNG (anh 16/11/2026 "worker này chỉ đc chạy qua fallback API của hệ thống. Cấm set cứng như vậy"): Worker etp-cham + soat_doan không tự viết chuỗi AI
   { card: 'chat', tep: 'apps/etp-cham-worker/src/index.ts', co: "const CONG_AI = 'https://spy.on.tc/api/ai';", cam: 'api.anthropic.com', vi: 'Worker chấm gọi AI qua cổng AI chung spy, không gọi Anthropic chính hãng' },
-  { card: 'chat', tep: 'apps/etp-cham-worker/src/index.ts', co: 'bo_chinh_hang: true, bo_tuyen: bo', cam: 'shopaikey.com', vi: 'Worker chấm không viết cứng ShopAIKey' },
+  { card: 'chat', tep: 'apps/etp-cham-worker/src/index.ts', co: 'chi_donk: true, bo_chinh_hang: true', cam: 'shopaikey.com', vi: 'Worker chấm không viết cứng ShopAIKey' },
   { card: 'chat', tep: 'apps/etp-cham-worker/src/index.ts', co: '// CHỈ QUA CỔNG AI CHUNG', cam: 'api.xah.io', vi: 'Worker chấm không viết cứng người bán ckey' },
   { card: 'chat', tep: 'apps/etp-cham-worker/trien-khai.sh', co: 'for k in MOS2_EXT_KEY; do', cam: 'ANTHROPIC_API_KEY', vi: 'triển khai Worker không đặt khoá AI' },
   { card: 'chat', tep: 'apps/xuong-video/scripts/ethopex/soat_doan.py', co: 'AI.goi(noi, max_tokens=max_tokens, uu="sonnet", kiem=_k)', cam: 'api.anthropic.com', vi: 'soát đoạn qua ai_chu.goi, không gọi chính hãng' },
@@ -2290,5 +2290,9 @@ export const LUAT = [
   { card: 'cham-yt-1712', tep: 'apps/xuong-video/scripts/ethopex/chon-phim-moi.py', co: 'from luat_ten_phim import TU_18, SOI, THE_LOAI, TIENG', vi: 'luật tên phim một nơi (apps/etp/luat_ten_phim.py)' },
   { card: 'cham-yt-1712', tep: 'apps/xuong-video/scripts/ethopex/chon-phim-moi.py', cam: 'TU_18 = re.compile', vi: 'không chép lại luật tên phim trong chon-phim-moi' },
   { card: 'cham-yt-1712', tep: 'apps/etp/cham_youtube.py', co: 'ex.map(lambda d: an_toan(d[0], d[1], xem), lo)', vi: 'một phim hỏng (ảnh 404, mạng, AI) không giết cả lượt chấm' },
-  { card: 'cham-yt-1712', tep: 'apps/etp/nhom_goc.py', co: 'def cham_anh(ten, anh_ds, nguon):', vi: 'một lượt AI nhóm gốc dùng chung cho phim có mã Etho và phim YouTube chưa nhập' },
+  { card: 'cham-yt-1712', tep: 'apps/etp/nhom_goc.py', co: 'def cham_anh(ten, anh_ds, nguon, chi_donk=False):', vi: 'một lượt AI nhóm gốc dùng chung cho phim có mã Etho và phim YouTube chưa nhập' },
+  { card: 'chi-donk-1712', tep: 'apps/etp-cham-worker/src/index.ts', co: "model: 'claude-sonnet-5', max_tokens: 2000, noi_dung, chi_donk: true", vi: 'anh 17/12/2026 "việc này chỉ chạy trên donk. Ko fallback": Worker chấm creative chỉ đi donk' },
+  { card: 'chi-donk-1712', tep: 'apps/etp-cham-worker/src/index.ts', cam: 'bo_tuyen: bo', vi: 'chấm creative không đổi sang tuyến khác khi kết quả sai' },
+  { card: 'chi-donk-1712', tep: 'apps/etp-cham-worker/src/index.ts', co: 'const anhAi = await anhGuiAi(env, key, moc, anh);', vi: 'ảnh gửi AI dưới ~600 KB để donk không trả 413' },
+  { card: 'chi-donk-1712', tep: 'apps/etp/cham_youtube.py', co: 'chi_donk=True)', vi: 'bộ chấm phim YouTube chỉ đi donk' },
 ];

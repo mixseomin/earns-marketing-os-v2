@@ -34,7 +34,7 @@ export const WIDGET = {
   C3: { ten: 'Awin theo ngày', moTa: 'dải số + hàng tồn Awin', mac: [16, 36], tuDe: true, tab: 'doanhthu' },
   C4: { ten: 'Phễu nhận biết cities.gg', moTa: 'dải số + bảng theo nước', mac: [24, 24], tuDe: true, tab: 'doanhthu' },
   C5: { ten: 'Chi AI', moTa: 'tiền mô hình hôm nay / 7 / 30 ngày', mac: [48, 12], tuDe: true, tab: 'duan' },
-  C7: { ten: 'Chi AI theo nền tảng', moTa: 'tiền AI thật của mọi app qua cổng chung: theo nền tảng API · theo mô hình · biểu đồ từng ngày', mac: [48, 40], ngu: ['days'], rong: true, tab: 'duan', moi: '2026-12-17T10:00:00Z' },
+  C7: { ten: 'Chi AI theo nền tảng', moTa: 'tiền AI thật của mọi app qua cổng chung: theo nền tảng API · theo mô hình · biểu đồ từng ngày', mac: [12, 20], ngu: ['days'], tab: 'duan', moi: '2026-12-17T10:00:00Z' },
   C6: { ten: 'Lệnh MT5', moTa: 'lệnh sống theo strategy (strategy-lab) — khối nặng, nên để ở màn riêng', mac: [48, 60], rong: true, tab: 'lenh' },
   D1: { ten: 'Số tài sản', moTa: 'website · shop · đang bán · chờ duyệt · sẵn sàng · đang làm', mac: [48, 10], ngu: ['ky'], tuDe: true, tab: 'taisan' },
   D2: { ten: 'Bảng website', moTa: 'GSC · GA4 · Bing · Clarity · social trỏ về của mọi site', mac: [48, 40], ngu: ['ky'], tuDe: true, ghi: true, rong: true, tab: 'taisan' },
@@ -140,7 +140,7 @@ export const MAN: Man[] = [
   { id: 'may', ten: 'Máy', kh: 'MA', nhom: 'Máy', o: o([['K1', 0, 0, 48, 9], ['K2', 0, 9, 48, 37, ['K3', 'K4']], ['K5', 0, 46, 48, 26, ['K6']]]) },
   { id: 'agents', ten: 'Agents', kh: 'AG', nhom: 'Công ty AI', o: o([['M1', 0, 0, 48, 9], ['M2', 0, 9, 48, 36, ['M3', 'M6']], ['M7', 0, 45, 48, 27, ['M4', 'M5']]]) },
   { id: 'taisan', ten: 'Tài sản', kh: 'TS', nhom: 'Tài sản', o: o([['D1', 0, 0, 48, 10], ['D2', 0, 10, 48, 62, ['D3']]]) },
-  { id: 'kenh', ten: 'Kênh nội dung', kh: 'KN', nhom: 'Tài sản', o: o([['D7', 0, 0, 48, 40, ['C7']], ['D6', 0, 40, 48, 32, ['D4', 'D5']]]) },
+  { id: 'kenh', ten: 'Kênh nội dung', kh: 'KN', nhom: 'Tài sản', o: o([['D7', 0, 0, 36, 40], ['C7', 36, 0, 12, 40], ['D6', 0, 40, 48, 32, ['D4', 'D5']]]) },
   { id: 'sanpham', ten: 'Kênh sản phẩm', kh: 'SP', nhom: 'Tài sản', o: o([['D8', 0, 0, 48, 12], ['D10', 0, 12, 48, 48], ['D9', 0, 60, 48, 60]]) },
   { id: 'seo', ten: 'SEO', kh: 'SE', nhom: 'Tài sản', o: o([['E1', 0, 0, 28, 72], ['E2', 28, 0, 20, 72]]) },   // bảng website (D2) nặng ~1,3 MB nên nằm ở màn Tài sản, không kéo sang đây
   { id: 'email', ten: 'Email', kh: 'EM', nhom: 'Tài sản', o: o([['F2', 0, 0, 48, 36, ['F3', 'F6']], ['F1', 0, 36, 28, 36], ['F4', 28, 36, 20, 18], ['F5', 28, 54, 20, 18]]) },

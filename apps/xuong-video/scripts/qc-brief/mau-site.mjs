@@ -166,6 +166,7 @@ const loiTen = (ten_, h) => { const l = [...loiHook([ten_], h.goc)];
 const hooks5 = xao((moiHook.length ? moiHook : ungHook).sort((a, b) => (b.ngay ?? 0) - (a.ngay ?? 0)).slice(0, 8)).slice(0, 5);
 const SYS = `You write ONE title for a short vertical video posted by AngleBrief (buyer research reports for advertisers) on Facebook.
 Build the title on ONE hook from the HOOK LIST (opening lines of real long-running ads): keep its core phrase intact (same words, same order) and at least 40% of its words, then tie it to this video's niche. It must read as natural English.
+The title must make a media buyer stop scrolling: open a curiosity gap, a concrete buyer pain, or a tense situation they recognise (a question they can't answer yet, a mistake they may be making). Never a bland pitch or product label such as "X insight can sharpen your creative" or "Try our free guide".
 Hard rules: 25-100 characters. Include "?" or "!". No digits. No dashes, no emoji, no hashtags. Name the niche. Never claim results, numbers or facts not in VIDEO FACTS. Structurally different from every RECENT TITLE (different opening and sentence shape, never 5+ words in a row from one).
 Return JSON {"chon": <hook index>, "title": "<title>"}.`;
 const tinAi = `VIDEO FACTS\n${tap.su_that}\n\nHOOK LIST\n${hooks5.map((h, i) => `${i}. "${h.goc}"`).join('\n')}\n\nRECENT TITLES\n${khac.slice(0, 40).map((x) => `- ${x}`).join('\n')}`;

@@ -1,10 +1,10 @@
 # AngleBrief — verified facts for AI-written social posts
 
-Use ONLY these facts. Source: https://anglebrief.net/ (pricing block) and https://anglebrief.net/guides (26 live guides), read 2026-11-14 by spy-on-tc/scripts/su-that-anglebrief.mjs. Do not invent prices, numbers, customer counts, testimonials, results or ROAS claims.
+Use ONLY these facts. Source: https://anglebrief.net/ (pricing block) and https://anglebrief.net/guides (26 live guides), read 2026-12-17 by spy-on-tc/scripts/su-that-anglebrief.mjs. Do not invent prices, numbers, customer counts, testimonials, results or ROAS claims.
 
 ## Product
 - AngleBrief sells niche buyer-research reports for advertisers (Meta / TikTok / Google media buyers, ecommerce and DTC brand owners).
-- Research base: 362,616 buyer conversations across 46 niches (home page). Findings are ranked by how often buyers raise them.
+- Research base: 367,919 buyer conversations across 46 niches (home page). Findings are ranked by how often buyers raise them.
 - Insight Report: US$24 one-time. 9 buyer personas with ad angles, pains / objections / buying triggers, buying criteria, 15 ready-to-run hooks, web reader + PDF.
 - Ad Pack: US$79 one-time (most popular). Everything in Insight + 10 ad concepts (copy, headline, creative brief), 15s UGC video scripts, competitor ad landscape and open gaps, Meta/TikTok interest stacks, ad-policy safety notes.
 - Custom Niche: US$149 one-time, any niche researched to order in 72h, full Ad Pack contents, one revision round.

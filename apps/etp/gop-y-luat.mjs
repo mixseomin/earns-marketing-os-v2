@@ -2295,4 +2295,6 @@ export const LUAT = [
   { card: 'chi-donk-1712', tep: 'apps/etp-cham-worker/src/index.ts', cam: 'bo_tuyen: bo', vi: 'chấm creative không đổi sang tuyến khác khi kết quả sai' },
   { card: 'chi-donk-1712', tep: 'apps/etp-cham-worker/src/index.ts', co: 'const anhAi = await anhGuiAi(env, key, moc, anh);', vi: 'ảnh gửi AI dưới ~600 KB để donk không trả 413' },
   { card: 'chi-donk-1712', tep: 'apps/etp/cham_youtube.py', co: 'chi_donk=True)', vi: 'bộ chấm phim YouTube chỉ đi donk' },
+  { card: 'yt-dat-len-1712', tep: 'apps/etp/cham_youtube.py', co: 'import nhap_youtube as NY; NY.nhap_dat()', vi: 'anh 17/12/2026 "Phim đạt thì push lên ethopex cho mọi người có thể dùng chung": chấm xong tự nhập phim đạt' },
+  { card: 'yt-dat-len-1712', tep: 'apps/etp/nhap_youtube.py', co: "and cham->>'ket' = 'dat' returning video_id", vi: 'chỉ phim bộ chấm cho đạt mới được nhập lên Etho' },
 ];

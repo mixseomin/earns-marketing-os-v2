@@ -5,7 +5,7 @@ cổng nhóm gốc chỉ chạy SAU khi đã nhập lên Etho. Nay mỗi phim ch
   1. TÊN ($0) — luat_ten_phim.cham_ten: tên gợi dục / cấm kỵ, phim sói → LOẠI; còn lại cộng điểm tiếng + thể loại (cùng bảng chon-phim-moi.py)
   2. NHÓM GỐC (AI ảnh, donk → ckey) — nhom_goc.cham_anh trên poster YouTube + 3 khung 25/50/75% phim: ngoài cong.NHOM_DUOC → LOẠI
 Ghi etp.phim_youtube.cham {ket dat|loai|loi, ly, diem, diem_ct, the_loai, nhom, nhom_ly, chi} + cham_luc. 'loi' (AI hỏng) → lượt sau chấm lại.
-Nhập lên Etho (etp2 nhapEtho) ghi luôn nhom_goc đã chấm vào etp.phim — cổng lên camp không trả tiền chấm lại.
+Phim ĐẠT tự nhập lên Etho (nhap_youtube.nhap_dat, anh 17/12/2026 "Phim đạt thì push lên ethopex") — ghi luôn nhom_goc đã chấm vào etp.phim — cổng lên camp không trả tiền chấm lại.
 Trần TRAN_VND mỗi lượt (luật chi < 5.000₫ tự chạy); --het bỏ trần (chỉ khi anh duyệt khoản đó).
   python3 apps/etp/cham_youtube.py [--lai] [--het] [--xem] [video_id …]     (box3; phim_youtube.py gọi chay() sau mỗi lượt quét)
   --lai: chấm lại cả phim đã chấm · --xem: chỉ in, không ghi, không gọi AI"""
@@ -70,6 +70,9 @@ def chay(ids=None, lai=False, het=False, xem=False):
     con = len(ds) - xong
     print(f"chấm {xong} phim YouTube ({', '.join(f'{k} {v}' for k, v in dem.items()) or 'không có phim cần chấm'}) · {tong}₫"
           + (f" · còn {con} phim chưa chấm (chạm trần {TRAN_VND}₫/lượt — chạy lại hoặc --het khi anh duyệt)" if con else ""), flush=True)
+    # PHIM ĐẠT LÊN ETHO (anh 17/12/2026 "Phim đạt thì push lên ethopex cho mọi người có thể dùng chung"): chấm xong là nhập mọi phim đạt chưa nhập
+    if not xem:
+        import nhap_youtube as NY; NY.nhap_dat()
     return xong, tong, con
 
 if __name__ == "__main__":

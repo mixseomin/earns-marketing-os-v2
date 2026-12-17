@@ -1987,15 +1987,15 @@
         "ma": "G1",
         "ten": "4 mẫu + demo",
         "viec": "Ad Breakdown · Site Showreel · Poster Trailer · UI Promo (qc-brief/, 19/11/2026)",
-        "anh": "xem demo, chọn mẫu chạy",
-        "trang_thai": "cho_anh"
+        "anh": "xem demo, chọn mẫu chạy · anh chốt 17/12/2026: chạy cả 4 mẫu, máy chọn ngẫu nhiên mỗi tập",
+        "trang_thai": "xong"
       },
       {
         "ma": "G2",
         "ten": "Nối mẫu vào máy đăng",
         "viec": "may-dung --sinh-kho sinh tập theo mẫu đã chọn thay mẫu canh-dong, bật máy (chay=true) + lấp kho tự động",
         "anh": "duyệt bật",
-        "trang_thai": "chua"
+        "trang_thai": "dang"
       },
       {
         "ma": "G3",

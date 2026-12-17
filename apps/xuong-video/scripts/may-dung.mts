@@ -637,8 +637,10 @@ if (a.includes('--nap')) {
     // nền ẩn số (kênh YouTube tắt hiện số đăng ký) → ghi tên vào theo_doi_an để bảng nói "ẩn", không để trống như lỗi đọc
     const an: string[] = trang.an ? ['youtube'] : [];
     for (const p of new Set((m.dang ?? []).filter((x) => x.nen === 'pinterest' && x.br?.handle).map((x) => x.br!.handle!.replace(/^@/, '')))) cong('pinterest', await nguoiTheoDoiPinterest(p));
-    // Page Facebook: nền 'facebook' hoặc 'facebook:<tk>' (sidecue / saidly đăng lên Page qua facebook:678 — 18/12/2026)
-    for (const g of new Set((m.dang ?? []).map((x) => (x.nen === 'facebook' || x.nen.startsWith('facebook:') ? x.br?.graph_id ?? x.graph_id : undefined)).filter((g): g is string => !!g))) cong('facebook', await nguoiTheoDoiFacebook(g));
+    // Page Facebook CỦA KÊNH: nền 'facebook'. Nền 'facebook:<tk>' thường là Page phụ MƯỢN để đăng (một Page 40 nghìn người theo dõi đứng ở nhiều máy → cộng trùng, đo 18/12/2026)
+    // → chỉ tính khi máy không có Page riêng (sidecue / saidly đăng lên Page của chính nó qua facebook:678)
+    const coPageRieng = (m.dang ?? []).some((x) => x.nen === 'facebook');
+    for (const g of new Set((m.dang ?? []).map((x) => (x.nen === 'facebook' || (!coPageRieng && x.nen.startsWith('facebook:')) ? x.br?.graph_id ?? x.graph_id : undefined)).filter((g): g is string => !!g))) cong('facebook', await nguoiTheoDoiFacebook(g));
     // mỗi tài khoản X một bài mới nhất (id bài X tăng dần theo thời gian) → số theo dõi của tác giả
     const tkX = ((await db.execute(sql`SELECT DISTINCT ON (tk) tk, url FROM (SELECT lower(substring(x.value->>'url' from '(?:x|twitter)\.com/([A-Za-z0-9_]+)/status/')) AS tk, x.value->>'url' AS url,
         substring(x.value->>'url' from '/status/([0-9]+)')::numeric AS so FROM xv_may_video v, jsonb_each(coalesce(v.da_dang, '{}'::jsonb)) x

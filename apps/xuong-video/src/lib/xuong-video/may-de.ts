@@ -412,9 +412,12 @@ export const boGachDai = <T,>(v: T): T => {
 };
 export const slugDe =(dang: string, gocId: number, chu: string) => `${dang}-${gocId}-${chu.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').split('-').slice(0, 3).join('-')}`.slice(0, 60);
 
+/** Máy KHÔNG có trang đích (Page cộng đồng: chó mèo, thể thao — 18/12/2026): bài tương tác thuần. Câu này ĐÈ các mô tả trường "invitation to the destination page" /
+ *  "closing lines: brand and site" của khuôn JSON — không có site thì mô hình hay bịa tên miền. Bài ra mang dang.loai 'thuong' (rapDe) → Phòng Nội dung không đòi link. */
+export const KHONG_DICH = 'There is NO website and NO destination page: this is a community Facebook Page. Never mention a website, a domain, a link, an app or a product to buy. Wherever a field asks for an invitation to the destination page, end instead with one short question that invites a comment, and closing lines (ket) invite a comment, a share with a friend or a follow, never a visit.';
 /** Prompt hệ thống: luật chữ chung (giọng người thật, Phòng Nội dung) + mô tả sản phẩm + góc + dạng. */
 export function vanHeThong(sp: SanPhamDe, dang_bai: string): string {
-  return [`You write short social posts for "${sp.nhan}" (${sp.mo_ta}). Destination page: ${sp.link}. ${sp.ngon_ngu === 'vi' ? 'Audience market: Vietnam, Vietnamese.' : 'Audience market: US, English.'}`,
+  return [`You write short social posts for "${sp.nhan}" (${sp.mo_ta}). ${sp.link ? `Destination page: ${sp.link}.` : KHONG_DICH} ${sp.ngon_ngu === 'vi' ? 'Audience market: Vietnam, Vietnamese.' : 'Audience market: US, English.'}`,
     ...(sp.ngon_ngu === 'vi' ? ['LANGUAGE: write every text field (hook, post text, on-screen lines) in natural Vietnamese with full diacritics, even where a field description says English. Only Pexels search queries stay in English.'] : []),
     'Rules (hard): plain human voice, concrete and specific, one useful thing per post; no hype, no superlatives, no hashtags, no em dashes (— or –), never these words: ' + TU_MAY.join(', ') + '.',
     'The hook must come from the ANGLE given (a real thing the audience says or faces), be a question or carry a number, and must not open with the brand name. Do not invent statistics, prices or testimonials.',
@@ -480,7 +483,7 @@ const MO_TA_DANG: Record<string, string> = {
 
 /** Ráp dòng nạp máy từ JSON mô hình trả. Thuần. */
 export function rapDe(o: { sp: SanPhamDe; goc: GocDe; dang_bai: string; mau: MauMayDung; de: z.infer<typeof DeCanhSchema> | z.infer<typeof DeAnhSchema> | z.infer<typeof DeTopSchema> | z.infer<typeof DeLatSchema> | z.infer<typeof DeSoSanhSchema> | z.infer<typeof DeCauNoiSchema> | z.infer<typeof DeGiaSchema> | z.infer<typeof DeLacLoaiSchema> | z.infer<typeof DePollSchema> | z.infer<typeof DeCarouselSchema> | z.infer<typeof DeGiaiThichSchema>; chu: z.infer<typeof ChuDangSchema>; dich?: string | null; hook?: HookQc | null }): DeNapMay & { mau: MauMayDung } {
-  const link = o.dich ?? o.sp.link, mota = o.chu.description.includes(link) ? o.chu.description : `${o.chu.description.trim()} ${link}`;
+  const link = o.dich ?? o.sp.link, mota = !link || o.chu.description.includes(link) ? o.chu.description : `${o.chu.description.trim()} ${link}`;
   const laLink = (o.mau as string) === LAP_LINK;
   const de: Record<string, unknown> = laLink ? { loai: 'bai-link', link, truy: (o.de as unknown as z.infer<typeof DeLinkSchema>).truy }
     : o.mau === 'bai-anh'
@@ -505,7 +508,8 @@ export function rapDe(o: { sp: SanPhamDe; goc: GocDe; dang_bai: string; mau: Mau
   }
   const title = o.hook && loiHook([o.chu.title], o.hook.chu).some((l) => l.includes('thêm con số')) ? o.hook.chu : o.chu.title;
   return { slug: slugDe(o.dang_bai, o.goc.id, (de.tieu_de as string | undefined) ?? (de.tinh_huong as string | undefined) ?? (de.cau_hoi as string | undefined) ?? ((de.cau as { khang_dinh: string }[] | undefined)?.[0]?.khang_dinh) ?? (de.moc as string | undefined) ?? (de.chu as string | undefined) ?? o.goc.ten), chu_de: o.goc.ten, mau: o.mau, de: de as never,
-    dang: { title, description: mota, link, nhom: 'Góc spy', ...(o.mau === 'binh-chon' ? { loai: 'poll', lua: (o.de as z.infer<typeof DePollSchema>).lua, ngay: (o.de as z.infer<typeof DePollSchema>).ngay } : {}), dang_bai: o.dang_bai, goc: { sp: o.goc.sp, id: o.goc.id, loai: o.goc.loai, ten: o.goc.ten }, ...(o.hook ? { hook: { qc: o.hook.id, goc: o.hook.chu, page: o.hook.page, ngay: o.hook.ngay } } : {}), ...(o.sp.book ? { book: o.sp.book } : {}) } as DeNapMay['dang'] };
+    // không trang đích → bài thường (dang.loai 'thuong', không khoá link): Phòng Nội dung cty cham-dang.mjs chặn link trong chữ thay vì đòi link
+    dang: { title, description: mota, ...(link ? { link } : {}), nhom: 'Góc spy', ...(o.mau === 'binh-chon' ? { loai: 'poll', lua: (o.de as z.infer<typeof DePollSchema>).lua, ngay: (o.de as z.infer<typeof DePollSchema>).ngay } : !link ? { loai: 'thuong' } : {}), dang_bai: o.dang_bai, goc: { sp: o.goc.sp, id: o.goc.id, loai: o.goc.loai, ten: o.goc.ten }, ...(o.hook ? { hook: { qc: o.hook.id, goc: o.hook.chu, page: o.hook.page, ngay: o.hook.ngay } } : {}), ...(o.sp.book ? { book: o.sp.book } : {}) } as DeNapMay['dang'] };
 }
 
 /** Kết quả sinh đề: thành công có dòng nạp + tiền; thất bại có lý do + danh sách hook đã loại trong lượt (may-dung.mts cấm cho đề sau). */

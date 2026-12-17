@@ -54,7 +54,8 @@ async function spCua(ma: string) {
   // tên máy là nhãn NỘI BỘ tiếng Việt "<dạng> · <thương hiệu>" — chữ đó vào bài thì kiemDe chặn cả lượt (ExamWeight 0/6 đề, 31/10/2026):
   // tên thương hiệu = đoạn sau "·" không dấu tiếng Việt, không có thì tên miền đích
   const nhanTen = (r[0]?.ten ?? '').split('·').map((x) => x.trim()).reverse().find((x) => x && !CHU_VIET.test(x)) ?? r[0]?.site_dich ?? ma;
-  const lm = LINK_MAY[ma] ?? { link: `https://${r[0]?.site_dich ?? ''}/`, nhan: nhanTen };
+  // máy KHÔNG có trang đích (Page cộng đồng chó mèo / thể thao, 18/12/2026): link rỗng = bài tương tác, không link — trước đây dựng ra "https:///" vào chữ đăng
+  const lm = LINK_MAY[ma] ?? { link: r[0]?.site_dich ? `https://${r[0].site_dich}/` : '', nhan: nhanTen };
   const sp = { ma, ten: r[0]!.ten, ngach: r[0]!.ngach, site: r[0]!.site_dich, link: lm.link, nhan: lm.nhan, mo_ta: r[0]!.muc_dich, ...(lm.book ? { book: lm.book } : {}), ...(r[0]!.phong_cach ? { phong_cach: r[0]!.phong_cach } : {}) };
   return sp;
 }

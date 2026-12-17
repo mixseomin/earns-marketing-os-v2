@@ -787,10 +787,20 @@ def b_chay(d, truoc):
 # Nay: iMac giữ tập gốc tối đa TRAN_TAI phim; tập gốc chỉ CẦN khi phim đang cắt (bước cắt 'dang' / việc cắt đang làm trên máy này) hoặc đã cắt mà chưa soát xong.
 # Bước Nhận tải xong là xoá; bước Cắt tới trần thì dọn rồi chờ, phim trước xong + dọn mới tải phim kế.
 TRAN_TAI = 3
+# TỆP BIẾN MẤT GIỮA CHỪNG (anh 17/12/2026 "sao ko fix ngay"): dòng #7269 phim 242940 chết FileNotFoundError '…/nguon/216076/tap02-chuan.mp4' — luồng cắt
+# 216076 xoá bản -chuan.mp4 đúng lúc luồng khác đang os.walk + getsize / getmtime để dọn. Dọn kho là việc phụ: tệp mất giữa chừng = bỏ qua, không giết bước cắt
+# của phim khác; và mỗi lúc chỉ MỘT luồng dọn.
+def _st(f, ham):
+    try: return ham(f)
+    except FileNotFoundError: return 0
+def _ds(g):
+    try: return os.listdir(g)
+    except (FileNotFoundError, NotADirectoryError): return []
+KHOA_DON = threading.Lock()
 def giu_nguon():
     """phim đang có tập gốc (.mp4) trong ~/.cache/ethopex/nguon trên máy này"""
     g = os.path.join(C, "nguon")
-    return {t for t in (os.listdir(g) if os.path.isdir(g) else []) if t.isdigit() and any(f.endswith(".mp4") for f in os.listdir(os.path.join(g, t)) if os.path.isfile(os.path.join(g, t, f)))}
+    return {t for t in _ds(g) if t.isdigit() and any(f.endswith(".mp4") for f in _ds(os.path.join(g, t)) if os.path.isfile(os.path.join(g, t, f)))}
 def can_nguon():
     """phim còn CẦN tập gốc: dòng chạy đang cắt, hoặc cắt xong mà soát chưa xong; việc cắt đang làm trên máy này"""
     return set(sql(f"""select distinct d.content_id::text from etp.dong_phim d join etp.dong_buoc c on c.dong_id = d.id and c.buoc = 'cat'
@@ -799,6 +809,10 @@ def can_nguon():
                        union select distinct content_id::text from etp.viec where trang_thai = 'dang' and may = '{MAY}' and content_id is not null""").split())
 DON = [0.0]
 def don_dep():
+    if not KHOA_DON.acquire(blocking=False): return   # luồng khác đang dọn
+    try: _don_dep()
+    finally: KHOA_DON.release()
+def _don_dep():
     import shutil
     ds = [l.split("\t") for l in sql("select id, trang_thai, (tao_luc < now() - interval '3 days')::text, content_id from etp.dong_phim").splitlines() if l.count("\t") == 3]
     xong = {int(i) for i, tt, cu, _ in ds if tt == "xong" or (tt in ("dung", "loi", "huy") and cu == "true")}
@@ -807,25 +821,27 @@ def don_dep():
     bo, tong = [], 0
     def xoa(p):
         nonlocal tong
-        tong += sum(os.path.getsize(os.path.join(r, f)) for r, _, fs in os.walk(p) for f in fs if os.path.isfile(os.path.join(r, f)))
+        tong += sum(_st(os.path.join(r, f), os.path.getsize) for r, _, fs in os.walk(p) for f in fs)
         shutil.rmtree(p, ignore_errors=True); bo.append(os.path.basename(p))
     chay = {int(i) for i, tt, _, _ in ds if tt == "chay"}
-    moi_nhat = lambda p_: max([os.path.getmtime(p_)] + [os.path.getmtime(os.path.join(r, f)) for r, _, fs in os.walk(p_) for f in fs])
-    for ten in os.listdir(os.path.join(C, "ra")):
+    moi_nhat = lambda p_: max([_st(p_, os.path.getmtime)] + [_st(os.path.join(r, f), os.path.getmtime) for r, _, fs in os.walk(p_) for f in fs])
+    for ten in _ds(os.path.join(C, "ra")):
         p_ = os.path.join(C, "ra", ten); m = re.fullmatch(r"dp(\d+)(l\w*)?", ten)
         if not os.path.isdir(p_): continue
         if m and int(m.group(1)) in xong: xoa(p_)
         # MỌI LÔ KHÁC (sua-cta.py, thư viện tv…, pm…) 3 ngày không ai ghi → xoá (anh 07/11/2026 "dọn đi + sửa": 212 lô sửa CTA giữ 21 GB vì luật chỉ biết lô dp)
         elif not (m and int(m.group(1)) in chay) and time.time() - moi_nhat(p_) > 3 * 86400: xoa(p_)
-    for ten in os.listdir(os.path.join(C, "nguon")):
+    for ten in _ds(os.path.join(C, "nguon")):
         p_ = os.path.join(C, "nguon", ten)
         if ten.isdigit() and os.path.isdir(p_) and ten not in dung and time.time() - moi_nhat(p_) > 600: xoa(p_)
         elif ten.isdigit() and os.path.isdir(p_):   # phim còn dùng: bản chuẩn hoá -chuan.mp4 đã nằm trong ghep-cuoi.mp4 → bỏ (cat-cuoi-lo dùng lại tệp ghép, không chuẩn hoá lại)
             g = os.path.join(p_, "ghep-cuoi.mp4")
-            for f in os.listdir(p_):
-                if f.endswith("-chuan.mp4") and os.path.exists(g) and os.path.getmtime(g) >= os.path.getmtime(os.path.join(p_, f)) and time.time() - os.path.getmtime(g) > 600:
-                    tong += os.path.getsize(os.path.join(p_, f)); os.remove(os.path.join(p_, f)); bo.append(f"{ten}/{f}")
-    for ten in os.listdir(os.path.join(C, "vx-kc")):
+            for f in _ds(p_):
+                if f.endswith("-chuan.mp4") and os.path.exists(g) and _st(g, os.path.getmtime) >= _st(os.path.join(p_, f), os.path.getmtime) and time.time() - _st(g, os.path.getmtime) > 600:
+                    tong += _st(os.path.join(p_, f), os.path.getsize)
+                    try: os.remove(os.path.join(p_, f)); bo.append(f"{ten}/{f}")
+                    except FileNotFoundError: pass
+    for ten in _ds(os.path.join(C, "vx-kc")):
         p_ = os.path.join(C, "vx-kc", ten)
         if ten.isdigit() and os.path.isdir(p_) and ten in xa: xoa(p_)
     if bo: print(f"[{time.strftime('%H:%M:%S')}] dọn {len(bo)} thư mục · {tong / 1e9:.1f} GB ({', '.join(bo[:12])}{' …' if len(bo) > 12 else ''})", flush=True)
@@ -1234,6 +1250,8 @@ def cho_nap_lai(buoc, tai):
     return "tai" if any(song(th) for th in buoc) else "cho" if song(tai) else "nap"
 
 def tu_kiem():
+    assert _ds("/khong/co/thu-muc") == [] and _st("/khong/co/tep.mp4", os.path.getsize) == 0 and _st("/khong/co/tep.mp4", os.path.getmtime) == 0   # tệp mất giữa chừng không giết bước cắt
+    assert KHOA_DON.acquire(blocking=False); don_dep(); KHOA_DON.release()   # đang có luồng dọn → luồng sau bỏ qua, không đụng kho
     class Th:
         def __init__(s, x): s.x = x
         def is_alive(s): return s.x

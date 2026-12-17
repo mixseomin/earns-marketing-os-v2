@@ -32,7 +32,7 @@ try {
   const giay = Math.round(cau.DAI * 100) / 100, q = tap.nguon_qc, link = `https://anglebrief.net/?utm_source=facebook&utm_medium=social&utm_campaign=${tap.mau}&utm_content=${tap.id}`;
   const nap = [{ slug: tap.id, chu_de: tap.tieu_de, mau: 'video-ngoai', nen_url: nenPexels,
     de: { loai: 'video-ngoai', video_url: u[ten], giay, khung: K.map((x) => u[x]), soat: S.map((x) => u[x]), tom_tat: tap.tieu_de },
-    dang: { title: tap.tieu_de, description: `${moTa}\n\n${link}`, link, mau: tap.mau, goc: tap.goc, ...(q ? { hook: { qc: q.library_id, goc: tap.cau[1]?.canh?.khoanh ?? tap.cau[0].chu, ngay: q.ngay, page: q.page } } : {}) } }];
+    dang: { title: tap.tieu_de, description: `${moTa}\n\n${link}`, link, mau: tap.mau, goc: tap.goc, ...(tap.hook ? { hook: tap.hook } : q ? { hook: { qc: q.library_id, goc: tap.cau[1]?.canh?.khoanh ?? tap.cau[0].chu, ngay: q.ngay, page: q.page } } : {}) } }];   // tap.hook: mẫu site (mau-site.mjs) mang sẵn câu móc QC
   writeFileSync(join(TAM, 'nap.json'), JSON.stringify(nap)); execFileSync('scp', ['-q', join(TAM, 'nap.json'), `${BOX}:${bt}/nap.json`]);
   console.log(tsx(`scripts/may-dung.mts --may ${MAY} --nap < ${bt}/nap.json`).trim().split('\n').pop());
   console.log(tsx(`scripts/may-dung.mts --may ${MAY} --xuat ${tap.id}`).trim().split('\n').pop());

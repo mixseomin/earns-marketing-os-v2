@@ -1,11 +1,14 @@
 #!/usr/bin/env node
 // tra-repo-ok: dán keo nội bộ — chụp trang = Playwright của courseforge-demo như qc-brief/chup-site.mjs, quay = qc-brief/dung.mjs, nạp = qc-brief/nap.mjs, lối box3 = lich-su/box3.mjs
 // SINH TẬP TỰ ĐỘNG cho 3 mẫu "dựng từ trang thật" của máy anglebrief (anh 17/12/2026: "Random 4 loại" — lam-tap.mjs bốc ngẫu nhiên mẫu mỗi tập, mẫu nào khác
-// ad-breakdown thì gọi tệp này). 0₫: không AI, không giọng — chữ + số + hook đều đọc từ anglebrief.net lúc chạy, toạ độ đo từ DOM (không gõ tay như bản thử 19/11).
+// ad-breakdown thì gọi tệp này). Không giọng; chữ AI duy nhất là tiêu đề (~100₫) — số + hook trên màn đọc từ anglebrief.net lúc chạy, toạ độ đo từ DOM (không gõ tay như bản thử 19/11).
 //   node scripts/qc-brief/mau-site.mjs <site-showreel|poster-trailer|ui-promo> [--ngach <slug>] [--xem] [--khong-nap]
 //     --xem: chụp + in tập, không dựng · --khong-nap: dựng mp4, không nạp máy đăng
 // Mỗi tập một NGÁCH (guide/report) chưa dùng cho mẫu đó (slug qc-brief-<mẫu>-<ngách> trong xv_may_video); hết ngách thì quay vòng.
 // Nền = ảnh Pexels của chính guide đó (nguồn: spy-on-tc ban/bai/anh/NGUON.txt) — luật "nền lớn = ảnh thật" + Phòng Nội dung đòi nen_url Pexels.
+// TIÊU ĐỀ = câu móc QC thật (luật Phòng Nội dung 8, anh 31/10/2026): bốc một câu chưa dùng trong kho hook của máy (may-dung --kho-hook: QC chạy lâu nhóm #4668),
+// AI (Sonnet qua cổng nhà, ~100₫) viết tiêu đề bám câu đó cho đúng ngách + nội dung tập, máy soát bằng chính bộ luật hook-qc.mjs của Phòng Nội dung (giữ ≥ 35% chữ,
+// không số, không cùng khung với 80 tên gần nhất của máy) — sai thì đưa lỗi cho AI viết lại (3 lượt). Ghi tap.hook → nap.mjs → dang.hook.
 // Chạy trên iMac (box cấm trình duyệt).
 import { createRequire } from 'node:module';
 import { spawnSync, execFileSync } from 'node:child_process';
@@ -14,6 +17,9 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { sqlBox } from '../lich-su/box3.mjs';
 import { MAY, GOC, MAU_SITE } from './chung.mjs';
+import { khoHook } from '../lich-su/hook-kenh.mjs';
+import { loiHook, khuonTrung, sachHook, CHU_VIET } from '../../src/lib/xuong-video/hook-qc.mjs';
+import { goiAi, MO_HINH } from '../../../../packages/cong-ai/index.mjs';
 
 const DIR = dirname(fileURLToPath(import.meta.url)), KHO = `${process.env.HOME}/.cache/qc-brief`, SITE = 'https://anglebrief.net';
 const NGUON_ANH = `${process.env.HOME}/Me/GitHub/spy-on-tc/ban/bai/anh/NGUON.txt`;
@@ -36,7 +42,8 @@ if (!guides.length) throw new Error('sitemap anglebrief.net không có guide nà
 const daDung = new Set(sqlBox(`SELECT coalesce(string_agg(v.slug, ','), '') FROM xv_may_video v JOIN xv_may m ON m.id = v.may_id WHERE m.ma = ${q1(MAY)} AND v.slug LIKE ${q1(`qc-brief-${mau}-%`)};`).split(',').filter(Boolean));
 const ngach = arg('ngach') ?? (tron(guides.filter((n) => !daDung.has(`qc-brief-${mau}-${n}`))) || tron(guides));
 if (!guides.includes(ngach)) throw new Error(`ngách ${ngach} không có guide + ảnh Pexels${mau === 'ui-promo' ? ' + report' : ''}`);
-const id = daDung.has(`qc-brief-${mau}-${ngach}`) ? `qc-brief-${mau}-${ngach}-${homNay}` : `qc-brief-${mau}-${ngach}`;
+// --ngach chỉ định = làm lại đúng tập đó (nạp cùng slug là cập nhật đè); máy tự chọn mà ngách đã dùng hết thì thêm ngày cho slug mới
+const id = !arg('ngach') && daDung.has(`qc-brief-${mau}-${ngach}`) ? `qc-brief-${mau}-${ngach}-${homNay}` : `qc-brief-${mau}-${ngach}`;
 
 // ---------- 2. số liệu trang chủ (đọc lúc chạy — không chép số cũ) ----------
 const home = bo(await lay(`${SITE}/`));
@@ -85,7 +92,7 @@ try {
     const o = hooks.slice(0, 3).map((e) => [Math.round((e.y - hk3.y) * DPR), Math.round(e.h * DPR)]), cu = o.map(([y]) => kepCuon(y - 550, hk3.cao, KHUNG_DT));
     const conv = Number(so[1].replace(/,/g, '')), qc = so[2];
     tap = { ...chung, trang: 'showreel.html', nguon: `${SITE}/guides/${ngach}-ad-hooks + ${SITE}/ (chụp + đo DOM ${homNay})`,
-      tieu_de: `${TEN} ads: what ${so[1]} buyer conversations say to test first`,
+      su_that: `Shows AngleBrief's free ${TEN} ad guide inside a phone: ${so[1]} real buyer conversations read${qc ? ` plus ${qc} competitor ads` : ''}, ${hooks.length} hooks to test${nBuyer ? `, ${nBuyer} buyer types` : ''}, the doubts to answer. The guide is free.`,
       mo_ta: `We read ${so[1]} buyer conversations${qc ? ` and ${qc} competitor ads` : ''} in the ${ten} niche to see who buys, what makes them hesitate and which hooks are worth testing. The full ${ten} guide with ${hooks.length} hooks is free on AngleBrief.`,
       tai_san: { ...chung.tai_san, anh: { tren: tren.f, hook: hk3.f, home: homeA.f } },
       cau: [
@@ -102,7 +109,7 @@ try {
     const anh = Object.fromEntries(ds.map((g) => [g.n, taiAnh(g.n)]));
     const tenDs = ds.slice(1).map((g) => chuNho(g.ten));
     tap = { ...chung, trang: 'trailer.html', nhac: 'manh', nguon: `Số + giá: ${SITE}/ (đọc ${homNay}). Ảnh + hook: guide ${ds.map((g) => g.n).join(', ')} (nguyên văn).`,
-      tieu_de: `Stop guessing what makes ${ten} buyers click`,
+      su_that: `Poster-style trailer for AngleBrief: buyer research across ${SO.ngach} niches (${ds.map((g) => g.ten).join(', ')} and more), real buyer conversations read, hooks quoted from real guides, reports $${SO.gia} one-time, ${SO.hoan}-day refund. Main niche of this video: ${TEN}.`,
       mo_ta: `AngleBrief reads real buyer conversations across ${SO.ngach} niches, from ${ten} to ${tenDs.slice(0, -1).join(', ')} and ${tenDs.at(-1)}, and turns them into hooks you can test. Reports from $${SO.gia}, one-time, with a ${SO.hoan}-day refund.`,
       tai_san: { ...chung.tai_san, anh },
       cau: [
@@ -127,7 +134,7 @@ try {
     const px = (e, y) => [Math.round(e.x * DPR), y ?? Math.round(e.y * DPR), Math.round(e.w * DPR), Math.round(e.h * DPR)];
     const vien = `Running ${TEN} ads?|See what makes buyers click.`;
     tap = { ...chung, trang: 'ui.html', nguon: `Ảnh chụp + toạ độ đo DOM ${homNay}: ${SITE}/ (nút Browse reports), /reports (thẻ ${ngach}), /r/${ngach} (nút ${nut.chu.trim()}).`,
-      tieu_de: `The ${TEN} buyer report: who buys, why they hesitate, what to test`,
+      su_that: `Screen walkthrough of anglebrief.net: homepage, the reports list, the ${TEN} buyer report (who buys, why they hesitate, hooks to test), then the Get the report button ($${SO.gia} one-time, ${SO.hoan}-day refund).`,
       mo_ta: `Pick your niche, open the report and see the buyer types, doubts and hooks behind the ${ten} market. Built from real buyer conversations, $${SO.gia} one-time with a ${SO.hoan}-day refund.`,
       tai_san: { ...chung.tai_san, anh: { home: homeA.f, reports: rep.f, report: repA.f } },
       cau: [
@@ -142,6 +149,39 @@ try {
   }
 } finally { if (trinh) await trinh.b.close(); }
 
+// ---------- 3b. câu móc QC thật + tiêu đề AI ----------
+const K = khoHook(MAY), khoa = (s) => sachHook(s).replace(/\p{Extended_Pictographic}/gu, '').replace(/\s+/g, ' ').trim();
+const daHook = new Set([...(K.da_dung ?? []).map(String), ...sqlBox(`SELECT coalesce(string_agg(v.dang->'hook'->>'qc', ','), '') FROM xv_may_video v JOIN xv_may m ON m.id = v.may_id WHERE m.ma = ${q1(MAY)} AND v.slug <> ${q1(id)};`).split(',').filter(Boolean)]);
+const LA_TINH = (s) => !/[\u0370-\u03FF\u0400-\u052F\u0590-\u06FF\u0900-\u0DFF\u0E00-\u0E7F\u3040-\u30FF\u3400-\u9FFF\uAC00-\uD7AF]/.test(s);
+const ungHook = [...(K.qc_goc ?? []), ...(K.nhom ?? [])].map((h) => ({ ...h, goc: khoa(h.chu) })).filter((h) => h.goc.length >= 15 && h.goc.length <= 110 && !/\d/.test(h.goc) && LA_TINH(h.goc));
+const moiHook = ungHook.filter((h) => !daHook.has(String(h.id)));
+if (!ungHook.length) throw new Error(`kho hook ${MAY} rỗng (may-dung --kho-hook)`);
+const tenGan = sqlBox(`SELECT coalesce(json_agg(t), '[]') FROM (SELECT v.dang->>'title' AS t FROM xv_may_video v JOIN xv_may m ON m.id = v.may_id WHERE m.ma = ${q1(MAY)} AND v.slug <> ${q1(id)} AND v.dang->>'title' IS NOT NULL ORDER BY v.id DESC LIMIT 80) x;`);
+const khac = JSON.parse(tenGan || '[]').filter(Boolean);
+const loiTen = (ten_, h) => { const l = [...loiHook([ten_], h.goc)];
+  if (ten_.length < 25 || ten_.length > 100) l.push(`length ${ten_.length}, must be 25-100 characters`);
+  if (/\d/.test(ten_)) l.push('no digits at all'); if (/[—–]/.test(ten_)) l.push('no em dash or en dash'); if (CHU_VIET.test(ten_)) l.push('English only');
+  if (!/[?!]/.test(ten_)) l.push('needs a "?" or "!"'); if (!new RegExp(TEN.split(/\s+/)[0], 'i').test(ten_)) l.push(`must name the niche "${TEN}"`);
+  const k = khuonTrung(ten_, khac); if (k) l.push(`same skeleton as an existing channel title ("${k}"), write a structurally different title`); return l; };
+const hooks5 = xao((moiHook.length ? moiHook : ungHook).sort((a, b) => (b.ngay ?? 0) - (a.ngay ?? 0)).slice(0, 8)).slice(0, 5);
+const SYS = `You write ONE title for a short vertical video posted by AngleBrief (buyer research reports for advertisers) on Facebook.
+Build the title on ONE hook from the HOOK LIST (opening lines of real long-running ads): keep its core phrase intact (same words, same order) and at least 40% of its words, then tie it to this video's niche. It must read as natural English.
+Hard rules: 25-100 characters. Include "?" or "!". No digits. No dashes, no emoji, no hashtags. Name the niche. Never claim results, numbers or facts not in VIDEO FACTS. Structurally different from every RECENT TITLE (different opening and sentence shape, never 5+ words in a row from one).
+Return JSON {"chon": <hook index>, "title": "<title>"}.`;
+const tinAi = `VIDEO FACTS\n${tap.su_that}\n\nHOOK LIST\n${hooks5.map((h, i) => `${i}. "${h.goc}"`).join('\n')}\n\nRECENT TITLES\n${khac.slice(0, 40).map((x) => `- ${x}`).join('\n')}`;
+let viet = null, loiCuoi = '', chi = 0, mo = null;
+for (let lan = 0; lan < 3 && !viet; lan++) {
+  const r = await goiAi({ viec: `anglebrief-tieu-de-${mau}`, model: MO_HINH.sonnet, system: SYS, noi_dung: loiCuoi ? `${tinAi}\n\nYour previous title failed: ${loiCuoi}. Fix it.` : tinAi, max_tokens: 400,
+    schema: { type: 'object', required: ['chon', 'title'], properties: { chon: { type: 'integer' }, title: { type: 'string' } } } }, { lan: 2 });
+  chi += Number(r.chi_usd) || 0; mo = r.model;
+  const kq = typeof r.kq === 'string' ? JSON.parse(r.kq.slice(r.kq.indexOf('{'), r.kq.lastIndexOf('}') + 1)) : r.kq, h = hooks5[kq?.chon], ten_ = String(kq?.title ?? '').trim();
+  if (!h) { loiCuoi = 'bad hook index'; continue; }
+  const l = loiTen(ten_, h); if (l.length) { loiCuoi = `"${ten_}": ${l.join('; ')}`; continue; }
+  viet = { title: ten_, h };
+}
+if (!viet) { console.log(`⚠ ${MAY} [${mau}]: AI viết tiêu đề hỏng 3 lần — ${loiCuoi}`); process.exit(1); }
+tap.tieu_de = viet.title; tap.hook = { qc: String(viet.h.id), goc: viet.h.goc, ngay: viet.h.ngay, page: viet.h.page };
+tap.may_viet = { model: mo, luc: new Date().toISOString(), chi_usd: chi };
 if (/[—–]/.test(JSON.stringify([tap.tieu_de, tap.mo_ta]))) throw new Error('chữ đăng có gạch dài (luật chữ public)');
 if (co('xem')) { console.log(JSON.stringify(tap, null, 1)); process.exit(0); }
 
@@ -151,4 +191,4 @@ const chay = (f, args) => { const r = spawnSync(process.execPath, [join(DIR, f),
 const d = chay('dung.mjs', [tep]);
 if (co('khong-nap')) { console.log(`✓ dựng ${id} (chưa nạp): ${d.at(-1)}`); process.exit(0); }
 const n = chay('nap.mjs', [tep, tap.mo_ta]);
-console.log(`✓ tập mới ${MAY} [${mau}]: "${tap.tieu_de}" · ngách ${ngach} · 0₫ · ${n.at(-1)}`);
+console.log(`✓ tập mới ${MAY} [${mau}]: "${tap.tieu_de}" · ngách ${ngach} · hook QC ${tap.hook.page} ${tap.hook.ngay} ngày · chữ $${chi.toFixed(4)} · ${n.at(-1)}`);

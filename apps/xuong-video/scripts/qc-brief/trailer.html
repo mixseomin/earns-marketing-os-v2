@@ -35,11 +35,11 @@ function anh(k, cx, cy, w, h, goc, the) {   // ảnh dán như poster: viền tr
 const VE = {
   dap(s, q, t) { // mỗi phách một chữ, nền đảo cobalt / mực
     const i = Math.min(s.c.chu.length - 1, Math.floor(q / BEAT)), w = s.c.chu[i], nen = (i + (s.c.dao ? 1 : 0)) % 2 ? MUC : COB;
-    x.fillStyle = nen; x.fillRect(0, 0, W, H); const p = (q % BEAT) / BEAT, k = 1.25 - 0.25 * ra(p * 4);
+    nenAnh(nen); const p = (q % BEAT) / BEAT, k = 1.25 - 0.25 * ra(p * 4);
     x.save(); x.translate(W / 2, H / 2); x.rotate(i % 2 ? 0.05 : -0.05); x.scale(k, k); const co = vua(w, 980, 330); x.textAlign = 'center';
     x.fillStyle = w.endsWith('.') ? CAM : '#fff'; x.fillText(w, 0, co * 0.36); x.restore(); x.textAlign = 'left';
     bang(s.c.bang || 'ANGLEBRIEF', 1680, nen === COB ? MUC : COB, '#fff', t, 260, 0.05); },
-  buoc(s, q, t) { x.fillStyle = s.c.nen === 'muc' ? MUC : COB; x.fillRect(0, 0, W, H);
+  buoc(s, q, t) { nenAnh(s.c.nen === 'muc' ? MUC : COB);
     x.save(); x.font = '520px AB'; x.lineWidth = 6; x.strokeStyle = 'rgba(255,255,255,.35)'; x.strokeText(s.c.so, 30 - q * 30, 560); x.restore();
     const co = vua(s.c.chu, 980, 120); x.fillStyle = '#fff'; s.c.chu.split('|').forEach((d, i) => { x.save(); const p = ra((q - i * 0.12) / 0.3); x.translate((1 - p) * -600, 0); x.font = `${co}px AB`; x.fillText(d, 50, 700 + i * co * 1.05); x.restore(); });
     (s.c.anh || []).forEach((k, i) => { const p = ra((q - 0.25 - i * BEAT / 2) / 0.3); if (p <= 0) return; const n = s.c.anh.length, cot = i % 2, hang = Math.floor(i / 2);

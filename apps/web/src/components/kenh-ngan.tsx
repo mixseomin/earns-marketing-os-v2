@@ -175,7 +175,7 @@ function NganKenh({ k, onClose }: { k: KenhSp; onClose: () => void }) {
           {k.so?.muc_tieu && <O k="Mục tiêu">{k.so.muc_tieu}</O>}
           <O k="Tập đã làm">{so(k.tap)}</O>
           <O k="Đã đăng">{so(k.daDang)}</O>
-          <O k="Người theo dõi">{so(k.nguoiDk)}{k.theoDoi && Object.keys(k.theoDoi).length > 0 && <span style={{ color: 'var(--fg-3)' }}> · {Object.entries(k.theoDoi).map(([n, c]) => `${n} ${so(c)}`).join(' · ')}</span>}</O>
+          <O k="Người theo dõi">{so(k.nguoiDk)}{k.theoDoi && Object.keys(k.theoDoi).length > 0 && <span style={{ color: 'var(--fg-3)' }}> · {Object.entries(k.theoDoi).map(([n, c]) => `${n} ${so(c)}`).join(' · ')}</span>}{(k.theoDoiAn ?? []).length > 0 && <span style={{ color: 'var(--fg-3)' }}> · {k.theoDoiAn!.map((n) => `${n} ẩn số`).join(' · ')}</span>}</O>
           <O k="Lượt xem">{so(k.xem)}</O>
         </Luoi>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>

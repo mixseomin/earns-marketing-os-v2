@@ -309,7 +309,12 @@ def b_cat(d):
     # FIX / Huỷ bước trong lúc chờ → thoát ngay (13/12/2026 dòng #7251: vòng chờ không nhìn cờ, FIX đứng sau nó tới hết giờ bước 70 phút)
     while (tt := sql(f"select trang_thai from etp.viec where lo = '{lo}' and (trang_thai = 'cho' or (trang_thai = 'dang' and may is distinct from '{MAY}')) order by id desc limit 1")) and time.time() - t0 < dict(BUOC)["cat"] \
             and not sql(f"select 1 from etp.dong_buoc where dong_id = {d['id']} and buoc = 'cat' and (fix or huy)"):
-        sql(f"update etp.dong_buoc set nhip = now(), ghi = {s('máy khác đang cắt lô này — chờ kết quả' if tt == 'dang' else 'máy này lỗi kỹ thuật — lô đã trả về hàng chung, chờ máy khác (HP / VPS) cắt lại')} where dong_id = {d['id']} and buoc = 'cat'"); time.sleep(30)
+        # MÁY KHÁC TRẢ LÔ VỀ MÀ iMAC CHƯA HỎNG LÔ NÀY → iMac cắt ngay (anh 17/12/2026 "sửa đi. đừng có đợi": 16–17/12 HP trả 52 lô "không ra đoạn nào",
+        # dòng đứng chờ "máy khác (HP / VPS)" — VPS đã bỏ — tới hạn 70 phút, 35 phiếu Plan Tạo mới chết). tho.xong tự chuyển 'loi' khi hết máy nhận.
+        if tt == "cho" and sql(f"select 1 from etp.viec where lo = '{lo}' and trang_thai = 'cho' and not coalesce(du_lieu->'may_hong', '[]'::jsonb) ? '{MAY}' limit 1"):
+            sql(f"update etp.dong_buoc set nhip = now(), ghi = {s('máy khác trả lô về — iMac cắt lại ngay')} where dong_id = {d['id']} and buoc = 'cat'")
+            rc, out = chay_tien_trinh(d["id"], "cat", ["python3", os.path.join(R, "tho.py"), "--lo", lo, "--so-tho", "1"], max(300, int(dict(BUOC)["cat"] - (time.time() - t0) - 60))); continue
+        sql(f"update etp.dong_buoc set nhip = now(), ghi = {s('máy khác đang cắt lô này — chờ kết quả' if tt == 'dang' else 'lô đã trả về hàng chung, chờ máy thợ khác cắt lại')} where dong_id = {d['id']} and buoc = 'cat'"); time.sleep(30)
     kq = json.loads(sql(f"select coalesce(ket_qua, '[]'::jsonb)::text || chr(9) || coalesce(loi, '') from etp.viec where lo = '{lo}' order by id desc limit 1").split("\t")[0] or "[]")
     loi = sql(f"select coalesce(loi, '') from etp.viec where lo = '{lo}' order by id desc limit 1")
     ok = [x for x in kq if x.get("file") and not x.get("loi") and os.path.exists(x["file"])]

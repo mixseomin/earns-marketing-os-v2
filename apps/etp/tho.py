@@ -5,7 +5,7 @@ Nhận việc từ hàng đợi etp.viec trên box3 (for update skip locked → 
   loai = cat: tải tập (tai-tap.py) → cat-cuoi-lo.py một phim (so_ban góc, kèm tờ soát) → máy khác iMac thì rsync đoạn cắt + tờ soát về iMac ~/.cache/ethopex/ra/<lô>/
 Lỗi kỹ thuật (loi_ky_thuat.py) → trả việc về hàng chờ, tối đa 3 lần; lỗi nội dung → xong kèm lỗi.
 Dùng: tho.py [--so-tho 2] [--lo <mã lô>]"""
-import json, os, socket, subprocess, sys, threading, time
+import json, os, re, socket, subprocess, sys, threading, time
 from concurrent.futures import ThreadPoolExecutor
 R = os.path.dirname(os.path.abspath(__file__)); E = os.path.join(R, "..", "xuong-video", "scripts", "ethopex")
 sys.path.insert(0, E); import loi_ky_thuat as LK
@@ -59,9 +59,17 @@ def nhan(lo):
                returning json_build_object('id', id, 'loai', loai, 'lo', lo, 'content_id', content_id, 'du_lieu', du_lieu, 'lan_thu', lan_thu)""")
     return json.loads(j) if j else None
 
+# CÒN MÁY NHẬN KHÔNG (anh 17/12/2026 "sửa đi"): "≤ số máy thợ → luôn còn máy nhận" sai từ khi bỏ VPS — 52 lô 16–17/12 HP trả lại, iMac đã hỏng / đang chờ
+# → lô đứng 'cho' không máy nào được nhận, dòng phim chờ tới hạn 70 phút rồi Mạnh huỷ. Máy thợ sống = máy đã nhận việc cắt trong 2 ngày.
+MAY_SONG_SQL = "select coalesce(string_agg(distinct may, ' '), '') from etp.viec where loai = 'cat' and may is not null and bat_dau > now() - interval '2 days'"
+def con_may(hong, song, may):
+    """hàm thuần: máy đã hỏng lô này (kể cả máy đang trả) · máy thợ đang sống → còn máy nào nhận được lô không"""
+    return bool(set(song) - set(hong) - {may})
+
 def xong(v, ket_qua, loi=None):
     kq = json.dumps(ket_qua, ensure_ascii=False).replace("$K$", "")
-    if loi and LK.ky_thuat(loi) is True and v["lan_thu"] < 3:   # lỗi kỹ thuật → về hàng chờ cho MÁY KHÁC: máy này ghi vào may_hong, nhan() không đưa lại cho nó
+    yt = bool(re.search(r"(youtube\.com|youtu\.be)/", (v.get("du_lieu") or {}).get("url") or ""))   # phim YouTube: Mac nhận lại kể cả đã hỏng (tho.nhan)
+    if loi and LK.ky_thuat(loi) is True and v["lan_thu"] < 3 and (yt or con_may((v.get("du_lieu") or {}).get("may_hong") or [], sql(MAY_SONG_SQL).split(), MAY)):   # lỗi kỹ thuật → về hàng chờ cho MÁY KHÁC: máy này ghi vào may_hong, nhan() không đưa lại cho nó
         # (07/11/2026: phim 92980 quá giờ 3 lần liền cùng trên HP, 45 phút mất trắng mỗi lần). Tối đa 3 lần thử ≤ số máy thợ (iMac, HP, VPS) → luôn còn máy nhận.
         sql(f"update etp.viec set trang_thai = 'cho', may = null, loi = $L${str(loi)[:300]}$L$, du_lieu = jsonb_set(coalesce(du_lieu, '{{}}'::jsonb) - 'nhip', '{{may_hong}}', coalesce(du_lieu->'may_hong', '[]'::jsonb) || to_jsonb('{MAY}'::text)) where id = {v['id']}"); return "tra_lai"
     # 'loi' khi KHÔNG có đoạn dùng được (07/11/2026: #270 #273 ra 0 đoạn, ket_qua chỉ chứa dòng lỗi mà vẫn ghi 'xong' → bảng máy thợ đếm như việc đạt)
@@ -144,6 +152,8 @@ def don_ton(goc=C, gio=3):
             n += sum(os.path.getsize(os.path.join(g, f)) for g, _, ts in os.walk(d) for f in ts if os.path.isfile(os.path.join(g, f))); _xoa(d); so += 1
     return so, n
 def tu_kiem():
+    assert con_may([], ["Tuans-iMac", "may-cao-nha"], "may-cao-nha") and not con_may(["Tuans-iMac"], ["Tuans-iMac", "may-cao-nha"], "may-cao-nha")
+    assert not con_may([], ["may-cao-nha"], "may-cao-nha") and con_may(["may-cao-vn"], ["Tuans-iMac", "may-cao-nha"], "may-cao-nha")
     import tempfile
     with tempfile.TemporaryDirectory() as g:
         cu = time.time() - 5 * 3600

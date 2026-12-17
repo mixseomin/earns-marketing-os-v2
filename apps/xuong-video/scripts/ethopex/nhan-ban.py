@@ -9,6 +9,7 @@ Chạy trên box3 (khoá ở studio):
   python3 nhan-ban.py <camp_gốc> --that [--luat "…"] [--ai "…"]   → tạo, đọc lại, ghi nhật ký (ethopex_nhat_ky)
     Clone GIỮ NGUYÊN creative gốc tới trần tran_trung camp chạy / đoạn (28/10/2026), đủ trần mới đổi creative khác cùng phim; mọi camp mới / clone chỉ dùng creative máy chấm SẠCH; chỉ clone camp gốc
     có ngân sách ≥ etp.cau_hinh.nb_ns_goc ($9, anh 06/11/2026; 25/10–06/11 = chạm trần tran_camp).
+  python3 nhan-ban.py <camp_khuôn> --pmax --creative <id> --content <id> --ten "<tên>" [--that …]   → camp MỚI kiểu PMAX (không sàn ROAS) $1 cho creative mới — nhánh riêng, anh 17/12/2026
   python3 nhan-ban.py <camp_khuôn> --creative <id> --content <id> --ten "<tên>" [--that …]   → camp MỚI cho creative khác trên khuôn camp đó
     (creative phải qua trước kiem-studio.sh + kiem-thoai-creative.sh; khuôn phải cùng ngôn ngữ với phim)
   python3 nhan-ban.py <camp_gốc> --thang <$> --that …   → THANG NHÂN BẢN bộ 2 (anh 25/10/2026): bản mới ở bậc ngân sách cao hơn camp gốc
@@ -713,12 +714,17 @@ def main(a):
     # DÀN MỨC (anh 26/11/2026 "Sửa từ gốc để đa dạng level ROAS"): --roas dan / mặc định → mức chọn ĐÚNG lúc tạo bằng etp.muc_roas (cong.muc_roas — mức sổ hoi_cho.muc
     # ít camp ★ ROAS nhất của phim), không còn mức cứng 1; --roas <số> (anh chỉnh tay / khối etp.ke_cr) giữ nguyên số anh đặt
     r_ = lay("--roas")
-    dan = r_ == CONG.ROAS_DAN or (moi and r_ is None and not thang and "--hoi-cho" not in a)
+    # NHÁNH PMAX (anh 17/12/2026 "tách nhóm lên camp kiểu pmax … là một nhánh độc lập … có định mức riêng" · "Camp tạo kiểu cũ phải luôn từ $1" · "chỉ áp dụng cho lên camp mới"):
+    # --pmax = camp MỚI từ creative mới trên khuôn, KHÔNG sàn ROAS (chiến lược thầu của khuôn), luôn $CONG.NS_PMAX. Chỉ đi cùng --creative; không --roas / --thang / --ns.
+    pmax = "--pmax" in a
+    if pmax and (not moi or r_ is not None or thang or lay("--ns") or "--hoi-cho" in a): raise SystemExit("--pmax chỉ đi cùng --creative + --content + --ten, không kèm --roas / --thang / --ns / --hoi-cho")
+    dan = r_ == CONG.ROAS_DAN or (moi and r_ is None and not thang and "--hoi-cho" not in a and not pmax)
     if dan and not (moi and moi["content"]): raise SystemExit("--roas dan chỉ đi cùng --creative + --content (mức dàn theo phim)")
     roas = CONG.muc_roas(moi["content"]) if dan else float(r_) if r_ else None
     # NGÂN SÁCH ANH CHỈNH cho bản không bid / sang bộ khác (anh 22/11/2026 "Ngân sách cho điều chỉnh"): chỉ khi anh bấm tay (vé), $1–20 nguyên; thiếu = CONG.NS_MOI ($5 mọi camp mới, anh 25/11/2026)
     ns_tay = int(float(lay("--ns"))) if lay("--ns") and roas is None and not thang else None
     if ns_tay is not None and not (anh and 1 <= ns_tay <= 20): raise SystemExit("--ns cho bản không bid / sang bộ khác chỉ đi cùng vé thao tác tay, $1–20")
+    if pmax: ns_tay = CONG.NS_PMAX
     hoi_cho = "--hoi-cho" in a   # ĐỢT LÊN HỒI CHỢ (anh 18/11/2026, apps/etp/hoi_cho.py): nhân bản BÀI CŨ của camp từng lãi trước đợt sụt — gốc tắt vẫn được, BẮT BUỘC bài cũ
     if roas is not None:
         if thang or hoi_cho: raise SystemExit("--roas không đi kèm --thang / --hoi-cho")

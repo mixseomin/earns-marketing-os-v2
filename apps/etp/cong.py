@@ -302,6 +302,7 @@ def phim_chan_len():
 # dùng LẠI bài đăng của camp gốc (Use existing post, ad chỉ mang effective_object_story_id) — từ 25/11/2026 cùng mức NS_MOI như mọi camp mới.
 # NB $10 (anh 22/11/2026, Dol "Camp dup ra, anh có thể để luôn budget ~ 10$ thử" — anh: "duyệt nb vào $10 luôn ko cần nắp"): bản nhân dùng bài cũ lên thẳng $10;
 # nắp camp trẻ / nắp ROI 3 ngày chỉ áp lệnh TĂNG, không áp mức khởi điểm của bản nhân. Camp mới từ creative vẫn $1.
+NS_PMAX = 1   # CAMP MỚI KIỂU PMAX (không sàn ROAS) LUÔN $1 (anh 08/11/2026 "Ai cho mày lên camp mới ngân sách hơn $1" · 17/12/2026 "Camp tạo kiểu cũ phải luôn từ $1"); tăng theo thang
 NS_MOI = int(_BL["camp_moi"]["ns"])   # CAMP MỚI ĐỀU $5 (anh 25/11/2026 "các camp mới đều bắt đầu từ $5") — sổ luật chung camp_moi.ns, thay $1 camp mới / $10 nhân bản bài cũ
 TRAN_TUYET = 30   # trần tuyệt đối $/camp/ngày (anh 14/11/2026) — kiem() chặn trước mọi miễn trừ
 # VÉ THAO TÁC TAY (anh 18/11/2026 "kiểm soát tuyệt đối" — thay cho chữ ai / cờ anh_bam: 17/11 dòng phim gọi nhan-ban --tay lọt 91 camp, 18/11 máy AT ghi ai
@@ -732,6 +733,8 @@ def kiem(viec, camp_id=None, ns_moi=None, ns_cu=0, bo=None, content_id=None, ngo
             return f"mùa lễ Mỹ: khoá tăng bậc ({(ch.get('mua_le') or {}).get('ly_do') or '25–30/11'}) — giảm / tắt / camp mới vẫn chạy (etp.cau_hinh.mua_le, apps/etp/mua_le.py)"
         # CAMP MỚI = $1 (anh 08/11/2026: "Ai cho mày lên camp mới ngân sách hơn $1" · "AB test vẫn phải đi từ $1. Nếu khác thì phải xin phép"): tạo camp / nhân bản thường
         # (kể cả camp A/B, clone sang bộ khác) gửi ngân sách > $1 → chặn. Miễn: camp ROAS (roas=True, loại anh duyệt 26/10/2026) · bản thang (bac=True, thang nhân bản anh duyệt 25/10/2026)
+        if viec == "tao_camp" and not roas and not bac and ns_moi is not None and float(ns_moi) > NS_PMAX:
+            return f"camp mới kiểu Pmax (không sàn ROAS) bắt đầu ${NS_PMAX} — đang gửi ${float(ns_moi):g} (anh 17/12/2026 \"Camp tạo kiểu cũ phải luôn từ $1\"); ngân sách khác chỉ bằng nút anh bấm"
         if viec in ("tao_camp", "nhan_ban") and not roas and not bac and ns_moi is not None and float(ns_moi) > NS_MOI:
             return f"camp mới bắt đầu ${NS_MOI} — đang gửi ${float(ns_moi):g} (anh 25/11/2026 \"các camp mới đều bắt đầu từ $5\"); ngân sách khác chỉ bằng nút anh bấm"
         # NẮP ROI 3 NGÀY (Dol 09/11/2026): camp thường tăng lên $X mà X > trần của dải ROI 3 ngày khép → chặn; camp ★ ROAS không áp; camp đang chạy không bị hạ (chỉ chặn tăng)
@@ -954,6 +957,7 @@ def _tu_kiem():
                                                                        "ad_groups": [{"source_payload": g or {"name": ten + " · adset"}}]}}
     assert ns_tao(_pl(1))[0] is None and ns_tao(_pl(5))[0] is None, "camp mới tới đúng $5"
     assert ns_tao(_pl(6))[0], "camp mới $6 phải chặn"
+    assert NS_PMAX == 1, "camp mới kiểu Pmax luôn $1 (anh 08/11 + 17/12/2026)"
     assert ns_tao(_pl(1, g={"daily_budget": 6}))[0], "ngân sách $6 nấp ở Ad Set phải chặn"
     assert ns_tao(_pl(1, g={"lifetime_budget": "50"}))[0], "lifetime_budget ở Ad Set phải chặn"
     assert ns_tao({"name": "X", "campaign": {"source_payload": {"name": "X"}, "ad_groups": []}})[0], "thiếu daily_budget phải chặn"

@@ -36,9 +36,11 @@ def ten_camp(phim, lang, cr):   # cùng etp2 lib/etp-ke-cr.ts tenCampCr
 
 def lenh(p, cr, bo):
     """dòng lệnh nhan-ban cho phiếu p (dict hàng etp.phieu_len + content_id/lang/phim; roas = mức của ĐÚNG thẻ — cho_len.phieu_roas, 0489) và creative cr"""
-    if not re.fullmatch(r"dan|\d+(\.\d+)?", str(p["roas"])): raise SystemExit(f"camp đang sản xuất #{p['id']}: mức ROAS lạ {p['roas']!r} — không lên")
+    if not re.fullmatch(r"pmax|dan|\d+(\.\d+)?", str(p["roas"])): raise SystemExit(f"camp đang sản xuất #{p['id']}: mức ROAS lạ {p['roas']!r} — không lên")
     lang = "es" if (p.get("lang") or "").startswith("es") else "en"
-    a = [os.path.join(SC, "nhan-ban.py"), str(KHUON_CR[lang]), "--roas", "dan" if p["roas"] == "dan" else f"{float(p['roas']):g}", "--ns", str(int(p["ns"])),
+    # NHÁNH PMAX (anh 17/12/2026): thẻ mức 'pmax' → camp mới không sàn ROAS, luôn $1 (nhan-ban --pmax tự đặt ngân sách, không nhận --ns)
+    loai = ["--pmax"] if p["roas"] == "pmax" else ["--roas", "dan" if p["roas"] == "dan" else f"{float(p['roas']):g}", "--ns", str(int(p["ns"]))]
+    a = [os.path.join(SC, "nhan-ban.py"), str(KHUON_CR[lang]), *loai,
          "--tay", "--bo", str(bo), "--creative", str(cr), "--content", str(p["content_id"]), "--ten", ten_camp(p.get("phim"), lang, cr)]
     if p.get("mien"): a += ["--mien", p["mien"]]
     if p.get("gio") and p["gio"] != "lich": a += ["--gio", p["gio"]] + (["--gio-tu-do"] if p.get("tu_do") else [])
@@ -214,6 +216,8 @@ def tu_kiem():
     try: chon_bo({"bo": "3; drop"}); raise AssertionError("bộ lạ phải chặn")
     except SystemExit: pass
     assert lenh(p, 5, chon_bo({"bo": "4"}))[lenh(p, 5, "4").index("--bo") + 1] == "4"
+    pm = lenh({**p, "roas": "pmax", "ns": 1}, 5, "42")
+    assert "--pmax" in pm and "--roas" not in pm and "--ns" not in pm and pm[pm.index("--creative") + 1] == "5" and "--that" in pm, pm   # nhánh Pmax: không sàn ROAS, không --ns ($1 do nhan-ban đặt)
     try: lenh({**p, "roas": "dan,1.1"}, 5, "42"); raise AssertionError("danh sách mức phải bị từ chối — mỗi thẻ một mức")
     except SystemExit: pass
     b = body_cu({"id": 7, "link": "search.com", "chu": {"pt": ["a"], "hl": ["b"], "de": []}})

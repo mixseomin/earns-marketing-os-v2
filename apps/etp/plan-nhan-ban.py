@@ -68,19 +68,21 @@ def chia(tong, trong_so):
     return ra
 
 
-def xep(goc, so, muc_w, bo_dem, da_dung, dang_chay=None, tran=TRAN_PHIM):
+def xep(goc, so, muc_w, bo_dem, da_dung, dang_chay=None, tran=TRAN_PHIM, cung=()):
     """hàm thuần. goc: [{phim, camp, bo ('' = Đội), lai}] · muc_w {mức: trọng số} · bo_dem {bộ: số camp ACTIVE} · da_dung {(camp, mức)}
     dang_chay {phim: số camp nhà ACTIVE} — chia giỏ: trọng số phim = lãi ÷ (1 + dang_chay), trần mỗi phim `tran` × so
     dang_chay {phim: số camp nhà ACTIVE không âm} (camp âm sẽ bị máy luật cắt nên không tính)
+    cung = các mức CHỈ được nhận đúng phần chia theo trọng số (mức thăm dò, sổ luật muc_tham_do): không tính vào sức chứa của gốc và không bao giờ nhận phần dư
+    khi mức khác hết cặp trống — thiếu chặn này mức mới (trống ở mọi gốc) hút gần hết lượt (đo 17/12/2026: 54/80 camp về 1.3).
     → danh sách {phim, goc, goc_bo, roas, bo}"""
-    dang_chay = dang_chay or {}
+    dang_chay = dang_chay or {}; cung = set(cung); thuong = [m for m in muc_w if m not in cung] or list(muc_w)
     da_dung = set(da_dung)
     theo_phim = {}
     for g in sorted(goc, key=lambda g: -g["lai"]): theo_phim.setdefault(g["phim"], []).append(g)
     uu = lambda g: g.get("uu", 1)                      # hệ số ưu tiên người đội (sổ uu_tien_nguoi), mặc định 1
     # g["con"] = số bản còn được nhân của gốc đang ở NẤC THỬ (sổ luật goc_moi_nac: gốc nhà là camp mới, chưa có bản nhân bản nào lãi); không có khoá = không giới hạn
-    con_g = lambda g: g["con"] if g.get("con") is not None else len(muc_w)
-    cho = {p: sum(min(sum(1 for m in muc_w if (g["camp"], m) not in da_dung), con_g(g)) for g in gs) for p, gs in theo_phim.items()}
+    con_g = lambda g: g["con"] if g.get("con") is not None else len(thuong)
+    cho = {p: sum(min(sum(1 for m in thuong if (g["camp"], m) not in da_dung), con_g(g)) for g in gs) for p, gs in theo_phim.items()}
     lai = {p: max(sum(g["lai"] * uu(g) for g in gs), 0.01) for p, gs in theo_phim.items() if cho[p]}
     tran_n = max(-(-int(so * tran * 100) // 100), -(-so // max(len(lai), 1)), 1)
     cho = {p: min(c, tran_n) for p, c in cho.items()}
@@ -108,7 +110,7 @@ def xep(goc, so, muc_w, bo_dem, da_dung, dang_chay=None, tran=TRAN_PHIM):
         while n < n_phim[p] and i < len(vong):
             g = vong[i]; i += 1
             if da_nhan.get(g["camp"], 0) >= con_g(g): continue
-            tu_do = [m for m in sorted(muc_con, key=lambda m: -muc_con[m]) if (g["camp"], m) not in da_dung]
+            tu_do = [m for m in sorted(muc_con, key=lambda m: -muc_con[m]) if (g["camp"], m) not in da_dung and (m not in cung or muc_con[m] > 0)]
             if not tu_do: continue
             m = next((x for x in tu_do if muc_con[x] > 0), tu_do[0])
             da_dung.add((g["camp"], m)); muc_con[m] -= 1
@@ -134,6 +136,11 @@ def tu_kiem():
     assert chia(80, w)[1.3] == 4 and chia(120, w)[1.3] == 6 and sum(chia(80, w).values()) == 80       # mức thăm dò: đúng 5% lượt dù chưa có số 7 ngày
     assert trong_so_muc((1.0, 1.1), {1.0: (100, 90), 1.1: (100, 120)}, {}, _r) == {1.1: 20}             # không thăm dò: như cũ, mức lỗ không nhận
     assert 1.3 in trong_so_muc((1.0, 1.3), {1.0: (100, 120), 1.3: (100, 50)}, {1.3: 0.05}, _r)          # mức thăm dò đang lỗ vẫn giữ tỷ lệ (anh quyết bỏ ở sổ luật)
+    # mức thăm dò KHÔNG hút phần dư: 30 gốc đã dùng gần hết cặp mức thường (còn 1 cặp / gốc), mức 1.3 trống ở mọi gốc → plan vẫn chỉ ≤ phần chia của 1.3
+    g30 = [dict(phim=i, camp=100 + i, bo='', lai=10) for i in range(30)]; da30 = {(100 + i, m) for i in range(30) for m in (1.0, 1.1)}
+    p30 = xep(g30, 30, {**{m: 19 for m in (1.0, 1.1, 1.2)}, 1.3: 3}, {'1': 0}, da30, tran=1, cung={1.3})
+    assert len(p30) == 30 and 1 <= sum(x['roas'] == 1.3 for x in p30) <= 2, [x['roas'] for x in p30]
+    assert sum(x['roas'] == 1.3 for x in xep(g30, 30, {**{m: 19 for m in (1.0, 1.1, 1.2)}, 1.3: 3}, {'1': 0}, da30, tran=1)) > 2      # không khai cung → lỗi cũ hiện lại (kiểm có thể đỏ)
     assert chia(10, {"a": 1, "b": 1}) == {"a": 5, "b": 5} and sum(chia(7, {"a": 3, "b": 1, "c": 1}).values()) == 7
     assert chia(0, {"a": 1}) == {"a": 0}
     goc = [dict(phim=1, camp=11, bo="2", lai=30), dict(phim=1, camp=12, bo="", lai=10), dict(phim=2, camp=21, bo="3", lai=5)]
@@ -350,7 +357,7 @@ def lap(so, ns, muc=None, tran=None):
     """LẬP PLAN → dữ liệu (dùng chung cho bảng chat và ngăn Plan etp2 --json). Tuỳ chọn đè sổ luật áp trước khi gọi (ap_tuy_chon)."""
     muc = tuple(muc or MUC); tran = TRAN_PHIM if tran is None else tran
     goc, goc_bo, muc7, muc_w, BO, bo_dem, da, dang_chay, bo_doi, sx = doc_du_lieu(so, muc)
-    plan = xep(goc, so, muc_w, bo_dem, da, dang_chay, tran)
+    plan = xep(goc, so, muc_w, bo_dem, da, dang_chay, tran, cung=THAM_DO)
     g = {x["camp"]: x for x in goc}
     ten_bo = lambda b: f"{b} · {BO[b]['ten'].split(' · ')[0]}" if b in BO else str(b)
     for i, p in enumerate(plan, 1):

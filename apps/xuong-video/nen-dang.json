@@ -198,6 +198,20 @@
       "ten": "Medium bài viết",
       "co": true
     },
+    "devto": {
+      "loai": "bai",
+      "tran": [
+        1,
+        1,
+        1
+      ],
+      "duong": "api",
+      "dieu_phoi": "dang-may",
+      "ham": "dangDevto (API chính thức dev.to, chạy trên iMac; đăng lại bài Substack, canonical về bài gốc — 18/12/2026)",
+      "ho": "devto",
+      "ten": "DEV (dev.to) bài viết",
+      "co": true
+    },
     "pinterest": {
       "loai": "anh",
       "tran": [

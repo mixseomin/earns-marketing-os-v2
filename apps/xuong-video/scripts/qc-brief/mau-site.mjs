@@ -151,7 +151,11 @@ try {
 
 // ---------- 3b. câu móc QC thật + tiêu đề AI ----------
 const K = khoHook(MAY), khoa = (s) => sachHook(s).replace(/\p{Extended_Pictographic}/gu, '').replace(/\s+/g, ' ').trim();
-const daHook = new Set([...(K.da_dung ?? []).map(String), ...sqlBox(`SELECT coalesce(string_agg(v.dang->'hook'->>'qc', ','), '') FROM xv_may_video v JOIN xv_may m ON m.id = v.may_id WHERE m.ma = ${q1(MAY)} AND v.slug <> ${q1(id)};`).split(',').filter(Boolean)]);
+const hookVideo = sqlBox(`SELECT coalesce(string_agg(v.dang->'hook'->>'qc', ',' ORDER BY v.id DESC), '') FROM xv_may_video v JOIN xv_may m ON m.id = v.may_id WHERE m.ma = ${q1(MAY)} AND v.slug <> ${q1(id)};`).split(',').filter(Boolean);
+const daHook = new Set([...(K.da_dung ?? []).map(String), ...hookVideo]);
+// KHO CẠN (17/12/2026: 24 câu đã dùng hết → máy lấy lại đúng câu của tập liền trước, hai tiêu đề cùng 5 chữ đầu): dùng lại thì bỏ câu của 10 video gần nhất,
+// xếp câu ít lần dùng nhất lên trước
+const ganDay = new Set(hookVideo.slice(0, 10)), soLan = (h) => hookVideo.filter((x) => x === String(h.id)).length;
 const LA_TINH = (s) => !/[\u0370-\u03FF\u0400-\u052F\u0590-\u06FF\u0900-\u0DFF\u0E00-\u0E7F\u3040-\u30FF\u3400-\u9FFF\uAC00-\uD7AF]/.test(s);
 const ungHook = [...(K.qc_goc ?? []), ...(K.nhom ?? [])].map((h) => ({ ...h, goc: khoa(h.chu) })).filter((h) => h.goc.length >= 15 && h.goc.length <= 110 && !/\d/.test(h.goc) && LA_TINH(h.goc));
 const moiHook = ungHook.filter((h) => !daHook.has(String(h.id)));
@@ -162,8 +166,13 @@ const loiTen = (ten_, h) => { const l = [...loiHook([ten_], h.goc)];
   if (ten_.length < 25 || ten_.length > 100) l.push(`length ${ten_.length}, must be 25-100 characters`);
   if (/\d/.test(ten_)) l.push('no digits at all'); if (/[—–]/.test(ten_)) l.push('no em dash or en dash'); if (CHU_VIET.test(ten_)) l.push('English only');
   if (!/[?!]/.test(ten_)) l.push('needs a "?" or "!"'); if (!new RegExp(TEN.split(/\s+/)[0], 'i').test(ten_)) l.push(`must name the niche "${TEN}"`);
-  const k = khuonTrung(ten_, khac); if (k) l.push(`same skeleton as an existing channel title ("${k}"), write a structurally different title`); return l; };
-const hooks5 = xao((moiHook.length ? moiHook : ungHook).sort((a, b) => (b.ngay ?? 0) - (a.ngay ?? 0)).slice(0, 8)).slice(0, 5);
+  const k = khuonTrung(ten_, khac); if (k) l.push(`same skeleton as an existing channel title ("${k}"), write a structurally different title`);
+  const dau4 = (x) => String(x).toLowerCase().replace(/[^\p{L}\p{N}\s]+/gu, ' ').trim().split(/\s+/).slice(0, 4).join(' ');
+  const cungDau = khac.find((x) => dau4(x) === dau4(ten_)); if (cungDau) l.push(`opens with the same four words as an existing title ("${cungDau}"), start differently`);
+  return l; };
+const dungLai = () => { const c = ungHook.filter((h) => !ganDay.has(String(h.id))); return (c.length ? c : ungHook).sort((a, b) => soLan(a) - soLan(b) || (b.ngay ?? 0) - (a.ngay ?? 0)); };
+if (!moiHook.length) console.log(`  ⚠ kho hook ${MAY} đã dùng hết ${ungHook.length} câu — dùng lại câu ít dùng nhất, chừa 10 video gần nhất (làm đầy kho: may-dung --kho-hook)`);
+const hooks5 = xao((moiHook.length ? moiHook.sort((a, b) => (b.ngay ?? 0) - (a.ngay ?? 0)) : dungLai()).slice(0, 8)).slice(0, 5);
 const SYS = `You write ONE title for a short vertical video posted by AngleBrief (buyer research reports for advertisers) on Facebook.
 Build the title on ONE hook from the HOOK LIST (opening lines of real long-running ads): keep its core phrase intact (same words, same order) and at least 40% of its words, then tie it to this video's niche. It must read as natural English.
 The title must make a media buyer stop scrolling: open a curiosity gap, a concrete buyer pain, or a tense situation they recognise (a question they can't answer yet, a mistake they may be making). Never a bland pitch or product label such as "X insight can sharpen your creative" or "Try our free guide".
@@ -192,4 +201,4 @@ const chay = (f, args) => { const r = spawnSync(process.execPath, [join(DIR, f),
 const d = chay('dung.mjs', [tep]);
 if (co('khong-nap')) { console.log(`✓ dựng ${id} (chưa nạp): ${d.at(-1)}`); process.exit(0); }
 const n = chay('nap.mjs', [tep, tap.mo_ta]);
-console.log(`✓ tập mới ${MAY} [${mau}]: "${tap.tieu_de}" · ngách ${ngach} · hook QC ${tap.hook.page} ${tap.hook.ngay} ngày · chữ $${chi.toFixed(4)} · ${n.at(-1)}`);
+console.log(`✓ tập mới ${MAY} [${mau}]: "${tap.tieu_de}" · ngách ${ngach} · hook ${/^(yt|kenh):/.test(tap.hook.qc) ? `${tap.hook.page} ${Number(tap.hook.ngay).toLocaleString('vi-VN')} lượt xem` : `QC ${tap.hook.page} chạy ${tap.hook.ngay} ngày`} · chữ $${chi.toFixed(4)} · ${n.at(-1)}`);

@@ -15,6 +15,7 @@ export const LUAT = [
   { card: 'cho-tot-085-1712', tep: 'apps/etp/plan-nhan-ban.py', co: 'TD_NAY = tham_do_luot(muc, cho_tot)', vi: 'anh 17/12/2026 "Khi thị trường tốt thì nhân bản cũng set ROAS rộng hơn cả ở mức 0.85"' },
   { card: 'pmax-1712', tep: 'apps/xuong-video/scripts/ethopex/nhan-ban.py', co: 'if pmax: ns_tay = CONG.NS_PMAX', vi: 'anh 17/12/2026 "tách nhóm lên camp kiểu pmax … là một nhánh độc lập" · "Camp tạo kiểu cũ phải luôn từ $1": camp mới Pmax luôn $1' },
   { card: 'pmax-1712', tep: 'apps/etp/cong.py', co: 'if viec == "tao_camp" and not roas and not bac and ns_moi is not None and float(ns_moi) > NS_PMAX:', vi: 'cổng chặn camp mới không sàn ROAS trên $1' },
+  { card: 'pmax-1712', tep: 'apps/etp/plan-tu-dong.py', co: '"pmax": int(c["pmax"]) if cho_tot else 0}', vi: 'định mức Pmax riêng, lượt tự bấm chỉ gửi khi chợ tốt' },
   { card: 'pmax-1712', tep: 'apps/etp/len-phieu.py', co: 'loai = ["--pmax"] if p["roas"] == "pmax" else', vi: 'thẻ mức pmax lên đường --pmax, không kèm --roas / --ns' },
   { card: 'tham-do-1712', tep: 'apps/etp/plan-nhan-ban.py', co: 'muc_w = trong_so_muc(muc, muc7, TD_NAY, roi)', vi: 'anh 17/12/2026 "thêm mức 1.3 vào việc nhân bản nhưng với tỉ lệ nhỏ để theo dõi": mức thăm dò nhận tỷ lệ cố định của lượt' },
   { card: 'tham-do-1712', tep: 'apps/etp/plan-nhan-ban-luat.json', co: '"khoa": "muc_tham_do", "gia_tri": {"1.3": 0.05}', vi: 'mức ROAS thăm dò + tỷ lệ nằm ở sổ luật plan nhân bản' },

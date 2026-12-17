@@ -26,7 +26,7 @@ HAN_BAT_DAU = {22: "21:30", 7: "23:30"}     # sau giờ này không bắt đầu
 PLAN = os.path.join(D, "plan-nhan-ban.py")
 LENH = 'lịch Plan tự động (anh lệnh 11/12/2026: "bấm Plan tạo camp nhân bản … tối đa 80 camp. Bấm xong thì tự duyệt luôn")'
 KHOA_MOI, KHOA_MOI_SO = "plan_moi_tu_dong", "plan_moi_tu_dong_so"
-MAC_MOI = {"bat": False, "gio_bam": "14:00", "khung": 7, "so": 40, "ns": 5, "muc": [1.0, 1.1, 1.2], "toi_da": 2, "nguon": "tat_ca", "kieu": "dx", "dang": ["AD", "CC2"], "moi_phim": 1, "ngoai": 0, "dang_ngoai": [], "tham_do": {}}
+MAC_MOI = {"bat": False, "gio_bam": "14:00", "khung": 7, "so": 40, "ns": 5, "muc": [1.0, 1.1, 1.2], "toi_da": 2, "nguon": "tat_ca", "kieu": "dx", "dang": ["AD", "CC2"], "moi_phim": 1, "ngoai": 0, "dang_ngoai": [], "tham_do": {}, "pmax": 0}
 HAN_MOI = "22:00"     # sau giờ này không bấm Tạo mới nữa: creative dựng trung vị 2–4 giờ, chậm 7 giờ+, bù tới 05:30
 CHOT_MOI = 60         # phút trước giờ chạy: đếm camp + báo Telegram, đóng lượt
 ETP2 = "http://127.0.0.1:3880/api/hd/etp-plan-moi/lapChayMay"
@@ -194,15 +194,17 @@ def hop_le_moi(c):
     dt.datetime.strptime(c["gio_bam"], "%H:%M")
     if not 1 <= int(c["so"]) <= 200 or not 1 <= float(c["ns"]) <= 30 or not c["muc"] or not c["dang"] or not 1 <= int(c["toi_da"]) <= 4 or not 1 <= int(c["moi_phim"]) <= 4: raise ValueError(f"cài đặt Tạo mới sai: {c}")
     if any(f"{float(m):g}" not in ("0.85", "0.9", "1", "1.1", "1.2") for m in [*c["muc"], *c["tham_do"]]): raise ValueError(f"mức ROAS Tạo mới chỉ 0.85 / 0.9 / 1 / 1.1 / 1.2: {c['muc']} {c['tham_do']}")
+    if not 0 <= int(c["pmax"]) <= 50: raise ValueError(f"cài đặt Tạo mới sai (định mức Pmax 0–50): {c}")
     if not 0 <= int(c["ngoai"]) <= 50 or sum(float(t) for t in c["tham_do"].values()) > 0.5 or any(not 0 < float(t) <= 0.3 for t in c["tham_do"].values()): raise ValueError(f"cài đặt Tạo mới sai (thêm ngoài / thăm dò): {c}")
     return c
 
 
-def tc_moi(c, thieu, khung):
+def tc_moi(c, thieu, khung, cho_tot=False):
     """hàm thuần: cài đặt lịch → TuyChonMoi của etp2 (mức ROAS dạng chuỗi '1', '1.1' như nút)"""
     return {"so": int(thieu), "ns": int(round(float(c["ns"]))), "roas": [f"{float(m):g}" for m in c["muc"]], "toi_da": int(c["toi_da"]), "nguon": c["nguon"],
             "kieu": c["kieu"], "dang": list(c["dang"]), "gio": f"{khung:%Y-%m-%d %H:%M}",
-            "moi_phim": int(c["moi_phim"]), "ngoai": int(c["ngoai"]), "dang_ngoai": list(c["dang_ngoai"]), "tham_do": {f"{float(m):g}": float(t) for m, t in c["tham_do"].items()}}   # số dạng / phim mới ở lượt đầu (anh 17/12/2026 ba vòng dò — etp2 etp-plan-moi lap)
+            "moi_phim": int(c["moi_phim"]), "ngoai": int(c["ngoai"]), "dang_ngoai": list(c["dang_ngoai"]), "tham_do": {f"{float(m):g}": float(t) for m, t in c["tham_do"].items()},
+            "pmax": int(c["pmax"]) if cho_tot else 0}   # NHÁNH PMAX định mức riêng, chỉ khi chợ tốt (anh 17/12/2026 "Khi thị trường tốt thì mở dạng Pmax" · "nhánh độc lập … có định mức riêng")   # số dạng / phim mới ở lượt đầu (anh 17/12/2026 ba vòng dò — etp2 etp-plan-moi lap)
 
 
 def tu_kiem():
@@ -245,10 +247,11 @@ def tu_kiem():
     assert loai_cho({"bat": True}) == "tot" and loai_cho({"bat": False, "gia": 0.94, "roi_hom_qua": 14.5}) == "xau" and loai_cho({"bat": False, "gia": 0.996, "roi_hom_qua": 14.5}) == "thuong"
     assert loai_cho({"bat": False, "gia": 1.05, "roi_hom_qua": 5}) == "xau" and loai_cho({}) == "thuong" and loai_cho(None) == "thuong"
     assert so_tang(80, True, 1.5) == 120 and so_tang(80, False, 1.5) == 80 and so_tang(180, True, 1.5) == 200
-    assert tc_moi(m, 35, n(7, 0, 13)) == {"so": 35, "ns": 5, "roas": ["1", "1.1", "1.2"], "toi_da": 2, "nguon": "tat_ca", "kieu": "dx", "dang": ["AD", "CC2"], "gio": "2026-12-13 07:00", "moi_phim": 1, "ngoai": 0, "dang_ngoai": [], "tham_do": {}}
+    assert tc_moi(m, 35, n(7, 0, 13)) == {"so": 35, "ns": 5, "roas": ["1", "1.1", "1.2"], "toi_da": 2, "nguon": "tat_ca", "kieu": "dx", "dang": ["AD", "CC2"], "gio": "2026-12-13 07:00", "moi_phim": 1, "ngoai": 0, "dang_ngoai": [], "tham_do": {}, "pmax": 0}
     k = tc_moi(hop_le_moi({**m, "moi_phim": 2, "ngoai": 10, "dang_ngoai": ["PO"], "tham_do": {"0.85": 0.1, "0.9": 0.1}}), 45, n(7, 0, 13))
     assert (k["moi_phim"], k["ngoai"], k["dang_ngoai"], k["tham_do"], k["roas"]) == (2, 10, ["PO"], {"0.85": 0.1, "0.9": 0.1}, ["1", "1.1", "1.2"]), k
-    for sai in ({"muc": [1.3]}, {"dang": []}, {"toi_da": 9}, {"so": 0}, {"moi_phim": 5}, {"ngoai": 99}, {"tham_do": {"0.8": 0.1}}, {"tham_do": {"0.85": 0.4}}):
+    assert tc_moi(hop_le_moi({**m, "pmax": 10}), 45, n(7, 0, 13))["pmax"] == 0 and tc_moi(hop_le_moi({**m, "pmax": 10}), 45, n(7, 0, 13), True)["pmax"] == 10   # Pmax chỉ khi chợ tốt
+    for sai in ({"pmax": 99}, {"muc": [1.3]}, {"dang": []}, {"toi_da": 9}, {"so": 0}, {"moi_phim": 5}, {"ngoai": 99}, {"tham_do": {"0.8": 0.1}}, {"tham_do": {"0.85": 0.4}}):
         try: hop_le_moi(sai); raise SystemExit(f"cài đặt Tạo mới sai mà lọt: {sai}")
         except ValueError: pass
     print("tự kiểm: đạt")
@@ -407,7 +410,7 @@ def main_moi(xem=False, moi_ngay=False, tc=None, nh=None):
     gl = f"{vn():%Y%m%d%H%M%S}"
     ghi(tt="dang", luc=st.get("luc") or f"{vn():%H:%M}", khung=ks, muc_tieu=int(cfg["so"]), da_co=da_co, gui_luc=gl, ly=None)
     try:
-        r = urllib.request.urlopen(urllib.request.Request(ETP2, data=json.dumps([k, tc_moi(cfg, thieu, khung)]).encode(), method="POST",
+        r = urllib.request.urlopen(urllib.request.Request(ETP2, data=json.dumps([k, tc_moi(cfg, thieu, khung, bool((tc or {}).get("bat")))]).encode(), method="POST",
                                                           headers={"content-type": "application/json"}), timeout=300)
         kq = json.load(r).get("kq") or {}
     except Exception as e: kq = {"loi": f"gọi etp2 lỗi: {e}"[:300]}

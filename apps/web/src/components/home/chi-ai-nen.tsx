@@ -15,7 +15,8 @@ export function ChiAiNen({ du, soNgay, luc }: { du: GomChiAi; soNgay: number; lu
   const t = du.tong;
   const series: ChuoiCombo[] = [...du.nenChinh.map((k, i) => ({ key: k, nhan: k, mau: MAU[i % MAU.length]!, kieu: 'cot' as const, truc: 'trai' as const })),
     ...(du.theoNgay.some((r) => r.khac > 0) ? [{ key: 'khac', nhan: 'nền khác', mau: '#9ca3af', kieu: 'cot' as const, truc: 'trai' as const }] : [])];
-  const data = du.theoNgay.map((r) => ({ ...r, x: `${r.d.slice(8, 10)}/${r.d.slice(5, 7)}` }));
+  // biểu đồ vẽ bằng ₫ (không phải $) để vạch chia trục là số tròn tiền Việt
+  const data = du.theoNgay.map((r) => ({ x: `${r.d.slice(8, 10)}/${r.d.slice(5, 7)}`, ...Object.fromEntries(Object.entries(r).filter(([k]) => k !== 'd').map(([k, v]) => [k, Number(v) * VND_USD])) }));
   const cotNen: DataColumn<DongNen>[] = [
     { key: 'nen', header: 'Nền tảng API', align: 'left', sortValue: (r) => r.nen, cell: (r) => <b>{r.nen}</b> },
     { key: 'vnd', header: 'Chi', sortValue: (r) => r.usd, cell: (r) => <span title={usd(r.usd)}>{vnd(r.usd)}</span>, total: (rs) => vnd(rs.reduce((s, r) => s + r.usd, 0)) },
@@ -45,7 +46,7 @@ export function ChiAiNen({ du, soNgay, luc }: { du: GomChiAi; soNgay: number; lu
       ]} />
       {t.n === 0
         ? <div style={nhoXam}>Chưa có lượt gọi AI nào trong {soNgay} ngày qua.</div>
-        : <ComboChart chong height={200} data={data} series={series} dinhDang={(_k, v) => vnd(v)} />}
+        : <ComboChart chong height={200} data={data} series={series} dinhDang={(_k, v) => vnd(v / VND_USD)} />}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(420px, 1fr))', gap: 10, alignItems: 'start' }}>
         <DataTable persistKey="home-c7-nen" rows={du.nen} columns={cotNen} getRowKey={(r) => r.nen} defaultSort={[{ key: 'vnd', dir: 'desc' }]} minWidth={420} />
         <DataTable persistKey="home-c7-mo" rows={du.mo} columns={cotMo} getRowKey={(r) => r.mo} defaultSort={[{ key: 'vnd', dir: 'desc' }]} minWidth={460} pageSize={15} />

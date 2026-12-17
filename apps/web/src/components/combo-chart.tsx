@@ -75,7 +75,7 @@ export function ComboChart({ data, series, dinhDang, height = 220, chong = false
       <div ref={hop} style={{ position: 'relative' }}>
         <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="img" aria-label="Biểu đồ theo ngày"
           onMouseLeave={() => datI(null)}>
-          {truc.t.map((t) => (
+          {(!chong || hien.some((s) => s.truc === 'trai' && s.kieu === 'duong')) && truc.t.map((t) => (
             <g key={'t' + t}>
               <line x1={PAD_L} x2={W - PAD_R} y1={y(t, truc.t.at(-1)!)} y2={y(t, truc.t.at(-1)!)} stroke="var(--line)" strokeDasharray="3 3" />
               <text x={PAD_L - 6} y={y(t, truc.t.at(-1)!) + 3} fontSize="10" textAnchor="end" fill="var(--fg-3)">{dinhDang(hien.find((s) => s.truc === 'trai' && s.kieu === 'duong')?.key ?? '', t)}</text>

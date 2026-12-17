@@ -22,8 +22,11 @@ function hop(px, py, w, h, r) { x.beginPath(); x.roundRect(px, py, w, h, r); }
 function boc(s, rong) { const ds = []; let d = ''; for (const w of s.split(' ')) { const th = d ? d + ' ' + w : w; if (x.measureText(th).width > rong && d) { ds.push(d); d = w; } else d = th; } if (d) ds.push(d); return ds; }
 
 // NỀN giấy ấm + lưới mờ trôi chậm + vệt màu cam nhoè (không phải nền phẳng: lớp lưới và vệt sáng chuyển động theo t)
+// ẢNH NỀN THẬT (tai_san.nen → IMG.nen0, ảnh Pexels của guide): phủ kín, trôi phóng rất chậm, lớp giấy mờ 50% để chữ đọc được mà ảnh vẫn rõ (luật 'nền lớn = ảnh thật')
+function phu(a, k = 1) { const sc = Math.max(W / a.width, H / a.height) * k; x.drawImage(a, (W - a.width * sc) / 2, (H - a.height * sc) / 2, a.width * sc, a.height * sc); }
 function nen(t) {
   x.fillStyle = GIAY; x.fillRect(0, 0, W, H);
+  if (IMG.nen0) { phu(IMG.nen0, 1.04 + 0.03 * Math.sin(t * 0.2)); x.fillStyle = 'rgba(244,241,236,.5)'; x.fillRect(0, 0, W, H); }
   const g = x.createRadialGradient(540 + Math.sin(t * 0.4) * 260, 520, 40, 540, 520, 900); g.addColorStop(0, 'rgba(255,91,31,.20)'); g.addColorStop(1, 'rgba(255,91,31,0)'); x.fillStyle = g; x.fillRect(0, 0, W, H);
   x.strokeStyle = 'rgba(18,24,38,.06)'; x.lineWidth = 2; const o = (t * 18) % 60; x.beginPath();
   for (let i = -60; i < W + 60; i += 60) { x.moveTo(i + o, 0); x.lineTo(i + o, H); } for (let j = -60; j < H + 60; j += 60) { x.moveTo(0, j + o); x.lineTo(W, j + o); } x.stroke();

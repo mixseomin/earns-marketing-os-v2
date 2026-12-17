@@ -40,7 +40,8 @@ function noiDung(s, q, b) {
   if (L === 'trang') { const a = IMG[s.c.anh], cu = cuonCua(s, q); x.drawImage(a, 0, cu, a.width, Math.min(a.height - cu, b.h / SC), b.x, b.y, b.w, Math.min(a.height - cu, b.h / SC) * SC);
     if (s.c.bam) { const p = q - s.c.bam_luc; if (p > -0.05 && p < 0.6) { const d = toaDo(s, s.c.bam, cu), [, , w, h] = s.c.bam; x.save(); x.strokeStyle = CAM; x.lineWidth = 6; x.globalAlpha = 1 - kep(p / 0.6); hop(d.x - (w * SC) / 2 - 8, d.y - (h * SC) / 2 - 8, w * SC + 16, h * SC + 16, 30); x.stroke(); x.restore(); } } }
   x.textAlign = 'center';
-  if (L === 'vien') { x.fillStyle = MUC; x.font = '64px AB'; const [a, b2] = s.c.chu.split('|'); x.fillText(a, b.x + b.w / 2, b.y + b.h / 2 - 8); x.fillStyle = CAM; x.fillText(b2 || '', b.x + b.w / 2, b.y + b.h / 2 + 70); }
+  if (L === 'vien') { const [a, b2] = s.c.chu.split('|'); let co = 64; x.font = `${co}px AB`; while (co > 34 && Math.max(x.measureText(a).width, x.measureText(b2 || '').width) > b.w - 90) x.font = `${(co -= 2)}px AB`;   // chữ tự co theo khối (tên ngách dài)
+    x.fillStyle = MUC; x.fillText(a, b.x + b.w / 2, b.y + b.h / 2 - 8); x.fillStyle = CAM; x.fillText(b2 || '', b.x + b.w / 2, b.y + b.h / 2 + 70); }
   if (L === 'nut') { const xong = q > s.c.bam_luc + 0.15; x.fillStyle = '#fff'; x.font = '800 60px M'; x.fillText(xong ? s.c.sau : s.c.chu, b.x + b.w / 2, b.y + b.h / 2 + 22); }
   if (L === 'ket') { x.fillStyle = CAM; hop(b.x + b.w / 2 - 90, b.y + 150, 180, 180, 44); x.fill(); x.fillStyle = '#fff'; x.font = '140px AB'; x.fillText('A', b.x + b.w / 2, b.y + 292);
     x.fillStyle = MUC; x.font = '96px AB'; x.fillText(s.c.chu, b.x + b.w / 2, b.y + 470); x.font = '800 48px M'; x.fillStyle = '#666'; x.fillText(s.c.url, b.x + b.w / 2, b.y + 560); }
@@ -56,6 +57,7 @@ window.__seek = (t) => {
   const cx = tron(tro.tu.x, tro.den.x, diTho), cy = tron(tro.tu.y, tro.den.y, diTho);
   const zoom = bamLuc != null ? 1 + 0.12 * Math.max(0, 1 - Math.abs(q - bamLuc) / 0.7) : 1;
   x.fillStyle = XAM; x.fillRect(0, 0, W, H);
+  if (IMG.nen0) { const a = IMG.nen0, s2 = Math.max(W / a.width, H / a.height) * (1.04 + 0.02 * Math.sin(t * 0.3)); x.drawImage(a, (W - a.width * s2) / 2, (H - a.height * s2) / 2, a.width * s2, a.height * s2); x.fillStyle = 'rgba(233,230,225,.45)'; x.fillRect(0, 0, W, H); }   // ảnh nền thật (Pexels của ngách)
   x.save(); x.translate(cx, cy); x.scale(zoom, zoom); x.translate(-cx, -cy);
   const b = khoiLuc(k, q); x.save(); x.shadowColor = 'rgba(0,0,0,.16)'; x.shadowBlur = 60; x.shadowOffsetY = 24; x.fillStyle = b.mau; hop(b.x, b.y, b.w, b.h, b.r); x.fill(); x.restore();
   // nội dung trong khối: đổi bằng nhịp nhoè ngắn đầu cảnh

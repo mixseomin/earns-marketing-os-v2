@@ -17,6 +17,9 @@ const kep = (v) => Math.max(0, Math.min(1, v)), ra = (v) => 1 - (1 - kep(v)) ** 
 const tai = (u) => new Promise((ok, loi) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => loi(new Error('không tải được ' + u)); i.src = u; });
 window.__dung = async () => { C = window.CAU; await document.fonts.load('80px AB'); await document.fonts.load('900 40px M'); for (const [k, u] of Object.entries(C.anh)) IMG[k] = await tai(u); };
 const dap = (t) => 1 + 0.05 * Math.exp(-((t % BEAT) / BEAT) * 7);   // nhịp đập theo phách
+// nền màu + ảnh thật của ngách (IMG.nen0, Pexels) phủ dưới lớp màu 62% — poster vẫn ra màu thương hiệu, ảnh nhìn thấy
+function nenAnh(mau) { x.fillStyle = mau; x.fillRect(0, 0, W, H); const a = IMG.nen0; if (!a) return; const sc = Math.max(W / a.width, H / a.height);
+  x.drawImage(a, (W - a.width * sc) / 2, (H - a.height * sc) / 2, a.width * sc, a.height * sc); x.globalAlpha = 0.62; x.fillRect(0, 0, W, H); x.globalAlpha = 1; }
 function hop(px, py, w, h, r) { x.beginPath(); x.roundRect(px, py, w, h, r); }
 function vua(chu, rong, max, font = 'AB') { let co = max; x.font = `${co}px ${font}`; while (x.measureText(chu).width > rong && co > 40) { co -= 4; x.font = `${co}px ${font}`; } return co; }
 function bang(chu, y, nen, mau, t, toc = 220, nghieng = -0.06) {   // dải chữ chạy ngang (marquee) kiểu băng dính
@@ -45,17 +48,17 @@ const VE = {
       x.font = '900 46px M'; const ds = []; let dd = ''; for (const z of d.split(' ')) { const th = dd ? dd + ' ' + z : z; if (x.measureText(th).width > 860 && dd) { ds.push(dd); dd = z; } else dd = th; } ds.push(dd); const r = Math.max(...ds.map((z) => x.measureText(z).width)) + 60;
       x.fillStyle = '#fff'; hop(-r / 2, -46, r, 40 + ds.length * 56, 18); x.fill(); x.fillStyle = MUC; x.textAlign = 'center'; ds.forEach((z, j) => x.fillText(z, 0, 4 + j * 56)); x.textAlign = 'left'; x.restore(); });
     bang(s.c.bang, 1760, s.c.nen === 'muc' ? COB : MUC, '#fff', t); },
-  so(s, q, t) { x.fillStyle = MUC; x.fillRect(0, 0, W, H);
+  so(s, q, t) { nenAnh(MUC);
     if (s.c.tieu) { x.save(); x.font = '520px AB'; x.lineWidth = 6; x.strokeStyle = 'rgba(255,255,255,.18)'; x.strokeText(s.c.tieu[0], 30 - q * 30, 560); x.restore(); x.fillStyle = '#fff'; x.font = '110px AB'; x.fillText(s.c.tieu[1], 50, 640); } const v = Math.round(s.c.so * ra(q / 1.2)).toLocaleString('en-US');
     x.save(); x.translate(W / 2, 860); x.scale(dap(q), dap(q)); x.textAlign = 'center'; const co = vua(v, 1000, 250); x.fillStyle = COB; x.fillText(v, 8, 8); x.fillStyle = '#fff'; x.fillText(v, 0, 0); x.restore();
     x.textAlign = 'center'; x.font = '900 64px M'; x.fillStyle = CAM; x.fillText(s.c.sau, 540, 990); x.textAlign = 'left';
     bang(s.c.bang, 1300, COB, '#fff', t, 300, -0.07); bang(s.c.bang2, 1430, '#fff', MUC, t, -260, 0.05); },
-  gia(s, q, t) { x.fillStyle = COB; x.fillRect(0, 0, W, H); const e = ra(q / 0.25);
+  gia(s, q, t) { nenAnh(COB); const e = ra(q / 0.25);
     x.save(); x.translate(540, 860); x.scale((2 - e) * dap(q), (2 - e) * dap(q)); x.rotate(-0.04); x.textAlign = 'center'; x.font = '420px AB'; x.fillStyle = MUC; x.fillText(s.c.gia, 12, 12); x.fillStyle = '#fff'; x.fillText(s.c.gia, 0, 0); x.restore();
     (s.c.the || []).forEach((d, i) => { const p = ra((q - 0.4 - i * BEAT) / 0.2); if (p <= 0) return; x.save(); x.translate(i % 2 ? 760 : 320, 1060 + i * 150); x.rotate(i % 2 ? 0.08 : -0.08); x.scale(p, p);
       x.font = '900 54px M'; const r = x.measureText(d).width + 60; x.fillStyle = i % 2 ? CAM : MUC; hop(-r / 2, -50, r, 90, 45); x.fill(); x.fillStyle = '#fff'; x.textAlign = 'center'; x.fillText(d, 0, 16); x.restore(); });
     x.textAlign = 'left'; bang(s.c.bang, 1740, MUC, '#fff', t); },
-  ket(s, q, t) { x.fillStyle = MUC; x.fillRect(0, 0, W, H); const e = ra(q / 0.35);
+  ket(s, q, t) { nenAnh(MUC); const e = ra(q / 0.35);
     x.save(); x.translate(540, 820); x.scale(e * dap(q), e * dap(q)); x.textAlign = 'center'; const co = vua(s.c.chu, 980, 170); x.fillStyle = '#fff'; x.fillText(s.c.chu, 0, 0); x.restore();
     const p = ra((q - 0.4) / 0.3); x.save(); x.translate(540, 980); x.scale(p, p); x.font = '900 70px M'; const r = x.measureText(s.c.url).width + 80; x.fillStyle = COB; hop(-r / 2, -64, r, 100, 50); x.fill(); x.fillStyle = '#fff'; x.textAlign = 'center'; x.fillText(s.c.url, 0, 12); x.restore();
     x.globalAlpha = kep((q - 0.8) / 0.3); x.textAlign = 'center'; x.font = '900 46px M'; x.fillStyle = KEM; x.fillText(s.c.phu, 540, 1110); x.globalAlpha = 1; x.textAlign = 'left';

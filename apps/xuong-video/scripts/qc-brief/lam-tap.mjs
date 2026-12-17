@@ -7,16 +7,17 @@
 //   3. viết kịch bản qua cổng AI (dòng Sonnet, ~100₫): khuôn cảnh của qc-brief/san-khau.html; máy KIỂM (số chữ, câu kết, chữ "khi" có trong câu, trích QC nguyên văn,
 //      số chỉ lấy từ QC, tiêu đề giữ chữ câu mở đầu QC) — sai thì tuyến khác viết lại
 //   4. dựng (dung.mjs — giọng ~1.400₫) → nạp máy đăng (nap.mjs) → Phòng Nội dung chấm → máy đăng 20:00 theo nhịp an toàn
-//   node scripts/qc-brief/lam-tap.mjs [--theo-lich] [--xem]      --xem: chọn QC + viết kịch bản, in ra, không dựng / không nạp
+//   node scripts/qc-brief/lam-tap.mjs [--theo-lich] [--xem] [--mau <ad-breakdown|site-showreel|poster-trailer|ui-promo>]      --xem: chọn QC + viết kịch bản, in ra, không dựng / không nạp
+// MỖI TẬP BỐC NGẪU NHIÊN 1 TRONG 4 MẪU (anh 17/12/2026): ad-breakdown làm ở đây; site-showreel / poster-trailer / ui-promo chuyển sang qc-brief/mau-site.mjs (0₫).
 import { execFileSync, spawnSync } from 'node:child_process';
 import { writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { BOX, sqlBox } from '../lich-su/box3.mjs';
 import { goiAi, MO_HINH } from '../../../../packages/cong-ai/index.mjs';
+import { MAY, SP, GOC, MAU, MAU_SITE } from './chung.mjs';
 
-const DIR = dirname(fileURLToPath(import.meta.url)), KHO = `${process.env.HOME}/.cache/qc-brief`, MAY = 'anglebrief', SP = 4668, HANG = 3, NGAY_TOI_THIEU = 30;
-const GOC = { id: 153879, sp: SP, loai: 'ai_cach_giai', ten: 'Săn và tái tạo ad thắng của đối thủ, kể cả qua ad spy tool' };
+const DIR = dirname(fileURLToPath(import.meta.url)), KHO = `${process.env.HOME}/.cache/qc-brief`, HANG = 3, NGAY_TOI_THIEU = 30;
 const CAU_KET = 'Want the angles buyers actually respond to in your niche? Find them at AngleBrief dot net.';
 const DANG = ['chi_tay', 'suy_nghi', 'noi_mo', 'ngac_nhien'];
 const q1 = (x) => `'${String(x).replace(/'/g, "''")}'`;
@@ -32,6 +33,13 @@ if (process.argv.includes('--theo-lich')) {
   if (homnay > 0 || hang >= HANG) process.exit(0);
 }
 
+// ---------- 1b. mẫu tập: bốc ngẫu nhiên 1 trong 4 (anh 17/12/2026 "Random 4 loại"; --mau <mẫu> ép) — 3 mẫu dựng từ trang thật (0₫) đi qua mau-site.mjs ----------
+const sangSite = (m) => { const r = spawnSync(process.execPath, [join(DIR, 'mau-site.mjs'), m, ...process.argv.filter((a) => a === '--xem')], { stdio: 'inherit' }); process.exit(r.status ?? 1); };
+const mauEp = process.argv.includes('--mau') ? process.argv[process.argv.indexOf('--mau') + 1] : null;
+if (mauEp && !MAU.includes(mauEp)) { console.error(`--mau phải là một trong: ${MAU.join(', ')}`); process.exit(2); }
+const mauChon = mauEp ?? MAU[Math.floor(Math.random() * MAU.length)];
+if (mauChon !== 'ad-breakdown') sangSite(mauChon);
+
 // ---------- 2. chọn QC ----------
 const daDung = sqlBox(`SELECT coalesce(string_agg(v.dang->'hook'->>'qc', ','), '') FROM xv_may_video v JOIN xv_may m ON m.id = v.may_id WHERE m.ma = ${q1(MAY)};`).split(',').filter(Boolean);
 const lq = new RegExp(spy(`SELECT lien_quan FROM goc_sp WHERE id = ${SP};`), 'i');
@@ -43,7 +51,7 @@ const dau = (t) => String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').tri
 const dauDung = new Set(ung.filter((x) => daDung.includes(x.id)).map((x) => dau(x.noi_dung))), mienDung = new Set(ung.filter((x) => daDung.includes(x.id) && x.mien).map((x) => x.mien));
 const qc = ung.find((x) => !daDung.includes(x.id) && lq.test(x.noi_dung) && !dauDung.has(dau(x.noi_dung)) && !(x.mien && mienDung.has(x.mien)));
 if (process.env.QCB_GO) console.error(ung.filter((x) => lq.test(x.noi_dung)).slice(0, 8).map((x) => `${x.id} ${x.ngay}d ${x.mien} ${x.page}`).join('\n'));
-if (!qc) { console.log(`⚠ ${MAY}: hết QC chưa mổ (nhóm #${SP}, chạy ≥ ${NGAY_TOI_THIEU} ngày) — chờ máy cào thêm`); process.exit(0); }
+if (!qc) { console.log(`⚠ ${MAY}: hết QC chưa mổ (nhóm #${SP}, chạy ≥ ${NGAY_TOI_THIEU} ngày) — tập hôm nay chuyển sang mẫu dựng từ trang thật`); if (!mauEp) sangSite(MAU_SITE[Math.floor(Math.random() * MAU_SITE.length)]); process.exit(0); }
 const dongDau = qc.noi_dung.split('\n').map((s) => s.trim()).find(Boolean);
 
 // ---------- 3. viết kịch bản ----------

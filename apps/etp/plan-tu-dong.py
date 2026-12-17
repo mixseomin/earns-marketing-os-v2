@@ -114,7 +114,14 @@ def xet_nhip(tc, xem=False):
     vn = dt.datetime.now(dt.timezone.utc).replace(tzinfo=None) + dt.timedelta(hours=7); hom = vn.date().isoformat()
     doc = lambda k: json.loads(CG._q(f"select coalesce((select gia_tri::text from etp.cau_hinh where khoa = '{k}'), '{{}}')") or "{}")
     cu = doc(KHOA_NH)
-    if cu.get("ngay") == hom and not xem: return cu
+    if cu.get("ngay") == hom and not xem:
+        if bool(cu.get("ap")) == bool(NH["ap"]): return cu
+        # anh đổi chạy thử ↔ áp giữa ngày (17/12/2026 "Áp" lúc 14:29): số hôm nay giữ nguyên, chỉ đổi cờ áp — lịch đọc cờ mới ngay nhịp này
+        cu = {**cu, "ap": bool(NH["ap"])}; j = json.dumps(cu, ensure_ascii=False).replace("$J$", "")
+        CG._q(f"update etp.cau_hinh set gia_tri = $J${j}$J$::jsonb, luc = now() where khoa = '{KHOA_NH}'")
+        mo_dun("lich_gio", "lich-gio.py").bao_tg(f"📐 <b>Nhịp theo camp đang chạy: {'ĐÃ ÁP' if cu['ap'] else 'về chạy thử'}</b>\n"
+                                                  + (f"Lượt chưa chạy hôm nay lên theo nhịp: <b>{cu['nb']}</b> nhân bản + <b>{cu['moi']}</b> camp mới" if cu["ap"] else "Lịch lên theo số cài"))
+        return cu
     if vn.hour < int(NH["gio_xet"]): return {}
     n = int(NH["ngay_chet"])
     p = int(CG._q("select count(distinct camp_id) from etp.so_ngay where ngay = current_date-1 and chi > 0") or 0)

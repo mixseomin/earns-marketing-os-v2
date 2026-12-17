@@ -33,6 +33,16 @@ def _doc(T, duong, timeout=30):
 
 def _tu_kiem():
     import http.server, threading
+    r = mot_hang([{"content_id": 1, "updated_at": "2026-12-01"}, {"content_id": "1", "updated_at": "2026-12-02"}, {"content_id": 2}])
+    assert len(r) == 2 and r[0]["updated_at"] == "2026-12-02", r
+    # cả lượt chay(): danh sách trống, ba dòng YouTube cùng mã phim → câu ghi chỉ có MỘT hàng (card #2185)
+    global _doc; that, ghi = _doc, []
+    def q(s):
+        if "insert into etp.trang_phim" in s: ghi.append(s)
+        return "7\n7\n7" if "etp.phim_youtube" in s else ""
+    _doc = lambda T, u: {"data": []} if "?" in u or u.endswith("/pages") else {"item": {"content_id": 7, "title": "x"}}
+    try: assert chay(q, "x")["trang_phim"] == 1 and len(ghi) == 1 and ghi[0].count('"content_id": 7') == 1, ghi
+    finally: _doc = that
     class H(http.server.BaseHTTPRequestHandler):
         def do_GET(s): s.send_response(502); s.end_headers()
         def log_message(s, *a): pass
@@ -66,6 +76,14 @@ def _link(url):
     except urllib.error.HTTPError as e: return (False, f"HTTP {e.code}") if e.code in (404, 410) else (None, f"HTTP {e.code}")
     except Exception as e: return (None, type(e).__name__)
 
+def mot_hang(ds):
+    """một content_id một hàng, giữ bản updated_at mới nhất"""
+    gom = {}
+    for x in ds:
+        k = int(x["content_id"])
+        if k not in gom or str(x.get("updated_at") or "") > str(gom[k].get("updated_at") or ""): gom[k] = x
+    return list(gom.values())
+
 def chay(q, T, het=False):
     ds, p = [], 1
     while True:
@@ -74,16 +92,13 @@ def chay(q, T, het=False):
         p += 1
     # MỘT phim MỘT hàng: phim mới thêm giữa lúc đọc làm danh sách trôi → cùng content_id ở hai trang → upsert chết
     # "ON CONFLICT DO UPDATE command cannot affect row a second time" (05/11/2026 01:40) — giữ bản updated_at mới nhất
-    gom = {}
-    for x in ds:
-        k = int(x["content_id"])
-        if k not in gom or str(x.get("updated_at") or "") > str(gom[k].get("updated_at") or ""): gom[k] = x
-    ds = list(gom.values())
+    ds = mot_hang(ds)
     # PHIM NHẬP BẰNG CRAWL MOVIE (etp2 khối 📺, 13/12/2026 #244575): Etho tạo thẳng bản trong workspace Nhà (ref_id rỗng — nó là bản gốc của chính nó) nhưng KHÔNG
     # liệt kê ở /movie/contents → kho không bao giờ thấy, cổng trang phim (tìm theo ref_id) chờ mãi "vừa được máy thêm vào workspace". Đọc thẳng từng mã đã nhập,
     # ghi ref_id = chính mã phim → mọi chỗ tra bản workspace theo ref_id (nhan-ban.trang_chua_san, cong.sql_trang_hong, etp2) khớp mà không sửa từng nơi.
     co = {int(x["content_id"]) for x in ds}
-    for l in q("select trung_etho from etp.phim_youtube where trang_thai = 'da_nhap' and trung_etho is not null").split():
+    # distinct: nhiều video YouTube (bản đăng lại / cắt khác) cùng ra MỘT mã phim Etho — 17/12/2026 #252920 có 3 video → một câu ghi hai hàng cùng khoá, cả bảng đứng từ 16:31 (card #2185)
+    for l in q("select distinct trung_etho from etp.phim_youtube where trang_thai = 'da_nhap' and trung_etho is not null").split():
         c = int(l)
         if c in co: continue
         try: it = _doc(T, f"/api/v2/movie/contents/{c}").get("item") or {}
@@ -92,6 +107,7 @@ def chay(q, T, het=False):
         uid = int(it.get("user_id") or 0)
         ds.append({**it, "content_id": c, "ref_id": it.get("ref_id") or c, "user_id": uid or None,
                    "user_name": q(f"select nguoi from etp.tai_khoan where nguoi_id = {uid} limit 1") or None})
+    ds = mot_hang(ds)   # chốt SAU mọi nguồn thêm phim: nguồn thứ ba về sau có trùng cũng không làm chết câu ghi
     cu = {int(l.split("|")[0]): l.split("|")[1:] for l in q("select content_id, coalesce(sua::text, ''), coalesce(mo_ta::text, ''), coalesce(cot_truyen::text, ''), coalesce(redirect_url, '') from etp.trang_phim").splitlines() if l}
     # bản cần đọc chi tiết: mới · đổi updated_at · còn thiếu mô tả / cốt truyện (Ethopex sinh trễ)
     def can(x):

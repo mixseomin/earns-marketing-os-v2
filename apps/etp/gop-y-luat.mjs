@@ -2285,6 +2285,7 @@ export const LUAT = [
   { card: 'dung-hong-1412', tep: 'apps/xuong-video/scripts/ethopex/luat-ethopex.py', co: 'and not EA.dung_hong(x))]', vi: 'bản thang dựng hỏng không chặn gốc như "đang dựng"' },
   { card: 2184, tep: 'apps/etp/thu_vien_phim.py', co: 'tv = list({x["content_id"]: x for x in tv}.values())', vi: 'danh sách Ethopex trôi khi lật trang → một phim hai lần trong một câu ghi, cả lượt chính sách phim chết (ON CONFLICT)' },
   { card: 2184, tep: 'apps/etp/de-xuat-ngoai.py', co: 'rows = list({(r["c"], r["loai"]): r for r in rows}.values())', vi: 'một camp dính hai luật tắt = hai hàng cùng khoá, gộp trước khi ghi' },
+  { card: 2185, tep: 'apps/etp/trang_phim.py', co: 'ds = mot_hang(ds)   # chốt SAU mọi nguồn thêm phim', vi: 'nhiều video YouTube cùng ra một mã phim Etho → một phim hai hàng trong một câu ghi, bảng trang phim đứng + nhãn "lỗi đồng bộ" đỏ' },
   { card: 'cham-yt-1712', tep: 'apps/etp/cham_youtube.py', co: 'ly, diem, ct, tl = LT.cham_ten(ten)', vi: 'anh 17/12/2026 "bộ chấm phim Youtube cần chạy để review trước khi đẩy lên": phim YouTube chờ duyệt chấm lớp tên cùng luật chon-phim-moi' },
   { card: 'cham-yt-1712', tep: 'apps/etp/cham_youtube.py', co: 'if a["nhom"] not in CG.NHOM_DUOC:', vi: 'phim YouTube chấm nhóm gốc AI trước khi duyệt, ngoài nhóm được chạy thì loại' },
   { card: 'cham-yt-1712', tep: 'apps/etp/phim_youtube.py', co: 'import cham_youtube as CY; CY.chay()', vi: 'lượt quét YouTube chấm ngay phim mới vào danh sách chờ duyệt' },

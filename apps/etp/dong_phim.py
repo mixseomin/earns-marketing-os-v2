@@ -297,11 +297,6 @@ def b_cat(d):
         sql(f"update etp.dong_buoc set nhip = now(), ghi = {s(f'chờ dọn: iMac đang giữ tập gốc {len(giu_nguon())}/{TRAN_TAI} phim — phim trước cắt + soát xong, dọn rồi mới tải phim này')} where dong_id = {d['id']} and buoc = 'cat'")
         time.sleep(60)
     rc, out = chay_tien_trinh(d["id"], "cat", ["python3", os.path.join(R, "tho.py"), "--lo", lo, "--so-tho", "1"], dict(BUOC)["cat"] - 60)
-    # PHIM YOUTUBE chỉ Mac cắt (tho.nhan: HP / VPS không nhận) → thợ iMac trả lô về hàng chung thì KHÔNG chờ máy khác (không ai nhận, treo tới hết giờ bước —
-    # dòng #7251 13/12/2026), iMac chạy thợ lại ngay; tho.xong tự chuyển 'loi' khi lan_thu chạm 3 nên vòng này hữu hạn
-    for _ in range(2):
-        if not sql(f"select 1 from etp.viec where lo = '{lo}' and trang_thai = 'cho' and coalesce(du_lieu->>'url', '') ~ '(youtube[.]com|youtu[.]be)/' limit 1"): break
-        rc, out = chay_tien_trinh(d["id"], "cat", ["python3", os.path.join(R, "tho.py"), "--lo", lo, "--so-tho", "1"], dict(BUOC)["cat"] - 60)
     # THỢ MÁY KHÁC ĐÃ NHẬN LÔ (07/11/2026 dòng #112: VPS may-cao-vn nhận trước, thợ iMac "hết việc — đã làm 0 việc" → dòng ghi lỗi trong khi VPS đang cắt) → chờ máy đó xong
     # THỢ MÁY NÀY TRẢ LÔ VỀ HÀNG CHUNG (15/11/2026 #1608: Vision iMac lỗi → tho.xong 'tra_lai', lô về 'cho' cho HP / VPS cắt) → cũng chờ; trước chỉ chờ 'dang'
     # nên dòng báo "cắt lỗi" ngay trong khi lô còn đang được máy khác làm lại (dòng #4525 #4287 #4279)
@@ -309,9 +304,10 @@ def b_cat(d):
     # FIX / Huỷ bước trong lúc chờ → thoát ngay (13/12/2026 dòng #7251: vòng chờ không nhìn cờ, FIX đứng sau nó tới hết giờ bước 70 phút)
     while (tt := sql(f"select trang_thai from etp.viec where lo = '{lo}' and (trang_thai = 'cho' or (trang_thai = 'dang' and may is distinct from '{MAY}')) order by id desc limit 1")) and time.time() - t0 < dict(BUOC)["cat"] \
             and not sql(f"select 1 from etp.dong_buoc where dong_id = {d['id']} and buoc = 'cat' and (fix or huy)"):
-        # MÁY KHÁC TRẢ LÔ VỀ MÀ iMAC CHƯA HỎNG LÔ NÀY → iMac cắt ngay (anh 17/12/2026 "sửa đi. đừng có đợi": 16–17/12 HP trả 52 lô "không ra đoạn nào",
-        # dòng đứng chờ "máy khác (HP / VPS)" — VPS đã bỏ — tới hạn 70 phút, 35 phiếu Plan Tạo mới chết). tho.xong tự chuyển 'loi' khi hết máy nhận.
-        if tt == "cho" and sql(f"select 1 from etp.viec where lo = '{lo}' and trang_thai = 'cho' and not coalesce(du_lieu->'may_hong', '[]'::jsonb) ? '{MAY}' limit 1"):
+        # LÔ TRẢ VỀ HÀNG CHUNG MÀ MÁY NÀY NHẬN ĐƯỢC → cắt ngay, không chờ máy khác (anh 17/12/2026 "sửa đi. đừng có đợi": 16–17/12 HP trả 52 lô "không ra đoạn nào",
+        # dòng đứng chờ "máy khác (HP / VPS)" — VPS đã bỏ — tới hạn 70 phút, 35 phiếu Plan Tạo mới chết). Nhận được = máy này chưa hỏng lô, hoặc phim YouTube (chỉ Mac
+        # cắt — dòng #7251 13/12/2026; cùng luật tho.nhan). Hữu hạn: tho.xong chuyển 'loi' khi lan_thu chạm 3 hoặc hết máy cắt được.
+        if tt == "cho" and sql(f"select 1 from etp.viec where lo = '{lo}' and trang_thai = 'cho' and (not coalesce(du_lieu->'may_hong', '[]'::jsonb) ? '{MAY}' or coalesce(du_lieu->>'url', '') ~ '(youtube[.]com|youtu[.]be)/') limit 1"):
             sql(f"update etp.dong_buoc set nhip = now(), ghi = {s('máy khác trả lô về — iMac cắt lại ngay')} where dong_id = {d['id']} and buoc = 'cat'")
             rc, out = chay_tien_trinh(d["id"], "cat", ["python3", os.path.join(R, "tho.py"), "--lo", lo, "--so-tho", "1"], max(300, int(dict(BUOC)["cat"] - (time.time() - t0) - 60))); continue
         sql(f"update etp.dong_buoc set nhip = now(), ghi = {s('máy khác đang cắt lô này — chờ kết quả' if tt == 'dang' else 'lô đã trả về hàng chung, chờ máy thợ khác cắt lại')} where dong_id = {d['id']} and buoc = 'cat'"); time.sleep(30)
@@ -1052,12 +1048,12 @@ CHAY = {}   # (dòng, bước) → (thread, lần chạy cuối)
 CAT_NGOAI = set(); TRAN_NGOAI = 4; CHO_NGOAI = 20 * 60
 # CHỈ XẾP NGOÀI KHI CÓ MÁY THỢ KHÁC CẮT ĐƯỢC (anh 17/12/2026 "fix đi"): từ 28/11 mọi lô cắt qua cổng tiếng gốc (tieng_goc.py, mlx_whisper chỉ Mac) → HP may-cao-nha
 # trả mọi lô "không ra đoạn nào", VPS đã bỏ — chế độ ngoài chỉ còn là 20 phút chờ không ai nhận. Máy thợ khác = đã cắt XONG một lô trong 2 ngày (đọc lại 5 phút / lần).
-NGOAI_SQL = "select count(*) from etp.viec where loai = 'cat' and trang_thai = 'xong' and may is not null and may <> '{may}' and xong > now() - interval '2 days'"
+import importlib.util; _s = importlib.util.spec_from_file_location("tho_", os.path.join(R, "tho.py")); THO = importlib.util.module_from_spec(_s); _s.loader.exec_module(THO)   # THO.MAY_CAT_SQL: một định nghĩa "máy cắt được"
 _NGOAI = {"luc": 0.0, "co": False}
 def co_tho_ngoai():
     if time.time() - _NGOAI["luc"] > 300:
-        try: _NGOAI.update(luc=time.time(), co=int(sql(NGOAI_SQL.format(may=MAY)) or 0) > 0)
-        except Exception: _NGOAI.update(luc=time.time(), co=False)
+        try: _NGOAI.update(luc=time.time(), co=bool(set(sql(THO.MAY_CAT_SQL).split()) - {MAY}))
+        except Exception as e: print(f"[{time.strftime('%H:%M:%S')}] đọc máy cắt ngoài lỗi — cắt tại iMac: {str(e)[:160]}", flush=True); _NGOAI.update(luc=time.time(), co=False)
     return _NGOAI["co"]
 def kieu_nang(i, b, loai=None):
     loai = loai or LOAI_DONG.get(i)

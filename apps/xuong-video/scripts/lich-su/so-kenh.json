@@ -1993,16 +1993,16 @@
       {
         "ma": "G2",
         "ten": "Nối mẫu vào máy đăng",
-        "viec": "may-dung --sinh-kho sinh tập theo mẫu đã chọn thay mẫu canh-dong, bật máy (chay=true) + lấp kho tự động",
+        "viec": "qc-brief/lam-tap.mjs (mỗi giờ, chay-kenh) bốc ngẫu nhiên 1 trong 4 mẫu mỗi tập: Ad Breakdown (AI + giọng ~1.500₫) · Site Showreel / Poster Trailer / UI Promo (qc-brief/mau-site.mjs, 0₫, dựng từ trang thật, mỗi tập một ngách) → nạp máy đăng, máy đang bật",
         "anh": "duyệt bật",
-        "trang_thai": "dang"
+        "trang_thai": "xong"
       },
       {
         "ma": "G3",
         "ten": "Đo GA4",
-        "viec": "UTM theo mẫu, đọc G-NHL6WC9B6J sau 7 ngày",
+        "viec": "UTM theo mẫu đã gắn (nap.mjs: utm_campaign=<mẫu>, utm_content=<tập>), đọc G-NHL6WC9B6J sau 7 ngày (từ 24/12/2026)",
         "anh": "không",
-        "trang_thai": "chua"
+        "trang_thai": "dang"
       }
     ]
   },

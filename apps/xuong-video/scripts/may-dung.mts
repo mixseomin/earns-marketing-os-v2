@@ -21,7 +21,7 @@
 //   --may-chay                     in JSON [mã máy] đang bật (chay) — dang-may.mjs chạy lần lượt
 //   --goc-hook --may <mã> [--goc <id>]  in JSON { goc, hooks[], da_lam[] } cho tập kế của máy video ngoài (kênh lịch sử lam-tap.mjs) — cùng kho góc + hook với --sinh-kho
 //   --kho-hook --may <mã>              in JSON cả kho hook { gocs, nhom, qc_goc, da_dung } — máy viết tự chia hook cho từng tập (lich-su/hook-kenh.mjs)
-//   --so-kenh [--may <mã>] [--social]  SỐ KÊNH SẢN PHẨM (xv_may.la_san_pham): lượt xem từng video + người đăng ký YouTube → kenh_so_ngay 'may:<mã>' (mos2 › tab Kênh nội dung), 0₫;
+//   --so-kenh [--may <mã>] [--social]  SỐ KÊNH SẢN PHẨM (xv_may.la_san_pham): lượt xem từng video (YouTube, Facebook, X) + người theo dõi mọi nền → kenh_so_ngay 'may:<mã>' (mos2 › tab Kênh nội dung), 0₫;
 //                                   --social = kênh social đã chuyển (so-kenh.json loai social) → kenh 'social', lượt xem cộng mọi nền
 //   --luot-xem                     ĐO THEO DẠNG: đọc lại lượt xem YouTube + Facebook mọi video đã đăng (cũ hơn 12 giờ) → bảng trung bình máy × dạng, 0₫
 //   --sinh-game <N>                dạng game Only ONE: tiêu đề theo KHUNG video thắng của kênh (≥ 500 lượt sau 7 ngày, đọc lại lượt xem YouTube trước) + góc spy dùng ít nhất → nạp + dựng, 0₫
@@ -618,18 +618,27 @@ if (a.includes('--nap')) {
   console.log(JSON.stringify({ goc: { sp: g.sp, id: g.id, loai: g.loai, ten: g.ten }, hooks, da_lam: daCo.map((x) => x.chu_de).filter(Boolean), ket_qua: ketQua, tieu_de_khac: tieuDeKhac }));
 } else if (a.includes('--so-kenh')) {
   // SỐ KÊNH SẢN PHẨM (02/11/2026 — mos2 › tab Kênh nội dung): máy la_san_pham → đọc lại lượt xem từng video đã đăng + người đăng ký kênh YouTube
-  // → kenh_so_ngay (kenh youtube, san_pham 'may:<mã>', hien = tổng lượt xem cộng dồn, so_muc = số video đã đăng, chi_tiet = { videos, nguoi_dk, kenh_url, ten }).
+  // → kenh_so_ngay (kenh youtube, san_pham 'may:<mã>', hien = tổng lượt xem cộng dồn, so_muc = số video đã đăng, chi_tiet = { videos, nguoi_dk = tổng người theo dõi, theo_doi = { nền: số }, kenh_url, ten }).
   // mos2 tính 7 ngày từ các bản ghi ngày (như video short). Không đọc được → để trống, không ghi 0 giả. 0₫.
-  const { docLaiLuotXem } = await import('../src/lib/xuong-video/luot-xem-db'), { trangKenhYoutube } = await import('../src/lib/xuong-video/luot-xem');
+  const { docLaiLuotXem } = await import('../src/lib/xuong-video/luot-xem-db'), { trangKenhYoutube, nguoiTheoDoiFacebook, nguoiTheoDoiX } = await import('../src/lib/xuong-video/luot-xem');
   const hom = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' });
   // KÊNH SOCIAL ĐÃ CHUYỂN (so-kenh.json loai 'social', anh 14/11/2026 "các chỉ số chưa hiện lên đầy đủ, thiếu icon kênh"): --social đo các máy đó — kenh 'social',
   // hien = lượt xem cộng MỌI nền (luot_xem_nen), so_muc = số bài đã lên ít nhất một nền, nguoi_dk + ảnh = trang YouTube của máy (nếu máy có nền youtube)
   const SOCIAL = a.includes('--social'), maSocial = Object.entries(JSON.parse(readFileSync(new URL('./lich-su/so-kenh.json', import.meta.url), 'utf8')) as Record<string, { loai?: string }>).filter(([, k]) => k?.loai === 'social').map(([x]) => x);
   if (SOCIAL && !maSocial.length) { console.log('chưa có kênh social nào trong so-kenh.json'); process.exit(0); }
-  const ds = (await db.execute(sql`SELECT id, ma, ten, dang FROM xv_may WHERE ${SOCIAL ? sql`ma IN ${maSocial}` : sql`la_san_pham`} ${lay('--may') ? sql`AND ma = ${ma}` : sql``}`)) as unknown as { id: number; ma: string; ten: string; dang: { nen: string; br?: { kenh_id?: string; handle?: string } }[] }[];
+  const ds = (await db.execute(sql`SELECT id, ma, ten, dang FROM xv_may WHERE ${SOCIAL ? sql`ma IN ${maSocial}` : sql`la_san_pham`} ${lay('--may') ? sql`AND ma = ${ma}` : sql``}`)) as unknown as { id: number; ma: string; ten: string; dang: { nen: string; graph_id?: string; br?: { kenh_id?: string; handle?: string } }[] }[];
   for (const m of ds) {
     await docLaiLuotXem(db, Number(m.id), 50);   // kênh nội dung đo mỗi giờ (việc nền chạy-kênh) — đọc lại số cũ hơn 50 phút
-    const yt = (m.dang ?? []).find((x) => x.nen === 'youtube')?.br, trang = yt?.kenh_id ? await trangKenhYoutube(yt.kenh_id) : { nguoiDk: null, anh: null }, sub = trang.nguoiDk;
+    const yt = (m.dang ?? []).find((x) => x.nen === 'youtube')?.br, trang = yt?.kenh_id ? await trangKenhYoutube(yt.kenh_id) : { nguoiDk: null, anh: null };
+    // NGƯỜI THEO DÕI MỌI NỀN (S08 #6, 17/12/2026): YouTube (trang kênh) + mỗi Page Facebook của máy (graph_id) + mỗi tài khoản X máy thật sự đã đăng (lấy từ link bài, khỏi khai tay).
+    // theo_doi = { nền: số } (nền đọc hỏng thì vắng mặt); nguoi_dk = tổng các nền đọc được — cột "Theo dõi" của tab Kênh nội dung. Instagram / TikTok / Pinterest chưa đọc được từ box3.
+    const theoDoi: Record<string, number> = {}, cong = (nen: string, n: number | null) => { if (n != null) theoDoi[nen] = (theoDoi[nen] ?? 0) + n; };
+    cong('youtube', trang.nguoiDk);
+    for (const g of new Set((m.dang ?? []).filter((x) => x.nen === 'facebook' && x.graph_id).map((x) => x.graph_id!))) cong('facebook', await nguoiTheoDoiFacebook(g));
+    const tkX = ((await db.execute(sql`SELECT DISTINCT lower(substring(x.value->>'url' from '(?:x|twitter)\.com/([A-Za-z0-9_]+)/status/')) AS tk FROM xv_may_video v, jsonb_each(coalesce(v.da_dang, '{}'::jsonb)) x
+      WHERE v.may_id = ${m.id} AND split_part(x.key, ':', 1) IN ('x', 'x_anh', 'x_poll', 'x_link') AND jsonb_typeof(x.value) = 'object'`)) as unknown as { tk: string | null }[]).map((r) => r.tk).filter((t): t is string => !!t);
+    for (const t of tkX) cong('x', await nguoiTheoDoiX(t));
+    const sub = Object.keys(theoDoi).length ? Object.values(theoDoi).reduce((a, b) => a + b, 0) : null;
     const vs = (SOCIAL
       ? await db.execute(sql`SELECT slug, dang->>'title' AS tieu_de, coalesce(da_dang->'youtube'->>'url', (SELECT x.value->>'url' FROM jsonb_each(da_dang) x WHERE jsonb_typeof(x.value) = 'object' LIMIT 1)) AS url,
           (SELECT min(x.value->>'ngay') FROM jsonb_each(da_dang) x WHERE jsonb_typeof(x.value) = 'object') AS ngay,
@@ -638,11 +647,11 @@ if (a.includes('--nap')) {
       : await db.execute(sql`SELECT slug, dang->>'title' AS tieu_de, da_dang->'youtube'->>'url' AS url, da_dang->'youtube'->>'ngay' AS ngay, luot_xem_nen->>'youtube' AS xem
       FROM xv_may_video WHERE may_id = ${m.id} AND da_dang ? 'youtube'`)) as unknown as { slug: string; tieu_de: string | null; url: string | null; ngay: string | null; xem: string | null }[];
     const videos = vs.filter((v) => v.xem != null).map((v) => ({ slug: v.slug, url: v.url ?? undefined, tieuDe: (v.tieu_de ?? v.slug).replace(/\s*#shorts\s*/i, ''), ngayDang: v.ngay ?? undefined, xem: Number(v.xem) }));
-    const ten = m.ten.split('·').pop()!.trim(), chiTiet = { videos, nguoi_dk: sub, anh: trang.anh, kenh_url: yt?.handle ? `https://www.youtube.com/${yt.handle}` : null, ten, ma: m.ma };
+    const ten = m.ten.split('·').pop()!.trim(), chiTiet = { videos, nguoi_dk: sub, theo_doi: theoDoi, anh: trang.anh, kenh_url: yt?.handle ? `https://www.youtube.com/${yt.handle}` : null, ten, ma: m.ma };
     await db.execute(sql`INSERT INTO kenh_so_ngay (kenh, san_pham, ngay, hien, tuong_tac, click, so_muc, chi_tiet, nguon, cap_nhat)
       VALUES (${SOCIAL ? 'social' : 'youtube'}, ${`may:${m.ma}`}, ${hom}, ${videos.reduce((t, v) => t + v.xem, 0)}, 0, 0, ${vs.length}, ${JSON.stringify(chiTiet)}::jsonb, 'may-dung --so-kenh', now())
       ON CONFLICT (kenh, san_pham, ngay) DO UPDATE SET hien = EXCLUDED.hien, so_muc = EXCLUDED.so_muc, chi_tiet = EXCLUDED.chi_tiet, nguon = EXCLUDED.nguon, cap_nhat = now()`);
-    console.log(`${m.ma}: ${vs.length} video đã đăng · ${videos.reduce((t, v) => t + v.xem, 0)} lượt xem · ${sub ?? '?'} người đăng ký`);
+    console.log(`${m.ma}: ${vs.length} video đã đăng · ${videos.reduce((t, v) => t + v.xem, 0)} lượt xem · ${sub ?? '?'} người theo dõi (${Object.entries(theoDoi).map(([k, n]) => `${k} ${n}`).join(', ') || 'chưa nền nào đọc được'})`);
   }
 } else if (a.includes('--luot-xem')) {
   // ĐO THEO DẠNG (bước 7): đọc lại lượt xem YouTube mọi video đã đăng của MỌI máy (cũ hơn 12 giờ) rồi in trung bình theo máy × dạng — 0₫

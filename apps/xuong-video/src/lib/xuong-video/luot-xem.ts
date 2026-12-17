@@ -31,8 +31,31 @@ export async function trangKenhYoutube(kenhId: string): Promise<{ nguoiDk: numbe
     const h = await r.text(); return { nguoiDk: docNguoiDangKy(h), anh: docAnhKenh(h) };
   } catch { return { nguoiDk: null, anh: null }; }
 }
-/** Mã video Facebook trong link reel / video (facebook.com/reel/<id>/, /videos/<id>). Thuần. */
-export const maFacebook = (url: string): string | null => (url.match(/\/(?:reel|videos)\/(\d+)/) ?? [])[1] ?? null;
+/** Mã video Facebook: link reel / video (facebook.com/reel/<id>/, /videos/<id>) hoặc mã hẹn giờ của máy đăng (`fb-hen-api:<id>:<giờ>`, `fb-hen:<id>:…` —
+ *  bài đăng qua API giữ mã video, đo 17/12/2026). Mã bài ảnh `<page>_<bài>` không có lượt xem → null. Thuần. */
+export const maFacebook = (url: string): string | null => (url.match(/\/(?:reel|videos)\/(\d+)/) ?? url.match(/^fb-hen(?:-api)?:(\d+):/) ?? [])[1] ?? null;
+/** Tài khoản + mã bài X trong link x.com/<tk>/status/<id>. Thuần. */
+export const maX = (url: string): { tk: string; id: string } | null => { const m = url.match(/(?:x|twitter)\.com\/([A-Za-z0-9_]+)\/status\/(\d+)/); return m ? { tk: m[1]!, id: m[2]! } : null; };
+/** X không có API đọc miễn phí: đọc qua api.fxtwitter.com (bản công khai, không khoá, box3 đọc được — đo 17/12/2026). views null = X không công bố → null, không đoán. */
+async function fxJson(duong: string): Promise<Record<string, unknown> | null> {
+  try { const r = await fetch(`https://api.fxtwitter.com/${duong}`, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(20_000) }); return r.ok ? ((await r.json()) as Record<string, unknown>) : null; } catch { return null; }
+}
+export async function luotXemX(url: string): Promise<number | null> {
+  const m = maX(url); if (!m) return null;
+  const v = ((await fxJson(`${m.tk}/status/${m.id}`))?.tweet as { views?: unknown } | undefined)?.views; return typeof v === 'number' ? v : null;
+}
+/** Người theo dõi tài khoản X (@ có hay không đều được). */
+export async function nguoiTheoDoiX(tk: string): Promise<number | null> {
+  const v = ((await fxJson(tk.replace(/^@/, '')))?.user as { followers?: unknown } | undefined)?.followers; return typeof v === 'number' ? v : null;
+}
+/** Người theo dõi Page Facebook (graph_id trong xv_may.dang) — token của chính Page trong /root/.secrets/fb-pages.json (box3). */
+export async function nguoiTheoDoiFacebook(graphId: string): Promise<number | null> {
+  try {
+    const tk = (JSON.parse((await import('node:fs')).readFileSync('/root/.secrets/fb-pages.json', 'utf8')) as Record<string, { token?: string }>)[graphId]?.token; if (!tk) return null;
+    const r = await fetch(`https://graph.facebook.com/v21.0/${graphId}?fields=followers_count&access_token=${encodeURIComponent(tk)}`, { signal: AbortSignal.timeout(20_000) });
+    const j = (await r.json()) as { followers_count?: number }; return r.ok && typeof j.followers_count === 'number' ? j.followers_count : null;
+  } catch { return null; }
+}
 /** Lượt xem Facebook qua Graph (`<id>?fields=views`) — token Page bất kỳ đã opt-in app đọc được (đo 31/10/2026). */
 export async function luotXemFacebook(url: string, token: string): Promise<number | null> {
   const id = maFacebook(url); if (!id || !token) return null;
@@ -45,11 +68,19 @@ export async function luotXemFacebook(url: string, token: string): Promise<numbe
 export async function tokenFacebook(): Promise<string | null> {
   try { const d = JSON.parse((await import('node:fs')).readFileSync('/root/.secrets/fb-pages.json', 'utf8')) as Record<string, { token?: string }>; return Object.values(d).find((x) => x.token)?.token ?? null; } catch { return null; }
 }
-/** Đọc lượt xem mọi nền có link của một video → { nen: số } (nền đọc hỏng thì bỏ qua). */
+/** Khoá da_dang đo được lượt xem → nền đọc. `facebook:<tk>` = Page phụ cùng máy; x_anh / x_poll / x_link = bài X dạng khác (X đếm lượt xem mọi bài).
+ *  Khoá bình luận (yt_binh_luan, fb_binh_luan, x_binh_luan) là bài của NGƯỜI KHÁC → không tính. Instagram / TikTok / Pinterest chặn đọc công khai từ box3 (đo 17/12/2026). */
+export const nenDoDuoc = (khoa: string): 'youtube' | 'facebook' | 'x' | null =>
+  khoa === 'youtube' ? 'youtube' : khoa === 'facebook' || khoa.startsWith('facebook:') ? 'facebook' : ['x', 'x_anh', 'x_poll', 'x_link'].includes(khoa) ? 'x' : null;
+export const KHOA_DO_DUOC = ['youtube', 'facebook', 'x', 'x_anh', 'x_poll', 'x_link'];
+/** Đọc lượt xem mọi nền có link của một video → { khoá da_dang: số } (nền đọc hỏng thì bỏ qua). */
 export async function luotXemCacNen(daDang: Record<string, { url?: string | null } | undefined>, tokenFb: string | null): Promise<Record<string, number>> {
   const ra: Record<string, number> = {};
-  if (daDang.youtube?.url) { const n = await luotXemYoutube(daDang.youtube.url); if (n != null) ra.youtube = n; }
-  if (daDang.facebook?.url && tokenFb) { const n = await luotXemFacebook(daDang.facebook.url, tokenFb); if (n != null) ra.facebook = n; }
+  for (const [k, v] of Object.entries(daDang)) {
+    const nen = nenDoDuoc(k), url = v?.url; if (!nen || !url) continue;
+    const n = nen === 'youtube' ? await luotXemYoutube(url) : nen === 'facebook' ? (tokenFb ? await luotXemFacebook(url, tokenFb) : null) : await luotXemX(url);
+    if (n != null) ra[k] = n;
+  }
   return ra;
 }
 
@@ -61,5 +92,9 @@ if (process.argv[1]?.endsWith('luot-xem.ts') && process.argv.includes('--tu-kiem
   t.equal(docLuotXem('x "viewCount":"1209" y "viewCount":"5"'), 1209, 'lấy số đầu tiên');
   t.equal(docLuotXem('không có số'), null, 'không có thì null, không đoán 0');
   t.equal(maFacebook('https://www.facebook.com/reel/1003764759414194/'), '1003764759414194'); t.equal(maFacebook('https://x.com/a'), null);
-  console.log('luot-xem: 4 ca đạt');
+  t.equal(maFacebook('fb-hen-api:1020957520599484:2026-12-17T06:00:00.000Z'), '1020957520599484', 'bài hẹn giờ qua API giữ mã video');
+  t.equal(maFacebook('fb-hen-api:116951604617361_1197225903260777:2026-12-17T01:00:00.000Z'), null, 'bài ảnh không có lượt xem');
+  t.deepEqual(maX('https://x.com/beforeyouland/status/2111742737716265006'), { tk: 'beforeyouland', id: '2111742737716265006' }); t.equal(maX('https://x.com/beforeyouland'), null);
+  t.equal(nenDoDuoc('facebook:625'), 'facebook'); t.equal(nenDoDuoc('x_poll'), 'x'); t.equal(nenDoDuoc('x_binh_luan'), null, 'bình luận trên bài người khác không tính'); t.equal(nenDoDuoc('instagram'), null);
+  console.log('luot-xem: 12 ca đạt');
 }

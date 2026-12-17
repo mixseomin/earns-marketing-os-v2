@@ -89,9 +89,9 @@ export async function docKenhSp(hom: string, loai: 'sp' | 'social' = 'sp'): Prom
     FROM xv_may m LEFT JOIN xv_may_video v ON v.may_id = m.id AND ${loaiVid} WHERE ${chon} GROUP BY m.id ORDER BY m.id`)) as unknown as
     { ma: string; ten: string; site_dich: string | null; chay: boolean; dang_lam: DangLam | null; dang_lam_ds: Record<string, DangLam> | null; tap_cho: TapCho[] | null; dang: { nen: string; ten?: string; tk?: string; kem?: string; gio_tu?: string; br?: { handle?: string; graph_id?: string; [k: string]: unknown } }[]; tap: number; cho_dang: number; da_dang: number; dang_cuoi: string | null }[];
   if (!may.length) return [];
-  const so = (await d.execute(sql`SELECT san_pham, ngay::text AS ngay, hien, so_muc, chi_tiet->>'nguoi_dk' AS nguoi_dk FROM kenh_so_ngay
+  const so = (await d.execute(sql`SELECT san_pham, ngay::text AS ngay, hien, so_muc, chi_tiet->>'nguoi_dk' AS nguoi_dk, chi_tiet->'theo_doi' AS theo_doi FROM kenh_so_ngay
     WHERE kenh = ${loai === 'social' ? 'social' : 'youtube'} AND san_pham IN ${may.map((m) => `may:${m.ma}`)} AND ngay >= current_date - 30`)) as unknown as
-    { san_pham: string; ngay: string; hien: number; so_muc: number; nguoi_dk: string | null }[];
+    { san_pham: string; ngay: string; hien: number; so_muc: number; nguoi_dk: string | null; theo_doi: Record<string, number> | null }[];
   const anh = (await d.execute(sql`SELECT DISTINCT ON (san_pham) san_pham, chi_tiet->>'anh' AS anh FROM kenh_so_ngay WHERE kenh = ${loai === 'social' ? 'social' : 'youtube'} AND san_pham IN ${may.map((m) => `may:${m.ma}`)}
     AND chi_tiet->>'anh' IS NOT NULL ORDER BY san_pham, ngay DESC`)) as unknown as { san_pham: string; anh: string }[];
   const phim = (await d.execute(sql`SELECT id, kinh_thanh->>'may' AS may FROM xv_phim WHERE kinh_thanh->>'may' IN ${may.map((m) => m.ma)} ORDER BY id`)) as unknown as { id: number; may: string }[];
@@ -156,6 +156,8 @@ export async function docKenhSp(hom: string, loai: 'sp' | 'social' = 'sp'): Prom
       ...(ds.length ? {} : { xem: cua.some((v) => v.xem != null) ? cua.reduce((t, v) => t + (v.xem ?? 0), 0) : null }),
       dangTen: Object.fromEntries([...new Set(videos.map((v) => v.dangBai).filter((x): x is string => !!x && !!DANG_TEN[x]))].map((x) => [x, DANG_TEN[x]!])) } : null;
     return { ma: m.ma, ten: m.ten.split('·').pop()!.trim(), chay: m.chay, kenhUrl: handle ? `https://www.youtube.com/${handle}` : null,
+      // người theo dõi từng nền của ngày đo mới nhất (may-dung --so-kenh, S08 #6) — rê chuột cột Theo dõi
+      theoDoi: so.filter((r) => r.san_pham === `may:${m.ma}` && r.theo_doi && Object.keys(r.theo_doi).length).sort((a, b) => b.ngay.localeCompare(a.ngay))[0]?.theo_doi ?? null,
       tap: m.tap, ...moiNen, ...tinhSoKenh(ds, hom),
       phimId: phim.find((p) => p.may === m.ma)?.id ?? null, so: lt[m.ma] ?? null, nguoi: (() => { const t = lt[m.ma]?.nguoi_tep; const x = t ? docTepLichSu<{ nguoi: NguoiLaSo[]; rodden_dung_nha?: string[] }>(t) : null; return x ? { ds: x.nguoi, dungNha: x.rodden_dung_nha ?? ['AA'] } : null; })(), yTuongTuSinh: lt[m.ma] ? yTuongTuSinh(lt[m.ma]!, nguonY, hom) : [], anh: anh.find((a) => a.san_pham === `may:${m.ma}`)?.anh ?? null,
       playlist: soTheoPlaylist(hs[m.ma]?.playlist ?? [], l.theo, videos),

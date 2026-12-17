@@ -2289,5 +2289,6 @@ export const LUAT = [
   { card: 'cham-yt-1712', tep: 'apps/etp/phim_youtube.py', co: 'import cham_youtube as CY; CY.chay()', vi: 'lượt quét YouTube chấm ngay phim mới vào danh sách chờ duyệt' },
   { card: 'cham-yt-1712', tep: 'apps/xuong-video/scripts/ethopex/chon-phim-moi.py', co: 'from luat_ten_phim import TU_18, SOI, THE_LOAI, TIENG', vi: 'luật tên phim một nơi (apps/etp/luat_ten_phim.py)' },
   { card: 'cham-yt-1712', tep: 'apps/xuong-video/scripts/ethopex/chon-phim-moi.py', cam: 'TU_18 = re.compile', vi: 'không chép lại luật tên phim trong chon-phim-moi' },
+  { card: 'cham-yt-1712', tep: 'apps/etp/cham_youtube.py', co: 'ex.map(lambda d: an_toan(d[0], d[1], xem), lo)', vi: 'một phim hỏng (ảnh 404, mạng, AI) không giết cả lượt chấm' },
   { card: 'cham-yt-1712', tep: 'apps/etp/nhom_goc.py', co: 'def cham_anh(ten, anh_ds, nguon):', vi: 'một lượt AI nhóm gốc dùng chung cho phim có mã Etho và phim YouTube chưa nhập' },
 ];

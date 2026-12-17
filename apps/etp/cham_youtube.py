@@ -9,7 +9,7 @@ Nhập lên Etho (etp2 nhapEtho) ghi luôn nhom_goc đã chấm vào etp.phim �
 Trần TRAN_VND mỗi lượt (luật chi < 5.000₫ tự chạy); --het bỏ trần (chỉ khi anh duyệt khoản đó).
   python3 apps/etp/cham_youtube.py [--lai] [--het] [--xem] [video_id …]     (box3; phim_youtube.py gọi chay() sau mỗi lượt quét)
   --lai: chấm lại cả phim đã chấm · --xem: chỉ in, không ghi, không gọi AI"""
-import concurrent.futures as cf, json, os, subprocess, sys
+import concurrent.futures as cf, json, os, subprocess, sys, urllib.error, urllib.request
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import luat_ten_phim as LT, nhom_goc as NG, cong as CG
 
@@ -23,17 +23,31 @@ def qm(s):
 
 def poster(vid): return f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg"
 
+def co_anh(u):
+    """ảnh YouTube còn không — video gỡ / riêng tư thì ảnh bìa 404 (lượt đầu 17/12/2026 cả lượt chết vì một ảnh 404 trong ai_chu)"""
+    try: urllib.request.urlopen(urllib.request.Request(u, method="HEAD", headers={"user-agent": "Mozilla/5.0"}), timeout=20); return True
+    except urllib.error.HTTPError as e:
+        if e.code == 404: return False
+        raise
+
 def mot(vid, ten, xem=False):
     """→ dict cham (chưa ghi)"""
     ly, diem, ct, tl = LT.cham_ten(ten)
     if ly: return {"ket": "loai", "ly": ly, "lop": "ten", "chi": 0}
     kq = {"diem": diem, "diem_ct": ct, "the_loai": tl}
     if xem: return {**kq, "ket": "xem", "ly": "qua lớp tên — chưa chấm nhóm gốc (--xem)", "chi": 0}
-    a, chi, nly = NG.cham_anh(ten, [poster(vid)] + NG.canh_youtube(vid), "poster + 3 cảnh")
+    if not co_anh(poster(vid)): return {**kq, "ket": "loai", "ly": "video YouTube không còn (ảnh bìa 404 — đã gỡ / riêng tư)", "lop": "video", "chi": 0}
+    canh = [u for u in NG.canh_youtube(vid) if co_anh(u)]
+    a, chi, nly = NG.cham_anh(ten, [poster(vid)] + canh, f"poster + {len(canh)} cảnh" if canh else "poster")
     if not a: return {**kq, "ket": "loi", "ly": f"chấm nhóm gốc hỏng: {str(nly)[:160]}", "chi": chi}
     kq.update(nhom=a["nhom"], nhom_ly=nly, chi=chi)
     if a["nhom"] not in CG.NHOM_DUOC: return {**kq, "ket": "loai", "ly": f"nhóm gốc '{a['nhom']}' — chỉ chạy {' · '.join(CG.NHOM_DUOC)}", "lop": "nhom"}
     return {**kq, "ket": "dat", "ly": f"đạt · {diem} điểm · nhóm {a['nhom']}"}
+
+def an_toan(vid, ten, xem):
+    """một phim hỏng (mạng, ảnh, AI) → 'loi' cho phim đó, lượt chấm vẫn chạy tiếp; lượt sau chấm lại"""
+    try: return mot(vid, ten, xem)
+    except Exception as e: return {"ket": "loi", "ly": f"chấm hỏng: {type(e).__name__}: {str(e)[:150]}", "chi": 0}
 
 def ghi(vid, c):
     j = json.dumps(c, ensure_ascii=False).replace("$J$", "")
@@ -49,7 +63,7 @@ def chay(ids=None, lai=False, het=False, xem=False):
         if tong >= TRAN_VND and not het and not xem: break
         lo = ds[i:i + SONG_SONG]
         with cf.ThreadPoolExecutor(SONG_SONG) as ex:
-            for (vid, ten), c in zip(lo, ex.map(lambda d: mot(d[0], d[1], xem), lo)):
+            for (vid, ten), c in zip(lo, ex.map(lambda d: an_toan(d[0], d[1], xem), lo)):
                 tong += c.get("chi") or 0; xong += 1; dem[c["ket"]] = dem.get(c["ket"], 0) + 1
                 print(f"{vid} {c['ket']:4} {c.get('chi', 0):>4}₫ · {ten[:60]} · {c['ly']}", flush=True)
                 if not xem: ghi(vid, c)

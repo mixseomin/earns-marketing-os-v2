@@ -18,6 +18,8 @@ import { AffiliateOffersPanel } from '@/components/affiliate-offers-panel';
 import { AwinDailyPanel } from '@/components/awin-daily-panel';
 import { AwarenessFunnelPanel } from '@/components/awareness-funnel-panel';
 import { AiUsageCard } from '@/components/ai-usage-card';
+import { ChiAiNen } from '@/components/home/chi-ai-nen';
+import { docChiAiNen } from '@/lib/home/chi-ai-nen';
 import { TaiSanMaTran, TaiSanShop, TaiSanSo, TaiSanVideoNgan, TaiSanWeb, kySocial } from '@/components/tai-san-tab';
 import { KenhNoiDungTab } from '@/components/kenh-noi-dung-tab';
 import { KenhYTuong } from '@/components/kenh-y-tuong';
@@ -78,6 +80,10 @@ async function LichDoanhThu() {
     <RevenueCalendar rows={byDay.rows} errors={byDay.errors} scannedNetworks={byDay.scannedNetworks} foldCalendar />
   </>);
 }
+async function ChiAiNenO({ n }: { n: Ngu }) {
+  const r = await docChiAiNen(n.days);
+  return r.ok ? <ChiAiNen du={r.du} soNgay={n.days} luc={r.luc} /> : <EmptyState icon="⚠" title="Không đọc được sổ chi AI" description={r.loi} compact />;
+}
 async function ChiAi() { return <AiUsageCard usage={await docChiAi()} />; }
 async function DuAn() { return <DuAnLuoi projects={await docDuAn()} />; }
 
@@ -131,6 +137,7 @@ export const VE: Record<MaWidget, Ve> = {
   C3: () => <AwinDailyPanel />,
   C4: () => <AwarenessFunnelPanel />,
   C5: () => <ChiAi />,
+  C7: (n) => <ChiAiNenO n={n} />,
   C6: () => <LenhMt5 />,
   D1: (n) => <TaiSanSo ky={kySocial(n.ky)} />,
   D2: (n) => <TaiSanWeb ky={kySocial(n.ky)} />,

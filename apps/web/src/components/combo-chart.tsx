@@ -3,7 +3,7 @@
 // Biểu đồ CỘT + ĐƯỜNG theo trục thời gian, hai trục số (trái/phải) + một thang riêng cho cột — SVG thuần, không thư viện
 // (cùng vai ComposedChart của report2 adfond). Rê chuột: vạch dọc + hộp số của đúng ngày đó. Bấm chú giải để ẩn/hiện một
 // đường. Trục ngang luôn là thời gian TĂNG dần — người gọi xếp sẵn.
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
 export type ChuoiCombo = { key: string; nhan: string; mau: string; kieu: 'cot' | 'duong'; truc: 'trai' | 'phai' };
 
@@ -16,12 +16,15 @@ function thang(max: number): number[] {
   return Array.from({ length: Math.ceil(max / b) + 1 }, (_, i) => i * b);
 }
 
-export function ComboChart({ data, series, dinhDang, height = 220 }: {
+export function ComboChart({ data, series, dinhDang, height = 220, chong = false }: {
   data: Array<{ x: string } & Record<string, number | string>>;
   series: ChuoiCombo[];
   /** Định dạng số theo chuỗi (tiền / số đếm) — nhãn trục + hộp rê chuột. */
   dinhDang: (key: string, v: number) => string;
   height?: number;
+  /** CỘT CHỒNG (anh 17/12/2026, widget Chi AI theo nền tảng): các chuỗi cột xếp chồng thành một cột / ngày (tổng = chiều cao), trục trái là thang của tổng,
+   *  hộp rê chuột thêm dòng Tổng. Mặc định false = cột đứng cạnh nhau như cũ. */
+  chong?: boolean;
 }) {
   const [an, datAn] = useState<Set<string>>(new Set());
   const [i, datI] = useState<number | null>(null);
@@ -43,13 +46,15 @@ export function ComboChart({ data, series, dinhDang, height = 220 }: {
     const max = (ds: ChuoiCombo[]) => Math.max(0, ...data.flatMap((r) => ds.map((s) => v(r, s.key))));
     const t = thang(max(hien.filter((s) => s.kieu === 'duong' && s.truc === 'trai')));
     const p = thang(max(hien.filter((s) => s.kieu === 'duong' && s.truc === 'phai')));
-    const c = Math.max(1, ...data.map((r) => hien.filter((s) => s.kieu === 'cot').reduce((a, s) => Math.max(a, v(r, s.key)), 0)));
+    const c = chong ? thang(Math.max(0, ...data.map((r) => hien.filter((s) => s.kieu === 'cot').reduce((a, s) => a + v(r, s.key), 0)))).at(-1)!
+      : Math.max(1, ...data.map((r) => hien.filter((s) => s.kieu === 'cot').reduce((a, s) => Math.max(a, v(r, s.key)), 0)));
     return { t, p, c };
   }, [data, hien]); // eslint-disable-line react-hooks/exhaustive-deps
   const y = (val: number, top: number) => PAD_T + cao - (val / (top || 1)) * cao;
   const cx = (j: number) => PAD_L + buoc * j + buoc / 2;
   const cot = hien.filter((s) => s.kieu === 'cot');
-  const bc = Math.min(28, (buoc * 0.7) / Math.max(1, cot.length));
+  const bc = chong ? Math.min(36, buoc * 0.7) : Math.min(28, (buoc * 0.7) / Math.max(1, cot.length));
+  const tyCot = chong ? 1 : 0.6;   // cột đứng cạnh nhau chừa 40% trên cho đường; cột chồng dùng trọn chiều cao (trục trái là thang của nó)
   const nhanX = Math.max(1, Math.ceil(n / Math.max(4, Math.floor(W / 70))));
 
   if (!n) return null;
@@ -76,15 +81,27 @@ export function ComboChart({ data, series, dinhDang, height = 220 }: {
               <text x={PAD_L - 6} y={y(t, truc.t.at(-1)!) + 3} fontSize="10" textAnchor="end" fill="var(--fg-3)">{dinhDang(hien.find((s) => s.truc === 'trai' && s.kieu === 'duong')?.key ?? '', t)}</text>
             </g>
           ))}
+          {chong && !hien.some((s) => s.truc === 'trai' && s.kieu === 'duong') && cot.length > 0 && thang(truc.c).filter((t) => t <= truc.c).map((t) => (
+            <g key={'c' + t}>
+              <line x1={PAD_L} x2={W - PAD_R} y1={y(t, truc.c)} y2={y(t, truc.c)} stroke="var(--line)" strokeDasharray="3 3" />
+              <text x={PAD_L - 6} y={y(t, truc.c) + 3} fontSize="10" textAnchor="end" fill="var(--fg-3)">{dinhDang(cot[0]!.key, t)}</text>
+            </g>
+          ))}
           {hien.some((s) => s.truc === 'phai' && s.kieu === 'duong') && truc.p.map((t) => (
             <text key={'p' + t} x={W - PAD_R + 6} y={y(t, truc.p.at(-1)!) + 3} fontSize="10" fill="var(--fg-3)">{dinhDang(hien.find((s) => s.truc === 'phai' && s.kieu === 'duong')!.key, t)}</text>
           ))}
           {data.map((r, j) => (
             <g key={'c' + j}>
-              {cot.map((s, k) => {
-                const h = (v(r, s.key) / truc.c) * cao * 0.6;
-                return <rect key={s.key} x={cx(j) - (bc * cot.length) / 2 + k * bc} y={PAD_T + cao - h} width={bc - 1} height={h} fill={s.mau} opacity={0.55} rx={2} />;
-              })}
+              {chong
+                ? cot.reduce<{ day: number; el: ReactNode[] }>((a, s) => {
+                  const h = (v(r, s.key) / truc.c) * cao;
+                  if (h > 0) a.el.push(<rect key={s.key} x={cx(j) - bc / 2} y={PAD_T + cao - a.day - h} width={bc} height={h} fill={s.mau} opacity={0.85} />);
+                  a.day += h; return a;
+                }, { day: 0, el: [] }).el
+                : cot.map((s, k) => {
+                  const h = (v(r, s.key) / truc.c) * cao * tyCot;
+                  return <rect key={s.key} x={cx(j) - (bc * cot.length) / 2 + k * bc} y={PAD_T + cao - h} width={bc - 1} height={h} fill={s.mau} opacity={0.55} rx={2} />;
+                })}
               {j % nhanX === 0 && <text x={cx(j)} y={H - 6} fontSize="10" textAnchor="middle" fill="var(--fg-3)">{String(r.x)}</text>}
             </g>
           ))}
@@ -107,6 +124,11 @@ export function ComboChart({ data, series, dinhDang, height = 220 }: {
                 <b style={{ fontVariantNumeric: 'tabular-nums' }}>{dinhDang(s.key, v(data[i]!, s.key))}</b>
               </div>
             ))}
+            {chong && cot.length > 1 && (
+              <div style={{ display: 'flex', gap: 8, justifyContent: 'space-between', borderTop: '1px solid var(--line)', marginTop: 3, paddingTop: 3 }}>
+                <span>Tổng</span><b style={{ fontVariantNumeric: 'tabular-nums' }}>{dinhDang(cot[0]!.key, cot.reduce((a, s) => a + v(data[i]!, s.key), 0))}</b>
+              </div>
+            )}
           </div>
         )}
       </div>

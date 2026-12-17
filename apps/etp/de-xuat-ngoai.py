@@ -28,6 +28,7 @@ def chay(ng):
     kq = json.loads(dong[-1])
     rows = [{"c": int(x["id"]), "loai": LOAI[k], "luat": k, "chu": (x.get("chu") or "")[:500]}
             for k, ds in kq.items() if k in LOAI and isinstance(ds, list) for x in ds if str(x.get("id") or "").isdigit() and int(x["id"]) > 0]
+    rows = list({(r["c"], r["loai"]): r for r in rows}.values())   # #2184: mọi luật tắt gộp loại 'tat' → một camp dính hai luật là hai hàng cùng khoá, upsert chết cả câu
     if rows:
         j = json.dumps(rows, ensure_ascii=False).replace("$J$", "")
         q(f"""insert into etp.de_xuat_bac (camp_id, loai, ns, nguoi_id, luat, chu)

@@ -37,6 +37,9 @@ def qm(s):
     return r.stdout.strip()
 
 def ghi_tv(tv):
+    # MỘT phim MỘT hàng (#2184 17/12/2026): danh sách Ethopex trôi giữa lúc lật trang → cùng content_id hai lần → cả câu ghi chết
+    # "ON CONFLICT DO UPDATE command cannot affect row a second time", con trỏ chính sách không tiến — giữ lần đọc SAU (mới nhất)
+    tv = list({x["content_id"]: x for x in tv}.values())
     for i in range(0, len(tv), 2000):
         j = json.dumps(tv[i:i + 2000], ensure_ascii=False).replace("$J$", "")
         qm(f"""insert into etp.thu_vien_phim (content_id, nhom_id, ten, locale, anh, url, tao, chinh_sach, chinh_sach_luc)

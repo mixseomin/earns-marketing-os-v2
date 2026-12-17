@@ -2278,4 +2278,6 @@ export const LUAT = [
   { card: 'cho-meta-duyet-1412', tep: 'apps/etp/doc_lai_roas.py', co: 'tren_meta = bool(c.get("external_campaign_id")) and c.get("sync_status") == "checking_ads"', vi: 'đọc lại ROAS: camp đã lên Meta chờ duyệt (checking_ads) kiểm bid ngay, chỉ báo qua_lau sau 24 giờ — không báo nhầm "chờ đồng bộ" sau 3 giờ (#143073 14/12/2026)' },
   { card: 'dung-hong-1412', tep: 'apps/etp/doc_lai_roas.py', co: 'hong = EA.dung_hong(c)', vi: 'đọc lại ROAS: camp dựng hỏng bỏ khỏi sổ chờ, báo một dòng, không báo qua_lau mãi (#142193 14/12/2026)' },
   { card: 'dung-hong-1412', tep: 'apps/xuong-video/scripts/ethopex/luat-ethopex.py', co: 'and not EA.dung_hong(x))]', vi: 'bản thang dựng hỏng không chặn gốc như "đang dựng"' },
+  { card: 2184, tep: 'apps/etp/thu_vien_phim.py', co: 'tv = list({x["content_id"]: x for x in tv}.values())', vi: 'danh sách Ethopex trôi khi lật trang → một phim hai lần trong một câu ghi, cả lượt chính sách phim chết (ON CONFLICT)' },
+  { card: 2184, tep: 'apps/etp/de-xuat-ngoai.py', co: 'rows = list({(r["c"], r["loai"]): r for r in rows}.values())', vi: 'một camp dính hai luật tắt = hai hàng cùng khoá, gộp trước khi ghi' },
 ];

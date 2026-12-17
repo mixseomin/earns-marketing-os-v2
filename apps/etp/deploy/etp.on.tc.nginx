@@ -1,5 +1,5 @@
 # etp.on.tc — quản lý camp / creative / ROI (mos2 /etp, anh 24/10/2026). MỌI request phải có phiên mos2 (SSO auth_request → mos2 /api/auth/verify). Cài: cp apps/etp/deploy/etp.on.tc.nginx /etc/nginx/sites-enabled/etp.on.tc && nginx -t && systemctl reload nginx
-# Chỉ mở: / (→ /etp), /etp, /_next (mã + RSC), icon; còn lại về /.
+# 18/12/2026: miền này chạy bản ĐỘI của etp2 (cổng 3881) — xem khối location cuối.
 server { listen 80; server_name etp.on.tc; return 301 https://$host$request_uri; }
 server {
   listen 443 ssl; http2 on;
@@ -19,9 +19,11 @@ server {
   location = /_mos2auth { internal; proxy_pass http://127.0.0.1:3821/api/auth/verify; proxy_pass_request_body off; proxy_set_header Content-Length ""; proxy_set_header Cookie $http_cookie; proxy_set_header Host $host; }   # Host thật: khách một trang (users.chi_host = etp.on.tc) chỉ qua cổng ở đúng host này
   location @login { return 302 https://mos2.on.tc/login?next=https://etp.on.tc/; }
   location = /robots.txt { auth_request off; default_type text/plain; return 200 "User-agent: *\nDisallow: /\n"; }
-  location = / { proxy_pass http://127.0.0.1:3821/etp$is_args$args; proxy_http_version 1.1; proxy_set_header Host $host; proxy_set_header X-Forwarded-Proto https; proxy_read_timeout 120s; }
-  location ~ ^/(etp(/[A-Za-z0-9._-]+)?|icon\.svg|manifest\.webmanifest)$ { proxy_pass http://127.0.0.1:3821; proxy_http_version 1.1; proxy_set_header Host $host; proxy_set_header X-Forwarded-Proto https; proxy_read_timeout 120s; }
-  location = /api/ethopex/anh { proxy_pass http://127.0.0.1:3821; proxy_http_version 1.1; proxy_set_header Host $host; proxy_set_header X-Forwarded-Proto https; }   # poster phim qua cùng miền (03/11/2026: thiếu dòng này → 302 về /, ảnh hỏng)
-  location /_next/ { proxy_pass http://127.0.0.1:3821; proxy_http_version 1.1; proxy_set_header Host $host; }
-  location / { return 302 /; }
+  # BẢN ĐỘI (anh 18/12/2026 "chép sang đi", lấy etp2 làm chuẩn): trang chạy mã etp2 ở cổng 3881 (unit mos2-etp-doi, ETP_DOI=1, repo github.com/mixseomin/etp2
+  # deploy/mos2-etp-doi.service) — quyền theo vai (etp.quyen) cắt trên máy chủ. Bản mos2 /etp cũ (cổng 3821) thôi phục vụ miền này.
+  # Đội không dùng server action (mọi hàm đi qua /api/hd có cổng theo vai) → chặn hẳn yêu cầu mang Next-Action.
+  if ($http_next_action) { return 403; }
+  location = /api/ethopex/anh { proxy_pass http://127.0.0.1:3821; proxy_http_version 1.1; proxy_set_header Host $host; proxy_set_header X-Forwarded-Proto https; }   # poster phim qua cùng miền
+  location /api/platform-icon/ { proxy_pass http://127.0.0.1:3821; proxy_http_version 1.1; proxy_set_header Host $host; }
+  location / { proxy_pass http://127.0.0.1:3881; proxy_http_version 1.1; proxy_set_header Host $host; proxy_set_header X-Forwarded-For $remote_addr; proxy_set_header X-Forwarded-Proto https; proxy_read_timeout 120s; }
 }

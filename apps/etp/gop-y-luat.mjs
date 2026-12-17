@@ -2309,4 +2309,6 @@ export const LUAT = [
   { card: 'vai-lo-1712', tep: 'apps/web/src/lib/etp-quyen.ts', co: "nhan: { ...p.nhan, nguoi: null, buoc: null, ghi: null }", vi: 'vai người không thấy tên người khác (nhà) đang giữ phim' },
   { card: 'vai-lo-1712', tep: 'apps/xuong-video/scripts/ethopex/luat-ethopex.py', co: "where t.nguoi_id = {EA.XEM} and not t.nha)", vi: 'máy luật chế độ xem người không ghi camp nhà vào etp.xet_luat_ngoai' },
   { card: 'ten-cach-1812', tep: 'apps/web/src/app/etp/page.tsx', co: "quyen.vai === 'admin' ? boTenCay(du) : du", vi: 'anh 18/12/2026: vai không phải chủ không thấy tên người gắn cách chạy (kiểu Lựu, bậc Kiên) trong tên luật' },
+  { card: 'ban-doi-1812', tep: 'apps/etp/deploy/etp.on.tc.nginx', co: 'location / { proxy_pass http://127.0.0.1:3881;', vi: 'anh 18/12/2026 "chép sang đi, lấy etp2 làm chuẩn": etp.on.tc chạy bản đội của etp2 (cổng 3881), không quay về mos2 /etp cũ' },
+  { card: 'ban-doi-1812', tep: 'apps/etp/deploy/etp.on.tc.nginx', co: 'if ($http_next_action) { return 403; }', vi: 'đội không gọi server action — mọi hàm qua /api/hd có cổng theo vai' },
 ];

@@ -626,7 +626,7 @@ if (a.includes('--nap')) {
   // hien = lượt xem cộng MỌI nền (luot_xem_nen), so_muc = số bài đã lên ít nhất một nền, nguoi_dk + ảnh = trang YouTube của máy (nếu máy có nền youtube)
   const SOCIAL = a.includes('--social'), maSocial = Object.entries(JSON.parse(readFileSync(new URL('./lich-su/so-kenh.json', import.meta.url), 'utf8')) as Record<string, { loai?: string }>).filter(([, k]) => k?.loai === 'social').map(([x]) => x);
   if (SOCIAL && !maSocial.length) { console.log('chưa có kênh social nào trong so-kenh.json'); process.exit(0); }
-  const ds = (await db.execute(sql`SELECT id, ma, ten, dang FROM xv_may WHERE ${SOCIAL ? sql`ma IN ${maSocial}` : sql`la_san_pham`} ${lay('--may') ? sql`AND ma = ${ma}` : sql``}`)) as unknown as { id: number; ma: string; ten: string; dang: { nen: string; graph_id?: string; br?: { kenh_id?: string; handle?: string } }[] }[];
+  const ds = (await db.execute(sql`SELECT id, ma, ten, dang FROM xv_may WHERE ${SOCIAL ? sql`ma IN ${maSocial}` : sql`la_san_pham`} ${lay('--may') ? sql`AND ma = ${ma}` : sql``}`)) as unknown as { id: number; ma: string; ten: string; dang: { nen: string; graph_id?: string; br?: { kenh_id?: string; handle?: string; graph_id?: string } }[] }[];
   for (const m of ds) {
     await docLaiLuotXem(db, Number(m.id), 50);   // kênh nội dung đo mỗi giờ (việc nền chạy-kênh) — đọc lại số cũ hơn 50 phút
     const yt = (m.dang ?? []).find((x) => x.nen === 'youtube')?.br, trang = yt?.kenh_id ? await trangKenhYoutube(yt.kenh_id) : { nguoiDk: null, anh: null };
@@ -634,7 +634,7 @@ if (a.includes('--nap')) {
     // theo_doi = { nền: số } (nền đọc hỏng thì vắng mặt); nguoi_dk = tổng các nền đọc được — cột "Theo dõi" của tab Kênh nội dung. Instagram / TikTok / Pinterest chưa đọc được từ box3.
     const theoDoi: Record<string, number> = {}, cong = (nen: string, n: number | null) => { if (n != null) theoDoi[nen] = (theoDoi[nen] ?? 0) + n; };
     cong('youtube', trang.nguoiDk);
-    for (const g of new Set((m.dang ?? []).filter((x) => x.nen === 'facebook' && x.graph_id).map((x) => x.graph_id!))) cong('facebook', await nguoiTheoDoiFacebook(g));
+    for (const g of new Set((m.dang ?? []).map((x) => (x.nen === 'facebook' ? x.br?.graph_id ?? x.graph_id : undefined)).filter((g): g is string => !!g))) cong('facebook', await nguoiTheoDoiFacebook(g));
     const tkX = ((await db.execute(sql`SELECT DISTINCT lower(substring(x.value->>'url' from '(?:x|twitter)\.com/([A-Za-z0-9_]+)/status/')) AS tk FROM xv_may_video v, jsonb_each(coalesce(v.da_dang, '{}'::jsonb)) x
       WHERE v.may_id = ${m.id} AND split_part(x.key, ':', 1) IN ('x', 'x_anh', 'x_poll', 'x_link') AND jsonb_typeof(x.value) = 'object'`)) as unknown as { tk: string | null }[]).map((r) => r.tk).filter((t): t is string => !!t);
     for (const t of tkX) cong('x', await nguoiTheoDoiX(t));

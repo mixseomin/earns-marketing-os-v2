@@ -2304,4 +2304,7 @@ export const LUAT = [
   { card: 'chi-donk-1712', tep: 'apps/etp/cham_youtube.py', co: 'chi_donk=True)', vi: 'bộ chấm phim YouTube chỉ đi donk' },
   { card: 'yt-dat-len-1712', tep: 'apps/etp/cham_youtube.py', co: 'import nhap_youtube as NY; NY.nhap_dat()', vi: 'anh 17/12/2026 "Phim đạt thì push lên ethopex cho mọi người có thể dùng chung": chấm xong tự nhập phim đạt' },
   { card: 'yt-dat-len-1712', tep: 'apps/etp/nhap_youtube.py', co: "and cham->>'ket' = 'dat' returning video_id", vi: 'chỉ phim bộ chấm cho đạt mới được nhập lên Etho' },
+  { card: 'vai-lo-1712', tep: 'apps/web/src/lib/etp-quyen.ts', co: 'xetLuat: chiCua(giu.xetLuat), lsBac: chiCua(giu.lsBac), soNgay: giu.soNgay.filter((x) => cua.has(x.c)),', vi: 'anh 17/12/2026 "khi xem theo vai… có bị lộ chiến lược nhà không": vai người chỉ nhận xét luật / sổ bậc / số ngày của camp mình' },
+  { card: 'vai-lo-1712', tep: 'apps/web/src/lib/etp-quyen.ts', co: "nhan: { ...p.nhan, nguoi: null, buoc: null, ghi: null }", vi: 'vai người không thấy tên người khác (nhà) đang giữ phim' },
+  { card: 'vai-lo-1712', tep: 'apps/xuong-video/scripts/ethopex/luat-ethopex.py', co: "where t.nguoi_id = {EA.XEM} and not t.nha)", vi: 'máy luật chế độ xem người không ghi camp nhà vào etp.xet_luat_ngoai' },
 ];

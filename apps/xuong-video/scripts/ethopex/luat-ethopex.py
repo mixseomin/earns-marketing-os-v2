@@ -2031,8 +2031,10 @@ if JSON:
         if _LOI_THE: loi_may.append((0, f"thẻ xét luật lỗi {len(_LOI_THE)} camp (các camp khác vẫn ghi): " + " · ".join(_LOI_THE[:3])))
         if _sai: loi_may.append((0, f"thẻ xét luật sai khuôn dk (cần danh sách [tên, số, ngưỡng, đạt]): {', '.join(_sai)}"))
         _sql = "begin; create temp table _x (j jsonb); insert into _x values ('" + json.dumps([{"c": k, "x": v} for k, v in _x.items()], ensure_ascii=False).replace("'", "''") + "'::jsonb);" + \
-               (f" insert into etp.xet_luat_ngoai (camp_id, nguoi_id, luc, xet) select (e->>'c')::int, {EA.XEM}, now(), e->'x' from _x, jsonb_array_elements(j) e on conflict (camp_id) do update set nguoi_id = excluded.nguoi_id, luc = excluded.luc, xet = excluded.xet;"
-                f" delete from etp.xet_luat_ngoai where nguoi_id = {EA.XEM} and luc < now() - interval '3 hours'; commit;" if EA.XEM else
+               (f" insert into etp.xet_luat_ngoai (camp_id, nguoi_id, luc, xet) select (e->>'c')::int, {EA.XEM}, now(), e->'x' from _x, jsonb_array_elements(j) e"
+                f" where (e->>'c')::int in (select k.camp_id from etp.camp_ngoai k join etp.tai_khoan t on t.ad_account_id = k.ad_account_id where t.nguoi_id = {EA.XEM} and not t.nha)"   # chỉ camp của chính người đó — rà 17/12/2026: lẫn 49 camp nhà vào bảng của Sơn
+                f" on conflict (camp_id) do update set nguoi_id = excluded.nguoi_id, luc = excluded.luc, xet = excluded.xet;"
+                f" delete from etp.xet_luat_ngoai where nguoi_id = {EA.XEM} and (luc < now() - interval '3 hours' or camp_id in (select camp_id from etp.camp)); commit;" if EA.XEM else
                 " insert into etp.xet_luat (camp_id, luc, xet) select (e->>'c')::int, now(), e->'x' from _x, jsonb_array_elements(j) e on conflict (camp_id) do update set luc = excluded.luc, xet = excluded.xet;"
                 " delete from etp.xet_luat where luc < now() - interval '3 hours'; commit;"
                 # LỊCH SỬ VÌ SAO KHÔNG TĂNG (anh 16/11/2026: camp trẻ ROI cao đứng $4–6 hai đêm, xet_luat chỉ giữ lượt mới nhất nên không truy được cổng nào chặn):

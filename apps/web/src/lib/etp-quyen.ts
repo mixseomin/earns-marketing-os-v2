@@ -65,7 +65,14 @@ export function catChoNguoi(d: DuLieuEtp, nguoiId: number): DuLieuEtp {
   if (d.nguoi.dang !== nguoiId || !d.nguoi.ngoai) throw new Error(`etp: dữ liệu đang của người #${d.nguoi.dang}, không phải #${nguoiId}`);
   const giu = Object.fromEntries(GIU.map((k) => [k, d[k]])) as Pick<DuLieuEtp, Giu>;
   const ban = d.nguoi.ds.find((x) => x.id === nguoiId);
+  // số theo camp (xét luật · sổ bậc · số ngày) chỉ giữ camp của chính người này — rà 17/12/2026: máy luật chế độ xem người ghi lẫn
+  // 49 camp NHÀ vào etp.xet_luat_ngoai của Sơn, trang đưa nguyên ra. Cắt theo d.camps (camp_ngoai của người đó) ở đây là chốt cuối, nguồn ghi sai cũng không lộ.
+  const cua = new Set(giu.camps.map((c) => c.camp_id));
+  const chiCua = <V,>(o: Record<number, V>) => Object.fromEntries(Object.entries(o).filter(([k]) => cua.has(Number(k)))) as Record<number, V>;
   return { ...RONG, ...giu,
+    xetLuat: chiCua(giu.xetLuat), lsBac: chiCua(giu.lsBac), soNgay: giu.soNgay.filter((x) => cua.has(x.c)),
+    // phim người khác đang nhận: giữ trạng thái (để biết phim đã có người giữ) nhưng bỏ TÊN + bước — tên người giữ phim nhà lộ phim nhà đang test
+    phims: giu.phims.map((p) => (p.nhan && p.nhan.nguoi !== (ban?.ten ?? null) ? { ...p, nhan: { ...p.nhan, nguoi: null, buoc: null, ghi: null } } : p)),
     nguoi: { ds: ban ? [ban] : [], dang: nguoiId, nha: null, ngoai: true },
     cauHinh: d.cauHinh.filter((k) => CAU_HINH_NGUOI.has(k.khoa)),
     moRong: d.moRong.map((m) => ({ ...m, k: 0, san: 0, can_sx: 0 })),   // team thấy độ hấp thụ thị trường của phim (cùng tối ưu, anh 04/11/2026), không thấy plan mở rộng của Nhà

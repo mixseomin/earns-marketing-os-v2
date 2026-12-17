@@ -27,7 +27,9 @@ for (const ng of nguoi.filter((x) => !x.nha && !nguoi.some((y) => y.id === x.id 
   if (nhaLo.length) sai(id, `${nhaLo.length} camp NHÀ lộ ra (vd ${nhaLo.slice(0, 5).join(', ')})`);
   const crCua = new Set(d.camps.map((c) => c.creative_id)), phCua = new Set(d.camps.map((c) => c.content_id));
   if (d.creatives.some((x) => !crCua.has(x.creative_id))) sai(id, 'có creative không chạy trong camp của người này');
-  if (d.phims.some((x) => !phCua.has(x.content_id))) sai(id, 'có phim không chạy trong camp của người này');
+  // phim ứng viên "có thể test" (điểm, hạng, lý do chấm) + phim mới vào workspace + phim đang nhận: CHIA SẺ cho cả đội (anh 18/12/2026 "Điểm, hạng... đều có thể share để cả đội cùng sử dụng được độc lập")
+  const chiaSe = (x: (typeof d.phims)[number]) => x.ung_vien || x.ws_moi || x.nhan != null;
+  if (d.phims.some((x) => !phCua.has(x.content_id) && !chiaSe(x))) sai(id, 'có phim không chạy trong camp của người này (ngoài danh sách phim chia sẻ)');
   if (d.nguoi.ds.length !== 1 || d.nguoi.ds[0]!.id !== id || d.nguoi.nha !== null) sai(id, `danh sách người lộ ${d.nguoi.ds.length} người / người nhà #${d.nguoi.nha}`);
   const json = JSON.stringify(d);
   for (const k of nguoi) if (Number(k.id) !== id && k.ten && json.includes(k.ten)) sai(id, `có tên "${k.ten}"`);

@@ -30,8 +30,11 @@ THU_MUC = "/root/plan-nhan-ban"
 SO_LUAT = json.load(open(os.path.join(D, "plan-nhan-ban-luat.json")))["luat"]
 L = {x["khoa"]: x["gia_tri"] for x in SO_LUAT}
 PHUT_MOI_CAMP = L["phut_moi_camp"]; LUONG = L["luong"]; MUC = tuple(L["muc_roas"]); TRAN_PHIM = L["tran_phim"]
-THAM_DO = {float(k): float(v) for k, v in (L.get("muc_tham_do") or {}).items()}   # mức ROAS thăm dò {mức: tỷ lệ lượt} (anh 17/12/2026)
-KHOA_DOC = {"so_camp", "ns", "goc_chi_min", "goc_lo_2_ngay", "goc_roi_min", "goc_uu_tien_roi", "goc_ngay_lo_chi", "nguon_nha", "nguon_doi", "muc_roas", "muc_tham_do", "tran_phim", "tru_am_chi", "luong", "phut_moi_camp", "chot_truoc_phut", "uu_tien_nguoi", "tang_cuong_cho", "goc_moi_nac", "nhip_theo_camp"}   # khoá mã này đọc (tang_cuong_cho · nhip_theo_camp: plan-tu-dong.py đọc)
+THAM_DO = {float(k): float(v) for k, v in (L.get("muc_tham_do") or {}).items()}
+CHO_TOT = {float(k): float(v) for k, v in (L.get("muc_cho_tot") or {}).items()}   # mức thăm dò THÊM khi chợ tốt (etp.cau_hinh.tang_cuong.bat) — anh 17/12/2026
+NS_MANH = L.get("ns_goc_manh") or {}   # ngân sách bản nhân bản của gốc mạnh (anh 17/12/2026)
+TD_NAY = dict(THAM_DO)                 # mức thăm dò hiệu lực của lượt đang lập (doc_du_lieu đặt)   # mức ROAS thăm dò {mức: tỷ lệ lượt} (anh 17/12/2026)
+KHOA_DOC = {"so_camp", "ns", "goc_chi_min", "goc_lo_2_ngay", "goc_roi_min", "goc_uu_tien_roi", "goc_ngay_lo_chi", "nguon_nha", "nguon_doi", "muc_roas", "muc_tham_do", "muc_cho_tot", "ns_goc_manh", "tran_phim", "tru_am_chi", "luong", "phut_moi_camp", "chot_truoc_phut", "uu_tien_nguoi", "tang_cuong_cho", "goc_moi_nac", "nhip_theo_camp"}   # khoá mã này đọc (tang_cuong_cho · nhip_theo_camp: plan-tu-dong.py đọc)
 COT = ("#", "Phim", "Kiểu", "K/D", "Clone từ camp", "Bộ gốc", "ROI gốc 3 ngày", "ROI gốc hôm nay", "ROAS", "Bộ tk lên", "Ngân sách $")
 
 
@@ -44,6 +47,21 @@ UU_TIEN = {int(k): float(v) for k, v in L["uu_tien_nguoi"].items()}
 
 def roi(chi, thu):
     return round(100 * (thu - chi) / chi) if chi > 0 else None
+
+
+def tham_do_luot(muc, cho_tot, tham_do=None, them=None):
+    """hàm thuần: mức thăm dò của một lượt. Chợ tốt → thêm các mức muc_cho_tot CHƯA nằm trong mức chính của lượt."""
+    td = dict(THAM_DO if tham_do is None else tham_do)
+    if cho_tot: td.update({m: t for m, t in (CHO_TOT if them is None else them).items() if m not in set(muc) and m not in td})
+    return td
+
+
+def ns_theo_goc(ns, roi3, chi3, ns_goc, G=None):
+    """hàm thuần: ngân sách bản nhân bản. Gốc 3 ngày khép ROI > G.roi % VÀ tiêu > G.tieu ngân sách → G.ns (gốc đã ≥ G.goc_lon $ → G.ns_goc_lon); không thì ns của lượt."""
+    G = NS_MANH if G is None else G
+    if not G or roi3 is None or not ns_goc or ns_goc <= 0: return ns
+    if roi3 > G["roi"] and chi3 / (ns_goc * 3) > G["tieu"]: return max(ns, G["ns_goc_lon"] if ns_goc >= G["goc_lon"] else G["ns"])
+    return ns
 
 
 def goc_yeu(chi, thu, chi2, thu2):
@@ -154,6 +172,12 @@ def tu_kiem():
     goc2 = [dict(phim=1, camp=10 + i, bo="", lai=80) for i in range(5)] + [dict(phim=2, camp=20 + i, bo="", lai=10) for i in range(5)]
     p2 = xep(goc2, 10, {1.0: 1, 1.1: 1}, {"1": 0}, set(), {1: 30, 2: 0}, tran=1)
     assert sum(x["phim"] == 2 for x in p2) > sum(x["phim"] == 1 for x in p2) >= 1, p2
+    G = {"roi": 100, "tieu": 0.5, "ns": 10, "goc_lon": 10, "ns_goc_lon": 15}
+    assert ns_theo_goc(5, 120, 9, 5, G) == 10 and ns_theo_goc(5, 120, 40, 20, G) == 15            # gốc mạnh: $10; gốc đã ≥ $10 → $15
+    assert ns_theo_goc(5, 100, 9, 5, G) == 5 and ns_theo_goc(5, 300, 7, 5, G) == 5 and ns_theo_goc(5, None, 9, 5, G) == 5 and ns_theo_goc(5, 300, 9, 0, G) == 5 and ns_theo_goc(5, 300, 9, 5, {}) == 5   # ROI phải > 100, tiêu phải > 50%, thiếu số thì $5
+    assert tham_do_luot((1.0, 1.1, 1.2), False, {1.3: 0.05}, {0.85: 0.1, 0.9: 0.1}) == {1.3: 0.05}                                      # chợ thường: không thêm
+    assert tham_do_luot((1.0, 1.1, 1.2), True, {1.3: 0.05}, {0.85: 0.1, 0.9: 0.1}) == {1.3: 0.05, 0.85: 0.1, 0.9: 0.1}                  # chợ tốt: thêm 0.85 + 0.9
+    assert tham_do_luot((0.9, 1.0, 1.1), True, {1.3: 0.05}, {0.85: 0.1, 0.9: 0.1}) == {1.3: 0.05, 0.85: 0.1}                            # mức đã là mức chính thì không thành thăm dò
     p3 = xep(goc2, 10, {1.0: 1, 1.1: 1}, {"1": 0}, set(), {}, tran=0.5)
     assert sum(x["phim"] == 1 for x in p3) == 5                                         # trần mỗi phim giữ dù lãi áp đảo
     # gốc yếu / gốc tốt (anh 11/12/2026)
@@ -296,7 +320,7 @@ def doc_du_lieu(so, muc=None):
         bo = "''" if la_doi else "coalesce(c.bo,'')"
         ai = "(select t.nguoi_id from etp.tai_khoan t where t.ad_account_id = c.ad_account_id limit 1)" if la_doi else "null"
         for r in q(f"""with s as ({S3.format(t=tn)}), h as ({SN.format(t=tn)})
-            select c.content_id, c.camp_id, {bo}, s.chi, s.thu, coalesce(h.chi,0), coalesce(h.thu,0), coalesce(b.link,''), coalesce(p.ten,''), s.lo, s.c2, s.t2, {ai}, {"'-'" if la_doi else "coalesce(c.goc::text, '')"}
+            select c.content_id, c.camp_id, {bo}, s.chi, s.thu, coalesce(h.chi,0), coalesce(h.thu,0), coalesce(b.link,''), coalesce(p.ten,''), s.lo, s.c2, s.t2, {ai}, {"'-'" if la_doi else "coalesce(c.goc::text, '')"}, coalesce(c.ngan_sach, 0)
             from etp.{t} c join s using(camp_id) left join h using(camp_id) left join etp.thu_vien_phim p on p.content_id = c.content_id
             left join etp.bai_cr b on b.creative_id = etp.creative_cua(c.creative_id, c.ten)
             where s.chi >= {float(L["goc_chi_min"])} and s.thu > s.chi and c.trang_thai = 'ACTIVE' and c.content_id is not null{loc}"""):
@@ -309,11 +333,14 @@ def doc_du_lieu(so, muc=None):
             if (yeu := goc_yeu(c3, t3, float(r[10]), float(r[11]))): goc_bo.append(dict(camp=int(r[1]), phim=int(r[0]), ten=r[8], ly=yeu)); continue
             goc.append(dict(phim=int(r[0]), camp=int(r[1]), bo=r[2], chi=float(r[3]), thu=float(r[4]), chi_h=float(r[5]), thu_h=float(r[6]),
                             kd=kl.get(bp.mien(r[7]), "?"), ten=r[8], doi=la_doi, lai=t3 - c3, tot=goc_tot(c3, t3, lo),
-                            uu=UU_TIEN.get(int(r[12]), 1) if la_doi and r[12] else 1, moi=not la_doi and r[13] == ""))
+                            uu=UU_TIEN.get(int(r[12]), 1) if la_doi and r[12] else 1, moi=not la_doi and r[13] == "", ns_goc=float(r[14] or 0)))
     muc7 = {float(r[0]): (float(r[1]), float(r[2])) for r in q("""with s as (select camp_id, sum(chi) chi, sum(thu) thu from etp.so_ngay
             where ngay >= current_date-7 and ngay < current_date group by 1)
             select c.roas, sum(s.chi), sum(s.thu) from etp.camp c join s using(camp_id) where c.la_roas and c.roas is not null group by 1""")}
-    muc_w = trong_so_muc(muc, muc7, THAM_DO, roi)
+    global TD_NAY
+    cho_tot = (CG._q("select coalesce((select gia_tri ->> 'bat' from etp.cau_hinh where khoa = 'tang_cuong'), 'false')") or "").strip() == "true"
+    TD_NAY = tham_do_luot(muc, cho_tot)
+    muc_w = trong_so_muc(muc, muc7, TD_NAY, roi)
     BO = json.loads(CG._q("select gia_tri::text from xv_khoa_ngoai where ten = 'ethopex_bo_tk'") or "{}")
     dem = {r[0]: int(r[1]) for r in q("select bo, count(*) from etp.camp where trang_thai='ACTIVE' and bo is not null group by 1")}
     bo_dem = {b: dem.get(b, 0) for b in BO}
@@ -357,12 +384,12 @@ def lap(so, ns, muc=None, tran=None):
     """LẬP PLAN → dữ liệu (dùng chung cho bảng chat và ngăn Plan etp2 --json). Tuỳ chọn đè sổ luật áp trước khi gọi (ap_tuy_chon)."""
     muc = tuple(muc or MUC); tran = TRAN_PHIM if tran is None else tran
     goc, goc_bo, muc7, muc_w, BO, bo_dem, da, dang_chay, bo_doi, sx = doc_du_lieu(so, muc)
-    plan = xep(goc, so, muc_w, bo_dem, da, dang_chay, tran, cung=THAM_DO)
+    plan = xep(goc, so, muc_w, bo_dem, da, dang_chay, tran, cung=TD_NAY)
     g = {x["camp"]: x for x in goc}
     ten_bo = lambda b: f"{b} · {BO[b]['ten'].split(' · ')[0]}" if b in BO else str(b)
     for i, p in enumerate(plan, 1):
         x = g[p["goc"]]
-        p.update(i=i, ten=x["ten"], kd=x["kd"], ns=ns, nguon="Đội" if x["doi"] else "nhà", goc_bo_ten="Đội" if x["doi"] else ten_bo(x["bo"]), bo_ten=ten_bo(p["bo"]),
+        p.update(i=i, ten=x["ten"], kd=x["kd"], ns=ns_theo_goc(ns, roi(x["chi"], x["thu"]), x["chi"], x.get("ns_goc") or 0), nguon="Đội" if x["doi"] else "nhà", goc_bo_ten="Đội" if x["doi"] else ten_bo(x["bo"]), bo_ten=ten_bo(p["bo"]),
                  chi3=round(x["chi"], 2), roi3=roi(x["chi"], x["thu"]), chi_h=round(x["chi_h"], 2), roi_h=roi(x["chi_h"], x["thu_h"]))
     lp = {}
     for x in goc: lp[x["phim"]] = lp.get(x["phim"], 0) + x["lai"]
@@ -402,10 +429,10 @@ def ghi_tep(kq, ma=None):
 def in_plan(so, ns, muc=None, tran=None):
     kq = lap(so, ns, muc, tran); plan = kq["plan"]
     pct = lambda c, r: "—" if not c else f"{r:+d}% (${c:.0f})"
-    print(f"## Plan nhân bản ★ ROAS — {kq['luc']} giờ VN · {len(plan)} camp · ${len(plan) * ns} / ngày\n")
+    print(f"## Plan nhân bản ★ ROAS — {kq['luc']} giờ VN · {len(plan)} camp · ${sum(p['ns'] for p in plan):g} / ngày\n")
     print("| " + " | ".join(COT) + " |\n|" + "---|" * len(COT))
     for p in plan:
-        d = (p["i"], f"{p['ten'][:34]} ({p['phim']})", p["nguon"], p["kd"], p["goc"], p["goc_bo_ten"], pct(p["chi3"], p["roi3"]), pct(p["chi_h"], p["roi_h"]), f"{p['roas']:.1f}", p["bo_ten"], ns)
+        d = (p["i"], f"{p['ten'][:34]} ({p['phim']})", p["nguon"], p["kd"], p["goc"], p["goc_bo_ten"], pct(p["chi3"], p["roi3"]), pct(p["chi_h"], p["roi_h"]), f"{p['roas']:g}", p["bo_ten"], p["ns"])
         print("| " + " | ".join(str(v) for v in d) + " |")
     print("\n### Gom theo phim (chia giỏ: lãi ÷ (1 + camp nhà đang chạy))\n| Phim | K/D | Camp nhà đang chạy (trừ âm) | Số camp mới | Gốc | ROAS | Bộ tk | Lãi 3 ngày các gốc phim | Lãi ÷ (1+đang chạy) | ROI 3 ngày |\n|---|---|---|---|---|---|---|---|---|---|")
     for x in kq["phim"]:

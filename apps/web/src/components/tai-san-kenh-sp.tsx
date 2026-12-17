@@ -20,6 +20,7 @@ import { pkCua } from '@/lib/ho-nen';
 
 const so = (n: number | null | undefined) => (n == null ? '–' : n.toLocaleString('vi-VN'));
 const ngayVn = (d: string | null) => (d ? `${d.slice(8, 10)}/${d.slice(5, 7)}` : '–');
+const dangMoi = (k: KenhSp) => Object.values(k.dangNen ?? {}).sort().at(-1) ?? null;
 /** lịch máy đăng (xv_lich_du_kien) của một tập, sớm nhất trước */
 const henDang = (k: KenhSp, slug: string) => k.ke.lichDang.filter((l) => l.slug === slug);
 const mo: React.CSSProperties = { color: 'var(--fg-4)' };
@@ -240,21 +241,21 @@ export function TaiSanKenhSp({ kenh, kySocial = 7 }: { kenh: KenhSp[]; kySocial?
       } },
     ...cotSocial<Dong>(chiKenh((k) => k.social), kySocial),
     // TIỀN (anh 14/11/2026): cộng các nguồn trong 💰 Nguồn tiền của sổ kênh — "–" = kênh chưa khai nguồn hoặc nguồn chưa có máy đọc số (khác $0)
-    { key: 'tien', header: 'Tiền 30 ngày', width: 104, sortValue: (d) => d.k.tien?.tong ?? null, cellTitle: (d) => (laK(d) ? (d.k.so?.nguon_tien?.length ? d.k.so.nguon_tien.map((n) => `${n.ten}: ${d.k.tien?.nguon[n.ma] ? `$${d.k.tien.nguon[n.ma]!.usd.toFixed(2)}` : n.mang ? '–' : 'chưa có máy đọc số'}`).join('\n') : 'kênh chưa khai nguồn tiền (sổ kênh › nguon_tien)') : undefined),
+    { key: 'tien', header: 'Tiền', width: 104, sortValue: (d) => d.k.tien?.tong ?? null, cellTitle: (d) => (laK(d) ? (d.k.so?.nguon_tien?.length ? d.k.so.nguon_tien.map((n) => `${n.ten}: ${d.k.tien?.nguon[n.ma] ? `$${d.k.tien.nguon[n.ma]!.usd.toFixed(2)}` : n.mang ? '–' : 'chưa có máy đọc số'}`).join('\n') : 'kênh chưa khai nguồn tiền (sổ kênh › nguon_tien)') : undefined),
       cell: (d) => (!laK(d) ? null : d.k.tien?.tong == null ? <span style={mo}>–</span> : <b style={{ color: d.k.tien.tong > 0 ? 'var(--ok)' : 'var(--fg-2)', fontVariantNumeric: 'tabular-nums' }}>${d.k.tien.tong.toFixed(2)}</b>) },
     // TÌNH TRẠNG (anh 02/12/2026): đang sx / chết không ra bài / lỗi đăng / hết bài — rê chuột = lý do từng dòng; xếp: chết → lỗi → hết → đang sx → ổn
-    { key: 'tt', header: 'Tình trạng', width: 170, sortValue: (d) => (laK(d) ? Math.min(...(d.k.tinhTrang?.t ?? ['ok']).map((x) => ['chet', 'loi', 'loisx', 'het', 'sx', 'ok'].indexOf(x))) : null),
+    { key: 'tt', header: 'TT', width: 170, sortValue: (d) => (laK(d) ? Math.min(...(d.k.tinhTrang?.t ?? ['ok']).map((x) => ['chet', 'loi', 'loisx', 'het', 'sx', 'ok'].indexOf(x))) : null),
       cellTitle: (d) => (laK(d) ? d.k.tinhTrang?.ly.join('\n') : undefined),
       cell: (d) => (laK(d) && d.k.tinhTrang ? <span style={{ fontSize: 11, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', display: 'block', color: d.k.tinhTrang.t.includes('chet') ? 'var(--danger, #e5484d)' : d.k.tinhTrang.t.some((x) => x === 'loi' || x === 'loisx') ? 'var(--warn)' : 'var(--fg-2)' }}>{d.k.tinhTrang.chu.join(' · ')}</span> : null) },
     { key: 'tap', header: 'Tập', width: 64, sortValue: (d) => d.k.tap, cellTitle: (d) => (laK(d) ? `${d.k.tap} tập đã làm (không tính bản cất)` : undefined),
       cell: (d) => (laK(d) ? so(d.k.tap) : <span style={mo}>{vd(d)?.giay ? `${Math.round(vd(d)!.giay!)}s` : ''}</span>) },
-    { key: 'cho', header: 'Chờ đăng', width: 84, sortValue: (d) => d.k.choDang, cell: (d) => (!laK(d) ? null : d.k.choDang ? <b style={{ color: 'var(--warn)' }}>{d.k.choDang}</b> : <span style={mo}>0</span>) },
-    { key: 'da', header: 'Đã đăng', width: 76, sortValue: (d) => d.k.daDang, cellTitle: (d) => (laK(d) ? `bài đã lên ít nhất một nền: ${d.k.daDang}\n${Object.entries(d.k.daDangNen ?? {}).sort((a, b) => b[1] - a[1]).map(([n, c]) => `${n}: ${c} bài`).join('\n') || 'chưa nền nào'}` : undefined), cell: (d) => (laK(d) ? so(d.k.daDang) : null) },
-    { key: 'dk', header: 'Người đăng ký', width: 116, sortValue: (d) => d.k.nguoiDk, cell: (d) => (laK(d) ? <b style={{ fontVariantNumeric: 'tabular-nums' }}>{so(d.k.nguoiDk)}</b> : null) },
-    { key: 'dk7', header: 'ĐK 7 ngày', width: 88, sortValue: (d) => d.k.nguoiDk7, cell: (d) => (laK(d) ? tang(d.k.nguoiDk7) : null) },
-    { key: 'xem', header: 'Lượt xem', width: 96, sortValue: (d) => (laK(d) ? d.k.xem : vd(d)?.xem ?? null), cellTitle: (d) => (laK(d) ? 'cộng dồn mọi video đã đăng' : 'lượt xem video này'),
+    { key: 'cho', header: 'Chờ', width: 84, sortValue: (d) => d.k.choDang, cell: (d) => (!laK(d) ? null : d.k.choDang ? <b style={{ color: 'var(--warn)' }}>{d.k.choDang}</b> : <span style={mo}>0</span>) },
+    { key: 'da', header: 'Đã', width: 76, sortValue: (d) => d.k.daDang, cellTitle: (d) => (laK(d) ? `bài đã lên ít nhất một nền: ${d.k.daDang}\n${Object.entries(d.k.daDangNen ?? {}).sort((a, b) => b[1] - a[1]).map(([n, c]) => `${n}: ${c} bài`).join('\n') || 'chưa nền nào'}` : undefined), cell: (d) => (laK(d) ? so(d.k.daDang) : null) },
+    { key: 'dk', header: 'ĐK', width: 116, sortValue: (d) => d.k.nguoiDk, cell: (d) => (laK(d) ? <b style={{ fontVariantNumeric: 'tabular-nums' }}>{so(d.k.nguoiDk)}</b> : null) },
+    { key: 'dk7', header: 'ĐK 7n', width: 88, sortValue: (d) => d.k.nguoiDk7, cell: (d) => (laK(d) ? tang(d.k.nguoiDk7) : null) },
+    { key: 'xem', header: 'Xem', width: 96, sortValue: (d) => (laK(d) ? d.k.xem : vd(d)?.xem ?? null), cellTitle: (d) => (laK(d) ? 'cộng dồn mọi video đã đăng' : 'lượt xem video này'),
       cell: (d) => (d.loai === 'ke' ? null : <span style={{ fontVariantNumeric: 'tabular-nums' }}>{so(laK(d) ? d.k.xem : vd(d)?.xem ?? null)}</span>) },
-    { key: 'xem7', header: 'Xem 7 ngày', width: 96, sortValue: (d) => d.k.xem7, cell: (d) => (laK(d) ? tang(d.k.xem7) : null) },
+    { key: 'xem7', header: 'Xem 7n', width: 96, sortValue: (d) => d.k.xem7, cell: (d) => (laK(d) ? tang(d.k.xem7) : null) },
     { key: 'dang', header: 'Đăng', width: 84, sortValue: (d) => (laK(d) ? d.k.dangCuoi : vd(d)?.ngayDang ?? null), cellTitle: (d) => { if (laK(d)) return [`ngày đăng cuối ${d.k.nenChinh ? `trên ${d.k.nenChinh}` : 'mọi nền'} (không tính bình luận) — kênh còn sống hay không`, ...Object.entries(d.k.dangNen ?? {}).sort((a, b) => b[1].localeCompare(a[1])).map(([n, x]) => `${n}: ${ngayVn(x)}`)].join('\n'); const v = vd(d); const h = v && !v.ngayDang ? henDang(d.k, v.slug) : [];
         return h.length ? h.map((l) => `dự kiến đăng ${ngayVn(l.ngay)}${l.gio ? ` ${l.gio}` : ''} (giờ VN) · ${l.nen} · máy đăng sẽ tự đăng, chưa đặt lịch (scheduled) trên nền${l.tieuDe ? `\n${l.tieuDe}` : ''}`).join('\n\n') : 'ngày đăng video'; },
       cell: (d) => { if (laK(d)) return <NgayLich k={d.k} ngay={ymd10(d.k.dangCuoi)}>{ngayVn(d.k.dangCuoi)}</NgayLich>; const v = vd(d); if (!v || v.ngayDang) return <NgayLich k={d.k} ngay={ymd10(v?.ngayDang)}>{ngayVn(v?.ngayDang ?? null)}</NgayLich>;
@@ -262,6 +263,7 @@ export function TaiSanKenhSp({ kenh, kySocial = 7 }: { kenh: KenhSp[]; kySocial?
         const hs = henDang(d.k, v.slug), h = hs[0]; if (!h) return ngayVn(null);
         const ds = hs.map((x) => x.ngay.slice(0, 10)).sort(), kh: string | [string, string] = ds.length > 1 && ds[0] !== ds[ds.length - 1] ? [ds[0]!, ds[ds.length - 1]!] : ds[0]!;
         return <NgayLich k={d.k} ngay={kh}><span style={{ color: 'var(--fg-4)', fontStyle: 'italic' }}>{ngayVn(h.ngay)}</span></NgayLich>; } },
+    { key: 'moi', header: 'Mới nhất', width: 84, sortValue: (d) => (laK(d) ? dangMoi(d.k) : vd(d)?.ngayDang ?? null), cellTitle: (d) => (laK(d) ? `lần đăng mới nhất trên mọi nền${Object.entries(d.k.dangNen ?? {}).sort((a, b) => b[1].localeCompare(a[1])).map(([n, x]) => `\n${n}: ${ngayVn(x)}`).join('')}` : 'ngày đăng video'), cell: (d) => (laK(d) ? <NgayLich k={d.k} ngay={ymd10(dangMoi(d.k))}>{ngayVn(dangMoi(d.k))}</NgayLich> : <NgayLich k={d.k} ngay={ymd10(vd(d)?.ngayDang)}>{ngayVn(vd(d)?.ngayDang ?? null)}</NgayLich>) },
     { key: 'so', header: 'Số tới', width: 72, sortValue: (d) => d.k.ngaySo, cell: (d) => (!laK(d) ? null : d.k.ngaySo ? ngayVn(d.k.ngaySo) : <span style={mo}>chưa đo</span>) },
   ];
   return (
@@ -270,7 +272,7 @@ export function TaiSanKenhSp({ kenh, kySocial = 7 }: { kenh: KenhSp[]; kySocial?
       <div className="kenh-sp-bang"><DataTable rows={dong} columns={cot} groups={[nhomSocial(kySocial)]} getRowKey={(d) => (laK(d) ? d.k.ma : d.loai === 'ke' ? `${d.k.ma}/ke/${d.id}` : d.loai === 'trang' ? `${d.khoa}/trang` : d.loai === 'tt' ? `${d.k.ma}/tt/${d.t.link ?? d.t.chu}` : `${d.k.ma}/${d.v.slug}`)} persistKey="tai-san-kenh-sp" fixedLayout
         rowData={(d) => ({ 'kenh-ma': d.k.ma, 'kenh-dau': laK(d) ? 1 : 0, ...(d.loai === 'ke' && d.nhom ? { 'kenh-khoi': d.id } : {}) })}
         fullRow={(d) => d.loai === 'ke' || d.loai === 'trang' || (d.loai === 'tt' && !!d.t.o)}
-        minWidth={320 + 260 + 104 + 64 + 84 + 76 + 116 + 88 + 96 + 96 + 84 + 72} card /></div>
+        minWidth={320 + 260 + 104 + 64 + 84 + 76 + 116 + 88 + 96 + 96 + 84 + 84 + 72} card /></div>
       <KenhNgan kenh={kenh} />
     </Panel>
   );

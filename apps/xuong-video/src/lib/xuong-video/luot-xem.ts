@@ -44,9 +44,13 @@ export async function luotXemX(url: string): Promise<number | null> {
   const m = maX(url); if (!m) return null;
   const v = ((await fxJson(`${m.tk}/status/${m.id}`))?.tweet as { views?: unknown } | undefined)?.views; return typeof v === 'number' ? v : null;
 }
-/** Người theo dõi tài khoản X (@ có hay không đều được). */
-export async function nguoiTheoDoiX(tk: string): Promise<number | null> {
-  const v = ((await fxJson(tk.replace(/^@/, '')))?.user as { followers?: unknown } | undefined)?.followers; return typeof v === 'number' ? v : null;
+/** Người theo dõi tài khoản X, đọc qua MỘT BÀI của chính tài khoản đó (tweet.author.followers) — đường hồ sơ `api.fxtwitter.com/<tk>` trả 404 "User not found"
+ *  cho mọi tài khoản từ 18/12/2026 trong khi đường bài vẫn chạy; hồ sơ chỉ còn là đường lùi. */
+export async function nguoiTheoDoiX(urlBai: string): Promise<number | null> {
+  const m = maX(urlBai); if (!m) return null;
+  const a = ((await fxJson(`${m.tk}/status/${m.id}`))?.tweet as { author?: { followers?: unknown } } | undefined)?.author?.followers;
+  if (typeof a === 'number') return a;
+  const v = ((await fxJson(m.tk))?.user as { followers?: unknown } | undefined)?.followers; return typeof v === 'number' ? v : null;
 }
 /** Người theo dõi Page Facebook (graph_id trong xv_may.dang) — token của chính Page trong /root/.secrets/fb-pages.json (box3). */
 export async function nguoiTheoDoiFacebook(graphId: string): Promise<number | null> {

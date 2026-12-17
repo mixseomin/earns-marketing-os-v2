@@ -635,9 +635,11 @@ if (a.includes('--nap')) {
     const theoDoi: Record<string, number> = {}, cong = (nen: string, n: number | null) => { if (n != null) theoDoi[nen] = (theoDoi[nen] ?? 0) + n; };
     cong('youtube', trang.nguoiDk);
     for (const g of new Set((m.dang ?? []).map((x) => (x.nen === 'facebook' ? x.br?.graph_id ?? x.graph_id : undefined)).filter((g): g is string => !!g))) cong('facebook', await nguoiTheoDoiFacebook(g));
-    const tkX = ((await db.execute(sql`SELECT DISTINCT lower(substring(x.value->>'url' from '(?:x|twitter)\.com/([A-Za-z0-9_]+)/status/')) AS tk FROM xv_may_video v, jsonb_each(coalesce(v.da_dang, '{}'::jsonb)) x
-      WHERE v.may_id = ${m.id} AND split_part(x.key, ':', 1) IN ('x', 'x_anh', 'x_poll', 'x_link') AND jsonb_typeof(x.value) = 'object'`)) as unknown as { tk: string | null }[]).map((r) => r.tk).filter((t): t is string => !!t);
-    for (const t of tkX) cong('x', await nguoiTheoDoiX(t));
+    // mỗi tài khoản X một bài mới nhất (id bài X tăng dần theo thời gian) → số theo dõi của tác giả
+    const tkX = ((await db.execute(sql`SELECT DISTINCT ON (tk) tk, url FROM (SELECT lower(substring(x.value->>'url' from '(?:x|twitter)\.com/([A-Za-z0-9_]+)/status/')) AS tk, x.value->>'url' AS url,
+        substring(x.value->>'url' from '/status/([0-9]+)')::numeric AS so FROM xv_may_video v, jsonb_each(coalesce(v.da_dang, '{}'::jsonb)) x
+      WHERE v.may_id = ${m.id} AND split_part(x.key, ':', 1) IN ('x', 'x_anh', 'x_poll', 'x_link') AND jsonb_typeof(x.value) = 'object') b WHERE tk IS NOT NULL ORDER BY tk, so DESC`)) as unknown as { tk: string; url: string }[]);
+    for (const t of tkX) cong('x', await nguoiTheoDoiX(t.url));
     const sub = Object.keys(theoDoi).length ? Object.values(theoDoi).reduce((a, b) => a + b, 0) : null;
     const vs = (SOCIAL
       ? await db.execute(sql`SELECT slug, dang->>'title' AS tieu_de, coalesce(da_dang->'youtube'->>'url', (SELECT x.value->>'url' FROM jsonb_each(da_dang) x WHERE jsonb_typeof(x.value) = 'object' LIMIT 1)) AS url,

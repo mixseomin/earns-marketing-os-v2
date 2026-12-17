@@ -1034,6 +1034,15 @@ CHAY = {}   # (dòng, bước) → (thread, lần chạy cuối)
 # iMac đủ khe → dòng CC vẫn mở bước cắt ở chế độ NGOÀI: xếp việc vào hàng chung rồi chờ máy khác nhận (luồng nhẹ, không tính khe nặng iMac), tối đa TRAN_NGOAI
 # dòng một lúc (HP 1 thợ có gác quạt + VPS 2 thợ); CHO_NGOAI giây không máy nào nhận thì iMac tự cắt như cũ.
 CAT_NGOAI = set(); TRAN_NGOAI = 4; CHO_NGOAI = 20 * 60
+# CHỈ XẾP NGOÀI KHI CÓ MÁY THỢ KHÁC CẮT ĐƯỢC (anh 17/12/2026 "fix đi"): từ 28/11 mọi lô cắt qua cổng tiếng gốc (tieng_goc.py, mlx_whisper chỉ Mac) → HP may-cao-nha
+# trả mọi lô "không ra đoạn nào", VPS đã bỏ — chế độ ngoài chỉ còn là 20 phút chờ không ai nhận. Máy thợ khác = đã cắt XONG một lô trong 2 ngày (đọc lại 5 phút / lần).
+NGOAI_SQL = "select count(*) from etp.viec where loai = 'cat' and trang_thai = 'xong' and may is not null and may <> '{may}' and xong > now() - interval '2 days'"
+_NGOAI = {"luc": 0.0, "co": False}
+def co_tho_ngoai():
+    if time.time() - _NGOAI["luc"] > 300:
+        try: _NGOAI.update(luc=time.time(), co=int(sql(NGOAI_SQL.format(may=MAY)) or 0) > 0)
+        except Exception: _NGOAI.update(luc=time.time(), co=False)
+    return _NGOAI["co"]
 def kieu_nang(i, b, loai=None):
     loai = loai or LOAI_DONG.get(i)
     return ("cat" if i not in CAT_NGOAI else None) if b == "cat" else "tinh" if b == "creative" and loai in TINH else None
@@ -1124,7 +1133,7 @@ def vong():
         # LƯỢT NẶNG trên iMac = bước cắt + bước creative AT (anh-tinh.py cũng tải tập + ffmpeg + Vision) → chung trần TRAN_CAT, kẻo 13 dòng AT xếp một lúc chạy đồng loạt
         LOAI_DONG[d["id"]] = d.get("loai"); nang = lambda i, b: kieu_nang(i, b) is not None
         if nang(d["id"], ke) and not dang and not khe_nang(d["id"], ke, cho_nang):
-            if ke != "cat" or sum(1 for (i, b), (th, _) in CHAY.items() if b == "cat" and i in CAT_NGOAI and th.is_alive()) >= TRAN_NGOAI: continue
+            if ke != "cat" or not co_tho_ngoai() or sum(1 for (i, b), (th, _) in CHAY.items() if b == "cat" and i in CAT_NGOAI and th.is_alive()) >= TRAN_NGOAI: continue
             CAT_NGOAI.add(d["id"])   # iMac đủ khe → xếp việc cho máy thợ khác (b_cat chờ ở chế độ ngoài)
         if ke == "camp" and sum(1 for (_, b), (th, _) in CHAY.items() if b == "camp" and th.is_alive()) >= TRAN_CAMP: continue   # TRAN_CAMP: box3 không gánh 50 nhan-ban một lúc
         if not dang:

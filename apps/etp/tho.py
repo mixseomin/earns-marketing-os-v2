@@ -45,7 +45,11 @@ def tran_giay(d): return min(tran_phut(d) * 3, 65) * 60 if CHAM else tran_phut(d
 # CC2 CẦN ĐỒ TÁCH LOGO (anh 26/11/2026 "Cc2 phải dùng logo nguyên bản giống AD"): HP may-cao-nha nhận việc cắt CC2 khi chưa có venv poster-mau / lop-logo-cc2.py
 # → cắt ra đoạn ô chữ vẽ (dòng 7081 7085). Máy thiếu đồ thì KHÔNG nhận việc có cờ logo; iMac nhận.
 DU_LOGO = os.path.exists(os.path.expanduser("~/.venvs/poster-mau/bin/python")) and os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "xuong-video", "scripts", "ethopex", "lop-logo-cc2.py"))
+# CỔNG TIẾNG GỐC (tieng_goc.py, 28/11/2026) chạy mlx_whisper — chỉ Mac có ~/.venvs/whisper. Máy thiếu thì KHÔNG nhận việc cắt (anh 17/12/2026 "fix đi":
+# HP may-cao-nha nhận rồi trả mọi lô "không ra đoạn nào" sau 30 giây — cat-cuoi-lo dừng ở "thiếu … whisper", lô treo chờ máy khác).
+DU_TIENG = os.path.exists(os.path.expanduser("~/.venvs/whisper/bin/python"))
 def nhan(lo):
+    if not DU_TIENG: return None
     dk = (f"and lo = '{lo}'" if lo else "") + ("" if DU_LOGO else " and not coalesce((du_lieu->>'logo')::boolean, false)")
     # PHIM YOUTUBE chỉ máy Mac nhà tải được (13/12/2026 #244575: may-cao-nha nhận việc cắt 2 lần, cả 2 "không tải được tập miễn phí" — YouTube chặn bot
     # ở máy chủ / VPS) → máy khác Mac không nhận, việc chờ iMac
@@ -208,4 +212,4 @@ if __name__ == "__main__":
     try: quet_chet()
     except Exception as e: print("quét việc kẹt lỗi:", e, flush=True)
     with ThreadPoolExecutor(so) as ex: tong = sum(ex.map(lambda _: tho(lo), range(so)))
-    print(f"[{MAY}] hết việc — đã làm {tong} việc", flush=True)
+    print(f"[{MAY}] hết việc — đã làm {tong} việc" + ("" if DU_TIENG else " (máy thiếu ~/.venvs/whisper cho cổng tiếng gốc — không nhận việc cắt)"), flush=True)

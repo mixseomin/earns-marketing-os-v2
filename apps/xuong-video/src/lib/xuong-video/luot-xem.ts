@@ -16,6 +16,9 @@ export async function luotXemYoutube(url: string): Promise<number | null> {
 /** Số người đăng ký trên trang kênh ("1.2K subscribers" / "6 subscribers" / "No subscribers") → số. Thuần. */
 export const docNguoiDangKy = (html: string): number | null => {
   if (/"No subscribers"|>No subscribers</.test(html)) return 0;
+  // kênh 0 người đăng ký: nhãn đầu trang chỉ còn "94 videos", bỏ hẳn phần "N subscribers" (đo 18/12/2026 — Studio Hotel Scam Alerts ghi Current subscribers = 0;
+  // Studio không còn ô ẩn số đăng ký). Kênh có người thì là "2 subscribers, 113 videos".
+  if (/"accessibilityLabel":"[\d.,]+[KMB]? videos?"/.test(html) && !/subscribers?/.test(html.replace(/subscribe[^r]/g, ''))) return 0;
   const m = html.match(/([\d.,]+)([KMB]?) subscribers?/); if (!m) return null;
   const he = m[2] === 'K' ? 1e3 : m[2] === 'M' ? 1e6 : m[2] === 'B' ? 1e9 : 1, so = Number((m[1] ?? '').replace(/,/g, ''));
   return Number.isFinite(so) ? Math.round(so * he) : null;
@@ -24,13 +27,11 @@ export const docNguoiDangKy = (html: string): number | null => {
 export const docAnhKenh = (html: string): string | null => { const m = html.match(/<meta property="og:image" content="([^"]+)"/); return m ? m[1]!.replace(/=s\d+-/, '=s176-') : null; };
 /** TRANG KÊNH YouTube (kenh_id UC…) một lượt tải → người đăng ký + ảnh đại diện — trang công khai, cookie đồng ý để box3 không bị đẩy sang trang consent
  *  (đo 02/11/2026). Kênh thêm vào Tài sản tự có ảnh qua lượt này (may-dung.mts --so-kenh), không ai dán tay. */
-/** Kênh ẨN số đăng ký: nhãn đầu trang chỉ còn "94 videos" (kênh hiện số thì là "2 subscribers, 113 videos" — đo 18/12/2026, Hotel Scam Alerts + ExamWeight). Thuần. */
-export const anSoDangKy = (html: string): boolean => /"accessibilityLabel":"[\d.,]+[KMB]? videos?"/.test(html) && docNguoiDangKy(html) == null;
-export async function trangKenhYoutube(kenhId: string): Promise<{ nguoiDk: number | null; anh: string | null; an?: boolean }> {
+export async function trangKenhYoutube(kenhId: string): Promise<{ nguoiDk: number | null; anh: string | null }> {
   try {
     const r = await fetch(`https://www.youtube.com/channel/${kenhId}`, { headers: { 'User-Agent': UA, 'Accept-Language': 'en', Cookie: 'CONSENT=YES+1; SOCS=CAI' }, signal: AbortSignal.timeout(20_000) });
     if (!r.ok) return { nguoiDk: null, anh: null };
-    const h = await r.text(); return { nguoiDk: docNguoiDangKy(h), anh: docAnhKenh(h), an: anSoDangKy(h) };
+    const h = await r.text(); return { nguoiDk: docNguoiDangKy(h), anh: docAnhKenh(h) };
   } catch { return { nguoiDk: null, anh: null }; }
 }
 /** Người theo dõi hồ sơ Pinterest: trang hồ sơ công khai mang `"follower_count":N` cạnh `"username":"<tk>"` (box3 đọc được, đo 18/12/2026). Thuần. */
@@ -112,8 +113,8 @@ if (process.argv[1]?.endsWith('luot-xem.ts') && process.argv.includes('--tu-kiem
   t.equal(maFacebook('fb-hen-api:116951604617361_1197225903260777:2026-12-17T01:00:00.000Z'), null, 'bài ảnh không có lượt xem');
   t.deepEqual(maX('https://x.com/beforeyouland/status/2111742737716265006'), { tk: 'beforeyouland', id: '2111742737716265006' }); t.equal(maX('https://x.com/beforeyouland'), null);
   t.equal(nenDoDuoc('facebook:625'), 'facebook'); t.equal(nenDoDuoc('x_poll'), 'x'); t.equal(nenDoDuoc('x_binh_luan'), null, 'bình luận trên bài người khác không tính'); t.equal(nenDoDuoc('instagram'), null);
-  t.equal(anSoDangKy('"accessibilityLabel":"94 videos"'), true, 'kênh ẩn số'); t.equal(anSoDangKy('"accessibilityLabel":"2 subscribers, 113 videos"'), false);
-  t.equal(anSoDangKy('trang lỗi'), false, 'không tải được trang ≠ ẩn');
+  t.equal(docNguoiDangKy('"accessibilityLabel":"94 videos" web_remove_broken_subscribe_endscreen'), 0, 'kênh 0 người: chỉ còn N videos');
+  t.equal(docNguoiDangKy('"accessibilityLabel":"2 subscribers, 113 videos"'), 2); t.equal(docNguoiDangKy('trang lỗi'), null, 'không tải được trang ≠ 0');
   t.equal(docTheoDoiPinterest('{"follower_count":99,"x":1,"username":"abc","follower_count":7}', 'abc'), 7, 'lấy số gần tên nhất');
   t.equal(docTheoDoiPinterest('{"username":"khac","follower_count":7}', 'abc'), null, 'không có hồ sơ thì null');
   console.log('luot-xem: 17 ca đạt');

@@ -18,8 +18,6 @@ export type KenhSp = {
   tap: number; choDang: number; daDang: number; daDangNen?: Record<string, number>;
   /** nguoiDk = TỔNG người theo dõi mọi nền đọc được (YouTube + Page Facebook + X) · theoDoi = từng nền (may-dung --so-kenh, 17/12/2026) */
   theoDoi?: Record<string, number> | null;
-  /** nền đang ẩn số (kênh YouTube tắt hiện số đăng ký) */
-  theoDoiAn?: string[];
   xem: number | null; xem7: number | null; nguoiDk: number | null; nguoiDk7: number | null; ngaySo: string | null; dangCuoi: string | null; dangNen?: Record<string, string>; nenChinh?: string | null;
   /** sức khoẻ kênh — cột Tình trạng (tinhTrangKenh) */
   tinhTrang?: TinhTrang;

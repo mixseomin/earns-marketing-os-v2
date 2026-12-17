@@ -634,8 +634,6 @@ if (a.includes('--nap')) {
     // theo_doi = { nền: số } (nền đọc hỏng thì vắng mặt); nguoi_dk = tổng các nền đọc được — cột "Theo dõi" của tab Kênh nội dung. Instagram / TikTok / Pinterest chưa đọc được từ box3.
     const theoDoi: Record<string, number> = {}, cong = (nen: string, n: number | null) => { if (n != null) theoDoi[nen] = (theoDoi[nen] ?? 0) + n; };
     cong('youtube', trang.nguoiDk);
-    // nền ẩn số (kênh YouTube tắt hiện số đăng ký) → ghi tên vào theo_doi_an để bảng nói "ẩn", không để trống như lỗi đọc
-    const an: string[] = trang.an ? ['youtube'] : [];
     for (const p of new Set((m.dang ?? []).filter((x) => x.nen === 'pinterest' && x.br?.handle).map((x) => x.br!.handle!.replace(/^@/, '')))) cong('pinterest', await nguoiTheoDoiPinterest(p));
     // Page Facebook CỦA KÊNH: nền 'facebook'. Nền 'facebook:<tk>' thường là Page phụ MƯỢN để đăng (một Page 40 nghìn người theo dõi đứng ở nhiều máy → cộng trùng, đo 18/12/2026)
     // → chỉ tính khi máy không có Page riêng (sidecue / saidly đăng lên Page của chính nó qua facebook:678)
@@ -655,11 +653,11 @@ if (a.includes('--nap')) {
       : await db.execute(sql`SELECT slug, dang->>'title' AS tieu_de, da_dang->'youtube'->>'url' AS url, da_dang->'youtube'->>'ngay' AS ngay, luot_xem_nen->>'youtube' AS xem
       FROM xv_may_video WHERE may_id = ${m.id} AND da_dang ? 'youtube'`)) as unknown as { slug: string; tieu_de: string | null; url: string | null; ngay: string | null; xem: string | null }[];
     const videos = vs.filter((v) => v.xem != null).map((v) => ({ slug: v.slug, url: v.url ?? undefined, tieuDe: (v.tieu_de ?? v.slug).replace(/\s*#shorts\s*/i, ''), ngayDang: v.ngay ?? undefined, xem: Number(v.xem) }));
-    const ten = m.ten.split('·').pop()!.trim(), chiTiet = { videos, nguoi_dk: sub, theo_doi: theoDoi, theo_doi_an: an, anh: trang.anh, kenh_url: yt?.handle ? `https://www.youtube.com/${yt.handle}` : null, ten, ma: m.ma };
+    const ten = m.ten.split('·').pop()!.trim(), chiTiet = { videos, nguoi_dk: sub, theo_doi: theoDoi, anh: trang.anh, kenh_url: yt?.handle ? `https://www.youtube.com/${yt.handle}` : null, ten, ma: m.ma };
     await db.execute(sql`INSERT INTO kenh_so_ngay (kenh, san_pham, ngay, hien, tuong_tac, click, so_muc, chi_tiet, nguon, cap_nhat)
       VALUES (${SOCIAL ? 'social' : 'youtube'}, ${`may:${m.ma}`}, ${hom}, ${videos.reduce((t, v) => t + v.xem, 0)}, 0, 0, ${vs.length}, ${JSON.stringify(chiTiet)}::jsonb, 'may-dung --so-kenh', now())
       ON CONFLICT (kenh, san_pham, ngay) DO UPDATE SET hien = EXCLUDED.hien, so_muc = EXCLUDED.so_muc, chi_tiet = EXCLUDED.chi_tiet, nguon = EXCLUDED.nguon, cap_nhat = now()`);
-    console.log(`${m.ma}: ${vs.length} video đã đăng · ${videos.reduce((t, v) => t + v.xem, 0)} lượt xem · ${sub ?? '?'} người theo dõi (${[...Object.entries(theoDoi).map(([k, n]) => `${k} ${n}`), ...an.map((k) => `${k} ẩn số`)].join(', ') || 'chưa nền nào đọc được'})`);
+    console.log(`${m.ma}: ${vs.length} video đã đăng · ${videos.reduce((t, v) => t + v.xem, 0)} lượt xem · ${sub ?? '?'} người theo dõi (${Object.entries(theoDoi).map(([k, n]) => `${k} ${n}`).join(', ') || 'chưa nền nào đọc được'})`);
   }
 } else if (a.includes('--luot-xem')) {
   // ĐO THEO DẠNG (bước 7): đọc lại lượt xem YouTube mọi video đã đăng của MỌI máy (cũ hơn 12 giờ) rồi in trung bình theo máy × dạng — 0₫

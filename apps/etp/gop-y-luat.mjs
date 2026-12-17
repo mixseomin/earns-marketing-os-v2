@@ -333,7 +333,7 @@ export const LUAT = [
   { card: 0, tep: 'apps/web/src/components/etp-view.tsx', co: "<span className=\"etp-xuong\" style={{ flexBasis: '100%', height: 0 }} />", vi: 'kiểu xem + bộ lọc xuống hàng 2, tab + kỳ hàng 1' },
   { card: 0, tep: 'apps/web/src/components/etp-view.tsx', mot: 'locTuDong={false} onTimDoi={onTimDoi} khiTimTrong={khiTimTrong} />;   // TT / Luật / Loại tự sinh', vi: 'cây camp không có bộ lọc tự sinh trùng ô Lọc / Luật / Loại' },
   // anh 31/10/2026 PHÂN QUYỀN: Sơn admin (xem hết + sửa camp của Sơn), Kiên chỉ phần của Kiên — dữ liệu cắt TRÊN MÁY CHỦ, một chỗ gác
-  { card: 0, tep: 'apps/web/src/app/etp/page.tsx', co: "du={gonXet(quyen.vai === 'nguoi' ? catChoNguoi(du, quyen.nguoiId!) : du)}", vi: 'vai người nhận dữ liệu đã cắt trên máy chủ' },
+  { card: 0, tep: 'apps/web/src/app/etp/page.tsx', co: "du={gonXet(quyen.vai === 'nguoi' ? boTenCay(catChoNguoi(du, quyen.nguoiId!))", vi: 'vai người nhận dữ liệu đã cắt trên máy chủ (18/12: thêm bỏ tên người gắn cách chạy)' },
   { card: 0, tep: 'apps/web/src/app/etp/page.tsx', co: "docEtp(ngCua(quyen, mot('ng')), true)", vi: 'vai người không đổi được ?ng= sang người khác' },
   { card: 0, tep: 'apps/web/src/lib/actions/etp-nang.ts', co: 'if (!xemNha(q)) return { chamCt: {}, pheu: [], diemCham: {}, thuVien: [], dangSx: [] };', vi: 'phần nặng (dữ liệu nhà) không tới vai người' },
   { card: 0, tep: 'apps/web/src/lib/actions/etp-cham.ts', co: 'if (!q || !xemNha(q)) return {};', vi: 'chữ chấm creative nhà không tới vai người' },
@@ -2308,4 +2308,5 @@ export const LUAT = [
   { card: 'vai-lo-1712', tep: 'apps/web/src/lib/etp-quyen.ts', co: 'xetLuat: chiCua(giu.xetLuat), lsBac: chiCua(giu.lsBac), soNgay: giu.soNgay.filter((x) => cua.has(x.c)),', vi: 'anh 17/12/2026 "khi xem theo vai… có bị lộ chiến lược nhà không": vai người chỉ nhận xét luật / sổ bậc / số ngày của camp mình' },
   { card: 'vai-lo-1712', tep: 'apps/web/src/lib/etp-quyen.ts', co: "nhan: { ...p.nhan, nguoi: null, buoc: null, ghi: null }", vi: 'vai người không thấy tên người khác (nhà) đang giữ phim' },
   { card: 'vai-lo-1712', tep: 'apps/xuong-video/scripts/ethopex/luat-ethopex.py', co: "where t.nguoi_id = {EA.XEM} and not t.nha)", vi: 'máy luật chế độ xem người không ghi camp nhà vào etp.xet_luat_ngoai' },
+  { card: 'ten-cach-1812', tep: 'apps/web/src/app/etp/page.tsx', co: "quyen.vai === 'admin' ? boTenCay(du) : du", vi: 'anh 18/12/2026: vai không phải chủ không thấy tên người gắn cách chạy (kiểu Lựu, bậc Kiên) trong tên luật' },
 ];

@@ -78,3 +78,14 @@ export function catChoNguoi(d: DuLieuEtp, nguoiId: number): DuLieuEtp {
     moRong: d.moRong.map((m) => ({ ...m, k: 0, san: 0, can_sx: 0 })),   // team thấy độ hấp thụ thị trường của phim (cùng tối ưu, anh 04/11/2026), không thấy plan mở rộng của Nhà
     demNgay: Object.fromEntries(Object.entries(d.demNgay).map(([k, v]) => [k, { ...v, tat: 0 }])) };   // tat = camp máy nhà tắt (nhật ký nhà)
 }
+
+// TÊN NGƯỜI GẮN VỚI CÁCH CHẠY (anh 18/12/2026, xem vai Sơn thấy "RLU · ★ ROAS tăng bậc kiểu Lựu"): máy luật / nhật ký ghi tên luật kèm cách chạy của ai
+// ("bậc Kiên", "kiểu Lựu", "mẫu Kiên") — chiến lược nhà học từ ai. Bản gửi cho mọi vai không phải chủ bỏ phần tên ở MỌI chuỗi (duyệt cả cây). Cùng bản etp2 lib/etp-quyen-cat.ts.
+const RE_CACH = /\s*(bậc của|bậc|kiểu|mẫu|cách chạy|theo cách)\s+(?:Kiên|Lựu|Dol|Sơn|David)(?![\p{L}\d])/giu;
+export const boTenCach = (s: string) => s.replace(RE_CACH, (_m, kw: string) => (/^bậc/i.test(kw) ? ' bậc' : ''));
+export function boTenCay<T>(v: T): T {
+  if (typeof v === 'string') return boTenCach(v) as T;
+  if (Array.isArray(v)) return v.map(boTenCay) as T;
+  if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, boTenCay(x)])) as T;
+  return v;
+}

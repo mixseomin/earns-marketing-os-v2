@@ -204,7 +204,7 @@ def tc_moi(c, thieu, khung, cho_tot=False):
     return {"so": int(thieu), "ns": int(round(float(c["ns"]))), "roas": [f"{float(m):g}" for m in c["muc"]], "toi_da": int(c["toi_da"]), "nguon": c["nguon"],
             "kieu": c["kieu"], "dang": list(c["dang"]), "gio": f"{khung:%Y-%m-%d %H:%M}",
             "moi_phim": int(c["moi_phim"]), "ngoai": int(c["ngoai"]), "dang_ngoai": list(c["dang_ngoai"]), "tham_do": {f"{float(m):g}": float(t) for m, t in c["tham_do"].items()},
-            "pmax": int(c["pmax"]) if cho_tot else 0}   # NHÁNH PMAX định mức riêng, chỉ khi chợ tốt (anh 17/12/2026 "Khi thị trường tốt thì mở dạng Pmax" · "nhánh độc lập … có định mức riêng")   # số dạng / phim mới ở lượt đầu (anh 17/12/2026 ba vòng dò — etp2 etp-plan-moi lap)
+            "pmax": 0}   # LƯỢT TỰ BẤM KHÔNG RA CAMP PMAX (anh 18/12/2026 "bước 5 phải dừng lên tự động. Chỉ được plan để sẵn, tao sẽ là người bấm và duyệt") — Pmax chỉ đi từ tab Pmax etp2 anh bấm; dòng cũ:   # NHÁNH PMAX định mức riêng, chỉ khi chợ tốt (anh 17/12/2026 "Khi thị trường tốt thì mở dạng Pmax" · "nhánh độc lập … có định mức riêng")   # số dạng / phim mới ở lượt đầu (anh 17/12/2026 ba vòng dò — etp2 etp-plan-moi lap)
 
 
 def tu_kiem():
@@ -250,7 +250,7 @@ def tu_kiem():
     assert tc_moi(m, 35, n(7, 0, 13)) == {"so": 35, "ns": 5, "roas": ["1", "1.1", "1.2"], "toi_da": 2, "nguon": "tat_ca", "kieu": "dx", "dang": ["AD", "CC2"], "gio": "2026-12-13 07:00", "moi_phim": 1, "ngoai": 0, "dang_ngoai": [], "tham_do": {}, "pmax": 0}
     k = tc_moi(hop_le_moi({**m, "moi_phim": 2, "ngoai": 10, "dang_ngoai": ["PO"], "tham_do": {"0.85": 0.1, "0.9": 0.1}}), 45, n(7, 0, 13))
     assert (k["moi_phim"], k["ngoai"], k["dang_ngoai"], k["tham_do"], k["roas"]) == (2, 10, ["PO"], {"0.85": 0.1, "0.9": 0.1}, ["1", "1.1", "1.2"]), k
-    assert tc_moi(hop_le_moi({**m, "pmax": 10}), 45, n(7, 0, 13))["pmax"] == 0 and tc_moi(hop_le_moi({**m, "pmax": 10}), 45, n(7, 0, 13), True)["pmax"] == 10   # Pmax chỉ khi chợ tốt
+    assert tc_moi(hop_le_moi({**m, "pmax": 10}), 45, n(7, 0, 13))["pmax"] == 0 and tc_moi(hop_le_moi({**m, "pmax": 10}), 45, n(7, 0, 13), True)["pmax"] == 0   # lượt tự bấm không bao giờ gửi định mức Pmax, kể cả chợ tốt
     for sai in ({"pmax": 99}, {"muc": [1.3]}, {"dang": []}, {"toi_da": 9}, {"so": 0}, {"moi_phim": 5}, {"ngoai": 99}, {"tham_do": {"0.8": 0.1}}, {"tham_do": {"0.85": 0.4}}):
         try: hop_le_moi(sai); raise SystemExit(f"cài đặt Tạo mới sai mà lọt: {sai}")
         except ValueError: pass

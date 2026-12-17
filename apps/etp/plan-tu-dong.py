@@ -82,6 +82,62 @@ def xet_tang_cuong(xem=False):
     return moi
 
 
+# NHỊP THEO SỐ CAMP ĐANG CHẠY (anh 17/12/2026: "Cần tăng tốc tự nhiên số lượng camp nhân bản và mới dựa vào số camp active còn lại" · "xem ổn chưa thì làm"):
+# số lên = bù camp chết + camp đang tiêu × g theo chợ — sổ luật plan-nhan-ban-luat.json mục nhip_theo_camp; trạng thái etp.cau_hinh 'nhip_camp' (etp2 chip 🤖 đọc)
+NH = next(x["gia_tri"] for x in json.load(open(os.path.join(D, "plan-nhan-ban-luat.json")))["luat"] if x["khoa"] == "nhip_theo_camp")
+KHOA_NH = "nhip_camp"
+NHIP_NAY = {}   # main() ghi trạng thái nhịp hôm nay cho hai lượt cùng đọc
+TEN_CHO = {"tot": "tốt", "thuong": "bình thường", "xau": "xấu"}
+
+
+def loai_cho(tc, t=None):
+    """hàm thuần: trạng thái tăng cường (bat, gia, roi_hom_qua) → 'tot' | 'thuong' | 'xau'. Thiếu số → 'thuong'"""
+    t = t or NH["xau"]
+    if (tc or {}).get("bat"): return "tot"
+    gia, r1 = (tc or {}).get("gia"), (tc or {}).get("roi_hom_qua")
+    return "xau" if (gia is not None and float(gia) < t["gia"]) or (r1 is not None and float(r1) < t["roi_hom_qua"]) else "thuong"
+
+
+def nhip(p, chet, cho, nb_qua, moi_qua, moi_dat, nh=NH):
+    """hàm thuần: camp đang tiêu hôm qua · camp chết / ngày · loại chợ · mục tiêu lượt trước của nhân bản / Tạo mới · camp mới lượt trước thực ra (None = chưa biết)
+    → {tong, nb, moi, g, bu}. bu = phần Tạo mới dự kiến thiếu dồn sang nhân bản. Mỗi loại đổi không quá ±nac so với lượt trước, trong 1…tran"""
+    g = float(nh["g"][cho]); tong = int(round(chet + p * g))
+    moi = int(round(tong * (1 - nh["ti_nb"]))); nb = tong - moi
+    bu = max(0, moi - int(moi_dat)) if moi_dat is not None else 0
+    kep = lambda x, qua: max(1, min(int(nh["tran"]), x if not qua else max(int(qua * (1 - nh["nac"])), min(int(round(qua * (1 + nh["nac"]))), x))))
+    return {"tong": tong, "nb": kep(nb + bu, nb_qua), "moi": kep(moi, moi_qua), "g": g, "bu": bu}
+
+
+def xet_nhip(tc, xem=False):
+    """một lần mỗi ngày (từ gio_xet giờ VN, số hôm qua đã khép): đo camp đang tiêu + camp chết → ghi etp.cau_hinh 'nhip_camp', báo Telegram → trạng thái HÔM NAY ({} = chưa xét)"""
+    import cong as CG
+    vn = dt.datetime.now(dt.timezone.utc).replace(tzinfo=None) + dt.timedelta(hours=7); hom = vn.date().isoformat()
+    doc = lambda k: json.loads(CG._q(f"select coalesce((select gia_tri::text from etp.cau_hinh where khoa = '{k}'), '{{}}')") or "{}")
+    cu = doc(KHOA_NH)
+    if cu.get("ngay") == hom and not xem: return cu
+    if vn.hour < int(NH["gio_xet"]): return {}
+    n = int(NH["ngay_chet"])
+    p = int(CG._q("select count(distinct camp_id) from etp.so_ngay where ngay = current_date-1 and chi > 0") or 0)
+    chet = float(CG._q(f"""select count(*)::numeric / {n} from etp.so_ngay a where a.chi > 0 and a.ngay between current_date-{n + 1} and current_date-2
+        and not exists (select 1 from etp.so_ngay b where b.camp_id = a.camp_id and b.ngay = a.ngay + 1 and b.chi > 0)""") or 0)
+    if not p: return {}                                           # kho chưa có số hôm qua → không đoán, lịch lên theo số cài
+    truoc = lambda k: next((v for d, v in sorted(doc(k).items(), reverse=True) if d < hom and v.get("muc_tieu")), {})
+    nb_t, moi_t = truoc(KHOA_SO), truoc(KHOA_MOI_SO)
+    cho = loai_cho(tc); kq = nhip(p, chet, cho, nb_t.get("muc_tieu"), moi_t.get("muc_tieu"), moi_t.get("tong") if moi_t.get("tt") == "xong" else None)
+    ly = (f"{p} camp đang tiêu · chết {chet:.0f}/ngày (trung bình {n} ngày) · chợ {TEN_CHO[cho]} → tăng {kq['g'] * 100:g}% = {kq['tong']} camp"
+          + (f" · lượt Tạo mới trước chỉ ra {moi_t.get('tong')} camp → dồn {kq['bu']} sang nhân bản" if kq["bu"] else "")
+          + f" · lượt trước {nb_t.get('muc_tieu', '—')} nhân bản / {moi_t.get('muc_tieu', '—')} mới, mỗi loại đổi tối đa ±{NH['nac'] * 100:g}%")
+    moi = {"ngay": hom, "p": p, "chet": round(chet), "cho": cho, **kq, "ap": bool(NH["ap"]), "ly": ly, "luc": f"{vn:%H:%M %d/%m}"}
+    if xem: return moi
+    j = json.dumps(moi, ensure_ascii=False).replace("$J$", "")
+    CG._q(f"insert into etp.cau_hinh (khoa, gia_tri, ghi, ai, luc) values ('{KHOA_NH}', $J${j}$J$::jsonb, 'nhịp theo số camp đang chạy (sổ luật nhip_theo_camp)', 'plan-tu-dong.py', now())"
+          f" on conflict (khoa) do update set gia_tri = excluded.gia_tri, luc = now()")
+    import html
+    mo_dun("lich_gio", "lich-gio.py").bao_tg(f"📐 <b>Nhịp theo camp đang chạy</b>{'' if moi['ap'] else ' (chạy thử, CHƯA áp — lịch vẫn lên theo số cài)'}\n"
+                                              f"Hôm nay: <b>{moi['nb']}</b> nhân bản + <b>{moi['moi']}</b> camp mới\n{html.escape(ly)}")
+    return moi
+
+
 def mo_dun(ten, tep):
     s = iu.spec_from_file_location(ten, os.path.join(D, tep)); m = iu.module_from_spec(s); s.loader.exec_module(m); return m
 
@@ -170,6 +226,15 @@ def tu_kiem():
     assert tang_cuong(1.05, 10, 5, True, T)[0]                                         # giữa hai ngưỡng: đang bật thì giữ bật
     assert not tang_cuong(0.99, 25, 19, True, T)[0] and not tang_cuong(1.2, 7, 19, True, T)[0]   # chợ xấu → tự tắt
     assert tang_cuong(None, 25, 19, True, T)[0] and not tang_cuong(1.2, None, 19, False, T)[0]  # thiếu số → giữ nguyên
+    # nhịp theo số camp đang chạy (anh 17/12/2026) — số đo 17/12: 817 camp, chết 84/ngày
+    N = {"g": {"tot": 0.08, "thuong": 0.04, "xau": 0}, "ti_nb": 0.7, "nac": 0.25, "tran": 200}
+    assert nhip(817, 84, "thuong", None, None, None, N) == {"tong": 117, "nb": 82, "moi": 35, "g": 0.04, "bu": 0}
+    assert nhip(817, 84, "tot", None, None, None, N)["tong"] == 149 and nhip(817, 84, "xau", None, None, None, N)["tong"] == 84   # chợ xấu: chỉ bù camp chết
+    k = nhip(817, 84, "thuong", 120, 60, 16, N); assert (k["bu"], k["nb"], k["moi"]) == (19, 101, 45), k      # Tạo mới thiếu → dồn sang nhân bản; mới 35 bị giữ ở −25% của 60
+    assert nhip(817, 84, "tot", 80, 40, 40, N)["nb"] == 100 and nhip(817, 84, "tot", 80, 40, 40, N)["moi"] == 45   # tăng không quá +25% / lượt
+    assert nhip(3000, 400, "tot", None, None, None, N)["nb"] == 200 and nhip(0, 0, "xau", None, None, None, N)["nb"] == 1   # trần / sàn
+    assert loai_cho({"bat": True}) == "tot" and loai_cho({"bat": False, "gia": 0.94, "roi_hom_qua": 14.5}) == "xau" and loai_cho({"bat": False, "gia": 0.996, "roi_hom_qua": 14.5}) == "thuong"
+    assert loai_cho({"bat": False, "gia": 1.05, "roi_hom_qua": 5}) == "xau" and loai_cho({}) == "thuong" and loai_cho(None) == "thuong"
     assert so_tang(80, True, 1.5) == 120 and so_tang(80, False, 1.5) == 80 and so_tang(180, True, 1.5) == 200
     assert tc_moi(m, 35, n(7, 0, 13)) == {"so": 35, "ns": 5, "roas": ["1", "1.1", "1.2"], "toi_da": 2, "nguon": "tat_ca", "kieu": "dx", "dang": ["AD", "CC2"], "gio": "2026-12-13 07:00"}
     for sai in ({"muc": [1.3]}, {"dang": []}, {"toi_da": 9}, {"so": 0}):
@@ -182,13 +247,17 @@ def main(xem=False, moi_ngay=False):
     import traceback
     try: tc = xet_tang_cuong(xem)
     except Exception: traceback.print_exc(); tc = {}
-    if xem: print(json.dumps({"tang_cuong": tc}, ensure_ascii=False, indent=1))
+    global NHIP_NAY
+    try: nh = NHIP_NAY = xet_nhip(tc, xem)
+    except Exception: traceback.print_exc(); nh = NHIP_NAY = {}
+    if xem: print(json.dumps({"tang_cuong": tc, "nhip_camp": nh}, ensure_ascii=False, indent=1))
     for ham in (lambda: main_nb(xem, tc), lambda: main_moi(xem, moi_ngay, tc)):   # lượt này hỏng không chặn lượt kia
         try: ham()
         except Exception: traceback.print_exc()
 
 
-def main_nb(xem=False, tc=None):
+def main_nb(xem=False, tc=None, nh=None):
+    nh = NHIP_NAY if nh is None else nh
     import cong as CG
     P = mo_dun("plan_nhan_ban", "plan-nhan-ban.py")
     vn = lambda: dt.datetime.now(dt.timezone.utc).replace(tzinfo=None) + dt.timedelta(hours=7)
@@ -226,8 +295,9 @@ def main_nb(xem=False, tc=None):
         if st.get("tt") != "giu": bao(f"⏸ <b>Plan tự động</b> đang giữ, chưa lên camp cho khung {kh}\n{phanh}\nMáy thử lại tới {HAN_BAT_DAU[cfg['khung']]}. Muốn lên ngay thì bấm tay ở ngăn Plan.")
         return ghi(tt="giu", ly=phanh)
     # tăng cường chợ tốt: số camp × hệ số khi đang bật; lượt đã bắt đầu giữ đúng số lúc bắt đầu
-    muc_tieu = int(st["muc_tieu"]) if st.get("tt") == "dang" and st.get("muc_tieu") else so_tang(int(cfg["so"]), bool((tc or {}).get("bat")), TC["he_so_nb"])
-    tang = muc_tieu > int(cfg["so"])
+    theo_nhip = bool((nh or {}).get("ap") and (nh or {}).get("nb")) and st.get("tt") != "dang"   # nhịp theo camp đang chạy đang ÁP: số của nhịp thay số cài
+    muc_tieu = int(st["muc_tieu"]) if st.get("tt") == "dang" and st.get("muc_tieu") else int(nh["nb"]) if theo_nhip else so_tang(int(cfg["so"]), bool((tc or {}).get("bat")), TC["he_so_nb"])
+    tang = muc_tieu > int(cfg["so"]) and not theo_nhip
     gio_rieng = [] if P.moc_khung(vn())[0] == khung else ["--gio-chay", f"{khung:%Y-%m-%d %H:%M}"]   # khung cố định của nhân bản → để máy plan tự giữ mốc chốt
 
     def chay_tep(ma, n):
@@ -259,10 +329,11 @@ def main_nb(xem=False, tc=None):
     if tong < muc_tieu: ly = (ly or f"hết {VONG} vòng bù") + (f" · lỗi gần nhất: {str(loi[-1])[:160]}" if loi else "")
     ghi(tt="xong", xong=f"{vn():%H:%M}", tong=tong, loi=len(loi), ly=ly if tong < muc_tieu else None)
     import html
-    bao(f"🤖 <b>Plan tự động</b>: {tong}/{muc_tieu} camp nhân bản ★ ROAS chạy {kh}" + (f" (🚀 tăng cường chợ tốt, thường {cfg['so']})" if tang else "") + f"\nMới tạo {tong - dau} · ${float(cfg['ns']):g}/camp · {st['luc']}–{st['xong']}" + (f"\n⚠ Thiếu {muc_tieu - tong}: {html.escape(st['ly'])}" if st["ly"] else ""))
+    bao(f"🤖 <b>Plan tự động</b>: {tong}/{muc_tieu} camp nhân bản ★ ROAS chạy {kh}" + (f" (🚀 tăng cường chợ tốt, thường {cfg['so']})" if tang else f" (📐 nhịp theo camp đang chạy, số cài {cfg['so']})" if theo_nhip else "") + f"\nMới tạo {tong - dau} · ${float(cfg['ns']):g}/camp · {st['luc']}–{st['xong']}" + (f"\n⚠ Thiếu {muc_tieu - tong}: {html.escape(st['ly'])}" if st["ly"] else ""))
 
 
-def main_moi(xem=False, moi_ngay=False, tc=None):
+def main_moi(xem=False, moi_ngay=False, tc=None, nh=None):
+    nh = NHIP_NAY if nh is None else nh
     import cong as CG, html, urllib.request
     vn = lambda: dt.datetime.now(dt.timezone.utc).replace(tzinfo=None) + dt.timedelta(hours=7)
     doc = lambda k: json.loads(CG._q(f"select coalesce((select gia_tri::text from etp.cau_hinh where khoa = '{k}'), '{{}}')") or "{}")
@@ -272,6 +343,7 @@ def main_moi(xem=False, moi_ngay=False, tc=None):
     so_thuong = int(cfg["so"])
     if (tc or {}).get("bat"):   # tăng cường chợ tốt: số camp × hệ số + nâng tối đa creative / phim / dạng
         cfg = {**cfg, "so": so_tang(so_thuong, True, TC["he_so_moi"]), "toi_da": max(int(cfg["toi_da"]), int(TC["toi_da_moi"]))}
+    if (nh or {}).get("ap") and (nh or {}).get("moi"): cfg = {**cfg, "so": int(nh["moi"])}   # nhịp theo camp đang chạy đang ÁP: số của nhịp thay số cài
     luc = CG._q(f"select to_char(luc at time zone 'Asia/Ho_Chi_Minh', 'YYYY-MM-DD\"T\"HH24:MI:SS') from etp.cau_hinh where khoa = '{KHOA_MOI}'")
     cfg["luc"] = dt.datetime.fromisoformat(luc) if luc else None
     so = doc(KHOA_MOI_SO); v, ngay = viec_moi(cfg, so, vn(), bo_luc=moi_ngay)

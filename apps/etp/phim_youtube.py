@@ -174,6 +174,8 @@ def main():
         print(f"Crawl movie (xem trước) soát {len(can)} phim đứng đầu: {co} đã có ở Etho", flush=True)
     r = qm("select count(*), count(*) filter (where trung_etho is null), count(*) filter (where trung_etho is null and etho_kiem_luc is not null) from etp.phim_youtube").split("\t")
     print(f"etp.phim_youtube: {r[0]} phim dài · chưa có ở Etho {r[1]} (đã soát bằng Crawl movie {r[2]})", flush=True)
+    # BỘ CHẤM TRƯỚC KHI DUYỆT (anh 17/12/2026 "bộ chấm phim Youtube cần chạy để review trước khi đẩy lên"): phim mới vào danh sách chờ duyệt chấm ngay trong lượt quét
+    import cham_youtube as CY; CY.chay()
 
 if __name__ == "__main__":
     if "--ap-cam" in sys.argv: print("%d phim chuyển sang cấm · %d phim trả về chờ duyệt" % ap_cam())

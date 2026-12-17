@@ -27,6 +27,26 @@ _q = lambda s, db: subprocess.run(["psql", db, "-tAc", s], capture_output=True, 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import ai_chu as AI   # MỘT đường gọi AI (donk → ckey)
 def _spy(): return subprocess.run(["bash", "-c", ". /root/.secrets/spy.env; echo \"$DATABASE_URL|$CKEY_KEY\""], capture_output=True, text=True).stdout.strip().split("|", 1)
 
+def canh_youtube(vid):
+    """3 khung YouTube tự cắt ở 25/50/75% phim — "cảnh trong phim" của phim YouTube (đã nhập hay chưa)"""
+    return [f"https://i.ytimg.com/vi/{vid}/{n}.jpg" for n in (1, 2, 3)]
+
+def cham_anh(ten, anh_ds, nguon):
+    """MỘT lượt AI chấm nhóm gốc trên ảnh đã gom → (kết quả {nhom, kieu_anh, canh_quay_that, ly_do} | None, chi_vnd, ly_do)
+    nguon: "poster" · "poster + N cảnh" · "N cảnh trong phim" · "khung video QC" · "poster trang phim" — có cảnh thì cảnh quay thật thắng poster AI bóng bẩy"""
+    noi = [*({"type": "image_url", "image_url": {"url": u}} for u in anh_ds), {"type": "text", "text": (LUAT if nguon.startswith("poster") else LUAT.replace("this short-drama poster", "these frames from the short drama's ad video")) + ten}]
+    co_canh = nguon != "poster" and nguon != "poster trang phim"   # có khung cảnh trong phim (poster + N cảnh / khung video QC / cảnh trong phim)
+    def kiem(a):
+        # tranh vẽ thắng ngoại hình (anh: phim kiểu tranh vẽ phải chỉ rõ) — TRỪ KHI cảnh trong phim là người đóng thật: poster AI bóng bẩy không biến phim người
+        # thật thành hoạt hình (anh 01/12/2026 "Bộ chấm sai hết. Đây mà là hoạt hình à?" — 212141 Lies Come True bị chặn vì poster "da quá mịn, ánh sáng fantasy")
+        if a.get("kieu_anh") == "tranh_ve" and not (co_canh and a.get("canh_quay_that") is True): a["nhom"] = "hoat_hinh"
+        elif a.get("nhom") == "hoat_hinh" and co_canh and a.get("canh_quay_that") is True: return "cảnh quay người thật mà chọn hoat_hinh — chọn nhóm theo mặt diễn viên"
+        return None if a.get("nhom") in NHOM else f"nhóm lạ {a.get('nhom')}"
+    a, chi, model, loi = AI.goi(noi, max_tokens=200, kiem=kiem, timeout=120, cong_cu=("ghi_nhom", {"type": "object", "required": ["kieu_anh", "nhom", "ly_do"],
+        "properties": {"kieu_anh": {"type": "string", "enum": ["anh_chup", "tranh_ve"]}, "canh_quay_that": {"type": "boolean"}, "nhom": {"type": "string", "enum": NHOM}, "ly_do": {"type": "string"}}}))   # donk → ckey: ai_chu.py
+    if not a: return None, round(chi), loi
+    return a, round(chi), f"{model} ({nguon}{' · cảnh quay thật' if a.get('canh_quay_that') else ''}): {str(a.get('ly_do'))[:120]}"
+
 def cham(content_id, ghi=True, them=None):
     """→ (nhom | None, chi_vnd, ly_do) · them = ảnh cảnh trong phim (URL hoặc data URI) — POSTER + CẢNH chấm cùng lúc (anh 04/11/2026 "quét poster + vài cảnh trong phim")"""
     db = os.environ["DATABASE_URL"]; spy_db, khoa = _spy()
@@ -39,7 +59,7 @@ def cham(content_id, ghi=True, them=None):
         tv_ten, tv_anh, tv_url = (tv.split("\t") + ["", "", ""])[:3] if tv else ("", "", "")
         ten, anh = ten or tv_ten, anh or tv_anh
         yt = re.search(r"(?:youtube\.com/watch\?(?:.*&)?v=|youtu\.be/)([\w-]{11})", tv_url)
-        if yt: them = [f"https://i.ytimg.com/vi/{yt.group(1)}/{n}.jpg" for n in (1, 2, 3)] + list(them or [])
+        if yt: them = canh_youtube(yt.group(1)) + list(them or [])
     khung = _q(f"""select u from (select distinct on (c.creative_id) c.creative_id, c.lop->'anh'->'khung_url' k from etp.cham c join etp.creative r using (creative_id)
                     where r.content_id = {int(content_id)} and jsonb_array_length(coalesce(c.lop->'anh'->'khung_url', '[]')) >= 8 order by c.creative_id) x,
                     jsonb_array_elements_text(x.k) with ordinality e(u, n) where n in (3, 11) limit 2""", db).split()
@@ -59,19 +79,10 @@ def cham(content_id, ghi=True, them=None):
                 if og: anh_ds, nguon = [og], "poster trang phim"
             except Exception as e: print("poster trang phim lỗi:", e, file=sys.stderr)
         if not anh_ds: return None, 0, "không có poster trong kho Ethopex, trang phim không có ảnh og:image, chưa có creative nào chấm xong để lấy khung"
-    noi = [*({"type": "image_url", "image_url": {"url": u}} for u in anh_ds), {"type": "text", "text": (LUAT if nguon.startswith("poster") else LUAT.replace("this short-drama poster", "these frames from the short drama's ad video")) + ten}]
-    co_canh = nguon != "poster" and nguon != "poster trang phim"   # có khung cảnh trong phim (poster + N cảnh / khung video QC / cảnh trong phim)
-    def kiem(a):
-        # tranh vẽ thắng ngoại hình (anh: phim kiểu tranh vẽ phải chỉ rõ) — TRỪ KHI cảnh trong phim là người đóng thật: poster AI bóng bẩy không biến phim người
-        # thật thành hoạt hình (anh 01/12/2026 "Bộ chấm sai hết. Đây mà là hoạt hình à?" — 212141 Lies Come True bị chặn vì poster "da quá mịn, ánh sáng fantasy")
-        if a.get("kieu_anh") == "tranh_ve" and not (co_canh and a.get("canh_quay_that") is True): a["nhom"] = "hoat_hinh"
-        elif a.get("nhom") == "hoat_hinh" and co_canh and a.get("canh_quay_that") is True: return "cảnh quay người thật mà chọn hoat_hinh — chọn nhóm theo mặt diễn viên"
-        return None if a.get("nhom") in NHOM else f"nhóm lạ {a.get('nhom')}"
-    a, chi, model, loi = AI.goi(noi, max_tokens=200, kiem=kiem, timeout=120, cong_cu=("ghi_nhom", {"type": "object", "required": ["kieu_anh", "nhom", "ly_do"],
-        "properties": {"kieu_anh": {"type": "string", "enum": ["anh_chup", "tranh_ve"]}, "canh_quay_that": {"type": "boolean"}, "nhom": {"type": "string", "enum": NHOM}, "ly_do": {"type": "string"}}}))   # donk → ckey: ai_chu.py
-    if not a: return None, round(chi), loi
+    a, chi, ly = cham_anh(ten, anh_ds, nguon)
+    if not a: return None, chi, ly
     if ghi: _q(f"insert into etp.phim (content_id, ten, nhom_goc) values ({int(content_id)}, $T${ten}$T$, '{a['nhom']}') on conflict (content_id) do update set nhom_goc = excluded.nhom_goc", db)
-    return a["nhom"], round(chi), f"{model} ({nguon}{' · cảnh quay thật' if a.get('canh_quay_that') else ''}): {str(a.get('ly_do'))[:120]}"
+    return a["nhom"], chi, ly
 
 if __name__ == "__main__":
     ids = [int(x) for x in sys.argv[1:] if x.isdigit()]; tong = 0

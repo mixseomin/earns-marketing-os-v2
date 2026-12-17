@@ -28,11 +28,7 @@ da_ten = {chuan(re.split(r" (?:EN|ES) - ", re.sub(r"^(\d+:\s*)?(TEST\s+)?\d\S*\s
 da_ten |= {chuan(t.split(" · ")[1])[:24] for t in q("select ten from xv_phim where project='ethopex'").splitlines() if " · " in t}   # phim đã dựng studio
 da |= {int(x) for x in q("select distinct (kinh_thanh->'ethopex'->>'content_id') from xv_phim where project='ethopex' and kinh_thanh->'ethopex' ? 'content_id'").split() if x.isdigit()}
 cam = set(json.loads(q("select coalesce(gia_tri,'{}'::jsonb)::text from xv_khoa_ngoai where ten='ethopex_phim_cam'") or "{}"))
-# tên gợi dục / quan hệ cấm kỵ (anh 22/10/2026 cấm phim kiểu SIMP NO MORE; Meta "Adult Sexual Exploitation")
-TU_18 = re.compile(r"(\bsex|sexy|naked|nude|lust|seduc|bed ?mate|one night|mistress|stripper|escort|hooker|horny|kinky|erotic|virgin|pregnan|spicy|desire|obsess"
-                   r"|plaything|fling|\bbed\b|step-?(uncle|dad|father|brother|son|mom)|nights? with|share his|claimed by|mated to .* and|forbidden|taboo|affair"
-                   r"|boyfriend's (dad|father)|bestie's (dad|father)|husband's (brother|boss)|playboy|toy\b|slave|owns? (me|my)|amante|desnud|sexo|seducci|lujuria"
-                   r"|noche de pasi|cuerpo|cama|prohibid|padrastro|t[ií]o pol[ií]tico)", re.I)
+from luat_ten_phim import TU_18, SOI, THE_LOAI, TIENG   # LUẬT TÊN PHIM một nơi (apps/etp/luat_ten_phim.py) — phim YouTube chờ duyệt chấm cùng bộ (cham_youtube.py)
 
 # PHIM ĐỘI ĐÃ LÊN (anh 02/11/2026 "ko lên camp trùng với các thành viên trong đội"): mọi phim có camp của người trong đội (etp.camp_ngoai, mọi trạng thái) — không test lại
 da |= {int(x) for x in q("select distinct content_id from etp.camp_ngoai where content_id > 0").split() if x.isdigit()}
@@ -43,17 +39,6 @@ da_ten |= {chuan(re.split(r" (?:EN|ES) - ", re.sub(r"^(\d+:\s*)?(TEST\s+)?\d\S*\
 #   thể loại: vô danh lật ngược 15% · hối hận 13% · fantasy 11% · mafia 9% · tỷ phú 7% · mẹ con 4% · sói 3% · tình cảm 3%
 #   danh sách cũ xếp theo số QC app gốc (65% DramaBox) → 147 phim test, 2 thắng (1%), −$683. Số QC app gốc giờ chỉ là điểm phụ trong nhóm đã lọc.
 NGUON = {"reelshort": 100, "netshort": 35}   # DramaBox / dramaboxdb: loại
-TIENG = {"en": 20, "es": 0}
-THE_LOAI = [   # (mã, điểm, mẫu tên) — đoán thể loại từ tên phim (phim chưa test chưa có etp.phim.the_loai)
-    ("vo_danh", 45, r"nobody|homeless|beggar|\bbum\b|\bpoor\b|underdog|janitor|loser|nobod|unwanted|outcast|vagabund|mendig|\bnadie\b|pobre|desprecia"),
-    ("hoi_han", 35, r"regret|too late|remorse|grovel|beg(s|ging)? (for|me)|arrepent|demasiado tarde|se arrepient"),
-    ("fantasy", 25, r"dragon|goddess|\bgods?\b|immortal|magic|sorcer|sword|realm|deity|divine|celestial|dios|diosa|inmortal|mag[ií]a"),
-    ("mafia", 15, r"mafia|\bdon\b|mob boss|cartel|capo"),
-    ("ty_phu", 15, r"billionaire|heir|\bceo\b|tycoon|millionaire|magnate|multimillon|millonari|heredero|magnate"),
-    ("me_con", -25, r"single mom|runaway mom|mommy|twins|triplets|quintuplet|madre soltera|gemelos|trillizos"),
-    ("tinh_cam", -15, r"\bmarry|marriage|bride|contract (wife|marriage)|divorce|ex-wife|ex-husband|esposa|boda|divorcio|matrimonio"),
-]
-SOI = re.compile(r"alpha|\bluna\b|wolf|lycan|\bmat(e|es|ed)\b|\blobo|\balfa\b", re.I)   # sói 3% → loại (cả "Wolf God", "Female Mates")
 # ÍT QC FACEBOOK (anh 02/11/2026: "film càng chạy nhiều ads thì càng ko hiệu quả. Nên đây cũng là tiêu chí chọn film (ít camp fb)" — thay điểm cộng
 # cho phim nhiều QC app gốc trước đó): số QC FB đang bật tra theo TÊN PHIM (qc-fb-phim.py, xv_khoa_ngoai['ethopex_qc_fb_phim']); chỉ áp cho phim ĐÃ TRA:
 # 0 QC +20 · 1–5 +10 · 6–24 0 · ≥ QC_NHIEU (trang đầu Thư viện QC gần đầy) → loại. Chưa tra: không cộng / trừ.

@@ -38,6 +38,7 @@ import { BO_DUNG } from '../src/lib/xuong-video/mau-dung';
 import { CHU_VIET, giuMotMoiKhung, tachTieuDe, tieuDeGame, vietBinhLuan, xepItTruoc } from '../src/lib/xuong-video/may-de';
 import { sachHook, cauHook, TRAN_HOOK } from '../src/lib/xuong-video/hook-qc.mjs';
 import { ctyTep, nhapCty } from '../src/lib/xuong-video/cty.mjs';
+import { sqlDauDangLam } from './lich-su/box3.mjs';
 /** Mọi góc spy của máy chỉ là thị trường VN (một luật, ba chỗ dùng: chọn ngôn ngữ hook, chặn --sinh-kho, chặn --lam-lai-sua — anh 07/12/2026 dừng tiếng Việt mọi nền). */
 const chiVN = (tt: string[]) => tt.length > 0 && tt.every((t) => /^VN/i.test(t));
 
@@ -420,22 +421,29 @@ if (a.includes('--nap')) {
   // góc hỏng ở dạng này → thử tiếp dạng KẾ trong vòng xoay (tối đa 3 dạng / góc — khác khuôn đề = khác cách viết tiêu đề), hết góc mà chưa đủ N thì đi thêm vòng góc
   // (tối đa 3 vòng; daDung chặn tiêu đề trùng). "hỏng liền" đếm theo GÓC đã thử đủ dạng; vẫn dừng ngay khi chạm trần tiền.
   const thuDang = Math.min(3, DANG_VIDEO.length);
+  // ĐANG SẢN XUẤT SỐNG (so-kenh G3 kênh social, 18/12/2026): mỗi đề một dấu xv_may.nguon.dang_lam_ds[kho-<pid>-<n>] như máy làm tập (box3.mjs › dauDangLam) →
+  // mos2 › Kênh nội dung hiện bài đang trong lò (viết đề → dựng video); xong / hỏng thì gỡ. Dấu kho- mồ côi > 2 giờ (lượt chết giữa chừng) gỡ ở đầu lượt.
+  const dau = async (id: string, patch: Record<string, unknown> | null) => { try { await db.execute(sql.raw(sqlDauDangLam(ma, id, patch ? { ...patch, buoc_luc: new Date().toISOString() } : null))); } catch (e) { console.error(`⚠ dấu đang sản xuất: ${String((e as Error).message).split('\n')[0]}`); } };
+  await db.execute(sql`UPDATE xv_may SET nguon = jsonb_set(nguon, '{dang_lam_ds}', coalesce((SELECT jsonb_object_agg(key, value) FROM jsonb_each(nguon->'dang_lam_ds')
+    WHERE key NOT LIKE 'kho-%' OR (value->>'luc')::timestamptz > now() - interval '2 hours'), '{}'::jsonb)) WHERE ma = ${ma} AND jsonb_typeof(nguon->'dang_lam_ds') = 'object'`).catch(() => undefined);
   vongGoc: for (let vong = 0; vong < 3 && n < N; vong++) for (const g of thuTu) {
     if (n >= N) break vongGoc;
     let kq: Awaited<ReturnType<typeof sinhDe>> | null = null, d = ''; const loiG: string[] = [];
+    const idDau = `kho-${process.pid}-${n + 1}`; await dau(idDau, { ten: `góc #${g.id}`, buoc: 'viết đề', so: n + 1, tong: N });
     for (let t = 0; t < thuDang; t++) {
-      const hk = hooksCho(g, n, hookChan); if (!hk.length) { ra.push(`· hết hook QC chưa dùng (${hookDaDung.size} hook đều đã có bài chờ đăng) — dừng lượt`); break vongGoc; }
+      const hk = hooksCho(g, n, hookChan); if (!hk.length) { await dau(idDau, null); ra.push(`· hết hook QC chưa dùng (${hookDaDung.size} hook đều đã có bài chờ đăng) — dừng lượt`); break vongGoc; }
       d = DANG_VIDEO[i++ % DANG_VIDEO.length]!;
       kq = await sinhDe({ sp, goc: g, dang_bai: d, daDung, hooks: hk, xetHook, bo: [...hookChan], dich: lay('--dich') || null, ve: lay('--ve') || null }); vnd += kq.vnd;   // --dich <link> --ve "<tiêu đề + sapo>": bài về đúng một trang đích (lich-su/chia-se-blog.mjs)
       if (kq.ok) break; for (const id of kq.bo ?? []) hookChan.add(id); loiG.push(`${d}: ${kq.loi}`); if (/TỐN TIỀN/.test(kq.loi)) break;
     }
     // 2 góc hỏng liền (mỗi góc đã thử đủ dạng = 6 đề) = lỗi hệ thống, không phải đề xấu → dừng, không đốt tiền tiếp (31/10/2026: 5/6 hỏng cùng một lỗi, 449₫)
-    if (!kq || !kq.ok) { ra.push(`✗ #${g.id} ${loiG.join(' | ')}`); hongLien++; if (loiG.some((l) => /TỐN TIỀN/.test(l)) || hongLien >= 2) { if (hongLien >= 2) ra.push('· 2 góc hỏng liền (mỗi góc đã thử nhiều dạng) — dừng lượt'); break vongGoc; } continue; }
-    hongLien = 0;
+    if (!kq || !kq.ok) { await dau(idDau, null); ra.push(`✗ #${g.id} ${loiG.join(' | ')}`); hongLien++; if (loiG.some((l) => /TỐN TIỀN/.test(l)) || hongLien >= 2) { if (hongLien >= 2) ra.push('· 2 góc hỏng liền (mỗi góc đã thử nhiều dạng) — dừng lượt'); break vongGoc; } continue; }
+    hongLien = 0; await dau(idDau, { ten: kq.de.dang.title ?? kq.de.slug, buoc: 'dựng video' });
     await napVideo(db, ma, [kq.de]); daDung.push(kq.de.dang.title ?? ''); const hq = (kq.de.dang as { hook?: { qc?: string } }).hook?.qc; if (hq) { hookDaDung.add(hq); hookCho.add(hq); }
     const v = ((await db.execute(sql`SELECT id FROM xv_may_video WHERE may_id = ${m.id} AND slug = ${kq.de.slug}`)) as unknown as { id: number }[])[0];
     const x = v ? await xuatVideo(db, Number(v.id)) : { ok: false as const, loi: 'không thấy dòng vừa nạp' };
     if (v) { const gv = Number(((await db.execute(sql`SELECT de->>'giong_vnd' AS g FROM xv_may_video WHERE id = ${v.id}`)) as unknown as { g: string | null }[])[0]?.g ?? 0); if (gv) { vnd += gv; kq.vnd += gv; } }   // tiền giọng lời dẫn (giong-heygen.ts) vào tổng lượt
+    await dau(idDau, null);
     ra.push(`${x.ok ? '✓' : '⚠'} #${g.id} ${d} → ${kq.de.slug} (${Math.round(kq.vnd)}₫)${x.ok ? '' : ` · dựng ✗ ${x.loi}`}`); n++;
   }
   console.log(ra.join('\n')); console.log(`sinh kho ${ma}: ${n}/${N} đề, ${Math.round(vnd)}₫`);

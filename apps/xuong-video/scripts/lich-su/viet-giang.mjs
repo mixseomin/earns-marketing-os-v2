@@ -88,7 +88,7 @@ export function vietBai(b) {
     cau.push({ tu: Math.round(t * 10) / 10, den: Math.round((t + g) * 10) / 10, canh: structuredClone(c.canh), chu, nhan: c.nhan, khung: true, ...(manh ? { manh } : {}) }); t += g;
   }
   const [ten, mo] = CONG_CU[b.cong_cu] ?? ['Astrolas', ''], link = `https://astrolas.com/${b.cong_cu}`;
-  const tap = { khung_chu: 'ngang', _ghi: `Tập bài giảng dài 16:9 do lich-su/viet-giang.mjs viết (${b.y}) — chữ trích nguyên văn ${url}`, ...CHUNG, trang: 'giang-troi.html', mau: b.mau, y_tuong: b.y, tieu_de: b.mo_ta.replace(/\.$/, ''), ...(b.la_so ? { la_so: b.la_so } : {}),
+  const tap = { khung: 'ngang', _ghi: `Tập bài giảng dài 16:9 do lich-su/viet-giang.mjs viết (${b.y}) — chữ trích nguyên văn ${url}`, ...CHUNG, trang: 'giang-troi.html', mau: b.mau, y_tuong: b.y, tieu_de: b.mo_ta.replace(/\.$/, ''), ...(b.la_so ? { la_so: b.la_so } : {}),
     DAI: Math.round(t * 10) / 10, cau, nguon_bai: [b.bai],
     dang: { cong_cu: b.cong_cu, link, mo_ta: `${b.mo_ta} Read the full guide: ${url}\n\n${ten}: ${mo}\n${link}` } };
   return { tap, loi };

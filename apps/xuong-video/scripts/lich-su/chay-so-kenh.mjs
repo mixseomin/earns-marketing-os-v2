@@ -26,6 +26,7 @@ export function lenhViet(y, o = {}) {
   if ((m = /^crd-(.+)$/.exec(y))) return ['dai/doc-bai.mjs', '--slug', m[1]];   // Full Chart Reading 8–10 phút (09/11/2026)
   if ((m = /^crc-(.+)-(\d+)$/.exec(y))) return ['dai/cat-short.mjs', '--tu', m[1], '--chuong', m[2]];   // Short cắt từ một chương của tập dài
   if ((m = /^crk-(.+)-(\d+)$/.exec(y))) return ['dai/khung-doc.mjs', '--tu', m[1], '--chuong', m[2]];   // Short khung dọc cắt thẳng từ bản dựng 16:9 (16/11/2026): bước này dựng luôn video
+  if (/^(hsw|geo)-/.test(y)) return ['viet-giang.mjs', '--y', y];   // bài giảng How the Sky Works / Geometry 16:9 (18/12/2026), 0đ không AI
   if ((m = /^ls-(.+)$/.exec(y))) return ['viet-love-story.mjs', '--cap', m[1]];
   if ((m = /^cvc-(.+)$/.exec(y))) return ['viet-cap.mjs', '--cap', m[1]];
   if ((m = /^my-(.+)$/.exec(y))) return ['viet-myth-behind.mjs', '--sao', m[1]];
@@ -37,7 +38,7 @@ export function lenhViet(y, o = {}) {
   throw new Error(`mã tập lạ: ${y}`);
 }
 /** tập video dài 16:9 (mẫu loai 'dai' tự chạy) → dựng 1920×1080, bìa 1280×720. Thuần. */
-export const laDai = (y) => /^(ccd|crd|ls)-/.test(y);
+export const laDai = (y) => /^(ccd|crd|ls|hsw|geo)-/.test(y);
 /** tập mà bước viết đã dựng luôn video (khung dọc cắt từ bản dựng 16:9) — bỏ bước lồng tiếng + dựng. Thuần. */
 export const daDung = (y) => /^crk-/.test(y);
 /** câu lỗi của nhật ký: dòng ✗ / ⚠ máy viết ra, không lấy ngăn xếp Node (09/11/2026: Telegram chỉ nhận "at file:///…nap-tap.mjs:54"). Thuần. */
@@ -61,7 +62,7 @@ export function chonTap(pl, ungVien, daLam, bo, hom) {
 }
 if (process.argv.includes('--tu-kiem')) {
   const { strict: t } = await import('node:assert');
-  t.deepEqual(lenhViet('ct-transit--tom-hanks'), ['viet-chart-tools.mjs', '--y', 'ct-transit--tom-hanks']); t.deepEqual(lenhViet('f60-birth'), ['viet-free60.mjs', '--cong-cu', 'birth']); t.deepEqual(lenhViet('ccd-steve-jobs'), ['dai/sinh-chuong.mjs', '--slug', 'steve-jobs', '--moc', 'dai/moc-steve-jobs.json']); t.ok(laDai('ls-a--b') && laDai('ccd-x') && laDai('crd-x') && !laDai('cc-x') && !laDai('crc-x-1'));
+  t.deepEqual(lenhViet('ct-transit--tom-hanks'), ['viet-chart-tools.mjs', '--y', 'ct-transit--tom-hanks']); t.deepEqual(lenhViet('f60-birth'), ['viet-free60.mjs', '--cong-cu', 'birth']); t.deepEqual(lenhViet('ccd-steve-jobs'), ['dai/sinh-chuong.mjs', '--slug', 'steve-jobs', '--moc', 'dai/moc-steve-jobs.json']); t.ok(laDai('ls-a--b') && laDai('ccd-x') && laDai('crd-x') && laDai('hsw-x') && laDai('geo-x') && !laDai('cc-x') && !laDai('crc-x-1')); t.deepEqual(lenhViet('hsw-venus-retro'), ['viet-giang.mjs', '--y', 'hsw-venus-retro']);
   t.deepEqual(lenhViet('crd-tom-hanks'), ['dai/doc-bai.mjs', '--slug', 'tom-hanks']); t.deepEqual(lenhViet('crc-tom-hanks-3'), ['dai/cat-short.mjs', '--tu', 'tom-hanks', '--chuong', '3']); t.deepEqual(lenhViet('crk-tom-hanks-2'), ['dai/khung-doc.mjs', '--tu', 'tom-hanks', '--chuong', '2']); t.ok(!laDai('crk-x-2') && daDung('crk-x-2') && !daDung('crc-x-1'));
   t.equal(caiLoi('✓ dựng\n✗ x: Ngọc chặn bìa: mờ\nfile:///a.mjs:54\n  at f (a.mjs:1)\nError: bìa bị chặn\n\nNode.js v25'), '✗ x: Ngọc chặn bìa: mờ'); t.equal(caiLoi('a\nb\n    at x\nNode.js v25'), 'a · b');
   t.equal(ngayDai('2026-11-08', [7]), '2026-11-08', 'đúng Chủ nhật'); t.equal(ngayDai('2026-11-09', [7]), '2026-11-08', 'Thứ Hai làm bù Chủ nhật lỡ'); t.equal(ngayDai('2026-11-14', [7]), '2026-11-08'); t.equal(ngayDai('2026-11-15', [7]), '2026-11-15'); t.equal(ngayDai('2026-11-09', []), null);
@@ -181,14 +182,16 @@ if (!xem) try { box(`scripts/may-dung.mts --may ${KENH} --so-kenh`); } catch (e)
 // VIDEO DÀI 16:9 (G8, 08/11/2026 — "video dài chưa tự làm"): tuần một tập vào ngày tu_chay.dai.thu, mẫu khai ở tu_chay.dai.mau (Love Story có sẵn tập ls-*,
 // Chart Chapters dài cho mọi người AA có tệp mốc dai/moc-<người>.json — la-so/them-nguoi.mjs tự dựng từ Wikidata). Dấu theo ngày hẹn chỉ ghi khi làm xong; hỏng thì ketThuc đếm lần như tập ngắn.
 // ĐI TRƯỚC trần làm trước (09/11/2026: Chủ nhật 08/11 hàng 3 tập ngắn đầy → lượt thoát ở trần, tập dài không bao giờ tới lượt). Một tuần một tập nên không cần trần riêng.
-{ const DAI = TC.dai, tuan = ngayDai(hom, DAI?.thu), dauDai = join(CACHE, `${KENH}-dai-${tuan}.xong`);
-  if (tuan && !existsSync(dauDai)) {
+// Nhiều suất dài: tu_chay.dai (Full Chart Reading, Chủ nhật) + tu_chay.giang (bài giảng How the Sky Works / Geometry, 18/12/2026) — mỗi suất tuần một tập, dấu riêng; một lượt làm tối đa MỘT tập dài.
+for (const [suat, DAI] of [['dai', TC.dai], ['giang', TC.giang]]) { const tuan = ngayDai(hom, DAI?.thu), dauDai = join(CACHE, `${KENH}-${suat}-${tuan}.xong`);
+  if (DAI && tuan && !existsSync(dauDai)) {
     const NG = JSON.parse(readFileSync(join(DIR, 'la-so/nguoi.json'), 'utf8')).nguoi, uv = new Map();
     for (const t of dsTap().filter((t) => DAI.mau.includes(t.mau))) uv.set(t.y_tuong, { y: t.y_tuong, mau: t.mau, playlist: 'dai' });
     if (DAI.mau.includes('chart-reading-dai')) for (const n of (await import('./dai/doc-bai.mjs')).dsNguoi()) uv.set(`crd-${n.slug}`, { y: `crd-${n.slug}`, mau: 'chart-reading-dai', playlist: 'dai' });
     if (DAI.mau.includes('chart-chapters-dai')) for (const n of NG.filter((n) => n.rodden === 'AA' && !n.khong_dung && existsSync(join(DIR, `dai/moc-${n.slug}.json`)) && existsSync(join(DIR, `la-so/${n.slug}.json`)))) uv.set(`ccd-${n.slug}`, { y: `ccd-${n.slug}`, mau: 'chart-chapters-dai', playlist: 'dai' });
+    if (DAI.mau.some((m) => ['how-the-sky-works', 'geometry'].includes(m))) for (const b of (await import('./viet-giang.mjs')).BAI_GIANG.filter((b) => DAI.mau.includes(b.mau))) uv.set(b.y, { y: b.y, mau: b.mau, playlist: 'dai' });
     const cd = chonTap({ ma: 'dai', mau: DAI.mau }, [...uv.values()], daLam, bo, hom);
-    if (xem) console.log(`→ video dài tuần ${tuan}: ${cd?.y ?? '(hết ứng viên)'} · ${uv.size} ứng viên`);
+    if (xem) console.log(`→ video dài (${suat}) tuần ${tuan}: ${cd?.y ?? '(hết ứng viên)'} · ${uv.size} ứng viên`);
     else if (!cd) { writeFileSync(dauDai, '(hết)'); tele(`⚠ Astrolas: hết ứng viên video dài (${DAI.mau.join(', ')}) — tuần ${tuan} không có tập dài`); }
     else { giu(() => { dauDangLam(KENH, cd.y, { id: cd.y, luc: new Date().toISOString() }); const kq = lam(cd.y); if (kq.ok) writeFileSync(dauDai, cd.y); ketThuc(cd.y, kq, 'video dài'); }); process.exit(0); } } }
 // trần làm trước — chỉ chặn tập ngắn

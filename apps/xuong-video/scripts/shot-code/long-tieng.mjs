@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // LỒNG TIẾNG một tập shot-code (05/11/2026, anh: "bổ sung thêm âm thanh + voice"): CAU (vd mau-chart-vs-chart.json) → giọng đọc từng câu (ckey) + nhạc nền + tiếng động
 // → video có tiếng. Dùng chung mọi trang shot-code (la-so.html, giang-troi.html…) và mọi kênh có sổ kênh (so-kenh.json › <kênh>.am_thanh { giong, nhac }).
-//   node long-tieng.mjs --cau mau-chart-vs-chart.json --ra /đường/ra.mp4 [--trang la-so.html] [--rong 1920 --cao 1080] [--giong-lai] [--khung 2,8 --khung-ra k.jpg]
+//   node long-tieng.mjs --cau mau-chart-vs-chart.json --ra /đường/ra.mp4 [--trang la-so.html (mặc định tap.trang, không có thì la-so.html)] [--rong 1920 --cao 1080] [--giong-lai] [--khung 2,8 --khung-ra k.jpg]
 // 1. Lời đọc mỗi câu = q.doc nếu có, không thì chữ trên màn q.chu (bỏ <br>). Giọng qua CKEY (anh 05/11/2026 "Ckey cũng có voice này"): ElevenLabs của người bán
 //    Speakvela, 156₫ / câu (lich-su/giong-ckey.mjs chạy trên box3, khoá không rời máy chủ). Mỗi câu một lượt, nhớ theo (giọng + chữ) ở ~/.cache/shot-code-giong/cau —
 //    sửa một câu chỉ đọc lại câu đó, lời không đổi thì 0đ.
@@ -62,7 +62,7 @@ execFileSync('ffmpeg', ['-v', 'error', '-y', ...cat.flatMap((c) => ['-i', c.f]),
 const moi = thieu.length;
 
 // ---------- 3. hình + trộn tiếng ----------
-const hinh = join(CACHE, 'hinh.mp4'), dung = ['dung.mjs', '--trang', arg('trang', 'la-so.html'), '--cau', tepC2, ...(arg('rong') ? ['--rong', arg('rong'), '--cao', arg('cao')] : [])];
+const hinh = join(CACHE, 'hinh.mp4'), dung = ['dung.mjs', '--trang', arg('trang', C.trang ?? 'la-so.html'), '--cau', tepC2, ...(arg('rong') ? ['--rong', arg('rong'), '--cao', arg('cao')] : [])];
 if (arg('khung')) { execFileSync('node', [...dung, '--khung', arg('khung'), '--khung-ra', arg('khung-ra')], { cwd: DIR, stdio: 'inherit' }); process.exit(0); }
 execFileSync('taskpolicy', ['-b', 'node', ...dung, '--ra', hinh], { cwd: DIR, stdio: 'inherit' });
 const SR = 48000, N = Math.ceil(DAI * SR), sfx = new Float32Array(N); let hat = 7;

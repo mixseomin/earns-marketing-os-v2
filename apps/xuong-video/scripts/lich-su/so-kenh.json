@@ -302,7 +302,7 @@
       {
         "ma": "G5",
         "ten": "Khuôn kịch bản",
-        "viec": "khuôn Chart Chapters + Lịch trời trong kenh.json; luật kiểm số lá số khớp dữ liệu G4 · máy viết CHỈ lấy chữ từ khoChuSite (nguon-site.mjs: lời giải synastry, nghĩa nhà, 39 bài blog, bài ghép cung, mô tả công cụ) + chuyện đời từ sổ mốc có nguồn; câu dẫn tự viết khai khung: true; bài đăng dựng bằng dangCongCu (mô tả công cụ nguyên văn + link mở thẳng đúng người); kiemTap chặn trước khi nạp · ĐÃ CÓ MÁY (06/11): This Week · Sign × Sign (78) · Chart vs Chart (18) · Love Story dài (15) · Ask the Chart (46) · Myths of the Zodiac (12) · The Myth Behind (14) · Sky Calendar (21) · Chart Chapters Short (8) · Read Your Chart (168, viet-ryc.mjs) · Chart Chapters dài · Tonight's Sky; hook chung lich-su/hook-kenh.mjs; còn kịch bản tay: Chart Tools, Free in 60 Seconds · Start Here, How the Sky Works, Geometry (tập một lần) · 18/12/2026 (anh: \"Máy hoá nốt 5 khuôn\"): Chart Tools (viet-chart-tools.mjs) + Free in 60 Seconds (viet-free60.mjs) đã có máy từ 08/11; How the Sky Works + Geometry → lich-su/viet-giang.mjs (5 bài: hsw-mercury-retro, hsw-venus-retro, hsw-mars-retro, geo-ascendant, geo-latitude; giang-troi.html nhận hanh_tinh); còn Start Here (tập giới thiệu một lần) + nối bài giảng vào lịch tự làm tập dài",
+        "viec": "khuôn Chart Chapters + Lịch trời trong kenh.json; luật kiểm số lá số khớp dữ liệu G4 · máy viết CHỈ lấy chữ từ khoChuSite (nguon-site.mjs: lời giải synastry, nghĩa nhà, 39 bài blog, bài ghép cung, mô tả công cụ) + chuyện đời từ sổ mốc có nguồn; câu dẫn tự viết khai khung: true; bài đăng dựng bằng dangCongCu (mô tả công cụ nguyên văn + link mở thẳng đúng người); kiemTap chặn trước khi nạp · ĐÃ CÓ MÁY (06/11): This Week · Sign × Sign (78) · Chart vs Chart (18) · Love Story dài (15) · Ask the Chart (46) · Myths of the Zodiac (12) · The Myth Behind (14) · Sky Calendar (21) · Chart Chapters Short (8) · Read Your Chart (168, viet-ryc.mjs) · Chart Chapters dài · Tonight's Sky; hook chung lich-su/hook-kenh.mjs; còn kịch bản tay: Chart Tools, Free in 60 Seconds · Start Here, How the Sky Works, Geometry (tập một lần) · 18/12/2026 (anh: \"Máy hoá nốt 5 khuôn\"): Chart Tools (viet-chart-tools.mjs) + Free in 60 Seconds (viet-free60.mjs) đã có máy từ 08/11; How the Sky Works + Geometry → lich-su/viet-giang.mjs (5 bài: hsw-mercury-retro, hsw-venus-retro, hsw-mars-retro, geo-ascendant, geo-latitude; giang-troi.html nhận hanh_tinh); bài giảng đã vào lịch tự làm: tu_chay.giang (Thứ Tư, chay-so-kenh.mjs); còn Start Here (tập giới thiệu một lần)",
         "anh": "duyệt kịch bản mẫu",
         "trang_thai": "dang"
       },
@@ -1038,6 +1038,16 @@
           480,
           570
         ]
+      },
+      "giang": {
+        "thu": [
+          3
+        ],
+        "mau": [
+          "how-the-sky-works",
+          "geometry"
+        ],
+        "_ghi": "bài giảng 16:9 tuần một tập (Thứ Tư, lỡ thì làm bù) — chay-so-kenh.mjs suất 'giang': lich-su/viet-giang.mjs viết (0đ, câu trích nguyên văn bài site) → long-tieng.mjs dựng trang giang-troi.html → nạp; xen kẽ hai mẫu nên mỗi mẫu ≈ 2 tập / tháng (18/12/2026)"
       },
       "truoc_ke_hoach": 3,
       "gio_tu": "07:00",

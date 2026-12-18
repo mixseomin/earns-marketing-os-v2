@@ -5,12 +5,14 @@
 // NGUYÊN VĂN bài blog của site (la-so/bai/<bài>.json). Máy: kiểm từng câu trích có thật trong bài (site đổi chữ → ✗, không lặng lẽ in câu cũ), tự tách mảnh chữ,
 // tính giờ mỗi cảnh theo số từ (đủ thời gian đọc + 2 giây), ghép phần đăng (mô tả + link bài + công cụ). Thêm bài = thêm một dòng.
 //   node viet-giang.mjs --ds                      mọi mã bài
-//   node viet-giang.mjs --y hsw-venus-retro [--xem] [--ra <tệp>]   ghi tệp tập (mặc định lich-su/dai/giang/<mã>.json) · --xem chỉ in
+//   node viet-giang.mjs --y hsw-venus-retro [--xem] [--ra <tệp>]   ghi tệp tập (mặc định shot-code/tap-astrolas/<mã>.json) · --xem chỉ in
 //   node viet-giang.mjs --tu-kiem                 mọi bài: câu trích có trong bài site, giờ đọc đủ, khuôn tệp đúng
-// Quay: node ../shot-code/dung.mjs --trang giang-troi.html --cau <tệp tập> --ra <ra.mp4> --rong 1920 --cao 1080
+// Lịch: chay-so-kenh.mjs › tu_chay.giang (so-kenh.json) — tuần một bài, viết → long-tieng.mjs (trang lấy từ tap.trang = giang-troi.html) → nạp máy đăng.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { chiaCau } from './chu-man.mjs';
+import { docSo, kiemTap } from './kiem-so-kenh.mjs';
 
 const DIR = dirname(fileURLToPath(import.meta.url)), doc = (p) => JSON.parse(readFileSync(join(DIR, p), 'utf8'));
 const arg = (k) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : null; }, co = (k) => process.argv.includes(`--${k}`);
@@ -58,7 +60,7 @@ export const BAI_GIANG = [
   { y: 'geo-latitude', mau: 'geometry', bai: 'rising-sign-explained', cong_cu: 'birth', mo_ta: 'Why some signs rise faster than others.',
     cau: [
       { trich: 'That works out to roughly two hours per sign.', canh: { thien_cau: { vi_do: 37.8, gio_moi_giay: 1, nhin: 'xien', lst0: 0 } }, nhan: 'San Francisco · 37.8° N' },
-      { trich: 'Some signs rise faster (Aries, Pisces at mid-northern latitudes take about an hour), some slower (Virgo, Libra can take nearly three).', canh: { thien_cau: { vi_do: 37.8, gio_moi_giay: 1.5, nhin: 'dong', lst0: 0 } }, nhan: 'Fast and slow risers' },
+      { trich: 'Some signs rise faster (Aries, Pisces at mid-northern latitudes take about an hour), some slower (Virgo, Libra can take nearly three).', canh: { thien_cau: { vi_do: 37.8, gio_moi_giay: 1.5, nhin: 'dong', lst0: 0 } }, nhan: 'Aries · Pisces · Virgo · Libra' },
       { chu: 'Further north, the difference grows.', canh: { thien_cau: { vi_do: 59.3, gio_moi_giay: 1.5, nhin: 'dong', lst0: 0 } }, nhan: 'Stockholm · 59.3° N' },
       { trich: 'But two hours is the working average.', canh: { thien_cau: { vi_do: 37.8, gio_moi_giay: 1, nhin: 'xien' } }, nhan: '24 hours ÷ 12 signs' },
     ], ket: { chu: 'Check your exact Ascendant free at astrolas.com.', nhan: 'astrolas.com · Birth Chart', canh: { thien_cau: { vi_do: 37.8, gio_moi_giay: 0.8, nhin: 'dong' } } } },
@@ -68,14 +70,10 @@ export const BAI_GIANG = [
 const doanBai = (bai) => { const d = doc(`la-so/bai/${bai}.json`); return { url: d.url, ds: [...(d.mo ?? []), ...(d.muc ?? []).flatMap((m) => m.doan ?? [])] }; };
 /** chữ trích có thật trong bài (đúng từng ký tự, kể cả hoa thường) — trả đoạn chứa nó, không có → null. Thuần. */
 export const timTrich = (ds, trich) => ds.find((p) => p.includes(trich)) ?? null;
-/** tách câu dài thành mảnh ≤ 58 ký tự ở dấu phẩy / chấm phẩy / hai chấm, nối mảnh sau bằng "…" như bài mẫu. Thuần. */
+/** tách câu dài thành mảnh ≤ 58 ký tự — dùng chung chu-man.mjs › chiaCau (cắt ở dấu câu, rồi ở chỗ ngắt từ; mảnh sau của câu trích nối bằng "…“"). Thuần. */
 export function tachManh(chu, trich) {
-  const mo = trich ? '“' : '', dong = trich ? '”' : '';
-  if (chu.length <= 58) return null;
-  const phan = chu.split(/(?<=[,;:])\s+/); const ra = []; let cur = '';
-  for (const p of phan) { if (cur && (cur + ' ' + p).length > 58) { ra.push(cur); cur = p; } else cur = cur ? `${cur} ${p}` : p; }
-  if (cur) ra.push(cur);
-  return ra.length < 2 ? null : ra.map((m, i) => `${i ? '…' : ''}${mo}${m}${dong}`);
+  const manh = chiaCau(trich ? `“${chu}”` : chu, 58);
+  return manh.length < 2 ? null : manh;
 }
 /** giây cho một cảnh: đọc ~2,6 từ / giây + 2 giây nghỉ, trong [6, 13] (luật chữ đứng đủ thời gian đọc). Thuần. */
 export const giayCanh = (chu) => Math.min(13, Math.max(6, Math.round((chu.split(/\s+/).length / 2.6 + 2) * 10) / 10));
@@ -86,10 +84,11 @@ export function vietBai(b) {
   for (const c of [...b.cau, { ...b.ket, ket: true }]) {
     if (c.trich && !timTrich(ds, c.trich)) loi.push(`câu trích không còn trong bài ${b.bai}: "${c.trich.slice(0, 80)}"`);
     const chu = c.trich ? `“${c.trich[0].toUpperCase()}${c.trich.slice(1)}”` : c.chu, g = giayCanh(chu), manh = tachManh(c.trich ? `${c.trich[0].toUpperCase()}${c.trich.slice(1)}` : chu, !!c.trich);
-    cau.push({ tu: Math.round(t * 10) / 10, den: Math.round((t + g) * 10) / 10, canh: structuredClone(c.canh), chu, nhan: c.nhan, ...(manh ? { manh } : {}) }); t += g;
+    // khung: true — câu tự viết + nhãn cảnh (tên hành tinh, nơi, số thiên văn) là chữ dẫn, không mang nghĩa chiêm tinh; câu trích “…” kiemNguon đối nguyên văn bài site
+    cau.push({ tu: Math.round(t * 10) / 10, den: Math.round((t + g) * 10) / 10, canh: structuredClone(c.canh), chu, nhan: c.nhan, khung: true, ...(manh ? { manh } : {}) }); t += g;
   }
   const [ten, mo] = CONG_CU[b.cong_cu] ?? ['Astrolas', ''], link = `https://astrolas.com/${b.cong_cu}`;
-  const tap = { _ghi: `Tập bài giảng dài 16:9 do lich-su/viet-giang.mjs viết (${b.y}) — chữ trích nguyên văn ${url}`, ...CHUNG, mau: b.mau, y_tuong: b.y, ...(b.la_so ? { la_so: b.la_so } : {}),
+  const tap = { khung_chu: 'ngang', _ghi: `Tập bài giảng dài 16:9 do lich-su/viet-giang.mjs viết (${b.y}) — chữ trích nguyên văn ${url}`, ...CHUNG, trang: 'giang-troi.html', mau: b.mau, y_tuong: b.y, tieu_de: b.mo_ta.replace(/\.$/, ''), ...(b.la_so ? { la_so: b.la_so } : {}),
     DAI: Math.round(t * 10) / 10, cau, nguon_bai: [b.bai],
     dang: { cong_cu: b.cong_cu, link, mo_ta: `${b.mo_ta} Read the full guide: ${url}\n\n${ten}: ${mo}\n${link}` } };
   return { tap, loi };
@@ -100,6 +99,7 @@ if (process.argv[1]?.endsWith('viet-giang.mjs')) {
   if (co('tu-kiem')) {
     let hong = 0;
     for (const b of BAI_GIANG) { const { tap, loi } = vietBai(b); for (const l of loi) { hong++; console.log(`✗ ${b.y}: ${l}`); }
+      for (const l of kiemTap(tap, docSo().astrolas, 'astrolas')) { hong++; console.log(`✗ ${b.y} (sổ kênh): ${l}`); }
       if (tap.cau.some((c) => c.den - c.tu < 6)) { hong++; console.log(`✗ ${b.y}: có cảnh dưới 6 giây`); }
       if (tap.cau.some((c) => c.canh?.banh) && !tap.la_so) { hong++; console.log(`✗ ${b.y}: cảnh banh mà không có la_so`); } }
     const ds = ['a, b'], phaThu = timTrich(['No planet ever reverses in its orbit.'], 'No planet ever reverses') && !timTrich(['x'], 'No planet');
@@ -109,6 +109,6 @@ if (process.argv[1]?.endsWith('viet-giang.mjs')) {
   const b = BAI_GIANG.find((x) => x.y === arg('y')); if (!b) { console.error(`✗ không có bài ${arg('y')} — node viet-giang.mjs --ds`); process.exit(2); }
   const { tap, loi } = vietBai(b); if (loi.length) { for (const l of loi) console.error(`✗ ${l}`); process.exit(1); }
   if (co('xem')) { console.log(JSON.stringify(tap, null, 1)); process.exit(0); }
-  const ra = arg('ra') ?? join(DIR, 'dai', 'giang', `${b.y}.json`); mkdirSync(dirname(ra), { recursive: true }); writeFileSync(ra, JSON.stringify(tap, null, 1));
+  const ra = arg('ra') ?? join(DIR, '..', 'shot-code', `tap-${tap.kenh}`, `${b.y}.json`);   // cùng kho tập với các mẫu khác — chay-so-kenh.mjs › lam đọc từ đây mkdirSync(dirname(ra), { recursive: true }); writeFileSync(ra, JSON.stringify(tap, null, 1));
   console.log(`✓ ${b.y}: ${tap.cau.length} cảnh, ${tap.DAI}s → ${ra}`);
 }

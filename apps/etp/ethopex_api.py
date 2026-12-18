@@ -239,12 +239,15 @@ def _goi(duong, body=None, timeout=90):
     # THỬ LẠI LỖI THOÁNG QUA của LỆNH ĐỌC (23/11/2026 "lắm lỗi thế": T1 không tắt được #108663, so-ngay --chup hỏng mọi nhịp — Ethopex trả 522 Cloudflare
     # và cắt ngang thân JSON 3 MB "Expecting ',' delimiter"; trước đây không chỗ nào thử lại, một lần chập là cả lệnh chết). Chỉ lệnh ĐỌC (GET, POST /report):
     # lệnh ghi (tắt / bật / sửa / tạo camp) có thể đã tới máy chủ dù trả lỗi → không tự gửi lại, nơi gọi tự quyết.
+    # 18/12/2026 20:40 (anh "Lại lỗi đồng bộ"): /api/v1/report trả 503 "clickhouse report is not configured" XEN KẼ (~85% lần đầu hỏng, lần sau phần lớn qua) —
+    # 3 lần thì mỗi lượt đồng bộ vẫn rớt vài mục → 6 lần, chờ giãn dần (tổng tối đa ~55s một lệnh)
     doc = body is None or duong.startswith("/api/v1/report")
-    for lan in range(3 if doc else 1):
+    cho = (3, 6, 10, 15, 20)
+    for lan in range(len(cho) + 1 if doc else 1):
         try: return _goi_mot(r, timeout)
         except Exception as e:
-            if lan == 2 or not doc or not _thoang_qua(e): raise
-            import time as _t, sys as _s; print(f"⚠ Ethopex {duong[:60]}: {type(e).__name__} {getattr(e, 'code', '')} — thử lại lần {lan + 2}/3", file=_s.stderr); _t.sleep((3, 10)[lan])
+            if lan == len(cho) or not doc or not _thoang_qua(e): raise
+            import time as _t, sys as _s; print(f"⚠ Ethopex {duong[:60]}: {type(e).__name__} {getattr(e, 'code', '')} — thử lại lần {lan + 2}/{len(cho) + 1}", file=_s.stderr); _t.sleep(cho[lan])
 
 def _thoang_qua(e):
     """lỗi đáng thử lại: máy chủ / Cloudflare chập (429 · 5xx · 52x), đứt mạng, quá giờ, thân trả về bị cắt (JSON gãy)"""

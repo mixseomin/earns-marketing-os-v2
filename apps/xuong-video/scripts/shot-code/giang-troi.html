@@ -60,14 +60,19 @@ const chu = (p, s, co, mau, mo = 1, font = 'IN') => { const [a, b, , k] = chieu(
 const vong = (r, y = 0, n = 180) => Array.from({ length: n + 1 }, (_, i) => [r * Math.cos((i / n) * TAU), y, r * Math.sin((i / n) * TAU)]);
 
 // ---------- cảnh QUỸ ĐẠO: chu kỳ thật, giao hội dưới ở giữa cảnh ----------
-const PM = 87.969, PE = 365.256, AM = 0.387, SC = 230;   // AU → px (vòng hoàng đạo 1,62 AU ≈ 372 px: gọn trong vùng hình 1080)
-function viTri(ngay, d0) {   // góc hoàng kinh nhật tâm: giao hội dưới (cùng góc) tại ngày d0, Trái Đất ở 0° lúc đó
+// HÀNH TINH của cảnh (quy_dao.hanh_tinh { ten, chu_ky ngày, a AU }, 18/12/2026 — máy viết bài giảng viet-giang.mjs): thiếu = Sao Thuỷ như bài mẫu.
+// Tỉ lệ AU → px co theo quỹ đạo lớn nhất (Trái Đất hay hành tinh ngoài) để vòng hoàng đạo 1,62 × quỹ đạo đó luôn ≈ 372 px. Ngày d0: hai hành tinh cùng góc nhật tâm
+// = giao hội dưới (hành tinh trong) hoặc xung đối (hành tinh ngoài) — cả hai là GIỮA kỳ đi lùi.
+const PE = 365.256, SC0 = 230;
+let PM = 87.969, AM = 0.387, SC = SC0, TEN_HT = 'Mercury';
+const datHanhTinh = (h) => { PM = h?.chu_ky ?? 87.969; AM = h?.a ?? 0.387; TEN_HT = h?.ten ?? 'Mercury'; SC = SC0 / Math.max(1, AM); };
+function viTri(ngay, d0) {   // góc hoàng kinh nhật tâm: cùng góc tại ngày d0, Trái Đất ở 0° lúc đó
   const e = (TAU * (ngay - d0)) / PE, m = (TAU * (ngay - d0)) / PM;
   return { E: [SC * Math.cos(e), 0, SC * Math.sin(e)], M: [SC * AM * Math.cos(m), 0, SC * AM * Math.sin(m)] };
 }
 const kinhDoBK = (ngay, d0) => { const { E, M } = viTri(ngay, d0); return Math.atan2(M[2] - E[2], M[0] - E[0]); };   // kinh độ biểu kiến nhìn từ Trái Đất
 function veQuyDao(o, tCanh, mo) {
-  const d0 = o._d0, ngay = d0 + (tCanh - o._giua) * o.ngay_moi_giay, RV = SC * 1.62;
+  datHanhTinh(o.hanh_tinh); const d0 = o._d0, ngay = d0 + (tCanh - o._giua) * o.ngay_moi_giay, RV = SC * Math.max(1, AM) * 1.62;
   CAM = { ...CAM, nghieng: o.nhin === 'tren' ? 88 : 62, xoay: 0 }; const CY0 = CY;
   duong(vong(RV), 'rgba(233,223,196,.35)', 2, mo); duong(vong(RV * 1.09), 'rgba(233,223,196,.18)', 1.5, mo);
   for (let i = 0; i < 12; i++) { const a = (i * 30 + 15) * R; chu([RV * 1.045 * Math.cos(a), 0, RV * 1.045 * Math.sin(a)], KY12[i], 34, '#E9DFC4', mo * 0.85, FONT_KY); }
@@ -79,8 +84,8 @@ function veQuyDao(o, tCanh, mo) {
       cham([RV * Math.cos(l1), 0, RV * Math.sin(l1)], 5, lui ? '#FF6B6B' : '#7FE0B0', mo * (1 - s / 130)); } }
   const l = kinhDoBK(ngay, d0), P = [RV * Math.cos(l), 0, RV * Math.sin(l)];
   duong([E, P], 'rgba(244,217,113,.75)', 3, mo);
-  cham(E, 13, '#8EC5FF', mo, 2.2); chu([E[0], 34, E[2]], 'Earth', 26, '#cfe3ff', mo);
-  cham(M, 9, '#FFB86B', mo, 2.4); chu([M[0], 30, M[2]], 'Mercury', 24, '#ffd9ae', mo);
+  cham(E, 13, '#8EC5FF', mo, 2.2); chu([E[0], 34, E[2] + 46], 'Earth', 26, '#cfe3ff', mo);
+  cham(M, 9, '#FFB86B', mo, 2.4); chu([M[0], 30, M[2] - 46], TEN_HT, 24, '#ffd9ae', mo);   // nhãn hành tinh lệch về một phía trục sâu, Trái Đất phía kia: lúc thẳng hàng (giữa kỳ đi lùi) hai nhãn không đè nhau ở cả góc nhìn trên lẫn xiên
   cham(P, 12, '#F4D971', mo, 2.5);
   const lui = Math.sin(kinhDoBK(ngay + 0.5, d0) - kinhDoBK(ngay - 0.5, d0)) < 0;
   // đồ thị kinh độ biểu kiến theo ngày (góc dưới vùng hình)

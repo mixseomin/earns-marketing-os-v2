@@ -22,6 +22,7 @@ import { hoSoTap, playlistCuaTap, timPlaylist, tieuDeDang } from './playlist.mjs
 import { nenH264 } from '../../src/lib/xuong-video/nen-video.mjs';
 import { nhapCty } from '../../src/lib/xuong-video/cty.mjs';
 import { taiWiki } from './wiki-goi.mjs';
+import { giayKhung } from './khung-soat.mjs';
 
 const arg = (k, md) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : md; };
 const co = (k) => process.argv.includes(`--${k}`);
@@ -644,7 +645,7 @@ buoc('đẩy Studio');
     const khung = [0.12, 0.5, 0.85].map((x, i) => { const f = join(RA, `khung-${i}.jpg`); execFileSync('ffmpeg', ['-v', 'error', '-y', '-ss', String(giay * x), '-i', mp4, '-frames:v', '1', '-vf', 'scale=540:-2', '-q:v', '4', f]); len(f, `${bt}/khung-${i}.jpg`); return `${bt}/khung-${i}.jpg`; });
     // STORYBOARD: keyframe giữa mỗi cảnh (cau.json của máy dựng: bd / kt từng câu) + kho.json → tap-day ghi cảnh + thành phần vào phim Studio của kênh
     const cauJ = JSON.parse(readFileSync(join(RA, 'cau.json'), 'utf8')), canhDs = cauJ.canh.map((c, k) => { const f = join(RA, `canh-${k + 1}.jpg`);
-      execFileSync('ffmpeg', ['-v', 'error', '-y', '-ss', String((c.bd + c.kt) / 2), '-i', mp4, '-frames:v', '1', '-vf', 'scale=540:-2', '-q:v', '4', f]); return { k, bd: c.bd, kt: c.kt, f }; });
+      execFileSync('ffmpeg', ['-v', 'error', '-y', '-ss', String(giayKhung(c)), '-i', mp4, '-frames:v', '1', '-vf', 'scale=540:-2', '-q:v', '4', f]); return { k, bd: c.bd, kt: c.kt, f }; });
     execFileSync('scp', ['-q', ...canhDs.map((x) => x.f), tepKho, `${BOX}:${bt}/`]);
     writeFileSync(join(RA, 'canh.json'), JSON.stringify(canhDs.map((x) => ({ k: x.k, bd: x.bd, kt: x.kt, anh: `${bt}/canh-${x.k + 1}.jpg` })))); len(join(RA, 'canh.json'), `${bt}/canh.json`);
     kq = JSON.parse(box(`scripts/lich-su/tap-day.mts ${bt}/tap.json ${bt}/tap.mp4 ${khung.join(' ')} --canh ${bt}/canh.json --kho ${bt}/kho.json`).split('\n').pop()); console.log(`✓ Studio phim #${kq.phim} · tập #${kq.tap} · ${kq.canh} cảnh storyboard · ${kq.thanh_phan} thành phần · https://studio.on.tc/?m=phim&mId=${kq.phim} · ${kq.url}`); }

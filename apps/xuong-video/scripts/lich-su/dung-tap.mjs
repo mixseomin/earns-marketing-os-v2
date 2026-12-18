@@ -13,6 +13,7 @@ import { BOX, box, len } from './box3.mjs';
 import { baoDamGiay, geo, tamVung, chuan, TP_NHAC, dichCua, diem, isoVung, datThaiBinh, kinh, vong, khungDoi } from './dia-ly.mjs';
 import { hoSoTap, playlistCuaTap } from './playlist.mjs';
 import { soHinhCau } from './so-hinh.mjs';
+import { giayKhung } from './khung-soat.mjs';
 
 const arg = (k, md) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : md; };
 const DIR = dirname(fileURLToPath(import.meta.url)), KHO = `${process.env.HOME}/.cache/lich-su`;
@@ -215,7 +216,7 @@ const dung = (them) => { const r = spawnSync(process.execPath, [join(DIR, '../sh
 if (arg('khung')) { dung(['--ra', '/dev/null', '--khung', arg('khung'), '--khung-ra', resolve(arg('khung-ra'))]); process.exit(0); }
 // --soat <thư mục>: 8 khung GIỮA CẢNH rải đều (đúng cách tap-day chọn khung soát cho Ngọc) — lam-tap cho Ngọc xem trước khi dựng cả tập
 if (arg('soat')) { const ds = canh.length <= 8 ? canh : Array.from({ length: 8 }, (_, i) => canh[Math.round((i * (canh.length - 1)) / 7)]);
-  dung(['--ra', '/dev/null', '--khung', ds.map((s) => ((s.bd + s.kt) / 2).toFixed(2)).join(','), '--khung-ra', `${resolve(arg('soat'))}/`]); process.exit(0); }
+  dung(['--ra', '/dev/null', '--khung', ds.map((s) => giayKhung(s).toFixed(2)).join(','), '--khung-ra', `${resolve(arg('soat'))}/`]); process.exit(0); }
 const hinh = join(RA, 'hinh.mp4'), ra = join(RA, `${tap.id}.mp4`);
 // ĐOẠN = CẢNH, khoá = nội dung cảnh + cảnh trước (camera bay từ đó) + chữ phụ đề trong cảnh + phần chung của tập + mã trang dựng + dấu tệp ảnh.
 // Lượt sau chỉ đổi vài cảnh (gắn hook, sửa một cảnh) → các cảnh khác dùng lại từ kho, dung.mjs còn so khung đầu + cuối từng byte trước khi dùng.

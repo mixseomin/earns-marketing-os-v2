@@ -221,8 +221,9 @@ def main():
         lap_n = set([x for x in (int(v) for v in q("select camp_id from etp.camp_ngoai where mien is null and trang_thai <> 'ARCHIVED' order by tao desc nulls last").split()) if x in _idn][:300])
         # + LẤP NGƯỢC MỨC ROAS (anh 18/12/2026): camp đội bid ROAS chưa đọc mức (roas_doc trống) — tối đa 300 camp / lượt, mới trước
         lap_n |= set([x for x in (int(v) for v in q("select camp_id from etp.camp_ngoai where roas_doc is null and chien_luoc = 'LOWEST_COST_WITH_MIN_ROAS' and trang_thai <> 'ARCHIVED' order by tao desc nulls last").split()) if x in _idn][:300])
-        # + LẤP NGƯỢC MÃ BÀI (anh 18/12/2026 #153563): camp đội chưa có creative mà chưa đọc mã bài — đọc lại để thừa hưởng creative qua bài post
-        lap_n |= set([x for x in (int(v) for v in q("select camp_id from etp.camp_ngoai where coalesce(creative_id, 0) = 0 and bai_viet is null and trang_thai <> 'ARCHIVED' order by tao desc nulls last").split()) if x in _idn][:300])
+        # + LẤP NGƯỢC MÃ BÀI (anh 18/12/2026 #153563 + "bài viết và like của chúng show ra được"): camp đội chưa đọc mã bài — chưa có creative (thừa hưởng creative qua bài)
+        #   hoặc đang chạy (cột Bài post + ♥ tương tác) — tối đa 300 camp / lượt, mới trước
+        lap_n |= set([x for x in (int(v) for v in q("select camp_id from etp.camp_ngoai where bai_viet is null and (coalesce(creative_id, 0) = 0 or trang_thai = 'ACTIVE') and trang_thai <> 'ARCHIVED' order by tao desc nulls last").split()) if x in _idn][:300])
         doi_n = [c for c in ngoai if c["id"] not in cu_n or c["id"] in lap_n or str(c.get("updated_at") or "")[:19] != (cu_n.get(c["id"]) or "")[:19].replace(" ", "T")]
         def ct_n(c):
             try: g = (EA.api(f"/api/v1/campaigns/{c['id']}").get("ad_groups") or [{}])[0]

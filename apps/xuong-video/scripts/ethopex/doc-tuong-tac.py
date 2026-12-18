@@ -38,11 +38,14 @@ def doc(bai):
 
 def main():
     a = sys.argv[1:]; xem = "--xem" in a; n = int(a[a.index("--so") + 1]) if "--so" in a else None
-    ds = sql("select bai_viet from etp.camp where trang_thai = 'ACTIVE' and coalesce(bai_viet, '') <> '' group by 1 order by count(*) desc, 1").splitlines()
+    # bài camp nhà trước, rồi bài camp đội (etp.camp_ngoai — anh 18/12/2026 "bài viết và like của chúng show ra được") chưa trùng bài nhà
+    ds = sql("""select bai_viet from (select bai_viet, 0 doi, count(*) n from etp.camp where trang_thai = 'ACTIVE' and coalesce(bai_viet, '') <> '' group by 1
+      union all select bai_viet, 1, count(*) from etp.camp_ngoai where trang_thai = 'ACTIVE' and coalesce(bai_viet, '') <> ''
+        and bai_viet not in (select bai_viet from etp.camp where trang_thai = 'ACTIVE' and bai_viet is not null) group by 1) x order by doi, n desc, bai_viet""").splitlines()
     ds = ds[:n] if n else ds
     ngay = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=7)).date().isoformat()
     kq, chan_lien = [], 0
-    print(f"đọc {len(ds)} bài post (camp ACTIVE), ngày VN {ngay}")
+    print(f"đọc {len(ds)} bài post (camp ACTIVE nhà + đội), ngày VN {ngay}")
     try:
         for i, bai in enumerate(ds, 1):
             x = {"bai": bai, **doc(bai)}; kq.append(x)

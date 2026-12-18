@@ -24,8 +24,9 @@ const CHUNG = { kenh: 'astrolas', nen: '../lich-su/brand/astrolas/anh/nen/start-
 const CONG_CU = { today: ["Today's sky", 'Where the planets are right now.'], birth: ['Birth chart', 'A full picture of who you are.'], transit: ['Transits', 'What the sky is doing to your chart.'] };
 
 /** BẢNG BÀI GIẢNG. cau[]: { trich: câu NGUYÊN VĂN có trong bài | chu: câu khung (không ngoặc kép), canh, nhan }. ket: câu kết + nhãn. Câu trích tự gắn ngoặc kép. */
+/** bia: chữ to trên bìa (≤ 5 từ, KHÔNG lặp tiêu đề — Ngọc chặn bìa lặp tiêu đề / không chủ thể, 18/12/2026); chủ thể bìa = khung cắt nửa trái (sơ đồ) giữa video, nap-tap.mjs cắt */
 export const BAI_GIANG = [
-  { y: 'hsw-mercury-retro', mau: 'how-the-sky-works', bai: 'mercury-retrograde-what-actually-happens', cong_cu: 'today', mo_ta: 'What Mercury retrograde actually is.',
+  { y: 'hsw-mercury-retro', bia: 'Is it really backwards?', mau: 'how-the-sky-works', bai: 'mercury-retrograde-what-actually-happens', cong_cu: 'today', mo_ta: 'What Mercury retrograde actually is.',
     cau: [
       { trich: 'About three times a year it laps us', canh: { quy_dao: { hanh_tinh: HT.mercury, ngay_moi_giay: 14, nhin: 'tren' } }, nhan: 'Mercury retrograde' },
       { trich: "It isn't moving backwards; the view from Earth makes it look that way", canh: { quy_dao: { hanh_tinh: HT.mercury, ngay_moi_giay: 14, nhin: 'xien' } }, nhan: 'Mercury' },
@@ -33,7 +34,7 @@ export const BAI_GIANG = [
       { trich: 'during the overtake it appears to reverse direction against the background stars for roughly three weeks.', canh: { quy_dao: { hanh_tinh: HT.mercury, ngay_moi_giay: 6, nhin: 'xien', vet: true } }, nhan: 'Mercury retrograde' },
       { trich: 'Each lasts about 21 to 24 days.', canh: { quy_dao: { hanh_tinh: HT.mercury, ngay_moi_giay: 6, nhin: 'tren', vet: true } }, nhan: '≈ 3 weeks, 3 times a year' },
     ], ket: { chu: 'See the next retrograde dates free at astrolas.com.', nhan: 'astrolas.com · Transit', canh: { quy_dao: { hanh_tinh: HT.mercury, ngay_moi_giay: 10, nhin: 'tren', vet: true } } } },
-  { y: 'hsw-venus-retro', mau: 'how-the-sky-works', bai: 'venus-retrograde-and-mars-retrograde', cong_cu: 'today', mo_ta: 'Why Venus goes retrograde, and how rarely.',
+  { y: 'hsw-venus-retro', bia: 'Once every 19 months', mau: 'how-the-sky-works', bai: 'venus-retrograde-and-mars-retrograde', cong_cu: 'today', mo_ta: 'Why Venus goes retrograde, and how rarely.',
     cau: [
       { trich: 'No planet ever reverses in its orbit.', canh: { quy_dao: { hanh_tinh: HT.venus, ngay_moi_giay: 16, nhin: 'tren' } }, nhan: 'Venus retrograde' },
       { trich: "Venus is inside Earth's orbit and moves faster than we do.", canh: { quy_dao: { hanh_tinh: HT.venus, ngay_moi_giay: 14, nhin: 'xien' } }, nhan: 'Venus · 225-day orbit' },
@@ -41,7 +42,7 @@ export const BAI_GIANG = [
       { trich: 'Mid-retrograde, Venus is conjunct the Sun (the inferior conjunction)', canh: { quy_dao: { hanh_tinh: HT.venus, ngay_moi_giay: 4, nhin: 'xien', vet: true } }, nhan: 'Inferior conjunction' },
       { trich: 'Duration: roughly 40 to 43 days of actual backward motion.', canh: { quy_dao: { hanh_tinh: HT.venus, ngay_moi_giay: 6, nhin: 'tren', vet: true } }, nhan: 'About once every 19 months' },
     ], ket: { chu: 'See where Venus is today, free at astrolas.com.', nhan: 'astrolas.com · Today', canh: { quy_dao: { hanh_tinh: HT.venus, ngay_moi_giay: 10, nhin: 'tren', vet: true } } } },
-  { y: 'hsw-mars-retro', mau: 'how-the-sky-works', bai: 'venus-retrograde-and-mars-retrograde', cong_cu: 'today', mo_ta: 'Why Mars goes retrograde every 26 months.',
+  { y: 'hsw-mars-retro', bia: 'Mars moving backwards?', mau: 'how-the-sky-works', bai: 'venus-retrograde-and-mars-retrograde', cong_cu: 'today', mo_ta: 'Why Mars goes retrograde every 26 months.',
     cau: [
       { trich: "Mars is outside Earth's orbit.", canh: { quy_dao: { hanh_tinh: HT.mars, ngay_moi_giay: 24, nhin: 'tren' } }, nhan: 'Mars retrograde' },
       { trich: 'Earth moves faster, so roughly every two years we catch up with Mars and overtake it on the inside track.', canh: { quy_dao: { hanh_tinh: HT.mars, ngay_moi_giay: 20, nhin: 'xien' } }, nhan: 'Earth overtakes Mars' },
@@ -49,7 +50,7 @@ export const BAI_GIANG = [
       { trich: 'Mid-retrograde, Earth sits between the Sun and Mars: Mars is opposite the Sun, closest to us, and at its brightest.', canh: { quy_dao: { hanh_tinh: HT.mars, ngay_moi_giay: 5, nhin: 'xien', vet: true } }, nhan: 'Opposition' },
       { trich: 'Frequency: about every 26 months.', canh: { quy_dao: { hanh_tinh: HT.mars, ngay_moi_giay: 8, nhin: 'tren', vet: true } }, nhan: '≈ 2–2½ months backward' },
     ], ket: { chu: 'See where Mars is today, free at astrolas.com.', nhan: 'astrolas.com · Today', canh: { quy_dao: { hanh_tinh: HT.mars, ngay_moi_giay: 12, nhin: 'tren', vet: true } } } },
-  { y: 'geo-ascendant', mau: 'geometry', bai: 'rising-sign-explained', cong_cu: 'birth', la_so: '../lich-su/la-so/steve-jobs.svg', mo_ta: 'Why your Ascendant depends on your birth time.',
+  { y: 'geo-ascendant', bia: 'Two hours per sign', mau: 'geometry', bai: 'rising-sign-explained', cong_cu: 'birth', la_so: '../lich-su/la-so/steve-jobs.svg', mo_ta: 'Why your Ascendant depends on your birth time.',
     cau: [
       { chu: 'Stand anywhere on Earth. The flat disc is your horizon.', canh: { thien_cau: { vi_do: 37.8, gio_moi_giay: 0.6, nhin: 'xien', lst0: 40 } }, nhan: 'San Francisco · 37.8° N' },
       { trich: 'The Earth turns once in 24 hours, so all 12 signs pass over the eastern horizon in a day.', canh: { thien_cau: { vi_do: 37.8, gio_moi_giay: 0.9, nhin: 'xien' } }, nhan: 'The zodiac' },
@@ -57,7 +58,7 @@ export const BAI_GIANG = [
       { trich: "if your birth time is off by an hour, there's a fair chance your rising sign is wrong.", canh: { thien_cau: { vi_do: 37.8, gio_moi_giay: 2, nhin: 'dong' } }, nhan: '≈ 2 hours per sign' },
       { trich: 'The Ascendant is the start of the 1st house.', canh: { banh: 1 }, nhan: 'Steve Jobs · Virgo rising' },
     ], ket: { chu: 'See your own Ascendant free at astrolas.com.', nhan: 'astrolas.com · Birth Chart', canh: { banh: 1 } } },
-  { y: 'geo-latitude', mau: 'geometry', bai: 'rising-sign-explained', cong_cu: 'birth', mo_ta: 'Why some signs rise faster than others.',
+  { y: 'geo-latitude', bia: 'One hour vs three', mau: 'geometry', bai: 'rising-sign-explained', cong_cu: 'birth', mo_ta: 'Why some signs rise faster than others.',
     cau: [
       { trich: 'That works out to roughly two hours per sign.', canh: { thien_cau: { vi_do: 37.8, gio_moi_giay: 1, nhin: 'xien', lst0: 0 } }, nhan: 'San Francisco · 37.8° N' },
       { trich: 'Some signs rise faster (Aries, Pisces at mid-northern latitudes take about an hour), some slower (Virgo, Libra can take nearly three).', canh: { thien_cau: { vi_do: 37.8, gio_moi_giay: 1.5, nhin: 'dong', lst0: 0 } }, nhan: 'Aries · Pisces · Virgo · Libra' },
@@ -88,7 +89,7 @@ export function vietBai(b) {
     cau.push({ tu: Math.round(t * 10) / 10, den: Math.round((t + g) * 10) / 10, canh: structuredClone(c.canh), chu, nhan: c.nhan, khung: true, ...(manh ? { manh } : {}) }); t += g;
   }
   const [ten, mo] = CONG_CU[b.cong_cu] ?? ['Astrolas', ''], link = `https://astrolas.com/${b.cong_cu}`;
-  const tap = { khung: 'ngang', _ghi: `Tập bài giảng dài 16:9 do lich-su/viet-giang.mjs viết (${b.y}) — chữ trích nguyên văn ${url}`, ...CHUNG, trang: 'giang-troi.html', mau: b.mau, y_tuong: b.y, tieu_de: b.mo_ta.replace(/\.$/, ''), ...(b.la_so ? { la_so: b.la_so } : {}),
+  const tap = { khung: 'ngang', bia: { lon: b.bia, khung: { ti_le: 0.5, cat: [0, 0, 0.5, 1] } }, _ghi: `Tập bài giảng dài 16:9 do lich-su/viet-giang.mjs viết (${b.y}) — chữ trích nguyên văn ${url}`, ...CHUNG, trang: 'giang-troi.html', mau: b.mau, y_tuong: b.y, tieu_de: b.mo_ta.replace(/\.$/, ''), ...(b.la_so ? { la_so: b.la_so } : {}),
     DAI: Math.round(t * 10) / 10, cau, nguon_bai: [b.bai],
     dang: { cong_cu: b.cong_cu, link, mo_ta: `${b.mo_ta} Read the full guide: ${url}\n\n${ten}: ${mo}\n${link}` } };
   return { tap, loi };
@@ -100,6 +101,7 @@ if (process.argv[1]?.endsWith('viet-giang.mjs')) {
     let hong = 0;
     for (const b of BAI_GIANG) { const { tap, loi } = vietBai(b); for (const l of loi) { hong++; console.log(`✗ ${b.y}: ${l}`); }
       for (const l of kiemTap(tap, docSo().astrolas, 'astrolas')) { hong++; console.log(`✗ ${b.y} (sổ kênh): ${l}`); }
+      if (!b.bia || b.bia.split(/\s+/).length > 5 || tap.tieu_de.toLowerCase().includes(b.bia.toLowerCase())) { hong++; console.log(`✗ ${b.y}: chữ bìa thiếu / quá 5 từ / lặp tiêu đề`); }
       if (tap.cau.some((c) => c.den - c.tu < 6)) { hong++; console.log(`✗ ${b.y}: có cảnh dưới 6 giây`); }
       if (tap.cau.some((c) => c.canh?.banh) && !tap.la_so) { hong++; console.log(`✗ ${b.y}: cảnh banh mà không có la_so`); } }
     const ds = ['a, b'], phaThu = timTrich(['No planet ever reverses in its orbit.'], 'No planet ever reverses') && !timTrich(['x'], 'No planet');

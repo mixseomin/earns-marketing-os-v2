@@ -20,6 +20,7 @@ export function gonChu({ lon, nho, ...r }) {
 export const chuBia = (tap) => gonChu(chuTho(tap));
 function chuTho(tap) {
   const y = tap.y_tuong, the = tap.cau[0].the ?? {}, m = (re, s) => re.exec(s ?? '');
+  if (tap.bia?.lon) return { lon: tap.bia.lon, nho: tap.bia.nho ?? '' };   // tập khai sẵn chữ bìa (bài giảng viet-giang.mjs, 18/12/2026)
   if (/^ask-/.test(y)) { const a = m(/^(.+), (\d{4}): age (\d+)/, tap.cau.find((q) => /: age \d+/.test(q.chu))?.chu); return { lon: a?.[1] ?? the.duoi, nho: a ? `${a[2]} · age ${a[3]}` : '' }; }
   if (/^ryc-/.test(y)) { const t = m(/^ryc-([a-z]+)-/, y)[1]; return { lon: { asc: 'Your AC', mc: 'Your MC' }[t] ?? `Your ${hoa(t)}`, nho: 'explained' }; }
   // Sky Calendar: tên chuyện đã nằm trong tiêu đề, bìa lặp lại là Ngọc chặn → năm + loại sự kiện (thẻ ngày của tập)
@@ -31,6 +32,7 @@ function chuTho(tap) {
 /** chủ thể bìa: { anh (đường tuyệt đối), vua (true = đặt gọn, không tràn), tac } */
 async function chuThe(tap) {
   const tu = (p) => resolve(SHOT, p), y = tap.y_tuong, tranh = tap.cau.map((q) => q.nhin?.tranh).find(Boolean);
+  if (tap.bia?.anh) return { anh: tu(tap.bia.anh), vua: true };   // khung cắt từ chính video (nap-tap.mjs › tap.bia.khung)
   if (tranh && !/^(ask|crd|crc|crk)-/.test(y)) { const a = existsSync(join(DIR, 'troi-xua/_anh.json')) ? (doc('troi-xua/_anh.json')[y] ?? [])[0] : null; return { anh: tu(tranh), tac: a }; }
   const ai = tap.cau.flatMap((q) => q.vai ?? [])[0]?.ai; if (ai && tap.nv?.[ai]) return { anh: resolve(SHOT, tap.nv[ai], 'goc.png'), vua: true };
   const slug = /^ask-(.+)-\d{4}$/.exec(y)?.[1] ?? /^crd-(.+)$/.exec(y)?.[1] ?? /^cr[ck]-(.+)-\d+$/.exec(y)?.[1];   // Full Chart Reading + Short cắt từ nó: ảnh thật của chính người đó (09/11/2026)

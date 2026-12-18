@@ -37,8 +37,12 @@ const chuDe = arg('chu-de') ?? (existsSync(tepTap) ? JSON.parse(readFileSync(tep
 // đọc LẠI mỗi lần dùng (03/11/2026: tính một lần lúc khởi động khi tập chưa có → lượt sửa không có --nguon, bộ viết tự tìm bằng câu chủ đề → 'không có nguồn nào')
 const nguonTuaF = () => (arg('nguon') ?? (existsSync(tepTap) ? (JSON.parse(readFileSync(tepTap, 'utf8')).nguon || []).map((u) => decodeURIComponent(u.split('/wiki/')[1] || '').replace(/_/g, ' ')).filter(Boolean).join('|') : '')) || null;
 const nn = arg('nn') ?? (existsSync(tepTap) ? JSON.parse(readFileSync(tepTap, 'utf8')).ngon_ngu : null) ?? 'en';
-const kenhId = arg('kenh') ?? (existsSync(tepTap) ? JSON.parse(readFileSync(tepTap, 'utf8')).kenh : null) ?? 'saga';
-const KENH0 = JSON.parse(readFileSync(join(DIR, 'kenh.json'), 'utf8'))[kenhId];
+// --kenh nhận KHOÁ kenh.json (parody) hoặc MÃ MÁY của kênh (yesterdays-news-tonight — demo-mau.sh / sổ kênh gọi theo mã máy): mã máy → khoá có .may trùng
+// (18/12/2026: demo-mau.sh yesterdays-news-tonight → "không có kênh" ở cả 3 lần thử, demo Royal Gossip / Weather Desk không chạy được bước nào)
+const KJ = JSON.parse(readFileSync(join(DIR, 'kenh.json'), 'utf8'));
+const kenhVao = arg('kenh') ?? (existsSync(tepTap) ? JSON.parse(readFileSync(tepTap, 'utf8')).kenh : null) ?? 'saga';
+const kenhId = KJ[kenhVao] ? kenhVao : Object.keys(KJ).find((k) => KJ[k]?.may === kenhVao) ?? kenhVao;
+const KENH0 = KJ[kenhId];
 if (!KENH0) { console.error(`✗ không có kênh "${kenhId}" trong kenh.json`); process.exit(2); }
 // PLAYLIST (G1 tầng playlist chung, playlist.mjs): --playlist khi viết mới; tập đã có thì theo tap.playlist. Hồ sơ kênh đè khoá của playlist (theme, khuôn…);
 // tiêu đề đăng gắn tiền tố playlist lúc nạp máy đăng (tiêu đề trong tệp tập giữ nguyên để luật hook kiểm đúng chữ).

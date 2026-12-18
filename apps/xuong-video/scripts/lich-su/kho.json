@@ -126,7 +126,13 @@
    "huong": {
     "goc": "trai",
     "chi_tay": "phai",
-    "cuoi": "trai"
+    "cuoi": "trai",
+    "khoanh_tay": "trai",
+    "noi_dong": "trai",
+    "buon": "trai",
+    "nam_dam": "trai",
+    "noi_mo": "trai",
+    "suy_nghi": "trai"
    }
   },
   "xe_tang": {
@@ -1255,7 +1261,9 @@
    "huong": {
     "goc": "trai",
     "suy_nghi": "phai",
-    "ngac_nhien": "thang"
+    "ngac_nhien": "thang",
+    "cuoi": "phai",
+    "khoanh_tay": "phai"
    }
   },
   "philipp_adolf_von_ehrenberg": {
@@ -2475,6 +2483,1945 @@
     "mat_gian": "https://img.on.tc/xuong-video/lich-su/kho/murat/mat_gian.png"
    },
    "tap_dau": "ynt-dai-nga-1812"
+  },
+  "nigel_de_grey": {
+   "loai": "nhan_vat",
+   "ten": "Nigel de Grey",
+   "tu": 1900,
+   "den": 1930,
+   "ghi": "British male codebreaker in his thirties, short dark hair, clean-shaven, wearing a plain Edwardian dark suit and tie, studying a coded sheet at a desk.",
+   "nguon": "AI vẽ (ckey Nano Banana 2) + tách nền Vision, 12/11/2026",
+   "studio_thanh_phan": 1357,
+   "dang": {
+    "buon": "https://img.on.tc/xuong-video/lich-su/kho/nigel_de_grey/buon.png",
+    "chi_tay": "https://img.on.tc/xuong-video/lich-su/kho/nigel_de_grey/chi_tay.png",
+    "cuoi": "https://img.on.tc/xuong-video/lich-su/kho/nigel_de_grey/cuoi.png",
+    "goc": "https://img.on.tc/xuong-video/lich-su/kho/nigel_de_grey/goc.png",
+    "khoanh_tay": "https://img.on.tc/xuong-video/lich-su/kho/nigel_de_grey/khoanh_tay.png",
+    "nam_dam": "https://img.on.tc/xuong-video/lich-su/kho/nigel_de_grey/nam_dam.png",
+    "ngac_nhien": "https://img.on.tc/xuong-video/lich-su/kho/nigel_de_grey/ngac_nhien.png",
+    "noi_dong": "https://img.on.tc/xuong-video/lich-su/kho/nigel_de_grey/noi_dong.png",
+    "noi_mo": "https://img.on.tc/xuong-video/lich-su/kho/nigel_de_grey/noi_mo.png",
+    "suy_nghi": "https://img.on.tc/xuong-video/lich-su/kho/nigel_de_grey/suy_nghi.png"
+   },
+   "que": "GBR",
+   "tap_dau": "yesterdays-news-tonight-20261112",
+   "huong": {
+    "goc": "phai",
+    "suy_nghi": "phai",
+    "chi_tay": "phai",
+    "khoanh_tay": "phai",
+    "cuoi": "phai"
+   }
+  },
+  "heinrich_von_eckardt": {
+   "loai": "nhan_vat",
+   "ten": "Heinrich von Eckardt",
+   "tu": 1890,
+   "den": 1917,
+   "ghi": "German diplomat in his late middle age, short dark hair and moustache, wearing a formal dark early twentieth-century diplomatic suit and high collar.",
+   "nguon": "AI vẽ (ckey Nano Banana 2) + tách nền Vision, 12/11/2026",
+   "studio_thanh_phan": 1358,
+   "dang": {
+    "buon": "https://img.on.tc/xuong-video/lich-su/kho/heinrich_von_eckardt/buon.png",
+    "chi_tay": "https://img.on.tc/xuong-video/lich-su/kho/heinrich_von_eckardt/chi_tay.png",
+    "cuoi": "https://img.on.tc/xuong-video/lich-su/kho/heinrich_von_eckardt/cuoi.png",
+    "goc": "https://img.on.tc/xuong-video/lich-su/kho/heinrich_von_eckardt/goc.png",
+    "khoanh_tay": "https://img.on.tc/xuong-video/lich-su/kho/heinrich_von_eckardt/khoanh_tay.png",
+    "nam_dam": "https://img.on.tc/xuong-video/lich-su/kho/heinrich_von_eckardt/nam_dam.png",
+    "ngac_nhien": "https://img.on.tc/xuong-video/lich-su/kho/heinrich_von_eckardt/ngac_nhien.png",
+    "noi_dong": "https://img.on.tc/xuong-video/lich-su/kho/heinrich_von_eckardt/noi_dong.png",
+    "noi_mo": "https://img.on.tc/xuong-video/lich-su/kho/heinrich_von_eckardt/noi_mo.png",
+    "suy_nghi": "https://img.on.tc/xuong-video/lich-su/kho/heinrich_von_eckardt/suy_nghi.png"
+   },
+   "que": "DEU",
+   "tap_dau": "yesterdays-news-tonight-20261112",
+   "huong": {
+    "goc": "phai",
+    "ngac_nhien": "phai",
+    "noi_mo": "phai",
+    "chi_tay": "phai"
+   }
+  },
+  "arthur_zimmermann": {
+   "loai": "nhan_vat",
+   "ten": "Arthur Zimmermann",
+   "tu": 1890,
+   "den": 1917,
+   "ghi": "German diplomat in his late fifties, neatly combed dark hair, trimmed moustache, formal dark diplomatic suit and high collar, standing beside a coded telegram.",
+   "nguon": "AI vẽ (ckey Nano Banana 2) + tách nền Vision, 12/11/2026",
+   "studio_thanh_phan": 1359,
+   "dang": {
+    "buon": "https://img.on.tc/xuong-video/lich-su/kho/arthur_zimmermann/buon.png",
+    "chi_tay": "https://img.on.tc/xuong-video/lich-su/kho/arthur_zimmermann/chi_tay.png",
+    "cuoi": "https://img.on.tc/xuong-video/lich-su/kho/arthur_zimmermann/cuoi.png",
+    "goc": "https://img.on.tc/xuong-video/lich-su/kho/arthur_zimmermann/goc.png",
+    "khoanh_tay": "https://img.on.tc/xuong-video/lich-su/kho/arthur_zimmermann/khoanh_tay.png",
+    "nam_dam": "https://img.on.tc/xuong-video/lich-su/kho/arthur_zimmermann/nam_dam.png",
+    "ngac_nhien": "https://img.on.tc/xuong-video/lich-su/kho/arthur_zimmermann/ngac_nhien.png",
+    "noi_dong": "https://img.on.tc/xuong-video/lich-su/kho/arthur_zimmermann/noi_dong.png",
+    "noi_mo": "https://img.on.tc/xuong-video/lich-su/kho/arthur_zimmermann/noi_mo.png",
+    "suy_nghi": "https://img.on.tc/xuong-video/lich-su/kho/arthur_zimmermann/suy_nghi.png"
+   },
+   "que": "DEU",
+   "tap_dau": "yesterdays-news-tonight-20261112",
+   "huong": {
+    "goc": "phai",
+    "chi_tay": "phai",
+    "khoanh_tay": "phai",
+    "suy_nghi": "phai",
+    "noi_mo": "phai",
+    "noi_dong": "phai"
+   }
+  },
+  "william_montgomery": {
+   "loai": "nhan_vat",
+   "ten": "William Montgomery",
+   "tu": 1900,
+   "den": 1918,
+   "ghi": "British male cryptographer in his forties, short hair, clean-shaven, wearing an Edwardian dark suit and tie, examining a cipher sheet.",
+   "nguon": "AI vẽ (ckey Nano Banana 2) + tách nền Vision, 12/11/2026",
+   "studio_thanh_phan": 1360,
+   "dang": {
+    "buon": "https://img.on.tc/xuong-video/lich-su/kho/william_montgomery/buon.png",
+    "chi_tay": "https://img.on.tc/xuong-video/lich-su/kho/william_montgomery/chi_tay.png",
+    "cuoi": "https://img.on.tc/xuong-video/lich-su/kho/william_montgomery/cuoi.png",
+    "goc": "https://img.on.tc/xuong-video/lich-su/kho/william_montgomery/goc.png",
+    "khoanh_tay": "https://img.on.tc/xuong-video/lich-su/kho/william_montgomery/khoanh_tay.png",
+    "nam_dam": "https://img.on.tc/xuong-video/lich-su/kho/william_montgomery/nam_dam.png",
+    "ngac_nhien": "https://img.on.tc/xuong-video/lich-su/kho/william_montgomery/ngac_nhien.png",
+    "noi_dong": "https://img.on.tc/xuong-video/lich-su/kho/william_montgomery/noi_dong.png",
+    "noi_mo": "https://img.on.tc/xuong-video/lich-su/kho/william_montgomery/noi_mo.png",
+    "suy_nghi": "https://img.on.tc/xuong-video/lich-su/kho/william_montgomery/suy_nghi.png"
+   },
+   "que": "GBR",
+   "tap_dau": "yesterdays-news-tonight-20261112",
+   "huong": {
+    "goc": "phai",
+    "suy_nghi": "phai",
+    "noi_dong": "phai"
+   }
+  },
+  "william_reginald_hall": {
+   "loai": "nhan_vat",
+   "ten": "William Reginald Hall",
+   "tu": 1890,
+   "den": 1918,
+   "ghi": "British admiral in his fifties, broad build, short hair, prominent moustache, wearing a dark Royal Navy admiral's uniform with period-accurate insignia.",
+   "nguon": "AI vẽ (ckey Nano Banana 2) + tách nền Vision, 12/11/2026",
+   "studio_thanh_phan": 1361,
+   "dang": {
+    "buon": "https://img.on.tc/xuong-video/lich-su/kho/william_reginald_hall/buon.png",
+    "chi_tay": "https://img.on.tc/xuong-video/lich-su/kho/william_reginald_hall/chi_tay.png",
+    "cuoi": "https://img.on.tc/xuong-video/lich-su/kho/william_reginald_hall/cuoi.png",
+    "goc": "https://img.on.tc/xuong-video/lich-su/kho/william_reginald_hall/goc.png",
+    "khoanh_tay": "https://img.on.tc/xuong-video/lich-su/kho/william_reginald_hall/khoanh_tay.png",
+    "nam_dam": "https://img.on.tc/xuong-video/lich-su/kho/william_reginald_hall/nam_dam.png",
+    "ngac_nhien": "https://img.on.tc/xuong-video/lich-su/kho/william_reginald_hall/ngac_nhien.png",
+    "noi_dong": "https://img.on.tc/xuong-video/lich-su/kho/william_reginald_hall/noi_dong.png",
+    "noi_mo": "https://img.on.tc/xuong-video/lich-su/kho/william_reginald_hall/noi_mo.png",
+    "suy_nghi": "https://img.on.tc/xuong-video/lich-su/kho/william_reginald_hall/suy_nghi.png"
+   },
+   "que": "GBR",
+   "tap_dau": "yesterdays-news-tonight-20261112",
+   "huong": {
+    "goc": "trai",
+    "chi_tay": "phai",
+    "suy_nghi": "trai",
+    "khoanh_tay": "trai"
+   }
+  },
+  "mr_h": {
+   "loai": "nhan_vat",
+   "ten": "Mr. H",
+   "tu": 1917,
+   "den": 1917,
+   "ghi": "British male intelligence agent in Mexico, adult, dark hair, clean-shaven, wearing a discreet early twentieth-century dark suit and brimmed hat, holding a copied telegram.",
+   "nguon": "AI vẽ (ckey Nano Banana 2) + tách nền Vision, 12/11/2026",
+   "studio_thanh_phan": 1362,
+   "dang": {
+    "buon": "https://img.on.tc/xuong-video/lich-su/kho/mr_h/buon.png",
+    "chi_tay": "https://img.on.tc/xuong-video/lich-su/kho/mr_h/chi_tay.png",
+    "cuoi": "https://img.on.tc/xuong-video/lich-su/kho/mr_h/cuoi.png",
+    "goc": "https://img.on.tc/xuong-video/lich-su/kho/mr_h/goc.png",
+    "khoanh_tay": "https://img.on.tc/xuong-video/lich-su/kho/mr_h/khoanh_tay.png",
+    "nam_dam": "https://img.on.tc/xuong-video/lich-su/kho/mr_h/nam_dam.png",
+    "ngac_nhien": "https://img.on.tc/xuong-video/lich-su/kho/mr_h/ngac_nhien.png",
+    "noi_dong": "https://img.on.tc/xuong-video/lich-su/kho/mr_h/noi_dong.png",
+    "noi_mo": "https://img.on.tc/xuong-video/lich-su/kho/mr_h/noi_mo.png",
+    "suy_nghi": "https://img.on.tc/xuong-video/lich-su/kho/mr_h/suy_nghi.png"
+   },
+   "que": "GBR",
+   "tap_dau": "yesterdays-news-tonight-20261112",
+   "huong": {
+    "goc": "phai",
+    "chi_tay": "phai"
+   }
+  },
+  "arthur_balfour": {
+   "loai": "nhan_vat",
+   "ten": "Arthur Balfour",
+   "tu": 1890,
+   "den": 1917,
+   "ghi": "British statesman in his late sixties, swept-back white hair, clean-shaven, wearing a formal dark Edwardian suit and tie.",
+   "nguon": "AI vẽ (ckey Nano Banana 2) + tách nền Vision, 12/11/2026",
+   "studio_thanh_phan": 1363,
+   "dang": {
+    "buon": "https://img.on.tc/xuong-video/lich-su/kho/arthur_balfour/buon.png",
+    "chi_tay": "https://img.on.tc/xuong-video/lich-su/kho/arthur_balfour/chi_tay.png",
+    "cuoi": "https://img.on.tc/xuong-video/lich-su/kho/arthur_balfour/cuoi.png",
+    "goc": "https://img.on.tc/xuong-video/lich-su/kho/arthur_balfour/goc.png",
+    "khoanh_tay": "https://img.on.tc/xuong-video/lich-su/kho/arthur_balfour/khoanh_tay.png",
+    "nam_dam": "https://img.on.tc/xuong-video/lich-su/kho/arthur_balfour/nam_dam.png",
+    "ngac_nhien": "https://img.on.tc/xuong-video/lich-su/kho/arthur_balfour/ngac_nhien.png",
+    "noi_dong": "https://img.on.tc/xuong-video/lich-su/kho/arthur_balfour/noi_dong.png",
+    "noi_mo": "https://img.on.tc/xuong-video/lich-su/kho/arthur_balfour/noi_mo.png",
+    "suy_nghi": "https://img.on.tc/xuong-video/lich-su/kho/arthur_balfour/suy_nghi.png"
+   },
+   "que": "GBR",
+   "tap_dau": "yesterdays-news-tonight-20261112",
+   "huong": {
+    "goc": "phai",
+    "chi_tay": "phai",
+    "noi_dong": "phai",
+    "ngac_nhien": "thang"
+   }
+  },
+  "edward_bell": {
+   "loai": "nhan_vat",
+   "ten": "Edward Bell",
+   "tu": 1900,
+   "den": 1917,
+   "ghi": "American male embassy secretary in his thirties, neatly parted hair, clean-shaven, wearing a formal Edwardian dark suit and tie, receiving a telegram.",
+   "nguon": "AI vẽ (ckey Nano Banana 2) + tách nền Vision, 12/11/2026",
+   "studio_thanh_phan": 1364,
+   "dang": {
+    "buon": "https://img.on.tc/xuong-video/lich-su/kho/edward_bell/buon.png",
+    "chi_tay": "https://img.on.tc/xuong-video/lich-su/kho/edward_bell/chi_tay.png",
+    "cuoi": "https://img.on.tc/xuong-video/lich-su/kho/edward_bell/cuoi.png",
+    "goc": "https://img.on.tc/xuong-video/lich-su/kho/edward_bell/goc.png",
+    "khoanh_tay": "https://img.on.tc/xuong-video/lich-su/kho/edward_bell/khoanh_tay.png",
+    "nam_dam": "https://img.on.tc/xuong-video/lich-su/kho/edward_bell/nam_dam.png",
+    "ngac_nhien": "https://img.on.tc/xuong-video/lich-su/kho/edward_bell/ngac_nhien.png",
+    "noi_dong": "https://img.on.tc/xuong-video/lich-su/kho/edward_bell/noi_dong.png",
+    "noi_mo": "https://img.on.tc/xuong-video/lich-su/kho/edward_bell/noi_mo.png",
+    "suy_nghi": "https://img.on.tc/xuong-video/lich-su/kho/edward_bell/suy_nghi.png"
+   },
+   "que": "USA",
+   "tap_dau": "yesterdays-news-tonight-20261112",
+   "huong": {
+    "goc": "phai",
+    "ngac_nhien": "phai",
+    "nam_dam": "phai"
+   }
+  },
+  "walter_hines_page": {
+   "loai": "nhan_vat",
+   "ten": "Walter Hines Page",
+   "tu": 1913,
+   "den": 1918,
+   "ghi": "American diplomat in his sixties, short graying hair, clean-shaven, wearing a formal dark suit and tie of the nineteen teens.",
+   "nguon": "AI vẽ (ckey Nano Banana 2) + tách nền Vision, 12/11/2026",
+   "studio_thanh_phan": 1365,
+   "dang": {
+    "buon": "https://img.on.tc/xuong-video/lich-su/kho/walter_hines_page/buon.png",
+    "chi_tay": "https://img.on.tc/xuong-video/lich-su/kho/walter_hines_page/chi_tay.png",
+    "cuoi": "https://img.on.tc/xuong-video/lich-su/kho/walter_hines_page/cuoi.png",
+    "goc": "https://img.on.tc/xuong-video/lich-su/kho/walter_hines_page/goc.png",
+    "khoanh_tay": "https://img.on.tc/xuong-video/lich-su/kho/walter_hines_page/khoanh_tay.png",
+    "nam_dam": "https://img.on.tc/xuong-video/lich-su/kho/walter_hines_page/nam_dam.png",
+    "ngac_nhien": "https://img.on.tc/xuong-video/lich-su/kho/walter_hines_page/ngac_nhien.png",
+    "noi_dong": "https://img.on.tc/xuong-video/lich-su/kho/walter_hines_page/noi_dong.png",
+    "noi_mo": "https://img.on.tc/xuong-video/lich-su/kho/walter_hines_page/noi_mo.png",
+    "suy_nghi": "https://img.on.tc/xuong-video/lich-su/kho/walter_hines_page/suy_nghi.png"
+   },
+   "que": "USA",
+   "tap_dau": "yesterdays-news-tonight-20261112",
+   "huong": {
+    "goc": "phai",
+    "suy_nghi": "phai",
+    "ngac_nhien": "phai"
+   }
+  },
+  "venustiano_carranza": {
+   "loai": "nhan_vat",
+   "ten": "Venustiano Carranza",
+   "tu": 1914,
+   "den": 1920,
+   "ghi": "Mexican president in his late fifties, tall, heavy dark moustache, bald crown, wearing a dark civilian suit with a high collar and restrained presidential formality.",
+   "nguon": "AI vẽ (ckey Nano Banana 2) + tách nền Vision, 12/11/2026",
+   "studio_thanh_phan": 1366,
+   "dang": {
+    "buon": "https://img.on.tc/xuong-video/lich-su/kho/venustiano_carranza/buon.png",
+    "chi_tay": "https://img.on.tc/xuong-video/lich-su/kho/venustiano_carranza/chi_tay.png",
+    "cuoi": "https://img.on.tc/xuong-video/lich-su/kho/venustiano_carranza/cuoi.png",
+    "goc": "https://img.on.tc/xuong-video/lich-su/kho/venustiano_carranza/goc.png",
+    "khoanh_tay": "https://img.on.tc/xuong-video/lich-su/kho/venustiano_carranza/khoanh_tay.png",
+    "nam_dam": "https://img.on.tc/xuong-video/lich-su/kho/venustiano_carranza/nam_dam.png",
+    "ngac_nhien": "https://img.on.tc/xuong-video/lich-su/kho/venustiano_carranza/ngac_nhien.png",
+    "noi_dong": "https://img.on.tc/xuong-video/lich-su/kho/venustiano_carranza/noi_dong.png",
+    "noi_mo": "https://img.on.tc/xuong-video/lich-su/kho/venustiano_carranza/noi_mo.png",
+    "suy_nghi": "https://img.on.tc/xuong-video/lich-su/kho/venustiano_carranza/suy_nghi.png"
+   },
+   "que": "MEX",
+   "tap_dau": "yesterdays-news-tonight-20261112",
+   "huong": {
+    "goc": "thang",
+    "suy_nghi": "thang",
+    "chi_tay": "phai",
+    "khoanh_tay": "phai",
+    "noi_dong": "phai",
+    "ngac_nhien": "phai"
+   }
+  },
+  "henry_oliver": {
+   "loai": "nhan_vat",
+   "ten": "Henry Oliver",
+   "tu": 1913,
+   "den": 1920,
+   "ghi": "British rear admiral in his fifties, short neatly combed hair, clean-shaven, wearing a dark Royal Navy uniform with period-accurate insignia.",
+   "nguon": "AI vẽ (ckey Nano Banana 2) + tách nền Vision, 12/11/2026",
+   "studio_thanh_phan": 1367,
+   "dang": {
+    "buon": "https://img.on.tc/xuong-video/lich-su/kho/henry_oliver/buon.png",
+    "chi_tay": "https://img.on.tc/xuong-video/lich-su/kho/henry_oliver/chi_tay.png",
+    "cuoi": "https://img.on.tc/xuong-video/lich-su/kho/henry_oliver/cuoi.png",
+    "goc": "https://img.on.tc/xuong-video/lich-su/kho/henry_oliver/goc.png",
+    "khoanh_tay": "https://img.on.tc/xuong-video/lich-su/kho/henry_oliver/khoanh_tay.png",
+    "nam_dam": "https://img.on.tc/xuong-video/lich-su/kho/henry_oliver/nam_dam.png",
+    "ngac_nhien": "https://img.on.tc/xuong-video/lich-su/kho/henry_oliver/ngac_nhien.png",
+    "noi_dong": "https://img.on.tc/xuong-video/lich-su/kho/henry_oliver/noi_dong.png",
+    "noi_mo": "https://img.on.tc/xuong-video/lich-su/kho/henry_oliver/noi_mo.png",
+    "suy_nghi": "https://img.on.tc/xuong-video/lich-su/kho/henry_oliver/suy_nghi.png"
+   },
+   "que": "GBR",
+   "tap_dau": "yesterdays-news-tonight-20261112",
+   "huong": {
+    "goc": "phai",
+    "chi_tay": "phai"
+   }
+  },
+  "woodrow_wilson": {
+   "loai": "nhan_vat",
+   "ten": "Woodrow Wilson",
+   "tu": 1913,
+   "den": 1921,
+   "ghi": "American president in his early sixties, balding with short gray hair and round glasses, wearing a dark formal suit and tie.",
+   "nguon": "AI vẽ (ckey Nano Banana 2) + tách nền Vision, 12/11/2026",
+   "studio_thanh_phan": 1368,
+   "dang": {
+    "buon": "https://img.on.tc/xuong-video/lich-su/kho/woodrow_wilson/buon.png",
+    "chi_tay": "https://img.on.tc/xuong-video/lich-su/kho/woodrow_wilson/chi_tay.png",
+    "cuoi": "https://img.on.tc/xuong-video/lich-su/kho/woodrow_wilson/cuoi.png",
+    "goc": "https://img.on.tc/xuong-video/lich-su/kho/woodrow_wilson/goc.png",
+    "khoanh_tay": "https://img.on.tc/xuong-video/lich-su/kho/woodrow_wilson/khoanh_tay.png",
+    "nam_dam": "https://img.on.tc/xuong-video/lich-su/kho/woodrow_wilson/nam_dam.png",
+    "ngac_nhien": "https://img.on.tc/xuong-video/lich-su/kho/woodrow_wilson/ngac_nhien.png",
+    "noi_dong": "https://img.on.tc/xuong-video/lich-su/kho/woodrow_wilson/noi_dong.png",
+    "noi_mo": "https://img.on.tc/xuong-video/lich-su/kho/woodrow_wilson/noi_mo.png",
+    "suy_nghi": "https://img.on.tc/xuong-video/lich-su/kho/woodrow_wilson/suy_nghi.png"
+   },
+   "que": "USA",
+   "tap_dau": "yesterdays-news-tonight-20261112",
+   "huong": {
+    "goc": "thang",
+    "suy_nghi": "thang",
+    "chi_tay": "phai",
+    "noi_dong": "thang",
+    "khoanh_tay": "phai",
+    "cuoi": "thang",
+    "noi_mo": "phai",
+    "ngac_nhien": "thang",
+    "buon": "thang"
+   }
+  },
+  "alfred_ewing": {
+   "loai": "nhan_vat",
+   "ten": "Alfred Ewing",
+   "tu": 1914,
+   "den": 1917,
+   "ghi": "British male academic in his sixties, thinning gray hair, clean-shaven, wearing a dark Edwardian suit and tie, examining cipher papers at a desk.",
+   "nguon": "AI vẽ (ckey Nano Banana 2) + tách nền Vision, 12/11/2026",
+   "studio_thanh_phan": 1369,
+   "dang": {
+    "buon": "https://img.on.tc/xuong-video/lich-su/kho/alfred_ewing/buon.png",
+    "chi_tay": "https://img.on.tc/xuong-video/lich-su/kho/alfred_ewing/chi_tay.png",
+    "cuoi": "https://img.on.tc/xuong-video/lich-su/kho/alfred_ewing/cuoi.png",
+    "goc": "https://img.on.tc/xuong-video/lich-su/kho/alfred_ewing/goc.png",
+    "khoanh_tay": "https://img.on.tc/xuong-video/lich-su/kho/alfred_ewing/khoanh_tay.png",
+    "nam_dam": "https://img.on.tc/xuong-video/lich-su/kho/alfred_ewing/nam_dam.png",
+    "ngac_nhien": "https://img.on.tc/xuong-video/lich-su/kho/alfred_ewing/ngac_nhien.png",
+    "noi_dong": "https://img.on.tc/xuong-video/lich-su/kho/alfred_ewing/noi_dong.png",
+    "noi_mo": "https://img.on.tc/xuong-video/lich-su/kho/alfred_ewing/noi_mo.png",
+    "suy_nghi": "https://img.on.tc/xuong-video/lich-su/kho/alfred_ewing/suy_nghi.png"
+   },
+   "que": "GBR",
+   "tap_dau": "yesterdays-news-tonight-20261112",
+   "huong": {
+    "goc": "phai",
+    "suy_nghi": "phai",
+    "chi_tay": "phai",
+    "khoanh_tay": "phai"
+   }
+  },
+  "john_maynard_keynes": {
+   "loai": "nhan_vat",
+   "ten": "John Maynard Keynes",
+   "tu": 1919,
+   "den": 1946,
+   "ghi": "A lean British economist in his mid-thirties, side-parted dark hair, clean-shaven, wearing a dark three-piece suit with a stiff white collar and a thin tie.",
+   "nguon": "AI vẽ (ckey Nano Banana 2) + tách nền Vision, 13/11/2026",
+   "studio_thanh_phan": 1399,
+   "dang": {
+    "goc": "https://img.on.tc/xuong-video/lich-su/kho/john_maynard_keynes/goc.png"
+   },
+   "que": "GBR",
+   "tap_dau": "yesterdays-news-tonight-20261113-3",
+   "huong": {
+    "goc": "phai",
+    "noi_mo": "phai"
+   }
+  },
+  "david_lloyd_george": {
+   "loai": "nhan_vat",
+   "ten": "David Lloyd George",
+   "tu": 1916,
+   "den": 1922,
+   "ghi": "A slender British prime minister in his mid-fifties, swept-back silver hair, white moustache, dark formal suit, wing collar, and a silk top hat held under one arm.",
+   "nguon": "AI vẽ (ckey Nano Banana 2) + tách nền Vision, 13/11/2026",
+   "studio_thanh_phan": 1400,
+   "dang": {
+    "goc": "https://img.on.tc/xuong-video/lich-su/kho/david_lloyd_george/goc.png"
+   },
+   "que": "GBR",
+   "tap_dau": "yesterdays-news-tonight-20261113-3",
+   "huong": {
+    "goc": "phai",
+    "chi_tay": "phai",
+    "buon": "phai",
+    "suy_nghi": "phai",
+    "nam_dam": "phai",
+    "cuoi": "phai"
+   }
+  },
+  "co_ba_lan_1919": {
+   "loai": "co",
+   "ten": "Cờ Ba Lan 1919",
+   "tu": 1919,
+   "den": 2100,
+   "ghi": "",
+   "nguon": "https://commons.wikimedia.org/wiki/File:Flag_of_Poland.svg",
+   "studio_thanh_phan": 1401,
+   "dang": {
+    "goc": "https://img.on.tc/xuong-video/lich-su/kho/co_ba_lan_1919/goc.png"
+   },
+   "tap_dau": "yesterdays-news-tonight-20261113-3"
+  },
+  "co_phap_1919": {
+   "loai": "co",
+   "ten": "Cờ Pháp 1919",
+   "tu": 1794,
+   "den": 2100,
+   "ghi": "",
+   "nguon": "https://commons.wikimedia.org/wiki/File:Flag_of_France.svg",
+   "studio_thanh_phan": 1402,
+   "dang": {
+    "goc": "https://img.on.tc/xuong-video/lich-su/kho/co_phap_1919/goc.png"
+   },
+   "tap_dau": "yesterdays-news-tonight-20261113-3"
+  },
+  "georges_clemenceau": {
+   "loai": "nhan_vat",
+   "ten": "Georges Clemenceau",
+   "tu": 1917,
+   "den": 1929,
+   "ghi": "A stocky elderly French prime minister in his late seventies, thick white moustache, sparse white hair, heavy dark overcoat, gray gloves, and a black bowler hat.",
+   "nguon": "AI vẽ (ckey Nano Banana 2) + tách nền Vision, 13/11/2026",
+   "studio_thanh_phan": 1403,
+   "dang": {
+    "goc": "https://img.on.tc/xuong-video/lich-su/kho/georges_clemenceau/goc.png"
+   },
+   "que": "FRA",
+   "tap_dau": "yesterdays-news-tonight-20261113-3",
+   "huong": {
+    "goc": "thang",
+    "khoanh_tay": "thang",
+    "cuoi": "thang",
+    "chi_tay": "thang"
+   }
+  },
+  "co_bi_1919": {
+   "loai": "co",
+   "ten": "Cờ Bỉ 1919",
+   "tu": 1831,
+   "den": 2100,
+   "ghi": "",
+   "nguon": "https://commons.wikimedia.org/wiki/File:Flag_of_Belgium.svg",
+   "studio_thanh_phan": 1404,
+   "dang": {
+    "goc": "https://img.on.tc/xuong-video/lich-su/kho/co_bi_1919/goc.png"
+   },
+   "tap_dau": "yesterdays-news-tonight-20261113-3"
+  },
+  "co_egypt_1898": {
+   "loai": "co",
+   "ten": "Cờ Ai Cập",
+   "tu": 1882,
+   "den": 2100,
+   "ghi": "",
+   "nguon": "https://commons.wikimedia.org/wiki/File:Flag_of_Egypt.svg",
+   "studio_thanh_phan": 1497,
+   "dang": {
+    "goc": "https://img.on.tc/xuong-video/lich-su/kho/co_egypt_1898/goc.png"
+   },
+   "tap_dau": "yesterdays-news-tonight-20261116-2"
+  },
+  "british_gunboat": {
+   "loai": "phuong_tien",
+   "ten": "British gunboat",
+   "tu": 1890,
+   "den": 1910,
+   "ghi": "Small late nineteenth-century British river gunboat with a low iron hull, single smokestack, narrow deck, mounted light gun, and British naval crew in white tropical uniforms",
+   "nguon": "AI vẽ (ckey Nano Banana 2) + tách nền Vision, 16/11/2026",
+   "studio_thanh_phan": 1498,
+   "dang": {
+    "goc": "https://img.on.tc/xuong-video/lich-su/kho/british_gunboat/goc.png"
+   },
+   "que": "GBR",
+   "tap_dau": "yesterdays-news-tonight-20261116-2"
+  },
+  "kitchener": {
+   "loai": "nhan_vat",
+   "ten": "Herbert Kitchener",
+   "tu": 1890,
+   "den": 1910,
+   "ghi": "British army general in his late fifties, tall and lean with a prominent dark mustache, wearing a khaki Egyptian Army uniform, pith helmet, medals, and field gloves",
+   "nguon": "AI vẽ (ckey Nano Banana 2) + tách nền Vision, 16/11/2026",
+   "studio_thanh_phan": 1499,
+   "dang": {
+    "buon": "https://img.on.tc/xuong-video/lich-su/kho/kitchener/buon.png",
+    "chi_tay": "https://img.on.tc/xuong-video/lich-su/kho/kitchener/chi_tay.png",
+    "cuoi": "https://img.on.tc/xuong-video/lich-su/kho/kitchener/cuoi.png",
+    "goc": "https://img.on.tc/xuong-video/lich-su/kho/kitchener/goc.png",
+    "khoanh_tay": "https://img.on.tc/xuong-video/lich-su/kho/kitchener/khoanh_tay.png",
+    "nam_dam": "https://img.on.tc/xuong-video/lich-su/kho/kitchener/nam_dam.png",
+    "ngac_nhien": "https://img.on.tc/xuong-video/lich-su/kho/kitchener/ngac_nhien.png",
+    "noi_dong": "https://img.on.tc/xuong-video/lich-su/kho/kitchener/noi_dong.png",
+    "noi_mo": "https://img.on.tc/xuong-video/lich-su/kho/kitchener/noi_mo.png",
+    "suy_nghi": "https://img.on.tc/xuong-video/lich-su/kho/kitchener/suy_nghi.png"
+   },
+   "que": "GBR",
+   "tap_dau": "yesterdays-news-tonight-20261116-2",
+   "huong": {
+    "goc": "phai",
+    "chi_tay": "phai",
+    "noi_mo": "phai"
+   }
+  },
+  "sudanese_train": {
+   "loai": "phuong_tien",
+   "ten": "Sudanese train",
+   "tu": 1950,
+   "den": 1970,
+   "ghi": "Small 1950s Sudanese railway train with a black steam locomotive, two dark passenger carriages, and Sudanese railway workers in light uniforms",
+   "nguon": "AI vẽ (ckey Nano Banana 2) + tách nền Vision, 16/11/2026",
+   "studio_thanh_phan": 1500,
+   "dang": {
+    "goc": "https://img.on.tc/xuong-video/lich-su/kho/sudanese_train/goc.png"
+   },
+   "que": "SDN@29,8,33,13",
+   "tap_dau": "yesterdays-news-tonight-20261116-2"
+  },
+  "marchand": {
+   "loai": "nhan_vat",
+   "ten": "Jean-Baptiste Marchand",
+   "tu": 1890,
+   "den": 1910,
+   "ghi": "French army captain in his late thirties, lean build, short dark hair and close mustache, wearing a late nineteenth-century French khaki colonial uniform with high collar and kepi, carrying a field map",
+   "nguon": "AI vẽ (ckey Nano Banana 2) + tách nền Vision, 16/11/2026",
+   "studio_thanh_phan": 1501,
+   "dang": {
+    "buon": "https://img.on.tc/xuong-video/lich-su/kho/marchand/buon.png",
+    "chi_tay": "https://img.on.tc/xuong-video/lich-su/kho/marchand/chi_tay.png",
+    "cuoi": "https://img.on.tc/xuong-video/lich-su/kho/marchand/cuoi.png",
+    "goc": "https://img.on.tc/xuong-video/lich-su/kho/marchand/goc.png",
+    "khoanh_tay": "https://img.on.tc/xuong-video/lich-su/kho/marchand/khoanh_tay.png",
+    "nam_dam": "https://img.on.tc/xuong-video/lich-su/kho/marchand/nam_dam.png",
+    "ngac_nhien": "https://img.on.tc/xuong-video/lich-su/kho/marchand/ngac_nhien.png",
+    "noi_dong": "https://img.on.tc/xuong-video/lich-su/kho/marchand/noi_dong.png",
+    "noi_mo": "https://img.on.tc/xuong-video/lich-su/kho/marchand/noi_mo.png",
+    "suy_nghi": "https://img.on.tc/xuong-video/lich-su/kho/marchand/suy_nghi.png"
+   },
+   "que": "FRA",
+   "tap_dau": "yesterdays-news-tonight-20261116-2",
+   "huong": {
+    "goc": "phai",
+    "chi_tay": "phai",
+    "suy_nghi": "phai",
+    "buon": "phai",
+    "ngac_nhien": "phai",
+    "noi_mo": "phai"
+   }
+  },
+  "european_diplomats": {
+   "loai": "nhan_vat",
+   "ten": "European diplomats",
+   "tu": 1880,
+   "den": 1910,
+   "ghi": "Late nineteenth-century European diplomats in dark frock coats, waistcoats, stiff collars, and formal top hats, holding newspapers and colonial maps",
+   "nguon": "AI vẽ (ckey Nano Banana 2) + tách nền Vision, 16/11/2026",
+   "studio_thanh_phan": 1502,
+   "dang": {
+    "buon": "https://img.on.tc/xuong-video/lich-su/kho/european_diplomats/buon.png",
+    "chi_tay": "https://img.on.tc/xuong-video/lich-su/kho/european_diplomats/chi_tay.png",
+    "cuoi": "https://img.on.tc/xuong-video/lich-su/kho/european_diplomats/cuoi.png",
+    "goc": "https://img.on.tc/xuong-video/lich-su/kho/european_diplomats/goc.png",
+    "khoanh_tay": "https://img.on.tc/xuong-video/lich-su/kho/european_diplomats/khoanh_tay.png",
+    "nam_dam": "https://img.on.tc/xuong-video/lich-su/kho/european_diplomats/nam_dam.png",
+    "ngac_nhien": "https://img.on.tc/xuong-video/lich-su/kho/european_diplomats/ngac_nhien.png",
+    "noi_dong": "https://img.on.tc/xuong-video/lich-su/kho/european_diplomats/noi_dong.png",
+    "noi_mo": "https://img.on.tc/xuong-video/lich-su/kho/european_diplomats/noi_mo.png",
+    "suy_nghi": "https://img.on.tc/xuong-video/lich-su/kho/european_diplomats/suy_nghi.png"
+   },
+   "que": "FRA",
+   "tap_dau": "yesterdays-news-tonight-20261116-2",
+   "huong": {
+    "goc": "trai",
+    "noi_dong": "trai",
+    "suy_nghi": "trai",
+    "chi_tay": "trai",
+    "noi_mo": "phai"
+   }
+  },
+  "james_headlam_morley": {
+   "loai": "nhan_vat",
+   "ten": "James Headlam-Morley",
+   "tu": 1910,
+   "den": 1929,
+   "ghi": "British male historian in his fifties, balding with grey side hair, neat grey moustache, round spectacles, dark three-piece suit with watch chain, holding a rolled map",
+   "nguon": "AI vẽ (ckey Nano Banana 2) + tách nền Vision, 17/11/2026",
+   "studio_thanh_phan": 1523,
+   "dang": {
+    "buon": "https://img.on.tc/xuong-video/lich-su/kho/james_headlam_morley/buon.png",
+    "chi_tay": "https://img.on.tc/xuong-video/lich-su/kho/james_headlam_morley/chi_tay.png",
+    "cuoi": "https://img.on.tc/xuong-video/lich-su/kho/james_headlam_morley/cuoi.png",
+    "goc": "https://img.on.tc/xuong-video/lich-su/kho/james_headlam_morley/goc.png",
+    "khoanh_tay": "https://img.on.tc/xuong-video/lich-su/kho/james_headlam_morley/khoanh_tay.png",
+    "nam_dam": "https://img.on.tc/xuong-video/lich-su/kho/james_headlam_morley/nam_dam.png",
+    "ngac_nhien": "https://img.on.tc/xuong-video/lich-su/kho/james_headlam_morley/ngac_nhien.png",
+    "noi_dong": "https://img.on.tc/xuong-video/lich-su/kho/james_headlam_morley/noi_dong.png",
+    "noi_mo": "https://img.on.tc/xuong-video/lich-su/kho/james_headlam_morley/noi_mo.png",
+    "suy_nghi": "https://img.on.tc/xuong-video/lich-su/kho/james_headlam_morley/suy_nghi.png"
+   },
+   "que": "GBR",
+   "tap_dau": "yesterdays-news-tonight-20261117",
+   "huong": {
+    "goc": "thang",
+    "chi_tay": "thang",
+    "ngac_nhien": "thang",
+    "cuoi": "phai"
+   }
+  },
+  "roman_dmowski": {
+   "loai": "nhan_vat",
+   "ten": "Roman Dmowski",
+   "tu": 1890,
+   "den": 1929,
+   "ghi": "Polish male diplomat, late fifties, broad face, receding hair and thick moustache, dark formal suit and high collar, carrying conference papers",
+   "nguon": "AI vẽ (ckey Nano Banana 2) + tách nền Vision, 17/11/2026",
+   "studio_thanh_phan": 1524,
+   "dang": {
+    "buon": "https://img.on.tc/xuong-video/lich-su/kho/roman_dmowski/buon.png",
+    "chi_tay": "https://img.on.tc/xuong-video/lich-su/kho/roman_dmowski/chi_tay.png",
+    "cuoi": "https://img.on.tc/xuong-video/lich-su/kho/roman_dmowski/cuoi.png",
+    "goc": "https://img.on.tc/xuong-video/lich-su/kho/roman_dmowski/goc.png",
+    "khoanh_tay": "https://img.on.tc/xuong-video/lich-su/kho/roman_dmowski/khoanh_tay.png",
+    "nam_dam": "https://img.on.tc/xuong-video/lich-su/kho/roman_dmowski/nam_dam.png",
+    "ngac_nhien": "https://img.on.tc/xuong-video/lich-su/kho/roman_dmowski/ngac_nhien.png",
+    "noi_dong": "https://img.on.tc/xuong-video/lich-su/kho/roman_dmowski/noi_dong.png",
+    "noi_mo": "https://img.on.tc/xuong-video/lich-su/kho/roman_dmowski/noi_mo.png",
+    "suy_nghi": "https://img.on.tc/xuong-video/lich-su/kho/roman_dmowski/suy_nghi.png"
+   },
+   "que": "POL",
+   "tap_dau": "yesterdays-news-tonight-20261117",
+   "huong": {
+    "goc": "phai",
+    "chi_tay": "phai",
+    "noi_mo": "phai"
+   }
+  },
+  "new_port_worker": {
+   "loai": "nhan_vat",
+   "ten": "Người lập quy hoạch cảng Ba Lan",
+   "tu": 1921,
+   "den": 1939,
+   "ghi": "Polish port planner in the early 1920s, adult man in a flat cap, work jacket, rolled plans and pencil, standing beside a harbor chart",
+   "nguon": "AI vẽ (ckey Nano Banana 2) + tách nền Vision, 17/11/2026",
+   "studio_thanh_phan": 1525,
+   "dang": {
+    "buon": "https://img.on.tc/xuong-video/lich-su/kho/new_port_worker/buon.png",
+    "chi_tay": "https://img.on.tc/xuong-video/lich-su/kho/new_port_worker/chi_tay.png",
+    "cuoi": "https://img.on.tc/xuong-video/lich-su/kho/new_port_worker/cuoi.png",
+    "goc": "https://img.on.tc/xuong-video/lich-su/kho/new_port_worker/goc.png",
+    "khoanh_tay": "https://img.on.tc/xuong-video/lich-su/kho/new_port_worker/khoanh_tay.png",
+    "nam_dam": "https://img.on.tc/xuong-video/lich-su/kho/new_port_worker/nam_dam.png",
+    "ngac_nhien": "https://img.on.tc/xuong-video/lich-su/kho/new_port_worker/ngac_nhien.png",
+    "noi_dong": "https://img.on.tc/xuong-video/lich-su/kho/new_port_worker/noi_dong.png",
+    "noi_mo": "https://img.on.tc/xuong-video/lich-su/kho/new_port_worker/noi_mo.png",
+    "suy_nghi": "https://img.on.tc/xuong-video/lich-su/kho/new_port_worker/suy_nghi.png"
+   },
+   "que": "POL",
+   "tap_dau": "yesterdays-news-tonight-20261117",
+   "huong": {
+    "goc": "phai",
+    "chi_tay": "phai",
+    "cuoi": "phai"
+   }
+  },
+  "thomas_jefferson": {
+   "loai": "nhan_vat",
+   "ten": "Tổng thống Thomas Jefferson",
+   "tu": 1790,
+   "den": 1809,
+   "ghi": "Tall lean man around sixty, long face with freckled skin, thinning sandy-gray hair tied loosely back, clean shaven; plain dark brown coat, white cravat, waistcoat, knee breeches and white stockings, 1800s American style",
+   "nguon": "AI vẽ (ckey Nano Banana 2) + tách nền Vision, 18/11/2026",
+   "studio_thanh_phan": 1552,
+   "dang": {
+    "buon": "https://img.on.tc/xuong-video/lich-su/kho/thomas_jefferson/buon.png",
+    "chi_tay": "https://img.on.tc/xuong-video/lich-su/kho/thomas_jefferson/chi_tay.png",
+    "cuoi": "https://img.on.tc/xuong-video/lich-su/kho/thomas_jefferson/cuoi.png",
+    "goc": "https://img.on.tc/xuong-video/lich-su/kho/thomas_jefferson/goc.png",
+    "khoanh_tay": "https://img.on.tc/xuong-video/lich-su/kho/thomas_jefferson/khoanh_tay.png",
+    "nam_dam": "https://img.on.tc/xuong-video/lich-su/kho/thomas_jefferson/nam_dam.png",
+    "ngac_nhien": "https://img.on.tc/xuong-video/lich-su/kho/thomas_jefferson/ngac_nhien.png",
+    "noi_dong": "https://img.on.tc/xuong-video/lich-su/kho/thomas_jefferson/noi_dong.png",
+    "noi_mo": "https://img.on.tc/xuong-video/lich-su/kho/thomas_jefferson/noi_mo.png",
+    "suy_nghi": "https://img.on.tc/xuong-video/lich-su/kho/thomas_jefferson/suy_nghi.png"
+   },
+   "que": "USA",
+   "tap_dau": "yesterdays-news-tonight-20261118",
+   "huong": {
+    "goc": "phai",
+    "chi_tay": "phai",
+    "suy_nghi": "phai",
+    "cuoi": "phai",
+    "ngac_nhien": "phai"
+   }
+  },
+  "robert_livingston": {
+   "loai": "nhan_vat",
+   "ten": "Robert R. Livingston",
+   "tu": 1780,
+   "den": 1813,
+   "ghi": "Heavyset older man around fifty-seven, round face with high forehead, receding gray powdered hair tied at the back, clean shaven; dark green frock coat, white cravat, vest, knee breeches and buckled shoes, early 1800s American diplomat",
+   "nguon": "AI vẽ (ckey Nano Banana 2) + tách nền Vision, 18/11/2026",
+   "studio_thanh_phan": 1553,
+   "dang": {
+    "buon": "https://img.on.tc/xuong-video/lich-su/kho/robert_livingston/buon.png",
+    "chi_tay": "https://img.on.tc/xuong-video/lich-su/kho/robert_livingston/chi_tay.png",
+    "cuoi": "https://img.on.tc/xuong-video/lich-su/kho/robert_livingston/cuoi.png",
+    "goc": "https://img.on.tc/xuong-video/lich-su/kho/robert_livingston/goc.png",
+    "khoanh_tay": "https://img.on.tc/xuong-video/lich-su/kho/robert_livingston/khoanh_tay.png",
+    "nam_dam": "https://img.on.tc/xuong-video/lich-su/kho/robert_livingston/nam_dam.png",
+    "ngac_nhien": "https://img.on.tc/xuong-video/lich-su/kho/robert_livingston/ngac_nhien.png",
+    "noi_dong": "https://img.on.tc/xuong-video/lich-su/kho/robert_livingston/noi_dong.png",
+    "noi_mo": "https://img.on.tc/xuong-video/lich-su/kho/robert_livingston/noi_mo.png",
+    "suy_nghi": "https://img.on.tc/xuong-video/lich-su/kho/robert_livingston/suy_nghi.png"
+   },
+   "que": "USA",
+   "tap_dau": "yesterdays-news-tonight-20261118",
+   "huong": {
+    "goc": "trai",
+    "khoanh_tay": "trai",
+    "ngac_nhien": "trai",
+    "chi_tay": "phai",
+    "cuoi": "trai"
+   }
+  },
+  "co_my_1795": {
+   "loai": "co",
+   "ten": "Cờ Hoa Kỳ mười lăm sao",
+   "tu": 1795,
+   "den": 1818,
+   "ghi": "",
+   "nguon": "https://commons.wikimedia.org/wiki/File:Flag_of_the_United_States_(1795-1818).svg",
+   "studio_thanh_phan": 1554,
+   "dang": {
+    "goc": "https://img.on.tc/xuong-video/lich-su/kho/co_my_1795/goc.png"
+   },
+   "tap_dau": "yesterdays-news-tonight-20261118"
+  },
+  "sailing_ship": {
+   "loai": "phuong_tien",
+   "ten": "Thuyền buồm ba cột năm 1800",
+   "tu": 1780,
+   "den": 1830,
+   "ghi": "Three-masted wooden sailing ship of about 1800, dark hull with a pale stripe, full set of square white sails, small flag at the stern",
+   "nguon": "AI vẽ (ckey Nano Banana 2) + tách nền Vision, 18/11/2026",
+   "studio_thanh_phan": 1555,
+   "dang": {
+    "goc": "https://img.on.tc/xuong-video/lich-su/kho/sailing_ship/goc.png"
+   },
+   "tap_dau": "yesterdays-news-tonight-20261118"
+  },
+  "napoleon_consul": {
+   "loai": "nhan_vat",
+   "ten": "Napoleon Bonaparte (Đệ nhất Tổng tài)",
+   "tu": 1796,
+   "den": 1811,
+   "ghi": "Man in his early thirties, short and slim, pale face, short dark chestnut hair combed forward over the forehead, no beard; dark blue Consul coat with gold embroidery on collar and cuffs, white waistcoat and breeches, tall black boots",
+   "nguon": "AI vẽ (ckey Nano Banana 2) + tách nền Vision, 18/11/2026",
+   "studio_thanh_phan": 1556,
+   "dang": {
+    "buon": "https://img.on.tc/xuong-video/lich-su/kho/napoleon_consul/buon.png",
+    "chi_tay": "https://img.on.tc/xuong-video/lich-su/kho/napoleon_consul/chi_tay.png",
+    "cuoi": "https://img.on.tc/xuong-video/lich-su/kho/napoleon_consul/cuoi.png",
+    "goc": "https://img.on.tc/xuong-video/lich-su/kho/napoleon_consul/goc.png",
+    "khoanh_tay": "https://img.on.tc/xuong-video/lich-su/kho/napoleon_consul/khoanh_tay.png",
+    "nam_dam": "https://img.on.tc/xuong-video/lich-su/kho/napoleon_consul/nam_dam.png",
+    "ngac_nhien": "https://img.on.tc/xuong-video/lich-su/kho/napoleon_consul/ngac_nhien.png",
+    "noi_dong": "https://img.on.tc/xuong-video/lich-su/kho/napoleon_consul/noi_dong.png",
+    "noi_mo": "https://img.on.tc/xuong-video/lich-su/kho/napoleon_consul/noi_mo.png",
+    "suy_nghi": "https://img.on.tc/xuong-video/lich-su/kho/napoleon_consul/suy_nghi.png"
+   },
+   "que": "FRA",
+   "tap_dau": "yesterdays-news-tonight-20261118",
+   "huong": {
+    "goc": "phai",
+    "chi_tay": "phai",
+    "cuoi": "phai",
+    "noi_mo": "phai",
+    "khoanh_tay": "phai",
+    "suy_nghi": "phai"
+   }
+  },
+  "francis_walsingham": {
+   "loai": "nhan_vat",
+   "ten": "Francis Walsingham",
+   "tu": 1560,
+   "den": 1590,
+   "ghi": "Man in his fifties, tall and lean, long narrow pale face, high forehead, pointed dark beard streaked with grey, small black skullcap, black Elizabethan gown with narrow white ruff, stern watchful expression",
+   "nguon": "AI vẽ (ckey Nano Banana 2) + tách nền Vision, 19/11/2026",
+   "studio_thanh_phan": 1569,
+   "dang": {
+    "buon": "https://img.on.tc/xuong-video/lich-su/kho/francis_walsingham/buon.png",
+    "chi_tay": "https://img.on.tc/xuong-video/lich-su/kho/francis_walsingham/chi_tay.png",
+    "cuoi": "https://img.on.tc/xuong-video/lich-su/kho/francis_walsingham/cuoi.png",
+    "goc": "https://img.on.tc/xuong-video/lich-su/kho/francis_walsingham/goc.png",
+    "khoanh_tay": "https://img.on.tc/xuong-video/lich-su/kho/francis_walsingham/khoanh_tay.png",
+    "nam_dam": "https://img.on.tc/xuong-video/lich-su/kho/francis_walsingham/nam_dam.png",
+    "ngac_nhien": "https://img.on.tc/xuong-video/lich-su/kho/francis_walsingham/ngac_nhien.png",
+    "noi_dong": "https://img.on.tc/xuong-video/lich-su/kho/francis_walsingham/noi_dong.png",
+    "noi_mo": "https://img.on.tc/xuong-video/lich-su/kho/francis_walsingham/noi_mo.png",
+    "suy_nghi": "https://img.on.tc/xuong-video/lich-su/kho/francis_walsingham/suy_nghi.png"
+   },
+   "que": "GBR@-5,50,2,55",
+   "tap_dau": "yesterdays-news-tonight-20261119",
+   "huong": {
+    "goc": "thang",
+    "chi_tay": "phai",
+    "cuoi": "phai",
+    "suy_nghi": "thang",
+    "khoanh_tay": "thang",
+    "nam_dam": "phai"
+   }
+  },
+  "mary_queen_of_scots": {
+   "loai": "nhan_vat",
+   "ten": "Mary, Nữ hoàng Scotland",
+   "tu": 1558,
+   "den": 1587,
+   "ghi": "Tall woman about forty, pale oval face, hazel eyes under heavy lowered eyelids, auburn hair under a white linen widow's cap with a pointed front, black velvet gown, white ruff and veil, rosary at the belt",
+   "nguon": "AI vẽ (ckey Nano Banana 2) + tách nền Vision, 19/11/2026",
+   "studio_thanh_phan": 1570,
+   "dang": {
+    "buon": "https://img.on.tc/xuong-video/lich-su/kho/mary_queen_of_scots/buon.png",
+    "chi_tay": "https://img.on.tc/xuong-video/lich-su/kho/mary_queen_of_scots/chi_tay.png",
+    "cuoi": "https://img.on.tc/xuong-video/lich-su/kho/mary_queen_of_scots/cuoi.png",
+    "goc": "https://img.on.tc/xuong-video/lich-su/kho/mary_queen_of_scots/goc.png",
+    "khoanh_tay": "https://img.on.tc/xuong-video/lich-su/kho/mary_queen_of_scots/khoanh_tay.png",
+    "nam_dam": "https://img.on.tc/xuong-video/lich-su/kho/mary_queen_of_scots/nam_dam.png",
+    "ngac_nhien": "https://img.on.tc/xuong-video/lich-su/kho/mary_queen_of_scots/ngac_nhien.png",
+    "noi_dong": "https://img.on.tc/xuong-video/lich-su/kho/mary_queen_of_scots/noi_dong.png",
+    "noi_mo": "https://img.on.tc/xuong-video/lich-su/kho/mary_queen_of_scots/noi_mo.png",
+    "suy_nghi": "https://img.on.tc/xuong-video/lich-su/kho/mary_queen_of_scots/suy_nghi.png"
+   },
+   "que": "GBR@-6,55,-2,59",
+   "tap_dau": "yesterdays-news-tonight-20261119",
+   "huong": {
+    "goc": "phai",
+    "buon": "phai",
+    "chi_tay": "phai",
+    "ngac_nhien": "phai",
+    "khoanh_tay": "phai",
+    "nam_dam": "phai"
+   }
+  },
+  "elizabeth_i": {
+   "loai": "nhan_vat",
+   "ten": "Nữ hoàng Elizabeth I",
+   "tu": 1558,
+   "den": 1603,
+   "ghi": "Pale woman in her fifties, high forehead, red-gold curled wig, long nose, thin lips, large white lace ruff, wide jeweled gown of white and gold with pearls, small gold crown",
+   "nguon": "AI vẽ (ckey Nano Banana 2) + tách nền Vision, 19/11/2026",
+   "studio_thanh_phan": 1571,
+   "dang": {
+    "buon": "https://img.on.tc/xuong-video/lich-su/kho/elizabeth_i/buon.png",
+    "chi_tay": "https://img.on.tc/xuong-video/lich-su/kho/elizabeth_i/chi_tay.png",
+    "cuoi": "https://img.on.tc/xuong-video/lich-su/kho/elizabeth_i/cuoi.png",
+    "goc": "https://img.on.tc/xuong-video/lich-su/kho/elizabeth_i/goc.png",
+    "khoanh_tay": "https://img.on.tc/xuong-video/lich-su/kho/elizabeth_i/khoanh_tay.png",
+    "nam_dam": "https://img.on.tc/xuong-video/lich-su/kho/elizabeth_i/nam_dam.png",
+    "ngac_nhien": "https://img.on.tc/xuong-video/lich-su/kho/elizabeth_i/ngac_nhien.png",
+    "noi_dong": "https://img.on.tc/xuong-video/lich-su/kho/elizabeth_i/noi_dong.png",
+    "noi_mo": "https://img.on.tc/xuong-video/lich-su/kho/elizabeth_i/noi_mo.png",
+    "suy_nghi": "https://img.on.tc/xuong-video/lich-su/kho/elizabeth_i/suy_nghi.png"
+   },
+   "que": "GBR@-5,50,2,55",
+   "tap_dau": "yesterdays-news-tonight-20261119",
+   "huong": {
+    "goc": "phai",
+    "khoanh_tay": "phai",
+    "chi_tay": "phai",
+    "ngac_nhien": "phai",
+    "cuoi": "phai"
+   }
+  },
+  "max_hoffmann": {
+   "loai": "nhan_vat",
+   "ten": "Max Hoffmann",
+   "tu": 1914,
+   "den": 1918,
+   "ghi": "Tall stocky German general in his late forties with receding gray-brown hair, thick mustache, dark gray-green Prussian uniform with high collar, medals, stern map-pointing stance.",
+   "nguon": "AI vẽ (ckey Nano Banana 2) + tách nền Vision, 20/11/2026",
+   "studio_thanh_phan": 1591,
+   "dang": {
+    "buon": "https://img.on.tc/xuong-video/lich-su/kho/max_hoffmann/buon.png",
+    "chi_tay": "https://img.on.tc/xuong-video/lich-su/kho/max_hoffmann/chi_tay.png",
+    "cuoi": "https://img.on.tc/xuong-video/lich-su/kho/max_hoffmann/cuoi.png",
+    "goc": "https://img.on.tc/xuong-video/lich-su/kho/max_hoffmann/goc.png",
+    "khoanh_tay": "https://img.on.tc/xuong-video/lich-su/kho/max_hoffmann/khoanh_tay.png",
+    "nam_dam": "https://img.on.tc/xuong-video/lich-su/kho/max_hoffmann/nam_dam.png",
+    "ngac_nhien": "https://img.on.tc/xuong-video/lich-su/kho/max_hoffmann/ngac_nhien.png",
+    "noi_dong": "https://img.on.tc/xuong-video/lich-su/kho/max_hoffmann/noi_dong.png",
+    "noi_mo": "https://img.on.tc/xuong-video/lich-su/kho/max_hoffmann/noi_mo.png",
+    "suy_nghi": "https://img.on.tc/xuong-video/lich-su/kho/max_hoffmann/suy_nghi.png"
+   },
+   "que": "DEU",
+   "tap_dau": "yesterdays-news-tonight-20261120",
+   "huong": {
+    "goc": "trai",
+    "chi_tay": "phai",
+    "nam_dam": "trai",
+    "cuoi": "trai",
+    "ngac_nhien": "trai",
+    "buon": "trai"
+   }
+  },
+  "co_german_empire_1871": {
+   "loai": "co",
+   "ten": "Cờ Đế quốc Đức",
+   "tu": 1871,
+   "den": 1918,
+   "ghi": "",
+   "nguon": "https://commons.wikimedia.org/wiki/File:Flag_of_Germany_(1867%E2%80%931918).svg",
+   "studio_thanh_phan": 1592,
+   "dang": {
+    "goc": "https://img.on.tc/xuong-video/lich-su/kho/co_german_empire_1871/goc.png"
+   },
+   "tap_dau": "yesterdays-news-tonight-20261120"
+  },
+  "leon_trotsky": {
+   "loai": "nhan_vat",
+   "ten": "Leon Trotsky",
+   "tu": 1917,
+   "den": 1927,
+   "ghi": "Slim Russian revolutionary in his late thirties with round spectacles, pointed goatee, wild dark curly hair, dark military-style tunic, energetic speaking gestures.",
+   "nguon": "AI vẽ (ckey Nano Banana 2) + tách nền Vision, 20/11/2026",
+   "studio_thanh_phan": 1593,
+   "dang": {
+    "buon": "https://img.on.tc/xuong-video/lich-su/kho/leon_trotsky/buon.png",
+    "chi_tay": "https://img.on.tc/xuong-video/lich-su/kho/leon_trotsky/chi_tay.png",
+    "cuoi": "https://img.on.tc/xuong-video/lich-su/kho/leon_trotsky/cuoi.png",
+    "goc": "https://img.on.tc/xuong-video/lich-su/kho/leon_trotsky/goc.png",
+    "khoanh_tay": "https://img.on.tc/xuong-video/lich-su/kho/leon_trotsky/khoanh_tay.png",
+    "nam_dam": "https://img.on.tc/xuong-video/lich-su/kho/leon_trotsky/nam_dam.png",
+    "ngac_nhien": "https://img.on.tc/xuong-video/lich-su/kho/leon_trotsky/ngac_nhien.png",
+    "noi_dong": "https://img.on.tc/xuong-video/lich-su/kho/leon_trotsky/noi_dong.png",
+    "noi_mo": "https://img.on.tc/xuong-video/lich-su/kho/leon_trotsky/noi_mo.png",
+    "suy_nghi": "https://img.on.tc/xuong-video/lich-su/kho/leon_trotsky/suy_nghi.png"
+   },
+   "que": "RUS",
+   "tap_dau": "yesterdays-news-tonight-20261120",
+   "huong": {
+    "goc": "thang",
+    "chi_tay": "thang",
+    "noi_dong": "trai",
+    "suy_nghi": "thang",
+    "ngac_nhien": "trai"
+   }
+  },
+  "vladimir_lenin": {
+   "loai": "nhan_vat",
+   "ten": "Vladimir Lenin",
+   "tu": 1917,
+   "den": 1924,
+   "ghi": "Bald middle-aged Russian revolutionary with a short reddish-brown goatee and mustache, high forehead, dark three-piece suit, white shirt, tie, compact energetic posture.",
+   "nguon": "AI vẽ (ckey Nano Banana 2) + tách nền Vision, 20/11/2026",
+   "studio_thanh_phan": 1594,
+   "dang": {
+    "buon": "https://img.on.tc/xuong-video/lich-su/kho/vladimir_lenin/buon.png",
+    "chi_tay": "https://img.on.tc/xuong-video/lich-su/kho/vladimir_lenin/chi_tay.png",
+    "cuoi": "https://img.on.tc/xuong-video/lich-su/kho/vladimir_lenin/cuoi.png",
+    "goc": "https://img.on.tc/xuong-video/lich-su/kho/vladimir_lenin/goc.png",
+    "khoanh_tay": "https://img.on.tc/xuong-video/lich-su/kho/vladimir_lenin/khoanh_tay.png",
+    "nam_dam": "https://img.on.tc/xuong-video/lich-su/kho/vladimir_lenin/nam_dam.png",
+    "ngac_nhien": "https://img.on.tc/xuong-video/lich-su/kho/vladimir_lenin/ngac_nhien.png",
+    "noi_dong": "https://img.on.tc/xuong-video/lich-su/kho/vladimir_lenin/noi_dong.png",
+    "noi_mo": "https://img.on.tc/xuong-video/lich-su/kho/vladimir_lenin/noi_mo.png",
+    "suy_nghi": "https://img.on.tc/xuong-video/lich-su/kho/vladimir_lenin/suy_nghi.png"
+   },
+   "que": "RUS",
+   "tap_dau": "yesterdays-news-tonight-20261120",
+   "huong": {
+    "goc": "phai",
+    "noi_dong": "phai",
+    "cuoi": "phai",
+    "nam_dam": "phai",
+    "chi_tay": "phai",
+    "buon": "phai",
+    "khoanh_tay": "phai"
+   }
+  },
+  "arthur_aitken": {
+   "loai": "nhan_vat",
+   "ten": "Arthur Aitken",
+   "tu": 1910,
+   "den": 1918,
+   "ghi": "British Indian Army Major-General in his fifties, stocky, moustached, khaki service uniform, Sam Browne belt, peaked cap with red band, carrying a field map.",
+   "nguon": "AI vẽ (ckey Nano Banana 2) + tách nền Vision, 23/11/2026",
+   "studio_thanh_phan": 1613,
+   "dang": {
+    "buon": "https://img.on.tc/xuong-video/lich-su/kho/arthur_aitken/buon.png",
+    "chi_tay": "https://img.on.tc/xuong-video/lich-su/kho/arthur_aitken/chi_tay.png",
+    "cuoi": "https://img.on.tc/xuong-video/lich-su/kho/arthur_aitken/cuoi.png",
+    "goc": "https://img.on.tc/xuong-video/lich-su/kho/arthur_aitken/goc.png",
+    "khoanh_tay": "https://img.on.tc/xuong-video/lich-su/kho/arthur_aitken/khoanh_tay.png",
+    "nam_dam": "https://img.on.tc/xuong-video/lich-su/kho/arthur_aitken/nam_dam.png",
+    "ngac_nhien": "https://img.on.tc/xuong-video/lich-su/kho/arthur_aitken/ngac_nhien.png",
+    "noi_dong": "https://img.on.tc/xuong-video/lich-su/kho/arthur_aitken/noi_dong.png",
+    "noi_mo": "https://img.on.tc/xuong-video/lich-su/kho/arthur_aitken/noi_mo.png",
+    "suy_nghi": "https://img.on.tc/xuong-video/lich-su/kho/arthur_aitken/suy_nghi.png"
+   },
+   "que": "GBR",
+   "tap_dau": "yesterdays-news-tonight-20261123",
+   "huong": {
+    "goc": "phai",
+    "chi_tay": "phai",
+    "ngac_nhien": "phai",
+    "buon": "phai"
+   }
+  },
+  "jan_smuts": {
+   "loai": "nhan_vat",
+   "ten": "Jan Smuts",
+   "tu": 1899,
+   "den": 1950,
+   "ghi": "South African general in his mid-forties, slim build, receding hair and pointed goatee beard, khaki British service uniform with Sam Browne belt and peaked cap.",
+   "nguon": "AI vẽ (ckey Nano Banana 2) + tách nền Vision, 23/11/2026",
+   "studio_thanh_phan": 1614,
+   "dang": {
+    "buon": "https://img.on.tc/xuong-video/lich-su/kho/jan_smuts/buon.png",
+    "chi_tay": "https://img.on.tc/xuong-video/lich-su/kho/jan_smuts/chi_tay.png",
+    "cuoi": "https://img.on.tc/xuong-video/lich-su/kho/jan_smuts/cuoi.png",
+    "goc": "https://img.on.tc/xuong-video/lich-su/kho/jan_smuts/goc.png",
+    "khoanh_tay": "https://img.on.tc/xuong-video/lich-su/kho/jan_smuts/khoanh_tay.png",
+    "nam_dam": "https://img.on.tc/xuong-video/lich-su/kho/jan_smuts/nam_dam.png",
+    "ngac_nhien": "https://img.on.tc/xuong-video/lich-su/kho/jan_smuts/ngac_nhien.png",
+    "noi_dong": "https://img.on.tc/xuong-video/lich-su/kho/jan_smuts/noi_dong.png",
+    "noi_mo": "https://img.on.tc/xuong-video/lich-su/kho/jan_smuts/noi_mo.png",
+    "suy_nghi": "https://img.on.tc/xuong-video/lich-su/kho/jan_smuts/suy_nghi.png"
+   },
+   "que": "ZAF",
+   "tap_dau": "yesterdays-news-tonight-20261123",
+   "huong": {
+    "goc": "phai",
+    "chi_tay": "phai",
+    "khoanh_tay": "phai",
+    "suy_nghi": "thang"
+   }
+  },
+  "royal_navy_cruiser": {
+   "loai": "phuong_tien",
+   "ten": "Tàu tuần dương Hải quân Hoàng gia 1914",
+   "tu": 1900,
+   "den": 1920,
+   "ghi": "Grey Edwardian protected cruiser seen from the side, two tall funnels, two masts, deck guns, white ensign at the stern.",
+   "nguon": "AI vẽ (ckey Nano Banana 2) + tách nền Vision, 23/11/2026",
+   "studio_thanh_phan": 1615,
+   "dang": {
+    "goc": "https://img.on.tc/xuong-video/lich-su/kho/royal_navy_cruiser/goc.png"
+   },
+   "tap_dau": "yesterdays-news-tonight-20261123"
+  },
+  "paul_von_lettow_vorbeck": {
+   "loai": "nhan_vat",
+   "ten": "Paul von Lettow-Vorbeck",
+   "tu": 1900,
+   "den": 1920,
+   "ghi": "German colonial commander in his forties, lean build, close-trimmed moustache, blind left eye, wearing a khaki German Schutztruppe field uniform, slouch hat or peaked cap, leather belt and field boots.",
+   "nguon": "AI vẽ (ckey Nano Banana 2) + tách nền Vision, 23/11/2026",
+   "studio_thanh_phan": 1616,
+   "dang": {
+    "buon": "https://img.on.tc/xuong-video/lich-su/kho/paul_von_lettow_vorbeck/buon.png",
+    "chi_tay": "https://img.on.tc/xuong-video/lich-su/kho/paul_von_lettow_vorbeck/chi_tay.png",
+    "cuoi": "https://img.on.tc/xuong-video/lich-su/kho/paul_von_lettow_vorbeck/cuoi.png",
+    "goc": "https://img.on.tc/xuong-video/lich-su/kho/paul_von_lettow_vorbeck/goc.png",
+    "khoanh_tay": "https://img.on.tc/xuong-video/lich-su/kho/paul_von_lettow_vorbeck/khoanh_tay.png",
+    "nam_dam": "https://img.on.tc/xuong-video/lich-su/kho/paul_von_lettow_vorbeck/nam_dam.png",
+    "ngac_nhien": "https://img.on.tc/xuong-video/lich-su/kho/paul_von_lettow_vorbeck/ngac_nhien.png",
+    "noi_dong": "https://img.on.tc/xuong-video/lich-su/kho/paul_von_lettow_vorbeck/noi_dong.png",
+    "noi_mo": "https://img.on.tc/xuong-video/lich-su/kho/paul_von_lettow_vorbeck/noi_mo.png",
+    "suy_nghi": "https://img.on.tc/xuong-video/lich-su/kho/paul_von_lettow_vorbeck/suy_nghi.png"
+   },
+   "que": "DEU",
+   "tap_dau": "yesterdays-news-tonight-20261123",
+   "huong": {
+    "goc": "phai",
+    "cuoi": "phai",
+    "nam_dam": "phai",
+    "chi_tay": "phai",
+    "suy_nghi": "phai",
+    "khoanh_tay": "phai",
+    "ngac_nhien": "phai",
+    "buon": "phai"
+   }
+  },
+  "co_anh_1801": {
+   "loai": "co",
+   "ten": "Cờ Vương quốc Liên hiệp Anh",
+   "tu": 1801,
+   "den": 2100,
+   "ghi": "",
+   "nguon": "https://commons.wikimedia.org/wiki/File:Flag_of_the_United_Kingdom_(3-5).svg",
+   "studio_thanh_phan": 1617,
+   "dang": {
+    "goc": "https://img.on.tc/xuong-video/lich-su/kho/co_anh_1801/goc.png"
+   },
+   "tap_dau": "yesterdays-news-tonight-20261123"
+  },
+  "troop_transport": {
+   "loai": "phuong_tien",
+   "ten": "Tàu vận tải quân 1914",
+   "tu": 1890,
+   "den": 1930,
+   "ghi": "Dark grey steam troop transport ship seen from the side, one funnel, two masts, crowded deck.",
+   "nguon": "AI vẽ (ckey Nano Banana 2) + tách nền Vision, 23/11/2026",
+   "studio_thanh_phan": 1618,
+   "dang": {
+    "goc": "https://img.on.tc/xuong-video/lich-su/kho/troop_transport/goc.png"
+   },
+   "tap_dau": "yesterdays-news-tonight-20261123"
+  },
+  "usambara_train": {
+   "loai": "phuong_tien",
+   "ten": "Tàu hỏa hơi nước đường sắt Usambara",
+   "tu": 1890,
+   "den": 1930,
+   "ghi": "Small narrow-gauge steam locomotive with a tall funnel pulling two wooden passenger coaches, 1910s colonial railway, side view.",
+   "nguon": "AI vẽ (ckey Nano Banana 2) + tách nền Vision, 23/11/2026",
+   "studio_thanh_phan": 1619,
+   "dang": {
+    "goc": "https://img.on.tc/xuong-video/lich-su/kho/usambara_train/goc.png"
+   },
+   "tap_dau": "yesterdays-news-tonight-20261123"
+  },
+  "jerusalem_civilian": {
+   "loai": "nhan_vat",
+   "ten": "Jerusalem civilian",
+   "tu": 1187,
+   "den": 1192,
+   "ghi": "A fictional Jerusalem civilian in 1187, adult in simple layered linen clothing and head covering, worried but dignified expression",
+   "nguon": "AI vẽ (ckey Nano Banana 2) + tách nền Vision",
+   "studio_thanh_phan": 1629,
+   "dang": {
+    "goc": "https://img.on.tc/xuong-video/lich-su/kho/jerusalem_civilian/goc.png",
+    "mat_dau": "https://img.on.tc/xuong-video/lich-su/kho/jerusalem_civilian/mat_dau.png",
+    "suy_nghi": "https://img.on.tc/xuong-video/lich-su/kho/jerusalem_civilian/suy_nghi.png"
+   },
+   "tap_dau": "ynt-dai-20261120"
+  },
+  "guy": {
+   "loai": "nhan_vat",
+   "ten": "Guy of Lusignan",
+   "tu": 1187,
+   "den": 1192,
+   "ghi": "Crusader king in his late thirties, narrow face, dark hair and beard, wearing a mail hauberk and modest crown",
+   "nguon": "AI vẽ (ckey Nano Banana 2) + tách nền Vision",
+   "studio_thanh_phan": 1630,
+   "dang": {
+    "buon": "https://img.on.tc/xuong-video/lich-su/kho/guy/buon.png",
+    "goc": "https://img.on.tc/xuong-video/lich-su/kho/guy/goc.png",
+    "suy_nghi": "https://img.on.tc/xuong-video/lich-su/kho/guy/suy_nghi.png"
+   },
+   "tap_dau": "ynt-dai-20261120"
+  },
+  "saladin": {
+   "loai": "nhan_vat",
+   "ten": "Saladin",
+   "tu": 1187,
+   "den": 1192,
+   "ghi": "Ayyubid sultan in his fifties, lean face, dark beard, composed gaze; wears a white turban and layered eastern robes with restrained courtly detail",
+   "nguon": "AI vẽ (ckey Nano Banana 2) + tách nền Vision",
+   "studio_thanh_phan": 1631,
+   "dang": {
+    "chi_tay": "https://img.on.tc/xuong-video/lich-su/kho/saladin/chi_tay.png",
+    "goc": "https://img.on.tc/xuong-video/lich-su/kho/saladin/goc.png",
+    "mat_dac": "https://img.on.tc/xuong-video/lich-su/kho/saladin/mat_dac.png",
+    "mat_lanh": "https://img.on.tc/xuong-video/lich-su/kho/saladin/mat_lanh.png",
+    "nam_dam": "https://img.on.tc/xuong-video/lich-su/kho/saladin/nam_dam.png",
+    "suy_nghi": "https://img.on.tc/xuong-video/lich-su/kho/saladin/suy_nghi.png"
+   },
+   "tap_dau": "ynt-dai-20261120"
+  },
+  "philip": {
+   "loai": "nhan_vat",
+   "ten": "Philip II",
+   "tu": 1189,
+   "den": 1191,
+   "ghi": "French king in his mid-twenties, dark hair, clean-shaven face, practical mail and royal mantle, watchful expression",
+   "nguon": "AI vẽ (ckey Nano Banana 2) + tách nền Vision",
+   "studio_thanh_phan": 1632,
+   "dang": {
+    "chi_tay": "https://img.on.tc/xuong-video/lich-su/kho/philip/chi_tay.png",
+    "goc": "https://img.on.tc/xuong-video/lich-su/kho/philip/goc.png",
+    "khoanh_tay": "https://img.on.tc/xuong-video/lich-su/kho/philip/khoanh_tay.png",
+    "mat_lo": "https://img.on.tc/xuong-video/lich-su/kho/philip/mat_lo.png",
+    "suy_nghi": "https://img.on.tc/xuong-video/lich-su/kho/philip/suy_nghi.png"
+   },
+   "tap_dau": "ynt-dai-20261120"
+  },
+  "frederick": {
+   "loai": "nhan_vat",
+   "ten": "Frederick I",
+   "tu": 1189,
+   "den": 1190,
+   "ghi": "Elderly emperor in his late sixties with a full grey beard and lined face, wearing mail and a red mantle over travel clothes",
+   "nguon": "AI vẽ (ckey Nano Banana 2) + tách nền Vision",
+   "studio_thanh_phan": 1633,
+   "dang": {
+    "buon": "https://img.on.tc/xuong-video/lich-su/kho/frederick/buon.png",
+    "chi_tay": "https://img.on.tc/xuong-video/lich-su/kho/frederick/chi_tay.png",
+    "goc": "https://img.on.tc/xuong-video/lich-su/kho/frederick/goc.png",
+    "mat_dau": "https://img.on.tc/xuong-video/lich-su/kho/frederick/mat_dau.png",
+    "mat_lanh": "https://img.on.tc/xuong-video/lich-su/kho/frederick/mat_lanh.png",
+    "nam_dam": "https://img.on.tc/xuong-video/lich-su/kho/frederick/nam_dam.png",
+    "suy_nghi": "https://img.on.tc/xuong-video/lich-su/kho/frederick/suy_nghi.png"
+   },
+   "tap_dau": "ynt-dai-20261120"
+  },
+  "richard": {
+   "loai": "nhan_vat",
+   "ten": "Richard I",
+   "tu": 1189,
+   "den": 1192,
+   "ghi": "Broad-shouldered English king in his early thirties, reddish-blond hair and strong jaw, wearing mail beneath a surcoat and a simple crown when at court",
+   "nguon": "AI vẽ (ckey Nano Banana 2) + tách nền Vision",
+   "studio_thanh_phan": 1634,
+   "dang": {
+    "chi_tay": "https://img.on.tc/xuong-video/lich-su/kho/richard/chi_tay.png",
+    "goc": "https://img.on.tc/xuong-video/lich-su/kho/richard/goc.png",
+    "khoanh_tay": "https://img.on.tc/xuong-video/lich-su/kho/richard/khoanh_tay.png",
+    "mat_dac": "https://img.on.tc/xuong-video/lich-su/kho/richard/mat_dac.png",
+    "mat_lo": "https://img.on.tc/xuong-video/lich-su/kho/richard/mat_lo.png",
+    "nam_dam": "https://img.on.tc/xuong-video/lich-su/kho/richard/nam_dam.png",
+    "suy_nghi": "https://img.on.tc/xuong-video/lich-su/kho/richard/suy_nghi.png"
+   },
+   "tap_dau": "ynt-dai-20261120"
+  },
+  "leopold": {
+   "loai": "nhan_vat",
+   "ten": "Leopold V",
+   "tu": 1191,
+   "den": 1192,
+   "ghi": "Austrian duke in his early forties, compact build, dark beard, mail and a plain heraldic surcoat, stern expression",
+   "nguon": "AI vẽ (ckey Nano Banana 2) + tách nền Vision",
+   "studio_thanh_phan": 1635,
+   "dang": {
+    "chi_tay": "https://img.on.tc/xuong-video/lich-su/kho/leopold/chi_tay.png",
+    "goc": "https://img.on.tc/xuong-video/lich-su/kho/leopold/goc.png",
+    "khoanh_tay": "https://img.on.tc/xuong-video/lich-su/kho/leopold/khoanh_tay.png",
+    "mat_gian": "https://img.on.tc/xuong-video/lich-su/kho/leopold/mat_gian.png"
+   },
+   "tap_dau": "ynt-dai-20261120"
+  },
+  "allenby": {
+   "loai": "nhan_vat",
+   "ten": "Edmund Allenby",
+   "tu": 1914,
+   "den": 1935,
+   "ghi": "British general in his late fifties, sturdy build, gray hair and mustache, khaki uniform, peaked cap and campaign ribbons.",
+   "nguon": "AI vẽ (ckey Nano Banana 2) + tách nền Vision, 24/11/2026",
+   "studio_thanh_phan": 1655,
+   "dang": {
+    "buon": "https://img.on.tc/xuong-video/lich-su/kho/allenby/buon.png",
+    "chi_tay": "https://img.on.tc/xuong-video/lich-su/kho/allenby/chi_tay.png",
+    "cuoi": "https://img.on.tc/xuong-video/lich-su/kho/allenby/cuoi.png",
+    "goc": "https://img.on.tc/xuong-video/lich-su/kho/allenby/goc.png",
+    "khoanh_tay": "https://img.on.tc/xuong-video/lich-su/kho/allenby/khoanh_tay.png",
+    "nam_dam": "https://img.on.tc/xuong-video/lich-su/kho/allenby/nam_dam.png",
+    "ngac_nhien": "https://img.on.tc/xuong-video/lich-su/kho/allenby/ngac_nhien.png",
+    "noi_dong": "https://img.on.tc/xuong-video/lich-su/kho/allenby/noi_dong.png",
+    "noi_mo": "https://img.on.tc/xuong-video/lich-su/kho/allenby/noi_mo.png",
+    "suy_nghi": "https://img.on.tc/xuong-video/lich-su/kho/allenby/suy_nghi.png"
+   },
+   "que": "GBR",
+   "tap_dau": "yesterdays-news-tonight-20261124",
+   "huong": {
+    "goc": "phai",
+    "chi_tay": "thang",
+    "suy_nghi": "phai"
+   }
+  },
+  "lawrence": {
+   "loai": "nhan_vat",
+   "ten": "T. E. Lawrence",
+   "tu": 1914,
+   "den": 1935,
+   "ghi": "Slim British officer in his late twenties, pale face, short light-brown hair, khaki service dress or period Arab robes and headcloth, carrying a map.",
+   "nguon": "AI vẽ (ckey Nano Banana 2) + tách nền Vision, 24/11/2026",
+   "studio_thanh_phan": 1656,
+   "dang": {
+    "buon": "https://img.on.tc/xuong-video/lich-su/kho/lawrence/buon.png",
+    "chi_tay": "https://img.on.tc/xuong-video/lich-su/kho/lawrence/chi_tay.png",
+    "cuoi": "https://img.on.tc/xuong-video/lich-su/kho/lawrence/cuoi.png",
+    "goc": "https://img.on.tc/xuong-video/lich-su/kho/lawrence/goc.png",
+    "khoanh_tay": "https://img.on.tc/xuong-video/lich-su/kho/lawrence/khoanh_tay.png",
+    "nam_dam": "https://img.on.tc/xuong-video/lich-su/kho/lawrence/nam_dam.png",
+    "ngac_nhien": "https://img.on.tc/xuong-video/lich-su/kho/lawrence/ngac_nhien.png",
+    "noi_dong": "https://img.on.tc/xuong-video/lich-su/kho/lawrence/noi_dong.png",
+    "noi_mo": "https://img.on.tc/xuong-video/lich-su/kho/lawrence/noi_mo.png",
+    "suy_nghi": "https://img.on.tc/xuong-video/lich-su/kho/lawrence/suy_nghi.png"
+   },
+   "que": "GBR",
+   "tap_dau": "yesterdays-news-tonight-20261124",
+   "huong": {
+    "goc": "thang",
+    "ngac_nhien": "thang",
+    "suy_nghi": "thang",
+    "chi_tay": "phai",
+    "noi_mo": "thang",
+    "nam_dam": "phai",
+    "buon": "phai"
+   }
+  },
+  "faisal": {
+   "loai": "nhan_vat",
+   "ten": "Faisal I",
+   "tu": 1916,
+   "den": 1933,
+   "ghi": "Tall, lean Arab prince in his thirties, dark mustache, white keffiyeh with dark agal, dark robe over period military clothes.",
+   "nguon": "AI vẽ (ckey Nano Banana 2) + tách nền Vision, 24/11/2026",
+   "studio_thanh_phan": 1657,
+   "dang": {
+    "buon": "https://img.on.tc/xuong-video/lich-su/kho/faisal/buon.png",
+    "chi_tay": "https://img.on.tc/xuong-video/lich-su/kho/faisal/chi_tay.png",
+    "cuoi": "https://img.on.tc/xuong-video/lich-su/kho/faisal/cuoi.png",
+    "goc": "https://img.on.tc/xuong-video/lich-su/kho/faisal/goc.png",
+    "khoanh_tay": "https://img.on.tc/xuong-video/lich-su/kho/faisal/khoanh_tay.png",
+    "nam_dam": "https://img.on.tc/xuong-video/lich-su/kho/faisal/nam_dam.png",
+    "ngac_nhien": "https://img.on.tc/xuong-video/lich-su/kho/faisal/ngac_nhien.png",
+    "noi_dong": "https://img.on.tc/xuong-video/lich-su/kho/faisal/noi_dong.png",
+    "noi_mo": "https://img.on.tc/xuong-video/lich-su/kho/faisal/noi_mo.png",
+    "suy_nghi": "https://img.on.tc/xuong-video/lich-su/kho/faisal/suy_nghi.png"
+   },
+   "que": "IRQ",
+   "tap_dau": "yesterdays-news-tonight-20261124",
+   "huong": {
+    "goc": "phai",
+    "nam_dam": "phai",
+    "chi_tay": "phai",
+    "buon": "phai"
+   }
+  },
+  "british_cavalry": {
+   "loai": "phuong_tien",
+   "ten": "Kỵ binh Anh Thế chiến thứ nhất",
+   "tu": 1917,
+   "den": 1918,
+   "ghi": "British mounted troops in World War I khaki uniforms with horses, saddles and period campaign gear.",
+   "nguon": "AI vẽ (ckey Nano Banana 2) + tách nền Vision, 24/11/2026",
+   "studio_thanh_phan": 1658,
+   "dang": {
+    "goc": "https://img.on.tc/xuong-video/lich-su/kho/british_cavalry/goc.png"
+   },
+   "tap_dau": "yesterdays-news-tonight-20261124"
+  },
+  "camel_caravan": {
+   "loai": "phuong_tien",
+   "ten": "Đoàn lạc đà Arab Revolt",
+   "tu": 1916,
+   "den": 1918,
+   "ghi": "Desert camel caravan with Arab Revolt riders, period saddles, supply packs and no modern equipment.",
+   "nguon": "AI vẽ (ckey Nano Banana 2) + tách nền Vision, 24/11/2026",
+   "studio_thanh_phan": 1659,
+   "dang": {
+    "goc": "https://img.on.tc/xuong-video/lich-su/kho/camel_caravan/goc.png"
+   },
+   "tap_dau": "yesterdays-news-tonight-20261124"
+  },
+  "hussein": {
+   "loai": "nhan_vat",
+   "ten": "Sharif Hussein",
+   "tu": 1916,
+   "den": 1931,
+   "ghi": "Older Hashemite Sharif with gray beard, white turban and traditional Hejazi robes, formal early twentieth-century appearance.",
+   "nguon": "AI vẽ (ckey Nano Banana 2) + tách nền Vision, 24/11/2026",
+   "studio_thanh_phan": 1660,
+   "dang": {
+    "buon": "https://img.on.tc/xuong-video/lich-su/kho/hussein/buon.png",
+    "chi_tay": "https://img.on.tc/xuong-video/lich-su/kho/hussein/chi_tay.png",
+    "cuoi": "https://img.on.tc/xuong-video/lich-su/kho/hussein/cuoi.png",
+    "goc": "https://img.on.tc/xuong-video/lich-su/kho/hussein/goc.png",
+    "khoanh_tay": "https://img.on.tc/xuong-video/lich-su/kho/hussein/khoanh_tay.png",
+    "nam_dam": "https://img.on.tc/xuong-video/lich-su/kho/hussein/nam_dam.png",
+    "ngac_nhien": "https://img.on.tc/xuong-video/lich-su/kho/hussein/ngac_nhien.png",
+    "noi_dong": "https://img.on.tc/xuong-video/lich-su/kho/hussein/noi_dong.png",
+    "noi_mo": "https://img.on.tc/xuong-video/lich-su/kho/hussein/noi_mo.png",
+    "suy_nghi": "https://img.on.tc/xuong-video/lich-su/kho/hussein/suy_nghi.png"
+   },
+   "que": "SAU",
+   "tap_dau": "yesterdays-news-tonight-20261124",
+   "huong": {
+    "goc": "trai",
+    "suy_nghi": "trai"
+   }
+  },
+  "tomas_harris": {
+   "loai": "nhan_vat",
+   "ten": "Tomás Harris",
+   "tu": 1942,
+   "den": 1945,
+   "ghi": "British intelligence officer in his thirties, lean, short dark hair, clean-shaven, wearing a plain dark 1940s suit, white shirt and tie.",
+   "nguon": "AI vẽ (ckey Nano Banana 2) + tách nền Vision, 25/11/2026",
+   "studio_thanh_phan": 1687,
+   "dang": {
+    "buon": "https://img.on.tc/xuong-video/lich-su/kho/tomas_harris/buon.png",
+    "chi_tay": "https://img.on.tc/xuong-video/lich-su/kho/tomas_harris/chi_tay.png",
+    "cuoi": "https://img.on.tc/xuong-video/lich-su/kho/tomas_harris/cuoi.png",
+    "goc": "https://img.on.tc/xuong-video/lich-su/kho/tomas_harris/goc.png",
+    "khoanh_tay": "https://img.on.tc/xuong-video/lich-su/kho/tomas_harris/khoanh_tay.png",
+    "nam_dam": "https://img.on.tc/xuong-video/lich-su/kho/tomas_harris/nam_dam.png",
+    "ngac_nhien": "https://img.on.tc/xuong-video/lich-su/kho/tomas_harris/ngac_nhien.png",
+    "noi_dong": "https://img.on.tc/xuong-video/lich-su/kho/tomas_harris/noi_dong.png",
+    "noi_mo": "https://img.on.tc/xuong-video/lich-su/kho/tomas_harris/noi_mo.png",
+    "suy_nghi": "https://img.on.tc/xuong-video/lich-su/kho/tomas_harris/suy_nghi.png"
+   },
+   "que": "GBR",
+   "tap_dau": "yesterdays-news-tonight-20261125",
+   "huong": {
+    "goc": "phai",
+    "noi_mo": "phai",
+    "chi_tay": "phai"
+   }
+  },
+  "juan_pujol_garcia": {
+   "loai": "nhan_vat",
+   "ten": "Juan Pujol García",
+   "tu": 1940,
+   "den": 1988,
+   "ghi": "Spanish man in his early thirties, slim build, oval face, neatly combed dark hair, clean-shaven, wearing a conservative dark 1940s civilian suit, white shirt and tie.",
+   "nguon": "AI vẽ (ckey Nano Banana 2) + tách nền Vision, 25/11/2026",
+   "studio_thanh_phan": 1688,
+   "dang": {
+    "buon": "https://img.on.tc/xuong-video/lich-su/kho/juan_pujol_garcia/buon.png",
+    "chi_tay": "https://img.on.tc/xuong-video/lich-su/kho/juan_pujol_garcia/chi_tay.png",
+    "cuoi": "https://img.on.tc/xuong-video/lich-su/kho/juan_pujol_garcia/cuoi.png",
+    "goc": "https://img.on.tc/xuong-video/lich-su/kho/juan_pujol_garcia/goc.png",
+    "khoanh_tay": "https://img.on.tc/xuong-video/lich-su/kho/juan_pujol_garcia/khoanh_tay.png",
+    "nam_dam": "https://img.on.tc/xuong-video/lich-su/kho/juan_pujol_garcia/nam_dam.png",
+    "ngac_nhien": "https://img.on.tc/xuong-video/lich-su/kho/juan_pujol_garcia/ngac_nhien.png",
+    "noi_dong": "https://img.on.tc/xuong-video/lich-su/kho/juan_pujol_garcia/noi_dong.png",
+    "noi_mo": "https://img.on.tc/xuong-video/lich-su/kho/juan_pujol_garcia/noi_mo.png",
+    "suy_nghi": "https://img.on.tc/xuong-video/lich-su/kho/juan_pujol_garcia/suy_nghi.png"
+   },
+   "que": "ESP",
+   "tap_dau": "yesterdays-news-tonight-20261125",
+   "huong": {
+    "goc": "phai",
+    "chi_tay": "phai",
+    "noi_mo": "phai",
+    "buon": "phai",
+    "suy_nghi": "phai",
+    "cuoi": "phai",
+    "noi_dong": "phai",
+    "khoanh_tay": "phai"
+   }
+  },
+  "co_prussia_1815": {
+   "loai": "co",
+   "ten": "Cờ Phổ 1815",
+   "tu": 1813,
+   "den": 1871,
+   "ghi": "",
+   "nguon": "https://commons.wikimedia.org/wiki/File:Flag_of_Prussia_(1892-1918).svg",
+   "studio_thanh_phan": 1709,
+   "dang": {
+    "goc": "https://img.on.tc/xuong-video/lich-su/kho/co_prussia_1815/goc.png"
+   },
+   "que": "DEU",
+   "tap_dau": "yesterdays-news-tonight-20261127"
+  },
+  "co_nga_1815": {
+   "loai": "co",
+   "ten": "Cờ Nga thời Napoléon",
+   "tu": 1815,
+   "den": 1858,
+   "ghi": "",
+   "nguon": "https://commons.wikimedia.org/wiki/File:Flag_of_Russia.svg",
+   "studio_thanh_phan": 1710,
+   "dang": {
+    "goc": "https://img.on.tc/xuong-video/lich-su/kho/co_nga_1815/goc.png"
+   },
+   "que": "RUS",
+   "tap_dau": "yesterdays-news-tonight-20261127"
+  },
+  "wellington": {
+   "loai": "nhan_vat",
+   "ten": "Công tước Wellington",
+   "tu": 1808,
+   "den": 1852,
+   "ghi": "Tall lean 45-year-old Anglo-Irish field marshal, narrow hawk-like face, short grey-brown hair, clean-shaven, wears dark blue British general's uniform with red facings, gold epaulettes, white breeches, black cocked hat, sash and star of the Order of the Garter",
+   "nguon": "AI vẽ (ckey Nano Banana 2) + tách nền Vision, 27/11/2026",
+   "studio_thanh_phan": 1711,
+   "dang": {
+    "buon": "https://img.on.tc/xuong-video/lich-su/kho/wellington/buon.png",
+    "chi_tay": "https://img.on.tc/xuong-video/lich-su/kho/wellington/chi_tay.png",
+    "cuoi": "https://img.on.tc/xuong-video/lich-su/kho/wellington/cuoi.png",
+    "goc": "https://img.on.tc/xuong-video/lich-su/kho/wellington/goc.png",
+    "khoanh_tay": "https://img.on.tc/xuong-video/lich-su/kho/wellington/khoanh_tay.png",
+    "nam_dam": "https://img.on.tc/xuong-video/lich-su/kho/wellington/nam_dam.png",
+    "ngac_nhien": "https://img.on.tc/xuong-video/lich-su/kho/wellington/ngac_nhien.png",
+    "noi_dong": "https://img.on.tc/xuong-video/lich-su/kho/wellington/noi_dong.png",
+    "noi_mo": "https://img.on.tc/xuong-video/lich-su/kho/wellington/noi_mo.png",
+    "suy_nghi": "https://img.on.tc/xuong-video/lich-su/kho/wellington/suy_nghi.png"
+   },
+   "que": "GBR",
+   "tap_dau": "yesterdays-news-tonight-20261127",
+   "huong": {
+    "goc": "phai",
+    "suy_nghi": "phai",
+    "khoanh_tay": "phai",
+    "noi_dong": "phai"
+   }
+  },
+  "napoleon_hundred_days": {
+   "loai": "nhan_vat",
+   "ten": "Napoléon Bonaparte giai đoạn 1814–1821",
+   "tu": 1814,
+   "den": 1821,
+   "ghi": "Short stocky 45-year-old man, receding dark brown hair, grey eyes, clean-shaven except light sideburns, wears a dark green Imperial guard colonel uniform of the Chasseurs a Cheval with gold epaulettes, white breeches, black bicorne hat with tricolor cockade; in Elba exile and Saint Helena scenes a plain grey greatcoat over white breeches",
+   "nguon": "AI vẽ (ckey Nano Banana 2) + tách nền Vision, 27/11/2026",
+   "studio_thanh_phan": 1712,
+   "dang": {
+    "buon": "https://img.on.tc/xuong-video/lich-su/kho/napoleon_hundred_days/buon.png",
+    "chi_tay": "https://img.on.tc/xuong-video/lich-su/kho/napoleon_hundred_days/chi_tay.png",
+    "cuoi": "https://img.on.tc/xuong-video/lich-su/kho/napoleon_hundred_days/cuoi.png",
+    "goc": "https://img.on.tc/xuong-video/lich-su/kho/napoleon_hundred_days/goc.png",
+    "khoanh_tay": "https://img.on.tc/xuong-video/lich-su/kho/napoleon_hundred_days/khoanh_tay.png",
+    "nam_dam": "https://img.on.tc/xuong-video/lich-su/kho/napoleon_hundred_days/nam_dam.png",
+    "ngac_nhien": "https://img.on.tc/xuong-video/lich-su/kho/napoleon_hundred_days/ngac_nhien.png",
+    "noi_dong": "https://img.on.tc/xuong-video/lich-su/kho/napoleon_hundred_days/noi_dong.png",
+    "noi_mo": "https://img.on.tc/xuong-video/lich-su/kho/napoleon_hundred_days/noi_mo.png",
+    "suy_nghi": "https://img.on.tc/xuong-video/lich-su/kho/napoleon_hundred_days/suy_nghi.png"
+   },
+   "que": "FRA",
+   "tap_dau": "yesterdays-news-tonight-20261127",
+   "huong": {
+    "goc": "phai",
+    "buon": "phai",
+    "suy_nghi": "phai",
+    "noi_mo": "phai",
+    "khoanh_tay": "phai",
+    "noi_dong": "phai",
+    "cuoi": "phai",
+    "ngac_nhien": "thang"
+   }
+  },
+  "blucher": {
+   "loai": "nhan_vat",
+   "ten": "Thống chế Blücher",
+   "tu": 1813,
+   "den": 1819,
+   "ghi": "Rugged 72-year-old Prussian field marshal, weathered wrinkled face, thick grey hair and bushy sideburns, wears dark blue Prussian general's coat with red collar and cuffs, gold epaulettes, black bicorn hat, Order of the Black Eagle star on chest, sits his horse like a cavalryman",
+   "nguon": "AI vẽ (ckey Nano Banana 2) + tách nền Vision, 27/11/2026",
+   "studio_thanh_phan": 1713,
+   "dang": {
+    "buon": "https://img.on.tc/xuong-video/lich-su/kho/blucher/buon.png",
+    "chi_tay": "https://img.on.tc/xuong-video/lich-su/kho/blucher/chi_tay.png",
+    "cuoi": "https://img.on.tc/xuong-video/lich-su/kho/blucher/cuoi.png",
+    "goc": "https://img.on.tc/xuong-video/lich-su/kho/blucher/goc.png",
+    "khoanh_tay": "https://img.on.tc/xuong-video/lich-su/kho/blucher/khoanh_tay.png",
+    "nam_dam": "https://img.on.tc/xuong-video/lich-su/kho/blucher/nam_dam.png",
+    "ngac_nhien": "https://img.on.tc/xuong-video/lich-su/kho/blucher/ngac_nhien.png",
+    "noi_dong": "https://img.on.tc/xuong-video/lich-su/kho/blucher/noi_dong.png",
+    "noi_mo": "https://img.on.tc/xuong-video/lich-su/kho/blucher/noi_mo.png",
+    "suy_nghi": "https://img.on.tc/xuong-video/lich-su/kho/blucher/suy_nghi.png"
+   },
+   "que": "DEU",
+   "tap_dau": "yesterdays-news-tonight-20261127",
+   "huong": {
+    "goc": "phai",
+    "noi_dong": "phai"
+   }
+  },
+  "fairey_swordfish": {
+   "loai": "phuong_tien",
+   "ten": "Máy bay Fairey Swordfish Anh",
+   "tu": 1936,
+   "den": 1945,
+   "ghi": "British Fairey Swordfish biplane torpedo bomber with fabric-covered wings, fixed landing gear, open tandem cockpits, radial engine, dark naval camouflage and British roundels",
+   "nguon": "AI vẽ (ckey Nano Banana 2) + tách nền Vision, 2/12/2026",
+   "studio_thanh_phan": 1856,
+   "dang": {
+    "goc": "https://img.on.tc/xuong-video/lich-su/kho/fairey_swordfish/goc.png"
+   },
+   "que": "GBR",
+   "tap_dau": "yesterdays-news-tonight-20261202"
+  },
+  "landing_craft_assault": {
+   "loai": "phuong_tien",
+   "ten": "Tàu đổ bộ LCA Anh",
+   "tu": 1940,
+   "den": 1945,
+   "ghi": "1942 British Landing Craft Assault, a low wooden motor launch with a shallow draft, open troop compartment, small armored shield near the bow, khaki-painted hull and British naval markings",
+   "nguon": "AI vẽ (ckey Nano Banana 2) + tách nền Vision, 2/12/2026",
+   "studio_thanh_phan": 1857,
+   "dang": {
+    "goc": "https://img.on.tc/xuong-video/lich-su/kho/landing_craft_assault/goc.png"
+   },
+   "que": "GBR",
+   "tap_dau": "yesterdays-news-tonight-20261202"
+  },
+  "george_patton": {
+   "loai": "nhan_vat",
+   "ten": "George Patton",
+   "tu": 1943,
+   "den": 1945,
+   "ghi": "American general in his late fifties, sturdy build, square weathered face, short gray hair, wearing olive drab U.S. Army uniform with four-star insignia, polished helmet and riding crop.",
+   "nguon": "AI vẽ (ckey Nano Banana 2) + tách nền Vision, 3/12/2026",
+   "studio_thanh_phan": 1872,
+   "dang": {
+    "buon": "https://img.on.tc/xuong-video/lich-su/kho/george_patton/buon.png",
+    "chi_tay": "https://img.on.tc/xuong-video/lich-su/kho/george_patton/chi_tay.png",
+    "cuoi": "https://img.on.tc/xuong-video/lich-su/kho/george_patton/cuoi.png",
+    "goc": "https://img.on.tc/xuong-video/lich-su/kho/george_patton/goc.png",
+    "khoanh_tay": "https://img.on.tc/xuong-video/lich-su/kho/george_patton/khoanh_tay.png",
+    "nam_dam": "https://img.on.tc/xuong-video/lich-su/kho/george_patton/nam_dam.png",
+    "ngac_nhien": "https://img.on.tc/xuong-video/lich-su/kho/george_patton/ngac_nhien.png",
+    "noi_dong": "https://img.on.tc/xuong-video/lich-su/kho/george_patton/noi_dong.png",
+    "noi_mo": "https://img.on.tc/xuong-video/lich-su/kho/george_patton/noi_mo.png",
+    "suy_nghi": "https://img.on.tc/xuong-video/lich-su/kho/george_patton/suy_nghi.png"
+   },
+   "que": "USA",
+   "tap_dau": "yesterdays-news-tonight-20261203-2",
+   "huong": {
+    "goc": "phai"
+   }
+  },
+  "lorry_ww2": {
+   "loai": "phuong_tien",
+   "ten": "Xe tải quân sự Thế chiến II",
+   "tu": 1939,
+   "den": 1945,
+   "ghi": "British Second World War three-ton military lorry, olive drab cab, canvas-covered cargo bed, dusty desert finish, circa 1940 North Africa.",
+   "nguon": "AI vẽ (ckey Nano Banana 2) + tách nền Vision, 5/12/2026",
+   "studio_thanh_phan": 1911,
+   "dang": {
+    "goc": "https://img.on.tc/xuong-video/lich-su/kho/lorry_ww2/goc.png"
+   },
+   "tap_dau": "yesterdays-news-tonight-20261204"
+  },
+  "british_matilda_ii": {
+   "loai": "phuong_tien",
+   "ten": "Xe tăng Matilda II Anh",
+   "tu": 1940,
+   "den": 1942,
+   "ghi": "British Matilda II infantry tank, squat riveted heavy armor, khaki-green desert finish, broad tracks, short two-pounder gun, circa 1940 North Africa.",
+   "nguon": "AI vẽ (ckey Nano Banana 2) + tách nền Vision, 5/12/2026",
+   "studio_thanh_phan": 1912,
+   "dang": {
+    "goc": "https://img.on.tc/xuong-video/lich-su/kho/british_matilda_ii/goc.png"
+   },
+   "tap_dau": "yesterdays-news-tonight-20261204"
+  },
+  "british_cruiser_tank": {
+   "loai": "phuong_tien",
+   "ten": "Xe tăng tuần dương Anh",
+   "tu": 1940,
+   "den": 1942,
+   "ghi": "British Cruiser Mk II tank, low fast profile, riveted khaki-green armor, two-pounder gun, broad tracks, desert dust, circa 1940 North Africa.",
+   "nguon": "AI vẽ (ckey Nano Banana 2) + tách nền Vision, 5/12/2026",
+   "studio_thanh_phan": 1913,
+   "dang": {
+    "goc": "https://img.on.tc/xuong-video/lich-su/kho/british_cruiser_tank/goc.png"
+   },
+   "tap_dau": "yesterdays-news-tonight-20261204"
+  },
+  "richard_oconnor": {
+   "loai": "nhan_vat",
+   "ten": "Richard O'Connor",
+   "tu": 1940,
+   "den": 1943,
+   "ghi": "Lean British lieutenant-general in his late forties, angular face, short dark side-parted hair, clean-shaven, khaki service dress with general's red collar tabs and map case, circa 1940.",
+   "nguon": "AI vẽ (ckey Nano Banana 2) + tách nền Vision, 5/12/2026",
+   "studio_thanh_phan": 1914,
+   "dang": {
+    "buon": "https://img.on.tc/xuong-video/lich-su/kho/richard_oconnor/buon.png",
+    "chi_tay": "https://img.on.tc/xuong-video/lich-su/kho/richard_oconnor/chi_tay.png",
+    "cuoi": "https://img.on.tc/xuong-video/lich-su/kho/richard_oconnor/cuoi.png",
+    "goc": "https://img.on.tc/xuong-video/lich-su/kho/richard_oconnor/goc.png",
+    "khoanh_tay": "https://img.on.tc/xuong-video/lich-su/kho/richard_oconnor/khoanh_tay.png",
+    "nam_dam": "https://img.on.tc/xuong-video/lich-su/kho/richard_oconnor/nam_dam.png",
+    "ngac_nhien": "https://img.on.tc/xuong-video/lich-su/kho/richard_oconnor/ngac_nhien.png",
+    "noi_dong": "https://img.on.tc/xuong-video/lich-su/kho/richard_oconnor/noi_dong.png",
+    "noi_mo": "https://img.on.tc/xuong-video/lich-su/kho/richard_oconnor/noi_mo.png",
+    "suy_nghi": "https://img.on.tc/xuong-video/lich-su/kho/richard_oconnor/suy_nghi.png"
+   },
+   "que": "GBR",
+   "tap_dau": "yesterdays-news-tonight-20261204",
+   "huong": {
+    "goc": "phai",
+    "chi_tay": "phai",
+    "noi_dong": "phai",
+    "noi_mo": "phai",
+    "suy_nghi": "phai",
+    "ngac_nhien": "phai",
+    "buon": "phai"
+   }
+  },
+  "rodolfo_graziani": {
+   "loai": "nhan_vat",
+   "ten": "Rodolfo Graziani",
+   "tu": 1940,
+   "den": 1941,
+   "ghi": "Italian marshal in his late fifties, stern lined face, short greying hair, clean-shaven, Italian grey-green field uniform, peaked cap and marshal insignia, circa 1940.",
+   "nguon": "AI vẽ (ckey Nano Banana 2) + tách nền Vision, 5/12/2026",
+   "studio_thanh_phan": 1915,
+   "dang": {
+    "buon": "https://img.on.tc/xuong-video/lich-su/kho/rodolfo_graziani/buon.png",
+    "chi_tay": "https://img.on.tc/xuong-video/lich-su/kho/rodolfo_graziani/chi_tay.png",
+    "cuoi": "https://img.on.tc/xuong-video/lich-su/kho/rodolfo_graziani/cuoi.png",
+    "goc": "https://img.on.tc/xuong-video/lich-su/kho/rodolfo_graziani/goc.png",
+    "khoanh_tay": "https://img.on.tc/xuong-video/lich-su/kho/rodolfo_graziani/khoanh_tay.png",
+    "nam_dam": "https://img.on.tc/xuong-video/lich-su/kho/rodolfo_graziani/nam_dam.png",
+    "ngac_nhien": "https://img.on.tc/xuong-video/lich-su/kho/rodolfo_graziani/ngac_nhien.png",
+    "noi_dong": "https://img.on.tc/xuong-video/lich-su/kho/rodolfo_graziani/noi_dong.png",
+    "noi_mo": "https://img.on.tc/xuong-video/lich-su/kho/rodolfo_graziani/noi_mo.png",
+    "suy_nghi": "https://img.on.tc/xuong-video/lich-su/kho/rodolfo_graziani/suy_nghi.png"
+   },
+   "que": "ITA",
+   "tap_dau": "yesterdays-news-tonight-20261204",
+   "huong": {
+    "goc": "phai",
+    "suy_nghi": "phai",
+    "chi_tay": "phai",
+    "ngac_nhien": "phai"
+   }
+  },
+  "henry_morton_stanley": {
+   "loai": "nhan_vat",
+   "ten": "Henry Morton Stanley",
+   "tu": 1874,
+   "den": 1898,
+   "ghi": "A lean middle-aged Welsh-American explorer with a full brown beard and mustache, weathered face, khaki expedition jacket, broad-brimmed hat, leather belt, boots, and rolled maps, carrying a surveying instrument.",
+   "nguon": "AI vẽ (ckey Nano Banana 2) + tách nền Vision, 7/12/2026",
+   "studio_thanh_phan": 2016,
+   "dang": {
+    "buon": "https://img.on.tc/xuong-video/lich-su/kho/henry_morton_stanley/buon.png",
+    "chi_tay": "https://img.on.tc/xuong-video/lich-su/kho/henry_morton_stanley/chi_tay.png",
+    "cuoi": "https://img.on.tc/xuong-video/lich-su/kho/henry_morton_stanley/cuoi.png",
+    "goc": "https://img.on.tc/xuong-video/lich-su/kho/henry_morton_stanley/goc.png",
+    "khoanh_tay": "https://img.on.tc/xuong-video/lich-su/kho/henry_morton_stanley/khoanh_tay.png",
+    "nam_dam": "https://img.on.tc/xuong-video/lich-su/kho/henry_morton_stanley/nam_dam.png",
+    "ngac_nhien": "https://img.on.tc/xuong-video/lich-su/kho/henry_morton_stanley/ngac_nhien.png",
+    "noi_dong": "https://img.on.tc/xuong-video/lich-su/kho/henry_morton_stanley/noi_dong.png",
+    "noi_mo": "https://img.on.tc/xuong-video/lich-su/kho/henry_morton_stanley/noi_mo.png",
+    "suy_nghi": "https://img.on.tc/xuong-video/lich-su/kho/henry_morton_stanley/suy_nghi.png"
+   },
+   "que": "GBR",
+   "tap_dau": "yesterdays-news-tonight-20261207",
+   "huong": {
+    "goc": "phai",
+    "noi_dong": "phai",
+    "suy_nghi": "phai"
+   }
+  },
+  "bismarck": {
+   "loai": "nhan_vat",
+   "ten": "Otto von Bismarck",
+   "tu": 1862,
+   "den": 1898,
+   "ghi": "A large elderly German statesman with a broad face, white walrus mustache, thinning white hair, dark frock coat, formal waistcoat, and small round spectacles, holding conference papers.",
+   "nguon": "AI vẽ (ckey Nano Banana 2) + tách nền Vision, 7/12/2026",
+   "studio_thanh_phan": 2017,
+   "dang": {
+    "buon": "https://img.on.tc/xuong-video/lich-su/kho/bismarck/buon.png",
+    "chi_tay": "https://img.on.tc/xuong-video/lich-su/kho/bismarck/chi_tay.png",
+    "cuoi": "https://img.on.tc/xuong-video/lich-su/kho/bismarck/cuoi.png",
+    "goc": "https://img.on.tc/xuong-video/lich-su/kho/bismarck/goc.png",
+    "khoanh_tay": "https://img.on.tc/xuong-video/lich-su/kho/bismarck/khoanh_tay.png",
+    "nam_dam": "https://img.on.tc/xuong-video/lich-su/kho/bismarck/nam_dam.png",
+    "ngac_nhien": "https://img.on.tc/xuong-video/lich-su/kho/bismarck/ngac_nhien.png",
+    "noi_dong": "https://img.on.tc/xuong-video/lich-su/kho/bismarck/noi_dong.png",
+    "noi_mo": "https://img.on.tc/xuong-video/lich-su/kho/bismarck/noi_mo.png",
+    "suy_nghi": "https://img.on.tc/xuong-video/lich-su/kho/bismarck/suy_nghi.png"
+   },
+   "que": "DEU",
+   "tap_dau": "yesterdays-news-tonight-20261207",
+   "huong": {
+    "goc": "phai",
+    "chi_tay": "thang",
+    "noi_dong": "phai"
+   }
+  },
+  "leopold_ii": {
+   "loai": "nhan_vat",
+   "ten": "Vua Leopold II",
+   "tu": 1865,
+   "den": 1909,
+   "ghi": "A middle-aged Belgian king with a long narrow face, receding gray hair, gray sideburns, and a pointed gray beard; wearing a black nineteenth-century military-style uniform with gold braid, medals, and a sash, holding folded maps and diplomatic papers.",
+   "nguon": "AI vẽ (ckey Nano Banana 2) + tách nền Vision, 7/12/2026",
+   "studio_thanh_phan": 2018,
+   "dang": {
+    "buon": "https://img.on.tc/xuong-video/lich-su/kho/leopold_ii/buon.png",
+    "chi_tay": "https://img.on.tc/xuong-video/lich-su/kho/leopold_ii/chi_tay.png",
+    "cuoi": "https://img.on.tc/xuong-video/lich-su/kho/leopold_ii/cuoi.png",
+    "goc": "https://img.on.tc/xuong-video/lich-su/kho/leopold_ii/goc.png",
+    "khoanh_tay": "https://img.on.tc/xuong-video/lich-su/kho/leopold_ii/khoanh_tay.png",
+    "nam_dam": "https://img.on.tc/xuong-video/lich-su/kho/leopold_ii/nam_dam.png",
+    "ngac_nhien": "https://img.on.tc/xuong-video/lich-su/kho/leopold_ii/ngac_nhien.png",
+    "noi_dong": "https://img.on.tc/xuong-video/lich-su/kho/leopold_ii/noi_dong.png",
+    "noi_mo": "https://img.on.tc/xuong-video/lich-su/kho/leopold_ii/noi_mo.png",
+    "suy_nghi": "https://img.on.tc/xuong-video/lich-su/kho/leopold_ii/suy_nghi.png"
+   },
+   "que": "BEL",
+   "tap_dau": "yesterdays-news-tonight-20261207",
+   "huong": {
+    "goc": "phai",
+    "khoanh_tay": "phai",
+    "nam_dam": "phai",
+    "chi_tay": "phai",
+    "noi_mo": "phai",
+    "suy_nghi": "thang"
+   }
+  },
+  "wilhelm_canaris": {
+   "loai": "nhan_vat",
+   "ten": "Wilhelm Canaris",
+   "tu": 1935,
+   "den": 1940,
+   "ghi": "German admiral in his early fifties, lean face, receding dark hair, wearing a dark naval uniform with shoulder boards and medals, 1940.",
+   "nguon": "AI vẽ (ckey Nano Banana 2) + tách nền Vision, 8/12/2026",
+   "studio_thanh_phan": 2068,
+   "dang": {
+    "buon": "https://img.on.tc/xuong-video/lich-su/kho/wilhelm_canaris/buon.png",
+    "chi_tay": "https://img.on.tc/xuong-video/lich-su/kho/wilhelm_canaris/chi_tay.png",
+    "cuoi": "https://img.on.tc/xuong-video/lich-su/kho/wilhelm_canaris/cuoi.png",
+    "goc": "https://img.on.tc/xuong-video/lich-su/kho/wilhelm_canaris/goc.png",
+    "khoanh_tay": "https://img.on.tc/xuong-video/lich-su/kho/wilhelm_canaris/khoanh_tay.png",
+    "nam_dam": "https://img.on.tc/xuong-video/lich-su/kho/wilhelm_canaris/nam_dam.png",
+    "ngac_nhien": "https://img.on.tc/xuong-video/lich-su/kho/wilhelm_canaris/ngac_nhien.png",
+    "noi_dong": "https://img.on.tc/xuong-video/lich-su/kho/wilhelm_canaris/noi_dong.png",
+    "noi_mo": "https://img.on.tc/xuong-video/lich-su/kho/wilhelm_canaris/noi_mo.png",
+    "suy_nghi": "https://img.on.tc/xuong-video/lich-su/kho/wilhelm_canaris/suy_nghi.png"
+   },
+   "que": "DEU",
+   "tap_dau": "yesterdays-news-tonight-20261208",
+   "huong": {
+    "goc": "phai",
+    "chi_tay": "phai",
+    "khoanh_tay": "phai",
+    "ngac_nhien": "phai",
+    "cuoi": "phai"
+   }
+  },
+  "adolf_hitler": {
+   "loai": "nhan_vat",
+   "ten": "Adolf Hitler",
+   "tu": 1933,
+   "den": 1945,
+   "ghi": "German dictator in his early fifties, short dark hair parted to the side, small toothbrush moustache, wearing a gray military tunic with red armband, 1940.",
+   "nguon": "AI vẽ (ckey Nano Banana 2) + tách nền Vision, 9/12/2026",
+   "studio_thanh_phan": 1947,
+   "dang": {
+    "buon": "https://img.on.tc/xuong-video/lich-su/kho/adolf_hitler/buon.png",
+    "chi_tay": "https://img.on.tc/xuong-video/lich-su/kho/adolf_hitler/chi_tay.png",
+    "cuoi": "https://img.on.tc/xuong-video/lich-su/kho/adolf_hitler/cuoi.png",
+    "goc": "https://img.on.tc/xuong-video/lich-su/kho/adolf_hitler/goc.png",
+    "khoanh_tay": "https://img.on.tc/xuong-video/lich-su/kho/adolf_hitler/khoanh_tay.png",
+    "nam_dam": "https://img.on.tc/xuong-video/lich-su/kho/adolf_hitler/nam_dam.png",
+    "ngac_nhien": "https://img.on.tc/xuong-video/lich-su/kho/adolf_hitler/ngac_nhien.png",
+    "noi_dong": "https://img.on.tc/xuong-video/lich-su/kho/adolf_hitler/noi_dong.png",
+    "noi_mo": "https://img.on.tc/xuong-video/lich-su/kho/adolf_hitler/noi_mo.png",
+    "suy_nghi": "https://img.on.tc/xuong-video/lich-su/kho/adolf_hitler/suy_nghi.png"
+   },
+   "que": "DEU",
+   "tap_dau": "yesterdays-news-tonight-20261209",
+   "huong": {
+    "goc": "phai",
+    "chi_tay": "trai",
+    "cuoi": "thang",
+    "nam_dam": "phai",
+    "khoanh_tay": "phai"
+   }
+  },
+  "russian_baltic_fleet": {
+   "loai": "phuong_tien",
+   "ten": "Hạm đội Baltic Nga 1904",
+   "tu": 1904,
+   "den": 1905,
+   "ghi": "A formation of early twentieth-century Imperial Russian battleships and cruisers, steel hulls, tall masts, funnels, searchlights, period-accurate naval appearance.",
+   "nguon": "AI vẽ (ckey Nano Banana 2) + tách nền Vision, 10/12/2026",
+   "studio_thanh_phan": 2112,
+   "dang": {
+    "goc": "https://img.on.tc/xuong-video/lich-su/kho/russian_baltic_fleet/goc.png"
+   },
+   "que": "RUS",
+   "tap_dau": "yesterdays-news-tonight-20261210"
+  },
+  "russian_admiral_rozhestvensky": {
+   "loai": "nhan_vat",
+   "ten": "Admiral Zinovy Rozhestvensky",
+   "tu": 1904,
+   "den": 1905,
+   "ghi": "Russian admiral in his late fifties, broad mustached face, receding dark hair, wearing a dark Imperial Russian naval uniform with gold braid and shoulder boards, early twentieth century.",
+   "nguon": "AI vẽ (ckey Nano Banana 2) + tách nền Vision, 10/12/2026",
+   "studio_thanh_phan": 2113,
+   "dang": {
+    "buon": "https://img.on.tc/xuong-video/lich-su/kho/russian_admiral_rozhestvensky/buon.png",
+    "chi_tay": "https://img.on.tc/xuong-video/lich-su/kho/russian_admiral_rozhestvensky/chi_tay.png",
+    "cuoi": "https://img.on.tc/xuong-video/lich-su/kho/russian_admiral_rozhestvensky/cuoi.png",
+    "goc": "https://img.on.tc/xuong-video/lich-su/kho/russian_admiral_rozhestvensky/goc.png",
+    "khoanh_tay": "https://img.on.tc/xuong-video/lich-su/kho/russian_admiral_rozhestvensky/khoanh_tay.png",
+    "nam_dam": "https://img.on.tc/xuong-video/lich-su/kho/russian_admiral_rozhestvensky/nam_dam.png",
+    "ngac_nhien": "https://img.on.tc/xuong-video/lich-su/kho/russian_admiral_rozhestvensky/ngac_nhien.png",
+    "noi_dong": "https://img.on.tc/xuong-video/lich-su/kho/russian_admiral_rozhestvensky/noi_dong.png",
+    "noi_mo": "https://img.on.tc/xuong-video/lich-su/kho/russian_admiral_rozhestvensky/noi_mo.png",
+    "suy_nghi": "https://img.on.tc/xuong-video/lich-su/kho/russian_admiral_rozhestvensky/suy_nghi.png"
+   },
+   "que": "RUS",
+   "tap_dau": "yesterdays-news-tonight-20261210",
+   "huong": {
+    "goc": "thang",
+    "ngac_nhien": "phai",
+    "chi_tay": "thang",
+    "noi_dong": "phai",
+    "khoanh_tay": "thang",
+    "cuoi": "phai",
+    "buon": "thang",
+    "suy_nghi": "thang"
+   }
   }
  }
 }

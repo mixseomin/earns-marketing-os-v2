@@ -288,19 +288,196 @@
  "cc-tom-hanks": [],
  "cc-grace-kelly": [],
  "cc-muhammad-ali": [],
- "cc-jimi-hendrix": [],
+ "cc-jimi-hendrix": [
+  {
+   "tep": "brand/astrolas/tranh/cc-jimi-hendrix-1.jpg",
+   "trang": "Jimi Hendrix",
+   "file": "File:Jimi Hendrix (1967) (cropped).jpg",
+   "giay_phep": "Public domain",
+   "tac_gia": "Original photographer unknown",
+   "nguon": "https://commons.wikimedia.org/wiki/File:Jimi_Hendrix_(1967)_(cropped).jpg"
+  },
+  {
+   "tep": "brand/astrolas/tranh/cc-jimi-hendrix-2.jpg",
+   "trang": "Jimi Hendrix",
+   "file": "File:London 003 Hendrix and Handel houses.jpg",
+   "giay_phep": "CC BY-SA 2.0",
+   "tac_gia": "DAVID HOLT",
+   "nguon": "https://commons.wikimedia.org/wiki/File:London_003_Hendrix_and_Handel_houses.jpg"
+  },
+  {
+   "tep": "brand/astrolas/tranh/cc-jimi-hendrix-3.jpg",
+   "trang": "Jimi Hendrix",
+   "file": "File:Jimi Hendrix - The Commercial Appeal (1969).jpg",
+   "giay_phep": "Public domain",
+   "tac_gia": "James Shearin",
+   "nguon": "https://commons.wikimedia.org/wiki/File:Jimi_Hendrix_-_The_Commercial_Appeal_(1969).jpg"
+  }
+ ],
  "cc-audrey-hepburn": [],
  "cc-kurt-cobain": [],
  "cc-leonardo-dicaprio": [],
- "cc-donald-trump": [],
+ "cc-donald-trump": [
+  {
+   "tep": "brand/astrolas/tranh/cc-donald-trump-1.jpg",
+   "trang": "Donald Trump",
+   "file": "File:Official Presidential Portrait of President Donald J. Trump (2025).jpg",
+   "giay_phep": "Public domain",
+   "tac_gia": "Daniel Torok",
+   "nguon": "https://commons.wikimedia.org/wiki/File:Official_Presidential_Portrait_of_President_Donald_J._Trump_(2025).jpg"
+  },
+  {
+   "tep": "brand/astrolas/tranh/cc-donald-trump-2.jpg",
+   "trang": "Donald Trump",
+   "file": "File:Donald Trump NYMA.jpg",
+   "giay_phep": "Public domain",
+   "tac_gia": "Seth Poppel/Yearbook Library",
+   "nguon": "https://commons.wikimedia.org/wiki/File:Donald_Trump_NYMA.jpg"
+  },
+  {
+   "tep": "brand/astrolas/tranh/cc-donald-trump-3.jpg",
+   "trang": "Donald Trump",
+   "file": "File:Donald Trump with model of Television City.jpg",
+   "giay_phep": "Public domain",
+   "tac_gia": "Bernard Gotfryd",
+   "nguon": "https://commons.wikimedia.org/wiki/File:Donald_Trump_with_model_of_Television_City.jpg"
+  }
+ ],
  "cc-michael-jordan": [],
  "cc-lebron-james": [],
  "cc-zendaya": [],
- "cc-kamala-harris": [],
- "cc-serena-williams": [],
+ "cc-kamala-harris": [
+  {
+   "tep": "brand/astrolas/tranh/cc-kamala-harris-1.jpg",
+   "trang": "Kamala Harris",
+   "file": "File:Kamala Harris Vice Presidential Portrait.jpg",
+   "giay_phep": "Public domain",
+   "tac_gia": "Lawrence Jackson",
+   "nguon": "https://commons.wikimedia.org/wiki/File:Kamala_Harris_Vice_Presidential_Portrait.jpg"
+  },
+  {
+   "tep": "brand/astrolas/tranh/cc-kamala-harris-2.jpg",
+   "trang": "Kamala Harris",
+   "file": "File:Kamala Harris - Berkeley childhood home.jpg",
+   "giay_phep": "CC BY-SA 3.0",
+   "tac_gia": "Cullen328 Photo by Jim Heaphy.",
+   "nguon": "https://commons.wikimedia.org/wiki/File:Kamala_Harris_-_Berkeley_childhood_home.jpg"
+  },
+  {
+   "tep": "brand/astrolas/tranh/cc-kamala-harris-3.jpg",
+   "trang": "Kamala Harris",
+   "file": "File:Kamala Harris with Barack Obama 2009-11-25.jpg",
+   "giay_phep": "Public domain",
+   "tac_gia": "Pete Souza",
+   "nguon": "https://commons.wikimedia.org/wiki/File:Kamala_Harris_with_Barack_Obama_2009-11-25.jpg"
+  }
+ ],
+ "cc-serena-williams": [
+  {
+   "tep": "brand/astrolas/tranh/cc-serena-williams-1.jpg",
+   "trang": "Serena Williams",
+   "file": "File:Serena-Smiling-2020.png",
+   "giay_phep": "CC BY-SA 4.0",
+   "tac_gia": "AndrewHenkelman",
+   "nguon": "https://commons.wikimedia.org/wiki/File:Serena-Smiling-2020.png"
+  },
+  {
+   "tep": "brand/astrolas/tranh/cc-serena-williams-2.jpg",
+   "trang": "Serena Williams",
+   "file": "File:SWilliams-SYD-1.jpg",
+   "giay_phep": "CC BY-SA 3.0",
+   "tac_gia": "TwoWings",
+   "nguon": "https://commons.wikimedia.org/wiki/File:SWilliams-SYD-1.jpg"
+  },
+  {
+   "tep": "brand/astrolas/tranh/cc-serena-williams-3.jpg",
+   "trang": "Serena Williams",
+   "file": "File:Serena Williams Australian Open 2009 5.jpg",
+   "giay_phep": "CC BY-SA 2.0",
+   "tac_gia": "Sascha Wenninger, Melbourne, Australia.",
+   "nguon": "https://commons.wikimedia.org/wiki/File:Serena_Williams_Australian_Open_2009_5.jpg"
+  }
+ ],
  "cc-lionel-messi": [],
  "cc-timothee-chalamet": [],
  "cc-miley-cyrus": [],
- "cc-katy-perry": [],
- "cc-billie-eilish": []
+ "cc-katy-perry": [
+  {
+   "tep": "brand/astrolas/tranh/cc-katy-perry-1.jpg",
+   "trang": "Katy Perry",
+   "file": "File:Katy Perry 2026 Tribeca Film Festival (cropped).jpg",
+   "giay_phep": "CC BY-SA 4.0",
+   "tac_gia": "Colleen Sturtevant",
+   "nguon": "https://commons.wikimedia.org/wiki/File:Katy_Perry_2026_Tribeca_Film_Festival_(cropped).jpg"
+  },
+  {
+   "tep": "brand/astrolas/tranh/cc-katy-perry-2.jpg",
+   "trang": "Katy Perry",
+   "file": "File:Katy Perry performing.jpg",
+   "giay_phep": "CC BY 2.0",
+   "tac_gia": "https://www.flickr.com/photos/ashley_r/",
+   "nguon": "https://commons.wikimedia.org/wiki/File:Katy_Perry_performing.jpg"
+  },
+  {
+   "tep": "brand/astrolas/tranh/cc-katy-perry-3.jpg",
+   "trang": "Katy Perry",
+   "file": "File:Katy Perry - Part Of Me Australian Premiere - June 2012 (3).jpg",
+   "giay_phep": "CC BY-SA 2.0",
+   "tac_gia": "Liam Mendes",
+   "nguon": "https://commons.wikimedia.org/wiki/File:Katy_Perry_-_Part_Of_Me_Australian_Premiere_-_June_2012_(3).jpg"
+  }
+ ],
+ "cc-billie-eilish": [],
+ "cc-beyonce": [
+  {
+   "tep": "brand/astrolas/tranh/cc-beyonce-1.jpg",
+   "trang": "Beyoncé",
+   "file": "File:Beyoncé - Tottenham Hotspur Stadium - 1st June 2023 (10 of 118) (52946364598) (best crop).jpg",
+   "giay_phep": "CC BY 2.0",
+   "tac_gia": "Raph_PH",
+   "nguon": "https://commons.wikimedia.org/wiki/File:Beyonc%C3%A9_-_Tottenham_Hotspur_Stadium_-_1st_June_2023_(10_of_118)_(52946364598)_(best_crop).jpg"
+  },
+  {
+   "tep": "brand/astrolas/tranh/cc-beyonce-2.jpg",
+   "trang": "Beyoncé",
+   "file": "File:Beyonce Knowles at age 19 (cropped).jpeg",
+   "giay_phep": "CC BY 2.0",
+   "tac_gia": "John Ferguson",
+   "nguon": "https://commons.wikimedia.org/wiki/File:Beyonce_Knowles_at_age_19_(cropped).jpeg"
+  },
+  {
+   "tep": "brand/astrolas/tranh/cc-beyonce-3.jpg",
+   "trang": "Beyoncé",
+   "file": "File:Beyoncé Army.mil (cropped) (cropped).jpg",
+   "giay_phep": "Public domain",
+   "tac_gia": "Jennette F. Everett",
+   "nguon": "https://commons.wikimedia.org/wiki/File:Beyonc%C3%A9_Army.mil_(cropped)_(cropped).jpg"
+  }
+ ],
+ "cc-travis-kelce": [
+  {
+   "tep": "brand/astrolas/tranh/cc-travis-kelce-1.jpg",
+   "trang": "Travis Kelce",
+   "file": "File:Travis Kelce.JPG",
+   "giay_phep": "CC BY 3.0",
+   "tac_gia": "Jeffrey Beall",
+   "nguon": "https://commons.wikimedia.org/wiki/File:Travis_Kelce.JPG"
+  },
+  {
+   "tep": "brand/astrolas/tranh/cc-travis-kelce-2.jpg",
+   "trang": "Travis Kelce",
+   "file": "File:T kelce training camp 2017 (cropped2).jpg",
+   "giay_phep": "Public domain",
+   "tac_gia": "U.S. Air Force Master Sgt. April Wickes",
+   "nguon": "https://commons.wikimedia.org/wiki/File:T_kelce_training_camp_2017_(cropped2).jpg"
+  },
+  {
+   "tep": "brand/astrolas/tranh/cc-travis-kelce-3.jpg",
+   "trang": "Travis Kelce",
+   "file": "File:Chiefs 361 (51615694173).jpg",
+   "giay_phep": "CC BY-SA 2.0",
+   "tac_gia": "All-Pro Reels from District of Columbia, USA",
+   "nguon": "https://commons.wikimedia.org/wiki/File:Chiefs_361_(51615694173).jpg"
+  }
+ ]
 }

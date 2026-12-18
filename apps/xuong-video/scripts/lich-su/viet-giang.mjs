@@ -109,6 +109,7 @@ if (process.argv[1]?.endsWith('viet-giang.mjs')) {
   const b = BAI_GIANG.find((x) => x.y === arg('y')); if (!b) { console.error(`✗ không có bài ${arg('y')} — node viet-giang.mjs --ds`); process.exit(2); }
   const { tap, loi } = vietBai(b); if (loi.length) { for (const l of loi) console.error(`✗ ${l}`); process.exit(1); }
   if (co('xem')) { console.log(JSON.stringify(tap, null, 1)); process.exit(0); }
-  const ra = arg('ra') ?? join(DIR, '..', 'shot-code', `tap-${tap.kenh}`, `${b.y}.json`);   // cùng kho tập với các mẫu khác — chay-so-kenh.mjs › lam đọc từ đây mkdirSync(dirname(ra), { recursive: true }); writeFileSync(ra, JSON.stringify(tap, null, 1));
+  // cùng kho tập với các mẫu khác — chay-so-kenh.mjs › lam đọc từ đây
+  const ra = arg('ra') ?? join(DIR, '..', 'shot-code', `tap-${tap.kenh}`, `${b.y}.json`); mkdirSync(dirname(ra), { recursive: true }); writeFileSync(ra, JSON.stringify(tap, null, 1));
   console.log(`✓ ${b.y}: ${tap.cau.length} cảnh, ${tap.DAI}s → ${ra}`);
 }

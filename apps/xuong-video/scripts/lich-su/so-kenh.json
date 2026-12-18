@@ -1158,7 +1158,7 @@
         "ma": "royal-gossip",
         "ten": "Royal Gossip Desk",
         "trang_thai": "de_xuat",
-        "ngay": "chưa xếp lịch — anh cho làm demo 18/12/2026, chờ demo",
+        "ngay": "chưa xếp lịch — demo xong 18/12/2026, chờ anh duyệt",
         "noi_dung": "hôn nhân, thừa kế, tranh ngôi của hoàng gia làm bản đồ đổi chủ (cưới Habsburg, Henry VIII, Chiến tranh Kế vị Tây Ban Nha, Eleanor xứ Aquitaine)",
         "tien_to": "Royal Gossip",
         "mau": [
@@ -1182,6 +1182,12 @@
             "id": 66962,
             "loai": "ai_phan_doi",
             "ten": "Người yêu lịch sử bị người thân không hiểu"
+          }
+        ],
+        "vi_du": [
+          {
+            "mau": "full-story",
+            "url": "https://img.on.tc/xuong-video/lich-su/tap/yesterdays-news-tonight-demo-royal-gossip-e0727d2b2b.mp4"
           }
         ]
       },
@@ -1300,7 +1306,7 @@
         "ma": "weather-desk",
         "ten": "History Weather Desk",
         "trang_thai": "de_xuat",
-        "ngay": "chưa xếp lịch — anh cho làm demo 18/12/2026, chờ demo",
+        "ngay": "chưa xếp lịch — demo xong 18/12/2026, chờ anh duyệt",
         "noi_dung": "thời tiết / thiên tai đổi kết cục lịch sử (bão Kamikaze 1281, Hạm đội Tây Ban Nha 1588, mùa đông Nga 1812, Tambora 1815 → năm không có mùa hè)",
         "tien_to": "Weather Desk",
         "mau": [
@@ -1324,6 +1330,12 @@
             "id": 66922,
             "loai": "ai_cach_giai",
             "ten": "Người chơi đố vui lịch sử trên điện thoại"
+          }
+        ],
+        "vi_du": [
+          {
+            "mau": "full-story",
+            "url": "https://img.on.tc/xuong-video/lich-su/tap/yesterdays-news-tonight-demo-weather-desk-f1a40e3758.mp4"
           }
         ]
       }

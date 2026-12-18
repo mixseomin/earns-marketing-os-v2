@@ -2065,7 +2065,14 @@ if JSON:
     if not EA.XEM:
         try:
             _ct = {}
+            # TRẦN TỰ TĂNG (anh 03/11/2026 "trần $20 thôi vì lên $30 lại bị giảm ROI" — /var/lib/cty/ethopex-tu-tang.json, worker bỏ mọi đích > trần):
+            # T30 ($20 → $30) vượt trần thì worker không bao giờ chạy → không ghi "đã chốt, chờ nhịp kế" (19/12/2026: #121948 treo từ 16/12, #137771 từ 18/12)
+            try:
+                _tt = json.load(open(os.path.join(os.environ.get("CTY_DATA_DIR", "/var/lib/cty"), "ethopex-tu-tang.json")))
+                _tran = float(_tt.get("tran") or 0) if dt.datetime.now(dt.timezone.utc).isoformat() < str(_tt.get("den") or "") else 0.0
+            except Exception: _tran = 0.0
             for k_ in ("hoi_g10", "dau_phien", "tang", "tang30", "tang_roas"):
+                if k_ == "tang30" and _tran < 30: continue
                 for d_ in ra_[k_]:
                     if d_.get("id") and int(d_["id"]) not in _ct: _ct[int(d_["id"])] = {"c": int(d_["id"]), "k": k_, "chu": str(d_.get("chu") or "")}
             _j = json.dumps(list(_ct.values()), ensure_ascii=False).replace("'", "''")

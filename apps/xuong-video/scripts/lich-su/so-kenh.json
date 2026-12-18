@@ -2089,9 +2089,9 @@
       {
         "ma": "G3",
         "ten": "Lịch đăng",
-        "viec": "1 video dài / ngày + Shorts cắt từ bàn thắng, theo lịch thi đấu thật",
+        "viec": "1 video dài / ngày + Shorts cắt từ bàn thắng, theo lịch thi đấu thật · XONG 18/12/2026: dung-tran.mjs --tu-dong (lượt 10 phút dang-lien-tuc iMac) đọc lịch 14 ngày 6 giải ESPN → chấm độ hot (MU 100, derby 90, lớn gặp lớn 70; dựng khi ≥ 60) → xếp ngày đăng 48→3 giờ trước bóng lăn theo trần tuổi kênh, bản ngang + reel; ngày không có trận hot đăng Short remix từ trận cũ. Kênh có bài mỗi ngày 08→18/12; đã xếp Liverpool–Tottenham, Roma–Juventus (19/12), Arsenal–MU (20/12), Newcastle–Man City, MU–Forest, MU–Sunderland",
         "anh": "không",
-        "trang_thai": "chua"
+        "trang_thai": "xong"
       },
       {
         "ma": "G4",
@@ -2709,16 +2709,16 @@
       {
         "ma": "G2",
         "ten": "Tập 3–10 theo playlist",
-        "viec": "mỗi playlist 2 tập: kịch bản → giọng → dựng → bìa Crello → đăng ngay. Nền mới phòng khách + phòng ngủ (221₫)",
+        "viec": "mỗi playlist 2 tập: kịch bản → giọng → dựng → bìa Crello → đăng ngay. Nền mới phòng khách + phòng ngủ (221₫) · XONG: 20 tập (vượt 3–10), 19 tập đã lên YouTube 07→17/12, tập 12 chờ đăng",
         "anh": "không",
-        "trang_thai": "dang"
+        "trang_thai": "xong"
       },
       {
         "ma": "G3",
         "ten": "Nhịp đăng",
-        "viec": "2 tập/tuần + Shorts 30–60s cắt từ mỗi tập, qua máy đăng chung",
+        "viec": "2 tập/tuần + Shorts 30–60s cắt từ mỗi tập, qua máy đăng chung · 18/12/2026: máy đăng lên 1 tập / ngày + Short remix 1 / ngày (sx-may › _short_ngang); Máy SX (06:00 + 18:00 iMac) gọi giay-cat/sinh-tap.mjs khi kho thiếu (còn 30 chủ đề trong chu-de.json, ~300₫ / tập) — lượt 18:00 18/12 là lượt tự soạn đầu tiên (tập 21), đóng khi tập tự soạn lên kênh",
         "anh": "không",
-        "trang_thai": "chua"
+        "trang_thai": "dang"
       }
     ]
   }

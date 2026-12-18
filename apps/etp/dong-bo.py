@@ -221,6 +221,8 @@ def main():
         lap_n = set([x for x in (int(v) for v in q("select camp_id from etp.camp_ngoai where mien is null and trang_thai <> 'ARCHIVED' order by tao desc nulls last").split()) if x in _idn][:300])
         # + LẤP NGƯỢC MỨC ROAS (anh 18/12/2026): camp đội bid ROAS chưa đọc mức (roas_doc trống) — tối đa 300 camp / lượt, mới trước
         lap_n |= set([x for x in (int(v) for v in q("select camp_id from etp.camp_ngoai where roas_doc is null and chien_luoc = 'LOWEST_COST_WITH_MIN_ROAS' and trang_thai <> 'ARCHIVED' order by tao desc nulls last").split()) if x in _idn][:300])
+        # + LẤP NGƯỢC MÃ BÀI (anh 18/12/2026 #153563): camp đội chưa có creative mà chưa đọc mã bài — đọc lại để thừa hưởng creative qua bài post
+        lap_n |= set([x for x in (int(v) for v in q("select camp_id from etp.camp_ngoai where coalesce(creative_id, 0) = 0 and bai_viet is null and trang_thai <> 'ARCHIVED' order by tao desc nulls last").split()) if x in _idn][:300])
         doi_n = [c for c in ngoai if c["id"] not in cu_n or c["id"] in lap_n or str(c.get("updated_at") or "")[:19] != (cu_n.get(c["id"]) or "")[:19].replace(" ", "T")]
         def ct_n(c):
             try: g = (EA.api(f"/api/v1/campaigns/{c['id']}").get("ad_groups") or [{}])[0]
@@ -228,12 +230,18 @@ def main():
             a = (g.get("ads") or [{}])[0]
             sp = g.get("source_payload"); sp = json.loads(sp) if isinstance(sp, str) and sp.strip().startswith("{") else (sp or {})
             # mức ROAS Ad Set — cùng hàm _roas với camp nhà; payload rỗng thì không ghi đè mức cũ (r_ok = false)
-            return {"id": c["id"], "ct": a.get("content_id"), "cr": a.get("creative_id"), "m": a.get("domain") or "", "r": _roas(sp), "r_ok": bool(sp)}
+            return {"id": c["id"], "ct": a.get("content_id"), "cr": a.get("creative_id"), "m": a.get("domain") or "", "r": _roas(sp), "r_ok": bool(sp), "b": a.get("effective_object_story_id") or None}
         with ThreadPoolExecutor(10) as ex: ad_n = [x for x in ex.map(ct_n, doi_n) if x]
         if ad_n:
             _an = json.dumps(ad_n)
-            q(f"update etp.camp_ngoai n set content_id = coalesce(x.ct, n.content_id), creative_id = coalesce(x.cr, n.creative_id), roas = case when x.r_ok then x.r else n.roas end, roas_doc = case when x.r_ok then now() else n.roas_doc end, mien = x.m from jsonb_to_recordset($J${_an}$J$::jsonb) as x(id int, ct int, cr int, m text, r numeric, r_ok boolean) where n.camp_id = x.id")
+            q(f"update etp.camp_ngoai n set content_id = coalesce(x.ct, n.content_id), creative_id = coalesce(x.cr, n.creative_id), roas = case when x.r_ok then x.r else n.roas end, roas_doc = case when x.r_ok then now() else n.roas_doc end, bai_viet = coalesce(x.b, n.bai_viet), mien = x.m from jsonb_to_recordset($J${_an}$J$::jsonb) as x(id int, ct int, cr int, m text, r numeric, r_ok boolean, b text) where n.camp_id = x.id")
         kq["chi_tiet_ngoai"] = len(ad_n)
+        # BẢN DUP DÙNG LẠI BÀI CŨ (anh 18/12/2026 "Fix phim chưa có ảnh" #153563 "Dup by After Divorce…_215227_EN 4"): ad trả creative 0, tên không mang mã camp gốc
+        # → thừa hưởng creative / phim từ camp (nhà hoặc đội) CÙNG mã bài post đã có creative
+        q("""update etp.camp_ngoai n set creative_id = g.creative_id, content_id = case when coalesce(n.content_id, 0) = 0 then g.content_id else n.content_id end
+               from (select distinct on (bai_viet) bai_viet, creative_id, content_id from (select bai_viet, creative_id, content_id from etp.camp union all select bai_viet, creative_id, content_id from etp.camp_ngoai) a
+                     where bai_viet is not null and coalesce(creative_id, 0) > 0 order by bai_viet, creative_id) g
+               where n.bai_viet = g.bai_viet and coalesce(n.creative_id, 0) = 0""")
         # BẢN NHÂN BẢN CỦA TEAM ("Dup by 68596 ROAS 1.1" · "…_D69655_ROAS1"): ad của bản dup Ethopex trả phim / creative rỗng hoặc 0 → cây phim dồn vào "#0"
         # (anh 31/10/2026 #1492 "sao ko bắt được tên phim các camp này"). Thừa hưởng từ camp gốc ghi trong tên — cùng mẫu gốc với cong.py _GOC_ID
         q("""update etp.camp_ngoai n set content_id = case when coalesce(n.content_id, 0) = 0 then g.content_id else n.content_id end,

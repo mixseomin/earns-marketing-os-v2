@@ -232,7 +232,7 @@ def main():
         with ThreadPoolExecutor(10) as ex: ad_n = [x for x in ex.map(ct_n, doi_n) if x]
         if ad_n:
             _an = json.dumps(ad_n)
-            q(f"update etp.camp_ngoai n set content_id = coalesce(x.ct, n.content_id), creative_id = coalesce(x.cr, n.creative_id), mien = x.m, roas = case when x.r_ok then x.r else n.roas end, roas_doc = case when x.r_ok then now() else n.roas_doc end from jsonb_to_recordset($J${_an}$J$::jsonb) as x(id int, ct int, cr int, m text, r numeric, r_ok boolean) where n.camp_id = x.id")
+            q(f"update etp.camp_ngoai n set content_id = coalesce(x.ct, n.content_id), creative_id = coalesce(x.cr, n.creative_id), roas = case when x.r_ok then x.r else n.roas end, roas_doc = case when x.r_ok then now() else n.roas_doc end, mien = x.m from jsonb_to_recordset($J${_an}$J$::jsonb) as x(id int, ct int, cr int, m text, r numeric, r_ok boolean) where n.camp_id = x.id")
         kq["chi_tiet_ngoai"] = len(ad_n)
         # BẢN NHÂN BẢN CỦA TEAM ("Dup by 68596 ROAS 1.1" · "…_D69655_ROAS1"): ad của bản dup Ethopex trả phim / creative rỗng hoặc 0 → cây phim dồn vào "#0"
         # (anh 31/10/2026 #1492 "sao ko bắt được tên phim các camp này"). Thừa hưởng từ camp gốc ghi trong tên — cùng mẫu gốc với cong.py _GOC_ID

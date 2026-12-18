@@ -1073,7 +1073,7 @@
         "ma": "full-stories",
         "ten": "Big Stories",
         "trang_thai": "chot",
-        "ngay": "Thứ 2 · 4 · 6 (3 tập / tuần)",
+        "ngay": "Thứ 2 · Thứ 4 · Thứ 6 (3 tập / tuần)",
         "noi_dung": "trọn một chuyện lịch sử có bản đồ (đất đổi chủ, mua bán, chia ranh giới, chiến tranh, di cư) — loạt gốc của kênh",
         "tien_to": "",
         "mau": [
@@ -1118,8 +1118,8 @@
       {
         "ma": "worst-deals",
         "ten": "Worst Deals in History",
-        "trang_thai": "de_xuat",
-        "ngay": "chưa xếp lịch — chờ duyệt demo",
+        "trang_thai": "chot",
+        "ngay": "Thứ 3 (1 tập / tuần)",
         "noi_dung": "mua bán / nhượng / đổi đất và tài sản mà một bên thiệt nặng (Alaska 1867, đảo Manhattan 1626, Louisiana 1803, Run đổi Manhattan 1667, Florida trao Anh 1763)",
         "tien_to": "Worst Deals",
         "mau": [
@@ -1156,7 +1156,7 @@
         "ma": "royal-gossip",
         "ten": "Royal Gossip Desk",
         "trang_thai": "de_xuat",
-        "ngay": "chưa xếp lịch — chờ duyệt demo",
+        "ngay": "chưa xếp lịch — anh cho làm demo 18/12/2026, chờ demo",
         "noi_dung": "hôn nhân, thừa kế, tranh ngôi của hoàng gia làm bản đồ đổi chủ (cưới Habsburg, Henry VIII, Chiến tranh Kế vị Tây Ban Nha, Eleanor xứ Aquitaine)",
         "tien_to": "Royal Gossip",
         "mau": [
@@ -1186,8 +1186,8 @@
       {
         "ma": "explorers-gone-wrong",
         "ten": "Explorers Gone Wrong",
-        "trang_thai": "de_xuat",
-        "ngay": "chưa xếp lịch — chờ duyệt demo",
+        "trang_thai": "chot",
+        "ngay": "Thứ 5 (1 tập / tuần)",
         "noi_dung": "chuyến thám hiểm lạc đường, sai bản đồ, tới nhầm nơi (Columbus tưởng Ấn Độ, Magellan, Burke và Wills, Vinland, Ponce de León)",
         "tien_to": "Explorers Gone Wrong",
         "mau": [
@@ -1223,8 +1223,8 @@
       {
         "ma": "tiny-wars",
         "ten": "Tiny Wars",
-        "trang_thai": "de_xuat",
-        "ngay": "chưa xếp lịch — chờ duyệt demo",
+        "trang_thai": "chot",
+        "ngay": "Thứ 7 (1 tập / tuần)",
         "noi_dung": "chiến tranh ngắn / vô lý / vì chuyện vặt (Anh–Zanzibar 1896 38 phút, Pig War 1859, Emu War 1932, War of the Bucket 1325)",
         "tien_to": "Tiny Wars",
         "mau": [
@@ -1260,8 +1260,8 @@
       {
         "ma": "borders-gone-wrong",
         "ten": "Borders Gone Wrong",
-        "trang_thai": "de_xuat",
-        "ngay": "chưa xếp lịch — chờ duyệt demo",
+        "trang_thai": "chot",
+        "ngay": "Chủ nhật (1 tập / tuần)",
         "noi_dung": "đường biên giới kỳ quặc có thật và vì sao nó thành ra thế (Baarle-Nassau, Llívia, Point Roberts, Northwest Angle, đường Tordesillas)",
         "tien_to": "Borders Gone Wrong",
         "mau": [
@@ -1298,7 +1298,7 @@
         "ma": "weather-desk",
         "ten": "History Weather Desk",
         "trang_thai": "de_xuat",
-        "ngay": "chưa xếp lịch — chờ duyệt demo",
+        "ngay": "chưa xếp lịch — anh cho làm demo 18/12/2026, chờ demo",
         "noi_dung": "thời tiết / thiên tai đổi kết cục lịch sử (bão Kamikaze 1281, Hạm đội Tây Ban Nha 1588, mùa đông Nga 1812, Tambora 1815 → năm không có mùa hè)",
         "tien_to": "Weather Desk",
         "mau": [
@@ -1337,16 +1337,16 @@
       {
         "ma": "G1",
         "ten": "Bộ mẫu + demo",
-        "viec": "2 MẪU (khuôn video: Full Story ~3 phút, Short 60s) × 7 PLAYLIST (series theo góc spy); mỗi mẫu một demo, mỗi series một video ví dụ",
+        "viec": "2 MẪU (khuôn video: Full Story ~3 phút, Short 60s) × 7 PLAYLIST (series theo góc spy); mỗi mẫu một demo, mỗi series một video ví dụ · 18/12/2026: anh chốt 4 playlist có demo (Worst Deals, Explorers Gone Wrong, Tiny Wars, Borders Gone Wrong); Royal Gossip + Weather Desk anh cho làm demo (~21.400₫)",
         "anh": "duyệt từng demo",
         "trang_thai": "dang"
       },
       {
         "ma": "G2",
         "ten": "Xếp lịch theo playlist",
-        "viec": "mẫu đã duyệt → lich_tap trong kenh.json (mỗi ngày một playlist), Short xen giữa bản dài",
+        "viec": "mẫu đã duyệt → lich_tap trong kenh.json (mỗi ngày một playlist), Short xen giữa bản dài · XONG 18/12/2026: kenh.json lich_tap — Big Stories Thứ 2·4·6, Worst Deals Thứ 3, Explorers Gone Wrong Thứ 5, Tiny Wars Thứ 7, Borders Gone Wrong Chủ nhật (một ngày một playlist, trần kênh 1 bài/ngày)",
         "anh": "không",
-        "trang_thai": "chua"
+        "trang_thai": "xong"
       },
       {
         "ma": "G3",

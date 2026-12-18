@@ -85,7 +85,16 @@
    "es": "FIN"
   },
   "cau_cuoi": null,
-  "mau_dai": { "lich": { "thu": 6, "gio": "01:00", "tran_vnd": 40000, "duyet": "anh duyệt 05/12/2026 (\"làm đi\" sau đề xuất 40k): trần 40.000₫/tập dài theo giá thật, 1 tập/tuần, máy tự chạy không dừng xin" }, "goc_spy": 66963, "_ghi": "tập dài ghép giấy (giay/lam-dai.mjs › nap-dai.mjs): góc spy #66963 \"Người chán bài lịch sử 5 phút nông cạn\" — khớp tập trọn chuyện 12–15 phút (07/11/2026)" },
+  "mau_dai": {
+   "lich": {
+    "thu": 6,
+    "gio": "01:00",
+    "tran_vnd": 40000,
+    "duyet": "anh duyệt 05/12/2026 (\"làm đi\" sau đề xuất 40k): trần 40.000₫/tập dài theo giá thật, 1 tập/tuần, máy tự chạy không dừng xin"
+   },
+   "goc_spy": 66963,
+   "_ghi": "tập dài ghép giấy (giay/lam-dai.mjs › nap-dai.mjs): góc spy #66963 \"Người chán bài lịch sử 5 phút nông cạn\" — khớp tập trọn chuyện 12–15 phút (07/11/2026)"
+  },
   "giong": "Daniel",
   "theme": "la_cai",
   "nhac": "nhay",
@@ -149,11 +158,9 @@
     "ten": "Big Stories",
     "tien_to": "",
     "lich_tap": [
-      1,
-      2,
-      3,
-      4,
-      5
+     1,
+     3,
+     5
     ],
     "_ghi": "G1 chạy thử tầng playlist (02/11/2026): một playlist, cùng lịch Thứ 2/4/6 như trước, không tiền tố → tiêu đề và nhịp làm tập không đổi. Chưa có playlist trên YouTube (yt) — máy đăng gắn playlist ở G7.",
     "noi_dung": "chuyện lịch sử lớn có bản đồ (đất đổi chủ, mua bán, chia ranh giới, chiến tranh, di cư) — loạt gốc của kênh, đề theo góc spy",
@@ -172,7 +179,9 @@
     "ma": "worst-deals",
     "ten": "Worst Deals in History",
     "tien_to": "Worst Deals",
-    "lich_tap": [],
+    "lich_tap": [
+     2
+    ],
     "noi_dung": "mua bán / nhượng / đổi đất và tài sản mà một bên thiệt nặng (Alaska 1867, đảo Manhattan 1626, Louisiana 1803, Run đổi Manhattan 1667, Florida trao Anh 1763)",
     "mau": [
      "full-story-2",
@@ -206,7 +215,9 @@
     "ma": "explorers-gone-wrong",
     "ten": "Explorers Gone Wrong",
     "tien_to": "Explorers Gone Wrong",
-    "lich_tap": [],
+    "lich_tap": [
+     4
+    ],
     "noi_dung": "chuyến thám hiểm lạc đường, sai bản đồ, tới nhầm nơi (Columbus tưởng Ấn Độ, Magellan, Burke và Wills, Vinland, Ponce de León)",
     "mau": [
      "full-story-2",
@@ -223,7 +234,9 @@
     "ma": "tiny-wars",
     "ten": "Wars That Should Not Have Happened",
     "tien_to": "Tiny Wars",
-    "lich_tap": [],
+    "lich_tap": [
+     6
+    ],
     "noi_dung": "chiến tranh ngắn / vô lý / vì chuyện vặt (Anh–Zanzibar 1896 38 phút, Pig War 1859, Emu War 1932, War of the Bucket 1325)",
     "mau": [
      "full-story-2",
@@ -240,7 +253,9 @@
     "ma": "borders-gone-wrong",
     "ten": "Borders Gone Wrong",
     "tien_to": "Borders Gone Wrong",
-    "lich_tap": [],
+    "lich_tap": [
+     7
+    ],
     "noi_dung": "đường biên giới kỳ quặc có thật và vì sao nó thành ra thế (Baarle-Nassau, Llívia, Point Roberts, Northwest Angle, đường Tordesillas)",
     "mau": [
      "full-story-2",
@@ -274,7 +289,10 @@
   ],
   "ten_kenh": "Yesterday's News Tonight",
   "gio_tap": "09:30",
-  "khung_sx": ["18:00", "24:00"],
+  "khung_sx": [
+   "18:00",
+   "24:00"
+  ],
   "chu_de_truoc": 1950,
   "truoc_ke_hoach": 3,
   "_ghi_truoc_ke_hoach": "anh 05/11/2026: \"chỉ sx trước kế hoạch 3 bài\" — chay-kenh không làm tập mới (kể cả --ep) khi đã có ≥ 3 tập làm xong chưa đăng; demo mẫu không tính",

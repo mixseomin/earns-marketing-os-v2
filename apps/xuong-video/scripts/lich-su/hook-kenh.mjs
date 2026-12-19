@@ -6,7 +6,7 @@
 //   · tập viết lại giữ hook cũ của nó (chạy lại máy không xáo hook) · hook có số / nói nghịch hành chỉ cho đúng chỗ (retro: true) · ưu tiên bản ngắn gọn một khung (≤ 60 ký tự)
 //   · VIDEO ĐÃ DỰNG không trùng hook với nhau: sổ hook-kho/<kênh>-video.json (long-tieng.mjs ghi mỗi lần dựng xong) — câu đã nằm trong video nặng ×100,
 //     tập đã có video giữ đúng hook của video đó (chữ tập khớp tiếng đã đọc)
-//   chonHook(kenh, playlist, maTap, { retro }) → { hook: { id, chu }, chuHook, goc: { id, ten, loai } }
+//   chonHook(kenh, playlist, maTap, { retro, uu }) → { hook: { id, chu }, chuHook, goc: { id, ten, loai } }
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -55,7 +55,7 @@ function bo(kenh) {
 /** điểm dùng của một câu: tập khác dùng +1, câu đã vào video / bài chờ đăng +100 (gần như cấm); chính tập đang viết không tính. Thuần. */
 export const diemDung = (dung, video, maTap) => (h) => [...(dung.get(khoa(h.chu)) ?? [])].filter((m) => m !== maTap).reduce((n, m) => n + (video[m] || m === '(box)' ? 100 : 1), 0);
 export const itDungNhat = (ds, daDung) => ds.reduce((tot, h) => (daDung(h) < daDung(tot) ? h : tot), ds[0]);
-export function chonHook(kenh, plMa, maTap, { retro = false } = {}) {
+export function chonHook(kenh, plMa, maTap, { retro = false, uu = null } = {}) {
   const { K, dung, cu, them, video } = bo(kenh), pl = docSo()[kenh].playlist.find((p) => p.ma === plMa);
   const idGoc = new Set((pl?.goc_spy ?? []).map((g) => g.id)), gocPl = K.gocs.filter((g) => idGoc.has(g.id));
   const cuaGoc = new Map(); for (const g of gocPl) for (const q of g.qc_ids) cuaGoc.set(String(q), g);
@@ -72,7 +72,10 @@ export function chonHook(kenh, plMa, maTap, { retro = false } = {}) {
   // tập viết lại: giữ hook cũ nếu câu đó vẫn trong kho và chưa tập nào khác giành
   // tập đã có video: giữ đúng hook đã đọc trong video · tập viết lại: giữ hook cũ nếu chưa tập nào khác giành
   const giu = (video[maTap] && ds.find((h) => khoa(h.chu) === video[maTap].khoa)) || (cu.get(maTap) && ds.find((h) => khoa(h.chu) === cu.get(maTap) && !daDung(h)));
-  const hook = giu || itDungNhat(ds, daDung);
+  // uu: chữ đề tài của tập (RegExp) — chỉ chọn trong các câu khớp đề tài (ít dùng nhất), không câu nào khớp mới lùi về cả kho:
+  // câu đúng đề tài đã dùng ở tập khác vẫn hơn câu lạc đề (bài giảng Venus mở bằng "A gift that shows you know her", 19/12/2026)
+  const dsUu = uu ? ds.filter((h) => uu.test(h.chu)) : [], uuNgan = dsUu.filter((h) => hookNgan(h.chu).length <= 60);   // bản gọn một khung trước, như cả kho
+  const hook = giu || itDungNhat(uuNgan.length ? uuNgan : dsUu.length ? dsUu : ds, daDung);
   them(khoa(hook.chu), maTap);
   const g = cuaGoc.get(String(hook.id)) ?? gocPl[0] ?? K.gocs[0];
   return { hook: { id: hook.id, chu: hook.chu }, chuHook: hookNgan(hook.chu), goc: { id: g?.id, ten: g?.ten, loai: g?.loai } };

@@ -622,6 +622,9 @@ const nenDung = co('chi-day') && existsSync(join(RA, `${id}.mp4`)) ? null
 if (soi) {
   const kq = JSON.parse((await soi.p).split('\n').pop());
   for (const c of kq.canh) console.log(`⚠ Ngọc (trước dựng): ${c}`);
+  // HÌNH NHẠY CẢM (19/12/2026, YNT 11/12: ảnh Reichstag có chữ thập ngoặc → 5 lần đổi hook vô ích): ảnh đã duyệt theo lời xét cũ → xoá dấu duyệt mọi tranh Commons,
+  // lượt làm lại xét lại từng ảnh bằng lời xét mới (xetAnhCanh v3 loại biểu tượng thù ghét / máu me / khoả thân) và tự tìm ảnh khác
+  if (kq.chan.some((c) => /nhạy cảm/.test(c))) { let n = 0; for (const c of tap.cau) if (c.canh.tranh?.ngoc_ok) { delete c.canh.tranh.ngoc_ok; n++; } writeFileSync(tepTap, JSON.stringify(tap, null, 1) + '\n'); console.error(`↻ hình nhạy cảm: bỏ dấu duyệt ${n} ảnh — lượt sau Ngọc xét lại từng ảnh`); }
   if (kq.chan.length) { nenDung?.giet(); nenThumb?.giet(); console.error(`✗ Ngọc chặn hình trước khi dựng:\n  ${kq.chan.join('\n  ')}\n  khung: ${soi.dir}`); process.exit(4); }
   console.log(`✓ Ngọc soi ${soi.so} khung trước dựng: qua`);
 }

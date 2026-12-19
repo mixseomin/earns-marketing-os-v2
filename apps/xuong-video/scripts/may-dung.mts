@@ -400,7 +400,9 @@ if (a.includes('--nap')) {
   const { sinhDe } = await import('../src/lib/xuong-video/may-de');
   const sp = await spCua(ma), dl = (sp.ngach ?? []).includes('du-lich');
   // giai-thich-giong: lời dẫn giọng AI heygen (bước 6, 30/10/2026) — mỗi video thêm ~$0,002–0,004 tiền giọng, cộng vào tổng lượt. --dang <mã>: chỉ sinh đúng một dạng (thử mẫu mới)
-  const DANG_TAT_CA = ['lam-tuong', 'dung-sai', 'top-n', 'so-sanh', 'spot-the-fake', 'cau-do-meo', 'vat-lac-loai', 'canh-dong', 'giai-thich-giong', ...(dl ? ['cau-noi-theo-nuoc'] : [])];
+  // giai-thich-giong RA KHỎI vòng xoay tự lấp kho (19/12/2026): video của dạng này chờ worker VideoExpress iMac (vx-may.mts) làm clip từng cảnh, worker đó không chạy
+  // (anh không duyệt tiến trình nền 16/11) → 14 ngày 13 đề, 0 video, mỗi đề chiếm một suất Máy SX trong khi nền vẫn "hết bài". Còn gọi được bằng --dang giai-thich-giong.
+  const DANG_TAT_CA = ['lam-tuong', 'dung-sai', 'top-n', 'so-sanh', 'spot-the-fake', 'cau-do-meo', 'vat-lac-loai', 'canh-dong', ...(dl ? ['cau-noi-theo-nuoc'] : [])];
   // --dang bai-link: lấp kho BÀI LINK (nền fb_link / x_link) — không video, chỉ chữ + một ảnh Pexels; sx-may.mjs gọi khi kho link của máy cạn (18/11/2026)
   const coLink = ((m.dang ?? []) as { nen?: string }[]).some((d) => /^(fb|facebook|x)_link/.test(String(d.nen ?? '')));
   const coPoll = ((m.dang ?? []) as { nen?: string }[]).some((d) => /^x_poll/.test(String(d.nen ?? '')));   // --dang binh-chon: lấp kho nền x_poll (18/11/2026)
@@ -408,7 +410,7 @@ if (a.includes('--nap')) {
   // rơi vào dạng đầu danh sách: 30 ngày ra 130 lam-tuong + 52 dung-sai, các dạng khác 2–11 bài. Giờ xếp dạng theo số bài MÁY NÀY đã có 30 ngày qua, ít trước.
   const demDang = new Map(((await db.execute(sql`SELECT v.dang->>'dang_bai' AS d, count(*)::int AS n FROM xv_may_video v
     WHERE v.may_id = ${m.id} AND v.xuat_luc > now() - interval '30 days' GROUP BY 1`)) as unknown as { d: string | null; n: number }[]).map((x) => [x.d ?? '', x.n]));
-  const DANG_VIDEO = lay('--dang') ? [...DANG_TAT_CA, ...(coLink ? ['bai-link'] : []), ...(coPoll ? ['binh-chon'] : [])].filter((d) => d === lay('--dang')) : xepItTruoc(DANG_TAT_CA, demDang);
+  const DANG_VIDEO = lay('--dang') ? [...DANG_TAT_CA, 'giai-thich-giong', ...(coLink ? ['bai-link'] : []), ...(coPoll ? ['binh-chon'] : [])].filter((d) => d === lay('--dang')) : xepItTruoc(DANG_TAT_CA, demDang);
   if (!DANG_VIDEO.length) { console.error(`--dang ${lay('--dang')} không phải dạng video (${DANG_TAT_CA.join(', ')})`); process.exit(1); }
   const { tt, gocs, hooksCho, hookDaDung, hookCho } = await khoGocHook(ma, Number(m.id), sp), xetHook = await xetHookNhuCham(ma);
   // DỪNG BÀI TIẾNG VIỆT MỌI NỀN (anh 07/12/2026): máy có góc chỉ thị trường VN không sinh bài nữa — đổi góc sang người Việt ở nước ngoài (tiếng Anh) rồi chạy lại.

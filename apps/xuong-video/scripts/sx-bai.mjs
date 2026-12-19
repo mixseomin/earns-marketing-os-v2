@@ -37,6 +37,8 @@ export function taiTap(contentId, urlPhim) {
     chay('python3', [path.join(TOI, 'ethopex', 'tai-tap.py'), urlPhim, ra, '2']);
   } catch (e) {
     const detail = String(e.stderr ?? e.message ?? '').trim().split('\n').slice(-8).join('\n');
+    // trang phim đã gỡ (404 / 410): thử lại không bao giờ được — lỗi vĩnh viễn, sx-may cất bài (mia 76783, 10–19/12/2026: hỏng lặp lại mọi lượt)
+    if (/HTTP Error (404|410)/.test(detail)) throw new Error(`${LOI_VINH_VIEN}: phim ${contentId} — trang phim ${host} đã gỡ (${/HTTP Error \d+/.exec(detail)[0]}), chọn phim khác`);
     throw new Error(`tai-tap.py lỗi phim ${contentId} (${host}): ${detail || 'không có stderr'}`);
   }
   if (!existsSync(`${ra}/tap01.mp4`)) throw new Error(`tai-tap.py không lấy được tập nào của phim ${contentId} (${host}) — kiểm trang phim còn mở không`);

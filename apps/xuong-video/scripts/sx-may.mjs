@@ -65,7 +65,8 @@ SELECT v.id, v.slug, m.id AS may_id, m.ma AS may, m.ten AS may_ten, m.chay, v.da
   v.dang->>'kieu_sx' AS kieu_sx, v.dang->>'phim' AS phim, v.dang->>'y' AS huong, v.dang->>'prompt' AS prompt,
   coalesce(v.dang->>'y', v.dang->>'title', v.chu_de) AS ten, v.updated_at
 FROM xv_may_video v JOIN xv_may m ON m.id = v.may_id
-WHERE v.da_dang = '{}'::jsonb AND NOT coalesce(v.luu_tru, false) AND v.video_url IS NULL AND jsonb_array_length(coalesce(v.anh, '[]'::jsonb)) = 0;`;
+WHERE v.da_dang = '{}'::jsonb AND NOT coalesce(v.luu_tru, false) AND v.video_url IS NULL AND jsonb_array_length(coalesce(v.anh, '[]'::jsonb)) = 0
+  AND (nullif(v.dang->>'dang_den', '') IS NULL OR (v.dang->>'dang_den')::date >= (now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date);`;   // quá hạn đăng thì dựng ra cũng không đăng được (mia 76783 hạn 16/12 vẫn dựng tới 19/12)
 
 /** Bài CẦN DỰNG: đã có ngày đăng trong N ngày tới (view xv_bai_cho_dung). */
 function canDung(may, ngay) {
@@ -321,7 +322,9 @@ const main = async () => {
     // LỖI VĨNH VIỄN (nguồn phim sai, chữ persona sai…) thì KHÔNG thử lại: lần hai chắc chắn hỏng y hệt, chỉ tốn thời gian và làm log khó đọc.
     const thu2 = async () => { try { return await dungMot(b); } catch (e) { if (String(e.message).includes(LOI_VINH_VIEN)) throw e; console.log(`↻ ${b.slug}: thử lại (${String(e.message).split('\n')[0].slice(0, 120)})`); return dungMot(b); } };
     try { const kq = await thu2(); tien += kq.vnd ?? 0; dongLuot(id, b, true, kq); console.log(`✓ ${b.slug} (${b.kieu}) ${kq.vnd ?? 0}₫ — ${kq.ghi ?? ''}`); }
-    catch (e) { hong++; const l = String(e.message).split('\n')[0].slice(0, 300); dongLuot(id, b, false, {}, l); console.log(`✗ ${b.slug} (${b.kieu}): ${l.slice(0, 200)}`); }
+    catch (e) { hong++; const l = String(e.message).split('\n')[0].slice(0, 300); dongLuot(id, b, false, {}, l); console.log(`✗ ${b.slug} (${b.kieu}): ${l.slice(0, 200)}`);
+      // LỖI VĨNH VIỄN: cất bài (luu_tru, không xoá) kèm lý do — khỏi hỏng lại mọi lượt, kho tự lấp bài mới thay chỗ
+      if (l.includes(LOI_VINH_VIEN)) { psql(`UPDATE xv_may_video SET luu_tru = true, dang = dang || jsonb_build_object('cat_vi', ${q(l.slice(0, 200))}::text), updated_at = now() WHERE slug = ${q(b.slug)} AND da_dang = '{}'::jsonb;`); console.log(`  ↳ cất ${b.slug} (lỗi vĩnh viễn) — kho lấp bài mới`); } }
   }
   if (ds.length) console.log(`dựng ${ds.length - hong}/${ds.length} bài · ${tien}₫`);
   // lấp kho: trần tính trên tiền THẬT cộng dồn cả lượt (bài lịch + kho), không phải trên ước

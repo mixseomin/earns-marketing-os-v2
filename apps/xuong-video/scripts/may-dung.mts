@@ -160,7 +160,8 @@ async function khoGocHook(ma: string, mayId: number, sp: Awaited<ReturnType<type
     AND (v.cham::text ~ '(mượn từ QC khác ngách|hứa điều thương hiệu không có|hook nhạt|hook yếu|câu hook bị cắt|câu cụt|hook bị cắt)'
       -- lần xét lúc dựng (xetHookNhuCham) chấm TIÊU ĐỀ ĐÃ SỬA chứ không phải câu gốc: kết luận đó nằm ở cham.canh_bao, không có chữ 'hook'
       -- → trước đây câu "khác ngách" chỉ bị nhớ trong MỘT đề, đề sau chọn lại đúng hook (ratesbyroom-scam-or-real 29/11/2026 #40800/#40801)
-      OR (v.cham->'canh_bao')::text ~ 'khác ngách')`)) as unknown as { qc: string; goc: string | null }[];
+      OR (v.cham->'canh_bao')::text ~ 'khác ngách')
+    UNION SELECT qc, chu AS goc FROM xv_hook_cam WHERE may_id = ${m.id}`)) as unknown as { qc: string; goc: string | null }[];   // + hook Ngọc chặn lúc sinh đề (đề không được lưu) — xetHookNhuCham ghi
   const chuChan = new Set(biChan.map((x) => sachHook(x.goc ?? '').toLowerCase().replace(/[^a-z0-9à-ỹ ]/gi, '').trim()).filter(Boolean));
   const hookBiChan = (h: HookDong) => biChan.some((x) => x.qc === h.id) || chuChan.has(h.chu.toLowerCase().replace(/[^a-z0-9à-ỹ ]/gi, '').trim());
   hookNhom.splice(0, hookNhom.length, ...hookNhom.filter((h) => h.id.startsWith('kenh:') || !hookBiChan(h)));
@@ -298,6 +299,10 @@ async function xetHookNhuCham(ma: string) {
     const d = de.dang as { title?: string; loai?: string; hook?: { qc?: string; goc?: string; ngay?: number; luot_xem?: number } }, h = d.hook;
     if (!h?.qc || d.loai === 'bai') return null;
     const [loi] = await xetHookAi([{ qc: h.qc, ma, nhan: r?.ten, muc_dich: r?.muc_dich ?? null, su_that: suThat, goc: h.goc, luot_xem: h.luot_xem ?? (String(h.qc).startsWith('kenh:') ? h.ngay : undefined), dong: dongHookBai(d.title, de.de) }]);
+    // câu hook tự nó sai (hứa điều thương hiệu không có / khác ngách) → nhớ hẳn cho máy, lượt sau khoGocHook loại ngay (bảng xv_hook_cam).
+    // "nhạt" không ghi: thường là do bản viết lại, máy đề còn thử chép gần nguyên câu.
+    if (loi && /hứa điều thương hiệu không có|khác ngách/.test(String(loi)))
+      await db.execute(sql`INSERT INTO xv_hook_cam (may_id, qc, chu, ly_do) SELECT id, ${String(h.qc)}, ${h.goc ?? null}, ${String(loi).slice(0, 300)} FROM xv_may WHERE ma = ${ma} ON CONFLICT DO NOTHING`).catch((e) => console.error(`⚠ không ghi được hook cấm ${h.qc}: ${e.message}`));
     return (loi as string | null | undefined) ?? null;
   };
 }

@@ -167,10 +167,12 @@ const giu = (fn) => { writeFileSync(khoa, String(process.pid)); try { fn(); } fi
 // 1 · tập bị trả về: vì hook → cấm câu đó, gỡ khỏi sổ video, dựng lại với hook mới (tối đa 5 lần) · lý do khác: báo một lần rồi bỏ
 const traVe = JSON.parse(q(`SELECT coalesce(json_agg(json_build_object('y', slug, 'chan', cham->'chan_cung', 'hook', dang->'hook'->>'goc')), '[]') FROM xv_may_video WHERE may_id = ${M} AND NOT coalesce(luu_tru, false) AND mau = 'video-ngoai' AND cham->>'ket' = 'SUA_LAI' AND cham->>'xuat' = xuat_luc::text AND NOT (coalesce(da_dang, '{}'::jsonb) ? 'youtube');`) || '[]').filter((x) => !bo.has(x.y));
 for (const x of traVe) {
-  const s = soTd(), chiHook = (x.chan ?? []).length && x.chan.every((c) => /hook/i.test(String(c)));
+  // tiêu đề trùng / cùng khung với video khác cũng sửa bằng đổi hook: tiêu đề = hook + chuyện (19/12/2026: 20 tập bị BỎ vì lý do này, hook kho chỉ ~40 câu)
+  const s = soTd(), veTieuDe = (c) => /tiêu đề (trùng|cùng khung)/.test(String(c)), chiHook = (x.chan ?? []).length && x.chan.every((c) => /hook/i.test(String(c)) || veTieuDe(c));
   if (xem) { console.log(`→ trả về: ${x.y} (${chiHook ? 'hook' : 'khác'})`); continue; }
   if (!chiHook || (s[x.y]?.doi_hook ?? 0) >= 5) { s[x.y] = { ...s[x.y], bo: true, loi: (x.chan ?? []).join(' · ').slice(0, 300) }; ghiTd(s); console.log(`⚠ Astrolas · ${x.y}: Phòng Nội dung trả về, máy không tự sửa được → BỎ\n${s[x.y].loi}`); continue; }
-  camHook(KENH, x.hook); boHookVideo(KENH, x.y); s[x.y] = { ...s[x.y], doi_hook: (s[x.y]?.doi_hook ?? 0) + 1 }; ghiTd(s);
+  if (x.chan.some((c) => !veTieuDe(c))) camHook(KENH, x.hook);   // chỉ trùng tiêu đề thì câu hook không xấu — không cấm cả kênh, chỉ đổi cho tập này
+  boHookVideo(KENH, x.y); s[x.y] = { ...s[x.y], doi_hook: (s[x.y]?.doi_hook ?? 0) + 1 }; ghiTd(s);
   giu(() => { dauDangLam(KENH, x.y, { id: x.y, luc: new Date().toISOString() }); ketThuc(x.y, lam(x.y), 'đổi hook'); });
   process.exit(0);   // một tập mỗi lượt
 }

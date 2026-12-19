@@ -11,6 +11,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { nhungFont } from './font.mjs';
+import { moUrl } from '../cong-cu/trinh-duyet.mjs';
 
 const PW = process.env.DO_MAN_PW || `${process.env.HOME}/Me/Earns/courseforge-demo/node_modules/playwright`;
 let chromium; try { ({ chromium } = createRequire(import.meta.url)(PW)); } catch { ({ chromium } = createRequire(import.meta.url)('playwright')); }
@@ -39,7 +40,7 @@ async function lay(tr, A, B, rel) {
   const u = `${SITE}?` + new URLSearchParams({ name: A.ten, day: s.ngay, month: s.thang, year: s.nam, ...gio(s, ''), location: s.noi, lat: s.vi, lng: s.kinh,
     name2: B.ten, day2: t.ngay, month2: t.thang, year2: t.nam, ...gio(t, '2'), location2: t.noi, lat2: t.vi, lng2: t.kinh, rel_type: rel === 'partnership' ? 'partner' : rel });   // site: romantic (Romance / Attraction / Challenges / Sexual conflict) · partner (Empathy / Harmony / Teamwork / Challenges)
   const p = await tr.newPage({ viewport: { width: 1400, height: 1100 } });
-  await p.goto(u, { waitUntil: 'networkidle', timeout: 90000 });
+  await moUrl(p, u);
   await p.evaluate(() => document.querySelectorAll('[data-ccw-theme="nebula"]').forEach((b) => b.click())); await p.waitForTimeout(2500);
   const r = await p.evaluate(() => {
     const chu = (e) => (e?.textContent ?? '').replace(/\s+/g, ' ').trim();

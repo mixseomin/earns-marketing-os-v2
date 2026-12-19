@@ -5,10 +5,18 @@ export function layChromium() {
   try { return createRequire(import.meta.url)(PW).chromium; } catch { return createRequire(import.meta.url)('playwright').chromium; }
 }
 export const TI_LE = 2;
+/** mở URL: chờ 'load' rồi chờ im mạng TỐI ĐA 10 s, không im cũng đi tiếp — astrolas.com giữ kết nối mở nên networkidle không bao giờ tới
+ *  (19/12/2026: 10 tập Chart Tools bị bỏ vì "chụp trang hỏng: navigating … waiting until networkidle"). Mọi máy chụp trang dùng hàm này. */
+export async function moUrl(p, url, { timeout = 90000 } = {}) {
+  await p.goto(url, { waitUntil: 'load', timeout });
+  await choIm(p);
+}
+/** chờ im mạng tối đa ms, quá thì đi tiếp (không ném lỗi) */
+export const choIm = (p, ms = 10000) => p.waitForLoadState('networkidle', { timeout: ms }).catch(() => {});
 /** mở một trang công cụ sẵn để đọc + chụp; window.__tim(re, cha) trả khung [x, y, w, h] của phần tử NHỎ NHẤT còn hiện mà chữ khớp (cha = số tầng bọc ngoài), không có thì null */
 export async function moTrangCongCu(tr, url) {
   const p = await tr.newPage({ viewport: { width: 540, height: 1100 }, deviceScaleFactor: TI_LE });
-  await p.goto(url, { waitUntil: 'networkidle', timeout: 90000 });
+  await moUrl(p, url);
   await p.evaluate(() => { [...document.querySelectorAll('button, a')].find((e) => /^got it!?$/i.test(e.textContent.trim()))?.click(); });
   await p.waitForTimeout(2500);
   await p.evaluate(() => { for (const e of document.querySelectorAll('body *')) { const v = getComputedStyle(e).position; if (v === 'fixed' || v === 'sticky') e.style.setProperty('display', 'none', 'important'); }

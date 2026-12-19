@@ -8,6 +8,7 @@ import { createRequire } from 'node:module';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { choIm, moUrl } from './trinh-duyet.mjs';
 
 const PW = process.env.DO_MAN_PW || `${process.env.HOME}/Me/Earns/courseforge-demo/node_modules/playwright`;
 let chromium; try { ({ chromium } = createRequire(import.meta.url)(PW)); } catch { ({ chromium } = createRequire(import.meta.url)('playwright')); }
@@ -17,9 +18,9 @@ const tr = await chromium.launch();
 try {
   for (const s of spec) {
     const p = await tr.newPage({ viewport: { width: 540, height: 1100 }, deviceScaleFactor: TL });
-    await p.goto(s.url, { waitUntil: 'networkidle', timeout: 90000 });
+    await moUrl(p, s.url);
     await p.evaluate(() => { [...document.querySelectorAll('button, a')].find((e) => /^got it!?$/i.test(e.textContent.trim()))?.click(); });   // banner cookie
-    if (s.bam) { await p.evaluate((re) => { [...document.querySelectorAll('button, a, input[type=submit]')].find((e) => new RegExp(re, 'i').test(e.textContent || e.value))?.click(); }, s.bam); await p.waitForLoadState('networkidle'); }
+    if (s.bam) { await p.evaluate((re) => { [...document.querySelectorAll('button, a, input[type=submit]')].find((e) => new RegExp(re, 'i').test(e.textContent || e.value))?.click(); }, s.bam); await choIm(p); }
     await p.waitForTimeout(s.cho ?? 2500);
     // ảnh chụp cả trang: thanh điều hướng dưới / nút chat / đầu trang dính (fixed, sticky) lặp lại giữa ảnh → ẩn hết trước khi đo + chụp
     await p.evaluate(() => { for (const e of document.querySelectorAll('body *')) { const v = getComputedStyle(e).position; if (v === 'fixed' || v === 'sticky') e.style.setProperty('display', 'none', 'important'); } });

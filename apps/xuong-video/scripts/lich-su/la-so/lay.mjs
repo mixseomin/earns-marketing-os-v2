@@ -12,6 +12,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { nhungFont } from './font.mjs';
+import { moUrl } from '../cong-cu/trinh-duyet.mjs';
 
 const PW = process.env.DO_MAN_PW || `${process.env.HOME}/Me/Earns/courseforge-demo/node_modules/playwright`;   // như shot-code/dung.mjs
 let chromium; try { ({ chromium } = createRequire(import.meta.url)(PW)); } catch { ({ chromium } = createRequire(import.meta.url)('playwright')); }
@@ -28,7 +29,7 @@ const tr = await chromium.launch();
 try {
   for (const slug of slugs) {
     const p = await tr.newPage({ viewport: { width: 1400, height: 1100 } });
-    await p.goto(urlCua(slug), { waitUntil: 'networkidle', timeout: 60000 });
+    await moUrl(p, urlCua(slug), { timeout: 60000 });
     if (!(await p.evaluate(() => { const b = document.querySelector('[data-ccw-theme="nebula"]'); b?.click(); return !!b; }))) throw new Error(`${slug}: không thấy nút theme Nebula`);
     await p.waitForTimeout(2500);
     const r = await p.evaluate(() => {

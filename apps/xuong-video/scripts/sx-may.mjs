@@ -114,9 +114,14 @@ function keHoachKho(rows, k = KHO, may = null) {
     // trước 04/12/2026 cả loại 'bai' đổ vào sinh-bai nên máy không có kênh quora (examweight-cau-hoi thiếu yt_binh_luan) làm hỏng cả lượt.
     if (l === 'bai' && !NEN_SINH_BAI.has(String(r.nen).split(':')[0])) continue;
     // link / poll: --sinh-kho --dang cho MỌI máy (ô kế hoạch bai-link chưa có mẫu sinh đề — AngleBrief 19/11); ảnh + video của máy ngoài sổ: ô kế hoạch
-    const loai = l === 'link' || l === 'poll' ? (rieng(r.ma, k).lenh === '--sinh-kho' ? l : null) : l === 'anh' || (!trong && l !== 'bai') ? 'o' : !trong ? null : l === 'bai' ? 'bai' : 'video';
+    // ẢNH của máy trong sổ đi CÙNG đường video (19/12/2026): bài video --sinh-kho kèm ảnh (cảnh đồng, câu đố, so sánh… đều có v.anh) nên đăng được nền ảnh;
+    // trước đây ảnh đi ô kế hoạch, mà mỗi họ nền mỗi ngày chỉ một ô — ngày ô chọn dạng video thì nền ảnh "+0 bài" mãi (esimfares / ratesbyroom fb_anh hết bài)
+    const loai = l === 'link' || l === 'poll' ? (rieng(r.ma, k).lenh === '--sinh-kho' ? l : null) : (!trong && l !== 'bai') ? 'o' : !trong ? null : l === 'bai' ? 'bai' : 'video';
     if (!loai) continue;
-    const kh = `${r.ma}|${loai}`, x = g.get(kh) ?? { may: r.ma, loai, n: 0, nen: [] }; x.n = Math.max(x.n, r.thieu); x.nen.push(r.nen); g.set(kh, x);
+    const kh = `${r.ma}|${loai}`, x = g.get(kh) ?? { may: r.ma, loai, n: 0, nen: [], tk: {} };
+    // MỘT BÀI CHỈ LÊN MỘT TÀI KHOẢN trong một họ nền (máy đăng › daLenTkKhac): nền cùng tài khoản dùng chung bài (lấy số lớn nhất), tài khoản khác cùng họ cần bài riêng (cộng)
+    const tk = `${hoNen(r.nen)}|${String(r.nen).split(':')[1] ?? ''}`; x.tk[tk] = Math.max(x.tk[tk] ?? 0, r.thieu); x.nen.push(r.nen);
+    x.n = soCanGop(x.tk); g.set(kh, x);
   }
   const ra = []; let uoc = 0;
   for (const x of [...g.values()].sort((a, b) => b.n - a.n)) {
@@ -126,6 +131,10 @@ function keHoachKho(rows, k = KHO, may = null) {
   }
   return ra;
 }
+/** họ nền như máy đăng (facebook / fb_* = fb, x / x_* = x). Thuần. */
+export const hoNen = (nen) => { const g = String(nen).split(':')[0]; return /^(facebook|fb_)/.test(g) ? 'fb' : /^x(_|$)/.test(g) ? 'x' : g; };
+/** số bài cần sinh cho một nhóm: { '<họ>|<tài khoản>': thiếu } → cộng các tài khoản trong cùng họ, lấy họ cần nhiều nhất (họ khác dùng chung bài). Thuần. */
+export const soCanGop = (tk) => { const ho = {}; for (const [k, v] of Object.entries(tk)) { const h = k.split('|')[0]; ho[h] = (ho[h] ?? 0) + v; } return Math.max(0, ...Object.values(ho)); };
 const giaMot = (x, k = KHO) => (x.loai === 'bai' ? k.vnd_bai : x.loai === 'o' ? k.vnd_de : rieng(x.may, k).vnd_de);
 const giaKho = (x, k = KHO) => x.n * giaMot(x, k);
 /** Số thiếu từng nền — của Phòng Nội dung trên box3 (cty /opt/cty), không tự đếm lại ở đây. */
@@ -273,6 +282,10 @@ const main = async () => {
     a.deepEqual(docTap('✓ tập mới 41 · ~1.100₫'), { ok: true, vnd: 1100, du: false, loi: null }); a.ok(docTap('⏸ đã có 3 tập làm sẵn chưa đăng (trần 3)').du);
     a.ok(docTap('✗ tập 42 hỏng: x').loi.includes('hỏng'));
     a.equal(keHoachKho([], K).length, 0, 'không thiếu thì không làm gì');
+    // 19/12/2026: hai Page Facebook khác tài khoản cần bài riêng (cộng); nền ảnh của máy trong sổ đi đường video, cùng tài khoản thì dùng chung bài (lấy lớn nhất)
+    { const e = keHoachKho([{ ma: 'a', nen: 'facebook', thieu: 2 }, { ma: 'a', nen: 'fb_anh', thieu: 2 }, { ma: 'a', nen: 'facebook:608', thieu: 2 }, { ma: 'a', nen: 'youtube', thieu: 1 }], { ...K, tran_vnd_luot: 9999 });
+      a.deepEqual(e.map((x) => [x.loai, x.n]), [['video', 4]], 'facebook + fb_anh (một tài khoản) = 2, cộng facebook:608 = 4; youtube dùng chung bài');
+      a.equal(soCanGop({ 'fb|': 2, 'fb|608': 1, 'youtube|': 3 }), 3); a.equal(soCanGop({}), 0); }
     a.deepEqual(docTongBai('✓ quora-1 (m, 33₫) → x\n✗ viết bài góc #2: lỗi (0₫)\n✓ quora-3 (m, 30₫) → y'), { so: 2, vnd: 63 });
     a.ok(docTongBai('✗ viết bài góc #2: hết câu hỏi (0₫)').loi.includes('hết câu hỏi'), '0 bài phải kèm lý do');
     a.ok(!('duong_rieng' in KHO) && ['giochap-van-khan', 'yesterdays-news-tonight', 'mia-calloway'].every((m) => KHO.may.includes(m)), 'sổ: một mối — không còn duong_rieng, ba máy riêng nằm trong may');

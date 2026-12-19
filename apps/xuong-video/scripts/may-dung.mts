@@ -791,12 +791,16 @@ if (a.includes('--nap')) {
   const { sinhDe, MAU_CUA_DANG, MAU_SINH } = await import('../src/lib/xuong-video/may-de');
   const toiDa = Number(lay('--toi-da') ?? 50), m = await mayTheoMa(db, ma); if (!m) { console.error(`không có máy ${ma}`); process.exit(1); }
   const sp = await spCua(ma);
+  // KẾ HOẠCH TUẦN PHẢI CÓ TRƯỚC KHI ĐỌC Ô (19/12/2026): bộ lập kế hoạch chỉ chạy khi có người mở trang Lịch → không ai mở thì tuần sau trống, Máy SX "+0 bài" không lý do.
+  // Gọi đúng hàm trang Lịch gọi (tuần này + tuần sau, có rồi thì chỉ một câu đếm).
+  try { await (await import('../../web/src/lib/ke-hoach-goc')).damBaoKeHoach(ngay); } catch (e) { console.error(`⚠ không bảo đảm được kế hoạch tuần ${ngay}: ${String((e as Error).message).split('\n')[0]}`); }
   const o = (await db.execute(sql`SELECT k.nen, k.dang, k.goc, k.dich FROM ke_hoach_goc k WHERE k.may = ${ma} AND k.ngay = ${ngay}::date AND k.dang IS NOT NULL`)) as unknown as { nen: string; dang: string; goc: { sp: number; id: number; loai: string; ten: string }; dich: string | null }[];
   // --nen a,b: chỉ ô của các nền đang THIẾU bài (sx-may.mjs gọi theo số thiếu của Phòng Nội dung — nền còn đủ thì không sinh dư, anh 19/11/2026)
   { const chi = lay('--nen')?.split(',').filter(Boolean); if (chi?.length) o.splice(0, o.length, ...o.filter((x) => chi.includes(x.nen))); }
   const daCo = (await db.execute(sql`SELECT v.dang->'goc'->>'id' AS goc, v.dang->>'dang_bai' AS dang, v.dang->>'title' AS title, v.da_dang AS dd, v.cham->>'ket' AS ket FROM xv_may_video v WHERE v.may_id = ${m.id} AND NOT coalesce(v.luu_tru, false)`)) as unknown as { goc: string | null; dang: string | null; title: string | null; dd: Record<string, unknown> | null; ket: string | null }[];
   const daDung = daCo.map((x) => x.title ?? '').filter(Boolean);
   const hookChanDe = new Set<string>(); let vnd = 0, n = 0, kho: (Awaited<ReturnType<typeof khoGocHook>> & { xetHook: Awaited<ReturnType<typeof xetHookNhuCham>> }) | null = null; const ra: string[] = [];
+  if (!o.length) console.log(`· ${ma} ${ngay}: không có ô kế hoạch nào${lay('--nen') ? ` cho nền ${lay('--nen')}` : ''} — không có gì để sinh`);
   for (const oKe of o) {
     if (n >= toiDa) break;
     const mau = MAU_CUA_DANG[oKe.dang]; if (!mau || !MAU_SINH.has(mau)) { ra.push(`· ${oKe.nen} ${oKe.dang}: dạng chưa có mẫu sinh đề — máy đăng dùng bài kho`); continue; }

@@ -160,6 +160,9 @@ async function lamTiep(ma, am, k) {
       const doi = L.filter((l) => so.includes(l.so)).map((l) => { const cu = l.loi;
         l.loi = l.loi.replace(/,\s*(Mama|Papa|Mabel|Tup)\s*([.!?]*)$/i, '$2').replace(/^(Ouch|Ow)[,!]\s*/i, '').trim() || cu;
         l.loi = l.loi[0].toUpperCase() + l.loi.slice(1); return [l.so, cu, l.loi]; });
+      // LỖI TẠM của cổng giọng (không nêu câu nào bị chặn — mạng / cổng bận): thử lại tối đa 3 lần cách 20 giây; doc-loi đọc lại cả tập (~vài trăm ₫, dưới ngưỡng tự chạy).
+      // Trước 19/12/2026 lỗi tạm cũng bỏ cả tập ngay lần đầu (momo-pip tap22-ve-tranh, tab Kênh báo 'lỗi sx sinh_imac').
+      if (!so.length && lan < 3) { console.log(`· giọng hỏng tạm (lần ${lan}, không câu nào bị chặn) — chờ 20 giây thử lại`); await new Promise((ok) => setTimeout(ok, 20_000)); continue; }
       if (lan >= 2 || !so.length || doi.every(([, a, b]) => a === b)) { console.error(`✗ ${ma}: giọng hỏng ${lan} lần (${so.join(', ') || 'không rõ câu'}) — bỏ tập`); process.exit(1); }
       writeFileSync(tepLoi, JSON.stringify(L, null, 1));
       console.log(`· giọng bị chặn ${doi.map(([n, a, b]) => `${n} "${a}" → "${b}"`).join(' · ')} — thử lại`);

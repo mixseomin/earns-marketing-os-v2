@@ -17,7 +17,7 @@ export async function moUrl(p, url, { timeout = 90000 } = {}) {
 async function ganKhoaMay(p) {
   if (p.__khoaMay) return; p.__khoaMay = true;
   const f = `${process.env.HOME}/.secrets/astrolas-may`; let k = '';
-  try { k = (await import('node:fs')).readFileSync(f, 'utf8').trim(); } catch { return; }
+  try { k = (await import('node:fs')).readFileSync(f, 'utf8').trim(); } catch { console.error(`⚠ thiếu khoá máy nhà ${f} — astrolas.com sẽ trả trang thử thách Cloudflare, chụp trang công cụ hỏng`); return; }
   await p.route(/^https:\/\/(www\.|ai\.)?astrolas\.com\//, (r) => r.continue({ headers: { ...r.request().headers(), 'x-astrolas-may': k } }));
 }
 /** chờ im mạng tối đa ms, quá thì đi tiếp (không ném lỗi) */

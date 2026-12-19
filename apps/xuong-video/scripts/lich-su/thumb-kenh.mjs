@@ -36,10 +36,14 @@ const WIKI_HT = { sun: 'Sun', moon: 'Moon', mercury: 'Mercury (planet)', venus: 
 export const thienThe = (y) => { const ma = /-trang-/.test(`-${y.slice(3)}`) ? 'moon' : Object.keys(WIKI_HT).find((k) => new RegExp(`-${k}-`).test(y)); return ma ? { ma, wiki: WIKI_HT[ma] } : null; };
 /** ảnh Wikipedia của một người trong sổ (la-so/nguoi.json) — đệm la-so/anh-nguoi.json › cc-<slug>; không có → null */
 async function anhNguoi(slug) {
-  const f = join(DIR, 'la-so/anh-nguoi.json'), kho = existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : {}, n = doc('la-so/nguoi.json').nguoi.find((x) => x.slug === slug);
-  if (!n) return null;
-  if (!kho[`cc-${slug}`]?.length) { kho[`cc-${slug}`] = await layAnhWiki([n.wiki ?? n.ten], { ma: `cc-${slug}`, toiDa: 3 }); writeFileSync(f, JSON.stringify(kho, null, 1) + '\n'); }
-  return kho[`cc-${slug}`][0] ?? null;
+  const n = doc('la-so/nguoi.json').nguoi.find((x) => x.slug === slug);
+  return n ? anhWikiDem(`cc-${slug}`, n.wiki ?? n.ten, 3) : null;
+}
+/** ảnh đầu trang Wikipedia `trang`, đệm theo mã ở la-so/anh-nguoi.json (lần đầu tải, các lần sau đọc đệm) — dùng chung cho ảnh người và ảnh thiên thể; không có → null */
+async function anhWikiDem(ma, trang, toiDa) {
+  const f = join(DIR, 'la-so/anh-nguoi.json'), kho = existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : {};
+  if (!kho[ma]?.length) { kho[ma] = await layAnhWiki([trang], { ma, toiDa }); writeFileSync(f, JSON.stringify(kho, null, 1) + '\n'); }
+  return kho[ma][0] ?? null;
 }
 /** chủ thể bìa: { anh (đường tuyệt đối), vua (true = đặt gọn, không tràn), tac (một ảnh hoặc mảng khi ghép) } */
 async function chuThe(tap) {
@@ -49,9 +53,7 @@ async function chuThe(tap) {
   const ai = tap.cau.flatMap((q) => q.vai ?? [])[0]?.ai; if (ai && tap.nv?.[ai]) return { anh: resolve(SHOT, tap.nv[ai], 'goc.png'), vua: true };
   // This Week: ảnh thật của thiên thể chính trong sự kiện (Wikipedia, phần lớn ảnh NASA công cộng) — nền trời tối trơn bị Ngọc chặn "không có chủ thể rõ" (19/12/2026)
   const tt = /^tw-/.test(y) && thienThe(y);
-  if (tt) { const f = join(DIR, 'la-so/anh-nguoi.json'), kho = existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : {}, ma = `ht-${tt.ma}`;
-    if (!kho[ma]?.length) { kho[ma] = await layAnhWiki([tt.wiki], { ma, toiDa: 1 }); writeFileSync(f, JSON.stringify(kho, null, 1) + '\n'); }
-    const a = kho[ma][0]; if (a) return { anh: join(DIR, a.tep), tac: a }; }
+  if (tt) { const a = await anhWikiDem(`ht-${tt.ma}`, tt.wiki, 1); if (a) return { anh: join(DIR, a.tep), tac: a }; }
   // Chart vs Chart: hai ảnh thật của hai người ghép đôi (19/12/2026: bìa lá số đôi bị Ngọc chặn "không có chủ thể rõ + rối" ×4, tập bị bỏ)
   const cap = /^cvc-(.+)--(.+)$/.exec(y);
   if (cap) { const ds = [await anhNguoi(cap[1]), await anhNguoi(cap[2])];

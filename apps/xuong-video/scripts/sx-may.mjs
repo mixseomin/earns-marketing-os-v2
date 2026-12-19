@@ -92,7 +92,8 @@ const rieng = (may, k = KHO) => ({ lenh: '--sinh-kho', vnd_de: k.vnd_de, ...(k.r
 // trước đây máy tự đếm ba kiểu — gộp mọi nền rồi bù lên len_toi 6 (astrolas còn 9 bài Substack nên Facebook:632 trống mà máy coi là đủ), nền link / poll
 // bù cho đủ 7 ngày, còn Phòng Nội dung đếm từng nền 2 ngày và giao Khang (Khang chạm trần token → kho trống cả ngày). Nay chỉ đọc cty cham-dang.mjs --thieu
 // (từng nền, đủ 2 ngày đăng theo trần nền) và làm ĐÚNG số đó. Loại nền đọc sổ nền đăng chung nen-dang.json.
-const NEN_LOAI = Object.fromEntries(Object.entries(JSON.parse(readFileSync(path.join(D, '..', 'nen-dang.json'), 'utf8')).nen).map(([k, v]) => [k, v.loai]));
+const SO_NEN = JSON.parse(readFileSync(path.join(D, '..', 'nen-dang.json'), 'utf8')).nen;
+const NEN_LOAI = Object.fromEntries(Object.entries(SO_NEN).map(([k, v]) => [k, v.loai])), NEN_HO = Object.fromEntries(Object.entries(SO_NEN).map(([k, v]) => [k, v.ho ?? k]));
 const loaiNen = (nen) => NEN_LOAI[String(nen).split(':')[0]] ?? 'video';
 const DANG_LOAI = { link: 'bai-link', poll: 'binh-chon' };
 const NEN_SINH_BAI = new Set(['quora']);   // nền bài viết mà sinh-bai.mjs viết được   // --sinh-kho --dang cho nền link / poll
@@ -131,8 +132,8 @@ function keHoachKho(rows, k = KHO, may = null) {
   }
   return ra;
 }
-/** họ nền như máy đăng (facebook / fb_* = fb, x / x_* = x). Thuần. */
-export const hoNen = (nen) => { const g = String(nen).split(':')[0]; return /^(facebook|fb_)/.test(g) ? 'fb' : /^x(_|$)/.test(g) ? 'x' : g; };
+/** họ nền theo SỔ NỀN chung (nen-dang.json › ho) — cùng nguồn với Phòng Nội dung (cty cham-dang › hoNen). Thuần. */
+export const hoNen = (nen) => { const g = String(nen).split(':')[0]; return NEN_HO[g] ?? g; };
 /** số bài cần sinh cho một nhóm: { '<họ>|<tài khoản>': thiếu } → cộng các tài khoản trong cùng họ, lấy họ cần nhiều nhất (họ khác dùng chung bài). Thuần. */
 export const soCanGop = (tk) => { const ho = {}; for (const [k, v] of Object.entries(tk)) { const h = k.split('|')[0]; ho[h] = (ho[h] ?? 0) + v; } return Math.max(0, ...Object.values(ho)); };
 const giaMot = (x, k = KHO) => (x.loai === 'bai' ? k.vnd_bai : x.loai === 'o' ? k.vnd_de : rieng(x.may, k).vnd_de);
@@ -285,7 +286,7 @@ const main = async () => {
     // 19/12/2026: hai Page Facebook khác tài khoản cần bài riêng (cộng); nền ảnh của máy trong sổ đi đường video, cùng tài khoản thì dùng chung bài (lấy lớn nhất)
     { const e = keHoachKho([{ ma: 'a', nen: 'facebook', thieu: 2 }, { ma: 'a', nen: 'fb_anh', thieu: 2 }, { ma: 'a', nen: 'facebook:608', thieu: 2 }, { ma: 'a', nen: 'youtube', thieu: 1 }], { ...K, tran_vnd_luot: 9999 });
       a.deepEqual(e.map((x) => [x.loai, x.n]), [['video', 4]], 'facebook + fb_anh (một tài khoản) = 2, cộng facebook:608 = 4; youtube dùng chung bài');
-      a.equal(soCanGop({ 'fb|': 2, 'fb|608': 1, 'youtube|': 3 }), 3); a.equal(soCanGop({}), 0); }
+      a.equal(soCanGop({ 'facebook|': 2, 'facebook|608': 1, 'youtube|': 3 }), 3); a.equal(hoNen('fb_anh'), 'facebook'); a.equal(hoNen('facebook:608'), 'facebook'); a.equal(soCanGop({}), 0); }
     a.deepEqual(docTongBai('✓ quora-1 (m, 33₫) → x\n✗ viết bài góc #2: lỗi (0₫)\n✓ quora-3 (m, 30₫) → y'), { so: 2, vnd: 63 });
     a.ok(docTongBai('✗ viết bài góc #2: hết câu hỏi (0₫)').loi.includes('hết câu hỏi'), '0 bài phải kèm lý do');
     a.ok(!('duong_rieng' in KHO) && ['giochap-van-khan', 'yesterdays-news-tonight', 'mia-calloway'].every((m) => KHO.may.includes(m)), 'sổ: một mối — không còn duong_rieng, ba máy riêng nằm trong may');

@@ -537,7 +537,8 @@ export type LuotDang = { nen: string; ket: string; loi: string | null; bd: strin
  *  Mỗi nền xét LƯỢT GẦN NHẤT của nó: hỏng rồi đăng được thì đã ổn. Thuần — tự kiểm kenh-sp-dang-cuoi.test.mts. */
 export type TinhTrang = { t: ('sx' | 'chet' | 'loi' | 'loisx' | 'het' | 'ok' | 'dung')[]; chu: string[]; ly: string[] };
 /** Lượt Máy SX 24 giờ qua (bảng may_sx_luot, sx-may.mjs ghi): `phut` = số phút kể từ lúc mở lượt (dòng 'dang' quá 40 phút = lượt bị ngắt). */
-export type LuotSx = { kieu: string; trang_thai: string; loi: string | null; luc: string; phut: number };
+/** `cat` = bài của lượt đã bị máy CẤT KHO (luu_tru — vd lỗi vĩnh viễn: trang phim đã gỡ) → lỗi đã được xử, máy không dựng lại bài đó nữa. */
+export type LuotSx = { kieu: string; trang_thai: string; loi: string | null; luc: string; phut: number; cat?: boolean };
 export function tinhTrangKenh(x: { dangLam: DangLam[]; dangCuoi: string | null; nenChinh?: string | null; hom: string; luot: LuotDang[]; sx?: LuotSx[]; blCuoi?: Record<string, string>; chay?: boolean }): TinhTrang {
   const t: TinhTrang['t'] = [], chu: string[] = [], ly: string[] = [];
   // MÁY ĐÃ TẮT (xv_may.chay = false — vd Giỗ Chạp tiếng Việt, anh dừng 07/12/2026): không đăng là đúng lệnh, không phải kênh chết → ⏸, không đỏ (19/12/2026)
@@ -570,7 +571,9 @@ export function tinhTrangKenh(x: { dangLam: DangLam[]; dangCuoi: string | null; 
   if (loi.length) { t.push('loi'); chu.push(`🟠 lỗi đăng ${loi.map((l) => l.nen).join(', ')}`); ly.push(...loi.map((l) => `lỗi ${l.nen}: ${l.loi ?? '?'}`)); }
   // HỆ SẢN XUẤT (anh 04/12/2026 "lỗi mà giờ vẫn ko tự sửa"): lượt Máy SX CUỐI của từng kiểu hỏng / mất dấu → kênh báo lỗi sx ngay trên dòng, không phải mở tab Máy SX
   const sxCuoi = new Map<string, LuotSx>();
-  for (const l of x.sx ?? []) { const c = sxCuoi.get(l.kieu); if (!c || l.luc > c.luc) sxCuoi.set(l.kieu, l); }
+  // Lượt hỏng mà bài đã bị cất kho = lỗi ĐÃ XỬ (sx-may cất bài lỗi vĩnh viễn, kho lấp bài mới) → không treo 🟠 thêm 24 giờ
+  // (mia 19/12/2026: phim 76783 ReelShort 404, bài đã cất 10:30 mà bảng vẫn "lỗi sx reel_canh9_free" tới hết ngày).
+  for (const l of x.sx ?? []) { if (l.cat && l.trang_thai === 'hong') continue; const c = sxCuoi.get(l.kieu); if (!c || l.luc > c.luc) sxCuoi.set(l.kieu, l); }
   const sxHong = [...sxCuoi.values()].filter((l) => l.trang_thai === 'hong' || (l.trang_thai === 'dang' && l.phut > 40));
   if (sxHong.length) { t.push('loisx'); chu.push(`🟠 lỗi sx ${sxHong.map((l) => l.kieu).join(', ')}`); ly.push(...sxHong.map((l) => `lỗi sx ${l.kieu}: ${l.trang_thai === 'dang' ? `mất dấu (mở ${l.phut} phút chưa xong)` : l.loi ?? '?'}`)); }
   if (het.length) { t.push('het'); chu.push(`⚪ hết bài ${het.map((l) => l.nen).join(', ')}`); ly.push(...het.map((l) => `hết bài ${l.nen}: ${l.loi ?? 'máy đăng không còn bài chờ'}`)); }

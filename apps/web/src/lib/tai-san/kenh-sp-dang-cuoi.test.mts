@@ -26,6 +26,9 @@ assert.deepEqual(tinhTrangKenh({ dangLam: [], dangCuoi: '2026-12-07', hom: '2026
 const sx = (kieu: string, trang_thai: string, luc: string, phut = 5) => ({ kieu, trang_thai, loi: trang_thai === 'hong' ? 'cổng AI hỏng' : null, luc, phut });
 const t2 = tinhTrangKenh({ dangLam: [], dangCuoi: H, hom: H, luot: [], sx: [sx('sinh_kho', 'hong', '2026-12-04 01:00'), sx('sinh_kho', 'xong', '2026-12-04 02:00'), sx('sinh_de', 'hong', '2026-12-04 03:00')] });
 assert.deepEqual([t2.t, t2.chu], [['loisx'], ['🟠 lỗi sx sinh_de']]);
+// lượt hỏng của bài đã cất kho (lỗi vĩnh viễn đã xử) → không còn lỗi sx
+assert.deepEqual(tinhTrangKenh({ dangLam: [], dangCuoi: H, hom: H, luot: [], sx: [{ ...sx('reel_canh9_free', 'hong', '2026-12-04 03:00'), cat: true }] }).t, ['ok']);
+assert.deepEqual(tinhTrangKenh({ dangLam: [], dangCuoi: H, hom: H, luot: [], sx: [{ ...sx('reel_canh9_free', 'hong', '2026-12-04 03:00'), cat: false }] }).t, ['loisx']);
 assert.deepEqual(tinhTrangKenh({ dangLam: [], dangCuoi: H, hom: H, luot: [], sx: [sx('sinh_kho', 'dang', '2026-12-04 01:00', 90)] }).ly, ['lỗi sx sinh_kho: mất dấu (mở 90 phút chưa xong)']);
 assert.deepEqual(tinhTrangKenh({ dangLam: [], dangCuoi: H, hom: H, luot: [], sx: [sx('sinh_kho', 'dang', '2026-12-04 01:00', 10)] }).t, ['ok']);
 // kết luận kho của lượt dừng nhịp MỚI HƠN dòng het: còn bài = bỏ cờ hết; hết thật = giữ, lý do mới; kho cũ hơn het = không đè; không đè lỗi đăng

@@ -128,7 +128,8 @@ export async function docKenhSp(hom: string, loai: 'sp' | 'social' = 'sp'): Prom
     AND ma IN ${may.map((m) => m.ma)}`)) as unknown as (LuotDang & { ma: string })[];
   // lượt Máy SX 24 giờ qua (sx-may.mjs tự tạo bảng → chưa có bảng thì coi như không có lượt)
   const luotSx = (await d.execute(sql`SELECT may, coalesce(kieu, '?') AS kieu, coalesce(trang_thai, CASE WHEN ok THEN 'xong' ELSE 'hong' END) AS trang_thai, left(loi, 300) AS loi,
-      luc::text AS luc, (extract(epoch FROM now() - luc) / 60)::int AS phut FROM may_sx_luot WHERE luc > now() - interval '24 hours' AND may IN ${may.map((m) => m.ma)}`)
+      luc::text AS luc, (extract(epoch FROM now() - luc) / 60)::int AS phut,
+      EXISTS (SELECT 1 FROM xv_may_video v WHERE v.slug = may_sx_luot.slug AND v.luu_tru) AS cat FROM may_sx_luot WHERE luc > now() - interval '24 hours' AND may IN ${may.map((m) => m.ma)}`)
     .catch((e: unknown) => { if (/may_sx_luot.*does not exist/.test(String(e))) return []; throw e; })) as unknown as (LuotSx & { may: string })[];
   const hs = hoSoKenh(), nguonY = docNguonYTuong(lt), gioNay = new Date().toLocaleTimeString('en-GB', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit' });
   return may.map((m) => {

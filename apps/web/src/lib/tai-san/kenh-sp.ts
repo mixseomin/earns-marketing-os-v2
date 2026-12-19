@@ -178,6 +178,6 @@ export async function docKenhSp(hom: string, loai: 'sp' | 'social' = 'sp'): Prom
             o: [b.trang_thai === 'da_dang' ? 1 : 0, b.con_hien == null ? null : b.con_hien ? 1 : 0, b.con_hien == null ? null : b.con_hien ? 0 : 1, b.l24, b.l72, b.so_tl] })) })) }; })(),
       videos, nen: tomNenDang(m.dang ?? [], cua, hom, SO_NEN), ...xa,
       tinhTrang: tinhTrangKenh({ dangLam: [...(m.dang_lam?.id ? [m.dang_lam] : []), ...Object.values(m.dang_lam_ds ?? {})], dangCuoi: moiNen.dangCuoi, nenChinh: moiNen.nenChinh, blCuoi: moiNen.blCuoi, hom,
-        luot: luot.filter((l) => l.ma === m.ma), sx: luotSx.filter((l) => l.may === m.ma) }) };
+        luot: luot.filter((l) => l.ma === m.ma), sx: luotSx.filter((l) => l.may === m.ma), chay: m.chay }) };
   });
 }

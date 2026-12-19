@@ -535,11 +535,13 @@ export type LuotDang = { nen: string; ket: string; loi: string | null; bd: strin
 /** TÌNH TRẠNG KÊNH (anh 02/12/2026: "nhìn vào man=kenh thì biết kênh nào đang sx, đang chết không sx, hoặc đăng gặp vấn đề"):
  *  sx = có tập đang dựng · chet = nền chính không ra bài > 3 ngày · loi = lượt gần nhất của nền hỏng · het = lượt gần nhất của nền báo hết bài · ok = không có gì ở trên.
  *  Mỗi nền xét LƯỢT GẦN NHẤT của nó: hỏng rồi đăng được thì đã ổn. Thuần — tự kiểm kenh-sp-dang-cuoi.test.mts. */
-export type TinhTrang = { t: ('sx' | 'chet' | 'loi' | 'loisx' | 'het' | 'ok')[]; chu: string[]; ly: string[] };
+export type TinhTrang = { t: ('sx' | 'chet' | 'loi' | 'loisx' | 'het' | 'ok' | 'dung')[]; chu: string[]; ly: string[] };
 /** Lượt Máy SX 24 giờ qua (bảng may_sx_luot, sx-may.mjs ghi): `phut` = số phút kể từ lúc mở lượt (dòng 'dang' quá 40 phút = lượt bị ngắt). */
 export type LuotSx = { kieu: string; trang_thai: string; loi: string | null; luc: string; phut: number };
-export function tinhTrangKenh(x: { dangLam: DangLam[]; dangCuoi: string | null; nenChinh?: string | null; hom: string; luot: LuotDang[]; sx?: LuotSx[]; blCuoi?: Record<string, string> }): TinhTrang {
+export function tinhTrangKenh(x: { dangLam: DangLam[]; dangCuoi: string | null; nenChinh?: string | null; hom: string; luot: LuotDang[]; sx?: LuotSx[]; blCuoi?: Record<string, string>; chay?: boolean }): TinhTrang {
   const t: TinhTrang['t'] = [], chu: string[] = [], ly: string[] = [];
+  // MÁY ĐÃ TẮT (xv_may.chay = false — vd Giỗ Chạp tiếng Việt, anh dừng 07/12/2026): không đăng là đúng lệnh, không phải kênh chết → ⏸, không đỏ (19/12/2026)
+  if (x.chay === false) return { t: ['dung'], chu: ['⏸ đã dừng'], ly: [`máy đã tắt (chay = false)${x.dangCuoi ? ` · bài cuối ${x.dangCuoi}` : ''}`] };
   if (x.dangLam.length) { t.push('sx'); chu.push(`⚙ đang sx ${x.dangLam.length}`); ly.push(...x.dangLam.map((d) => `đang sx: ${d.ten ?? d.id}${d.buoc ? ` · ${d.buoc}` : ''}${d.loi ? ` · lỗi: ${d.loi}` : ''}`)); }
   const ngay = x.dangCuoi ? Math.round((Date.parse(`${x.hom}T00:00:00Z`) - Date.parse(`${x.dangCuoi}T00:00:00Z`)) / 86_400_000) : null;
   if (ngay == null || ngay > 3) { t.push('chet'); chu.push(ngay == null ? '🔴 chưa đăng bài nào' : `🔴 ${ngay} ngày không đăng`); ly.push(`bài cuối trên ${x.nenChinh ?? 'mọi nền'}: ${x.dangCuoi ?? 'chưa có'}`); }

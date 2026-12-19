@@ -243,11 +243,18 @@ async function khoGocHook(ma: string, mayId: number, sp: Awaited<ReturnType<type
   const qcChuaDung = () => hookNhom.filter((h) => !h.id.startsWith('kenh:') && !hookDaDung.has(h.id)).length;
   if (qcChuaDung() + cuaQcChuaDung() < 3) {
     // Lịch sử bài đã đăng gồm cả bài lưu trữ: lưu trữ không đồng nghĩa hook sai. Hook bị Phòng Nội dung chặn vẫn bị loại bởi hookBiChan bên dưới.
-    const daDang = (await db.execute(sql`SELECT DISTINCT ON (v.dang->'hook'->>'qc') v.dang->'hook'->>'qc' AS qc, v.dang->'hook'->>'goc' AS goc, coalesce((v.dang->'hook'->>'ngay')::int, 0) AS ngay, v.dang->'hook'->>'page' AS page
+    const daDang = (await db.execute(sql`SELECT DISTINCT ON (v.dang->'hook'->>'qc') v.dang->'hook'->>'qc' AS qc, v.dang->'hook'->>'goc' AS goc, coalesce((v.dang->'hook'->>'ngay')::int, 0) AS ngay, v.dang->'hook'->>'page' AS page,
+        bool_or(v.cham->>'ket' = 'DUYET') OVER (PARTITION BY v.dang->'hook'->>'qc') AS duyet
       FROM xv_may_video v WHERE v.may_id = ${m.id} AND coalesce(v.da_dang, '{}'::jsonb) <> '{}'::jsonb AND v.dang->'hook'->>'qc' IS NOT NULL
-      AND v.dang->'hook'->>'qc' NOT LIKE 'kenh:%' AND v.dang->'hook'->>'goc' IS NOT NULL`)) as unknown as { qc: string; goc: string; ngay: number; page: string | null }[];
+      AND v.dang->'hook'->>'qc' NOT LIKE 'kenh:%' AND v.dang->'hook'->>'goc' IS NOT NULL`)) as unknown as { qc: string; goc: string; ngay: number; page: string | null; duyet: boolean }[];
     const lai = daDang.filter((x) => !hookCho.has(x.qc) && !hookNhom.some((h) => h.id === x.qc))
-      .map((x) => ({ id: x.qc, chu: sachHook(x.goc), ngay: Number(x.ngay) || 0, page: String(x.page ?? '') })).filter((h) => h.chu.length >= 20 && !hookBiChan(h));
+      .map((x) => ({ id: x.qc, chu: sachHook(x.goc), ngay: Number(x.ngay) || 0, page: String(x.page ?? ''), duyet: !!x.duyet })).filter((h) => h.chu.length >= 20 && !hookBiChan(h));
+    // HOOK ĐÃ ĐƯỢC PHÒNG NỘI DUNG DUYỆT TRONG BÀI THẬT VÀ ĐÃ LÊN KÊNH = đã có bằng chứng, không chấm lại câu trơn (19/12/2026, ratesbyroom: chấm lại câu hook
+    // tách khỏi tiêu đề → Ngọc giữ 1/21, máy "hết hook" và nền Facebook hết bài). Chỉ câu chưa có bài DUYỆT mới qua Ngọc như cũ. hookBiChan ở trên vẫn loại câu bị chặn.
+    const tin = lai.filter((h) => h.duyet); hookNhom.push(...tin);
+    const canXet = lai.filter((h) => !h.duyet);
+    if (tin.length) console.log(`· kho cạn → dùng lại ${tin.length} hook của bài đã DUYỆT và đã đăng (không chấm lại)`);
+    lai.splice(0, lai.length, ...canXet);
     if (lai.length) {
       const { xetHookAi } = await nhapCty('worker/cham-dang.mjs');
       const suThat = await import('node:fs').then((f) => { try { return f.readFileSync(new URL(`../su-that/${ma}.md`, import.meta.url), 'utf8'); } catch { return null; } });

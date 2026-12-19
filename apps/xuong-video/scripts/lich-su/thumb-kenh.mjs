@@ -2,7 +2,9 @@
 // BÌA CHUẨN KÊNH CÓ SỔ MÁY VIẾT (anh 07/11/2026: "Thumb phải chuẩn hoá để dùng"): tập → bìa 1080×1920 (tập khung 'ngang' = video dài → 1280×720) theo MỘT khuôn (brand/<kênh>/thumb.html), không dùng bìa YouTube tự sinh. 0đ, không AI, iMac.
 // Chữ lấy từ dữ liệu tập (thẻ mở đầu), chủ thể: tranh / ảnh người của tập → ảnh Wikipedia chính người đó (anh-wiki.mjs) → nhân vật → lá số. nap-tap.mjs gọi rồi đưa vào de.thumb; Ngọc chấm bìa (xet-thumb.mts).
 //   node thumb-kenh.mjs --tap <tập.json> --ra <bìa.jpg>
+import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { layAnhWiki } from './anh-wiki.mjs';
@@ -29,16 +31,27 @@ function chuTho(tap) {
   if (/^(my|tt)-/.test(y)) return { lon: String(the.lon).replace(/[\u2600-\u26FF\u2B00-\u2BFF\uFE0E]\s*/g, '').trim(), nho: 'the myth behind it' };
   return { lon: String(the.lon ?? tap.tieu_de).replace(/[☀-⛿︎]\s*/g, '').trim() || the.lon, nho: the.duoi ?? '' };
 }
-/** chủ thể bìa: { anh (đường tuyệt đối), vua (true = đặt gọn, không tràn), tac } */
+/** ảnh Wikipedia của một người trong sổ (la-so/nguoi.json) — đệm la-so/anh-nguoi.json › cc-<slug>; không có → null */
+async function anhNguoi(slug) {
+  const f = join(DIR, 'la-so/anh-nguoi.json'), kho = existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : {}, n = doc('la-so/nguoi.json').nguoi.find((x) => x.slug === slug);
+  if (!n) return null;
+  if (!kho[`cc-${slug}`]?.length) { kho[`cc-${slug}`] = await layAnhWiki([n.wiki ?? n.ten], { ma: `cc-${slug}`, toiDa: 3 }); writeFileSync(f, JSON.stringify(kho, null, 1) + '\n'); }
+  return kho[`cc-${slug}`][0] ?? null;
+}
+/** chủ thể bìa: { anh (đường tuyệt đối), vua (true = đặt gọn, không tràn), tac (một ảnh hoặc mảng khi ghép) } */
 async function chuThe(tap) {
   const tu = (p) => resolve(SHOT, p), y = tap.y_tuong, tranh = tap.cau.map((q) => q.nhin?.tranh).find(Boolean);
   if (tap.bia?.anh) return { anh: tu(tap.bia.anh), vua: true };   // khung cắt từ chính video (nap-tap.mjs › tap.bia.khung)
   if (tranh && !/^(ask|crd|crc|crk)-/.test(y)) { const a = existsSync(join(DIR, 'troi-xua/_anh.json')) ? (doc('troi-xua/_anh.json')[y] ?? [])[0] : null; return { anh: tu(tranh), tac: a }; }
   const ai = tap.cau.flatMap((q) => q.vai ?? [])[0]?.ai; if (ai && tap.nv?.[ai]) return { anh: resolve(SHOT, tap.nv[ai], 'goc.png'), vua: true };
+  // Chart vs Chart: hai ảnh thật của hai người ghép đôi (19/12/2026: bìa lá số đôi bị Ngọc chặn "không có chủ thể rõ + rối" ×4, tập bị bỏ)
+  const cap = /^cvc-(.+)--(.+)$/.exec(y);
+  if (cap) { const ds = [await anhNguoi(cap[1]), await anhNguoi(cap[2])];
+    if (ds.every(Boolean)) { const ra = join(tmpdir(), `${y}-cap.jpg`);
+      execFileSync('ffmpeg', ['-y', '-v', 'error', '-i', join(DIR, ds[0].tep), '-i', join(DIR, ds[1].tep), '-filter_complex', '[0]scale=640:720:force_original_aspect_ratio=increase,crop=640:720[a];[1]scale=640:720:force_original_aspect_ratio=increase,crop=640:720[b];[a][b]hstack', '-q:v', '3', ra]);
+      return { anh: ra, tac: ds }; } }
   const slug = /^ask-(.+)-\d{4}$/.exec(y)?.[1] ?? /^crd-(.+)$/.exec(y)?.[1] ?? /^cr[ck]-(.+)-\d+$/.exec(y)?.[1];   // Full Chart Reading + Short cắt từ nó: ảnh thật của chính người đó (09/11/2026)
-  if (slug) { const f = join(DIR, 'la-so/anh-nguoi.json'), kho = existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : {}, n = doc('la-so/nguoi.json').nguoi.find((x) => x.slug === slug);
-    if (!kho[`cc-${slug}`]?.length) { kho[`cc-${slug}`] = await layAnhWiki([n.wiki ?? n.ten], { ma: `cc-${slug}`, toiDa: 3 }); writeFileSync(f, JSON.stringify(kho, null, 1) + '\n'); }
-    const a = kho[`cc-${slug}`][0]; if (a) return { anh: join(DIR, a.tep), tac: a }; }
+  if (slug) { const a = await anhNguoi(slug); if (a) return { anh: join(DIR, a.tep), tac: a }; }
   if (tranh) return { anh: tu(tranh) };
   if (tap.la_so && !tap.chi_vong) return { anh: tu(tap.la_so), vua: true };
   return {};

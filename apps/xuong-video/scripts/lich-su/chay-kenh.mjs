@@ -109,6 +109,9 @@ for (const [k, K] of Object.entries(KENH)) {
   if (!dangLamTiep && !ngoaiKhung) for (const f of readdirSync(join(DIR, 'tap')).filter((x) => x.endsWith('.json'))) {
     const tep = join(DIR, 'tap', f); if (Date.now() - statSync(tep).mtimeMs > 10 * 86_400_000) continue;
     const t = JSON.parse(readFileSync(tep, 'utf8')); if ((t.kenh ?? 'saga') !== k || t.id === undefined) continue;
+    // TẬP DÀI (ghép giấy) có pipeline RIÊNG giay/lam-dai.mjs + lịch riêng (mau_dai bên dưới) — KHÔNG đưa vào vòng làm lại bằng
+    // lam-tap: hoSoTap chỉ biết mẫu ngắn nên mẫu 'entire-story' ném "kênh không có mẫu" (ynt-dai-* hỏng hàng giờ, anh báo 19/12/2026).
+    if (t.mau === 'entire-story' || f.startsWith(K.mau_dai?.tien_to ?? 'ynt-dai-')) continue;
     const q1 = (x) => `'${String(x).replace(/'/g, "''")}'`;
     const r0 = sqlBox(`SELECT coalesce(json_build_object('xuat', v.xuat_luc IS NOT NULL, 'ket', v.cham->>'ket', 'chan', v.cham->'chan_cung', 'dang', v.da_dang->'youtube'->>'url', 'hook', v.dang->'hook'->>'qc')::text, '') FROM xv_may_video v JOIN xv_may m ON m.id = v.may_id WHERE m.ma = ${q1(K.may)} AND v.slug = ${q1(t.id)};`);
     const st = r0 ? JSON.parse(r0) : null;

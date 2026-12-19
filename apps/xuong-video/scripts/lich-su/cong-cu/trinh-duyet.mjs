@@ -8,8 +8,17 @@ export const TI_LE = 2;
 /** mở URL: chờ 'load' rồi chờ im mạng TỐI ĐA 10 s, không im cũng đi tiếp — astrolas.com giữ kết nối mở nên networkidle không bao giờ tới
  *  (19/12/2026: 10 tập Chart Tools bị bỏ vì "chụp trang hỏng: navigating … waiting until networkidle"). Mọi máy chụp trang dùng hàm này. */
 export async function moUrl(p, url, { timeout = 90000 } = {}) {
+  await ganKhoaMay(p);
   await p.goto(url, { waitUntil: 'load', timeout });
   await choIm(p);
+}
+/** KHOÁ MÁY NHÀ (anh duyệt 19/12/2026): luật Cloudflare astrolas.com "thử thách bot cào lá số" chừa request mang header x-astrolas-may đúng khoá
+ *  ~/.secrets/astrolas-may (iMac, 600, không vào repo). Chỉ gắn cho request tới astrolas.com — không lộ khoá sang host bên thứ ba. Không có tệp → không gắn. */
+async function ganKhoaMay(p) {
+  if (p.__khoaMay) return; p.__khoaMay = true;
+  const f = `${process.env.HOME}/.secrets/astrolas-may`; let k = '';
+  try { k = (await import('node:fs')).readFileSync(f, 'utf8').trim(); } catch { return; }
+  await p.route(/^https:\/\/(www\.|ai\.)?astrolas\.com\//, (r) => r.continue({ headers: { ...r.request().headers(), 'x-astrolas-may': k } }));
 }
 /** chờ im mạng tối đa ms, quá thì đi tiếp (không ném lỗi) */
 export const choIm = (p, ms = 10000) => p.waitForLoadState('networkidle', { timeout: ms }).catch(() => {});
